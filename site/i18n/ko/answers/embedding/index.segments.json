@@ -92,7 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
+      "tr": "이 핵심을 Glyph로 두면 효과가 있는 곳에서 망라적인 <code>match</code>, 캐스트 없음, 검증되는 경계를 얻습니다. React 컴포넌트, 스타일, 인프라는 평범한 TypeScript로 남습니다.",
       "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
       "was_tr": "이 핵심을 Glyph로 두면 망라적인 <code>match</code>, 캐스트 없음, 검증되는 경계를 정확히 효과가 있는 곳에서 얻고, React 컴포넌트, 스타일, 인프라는 평범한 TypeScript로 남습니다."
     },
@@ -124,7 +124,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
+      "tr": "외부 엔지니어가 <a href=\"https://github.com/yildizadem/glyph-kanban\">이 방식으로 React 칸반 보드를 만들었습니다</a>. RBAC 매트릭스, 분석 공식, 상태 전이를 Glyph 모듈 네 개에 담고, 그 위에 직접 작성한 React UI를 얹었습니다.",
       "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
       "was_tr": "가정이 아닙니다. 외부 엔지니어가 <a href=\"https://github.com/yildizadem/glyph-kanban\">이 방식으로 React 칸반 보드를 만들었고</a>, RBAC 매트릭스, 분석 공식, 상태 전이를 직접 작성한 React UI 아래의 Glyph 모듈 네 개에 담았습니다."
     },

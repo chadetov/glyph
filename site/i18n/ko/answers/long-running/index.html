@@ -1,7 +1,7 @@
 ---
 title: 서버를 작성할 수 있나요, 아니면 프로세스가 그냥 종료되나요? · Glyph
 description: Glyph 프로그램은 오래 실행되는 서버가 될 수 있습니다. main은 준비를 마치고 반환하며, 소켓과 타이머가 대기 중인 동안 프로세스는 살아 있습니다. Node와 똑같습니다.
-source_hash: cad880b98c823710
+source_hash: d7f8ba667b559935
 prev: /answers/interactive-cli/ | &larr; 이전 | 사용자가 입력하는 프로그램을 작성할 수 있나요?
 next: /answers/binary/ | 다음 &rarr; | 바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?
 ---
@@ -58,13 +58,13 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint">0.1.63 이전에 실패하던 방식</span></summary><div class="body">
         <p>
-          0.1.63 전까지는 <code>main</code>이 반환되는 순간 러너가 프로세스를 내렸기 때문에, 서버는 포트를 연 바로 그 틱에 죽었습니다. 이는 가장 나쁜 방식, 즉 조용히 실패했습니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다.
+          0.1.63 전까지는 <code>main</code>이 반환되는 순간 러너가 프로세스를 내렸습니다. 그래서 서버는 포트를 연 바로 그 틱에 죽었습니다. 조용히 실패했고, 이는 가장 나쁜 실패 방식입니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="after-main-returns"><code>main</code>이 반환한 뒤<a class="ak-anchor" href="#after-main-returns" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        알아 둘 것이 두 가지 있습니다. <code>return 0</code>은 첫 클라이언트가 연결되기도 전에 실행됩니다. 이는 프로세스가 결국 종료할 때의 코드이지, 언제 종료하는지에 대한 문장이 아닙니다.
+        <code>return 0</code>은 첫 클라이언트가 연결되기도 전에 실행됩니다. 이는 프로세스가 결국 종료할 때의 코드이며, 언제 종료하는지를 말하지 않습니다.
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>그리고 <code>main</code>이 반환한 <em>뒤에</em> 실패하는 것은 직접 종료 코드를 설정해야 합니다. <code>main</code>의 반환값은 이미 쓰였기 때문입니다. <code>error</code> 핸들러가 그 용도입니다. 핸들러가 없으면 포트를 바인딩하지 못한 서버는 이벤트 루프를 비우고 0으로 종료하며 성공을 보고합니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">net import의 타입</span></summary><div class="body">
@@ -73,7 +73,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="a-real-one">실제 사례<a class="ak-anchor" href="#a-real-one" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="a-real-one">채팅 서버<a class="ak-anchor" href="#a-real-one" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/chat</code>은 여러 TCP 클라이언트를 동시에 유지하는 채팅 서버입니다. 네트워크를 건드리지 않는 부분은 분리되어 있고 테스트할 수 있습니다. 줄 재조립, 라우팅, 방 엔진은 <code>@example</code>로 검사되는 순수 함수이고, 소켓과 통신하는 파일은 하나입니다.
       </p>
@@ -91,7 +91,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
 
       <h3 class="ak-h3" id="framing">줄 재조립<a class="ak-anchor" href="#framing" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        TCP는 메시지가 아니라 바이트를 전달하므로, 청크의 끝은 보통 반쪽짜리 줄입니다. 이 재조립은 순수 함수이며, 까다로운 경우는 소켓으로 일으키는 대신 예제로 적어 두었습니다.
+        TCP는 메시지가 아니라 바이트를 전달하므로, 청크의 끝은 보통 반쪽짜리 줄입니다. 이 재조립은 순수 함수이며, 까다로운 경우는 예제로 적어 두었습니다.
       </p>
       <div class="code">
         <span class="cap">examples/apps/chat/framing.glyph</span>
@@ -109,7 +109,7 @@ pub fn feed(buffered: string, chunk: string) -&gt; Framed {</pre>
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>따라 할 만한 부분은 로직이 있는 위치입니다. <code>RECONNECT</code>, 놓친 heartbeat, 거부된 토큰에 대해 무엇을 할지 결정하는 것은 세션과 이벤트 하나를 새 세션과 액션 목록으로 바꾸는 순수 함수입니다. 모듈 하나가 그 액션을 실제 소켓에서 수행합니다.</p></div>
       <p class="ak-lede">
-        그래서 올바르게 만들기 가장 어려운 재연결 로직을 네트워크 케이블을 뽑는 대신 <code>@example</code>로 검사합니다.
+        그래서 올바르게 만들기 가장 어려운 재연결 로직을 <code>@example</code>로 검사합니다.
       </p>
       <div class="code">
         <span class="cap">examples/apps/discord/session.glyph</span>
@@ -133,7 +133,7 @@ pub fn disconnected(current: Session, code: int, reason: string) -&gt; Step {</p
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">계산만 하는 프로그램은 여전히 <code>main</code>이 반환하는 순간 같은 코드로 종료하므로, 짧은 프로그램에 대해서는 바뀐 것이 없습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>net</code> 같은 Node 내장 모듈은 평범한 import이고, 준비 중에 던진 예외는 여전히 프로세스를 종료합니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>net</code> 같은 Node 내장 모듈은 평범한 import이고, 준비 중에 예외를 던지는 프로그램은 여전히 종료되는데, 이제는 진단이 종료 때문에 잘릴 수도 있는 대신 파이프로 연결된 stderr에 도달한 뒤에 종료합니다.</p>
+                <p><code>net</code> 같은 Node 내장 모듈은 평범한 import입니다. 준비 중에 예외를 던지는 프로그램은 여전히 종료되며, 이제는 진단이 파이프로 연결된 stderr에 도달한 뒤에 종료합니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/timers</code>는 작업을 예약하고(<code>after</code>, <code>every</code>, <code>cancel</code>, <code>unref</code>) <code>std/websocket</code>은 연결을 열므로, 둘 다 직접 작성한 선언이 필요 없습니다.</span></span></li>

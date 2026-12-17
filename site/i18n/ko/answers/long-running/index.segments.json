@@ -140,7 +140,7 @@
       "id": "h-3c3a80ca",
       "kind": "html",
       "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "",
+      "tr": "0.1.63 전까지는 <code>main</code>이 반환되는 순간 러너가 프로세스를 내렸습니다. 그래서 서버는 포트를 연 바로 그 틱에 죽었습니다. 조용히 실패했고, 이는 가장 나쁜 실패 방식입니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다.",
       "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
       "was_tr": "0.1.63 전까지는 <code>main</code>이 반환되는 순간 러너가 프로세스를 내렸기 때문에, 서버는 포트를 연 바로 그 틱에 죽었습니다. 이는 가장 나쁜 방식, 즉 조용히 실패했습니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다."
     },
@@ -154,7 +154,7 @@
       "id": "h-adf63c7c",
       "kind": "html",
       "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "",
+      "tr": "<code>return 0</code>은 첫 클라이언트가 연결되기도 전에 실행됩니다. 이는 프로세스가 결국 종료할 때의 코드이며, 언제 종료하는지를 말하지 않습니다.",
       "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
       "was_tr": "알아 둘 것이 두 가지 있습니다. <code>return 0</code>은 첫 클라이언트가 연결되기도 전에 실행됩니다. 이는 프로세스가 결국 종료할 때의 코드이지, 언제 종료하는지에 대한 문장이 아닙니다."
     },
@@ -180,7 +180,7 @@
       "id": "h-896b814f",
       "kind": "html",
       "en": "A chat server",
-      "tr": "",
+      "tr": "채팅 서버",
       "was_en": "A real one",
       "was_tr": "실제 사례"
     },
@@ -206,7 +206,7 @@
       "id": "h-e260de53",
       "kind": "html",
       "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
-      "tr": "",
+      "tr": "TCP는 메시지가 아니라 바이트를 전달하므로, 청크의 끝은 보통 반쪽짜리 줄입니다. 이 재조립은 순수 함수이며, 까다로운 경우는 예제로 적어 두었습니다.",
       "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
       "was_tr": "TCP는 메시지가 아니라 바이트를 전달하므로, 청크의 끝은 보통 반쪽짜리 줄입니다. 이 재조립은 순수 함수이며, 까다로운 경우는 소켓으로 일으키는 대신 예제로 적어 두었습니다."
     },
@@ -232,7 +232,7 @@
       "id": "h-7d0ac1d9",
       "kind": "html",
       "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
-      "tr": "",
+      "tr": "그래서 올바르게 만들기 가장 어려운 재연결 로직을 <code>@example</code>로 검사합니다.",
       "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
       "was_tr": "그래서 올바르게 만들기 가장 어려운 재연결 로직을 네트워크 케이블을 뽑는 대신 <code>@example</code>로 검사합니다."
     },
@@ -288,7 +288,7 @@
       "id": "h-a62d3eb7",
       "kind": "html",
       "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
-      "tr": "",
+      "tr": "<code>net</code> 같은 Node 내장 모듈은 평범한 import입니다. 준비 중에 예외를 던지는 프로그램은 여전히 종료되며, 이제는 진단이 파이프로 연결된 stderr에 도달한 뒤에 종료합니다.",
       "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
       "was_tr": "<code>net</code> 같은 Node 내장 모듈은 평범한 import이고, 준비 중에 예외를 던지는 프로그램은 여전히 종료되는데, 이제는 진단이 종료 때문에 잘릴 수도 있는 대신 파이프로 연결된 stderr에 도달한 뒤에 종료합니다."
     },

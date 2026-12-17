@@ -110,7 +110,7 @@
       "id": "h-bea79ba5",
       "kind": "html",
       "en": "Each directory under <a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> holds <code>ts.ts</code>, <code>glyph.glyph</code> and a <code>case.toml</code> saying what each one does. <code>scripts/check_catches.py</code> runs in CI. It requires every <code>ts.ts</code> to pass <code>tsc --strict</code>, since a TypeScript program that doesn't compile proves nothing. It checks the Glyph half according to the case's kind. {{catches:breakdown}} By the kind the gate checks:",
-      "tr": "",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> 아래의 각 디렉터리에는 <code>ts.ts</code>, <code>glyph.glyph</code>, 그리고 각각이 무엇을 하는지 적은 <code>case.toml</code>이 있습니다. <code>scripts/check_catches.py</code>는 CI에서 실행됩니다. 모든 <code>ts.ts</code>는 <code>tsc --strict</code>를 통과해야 합니다. 컴파일되지 않는 TypeScript 프로그램은 아무것도 증명하지 못하기 때문입니다. Glyph 쪽은 사례의 종류에 따라 검사합니다. {{catches:breakdown}} 게이트가 검사하는 종류별로 보면 다음과 같습니다.",
       "was_en": "Each directory under <a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> holds <code>ts.ts</code>, <code>glyph.glyph</code> and a <code>case.toml</code> saying what each one does. <code>scripts/check_catches.py</code> runs in CI. It requires every <code>ts.ts</code> to pass <code>tsc --strict</code>, since a TypeScript program that doesn't compile proves nothing, and checks the Glyph half according to the case's kind. {{catches:breakdown}} By the kind the gate checks:",
       "was_tr": "<a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> 아래의 각 디렉터리에는 <code>ts.ts</code>, <code>glyph.glyph</code>, 그리고 각각이 무엇을 하는지 적은 <code>case.toml</code>이 있습니다. <code>scripts/check_catches.py</code>는 CI에서 실행됩니다. 컴파일되지 않는 TypeScript 프로그램은 아무것도 증명하지 못하므로 모든 <code>ts.ts</code>가 <code>tsc --strict</code>를 통과해야 하고, Glyph 쪽은 사례의 종류에 따라 검사합니다. {{catches:breakdown}} 게이트가 검사하는 종류별로 보면 다음과 같습니다."
     },
@@ -166,7 +166,7 @@
       "id": "h-af5375f6",
       "kind": "html",
       "en": "A case that stops being demonstrable is deleted. The <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">catches README</a> lists the six that were deleted and why. One of them turned out to be caught by <code>tsc</code> too; another only worked because its TypeScript took a value as <code>any</code>.",
-      "tr": "",
+      "tr": "더 이상 시연할 수 없게 된 사례는 삭제합니다. <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">catches README</a>에 삭제된 여섯 개와 그 이유가 나와 있습니다. 그중 하나는 <code>tsc</code>도 잡아내는 것으로 밝혀졌고, 다른 하나는 TypeScript 쪽이 값을 <code>any</code>로 받았기 때문에 성립했던 것입니다.",
       "was_en": "A case that stops being demonstrable is deleted rather than softened, and the <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">catches README</a> lists the six that were deleted and why. One of them turned out to be caught by <code>tsc</code> too; another only worked because its TypeScript took a value as <code>any</code>.",
       "was_tr": "더 이상 시연할 수 없게 된 사례는 완화하지 않고 삭제하며, <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">catches README</a>에 삭제된 여섯 개와 그 이유가 나와 있습니다. 그중 하나는 <code>tsc</code>도 잡아내는 것으로 밝혀졌고, 다른 하나는 TypeScript 쪽이 값을 <code>any</code>로 받았기 때문에 성립했던 것입니다."
     },
@@ -180,7 +180,7 @@
       "id": "h-deebec25",
       "kind": "html",
       "en": "Each case also says whether a fully configured TypeScript project would have caught the mistake, which is where the \"would TypeScript catch it\" tag comes from. \"Fully configured\" is <code>tsc --strict</code> plus every option that makes it stricter, and a typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 and the latest <code>@types/node</code>). Without the network, it fails.",
-      "tr": "",
+      "tr": "각 사례에는 최대한 설정한 TypeScript 프로젝트라면 그 실수를 잡았을지도 적혀 있습니다. \"TypeScript가 잡을까\" 태그는 여기서 나옵니다. \"최대한 설정\"이란 <code>tsc --strict</code>에 더 엄격하게 만드는 모든 옵션을 더하고, typescript-eslint를 실행하는 것입니다. 게이트는 실행할 때마다 패키지(TypeScript 6, eslint 9, typescript-eslint 8, tsx 4, 최신 <code>@types/node</code>)를 새로 설치합니다. 네트워크가 없으면 실패합니다.",
       "was_en": "Each case also says whether a fully configured TypeScript project would have caught the mistake, which is where the \"would TypeScript catch it\" tag comes from. \"Fully configured\" is <code>tsc --strict</code> plus every option that makes it stricter, and a typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 and the latest <code>@types/node</code>) and fails, rather than skips, without the network.",
       "was_tr": "각 사례에는 최대한 설정한 TypeScript 프로젝트라면 그 실수를 잡았을지도 적혀 있고, \"TypeScript가 잡을까\" 태그는 여기서 나옵니다. \"최대한 설정\"이란 <code>tsc --strict</code>에 더 엄격하게 만드는 모든 옵션을 더하고, typescript-eslint를 실행하는 것입니다. 게이트는 실행할 때마다 패키지(TypeScript 6, eslint 9, typescript-eslint 8, tsx 4, 최신 <code>@types/node</code>)를 새로 설치하며, 네트워크가 없으면 건너뛰지 않고 실패합니다."
     },
@@ -236,7 +236,7 @@
       "id": "h-0056c5f2",
       "kind": "html",
       "en": "<code>scripts/check_docs_compile.py</code> runs in CI and compiles every Glyph snippet on the site that stands on its own (it opens with <code>module</code> and declares something), plus the ones in the docs and <code>llms.txt</code>. A snippet that is meant to fail has to name the error it draws, and it has to draw exactly that one. Snippets that need React or an npm package are compiled against those packages' real types. Fragments are skipped, and the script prints how many it skipped.",
-      "tr": "",
+      "tr": "<code>scripts/check_docs_compile.py</code>는 CI에서 실행되며, 사이트에서 독립적으로 완결된 모든 Glyph 코드 조각(<code>module</code>로 시작하고 무언가를 선언하는 것)과 문서 및 <code>llms.txt</code>의 코드 조각을 컴파일합니다. 실패하도록 의도한 코드 조각은 자신이 일으키는 오류를 명시해야 하고, 정확히 그 오류만 일으켜야 합니다. React나 npm 패키지가 필요한 코드 조각은 그 패키지의 실제 타입으로 컴파일합니다. 단편 코드는 건너뛰고, 건너뛴 수를 출력합니다.",
       "was_en": "<code>scripts/check_docs_compile.py</code> runs in CI and compiles every Glyph snippet on the site that stands on its own (it opens with <code>module</code> and declares something), plus the ones in the docs and <code>llms.txt</code>. A snippet that is meant to fail has to name the error it draws, and it has to draw exactly that one. Snippets that need React or an npm package are compiled against those packages' real types. Fragments are counted and skipped, and the count is printed so the skipped share stays visible.",
       "was_tr": "<code>scripts/check_docs_compile.py</code>는 CI에서 실행되며, 사이트에서 독립적으로 완결된(<code>module</code>로 시작하고 무언가를 선언하는) 모든 Glyph 코드 조각과 문서 및 <code>llms.txt</code>의 코드 조각을 컴파일합니다. 실패하도록 의도한 코드 조각은 자신이 일으키는 오류를 명시해야 하고, 정확히 그 오류만 일으켜야 합니다. React나 npm 패키지가 필요한 코드 조각은 그 패키지의 실제 타입으로 컴파일합니다. 단편 코드는 세어서 건너뛰고, 건너뛴 비율이 보이도록 그 수를 출력합니다."
     },
@@ -250,7 +250,7 @@
       "id": "h-5f1f91c6",
       "kind": "html",
       "en": "The {{catches:gap-cases}} <code>gap</code> cases are on <a href=\"/catches/#not-yet\">the catches page</a>, each with its gap number. Every gap found by building apps in Glyph is in the ledger, <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>. A bracketed marker on each entry is its status: <code>[FIXED]</code>, <code>[HALF FIXED]</code>, or none for open. <code>scripts/check_gaps.py</code> fails CI when an open entry was last reproduced more than five releases ago.",
-      "tr": "",
+      "tr": "<code>gap</code> 사례 {{catches:gap-cases}}건은 각각의 gap 번호와 함께 <a href=\"/catches/#not-yet\">잡아내는 것 페이지</a>에 있습니다. Glyph로 앱을 만들면서 발견한 모든 gap은 목록인 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>에 있습니다. 각 항목의 대괄호 표시가 상태입니다. <code>[FIXED]</code>, <code>[HALF FIXED]</code>, 열린 항목은 표시 없음입니다. 열린 항목이 마지막으로 재현된 지 릴리스 다섯 개가 넘으면 <code>scripts/check_gaps.py</code>가 CI를 실패시킵니다.",
       "was_en": "The {{catches:gap-cases}} <code>gap</code> cases are on <a href=\"/catches/#not-yet\">the catches page</a>, each with its gap number. Every gap found by building apps in Glyph is in the ledger, <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>, where a bracketed marker is the only live status (<code>[FIXED]</code>, <code>[HALF FIXED]</code>, or none for open) and <code>scripts/check_gaps.py</code> fails CI when an open entry was last reproduced more than five releases ago.",
       "was_tr": "<code>gap</code> 사례 {{catches:gap-cases}}건은 각각의 gap 번호와 함께 <a href=\"/catches/#not-yet\">잡아내는 것 페이지</a>에 있습니다. Glyph로 앱을 만들면서 발견한 모든 gap은 목록인 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>에 있습니다. 여기서는 대괄호 표시만이 현재 상태를 나타내며(<code>[FIXED]</code>, <code>[HALF FIXED]</code>, 열린 항목은 표시 없음), 열린 항목이 마지막으로 재현된 지 릴리스 다섯 개가 넘으면 <code>scripts/check_gaps.py</code>가 CI를 실패시킵니다."
     },
@@ -264,7 +264,7 @@
       "id": "h-389e8660",
       "kind": "html",
       "en": "A release is marked Breaking when it rejects a program the previous version accepted. We run the smallest affected program under both versions and compare exit codes. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
-      "tr": "",
+      "tr": "이전 버전이 받아들이던 프로그램을 거부하는 릴리스에는 Breaking 표시를 붙입니다. 영향받는 가장 작은 프로그램을 두 버전에서 실행하고 종료 코드를 비교합니다. 0.1.99 이전 릴리스는 검사하지 않았습니다. 기록은 <a href=\"/versions/\">버전 페이지</a>에 있습니다.",
       "was_en": "A release is marked Breaking when it rejects a program the previous version accepted. That is decided by writing the smallest affected program and running it under the published previous release and the new binary, then comparing exit codes. It is not inferred from the wording of the notes. Releases before 0.1.99 were never tested this way, so an unmarked one is untested rather than safe. The record is on <a href=\"/versions/\">the versions page</a>.",
       "was_tr": "이전 버전이 받아들이던 프로그램을 거부하는 릴리스에는 Breaking 표시를 붙입니다. 이는 영향받는 가장 작은 프로그램을 작성해 이전에 배포된 릴리스와 새 바이너리에서 실행하고 종료 코드를 비교해서 결정합니다. 릴리스 노트의 문구에서 추론하지 않습니다. 0.1.99 이전 릴리스는 이렇게 검사한 적이 없으므로, 표시가 없는 릴리스는 안전하다는 뜻이 아니라 검사하지 않았다는 뜻입니다. 기록은 <a href=\"/versions/\">버전 페이지</a>에 있습니다."
     }

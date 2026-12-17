@@ -92,7 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "",
+      "tr": "답은 구조적입니다. Glyph는 낯선 언어가 아닙니다. TypeScript처럼 보이므로 모델은 이미 대부분을 압니다. 차이는 적고 나열할 수 있으며, 각각 컴파일 시점에 <em>빨리</em> 실패합니다.",
       "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
       "was_tr": "답은 구조적입니다. Glyph는 낯선 언어가 아닙니다. TypeScript처럼 보이므로 모델은 이미 대부분을 알고 있고, 차이는 적고, 나열할 수 있으며, 각각 조용히 통과하지 않고 컴파일 시점에 <em>빨리</em> 실패합니다."
     },
@@ -106,7 +106,7 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "",
+      "tr": "오류는 Glyph 구문을 짚고 그 모양을 보여 주므로, 수정은 편집 한 번이면 됩니다. 이 짧은 루프가 부족한 학습 데이터를 메웁니다.",
       "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
       "was_tr": "오류는 Glyph 구문을 짚고 그 모양을 보여 주므로, 수정은 편집 한 번이면 됩니다. 소스를 뒤질 필요도, 추측할 필요도 없습니다. 이 짧은 루프가 부족한 학습 데이터를 메웁니다."
     },

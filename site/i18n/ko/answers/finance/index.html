@@ -1,7 +1,7 @@
 ---
 title: 돈과 신뢰할 수 없는 입력을 맡겨도 되나요? · Glyph
 description: 돈은 정확하게 다루고(십진수, 그리고 2^53을 넘는 정수), 불변식은 경계에서 강제되는 타입이며, 신뢰할 수 없는 입력은 정제되지 않은 채 SQL이나 셸 싱크에 닿을 수 없습니다.
-source_hash: 45366e05e0275432
+source_hash: 7033a6e5e0552838
 prev: /answers/language/ | &larr; 이전 | 이것은 진짜 언어인가요, 구멍 많은 장난감인가요?
 next: /answers/web-serving/ | 다음 &rarr; | 웹 페이지를 서빙할 수 있나요, 아니면 JSON API만 되나요?
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | 다음 &rarr; | 웹 페이지를 서빙할 수 있
       <h1 class="q-title">돈을 다루거나, 내가 통제하지 못하는 입력을 맡겨도 되나요?</h1>
 
       <p class="short-answer">
-        네. Glyph에서 금액은 <strong>정확</strong>하고, 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>이며, 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 되며, 세 함수 떨어진 곳에서 누군가 기억해야 하는 관례가 아닙니다.
+        네. Glyph에서 금액은 <strong>정확</strong>합니다. 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>입니다. 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 됩니다.
       </p>
 
       <figure class="ak-hero">
@@ -140,7 +140,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">현재 <code>where</code> 정제는 원시 기본 타입을 다룹니다. 레코드와 필드 간 불변식(<code>where value.paid &lt;= value.total</code>)은 계획된 확장입니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">taint는 자동 흐름 분석이 아니라 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>taint는 자동 흐름 분석이 아니라 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다. 컴파일러는 여러분이 선언한 경계를 강제할 뿐, 프로그램 전체에 걸쳐 오염을 대신 추론하지 않습니다.</p>
+                <p>taint는 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다. 컴파일러는 여러분이 선언한 경계를 강제하며, 프로그램 전체에 걸쳐 오염을 추론하지는 않습니다.</p>
               </div></details>
             </li>
           </ul>

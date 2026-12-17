@@ -200,7 +200,7 @@
       "id": "h-4e13e489",
       "kind": "html",
       "en": "To silence it, write <code>let _ = ...</code>.",
-      "tr": "",
+      "tr": "경고를 끄려면 <code>let _ = ...</code>로 쓰세요.",
       "was_en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
       "was_tr": "경고는 <code>let _ = ...</code>로 의도적으로만 끌 수 있고, 실수로 꺼지는 일은 없습니다."
     },
@@ -244,7 +244,7 @@
       "id": "h-9237ffc2",
       "kind": "html",
       "en": "Glyph reports <code>e.mesage</code> as <code>E0210</code> itself. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number.",
-      "tr": "",
+      "tr": "Glyph는 <code>e.mesage</code>를 직접 <code>E0210</code>으로 보고합니다. 반환 타입도 전달됩니다. <code>string.split(text, \",\")</code>는 <code>Array&lt;string&gt;</code>이므로, <code>for i, part in string.split(text, \",\")</code>는 <code>i</code>를 숫자로 바인딩합니다.",
       "was_en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
       "was_tr": "<code>e.mesage</code>는 <code>tsc</code>가 나중에 잡는 것이 아니라 <code>E0210</code>입니다. 반환 타입도 전달됩니다. <code>string.split(text, \",\")</code>는 <code>Array&lt;string&gt;</code>이므로, <code>for i, part in string.split(text, \",\")</code>는 타입 없는 반복 대상에서 얻게 되는 문자열 키가 아니라 숫자로 <code>i</code>를 바인딩합니다."
     },
@@ -252,7 +252,7 @@
       "id": "h-d26552e8",
       "kind": "html",
       "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>).",
-      "tr": "",
+      "tr": "망라성은 유니언만을 위한 것이 아닙니다. 리터럴 arm만 있는 <code>number</code>나 <code>string</code>에 대한 <code>match</code>는 끝없는 정의역을 다 다룰 수 없으므로, Glyph는 <code>else</code>를 요구합니다(<code>E0218</code>).",
       "was_en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
       "was_tr": "망라성은 유니언만을 위한 것이 아닙니다. 리터럴 arm만 있는 <code>number</code>나 <code>string</code>에 대한 <code>match</code>는 끝없는 정의역을 다 다룰 수 없으므로, Glyph는 다루지 않은 값이 런타임 예외로 흘러가게 두지 않고 <code>else</code>를 요구합니다(<code>E0218</code>)."
     },
@@ -296,7 +296,7 @@
       "id": "h-bb686d86",
       "kind": "html",
       "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you skipped still shows up as <code>E0200</code> right next to it.",
-      "tr": "",
+      "tr": "대문자로 시작하는 arm 머리는 새 바인딩이 아니라 <strong>variant에 대한 참조</strong>입니다. 예전 Glyph는 <code>Loading</code>을 <code>Loadign</code>으로 잘못 쓰면 그 오타를 모든 값을 바인딩하는 catch-all로 읽었고, match가 완전한 것처럼 보였습니다. 이제 머리는 match 대상 유니언의 실제 variant를 가리켜야 합니다. 그렇지 않으면 빌드가 <code>E0220</code>으로 멈추고 가장 가까운 실제 이름을 가리키며, 빠뜨린 variant도 바로 옆에 <code>E0200</code>으로 나타납니다.",
       "was_en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
       "was_tr": "대문자로 시작하는 arm 머리는 새 바인딩이 아니라 <strong>variant에 대한 참조</strong>입니다. 예전 Glyph는 <code>Loading</code>을 <code>Loadign</code>으로 잘못 쓰면 그 오타를 모든 값을 바인딩하는 catch-all로 읽어서 match가 완전한 것처럼 보이게 했습니다. 이제 머리는 match 대상 유니언의 실제 variant를 가리켜야 합니다. 그렇지 않으면 빌드가 <code>E0220</code>으로 멈추고 가장 가까운 실제 이름을 가리키며, 실제로 빠뜨린 variant도 바로 옆에 <code>E0200</code>으로 나타납니다."
     },
@@ -340,7 +340,7 @@
       "id": "h-e7f362ed",
       "kind": "html",
       "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
-      "tr": "",
+      "tr": "빌드가 멈추는 것은 이제 switch가 보호되기 때문입니다. 같은 <code>case</code> 레이블을 쓰게 되는 두 arm은 <code>E0305</code>입니다. 같은 태그를 두 번 사용하는 변환은 이제 빌드를 실패시킵니다.",
       "was_en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
       "was_tr": "빌드가 멈추는 것은 이제 switch가 보호되기 때문입니다. 같은 <code>case</code> 레이블을 쓰게 되는 두 arm은 두 번째 레이블이 절대 실행되지 않는 switch가 아니라 <code>E0305</code>입니다. 이 덕분에 이 종류의 문제가 조용하지 않고 요란해집니다. 같은 태그를 두 번 사용하는 변환은 런타임에 엉뚱한 arm을 고르는 대신 빌드를 실패시킵니다."
     },
@@ -348,7 +348,7 @@
       "id": "h-fe3ffd05",
       "kind": "html",
       "en": "Every import spelling keeps the check",
-      "tr": "",
+      "tr": "모든 import 표기에서 검사가 유지됩니다",
       "was_en": "Import spelling never turns the check off",
       "was_tr": "import 표기 방식이 검사를 끄는 일은 없습니다"
     },
@@ -392,7 +392,7 @@
       "id": "h-d166a56f",
       "kind": "html",
       "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Either form is now safe to pick. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "tr": "",
+      "tr": "이 문제는 그 import 목록에서 시작되었습니다. statechart 엔진의 모든 모듈에 직접 작성되어 있었고, 그 위에는 유니언의 생성자는 타입과 함께 들어오지 않는다는 주석이 있었습니다. 주석은 문법에 대해서는 맞았지만 이유에 대해서는 틀렸습니다. 목록이 있었던 이유는 더 짧은 표기가 검사를 꺼 버렸기 때문입니다. 끄는 것이 조용했기 때문에 아무도 알아채지 못했습니다. 이제 어느 형태를 골라도 안전합니다. 이름을 나열하는 형태는 처리하는 모든 variant를 import 목록에 두므로, <code>Equals</code>를 <code>grep</code>하면 찾을 수 있습니다. 한정된 형태는 각 arm에서 variant가 어느 모듈에서 왔는지 보여 줍니다. 어느 쪽도 검사를 잃지 않습니다.",
       "was_en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
       "was_tr": "이 문제는 그 import 목록에서 시작되었습니다. statechart 엔진의 모든 모듈에 직접 작성되어 있었고, 그 위에는 유니언의 생성자는 타입과 함께 들어오지 않는다는 주석이 달려 있었습니다. 주석은 문법에 대해서는 맞았지만 이유에 대해서는 틀렸습니다. 목록이 있었던 이유는 더 짧은 표기가 검사를 꺼 버렸기 때문이고, 끄는 것이 조용했기 때문에 아무도 알아채지 못했습니다. 이제 어느 형태를 고르느냐는 함정이 아니라 실제 선택입니다. 이름을 나열하는 형태는 처리하는 모든 variant를 import 목록에 두므로 <code>Equals</code>를 <code>grep</code>하면 찾을 수 있습니다. 한정된 형태는 각 arm에서 variant가 어느 모듈에서 왔는지 보여 줍니다. 어느 쪽도 검사를 잃지 않습니다."
     },
@@ -406,7 +406,7 @@
       "id": "h-ad7a7839",
       "kind": "html",
       "en": "Records cross too, since 0.1.58. A record keeps its field set, and a bad field is <code>E0210</code> naming the record.",
-      "tr": "",
+      "tr": "0.1.58부터는 레코드도 경계를 넘습니다. 레코드는 필드 집합을 유지하고, 잘못된 필드는 레코드 이름을 짚는 <code>E0210</code>입니다.",
       "was_en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
       "was_tr": "이제 레코드도 경계를 넘으며, 0.1.58까지는 그렇지 않았습니다. 따라서 레코드는 필드 집합을 유지하고, 잘못된 필드는 익명 모양에 대한 <code>tsc</code> 오류가 아니라 레코드 이름을 짚는 <code>E0210</code>입니다."
     },
@@ -432,7 +432,7 @@
       "id": "h-5dd0def4",
       "kind": "html",
       "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "tr": "",
+      "tr": "한 파일에서 선언하고 다른 파일에서 쓰는 타입은 아무 정보 없이 도착했고, 그 때문에 별개의 검사 두 개를 잃었습니다. 그 타입의 철자가 틀린 필드는 Glyph 오류를 전혀 내지 않았습니다. 그래서 <code>sheet.rowz</code>는 <code>tsc</code>까지 넘어갔고, 작성한 적도 없는 모양에 대한 TypeScript 메시지로 돌아왔습니다. 그리고 <code>for i, r in sheet.rows</code>는 <code>rows</code>가 배열인지 알 수 없어서 <code>Object.entries(sheet.rows)</code>를 생성했습니다. 그러면 <code>i</code>가 문자열 <code>\"0\"</code>에 바인딩됩니다. 그러면 <code>i + 1</code>은 더하기 대신 문자열을 이어 붙이고, <code>line 2</code>로 보고되어야 할 행이 <code>line 11</code>로 보고됩니다.",
       "was_en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
       "was_tr": "한 파일에서 선언하고 다른 파일에서 쓰는 타입은 아무 정보 없이 도착했고, 그 때문에 별개의 검사 두 개를 잃었습니다. 그 타입의 철자가 틀린 필드는 Glyph 오류를 전혀 내지 않았으므로 <code>sheet.rowz</code>는 <code>tsc</code>까지 넘어가서, 작성한 적도 없는 모양에 대한 TypeScript 메시지로 돌아왔습니다. 그리고 <code>for i, r in sheet.rows</code>는 <code>rows</code>가 배열인지 알 수 없어서 <code>sheet.rows.entries()</code> 대신 <code>Object.entries(sheet.rows)</code>를 생성했습니다. 그러면 <code>i</code>가 문자열 <code>\"0\"</code>에 바인딩됩니다. 그러면 <code>i + 1</code>은 더하기 대신 문자열을 이어 붙이고, <code>line 2</code>로 보고되어야 할 행이 <code>line 11</code>로 보고됩니다."
     },
@@ -440,7 +440,7 @@
       "id": "h-ed5e092e",
       "kind": "html",
       "en": "What matters is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "tr": "",
+      "tr": "중요한 것은 <code>tsc</code>가 어느 쪽을 잡느냐입니다. 그 인덱스에 대한 산술 연산은 잡지만, Glyph가 대신 바인딩한 변수에 대해 생성된 TypeScript 기준으로 오류를 보고합니다. 잡지 못하는 것은 숫자를 의도한 곳에 문자열이 받아들여지는 모든 곳입니다. 문자열 보간, 이어 붙이기, <code>record.get</code> 키 같은 곳입니다. 이런 코드는 두 검사기에서 모두 깔끔하게 컴파일되고 잘못된 숫자를 출력합니다. 이 프로젝트가 없애려는 바로 그 모양의 버그입니다. 그래서 이를 다시 들여오는 모듈 경계를 Glyph가 그냥 둘 수는 없습니다.",
       "was_en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
       "was_tr": "알아 둘 만한 부분은 <code>tsc</code>가 어느 쪽을 잡느냐입니다. 그 인덱스에 대한 산술 연산은 잡지만, Glyph가 대신 바인딩한 변수에 대해 생성된 TypeScript 기준으로 오류를 보고합니다. 잡지 못하는 것은 숫자를 의도한 곳에 문자열이 받아들여지는 모든 곳입니다. 문자열 보간, 이어 붙이기, <code>record.get</code> 키 같은 곳입니다. 이런 코드는 두 검사기에서 모두 깔끔하게 컴파일되고 잘못된 숫자를 출력합니다. 이 프로젝트가 없애려고 존재하는 바로 그 모양의 버그이므로, 이를 다시 들여오는 모듈 경계를 Glyph가 그냥 둘 수는 없습니다."
     },
@@ -460,7 +460,7 @@
       "id": "h-524cbf53",
       "kind": "html",
       "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, so it waits on a language decision.",
-      "tr": "",
+      "tr": "경계에서 여전히 멈추는 것이 하나 있습니다. <code>table.Row</code>가 필요한 곳에 <code>catalog.Sheet</code>를 넘기면 두 타입을 모두 짚는 E0211입니다. 하지만 <code>interface</code>의 멤버 목록은 경계를 넘지 않으므로, import한 인터페이스가 필요한 곳에 넘긴 레코드는 아무것과도 비교되지 않습니다. 레코드의 필드 집합과 같은 처리를 하면 구조적 만족의 의미가 조용히 바뀝니다. 그래서 언어 차원의 결정을 기다립니다.",
       "was_en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
       "was_tr": "경계에서 여전히 멈추는 것이 하나 있습니다. <code>table.Row</code>가 필요한 곳에 <code>catalog.Sheet</code>를 넘기면 두 타입을 모두 짚는 E0211이지만, <code>interface</code>의 멤버 목록은 경계를 넘지 않으므로 import한 인터페이스가 필요한 곳에 넘긴 레코드는 아무것과도 비교되지 않습니다. 레코드의 필드 집합과 같은 처리를 하면 구조적 만족이 무엇을 뜻하는지가 조용히 바뀌게 되는데, 이는 수정이 아니라 언어 차원의 결정입니다."
     },
@@ -474,7 +474,7 @@
       "id": "h-508912ba",
       "kind": "html",
       "en": "PII masking lives on the type too. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "",
+      "tr": "개인정보 마스킹도 타입에 있습니다. 타입에 <code>@redact fields: [ssn, dob]</code>를 붙이면 컴파일러가 그 필드를 가리는 <code>redact()</code>를 디스크립터에 생성합니다. 그래서 <code>json.stringify(User.redact(u))</code>는 그 필드를 유출할 수 없습니다.",
       "was_en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
       "was_tr": "\"관례가 아니라 타입 수준으로 만든다\"는 같은 원칙이 개인정보에도 적용됩니다. 타입에 <code>@redact fields: [ssn, dob]</code>를 붙이면 컴파일러가 그 필드를 가리는 <code>redact()</code>를 디스크립터에 생성하므로, <code>json.stringify(User.redact(u))</code>는 그 필드를 유출할 수 없습니다."
     },
@@ -488,7 +488,7 @@
       "id": "h-6d68b860",
       "kind": "html",
       "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
-      "tr": "",
+      "tr": "타입에 없는 필드를 지정하면 컴파일 오류(<code>E0219</code>)입니다.",
       "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
       "was_tr": "타입에 없는 필드를 지정하면 아무 일도 하지 않는 마스킹이 아니라 컴파일 오류(<code>E0219</code>)입니다."
     },
@@ -502,7 +502,7 @@
       "id": "h-eb5400a0",
       "kind": "html",
       "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears: at a direct <code>Instant.parse</code>, as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "tr": "",
+      "tr": "디스크립터는 타입이 선언한 검사를 끝까지 수행할 때만 가치가 있습니다. <code>where</code> 정제는 타입이 나타나는 모든 곳에서 조건식을 실행합니다. 직접 호출한 <code>Instant.parse</code>, 레코드 필드, <code>Array</code> 요소, <code>Option</code> payload, 유니언 variant 안, 그리고 <code>json.parse&lt;T&gt;</code>를 통해서도 마찬가지입니다.",
       "was_en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
       "was_tr": "디스크립터는 타입이 선언한 검사를 끝까지 수행할 때만 가치가 있습니다. <code>where</code> 정제는 직접 호출한 <code>Instant.parse</code>에서만이 아니라 타입이 나타나는 모든 곳에서 조건식을 실행합니다. 레코드 필드, <code>Array</code> 요소, <code>Option</code> payload, 유니언 variant 안, 그리고 <code>json.parse&lt;T&gt;</code>를 통해서도 마찬가지입니다."
     },
@@ -594,7 +594,7 @@
       "id": "h-5ee3b36b",
       "kind": "html",
       "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code>, the build fails.",
-      "tr": "",
+      "tr": "에이전트가 읽는 JSON 출력도 같은 판정을 보고합니다. <code>glyph build --json</code>은 진단 옆에 <code>examples</code> 객체를 담습니다. 실패하는 예제가 있으면 <code>ok</code>가 false가 되고 종료 코드가 0이 아닙니다. 0.1.43까지는 예제가 <code>--test</code>에서만 실행되었고, JSON 경로는 예제를 실행하기도 전에 반환했습니다. 그래서 에이전트가 읽을 수 있는 유일한 채널이, 자체 단언이 거짓인 프로젝트에 대해 <code>\"ok\": true</code>를 출력했습니다. <code>PATH</code>에 <code>tsx</code>가 없으면 빌드가 실패합니다.",
       "was_en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
       "was_tr": "에이전트가 읽는 JSON 출력도 같은 판정을 보고합니다. <code>glyph build --json</code>은 진단 옆에 <code>examples</code> 객체를 담고, 실패하는 예제가 있으면 <code>ok</code>가 false가 되고 종료 코드가 0이 아닙니다. 0.1.43까지는 예제가 <code>--test</code>에서만 실행되었고 JSON 경로는 예제를 실행하기도 전에 반환했으므로, 에이전트가 읽을 수 있는 유일한 채널이 자체 단언이 거짓인 프로젝트에 대해 <code>\"ok\": true</code>를 출력했습니다. <code>PATH</code>에 <code>tsx</code>가 없으면 검사하지도 않은 통과를 보고하는 대신 빌드가 실패합니다."
     },
@@ -620,7 +620,7 @@
       "id": "h-0f3fecbf",
       "kind": "html",
       "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application. They are the same failure in three places: the types said one thing and the program did another.",
-      "tr": "",
+      "tr": "이것들은 모두 깔끔하게 컴파일되고 <code>tsc --strict</code>를 통과했으며, 모두 애플리케이션을 작성하면서 발견했습니다. 세 곳에서 나타난 같은 실패입니다. 타입은 한 가지를 말했고 프로그램은 다른 일을 했습니다.",
       "was_en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
       "was_tr": "이것들은 모두 깔끔하게 컴파일되고 <code>tsc --strict</code>를 통과했으며, 모두 컴파일러를 읽어서가 아니라 애플리케이션을 작성하면서 발견했습니다. 세 곳에서 나타난 같은 실패입니다. 타입은 한 가지를 말했고 프로그램은 다른 일을 했습니다."
     },
@@ -730,7 +730,7 @@
       "id": "h-ccfbd9b9",
       "kind": "html",
       "en": "It now names the variant you have not handled.",
-      "tr": "",
+      "tr": "이제 처리하지 않은 variant를 짚어 줍니다.",
       "was_en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
       "was_tr": "이제 처리하지 않은 variant를 짚어 주며, 이는 검사를 끄라는 조언이 아니라 검사를 만족시키라는 조언입니다."
     },
@@ -840,7 +840,7 @@
       "id": "h-f823fa0c",
       "kind": "html",
       "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence is the whole check.",
-      "tr": "",
+      "tr": "요구하는 수정은 어차피 작성했을 분리입니다. 모든 필드를 검사할 수 있는 wire 타입을 두고, 그로부터 도메인 레코드를 만드는 것입니다. <code>unknown</code>은 이 검사에 걸리지 않습니다. 아무것도 주장하지 않으며, 존재 여부가 검사의 전부이기 때문입니다.",
       "was_en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
       "was_tr": "요구하는 수정은 어차피 작성했을 분리입니다. 모든 필드를 검사할 수 있는 wire 타입을 두고, 그로부터 도메인 레코드를 만드는 것입니다. <code>unknown</code>은 이 검사에 걸리지 않습니다. 아무것도 주장하지 않으며, 존재 여부가 정말로 검사의 전부이기 때문입니다."
     },
@@ -992,7 +992,7 @@
       "id": "h-1c0240b8",
       "kind": "html",
       "en": "A typo'd variant arm caught as a compile error, with a nearest-variant suggestion",
-      "tr": "",
+      "tr": "오타 난 variant arm을 가장 가까운 variant 제안과 함께 컴파일 오류로 잡음",
       "was_en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
       "was_tr": "오타 난 variant arm을 조용한 catch-all 대신 가장 가까운 variant 제안과 함께 컴파일 오류로 잡음"
     },
@@ -1006,7 +1006,7 @@
       "id": "h-4b343aca",
       "kind": "html",
       "en": "Two arms that would answer the same tag refused as <code>E0305</code>",
-      "tr": "",
+      "tr": "같은 태그에 답하는 두 arm을 <code>E0305</code>로 거부",
       "was_en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
       "was_tr": "같은 태그에 답하는 두 arm을 하나가 조용히 이기게 두지 않고 <code>E0305</code>로 거부"
     },
@@ -1194,7 +1194,7 @@
       "id": "h-59b3625d",
       "kind": "html",
       "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code>, so the missing <code>Y</code> goes unreported. No type parameter is involved. That is the next thing to deepen.",
-      "tr": "",
+      "tr": "타입 매개변수가 검사를 꺼 버리곤 했습니다. 0.1.90까지 <code>Tree&lt;K&gt;</code>에 대한 <code>match</code>는 variant를 빠뜨려도 깔끔하게 빌드되고 <code>tsc --strict</code>를 통과한 뒤 런타임에 예외를 던질 수 있었습니다. <code>Tree</code>에 대한 같은 match는 <code>E0200</code>이었습니다. 이는 자기 모듈이 선언한 유니언에 대해서는 막혔고, 0.1.95부터는 import한 유니언에 대해서도 막혔습니다. import 경로에서 아직 얕은 것은 깊이입니다. import한 유니언에 대해 실행되는 검사는 variant의 payload 안을 들여다보지 않습니다. 그래서 payload 자체가 유니언인 import한 유니언에 대한 <code>B(X)</code>는 모든 <code>B</code>에 매칭되고, 빠진 <code>Y</code>는 보고되지 않습니다. 여기에는 타입 매개변수가 관여하지 않습니다. 이것이 다음으로 깊게 할 부분입니다.",
       "was_en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
       "was_tr": "타입 매개변수가 검사를 꺼 버리곤 했습니다. 0.1.90까지 <code>Tree&lt;K&gt;</code>에 대한 <code>match</code>는 variant를 빠뜨려도 깔끔하게 빌드되고 <code>tsc --strict</code>를 통과한 뒤 런타임에 예외를 던질 수 있었는데, <code>Tree</code>에 대한 같은 match는 <code>E0200</code>이었습니다. 이는 자기 모듈이 선언한 유니언에 대해서는 막혔고, 0.1.95부터는 import한 유니언에 대해서도 막혔습니다. import 경로에서 여전히 얕은 것은 관문이 아니라 깊이입니다. import한 유니언에 대해 실행되는 검사는 variant의 payload 안을 들여다보지 않으므로, payload 자체가 유니언인 import한 유니언에 대한 <code>B(X)</code>는 빠진 <code>Y</code>를 보고하지 않고 모든 <code>B</code>에 매칭되며, 여기에는 타입 매개변수가 관여하지 않습니다. 이것이 다음으로 깊게 할 부분입니다."
     },
@@ -1280,7 +1280,7 @@
       "id": "h-deda3439",
       "kind": "html",
       "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>). Materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "tr": "",
+      "tr": "다른 Glyph 모듈에서 import한 타입은 이제 자신의 디스크립터로 검증되며, 필드 위치의 <code>where</code> 정제도 마찬가지입니다. 평범한 <code>.d.ts</code>에서 import한 타입에는 검증에 쓸 디스크립터가 없고, 그런 타입을 담은 레코드에 대한 <code>parse</code>는 이제 거부됩니다(<code>E0304</code>). 검증되는 타입을 얻으려면 <code>glyph gen dts</code>로 실체화하세요.",
       "was_en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
       "was_tr": "다른 Glyph 모듈에서 import한 타입은 이제 자신의 디스크립터로 검증되며, 필드 위치의 <code>where</code> 정제도 마찬가지입니다. 평범한 <code>.d.ts</code>에서 import한 타입에는 검증에 쓸 디스크립터가 없고, 그런 타입을 담은 레코드에 대한 <code>parse</code>는 이제 검사하지도 않은 성공을 보고하는 대신 거부됩니다(<code>E0304</code>). 검증되는 타입을 얻으려면 <code>glyph gen dts</code>로 실체화하세요."
     },
@@ -1300,7 +1300,7 @@
       "id": "h-944c38a1",
       "kind": "html",
       "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design. Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "tr": "",
+      "tr": "<code>string</code>, <code>number</code>, <code>bool</code>, <code>Array&lt;T&gt;</code>에 대한 멤버 접근과 호출은 설계상 <code>tsc</code>에 맡깁니다. Glyph는 거기서 원시 JS 멤버를 허용하므로 <code>s.length</code>와 <code>xs.length</code>는 컴파일되고 <code>tsc --strict</code>를 통과합니다. 빠져 있는 것은 <code>tsc</code>를 실행하지 않는 네 곳의 진단입니다. <code>glyph check --no-tsc</code>, 언어 서버, MCP 서버, 플레이그라운드입니다.",
       "was_en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
       "was_tr": "<code>string</code>, <code>number</code>, <code>bool</code>, <code>Array&lt;T&gt;</code>에 대한 멤버 접근과 호출은 구멍이 아니라 설계상 <code>tsc</code>에 맡겨집니다. Glyph는 거기서 원시 JS 멤버를 허용하므로 <code>s.length</code>와 <code>xs.length</code>는 컴파일되고 <code>tsc --strict</code>를 통과합니다. 빠져 있는 것은 <code>tsc</code>를 실행하지 않는 네 곳, 즉 <code>glyph check --no-tsc</code>, 언어 서버, MCP 서버, 플레이그라운드에서의 진단입니다."
     },
@@ -1314,7 +1314,7 @@
       "id": "h-eea9e9d4",
       "kind": "html",
       "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build. That is deliberate, and it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "tr": "",
+      "tr": "예제 러너는 <code>tsx</code>를 셸로 호출합니다. 그래서 예제가 있는데 <code>PATH</code>에 <code>tsx</code>가 없는 프로젝트는 빌드가 실패합니다. 의도한 것이며, 오프라인 빌드에는 <code>tsx</code>를 설치하거나 <code>--no-test</code>를 써야 합니다.",
       "was_en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
       "was_tr": "예제 러너는 <code>tsx</code>를 셸로 호출하므로, 예제가 있는데 <code>PATH</code>에 <code>tsx</code>가 없는 프로젝트는 조용히 건너뛰지 않고 빌드가 실패합니다. 의도한 것이지만, 오프라인 빌드에는 <code>tsx</code>를 설치하거나 <code>--no-test</code>를 써야 한다는 뜻입니다."
     },

@@ -1,7 +1,7 @@
 ---
 title: 검색 용이성 · 이름 하나에 위치 하나 · Glyph
 description: Glyph의 두 번째 기둥: 모든 심볼은 선언 위치에서 형태가 하나입니다. 오버로드, 데코레이터, 네임스페이스 병합, barrel 재export가 없으므로 grep으로 찾을 수 있습니다.
-source_hash: 9c3cf289350d83ef
+source_hash: a1e5810755729a98
 prev: /pillars/verifiability/ | &larr; 이전 기둥 | 검증 가능성: 런타임에도 참
 next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 바꾸면 diff도 한 줄
 ---
@@ -9,7 +9,7 @@ next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 
       <h1 class="q-title">검색 용이성</h1>
 
       <p class="short-answer">
-        <strong>이름 하나에 위치 하나.</strong> 모든 심볼은 선언된 자리에서 문법 형태가 정확히 하나이므로, 평범한 <code>grep</code>이 언제나 정의를 찾습니다. 인덱스도, 언어 서버도, 운도 필요 없습니다.
+        <strong>이름 하나에 위치 하나.</strong> 모든 심볼은 선언된 자리에서 문법 형태가 정확히 하나이므로, 평범한 <code>grep</code>이 인덱스나 언어 서버 없이 정의를 찾습니다.
       </p>
 
       <figure class="ak-hero">
@@ -51,14 +51,14 @@ next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">오버로드, 데코레이터, 병합, 확장, barrel</span></summary><div class="body">
         <p>
-          언어가 심볼 하나를 여러 곳에 흩어 놓는 방법을 여섯 가지쯤 제공합니다. 오버로드는 함수를 여러 시그니처로 나누고, 데코레이터는 함수를 다른 것으로 감싸고, <code>namespace</code>와 <code>interface</code> 병합은 타입을 여러 파일에 흩어 놓고, <code>declare module</code>은 소유하지 않은 코드를 확장하고, barrel <code>index.ts</code> 파일은 모든 것을 재export해서 import하는 경로가 실제로 무언가가 있는 곳이 아니게 만듭니다.
+          언어가 심볼 하나를 여러 곳에 흩어 놓는 방법을 여섯 가지쯤 제공합니다. 오버로드는 함수를 여러 시그니처로 나눕니다. 데코레이터는 함수를 다른 것으로 감쌉니다. <code>namespace</code>와 <code>interface</code> 병합은 타입을 여러 파일에 흩어 놓습니다. <code>declare module</code>은 소유하지 않은 코드를 확장합니다. barrel <code>index.ts</code> 파일은 모든 것을 재export해서, import하는 경로가 무언가가 있는 곳이 아니게 만듭니다.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           사람은 LSP와 손에 익은 습관으로 버팁니다. <strong>에이전트</strong>는 grep합니다. 저장소를 텍스트로 읽는데, 이런 구문 하나하나가 코드가 어디 있는지에 대해 텍스트가 거짓말하는 곳입니다.
       </p></div>
       <p class="ak-lede">
-          Glyph는 이것들을 없앱니다. 그 결과 검색이 휴리스틱이 아니라 믿을 수 있는 기본 도구인 언어가 됩니다.
+          Glyph는 이것들을 없앱니다. 그래서 Glyph에서는 검색을 믿을 수 있습니다.
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> 선언 하나, 형태 하나<a class="ak-anchor" href="#one-declaration-one-form" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -82,7 +82,7 @@ next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>그래서 import는 심볼이 실제로 있는 모듈을 가리킵니다. 경로가 <em>곧</em> 주소입니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>그래서 import는 심볼이 있는 모듈을 가리킵니다. 경로가 <em>곧</em> 주소입니다.</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> 동작을 숨겨서 붙이는 방법 없음<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -92,7 +92,7 @@ next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> 변경도 grep할 수 있습니다<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          검색 용이성은 정의를 찾는 것만이 아니라 <em>효과</em>를 찾는 것이기도 합니다. 공유 상태는 <code>std/store</code>에 있고, 그에 대한 모든 변경은 <code>.set(</code>이나 <code>.update(</code> 호출 그대로입니다.
+          검색 용이성은 정의뿐 아니라 <em>효과</em>에도 적용됩니다. 공유 상태는 <code>std/store</code>에 있고, 그에 대한 모든 변경은 <code>.set(</code>이나 <code>.update(</code> 호출 그대로입니다.
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -101,17 +101,17 @@ next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>그래서 파일 곳곳에 흩어진 대입을 찾아다니는 대신 검색 한 번으로 상태 하나의 쓰기 창구 전체를 나열할 수 있습니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>그래서 검색 한 번으로 상태 하나의 쓰기 창구 전체를 나열할 수 있습니다.</p></div>
 
         <p class="pull-quote">
-          코드베이스의 <strong>텍스트가 구조에 대해 사실을 말할 때</strong> grep할 수 있습니다. 여기 있는 모든 제약(이름마다 형태 하나, 재export 없음, 병합 없음)은 검색이 단서가 아니라 답을 돌려주게 하려고 있습니다.
+          코드베이스의 <strong>텍스트가 구조에 대해 사실을 말할 때</strong> grep할 수 있습니다. 여기 있는 모든 제약(이름마다 형태 하나, 재export 없음, 병합 없음)은 검색이 답을 돌려주게 하려고 있습니다.
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">벤치마크: 준비 중<a class="ak-anchor" href="#the-benchmark-coming" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          이 주장을 측정할 수 있는 형태는 정밀도입니다. 어떤 심볼에 대해 평범한 grep 결과 중 실제로 찾던 것의 비율은 얼마이고, 에이전트가 정의에 닿기까지 몇 단계가 걸리는가.
+          이 주장을 측정할 수 있는 형태는 정밀도입니다. 어떤 심볼에 대해 평범한 grep 결과 중 찾던 것의 비율은 얼마이고, 에이전트가 정의에 닿기까지 몇 단계가 걸리는가.
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph는 아직 실제 환경에서 쓰이지 않으므로 아래 차트는 자리 표시이며, 측정할 실제 코드베이스가 생기면 실제 숫자로 채워집니다.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph는 아직 실제 환경에서 쓰이지 않습니다. 그래서 아래 차트는 측정할 Glyph 코드베이스가 생길 때까지 자리 표시입니다.</p></div>
       <div class="chart">
         <span class="label">정의에 대한 grep 정밀도 &middot; 높을수록 좋음</span>
         <h3>TypeScript와 Glyph 비교</h3>
@@ -124,11 +124,11 @@ next: /pillars/abstraction/ | 다음 기둥 &rarr; | diff 안정성: 한 줄을 
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">대기 중</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">아직 측정하지 않음</span> 실제 Glyph 코드베이스가 생기는 대로 grep 정밀도와 정의까지의 단계 수를 보고하고, 결과가 어떻든 여기에 숫자를 공개하겠습니다.
+          <span class="h">아직 측정하지 않음</span> 실제 환경에서 쓰이는 Glyph 코드베이스가 생기면 grep 정밀도와 정의까지의 단계 수를 숫자가 어떻든 여기에 공개하겠습니다.
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          효과는 규모와 자율성에 따라 커집니다. 사람은 코드베이스의 숨은 곳을 배우지만, 처음 보는 에이전트는 그렇지 않습니다. 검색 용이성 덕분에 도구(또는 새 팀원)가 저장소를 실제 모습 그대로 읽으며 탐색할 수 있습니다.
+          효과는 규모와 자율성에 따라 커집니다. 사람은 코드베이스의 숨은 곳을 배우지만, 처음 보는 에이전트는 그렇지 않습니다. 검색 용이성 덕분에 도구(또는 새 팀원)가 저장소를 읽으며 탐색할 수 있습니다.
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">"lint 규칙으로 오버로드와 데코레이터를 금지할 수 있다"<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

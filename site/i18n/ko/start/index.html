@@ -1,7 +1,7 @@
 ---
 title: 여기서 시작하기 · 10분 만에 작성하는 첫 Glyph 프로그램 · Glyph
 description: npx로 Glyph 프로젝트를 만들고, 실행하고, 일부러 깨뜨린 뒤 컴파일러 오류를 읽고 고쳐 봅니다. 10분이면 되고, 전역으로 설치하는 것은 없습니다.
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; 홈 | 에이전트가 몰래 깨뜨릴 수 없는 TypeScript
 next: /answers/verifiability/ | 다음 &rarr; | 에이전트가 내 코드를 조용히 깨뜨리는 것을 무엇이 막아 주나요?
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; 생성된 파일 살펴보기</h2>
-        <p><code>glyph init</code>은 바로 실행할 수 있는 시작 프로젝트를 만듭니다. <code>src/main.glyph</code>, 타입이 있는 npm 패키지는 여기에 아무것도 필요 없고 이 디렉터리는 타입을 제공하지 않는 패키지를 위한 곳이라고 설명하는 <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, 그리고 코딩 에이전트가 스스로 읽는 파일 두 개입니다. 전체 언어 레퍼런스를 위해 <code>glyph llms</code>를 가리키는 <code>AGENTS.md</code>와, 에이전트가 타입과 참조를 검색하는 대신 컴파일러에 물어볼 수 있도록 <code>glyph mcp</code>를 등록하는 <code>.mcp.json</code>입니다. 이미 있는 프로젝트에서는 <code>glyph agents</code>가 이 두 파일을 작성합니다. <code>package.json</code>은 컴파일러, <code>typescript</code>, <code>tsx</code>를 <code>devDependencies</code>에 고정하므로, 프로젝트를 클론한 사람은 누구나 전역 설치 없이 <code>npm install</code>만으로 빌드할 수 있습니다.</p>
+        <p><code>glyph init</code>은 바로 실행할 수 있는 시작 프로젝트를 만듭니다. <code>src/main.glyph</code>, <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, <code>.vscode/extensions.json</code>, 그리고 코딩 에이전트가 스스로 읽는 파일 두 개입니다. <code>src/.types/</code> 디렉터리는 타입을 제공하지 않는 npm 패키지를 위한 곳이며, 타입이 있는 패키지는 여기에 아무것도 필요 없다고 README가 설명합니다. <code>.vscode/extensions.json</code>이 있으면 폴더를 열 때 VS Code가 Glyph 확장을 제안합니다. <code>AGENTS.md</code>는 전체 언어 레퍼런스로 <code>glyph llms</code>를 가리키고, <code>.mcp.json</code>은 <code>glyph mcp</code>를 등록해서 에이전트가 타입과 참조를 컴파일러에 물어볼 수 있게 합니다. 이미 있는 프로젝트에서는 <code>glyph agents</code>가 이 두 파일을 작성합니다. <code>package.json</code>은 컴파일러, <code>typescript</code>, <code>tsx</code>를 <code>devDependencies</code>에 고정합니다. 그래서 프로젝트를 클론한 사람은 누구나 전역 설치 없이 <code>npm install</code>만으로 빌드할 수 있습니다.</p>
         <p><code>src/main.glyph</code>를 열어 보세요. hello-world 프로그램입니다.</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          이것이 핵심 루프입니다. 작성하고, 실행하고, 무언가 잘못되면 코드가 배포되기 전에 컴파일러가 무엇이 잘못됐고 어떻게 고치는지 정확히 알려 줍니다.
+          이것이 핵심 루프입니다. 작성하고 실행합니다. 무언가 잘못되면 코드가 배포되기 전에 컴파일러가 무엇이 잘못됐고 어떻게 고치는지 알려 줍니다.
         </p>
       </div>

@@ -1,7 +1,7 @@
 ---
 title: 컴파일러가 에이전트에게 고치는 방법을 알려 주나요? · Glyph
 description: 각 진단에는 타입, 문제가 된 심볼, 가능한 대안이 담기고, 컴파일러가 스스로 결정할 수 있는 수정은 glyph fix가 직접 씁니다.
-source_hash: 37346a8df9ab464e
+source_hash: 3198dfa6c2e0c222
 prev: /answers/ask-the-compiler/ | &larr; 이전 | 에이전트가 코드를 쓰기 전에 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요?
 next: /answers/generated-docs/ | 다음 &rarr; | 에이전트가 읽는 문서는 생성된 것인가요, 사람이 써서 낡은 것인가요?
 ---
@@ -88,7 +88,7 @@ next: /answers/generated-docs/ | 다음 &rarr; | 에이전트가 읽는 문서�
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>constraints</code></b><code>constraints</code>는 수정 방법이 아닙니다. 각각은 컴파일러가 이미 강제하는 것이며, 진단을 만족시키는 편집이 그 뒤의 보장을 깨뜨리지 않도록 적어 둔 것입니다.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b><code>symbols</code></b><code>symbols</code>는 진단이 언급한 모든 심볼에 대한 <code>glyph_symbol</code> 응답이므로, 에이전트의 다음 편집에 두 번째 호출이 필요 없습니다.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>모든 키는 항상 있습니다. 컴파일러가 갖고 있지 않은 사실은 키가 빠지는 대신 명시적인 <code>null</code>로 오므로, 없음은 모든 코드에서, CLI와 MCP 모두에서 한 가지로만 표기됩니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>모든 키는 항상 있습니다. 컴파일러가 갖고 있지 않은 사실은 명시적인 <code>null</code>로 옵니다. 그래서 없음은 모든 코드에서, CLI와 MCP 모두에서 한 가지로만 표기됩니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">이어지는 주소, else 제약, symbols_absent</span></summary><div class="body">
         <p>
           둘 다 다른 도구가 받는 주소이므로, 아무것도 다시 계산하지 않고 답을 이어 갈 수 있습니다.
@@ -126,7 +126,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           그래서 이 규칙은 거절하고 case를 짚어 줍니다. arm을 쓰는 데 필요한 것은 모두 위의 <code>--agent</code> 응답에 이미 있습니다. <code>missing_variants</code>와, <code>symbols</code> 아래에 있는 각 variant의 <code>construct</code> 표기입니다. arm은 컴파일러가 동작을 추론할 수 없는 다른 모든 코드와 마찬가지로 여러분이나 에이전트가 씁니다.
         </p>
         <p>
-          <code>glyph fix</code>가 쓰는 것은 추측 없이 쓰고, 답을 정할 수 없는 모든 규칙은 적용한 내용과 같은 출력에 거절과 이유를 표시합니다. 오타와 한 글자 차이인 필드가 두 개면 하나가 아니라 둘이며, 하나를 고르는 대신 그렇다고 말합니다.
+          <code>glyph fix</code>는 쓰는 것을 추측 없이 씁니다. 답을 정할 수 없는 모든 규칙은 적용한 내용과 같은 출력에 거절과 이유를 표시합니다. 오타와 한 글자 차이인 필드가 두 개면 그렇다고 말하고, 어느 쪽도 고르지 않습니다.
         </p>
       </div></details>
 
@@ -134,7 +134,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <p class="ak-lede">
         <code>glyph --explain &lt;CODE&gt; --json</code>은 자세한 설명, 한 줄짜리 <code>help</code>, 문서 URL, 그리고 컴파일러의 negative 코퍼스에 있는 잘못된 프로그램과 이 컴파일러가 그 프로그램에 대해 내는 진단을 짝지어 답합니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>진단은 저장된 것이 아니라 요청할 때 컴파일되므로, 컴파일러가 실제로 하는 말과 어긋날 수 없습니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>진단은 요청할 때 컴파일되므로, 컴파일러가 오늘 하는 말과 같습니다.</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -162,10 +162,10 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
   }
 }</pre>
       </div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>코퍼스가 다루지 않는 코드는 지어낸 예제 대신 <code>counter_example: null</code>과 코퍼스에 해당 사례가 없다는 문장과 함께 돌아옵니다. 코퍼스는 자신이 다루는 것만 주장하고 나머지에 대해서는 아무것도 주장하지 않습니다.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>코퍼스가 다루지 않는 코드는 <code>counter_example: null</code>과 함께 돌아오며, 코퍼스에 해당 사례가 없다는 문장이 붙습니다. 코퍼스는 자신이 다루는 것만 주장하고 나머지에 대해서는 아무것도 주장하지 않습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">glyph llms --negative로 보는 코퍼스 전체</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code>은 코드마다 사례 하나를 줍니다. 코퍼스 전체도 읽을 수 있습니다. <code>glyph llms --negative E0200</code>은 그 코드를 일으키는 모든 잘못된 프로그램을 요청할 때 각각 컴파일해서 출력하고, 두 번째 코퍼스에 <code>tsc --strict</code>는 받아들이지만 Glyph는 거부하는 프로그램 쌍이 있으면 그것도 함께 돌려줍니다. 코드를 지정하지 않으면 코드 70개 중 46개에 걸친 사례 102개를 나열하고 사례가 없는 24개를 짚어 주므로, 커버리지를 돌아온 결과에서 추론하지 않고 명시합니다. 이것과 컴파일러가 자신에 대해 공개하는 나머지는 <a href="/answers/generated-docs/">별도 페이지</a>에 있습니다.
+          <code>glyph --explain</code>은 코드마다 사례 하나를 줍니다. 코퍼스 전체도 읽을 수 있습니다. <code>glyph llms --negative E0200</code>은 그 코드를 일으키는 모든 잘못된 프로그램을 출력하며, 각각 요청할 때 컴파일합니다. 두 번째 코퍼스에 <code>tsc --strict</code>는 받아들이지만 Glyph는 거부하는 프로그램 쌍이 있으면 그것도 함께 돌려줍니다. 코드를 지정하지 않으면 코드 70개 중 46개에 걸친 사례 102개를 나열하고, 사례가 없는 24개를 짚어 줍니다. 이것과 컴파일러가 자신에 대해 공개하는 나머지는 <a href="/answers/generated-docs/">별도 페이지</a>에 있습니다.
         </p>
       </div></details>
 
@@ -176,7 +176,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">모든 진단에는 <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>, <code>related</code>, <code>module</code>, <code>file</code>, <code>explain</code>이 있으며, 컴파일러가 그런 사실을 갖고 있지 않으면 각각 명시적인 <code>null</code>입니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>모든 진단에는 <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>(오류가 발생한 곳에서 설정되며, <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code>, <code>exports</code> 중 무엇을 나열하는지 <code>alternatives_kind</code>가 알려 줍니다), <code>related</code>, <code>module</code>, <code>file</code>, <code>explain</code>이 있으며, 다시 계산하지 않고 컴파일러가 낸 오류에서 채우고, 컴파일러가 그런 사실을 갖고 있지 않으면 각각 명시적인 <code>null</code>입니다.</p>
+                <p>모든 진단에는 <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>, <code>related</code>, <code>module</code>, <code>file</code>, <code>explain</code>이 있습니다. <code>alternatives_kind</code>는 이 목록이 <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code>, <code>exports</code> 중 무엇을 나열하는지 알려 주며, 오류가 발생한 곳에서 설정됩니다. 값은 컴파일러가 낸 오류에서 채우고, 컴파일러가 그런 사실을 갖고 있지 않으면 각각 명시적인 <code>null</code>입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code>은 해석 루트 기준의 상대 경로이고 보고서가 <code>project_root</code>에 그 루트를 담으므로 바로 열 수 있습니다.</span></span></li>
@@ -189,9 +189,9 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 한계</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0211</code>의 <code>cause</code>는 <code>null</code>입니다. 호출 인자에서 문제가 된 심볼은 매개변수인데, <code>module::fn.param</code>은 식별자 어휘로 표현할 수 없으므로 null은 누락이 아니라 의도한 것입니다.</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0211</code>의 <code>cause</code>는 <code>null</code>입니다. 호출 인자에서 문제가 된 심볼은 매개변수인데, <code>module::fn.param</code>은 식별자 어휘로 표현할 수 없습니다. 그래서 null은 의도한 것입니다.</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">반례의 <code>corrected</code>는 항상 <code>null</code>입니다. negative 코퍼스는 사례에 수정된 프로그램을 짝짓지 않고, 코드 70개 중 24개에는 사례가 아예 없기 때문입니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code>는 규칙 세 가지만 쓰고, 비망라적 <code>match</code>에 대해서는 arm을 쓰지 않습니다. 그것은 진단에 담긴 case와 패턴을 가지고 여러분이나 에이전트가 쓰도록 남겨 둡니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code>는 규칙 세 가지를 씁니다. 비망라적 <code>match</code>에 대해서는 arm을 쓰지 않습니다. 그것은 여러분이나 에이전트에게 남겨 두며, 진단에 case와 패턴이 담겨 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">거절하는 것은 모두 분명히 밝힙니다.</span></span></li>
           </ul>
         </section>

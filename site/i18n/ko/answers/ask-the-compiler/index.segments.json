@@ -182,7 +182,7 @@
       "id": "h-b07b400a",
       "kind": "html",
       "en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent can tell whether a missing answer means the symbol has none or the tool didn't look.",
-      "tr": "",
+      "tr": "키가 null이면 반드시 그 이유를 말하는 <code>&lt;key&gt;_absent</code> 문장이 함께 옵니다. 그래서 에이전트는 빠진 답이 심볼에 그것이 없다는 뜻인지, 도구가 보지 않았다는 뜻인지 구분할 수 있습니다.",
       "was_en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.",
       "was_tr": "키가 null이면 반드시 그 이유를 말하는 <code>&lt;key&gt;_absent</code> 문장이 함께 있으므로, 에이전트는 빠진 답이 심볼에 그것이 없다는 뜻인지 도구가 보지 않았다는 뜻인지 추측할 필요가 없습니다."
     },
@@ -250,7 +250,7 @@
       "id": "h-286712db",
       "kind": "html",
       "en": "The verdict is called <code>COMPATIBLE</code> because <code>SAFE</code> already means something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "tr": "",
+      "tr": "판정 이름이 <code>COMPATIBLE</code>인 이유는 <code>SAFE</code>가 이미 다른 뜻이기 때문입니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서 두 타입을 다룹니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 나옵니다. 값을 반환하는 함수가 선언된 곳에 <code>void</code>를 반환하는 함수가 오면 이 판정이 나옵니다. 관계가 <code>void</code> 반환을 건너뛰기 때문입니다. 그 밖에는 0.1.185부터 두 함수 타입을 모두 비교합니다. 종류, 매개변수 개수, 각 매개변수, 반환값입니다.",
       "was_en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
       "was_tr": "단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 값을 반환하는 함수가 선언된 곳에 <code>void</code>를 반환하는 함수가 오면 이렇게 돌아오는데, 관계가 <code>void</code> 반환을 건너뛰기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다. 그 밖에는 0.1.185부터 두 함수 타입을 종류, 매개변수 개수, 각 매개변수, 반환값까지 모두 비교합니다."
     },
@@ -312,7 +312,7 @@
       "id": "h-64705b9f",
       "kind": "html",
       "en": "An agent about to write an import can ask the compiler what is on the other side.",
-      "tr": "",
+      "tr": "import를 쓰려는 에이전트는 반대편에 무엇이 있는지 컴파일러에 물어볼 수 있습니다.",
       "was_en": "An agent about to write an import can ask what is on the other side instead of opening the file.",
       "was_tr": "import를 쓰려는 에이전트는 파일을 여는 대신 반대편에 무엇이 있는지 물어볼 수 있습니다."
     },
@@ -332,7 +332,7 @@
       "id": "h-21a605c3",
       "kind": "html",
       "en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "tr": "",
+      "tr": "<b>glyph_exports</b><code>glyph_exports</code>는 모듈이 import하는 쪽에 무엇을 보여 주는지 컴파일러 자체의 export 쿼리로 답합니다. 모든 <code>pub</code> 선언과 <code>pub</code> 유니언이 끌어올리는 모든 variant가 나오며, 각 항목에는 식별자, 종류, 시그니처가 있습니다.",
       "was_en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
       "was_tr": "<b>glyph_exports</b><code>glyph_exports</code>는 모듈이 import하는 쪽에 무엇을 보여 주는지를 스캔이 아니라 컴파일러 자체의 export 쿼리로 답합니다. 모든 <code>pub</code> 선언과 <code>pub</code> 유니언이 끌어올리는 모든 variant가 식별자, 종류, 시그니처를 가진 항목으로 나옵니다."
     },
@@ -424,7 +424,7 @@
       "id": "h-5d3545dc",
       "kind": "html",
       "en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason.",
-      "tr": "",
+      "tr": "식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>입니다. resolver가 이를 등록하는 모듈이고, emitter가 import를 쓰는 모듈입니다. 그래서 <code>glyph query symbol --entity std/result::Result</code>는 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>glyph query exports --module std/result</code>는 공개 표면을 나열합니다. 이에 대한 <code>E0200</code>은 <code>cause</code>에 그 식별자를 담습니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 그 이유와 함께 null입니다.",
       "was_en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
       "was_tr": "식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, 이는 resolver가 등록하는 모듈이자 emitter가 import를 쓰는 모듈입니다. 그래서 <code>glyph query symbol --entity std/result::Result</code>는 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>glyph query exports --module std/result</code>는 그 공개 표면을 나열하며, 이에 대한 <code>E0200</code>은 <code>cause</code>에 그 식별자를 담습니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 빠지는 대신 그 이유와 함께 null입니다."
     },
@@ -486,7 +486,7 @@
       "id": "h-aec29761",
       "kind": "html",
       "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "",
+      "tr": "<code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고 개수만 셉니다.",
       "was_en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
       "was_tr": "<code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고, 대신 개수를 셉니다."
     },
@@ -500,7 +500,7 @@
       "id": "h-0aeadba9",
       "kind": "html",
       "en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "tr": "",
+      "tr": "쓰기 쪽은 명령줄의 <code>glyph fix</code>이며, 세 가지를 고칩니다. 사용하지 않는 import, 검사기가 정확히 하나의 제안을 가진 arm 머리, 선언된 필드 중 정확히 하나와 한 글자 차이인 필드 이름입니다.",
       "was_en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
       "was_tr": "쓰기 쪽은 명령줄의 <code>glyph fix</code>이며, 요청하는 무엇이든이 아니라 세 가지만 고칩니다. 사용하지 않는 import, 검사기가 정확히 하나의 제안을 가진 arm 머리, 그리고 선언된 필드 중 정확히 하나와 한 글자 차이인 필드 이름입니다."
     },
@@ -526,7 +526,7 @@
       "id": "h-c3919b94",
       "kind": "html",
       "en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code>.",
-      "tr": "",
+      "tr": "<code>glyph_diagnostics</code>는 <code>glyph check</code>가 하는 검사 세 가지를 건너뜁니다. <code>tsc</code>, 존재하지 않는 모듈을 import할 때의 <code>E0104</code> 검사(빌드가 보는 <code>node_modules</code>가 필요합니다), 실패하는 <code>@example</code>에 대한 <code>E0400</code>(생성된 프로젝트를 실행해야 합니다)입니다. 세 가지 모두 <code>not_run</code>에 적습니다.",
       "was_en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.",
       "was_tr": "<code>glyph_diagnostics</code>는 <code>glyph check</code>가 하는 검사 세 가지를 건너뜁니다. <code>tsc</code>, 빌드가 보는 <code>node_modules</code>가 필요한, 존재하지 않는 모듈을 import할 때의 <code>E0104</code> 검사, 그리고 생성된 프로젝트를 실행해야 하는, 실패하는 <code>@example</code>에 대한 <code>E0400</code>입니다. 이를 실행한 것처럼 답하지 않고 <code>not_run</code>에 세 가지를 모두 적습니다."
     }

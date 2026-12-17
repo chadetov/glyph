@@ -56,7 +56,7 @@
       "id": "h-221107bc",
       "kind": "html",
       "en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a change under a wall of reformatting</strong>.",
-      "tr": "",
+      "tr": "한 줄을 바꾸면 언제나 <strong>diff도 한 줄</strong>입니다. Glyph에는 정해진 레이아웃이 하나뿐이므로, 에이전트가 <strong>변경을 재포맷의 벽 아래에 묻을 수 없습니다</strong>.",
       "was_en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a real change under a wall of reformatting</strong>.",
       "was_tr": "한 줄을 바꾸면 언제나 <strong>diff도 한 줄</strong>입니다. Glyph에는 정해진 레이아웃이 하나뿐이므로, 에이전트가 <strong>실제 변경을 재포맷의 벽 아래에 묻을 수 없습니다</strong>."
     },
@@ -154,7 +154,7 @@
       "id": "h-99656486",
       "kind": "html",
       "en": "When an agent opens a pull request, the diff <em>is</em> the review. If a one-line fix arrives as a 200-line reformat, nobody can see what changed, and a bug slips through in the noise.",
-      "tr": "",
+      "tr": "에이전트가 풀 리퀘스트를 열면 diff가 <em>곧</em> 리뷰입니다. 한 줄 수정이 200줄짜리 재포맷으로 도착하면 무엇이 바뀌었는지 아무도 볼 수 없고, 버그가 그 잡음 속으로 빠져나갑니다.",
       "was_en": "When an agent opens a pull request, the diff <em>is</em> the review. If a genuine one-line fix arrives as a 200-line reformat, nobody can see what actually changed, and that noise is exactly where a bug slips through.",
       "was_tr": "에이전트가 풀 리퀘스트를 열면 diff가 <em>곧</em> 리뷰입니다. 진짜 한 줄 수정이 200줄짜리 재포맷으로 도착하면 무엇이 실제로 바뀌었는지 아무도 볼 수 없고, 버그가 빠져나가는 곳이 바로 그 잡음입니다."
     },
@@ -180,7 +180,7 @@
       "id": "h-6cbea87a",
       "kind": "html",
       "en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line, so inserting, removing, or reordering an entry never disturbs its neighbors.",
-      "tr": "",
+      "tr": "후행 쉼표는 <strong>필수</strong>입니다. 한 줄에 들어가지 않는 목록은 요소마다 한 줄로 씁니다. 그래서 항목을 삽입하거나, 제거하거나, 재정렬해도 이웃은 흔들리지 않습니다.",
       "was_en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line rather than being repacked, so inserting, removing, or reordering an entry never disturbs its neighbors.",
       "was_tr": "후행 쉼표는 <strong>필수</strong>이고, 한 줄에 들어가지 않는 목록은 다시 묶이지 않고 요소마다 한 줄로 쓰므로, 항목을 삽입하거나, 제거하거나, 재정렬해도 이웃은 흔들리지 않습니다."
     },
@@ -218,7 +218,7 @@
       "id": "h-fffcf202",
       "kind": "html",
       "en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, and <code>git blame</code> points at the commit that changed a line.",
-      "tr": "",
+      "tr": "레이아웃이 고정되어 있으므로 같은 파일을 편집하는 서로 다른 두 에이전트가 <strong>바이트 단위로 같은</strong> 포맷을 만듭니다. <code>git blame</code>은 줄을 바꾼 커밋을 가리킵니다.",
       "was_en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, no reflow churn, no &ldquo;my formatter vs. yours&rdquo; noise, and a clean <code>git blame</code> that points at the commit that actually changed a line, not the one that reformatted it.",
       "was_tr": "레이아웃이 고정되어 있으므로 같은 파일을 편집하는 서로 다른 두 에이전트가 <strong>바이트 단위로 같은</strong> 포맷을 만듭니다. 재배치 변동도, &ldquo;내 포매터와 네 포매터&rdquo; 잡음도 없고, <code>git blame</code>은 재포맷한 커밋이 아니라 줄을 실제로 바꾼 커밋을 가리킵니다."
     },
@@ -232,7 +232,7 @@
       "id": "h-79766f00",
       "kind": "html",
       "en": "It used to, and that was a bug. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
-      "tr": "",
+      "tr": "예전에는 옮겼고, 그것은 버그였습니다. 지금의 규칙은 이렇습니다. 주석은 원래 위에 쓰였던 항목 위에 다시 출력됩니다. 레코드 본문, 유니언 variant 목록, 배열이나 객체 리터럴, 인자나 매개변수 목록, <code>match</code> 안에서 모두 그렇습니다.",
       "was_en": "It used to, and that was a bug worth naming. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
       "was_tr": "예전에는 옮겼고, 짚고 넘어갈 만한 버그였습니다. 지금의 규칙은 이렇습니다. 주석은 레코드 본문, 유니언 variant 목록, 배열이나 객체 리터럴, 인자나 매개변수 목록, <code>match</code> 안에서 원래 위에 쓰였던 항목 위에 다시 출력됩니다."
     },
@@ -288,7 +288,7 @@
       "id": "h-32a91e98",
       "kind": "html",
       "en": "It counts as a correctness bug because nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the class of failure Glyph exists to remove, in the formatter this time.",
-      "tr": "",
+      "tr": "아무것도 실패하지 않았기 때문에 정확성 버그로 칩니다. 빌드는 0으로 종료했고, <code>tsc</code>는 통과했고, 망가진 출력 자체가 고정점이었습니다. 그래서 CI의 <code>glyph fmt --check</code>는 주석이 거짓을 말하는 파일에 대해 통과했습니다. Glyph가 없애려는 바로 그 종류의 실패이며, 이번에는 포매터에 있었습니다.",
       "was_en": "Why this counts as a correctness bug and not a cosmetic one: nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the same class of failure Glyph exists to remove, just in the formatter rather than the type system.",
       "was_tr": "이것이 겉모양 문제가 아니라 정확성 버그인 이유: 아무것도 실패하지 않았습니다. 빌드는 0으로 종료했고, <code>tsc</code>는 통과했고, 망가진 출력 자체가 고정점이었으므로, CI의 <code>glyph fmt --check</code>는 주석이 이제 거짓을 말하는 파일에 대해 통과했습니다. Glyph가 없애려고 존재하는 것과 같은 종류의 실패이며, 다만 타입 시스템이 아니라 포매터에 있었을 뿐입니다."
     },
@@ -314,7 +314,7 @@
       "id": "h-897f290e",
       "kind": "html",
       "en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass.",
-      "tr": "",
+      "tr": "<b>퍼저</b>이제 퍼저가 포맷된 파일을 파싱해서 원본의 트리와 비교합니다. 그래서 파일의 의미를 바꾸는 레이아웃은 첫 실행에서 실패합니다.",
       "was_en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass instead of waiting for someone to notice.",
       "was_tr": "<b>퍼저</b>이제 퍼저가 포맷된 파일을 파싱해서 원본의 트리와 비교하므로, 파일의 의미를 바꾸는 레이아웃은 누군가 알아채기를 기다리지 않고 첫 실행에서 실패합니다."
     },
@@ -376,7 +376,7 @@
       "id": "h-1787802a",
       "kind": "html",
       "en": "<code>glyph fmt</code> keeps each comment where it belongs.",
-      "tr": "",
+      "tr": "<code>glyph fmt</code>는 각 주석을 제자리에 둡니다.",
       "was_en": "<code>glyph fmt</code> never moves a comment to somewhere it does not belong.",
       "was_tr": "<code>glyph fmt</code>는 주석을 맞지 않는 곳으로 절대 옮기지 않습니다."
     },
@@ -426,7 +426,7 @@
       "id": "h-562f6631",
       "kind": "html",
       "en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, stops <code>glyph fmt</code>: it refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
-      "tr": "",
+      "tr": "레이아웃에 놓을 곳이 없는 주석이 있으면 <code>glyph fmt</code>는 멈춥니다. 인덱스 안, 체인 중간에서 호출 인자 뒤, <code>!</code>나 <code>await</code> 피연산자 앞 같은 곳입니다. 파일을 거부하고 그대로 두며, 줄 번호와 주석을 둘 곳을 알려 줍니다. <code>glyph check</code>도 같은 내용을 경고 E0500으로 보고합니다.",
       "was_en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, is not moved any more: <code>glyph fmt</code> refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
       "was_tr": "인덱스 안, 체인 중간에서 호출 인자 뒤, <code>!</code>나 <code>await</code> 피연산자 앞처럼 레이아웃에 놓을 곳이 없는 주석은 더 이상 옮기지 않습니다. <code>glyph fmt</code>는 파일을 거부하고 그대로 두며 줄 번호와 주석을 둘 곳을 알려 주고, <code>glyph check</code>도 같은 내용을 경고 E0500으로 보고합니다."
     },
@@ -440,7 +440,7 @@
       "id": "h-634634b6",
       "kind": "html",
       "en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list, which is the wrong place.",
-      "tr": "",
+      "tr": "출력기에는 아직 긴 메서드 체인이나 <code>+</code> 체인을 나누는 규칙이 없습니다. 그래서 너무 긴 체인은 가장 안쪽 인자 목록에서 나뉘는데, 이는 잘못된 위치입니다.",
       "was_en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list instead, which is the wrong place.",
       "was_tr": "출력기에는 아직 긴 메서드 체인이나 <code>+</code> 체인을 나누는 규칙이 없으므로, 너무 긴 체인은 가장 안쪽 인자 목록에서 나뉘는데, 이는 잘못된 위치입니다."
     },

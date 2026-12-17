@@ -152,7 +152,7 @@
       "id": "h-94c67be5",
       "kind": "html",
       "en": "That gradual path is why Glyph targets TypeScript.",
-      "tr": "",
+      "tr": "Glyph가 TypeScript를 대상으로 삼은 이유가 이 점진적인 경로입니다.",
       "was_en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
       "was_tr": "새 런타임을 만드는 대신 TypeScript를 대상으로 삼은 이유가 바로 이 점진적인 경로입니다."
     },
@@ -172,7 +172,7 @@
       "id": "h-e0e82e6b",
       "kind": "html",
       "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's own types check your code and a wrong call is an error.",
-      "tr": "",
+      "tr": "<code>glyph build</code>는 프로젝트의 <code>node_modules</code>를 찾아 타입 검사기가 이를 보게 합니다. 그래서 패키지 자체의 타입이 코드를 검사하고, 잘못된 호출은 오류가 됩니다.",
       "was_en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
       "was_tr": "<code>glyph build</code>는 프로젝트의 <code>node_modules</code>를 찾아 타입 검사기가 이를 보게 하므로, 패키지의 실제 타입이 코드를 검사하고 잘못된 호출은 실제 오류가 됩니다."
     },
@@ -192,7 +192,7 @@
       "id": "h-a9304539",
       "kind": "html",
       "en": "<code>glyph run</code> executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "tr": "",
+      "tr": "<code>glyph run</code>은 같은 프로그램을 설치된 zod로 실행합니다. 타입 검사기를 위해 패키지를 해석하는 설정 항목 하나가 런타임을 위해서도 패키지를 해석합니다.",
       "was_en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
       "was_tr": "<code>glyph run</code>은 같은 프로그램을 설치된 zod로 실행하므로 타입 검사만 하는 것이 아닙니다. 타입 검사기를 위해 패키지를 해석하는 설정 항목 하나가 런타임을 위해서도 패키지를 해석합니다."
     },
@@ -218,7 +218,7 @@
       "id": "h-23a59810",
       "kind": "html",
       "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "tr": "",
+      "tr": "라이브러리의 모양을 일급이고 <em>검증되는</em> Glyph 타입으로 쓰고 싶다면, <code>glyph gen dts</code>가 <code>.d.ts</code>를 디스크립터를 가진 타입으로 실체화합니다. <a href=\"/answers/typed-apis/\">API마다 검증기를 직접 작성해야 하나요?</a>를 보세요.",
       "was_en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
       "was_tr": "그리고 타입 전용 import가 아니라 라이브러리의 모양을 일급이고 <em>검증되는</em> Glyph 타입으로 쓰고 싶다면, <code>glyph gen dts</code>가 <code>.d.ts</code>를 디스크립터를 가진 실제 타입으로 실체화합니다. <a href=\"/answers/typed-apis/\">API마다 검증기를 직접 작성해야 하나요?</a>를 보세요."
     },
@@ -244,7 +244,7 @@
       "id": "h-6a07a3f6",
       "kind": "html",
       "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but nothing validates it at run time. A value comes back <code>unknown</code> for you to narrow.",
-      "tr": "",
+      "tr": "Glyph로 아직 표현할 수 없는 드문 TypeScript 관용구에는 범위가 한정되고 grep할 수 있는 탈출구 <code>extern_ts(\"...\")</code>가 있습니다. <code>tsc</code>가 이를 검사하지만, 런타임에는 아무것도 검증하지 않습니다. 값은 좁혀서 써야 하는 <code>unknown</code>으로 돌아옵니다.",
       "was_en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
       "was_tr": "Glyph로 아직 표현할 수 없는 드문 TypeScript 관용구에는 범위가 한정되고 grep할 수 있는 탈출구 <code>extern_ts(\"...\")</code>가 있습니다. <code>tsc</code>가 이를 검사하지만, 정확히 말하면 런타임에 검증되는 경계가 아니라 신뢰 경계입니다(Glyph에게는 불투명하며, 값은 좁혀서 써야 하는 <code>unknown</code>으로 돌아옵니다)."
     },
@@ -258,7 +258,7 @@
       "id": "h-7b71e2db",
       "kind": "html",
       "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "tr": "",
+      "tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code>가 바로 동작합니다. <code>typeof user_schema</code>는 값 참조에 대한 타입 쿼리이고(오타는 해석되지 않는 이름 오류입니다), <code>z.infer&lt;...&gt;</code>는 평범한 멤버 제네릭 타입입니다. 그대로 생성되고 <code>tsc</code>가 이를 풀어내므로 <code>u.name</code>은 <code>string</code>입니다. 검증은 스키마 자체의 <code>parse</code>가 하며, zod가 원래 동작하는 방식 그대로입니다.",
       "was_en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
       "was_tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code>가 바로 동작합니다. <code>typeof user_schema</code>는 실제 값 참조에 대한 타입 쿼리이고(오타는 해석되지 않는 이름 오류입니다), <code>z.infer&lt;...&gt;</code>는 평범한 멤버 제네릭 타입입니다. 그대로 생성되고 <code>tsc</code>가 이를 풀어내므로 <code>u.name</code>은 <code>string</code>이며, 검증은 zod가 원래 동작하는 방식대로 스키마 자체의 <code>parse</code>가 합니다."
     },
@@ -272,7 +272,7 @@
       "id": "h-447b12c8",
       "kind": "html",
       "en": "Sometimes the escape hatch has to be runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "tr": "",
+      "tr": "탈출구가 런타임 코드여야 할 때도 있습니다. node 스트림 루프, <code>new Promise</code>, 워커 스레드 같은 것입니다. <code>.ts</code>를 <code>&lt;src&gt;/extern/</code> 아래에 두고 <code>import extern/&lt;name&gt;</code>으로 가져오세요.",
       "was_en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
       "was_tr": "탈출구가 타입이나 표현식이 아니라 실제 런타임 코드여야 할 때도 있습니다. node 스트림 루프, <code>new Promise</code>, 워커 스레드 같은 것입니다. <code>.ts</code>를 <code>&lt;src&gt;/extern/</code> 아래에 두고 <code>import extern/&lt;name&gt;</code>으로 가져오세요."
     },
@@ -310,7 +310,7 @@
       "id": "h-bbb82ec3",
       "kind": "html",
       "en": "The bundled node declarations carry the async half of <code>child_process</code> too, so a tool that reports a long command's output while it runs can be written in Glyph:",
-      "tr": "",
+      "tr": "함께 제공되는 node 선언에는 <code>child_process</code>의 비동기 쪽도 있습니다. 그래서 오래 걸리는 명령의 출력을 실행 중에 보고하는 도구를 Glyph로 작성할 수 있습니다.",
       "was_en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
       "was_tr": "함께 제공되는 node 선언에는 블로킹 쪽만이 아니라 <code>child_process</code>의 비동기 쪽도 있으므로, 오래 걸리는 명령의 출력을 실행 중에 보고하는 도구는 extern이 아니라 Glyph로 작성됩니다."
     },
@@ -324,7 +324,7 @@
       "id": "h-f708dc63",
       "kind": "html",
       "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings:",
-      "tr": "",
+      "tr": "오버로드는 <code>@types/node</code>를 따릅니다. 그래서 평범한 <code>spawn(command, args)</code>에서는 파이프가 null이 아닌 값으로 돌아오고, <code>stdio</code>를 넘기면 null일 수 있게 됩니다. <code>stdio: \"inherit\"</code> 뒤에 <code>child.stdout</code>을 읽으면 여기서도 <code>TS18047</code>이고 실제 타입 정의에서도 <code>TS18047</code>입니다.",
       "was_en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
       "was_tr": "오버로드는 <code>@types/node</code>를 따르므로, 평범한 <code>spawn(command, args)</code>에서는 파이프가 null이 아닌 값으로 돌아오고 <code>stdio</code>를 넘기면 null일 수 있게 됩니다. <code>stdio: \"inherit\"</code> 뒤에 <code>child.stdout</code>을 읽으면 여기서도 <code>TS18047</code>이고 실제 타입 정의에서도 <code>TS18047</code>이므로, 같은 값에 대해 두 가지 다른 이야기가 나오지 않습니다."
     },
@@ -356,7 +356,7 @@
       "id": "h-54aa3e70",
       "kind": "html",
       "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by its contents.",
-      "tr": "",
+      "tr": "하나를 편집하거나, 이름을 바꾸거나, 추가하거나, 지우면 다음 실행은 다시 빌드하고 <code>tsc</code>를 다시 실행합니다. 심볼릭 링크로 연결된 shim도 따라가므로, 소스 트리 밖에 둔 <code>.ts</code>는 내용으로 해시됩니다.",
       "was_en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
       "was_tr": "하나를 편집하거나, 이름을 바꾸거나, 추가하거나, 지우면 다음 실행은 다시 빌드하고 <code>tsc</code>를 다시 실행합니다. 심볼릭 링크로 연결된 shim도 따라가므로, 소스 트리 밖에 둔 <code>.ts</code>는 실제 내용으로 해시됩니다."
     },
@@ -364,7 +364,7 @@
       "id": "h-4bdbca91",
       "kind": "html",
       "en": "That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "tr": "",
+      "tr": "덕분에 두 파일이 공유하는 타입을 shim이 소유할 수 있습니다. shim에서 모양을 export하고 Glyph 모듈에서 import하면, 컴파일러가 실행할 때마다 둘을 맞춰 둡니다.",
       "was_en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
       "was_tr": "덕분에 두 파일이 각자 사본을 선언하는 대신 shim이 타입을 소유할 수 있습니다. shim에서 모양을 export하고 Glyph 모듈에서 import하면, 컴파일러가 실행할 때마다 둘을 맞춰 둡니다."
     },
@@ -396,7 +396,7 @@
       "id": "h-9416aa93",
       "kind": "html",
       "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.",
-      "tr": "",
+      "tr": "대부분의 데이터베이스와 메시징 클라이언트는 클래스 기반입니다. <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>처럼 씁니다. Glyph에는 이를 위한 <code>new</code>가 있습니다.",
       "was_en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
       "was_tr": "대부분의 데이터베이스와 메시징 클라이언트는 클래스 기반입니다. <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>처럼 씁니다. Glyph에는 정확히 이를 위한 <code>new</code>가 있습니다."
     },
@@ -416,7 +416,7 @@
       "id": "h-b2c1ba9e",
       "kind": "html",
       "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.",
-      "tr": "",
+      "tr": "TypeScript <code>new</code>를 그대로 생성하고, <code>tsc</code>가 패키지 자체의 생성자에 대해 검사합니다. 그래서 잘못된 인자는 오류이고, 정의되지 않은 대상은 이름으로 잡힙니다.",
       "was_en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
       "was_tr": "TypeScript <code>new</code>를 그대로 생성하고 <code>tsc</code>가 패키지의 실제 생성자에 대해 검사하므로, 잘못된 인자는 실제 오류이고 정의되지 않은 대상은 이름으로 잡힙니다."
     },

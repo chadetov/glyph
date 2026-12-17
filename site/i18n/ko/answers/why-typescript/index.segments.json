@@ -86,7 +86,7 @@
       "id": "h-fd9411ef",
       "kind": "html",
       "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you keep your codebase, bundler, test runner and deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
-      "tr": "",
+      "tr": "새 언어의 성패는 처음부터 배포까지 어떻게 가느냐에 달려 있습니다. TypeScript로 컴파일하므로 코드베이스, 번들러, 테스트 러너, 배포 방식을 그대로 유지합니다. JavaScript로 컴파일되는 다른 언어들을 저울질하고 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a>에서 나란히 비교합니다.",
       "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
       "was_tr": "새 언어의 성패는 처음부터 배포까지 어떻게 가느냐에 달려 있습니다. TypeScript로 컴파일한다는 것은 코드베이스, 번들러, 테스트 러너, 배포 방식을 떠나지 않는다는 뜻입니다. 대신 JavaScript로 컴파일되는 언어들을 저울질하고 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a>에서 나란히 비교합니다."
     },
@@ -106,7 +106,7 @@
       "id": "h-a9881d39",
       "kind": "html",
       "en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's why Glyph keeps a small core with one way to do each thing.",
-      "tr": "",
+      "tr": "작고 안정적인 키워드 표면 덕분에 에이전트가 틀릴 수 있는 방법이 적습니다. 우리도 동의합니다. Glyph가 각각을 하는 방법이 하나뿐인 작은 핵심을 유지하는 이유가 그것입니다.",
       "was_en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's exactly why Glyph keeps a deliberately small core with one way to do each thing.",
       "was_tr": "작고 안정적인 키워드 표면 덕분에 에이전트가 틀릴 수 있는 방법이 적습니다. 우리도 동의하며, Glyph가 각각을 하는 방법이 하나뿐인 작은 핵심을 의도적으로 유지하는 이유가 바로 그것입니다."
     },
@@ -156,7 +156,7 @@
       "id": "h-91e03c15",
       "kind": "html",
       "en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a measured number.",
-      "tr": "",
+      "tr": "언어 간 벤치마크(Glyph, TS, Go, Python, Rust)는 코퍼스와 함께 커지므로, &ldquo;작은 표면&rdquo;이라는 주장은 측정한 숫자로 남습니다.",
       "was_en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a number, not an assertion.",
       "was_tr": "언어 간 벤치마크(Glyph, TS, Go, Python, Rust)는 코퍼스와 함께 커지므로, &ldquo;작은 표면&rdquo;이라는 주장은 단언이 아니라 숫자로 남습니다."
     }

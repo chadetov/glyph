@@ -116,7 +116,7 @@
       "id": "h-a70077cf",
       "kind": "html",
       "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph brings them to a TypeScript-shaped language you can adopt one file at a time.",
-      "tr": "",
+      "tr": "Rust, Elm, OCaml을 써 본 사람이라면 코드베이스를 유지보수하기 좋게 만드는 것들이라는 걸 알아볼 것입니다. AI가 코드를 쓰기 훨씬 전부터 좋은 아이디어였습니다. Glyph는 이를 파일 하나씩 도입할 수 있는 TypeScript 모양의 언어로 가져옵니다.",
       "was_en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
       "was_tr": "Rust, Elm, OCaml을 써 본 사람이라면 코드베이스를 유지보수하기 좋게 만드는 것들이라는 걸 알아볼 것입니다. AI가 코드를 쓰기 훨씬 전부터 좋은 아이디어였습니다. Glyph는 이를 파일 하나씩 도입할 수 있는 TypeScript 모양의 언어로 가져올 뿐입니다."
     },
@@ -136,7 +136,7 @@
       "id": "h-e1c8dbc2",
       "kind": "html",
       "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads only the change.",
-      "tr": "",
+      "tr": "<b>리뷰가 빨라집니다.</b>한 줄을 바꾸면 diff도 한 줄이므로, 리뷰어는 변경만 읽습니다.",
       "was_en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
       "was_tr": "<b>리뷰가 빨라집니다.</b>한 줄을 바꾸면 diff도 한 줄이므로, 리뷰어는 주변의 재포맷 변동이 아니라 변경 자체를 읽습니다."
     },
@@ -180,7 +180,7 @@
       "id": "h-0a538673",
       "kind": "html",
       "en": "Think of it as a stricter TypeScript that happens to suit agents.",
-      "tr": "",
+      "tr": "에이전트에게도 잘 맞는 더 엄격한 TypeScript라고 생각하세요.",
       "was_en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
       "was_tr": "에이전트를 써야만 정당화되는 에이전트 도구가 아니라, 마침 에이전트에게도 아주 좋은 더 엄격한 TypeScript라고 생각하세요."
     },
@@ -206,7 +206,7 @@
       "id": "h-eb14dd6c",
       "kind": "html",
       "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a cost to weigh.",
-      "tr": "",
+      "tr": "성숙하고 도구가 잘 갖춰진 TS 스택에서 혼자 일한다면 판단이 더 애매합니다. Glyph는 초기 프리뷰이고, 이는 따져 봐야 할 비용입니다.",
       "was_en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
       "was_tr": "성숙하고 도구가 잘 갖춰진 TS 스택에서 혼자 일한다면 판단이 더 애매합니다. Glyph는 초기 프리뷰이고, 이는 따져 봐야 할 실제 비용입니다."
     },

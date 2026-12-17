@@ -152,7 +152,7 @@
       "id": "h-8bb18bc5",
       "kind": "html",
       "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
-      "tr": "",
+      "tr": "객체 리터럴 축약 문법도, 컴포넌트를 선언하는 두 번째 방법도, 구분해야 할 오버로드 문법도 없습니다. 작성 방법이 적다는 것은 제약이며, 그 제약이 에이전트의 검색과 여러분의 검색을 믿을 수 있게 만듭니다.",
       "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
       "was_tr": "객체 리터럴 축약 문법도, 컴포넌트를 선언하는 두 번째 방법도, 구분해야 할 오버로드 문법도 없습니다. 작성 방법이 적다는 것은 실제 제약이고, 그것이 핵심입니다. 에이전트의 검색, 그리고 여러분의 검색을 믿을 수 있게 만드는 것이 바로 이것입니다."
     },

@@ -56,9 +56,7 @@
       "id": "h-1ec79603",
       "kind": "html",
       "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>react/jsx-runtime</code> the way TSX does, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 or 19 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
-      "tr": "",
-      "was_en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
-      "was_tr": "Sim. Um <code>component</code> compila para um componente de função do React, JSX vira <code>createElement</code>, os hooks do próprio React são importados pelo nome e seus pares desestruturados, e o state de um reducer ganha uma verificação de exaustividade que o TypeScript puro não tem. Com <code>@types/react</code> 18 instalado, o checker do Glyph tipa os hooks comuns, então <code>set_count(\"a\")</code> num state numérico é erro no editor, não só no build. A página em si (título, ponto de montagem, state salvo) é acessada por <code>std/dom</code> e <code>std/storage</code>."
+      "tr": "Sim. Um <code>component</code> compila para um componente de função do React, JSX vira <code>react/jsx-runtime</code> como no TSX, os hooks do próprio React são importados pelo nome e seus pares desestruturados, e o state de um reducer ganha uma verificação de exaustividade que o TypeScript puro não tem. Com <code>@types/react</code> 18 ou 19 instalado, o checker do Glyph tipa os hooks comuns, então <code>set_count(\"a\")</code> num state numérico é erro no editor, não só no build. A página em si (título, ponto de montagem, state salvo) é acessada por <code>std/dom</code> e <code>std/storage</code>."
     },
     {
       "id": "h-a1d8437d",
@@ -142,17 +140,13 @@
       "id": "h-3b2bbf25",
       "kind": "html",
       "en": "A lot of the code agents write is React. Glyph treats it as a first-class target: <code>component</code> is its own keyword (so <code>grep \"^component \"</code> audits your whole UI).",
-      "tr": "",
-      "was_en": "A lot of the code agents write is React. Glyph treats it as a first-class target, not a bolt-on: <code>component</code> is its own keyword (so <code>grep \"^component \"</code> audits your whole UI).",
-      "was_tr": "Boa parte do código que agentes escrevem é React. O Glyph o trata como alvo de primeira classe, não como um acessório: <code>component</code> é uma palavra-chave própria (então <code>grep \"^component \"</code> audita sua UI inteira)."
+      "tr": "Boa parte do código que agentes escrevem é React. O Glyph o trata como alvo de primeira classe: <code>component</code> é uma palavra-chave própria (então <code>grep \"^component \"</code> audita sua UI inteira)."
     },
     {
       "id": "h-cf73aa10",
       "kind": "html",
       "en": "React's hooks are imported from <code>react</code> and called with their real names. Thirteen of them are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3 and 19.3: <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code>, <code>useLayoutEffect</code>, <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>. So <code>let n: number = useId()</code> is E0204 before <code>tsc</code> runs. Everything else from React is checked by <code>tsc</code> against React's own declarations.",
-      "tr": "",
-      "was_en": "React's hooks are imported from <code>react</code> and called with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code> against React's own declarations.",
-      "was_tr": "Os hooks do React são importados de <code>react</code> e chamados pelos nomes reais. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> e <code>useLayoutEffect</code> são tipados pelo checker do Glyph a partir de uma tabela que o CI confere contra <code>@types/react</code> 18.3; o resto do React é verificado pelo <code>tsc</code> contra as declarações do próprio React."
+      "tr": "Os hooks do React são importados de <code>react</code> e chamados pelos nomes reais. Treze deles são tipados pelo checker do Glyph a partir de uma tabela que o CI confere contra <code>@types/react</code> 18.3 e 19.3: <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code>, <code>useLayoutEffect</code>, <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> e <code>useImperativeHandle</code>. Então <code>let n: number = useId()</code> é E0204 antes de o <code>tsc</code> rodar. O resto do React é verificado pelo <code>tsc</code> contra as declarações do próprio React."
     },
     {
       "id": "h-74654c54",
@@ -170,9 +164,7 @@
       "id": "h-4eccd16b",
       "kind": "html",
       "en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 or 19 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With another major, or no types, they are reported by <code>tsc</code> in the build only, and hover on the hook says so. On 19, <code>useRef(0)</code> is a <code>RefObject&lt;number&gt;</code>, as 19 declares it, and <code>useRef()</code> with no argument is refused, as <code>tsc</code> refuses it there. On 18, <code>useRef&lt;number&gt;(nullable.none())</code> is the read-only <code>RefObject</code> 18 declares, so writing its <code>current</code> is E0212; a ref the program writes is <code>useRef&lt;Nullable&lt;number&gt;&gt;(nullable.none())</code>.",
-      "tr": "",
-      "was_en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code> in the build only, and hover on the hook says so.",
-      "was_tr": "Com <code>@types/react</code> 18 instalado, o checker do Glyph tipa o par de um hook: depois de <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> e <code>dispatch(5)</code> num reducer sobre <code>Act</code> são E0211 no editor e com <code>--no-tsc</code>. Com os tipos do React 19, ou sem tipos, só o <code>tsc</code> os reporta no build, e o hover no hook diz isso."
+      "tr": "Com <code>@types/react</code> 18 ou 19 instalado, o checker do Glyph tipa o par de um hook: depois de <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> e <code>dispatch(5)</code> num reducer sobre <code>Act</code> são E0211 no editor e com <code>--no-tsc</code>. Com outra versão major, ou sem tipos, só o <code>tsc</code> os reporta no build, e o hover no hook diz isso. Na 19, <code>useRef(0)</code> é um <code>RefObject&lt;number&gt;</code>, como a 19 declara, e <code>useRef()</code> sem argumento é recusado, como o <code>tsc</code> recusa ali. Na 18, <code>useRef&lt;number&gt;(nullable.none())</code> é o <code>RefObject</code> somente leitura que a 18 declara, então escrever no seu <code>current</code> é E0212; um ref em que o programa escreve é <code>useRef&lt;Nullable&lt;number&gt;&gt;(nullable.none())</code>."
     },
     {
       "id": "h-1e8f4517",
@@ -184,9 +176,7 @@
       "id": "h-46e24cdf",
       "kind": "html",
       "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations. A pair can also be read by position. <code>p[0]</code> is the state and <code>p[1]</code> the setter, each with its own type, and <code>p[2]</code> is E0260, since the pair has two elements and <code>tsc</code> refuses the read too. The pair is an array to the rules that hold arrays to <code>mut</code>, so <code>p.push(1)</code> without <code>mut</code> is E0240, as it is on any array. <code>p[i]</code> with a <code>number</code> variable is left to <code>tsc</code>, which types it as either element.",
-      "tr": "",
-      "was_en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations.",
-      "was_tr": "O par é desestruturado com <code>let [count, dispatch]</code>, e o TypeScript gerado acrescenta <code>satisfies readonly [unknown, unknown]</code>. O Glyph confere o tamanho do padrão contra o par do próprio hook, e o <code>tsc</code> prova de novo a partir das declarações do React."
+      "tr": "O par é desestruturado com <code>let [count, dispatch]</code>, e o TypeScript gerado acrescenta <code>satisfies readonly [unknown, unknown]</code>. O Glyph confere o tamanho do padrão contra o par do próprio hook, e o <code>tsc</code> prova de novo a partir das declarações do React. O par também pode ser lido por posição. <code>p[0]</code> é o state e <code>p[1]</code> o setter, cada um com seu tipo, e <code>p[2]</code> é E0260, já que o par tem dois elementos e o <code>tsc</code> também recusa a leitura. Para as regras que exigem <code>mut</code> em arrays, o par é um array, então <code>p.push(1)</code> sem <code>mut</code> é E0240, como em qualquer array. <code>p[i]</code> com uma variável <code>number</code> fica a cargo do <code>tsc</code>, que o tipa como qualquer um dos elementos."
     },
     {
       "id": "h-358511c8",
@@ -216,9 +206,7 @@
       "id": "h-7da23b81",
       "kind": "html",
       "en": "The check needs <code>@types/react</code> 18 or 19, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
-      "tr": "",
-      "was_en": "The check needs <code>@types/react</code> 18, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
-      "was_tr": "A verificação precisa de <code>@types/react</code> 18, como os hooks tipados. Uma lambda ligada com <code>let</code> e depois passada pelo nome para <code>useEffect</code> fica a cargo do <code>tsc</code>."
+      "tr": "A verificação precisa de <code>@types/react</code> 18 ou 19, como os hooks tipados. Uma lambda ligada com <code>let</code> e depois passada pelo nome para <code>useEffect</code> fica a cargo do <code>tsc</code>."
     },
     {
       "id": "h-f30028d7",
@@ -260,9 +248,7 @@
       "id": "h-f4b4eb60",
       "kind": "html",
       "en": "React <strong>Context</strong> is <code>createContext</code>, a provider and <code>useContext</code>, as in TypeScript, and Glyph's checker types all three under <code>@types/react</code> 18 and 19. <code>createContext(\"light\")</code> is a <code>Context&lt;string&gt;</code>, so <code>let n: number = useContext(Theme)</code> is E0204, and a provider's <code>value</code> is checked like any other prop: <code>&lt;Theme.Provider value={5}&gt;</code> is E0211. Under 19 you can render the context itself, <code>&lt;Theme value=\"dark\"&gt;</code>, and it is checked the same way. A custom hook is a plain <code>fn</code> that calls hooks, found by what it calls, with no naming rule; it returns state and setter in a record, since Glyph has no tuple type.",
-      "tr": "",
-      "was_en": "React <strong>Context</strong> works today through <code>createContext</code> / <code>useContext</code>, and member-expression element names (<code>&lt;ThemeContext.Provider&gt;</code>) work directly: no workaround.",
-      "was_tr": "<strong>Context</strong> do React já funciona via <code>createContext</code> / <code>useContext</code>, e nomes de elemento com acesso a membro (<code>&lt;ThemeContext.Provider&gt;</code>) funcionam diretamente: sem gambiarra."
+      "tr": "<strong>Context</strong> do React é <code>createContext</code>, um provider e <code>useContext</code>, como no TypeScript, e o checker do Glyph tipa os três com <code>@types/react</code> 18 e 19. <code>createContext(\"light\")</code> é um <code>Context&lt;string&gt;</code>, então <code>let n: number = useContext(Theme)</code> é E0204, e o <code>value</code> de um provider é verificado como qualquer outra prop: <code>&lt;Theme.Provider value={5}&gt;</code> é E0211. Na 19 você pode renderizar o próprio context, <code>&lt;Theme value=\"dark\"&gt;</code>, e ele é verificado do mesmo jeito. Um hook customizado é uma <code>fn</code> comum que chama hooks, reconhecida pelo que chama, sem regra de nome; ele retorna state e setter num record, já que o Glyph não tem tipo tupla."
     },
     {
       "id": "h-e2a7d4d3",
@@ -274,17 +260,13 @@
       "id": "h-0ad78aa3",
       "kind": "html",
       "en": "<b>Zod types</b>Zod's value-derived types are first-class: <code>type FormData = z.infer&lt;typeof schema&gt;</code> works directly.",
-      "tr": "",
-      "was_en": "<b>Zod types</b>Zod's value-derived types are first-class: <code>type FormData = z.infer&lt;typeof schema&gt;</code> works directly, no escape hatch.",
-      "was_tr": "<b>Tipos do Zod</b>Os tipos derivados de valores do Zod são de primeira classe: <code>type FormData = z.infer&lt;typeof schema&gt;</code> funciona direto, sem válvula de escape."
+      "tr": "<b>Tipos do Zod</b>Os tipos derivados de valores do Zod são de primeira classe: <code>type FormData = z.infer&lt;typeof schema&gt;</code> funciona direto."
     },
     {
       "id": "h-06c661e5",
       "kind": "html",
       "en": "The one thing that differs: a component takes a single props record. See <a href=\"/answers/imports/\">using your libraries</a> and the <a href=\"/hardening/\">hardening page</a> for where that boundary is.",
-      "tr": "",
-      "was_en": "The one thing that differs: a component takes a single props record, not multiple positional params. See <a href=\"/answers/imports/\">using your libraries</a> and the <a href=\"/hardening/\">hardening page</a> for exactly where that boundary is.",
-      "was_tr": "A única coisa que muda: um component recebe um único record de props, não vários parâmetros posicionais. Veja <a href=\"/answers/imports/\">usando suas bibliotecas</a> e a <a href=\"/hardening/\">página de hardening</a> para saber exatamente onde fica essa fronteira."
+      "tr": "A única coisa que muda: um component recebe um único record de props. Veja <a href=\"/answers/imports/\">usando suas bibliotecas</a> e a <a href=\"/hardening/\">página de hardening</a> para saber onde fica essa fronteira."
     },
     {
       "id": "h-4eb7b3bf",
@@ -320,9 +302,7 @@
       "id": "h-7342f0be",
       "kind": "html",
       "en": "<code>--json</code> carries the missing names as a <code>missing_fields</code> list, so an agent can add the props without parsing the message. A component also has to take its props as one record: <code>component Greeting(name: string)</code> is E0229 at the parameter, because React only ever passes the props object and that element could never type-check. If you call it as a function rather than render it, declare it with <code>fn</code>. Children written between the tags are the <code>children</code> prop, as in TSX. <code>&lt;Card title=\"x\"&gt;hello&lt;/Card&gt;</code> fills a required <code>children: Component</code>, a lone <code>{expr}</code> child is checked against the declared type (E0211), and a component whose props declare no <code>children</code> refuses them (E0210). A spread that carries a <code>key</code> field is E0211, on a component or a DOM element: React warns when a key arrives in spread props, and the key it uses then depends on the order of the attributes, so write <code>key={...}</code> as its own attribute.",
-      "tr": "",
-      "was_en": "<code>--json</code> carries the missing names as a <code>missing_fields</code> list, so an agent can add the props without parsing the message. A component also has to take its props as one record: <code>component Greeting(name: string)</code> is E0229 at the parameter, because React only ever passes the props object and that element could never type-check. If you call it as a function rather than render it, declare it with <code>fn</code>.",
-      "was_tr": "O <code>--json</code> traz os nomes faltando numa lista <code>missing_fields</code>, para que um agente possa adicionar as props sem fazer parse da mensagem. Um component também precisa receber suas props como um único record: <code>component Greeting(name: string)</code> dá E0229 no parâmetro, porque o React só passa o objeto de props e esse elemento nunca passaria na checagem de tipos. Se você o chama como função em vez de renderizá-lo, declare-o com <code>fn</code>."
+      "tr": "O <code>--json</code> traz os nomes faltando numa lista <code>missing_fields</code>, para que um agente possa adicionar as props sem fazer parse da mensagem. Um component também precisa receber suas props como um único record: <code>component Greeting(name: string)</code> dá E0229 no parâmetro, porque o React só passa o objeto de props e esse elemento nunca passaria na checagem de tipos. Se você o chama como função em vez de renderizá-lo, declare-o com <code>fn</code>. Filhos escritos entre as tags são a prop <code>children</code>, como no TSX. <code>&lt;Card title=\"x\"&gt;hello&lt;/Card&gt;</code> preenche um <code>children: Component</code> obrigatório, um filho <code>{expr}</code> sozinho é verificado contra o tipo declarado (E0211), e um component cujas props não declaram <code>children</code> os recusa (E0210). Um spread que traz um campo <code>key</code> é E0211, num component ou num elemento do DOM: o React avisa quando uma key chega em props espalhadas, e a key que ele usa passa a depender da ordem dos atributos, então escreva <code>key={...}</code> como atributo próprio."
     },
     {
       "id": "h-75e005c0",
@@ -424,17 +404,13 @@
       "id": "h-53de3b6f",
       "kind": "html",
       "en": "Props checked against the component before <code>tsc</code> under every import spelling, children written between the tags included",
-      "tr": "",
-      "was_en": "Props checked against the component before <code>tsc</code> under every import spelling",
-      "was_tr": "Props verificadas contra o component antes do <code>tsc</code> em qualquer forma de import"
+      "tr": "Props verificadas contra o component antes do <code>tsc</code> em qualquer forma de import, incluindo filhos escritos entre as tags"
     },
     {
       "id": "h-cb710e58",
       "kind": "html",
       "en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>) or read by position, and thirteen of them typed by Glyph's checker under <code>@types/react</code> 18 and 19: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs. An element ref is <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;&gt;(nullable.none())</code>, emitted as <code>useRef&lt;HTMLElementTagNameMap[\"input\"] | null&gt;(null)</code>",
-      "tr": "",
-      "was_en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs",
-      "was_tr": "Os hooks do próprio React importados pelo nome, seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>), e sete deles tipados pelo checker do Glyph com <code>@types/react</code> 18: <code>set_count(\"a\")</code> num state numérico é E0211 antes de o <code>tsc</code> rodar"
+      "tr": "Os hooks do próprio React importados pelo nome, seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>) ou lidos por posição, e treze deles tipados pelo checker do Glyph com <code>@types/react</code> 18 e 19: <code>set_count(\"a\")</code> num state numérico é E0211 antes de o <code>tsc</code> rodar. Um ref de elemento é <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;&gt;(nullable.none())</code>, emitido como <code>useRef&lt;HTMLElementTagNameMap[\"input\"] | null&gt;(null)</code>"
     },
     {
       "id": "h-ea8d7fbb",
@@ -446,17 +422,13 @@
       "id": "h-ce87771f",
       "kind": "html",
       "en": "An effect that returns a value other than a cleanup is <code>E0261</code> at that value",
-      "tr": "",
-      "was_en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
-      "was_tr": "Um effect que retorna um valor em vez de nada ou de um cleanup é <code>E0261</code> nesse valor"
+      "tr": "Um effect que retorna um valor diferente de um cleanup é <code>E0261</code> nesse valor"
     },
     {
       "id": "h-4e322fe2",
       "kind": "html",
       "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks (19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> included) and for Glyph functions that call them. React's <code>use</code> may be called conditionally and is not held to it.",
-      "tr": "",
-      "was_en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
-      "was_tr": "Um hook chamado dentro de um braço de <code>match</code>, de um loop ou de uma lambda, ou depois de um retorno antecipado, é <code>E0262</code>, para os hooks do React e para funções do Glyph que os chamam"
+      "tr": "Um hook chamado dentro de um braço de <code>match</code>, de um loop ou de uma lambda, ou depois de um retorno antecipado, é <code>E0262</code>, para os hooks do React (incluindo <code>useActionState</code>, <code>useOptimistic</code> e <code>useEffectEvent</code> da 19) e para funções do Glyph que os chamam. O <code>use</code> do React pode ser chamado condicionalmente e não segue essa regra."
     },
     {
       "id": "h-38943cc7",
@@ -468,9 +440,7 @@
       "id": "h-3a128bf8",
       "kind": "html",
       "en": "Context typed by Glyph: <code>createContext</code>, the provider's <code>value</code> and what <code>useContext</code> reads, under both import spellings",
-      "tr": "",
-      "was_en": "Context via <code>createContext</code>/<code>useContext</code>",
-      "was_tr": "Context via <code>createContext</code>/<code>useContext</code>"
+      "tr": "Context tipado pelo Glyph: <code>createContext</code>, o <code>value</code> do provider e o que <code>useContext</code> lê, nas duas formas de import"
     },
     {
       "id": "h-32aeed45",
@@ -512,17 +482,13 @@
       "id": "h-68eb0477",
       "kind": "html",
       "en": "<code>useDebugValue</code>, <code>useInsertionEffect</code>, the types of 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, <code>useState()</code> with no argument, and a hook's pair passed where an array is declared are still checked by <code>tsc</code> alone.",
-      "tr": "",
-      "was_en": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.",
-      "was_tr": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> e os outros hooks fora da tabela, <code>useState()</code> sem argumento e a leitura do par de um hook por índice continuam verificados só pelo <code>tsc</code>."
+      "tr": "<code>useDebugValue</code>, <code>useInsertionEffect</code>, os tipos de <code>useActionState</code>, <code>useOptimistic</code> e <code>useEffectEvent</code> da 19, <code>useState()</code> sem argumento e o par de um hook passado onde se declara um array continuam verificados só pelo <code>tsc</code>."
     },
     {
       "id": "h-66632046",
       "kind": "html",
       "en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners. An element's members (<code>el.value</code>) are checked by <code>tsc</code> alone. The <code>ref</code> attribute is checked by Glyph: <code>&lt;div ref={input}&gt;</code> with an input's ref is E0211.",
-      "tr": "",
-      "was_en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.",
-      "was_tr": "O <code>std/dom</code> se limita a ler a página e definir o título: o React é dono do DOM que renderiza, então não há setters de elementos nem event listeners."
+      "tr": "O <code>std/dom</code> se limita a ler a página e definir o título: o React é dono do DOM que renderiza, então não há setters de elementos nem event listeners. Os membros de um elemento (<code>el.value</code>) são verificados só pelo <code>tsc</code>. O atributo <code>ref</code> é verificado pelo Glyph: <code>&lt;div ref={input}&gt;</code> com o ref de um input é E0211."
     },
     {
       "id": "h-b8bf0f07",

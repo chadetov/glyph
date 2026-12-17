@@ -152,9 +152,7 @@
       "id": "h-8bb18bc5",
       "kind": "html",
       "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
-      "tr": "",
-      "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
-      "was_tr": "Não há shorthand de objeto literal, nem um segundo jeito de declarar um componente, nem sintaxe sobrecarregada para desambiguar. Menos jeitos de escrever uma coisa é uma restrição de verdade, e é esse o objetivo: é o que torna confiável a busca de um agente, e a sua."
+      "tr": "Não há shorthand de objeto literal, nem um segundo jeito de declarar um componente, nem sintaxe sobrecarregada para desambiguar. Menos jeitos de escrever uma coisa é uma restrição, e ela torna confiável a busca de um agente, e a sua."
     },
     {
       "id": "h-127e49f1",

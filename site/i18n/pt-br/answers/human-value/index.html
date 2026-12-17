@@ -1,7 +1,7 @@
 ---
 title: O Glyph vale a pena se eu não uso IA? · Glyph
 description: Sim. Os agentes de IA são o destaque, mas cada garantia (match exaustivo, sem any, tipos verificados em runtime, código fácil de buscar, diffs estáveis) ajuda pessoas também.
-source_hash: d28638ec12366db5
+source_hash: 88572f2680dab470
 prev: /answers/vs-tooled-ts/ | &larr; Anterior | Por que não só TypeScript strict + zod + eslint + ts-pattern?
 next: /answers/ai-authoring/ | Próxima &rarr; | Uma IA consegue escrever de forma confiável uma linguagem que mal viu?
 ---
@@ -26,12 +26,12 @@ next: /answers/ai-authoring/ | Próxima &rarr; | Uma IA consegue escrever de for
       <p class="ak-lede">
         Tire a palavra "agente" e leia a lista: sem <code>any</code>, <code>match</code> exaustivo, erros como valores, tipos verificados em runtime, uma única forma de declaração por nome, um formato canônico com diffs estáveis.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Quem já escreveu Rust, Elm ou OCaml reconhece aí o que torna um codebase agradável de manter. Eram boas ideias muito antes de a IA escrever código. O Glyph só as traz para uma linguagem com cara de TypeScript que você adota um arquivo por vez.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Quem já escreveu Rust, Elm ou OCaml reconhece aí o que torna um codebase agradável de manter. Eram boas ideias muito antes de a IA escrever código. O Glyph as traz para uma linguagem com cara de TypeScript que você adota um arquivo por vez.</p></div>
 
       <h2 class="ak-h" id="what-you-get-solo">O que você ganha trabalhando sozinho<a class="ak-anchor" href="#what-you-get-solo" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Menos chamados às 3 da manhã.</b>Os dados de fronteira são validados por construção (<code>User.parse</code>), e um caso esquecido é um erro de compilação, não um <code>undefined</code> que aparece em produção.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v5M5.5 5h5M5.5 12.5h5"/></svg></span><b>Code review mais rápido.</b>Uma mudança de uma linha é um diff de uma linha, então quem revisa lê a mudança, e não a reformatação em volta dela.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v5M5.5 5h5M5.5 12.5h5"/></svg></span><b>Code review mais rápido.</b>Uma mudança de uma linha é um diff de uma linha, então quem revisa lê só a mudança.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4l3.6 3.6"/></svg></span><b>Você encontra qualquer coisa.</b><code>grep "fn parseUser"</code> cai direto na definição: sem overloads, barrels ou decorators espalhando o código.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6" cy="5.5" r="2.3"/><path d="M2 13.5c0-2.3 1.8-4 4-4s4 1.7 4 4"/><path d="M10.5 3.4a2.3 2.3 0 010 4.4M12 9.8c1.2.6 2 1.9 2 3.7"/></svg></span><b>Onboarding mais fácil.</b>Um núcleo pequeno com um único jeito de fazer cada coisa significa menos conhecimento tribal para a próxima pessoa aprender.</li>
       </ul>
@@ -45,7 +45,7 @@ next: /answers/ai-authoring/ | Próxima &rarr; | Uma IA consegue escrever de for
           O valor de tornar o rigor <em>não opcional</em> se multiplica quando uma máquina escreve o código. Mas o piso (os ganhos acima) está lá, use você um agente ou não.
         </p>
       </div></details>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Pense nele como um TypeScript mais rígido que por acaso é ótimo para agentes, e não como uma ferramenta de agentes que só se justifica se você usar um.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Pense nele como um TypeScript mais rígido que por acaso combina com agentes.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Situação atual<a class="ak-anchor" href="#where-it-stands" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -53,7 +53,7 @@ next: /answers/ai-authoring/ | Próxima &rarr; | Uma IA consegue escrever de for
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> O custo-benefício</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Se você está começando algo novo, ou se o seu time já valoriza a disciplina da família ML, os ganhos aparecem de imediato.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Se você trabalha sozinho numa stack TS madura e bem equipada de ferramentas, a decisão é mais apertada: o Glyph é uma versão preliminar, e isso é um custo concreto a pesar.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Se você trabalha sozinho numa stack TS madura e bem equipada de ferramentas, a decisão é mais apertada: o Glyph é uma versão preliminar, e isso é um custo a pesar.</span></span></li>
           </ul>
         </section>
 

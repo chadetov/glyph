@@ -146,9 +146,7 @@
       "id": "h-073102aa",
       "kind": "html",
       "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
-      "tr": "",
-      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "was_tr": "<b>Sem quebra de linha final</b>Uma entrada que termina sem quebra de linha final ainda devolve essa última linha uma vez antes do <code>None</code>, então a última linha de um arquivo sem quebra no final não some sem aviso."
+      "tr": "<b>Sem quebra de linha final</b>Uma entrada que termina sem quebra de linha final ainda devolve essa última linha uma vez antes do <code>None</code>."
     },
     {
       "id": "h-19f6ad49",
@@ -166,9 +164,7 @@
       "id": "h-88b61078",
       "kind": "html",
       "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
-      "tr": "",
-      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "was_tr": "<code>read_to_string</code> esvazia o mesmo buffer, então os dois se combinam: <code>read_line</code> para um cabeçalho e depois <code>read_to_string</code> para o corpo devolve o resto, nem uma segunda cópia nem uma string vazia. Chamado primeiro, ele continua retornando todo o stdin."
+      "tr": "<code>read_to_string</code> esvazia o mesmo buffer, então os dois se combinam: <code>read_line</code> para um cabeçalho e depois <code>read_to_string</code> para o corpo devolve o resto. Chamado primeiro, ele continua retornando todo o stdin."
     },
     {
       "id": "h-dbb27136",
@@ -180,9 +176,7 @@
       "id": "h-20d0db76",
       "kind": "html",
       "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
-      "tr": "",
-      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "was_tr": "200.000 linhas via pipe são contadas em uns 20ms, então ler uma linha por vez não custa throughput."
+      "tr": "200.000 linhas via pipe são contadas em uns 20ms, então ler uma linha por vez não custa throughput."
     },
     {
       "id": "h-b55f380c",

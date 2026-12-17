@@ -56,9 +56,7 @@
       "id": "h-e21c9693",
       "kind": "html",
       "en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit.",
-      "tr": "",
-      "was_en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit, never a hidden codegen step.",
-      "was_tr": "Sim. Aponte o <code>glyph gen openapi</code> para uma spec OpenAPI: <code>--client</code> emite um client HTTP tipado, uma função por operação; <code>--handlers</code> emite stubs de servidor e um dispatcher <code>route</code> funcional. Se a sua fonte da verdade é um schema <code>zod</code>, o <code>glyph gen zod</code> faz o mesmo. Tudo sai como <strong>Glyph comitado e buscável por grep</strong>, que é seu e que você edita, nunca uma etapa de codegen escondida."
+      "tr": "Sim. Aponte o <code>glyph gen openapi</code> para uma spec OpenAPI: <code>--client</code> emite um client HTTP tipado, uma função por operação; <code>--handlers</code> emite stubs de servidor e um dispatcher <code>route</code> funcional. Se a sua fonte da verdade é um schema <code>zod</code>, o <code>glyph gen zod</code> faz o mesmo. Tudo sai como <strong>Glyph comitado e buscável por grep</strong>, que é seu e que você edita."
     },
     {
       "id": "h-48772a26",
@@ -136,9 +134,7 @@
       "id": "h-e094e4cf",
       "kind": "html",
       "en": "Glyph generates <em>ordinary</em> code: typed functions and <code>type</code> declarations with runtime descriptors. The spec stays the source of truth, and regeneration is an idempotent, reviewable diff.",
-      "tr": "",
-      "was_en": "Because Glyph generates <em>real</em> code (typed functions, real <code>type</code> declarations with runtime descriptors), the spec stays the source of truth, and regeneration is an idempotent, reviewable diff, not a black box.",
-      "was_tr": "Como o Glyph gera código <em>de verdade</em> (funções tipadas, declarações <code>type</code> reais com descritores em tempo de execução), a spec continua sendo a fonte da verdade, e regenerar produz um diff idempotente e revisável, não uma caixa-preta."
+      "tr": "O Glyph gera código <em>comum</em>: funções tipadas e declarações <code>type</code> com descritores em tempo de execução. A spec continua sendo a fonte da verdade, e regenerar produz um diff idempotente e revisável."
     },
     {
       "id": "h-b367bcb9",
@@ -198,9 +194,7 @@
       "id": "h-19a72336",
       "kind": "html",
       "en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
-      "tr": "",
-      "was_en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a real Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
-      "was_tr": "Uma <strong>discriminated union</strong> polimórfica (um <code>discriminator</code> do OpenAPI) sai como uma union etiquetada real do Glyph mais um <code>parse_&lt;Name&gt;</code> gerado, que lê a propriedade discriminadora e valida para a variante certa."
+      "tr": "Uma <strong>discriminated union</strong> polimórfica (um <code>discriminator</code> do OpenAPI) sai como uma union etiquetada do Glyph mais um <code>parse_&lt;Name&gt;</code> gerado, que lê a propriedade discriminadora e valida para a variante certa."
     },
     {
       "id": "h-aba52bb9",
@@ -224,9 +218,7 @@
       "id": "h-6848a784",
       "kind": "html",
       "en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note, so the validator still accepts valid data. Richer enums are next.",
-      "tr": "",
-      "was_en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note rather than a validator that would reject real data. Richer enums are next.",
-      "was_tr": "A geração é fiel ao formato da rede, então mapeia os 80% comuns: objetos, primitivos, arrays, referências, campos opcionais e nullable (mantidos separados: um campo nullable vira <code>Nullable&lt;T&gt;</code>, e um campo que o schema não exige ganha <code>?</code>, que não aceita <code>null</code>), e discriminated unions. O que não consegue representar com exatidão (um enum de strings, uma union <em>não</em> discriminada) ela estreita com uma nota impressa, em vez de um validador que rejeitaria dados reais. Enums mais ricos vêm a seguir."
+      "tr": "A geração é fiel ao formato da rede, então mapeia os 80% comuns: objetos, primitivos, arrays, referências, campos opcionais e nullable (mantidos separados: um campo nullable vira <code>Nullable&lt;T&gt;</code>, e um campo que o schema não exige ganha <code>?</code>, que não aceita <code>null</code>), e discriminated unions. O que não consegue representar com exatidão (um enum de strings, uma union <em>não</em> discriminada) ela estreita com uma nota impressa, para que o validador continue aceitando dados válidos. Enums mais ricos vêm a seguir."
     },
     {
       "id": "h-9bac82eb",
@@ -238,9 +230,7 @@
       "id": "h-f6dc3c2e",
       "kind": "html",
       "en": "The generators have dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you what to install if it's missing.",
-      "tr": "",
-      "was_en": "And the tooling has real dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you exactly what to install if it's missing.",
-      "was_tr": "E as ferramentas têm dependências reais: <code>gen dts</code>/<code>gen zod</code> precisam de Node mais <code>typescript</code>/<code>zod</code>. O <code>gen dts</code> funciona com qualquer TypeScript (5, 6 ou o port nativo 7.x), resolvido primeiro a partir do seu projeto, e os comandos dizem exatamente o que instalar se faltar algo."
+      "tr": "Os geradores têm dependências: <code>gen dts</code>/<code>gen zod</code> precisam de Node mais <code>typescript</code>/<code>zod</code>. O <code>gen dts</code> funciona com qualquer TypeScript (5, 6 ou o port nativo 7.x), resolvido primeiro a partir do seu projeto, e os comandos dizem o que instalar se faltar algo."
     },
     {
       "id": "h-9d3f5fa1",
@@ -276,17 +266,13 @@
       "id": "h-d5ea932b",
       "kind": "html",
       "en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a working router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
-      "tr": "",
-      "was_en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a real router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
-      "was_tr": "<code>glyph gen openapi</code> (tipos, <code>--client</code>, <code>--handlers</code> com um router real), <code>glyph gen dts</code>, <code>glyph gen zod</code> e <code>glyph regen</code> para atualizar tudo a partir da fonte: todos os comandos emitem Glyph comitado, com descritores e regenerado de forma idempotente."
+      "tr": "<code>glyph gen openapi</code> (tipos, <code>--client</code>, <code>--handlers</code> com um router funcional), <code>glyph gen dts</code>, <code>glyph gen zod</code> e <code>glyph regen</code> para atualizar tudo a partir da fonte: todos os comandos emitem Glyph comitado, com descritores e regenerado de forma idempotente."
     },
     {
       "id": "h-fca7b54f",
       "kind": "html",
       "en": "Two types that would be written under one Glyph name stop the generator: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
-      "tr": "",
-      "was_en": "Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
-      "was_tr": "Dois tipos que seriam escritos sob um mesmo nome Glyph param o gerador, em vez de produzir um arquivo que não compila: ele nomeia cada fonte em colisão, não grava nada, e <code>--rename Source=GlyphName</code> resolve."
+      "tr": "Dois tipos que seriam escritos sob um mesmo nome Glyph param o gerador: ele nomeia cada fonte em colisão, não grava nada, e <code>--rename Source=GlyphName</code> resolve."
     },
     {
       "id": "h-4a14a711",

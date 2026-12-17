@@ -1,7 +1,7 @@
 ---
 title: Consigo gerar um client tipado a partir da spec da minha API? · Glyph
 description: Sim. glyph gen openapi transforma uma spec num client HTTP tipado ou em stubs de servidor com um router, e gen zod trabalha a partir de schemas zod. A saída é Glyph comum.
-source_hash: 1458da457ddd2481
+source_hash: d4ab33a8e86f5352
 prev: /answers/typed-apis/ | &larr; Anterior | Preciso escrever um validador à mão para cada API?
 next: /answers/react/ | Próxima &rarr; | Funciona com React: componentes, hooks e Context?
 ---
@@ -9,7 +9,7 @@ next: /answers/react/ | Próxima &rarr; | Funciona com React: componentes, hooks
       <h1 class="q-title">Consigo gerar um cliente e um servidor tipados a partir da spec da minha API?</h1>
 
       <p class="short-answer">
-        Sim. Aponte o <code>glyph gen openapi</code> para uma spec OpenAPI: <code>--client</code> emite um client HTTP tipado, uma função por operação; <code>--handlers</code> emite stubs de servidor e um dispatcher <code>route</code> funcional. Se a sua fonte da verdade é um schema <code>zod</code>, o <code>glyph gen zod</code> faz o mesmo. Tudo sai como <strong>Glyph comitado e buscável por grep</strong>, que é seu e que você edita, nunca uma etapa de codegen escondida.
+        Sim. Aponte o <code>glyph gen openapi</code> para uma spec OpenAPI: <code>--client</code> emite um client HTTP tipado, uma função por operação; <code>--handlers</code> emite stubs de servidor e um dispatcher <code>route</code> funcional. Se a sua fonte da verdade é um schema <code>zod</code>, o <code>glyph gen zod</code> faz o mesmo. Tudo sai como <strong>Glyph comitado e buscável por grep</strong>, que é seu e que você edita.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -71,7 +71,7 @@ async fn getTask(base: string, id: number)
         Clients de API escritos à mão e seus DTOs se afastam da spec, e esse desvio é uma classe de bug de que ninguém gosta.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Como o Glyph gera código <em>de verdade</em> (funções tipadas, declarações <code>type</code> reais com descritores em tempo de execução), a spec continua sendo a fonte da verdade, e regenerar produz um diff idempotente e revisável, não uma caixa-preta.
+        O Glyph gera código <em>comum</em>: funções tipadas e declarações <code>type</code> com descritores em tempo de execução. A spec continua sendo a fonte da verdade, e regenerar produz um diff idempotente e revisável.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router">O router do <code>--handlers</code><a class="ak-anchor" href="#the-handlers-router" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -115,7 +115,7 @@ async fn getTask(base: string, id: number)
 
       <h2 class="ak-h" id="what-it-maps">O que ele mapeia<a class="ak-anchor" href="#what-it-maps" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Uma <strong>discriminated union</strong> polimórfica (um <code>discriminator</code> do OpenAPI) sai como uma union etiquetada real do Glyph mais um <code>parse_&lt;Name&gt;</code> gerado, que lê a propriedade discriminadora e valida para a variante certa.
+        Uma <strong>discriminated union</strong> polimórfica (um <code>discriminator</code> do OpenAPI) sai como uma union etiquetada do Glyph mais um <code>parse_&lt;Name&gt;</code> gerado, que lê a propriedade discriminadora e valida para a variante certa.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">por que um dispatcher é gerado</span></summary><div class="body">
         <p>
@@ -125,11 +125,11 @@ async fn getTask(base: string, id: number)
 
       <h3 class="ak-h3" id="where-it-falls-short">Onde fica aquém<a class="ak-anchor" href="#where-it-falls-short" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        A geração é fiel ao formato da rede, então mapeia os 80% comuns: objetos, primitivos, arrays, referências, campos opcionais e nullable (mantidos separados: um campo nullable vira <code>Nullable&lt;T&gt;</code>, e um campo que o schema não exige ganha <code>?</code>, que não aceita <code>null</code>), e discriminated unions. O que não consegue representar com exatidão (um enum de strings, uma union <em>não</em> discriminada) ela estreita com uma nota impressa, em vez de um validador que rejeitaria dados reais. Enums mais ricos vêm a seguir.
+        A geração é fiel ao formato da rede, então mapeia os 80% comuns: objetos, primitivos, arrays, referências, campos opcionais e nullable (mantidos separados: um campo nullable vira <code>Nullable&lt;T&gt;</code>, e um campo que o schema não exige ganha <code>?</code>, que não aceita <code>null</code>), e discriminated unions. O que não consegue representar com exatidão (um enum de strings, uma union <em>não</em> discriminada) ela estreita com uma nota impressa, para que o validador continue aceitando dados válidos. Enums mais ricos vêm a seguir.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">o que os geradores precisam ter instalado</span></summary><div class="body">
         <p>
-          E as ferramentas têm dependências reais: <code>gen dts</code>/<code>gen zod</code> precisam de Node mais <code>typescript</code>/<code>zod</code>. O <code>gen dts</code> funciona com qualquer TypeScript (5, 6 ou o port nativo 7.x), resolvido primeiro a partir do seu projeto, e os comandos dizem exatamente o que instalar se faltar algo.
+          Os geradores têm dependências: <code>gen dts</code>/<code>gen zod</code> precisam de Node mais <code>typescript</code>/<code>zod</code>. O <code>gen dts</code> funciona com qualquer TypeScript (5, 6 ou o port nativo 7.x), resolvido primeiro a partir do seu projeto, e os comandos dizem o que instalar se faltar algo.
         </p>
       </div></details>
 
@@ -146,8 +146,8 @@ async fn getTask(base: string, id: number)
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponível hoje</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (tipos, <code>--client</code>, <code>--handlers</code> com um router real), <code>glyph gen dts</code>, <code>glyph gen zod</code> e <code>glyph regen</code> para atualizar tudo a partir da fonte: todos os comandos emitem Glyph comitado, com descritores e regenerado de forma idempotente.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Dois tipos que seriam escritos sob um mesmo nome Glyph param o gerador, em vez de produzir um arquivo que não compila: ele nomeia cada fonte em colisão, não grava nada, e <code>--rename Source=GlyphName</code> resolve.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (tipos, <code>--client</code>, <code>--handlers</code> com um router funcional), <code>glyph gen dts</code>, <code>glyph gen zod</code> e <code>glyph regen</code> para atualizar tudo a partir da fonte: todos os comandos emitem Glyph comitado, com descritores e regenerado de forma idempotente.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Dois tipos que seriam escritos sob um mesmo nome Glyph param o gerador: ele nomeia cada fonte em colisão, não grava nada, e <code>--rename Source=GlyphName</code> resolve.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Essa escolha fica registrada no cabeçalho gerado, então o <code>glyph regen</code> a repete.</span></span></li>
           </ul>
         </section>

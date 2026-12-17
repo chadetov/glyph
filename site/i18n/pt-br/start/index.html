@@ -1,7 +1,7 @@
 ---
 title: Comece aqui · seu primeiro programa em Glyph em 10 minutos · Glyph
 description: Crie um projeto Glyph com npx, rode, quebre de propósito, leia o erro do compilador e corrija. Dez minutos, sem instalar nada globalmente.
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; Início | TypeScript que seus agentes não conseguem quebrar sem você perceber
 next: /answers/verifiability/ | Próxima &rarr; | O que impede um agente de quebrar meu código sem ninguém perceber?
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; Veja o que foi criado</h2>
-        <p>O <code>glyph init</code> cria um projeto inicial que já roda: <code>src/main.glyph</code>, <code>src/.types/README.md</code> explicando que um pacote npm tipado não precisa de nada ali e que o diretório é para um pacote que não traz tipos, um <code>package.json</code>, um <code>.gitignore</code> e dois arquivos que agentes de código leem sozinhos: <code>AGENTS.md</code>, que aponta para <code>glyph llms</code> com a referência completa da linguagem, e <code>.mcp.json</code>, que registra <code>glyph mcp</code> para que um agente possa perguntar tipos e referências ao compilador em vez de procurá-los. Num projeto que você já tem, <code>glyph agents</code> escreve esses dois. O <code>package.json</code> fixa o compilador, <code>typescript</code> e <code>tsx</code> em <code>devDependencies</code>, então qualquer pessoa que clonar o projeto consegue fazer o build com <code>npm install</code>, sem instalação global.</p>
+        <p>O <code>glyph init</code> cria um projeto inicial que já roda: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, um <code>package.json</code>, um <code>.gitignore</code>, um <code>.vscode/extensions.json</code> e dois arquivos que agentes de código leem sozinhos. O diretório <code>src/.types/</code> é para um pacote npm que não traz tipos; o README explica que um pacote tipado não precisa de nada ali. O <code>.vscode/extensions.json</code> faz o VS Code oferecer a extensão do Glyph quando você abre a pasta. O <code>AGENTS.md</code> aponta para <code>glyph llms</code> com a referência completa da linguagem, e o <code>.mcp.json</code> registra <code>glyph mcp</code> para que um agente possa perguntar tipos e referências ao compilador. Num projeto que você já tem, <code>glyph agents</code> escreve esses dois. O <code>package.json</code> fixa o compilador, <code>typescript</code> e <code>tsx</code> em <code>devDependencies</code>, então qualquer pessoa que clonar o projeto consegue fazer o build com <code>npm install</code>, sem instalação global.</p>
         <p>Abra <code>src/main.glyph</code>. É um hello-world:</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          Esse é o ciclo principal: escrever, rodar e, quando algo está errado, o compilador diz exatamente o quê e como, antes de o código ir para produção, não depois.
+          Esse é o ciclo principal: escrever e rodar. Quando algo está errado, o compilador diz o quê e como, antes de o código ir para produção.
         </p>
       </div>

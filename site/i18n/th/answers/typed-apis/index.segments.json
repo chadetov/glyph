@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "th",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "ตั้งแต่ 0.1.232 ตัวตรวจแยก key แบบ <code>int</code> ออกจาก key แบบ <code>number</code> ในโค้ดด้วย map ที่ใช้ <code>number</code> เป็น key เก็บ key <code>\"1.5\"</code> ได้ และ validator ของ <code>int</code> ปฏิเสธ key นี้ ดังนั้นการส่ง <code>Record&lt;number, int&gt;</code> ไปยังที่ที่ประกาศ <code>Record&lt;int, int&gt;</code> จะเป็น <code>E0211</code> ที่ argument และเป็น <code>E0204</code> ที่ <code>let</code> หรือ <code>return</code> ทิศทางกลับกันก็ถูกปฏิเสธแบบเดียวกัน"
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "ถ้าจะเปลี่ยนจาก key แบบ <code>number</code> เป็น key แบบ <code>int</code> ให้ตรวจ map ด้วย arm <code>is Record&lt;int, V&gt;</code> หรือด้วย <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ถ้าจะเปลี่ยนจาก <code>int</code> เป็น <code>number</code> ให้คง key แบบ <code>int</code> ไว้ หรือเขียน type argument เอง เช่น <code>keyed&lt;number&gt;(3)</code>"
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "ถ้าจะเปลี่ยนจาก key แบบ <code>number</code> เป็น key แบบ <code>int</code> ให้ตรวจ map ด้วย arm <code>is Record&lt;int, V&gt;</code> หรือด้วย <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ถ้าจะส่ง map ที่มี key แบบ <code>int</code> ไปยังตำแหน่งที่ประกาศเป็น map ที่มี key แบบ <code>number</code> ให้ประกาศตำแหน่งนั้นเป็น <code>Record&lt;int, V&gt;</code> ถ้า generic call สร้าง map จาก literal ให้เขียน type argument เอง เช่น <code>keyed&lt;number&gt;(3)</code>"
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "ในตำแหน่งของค่า <code>int</code> ยังเป็น <code>number</code> อยู่"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม การตรวจที่ขอบเขตจะจับได้ทีหลัง การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code>"
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม มีแค่การตรวจตอน runtime เช่น <code>parse</code> หรือ <code>json.parse</code> ที่ปฏิเสธได้ การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code>"
     }
   ]
 }

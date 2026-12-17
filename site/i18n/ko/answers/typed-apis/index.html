@@ -1,7 +1,7 @@
 ---
 title: API마다 검증기를 직접 작성해야 하나요? · Glyph
 description: 아니요. Glyph에서는 타입이 곧 런타임 검증기이므로, 요청과 응답 본문을 검증기를 작성하지 않고 검사하며, 타입은 OpenAPI 명세나 .d.ts에서 가져올 수도 있습니다.
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; 이전 | 기존 앱 안에서 Glyph를 도입할 수 있나요, 아니면 전부 아니면 전무인가요?
 next: /answers/codegen/ | 다음 &rarr; | API 명세에서 타입이 있는 클라이언트와 서버를 생성할 수 있나요?
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           0.1.232부터 검사기는 코드에서도 <code>int</code> 키와 <code>number</code> 키를 구분합니다. <code>number</code>를 키로 하는 맵은 <code>"1.5"</code>라는 키를 가질 수 있습니다. <code>int</code> 검증기는 이 키를 거부합니다. 그래서 <code>Record&lt;int, int&gt;</code>로 선언된 자리에 <code>Record&lt;number, int&gt;</code>를 넘기면 인자에서는 <code>E0211</code>이고, <code>let</code>이나 <code>return</code>에서는 <code>E0204</code>입니다. 반대 방향도 같은 방식으로 거부됩니다.
         </p>
         <p>
-          <code>number</code> 키에서 <code>int</code> 키로 가려면 <code>is Record&lt;int, V&gt;</code> arm이나 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>로 맵을 검사합니다. <code>int</code>에서 <code>number</code>로 가려면 <code>int</code> 키를 그대로 두거나, <code>keyed&lt;number&gt;(3)</code>처럼 타입 인자를 적습니다.
+          <code>number</code> 키에서 <code>int</code> 키로 가려면 <code>is Record&lt;int, V&gt;</code> arm이나 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>로 맵을 검사합니다. <code>number</code> 키 맵이 선언된 자리에 <code>int</code> 키 맵을 넘기려면 그 자리를 <code>Record&lt;int, V&gt;</code>로 선언합니다. 제네릭 호출이 리터럴로 맵을 만들었다면 <code>keyed&lt;number&gt;(3)</code>처럼 타입 인자를 적습니다.
         </p>
         <p>
           정수가 아닌 리터럴을 적으면 타입이 <code>int</code>인 자리에서 거부됩니다. <code>let a: int = 1.5</code>는 <code>E0204</code>입니다. 이 값을 담을 수 있는 <code>int</code>가 없기 때문입니다. <code>3.0</code>과 <code>1e3</code>은 정수이므로 통과합니다.
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">값 위치에서 <code>int</code>는 여전히 <code>number</code>입니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 나중에 경계 검사가 이를 잡습니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다.</p>
+                <p><code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 이를 거부하는 것은 <code>parse</code>나 <code>json.parse</code> 같은 런타임 검사뿐입니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다.</p>
               </div></details>
             </li>
           </ul>

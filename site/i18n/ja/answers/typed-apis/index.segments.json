@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "ja",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "0.1.232 から、チェッカーはコード中でも <code>int</code> のキーと <code>number</code> のキーを区別します。<code>number</code> をキーとするマップは <code>\"1.5\"</code> というキーを持てます。<code>int</code> のバリデータはこのキーを拒否します。そのため、<code>Record&lt;int, int&gt;</code> と宣言された場所に <code>Record&lt;number, int&gt;</code> を渡すと、引数では <code>E0211</code> になり、<code>let</code> や <code>return</code> では <code>E0204</code> になります。逆向きも同じように拒否されます。"
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "<code>number</code> のキーから <code>int</code> のキーに移るには、<code>is Record&lt;int, V&gt;</code> のアームか <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> でマップを検査します。<code>int</code> から <code>number</code> に移るには、<code>int</code> のキーのままにするか、<code>keyed&lt;number&gt;(3)</code> のように型引数を書きます。"
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "<code>number</code> のキーから <code>int</code> のキーに移るには、<code>is Record&lt;int, V&gt;</code> のアームか <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> でマップを検査します。<code>number</code> のキーのマップが宣言されている場所に <code>int</code> のキーのマップを渡すには、その位置を <code>Record&lt;int, V&gt;</code> と宣言します。ジェネリックな呼び出しがリテラルからマップを作った場合は、<code>keyed&lt;number&gt;(3)</code> のように型引数を書きます。"
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "値の位置では、<code>int</code> は今も <code>number</code> として扱われる"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。後で境界の検査がこれを捕まえます。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。"
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。これを拒否するのは、<code>parse</code> や <code>json.parse</code> のような実行時の検査だけです。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。"
     }
   ]
 }

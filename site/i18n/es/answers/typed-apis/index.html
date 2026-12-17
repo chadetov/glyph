@@ -1,7 +1,7 @@
 ---
 title: ¿Tengo que escribir a mano un validador para cada API? · Glyph
 description: No. En Glyph un tipo es su propio validador en tiempo de ejecución, así que los cuerpos de peticiones y respuestas se comprueban sin escribir ningún validador, y los tipos pueden venir de una especificación OpenAPI o de un .d.ts.
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; Anterior | ¿Puedo adoptar Glyph dentro de mi app actual, o es todo o nada?
 next: /answers/codegen/ | Siguiente &rarr; | ¿Puedo generar un cliente y un servidor tipados a partir de la especificación de mi API?
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           Desde la 0.1.232, el checker también distingue una clave <code>int</code> de una clave <code>number</code> en el código. Un mapa con claves <code>number</code> puede tener la clave <code>"1.5"</code>, y el validador de <code>int</code> la rechaza. Así que pasar un <code>Record&lt;number, int&gt;</code> donde se declara <code>Record&lt;int, int&gt;</code> da <code>E0211</code> en el argumento, y <code>E0204</code> en un <code>let</code> o un <code>return</code>. La dirección contraria se rechaza igual.
         </p>
         <p>
-          Para pasar de claves <code>number</code> a claves <code>int</code>, comprueba el mapa con un brazo <code>is Record&lt;int, V&gt;</code> o con <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Para pasar de <code>int</code> a <code>number</code>, mantén la clave <code>int</code> o escribe el argumento de tipo, como en <code>keyed&lt;number&gt;(3)</code>.
+          Para pasar de claves <code>number</code> a claves <code>int</code>, comprueba el mapa con un brazo <code>is Record&lt;int, V&gt;</code> o con <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Para pasar un mapa con claves <code>int</code> donde se declara uno con claves <code>number</code>, declara esa posición como <code>Record&lt;int, V&gt;</code>. Si una llamada genérica creó el mapa a partir de un literal, escribe su argumento de tipo, como en <code>keyed&lt;number&gt;(3)</code>.
         </p>
         <p>
           Un literal escrito que no es entero se rechaza donde el tipo es <code>int</code>. <code>let a: int = 1.5</code> da <code>E0204</code>, porque ningún <code>int</code> puede contener ese valor. <code>3.0</code> y <code>1e3</code> son enteros, así que pasan.
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Un <code>int</code> sigue siendo un <code>number</code> en posición de valor</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p><code>let x: int = n</code> pasa cuando <code>n</code> es un <code>number</code>, aunque contenga <code>3.5</code>. Una comprobación en la frontera lo detecta después. La aritmética con <code>int</code> no tiene tipo hasta la 0.1.233. <code>std/math</code> y <code>number.parse</code> devuelven <code>number</code>.</p>
+                <p><code>let x: int = n</code> pasa cuando <code>n</code> es un <code>number</code>, aunque contenga <code>3.5</code>. Solo una comprobación en tiempo de ejecución, como <code>parse</code> o <code>json.parse</code>, lo rechaza. La aritmética con <code>int</code> no tiene tipo hasta la 0.1.233. <code>std/math</code> y <code>number.parse</code> devuelven <code>number</code>.</p>
               </div></details>
             </li>
           </ul>

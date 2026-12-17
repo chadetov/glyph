@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "tr",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "0.1.232'den beri checker, kodda da bir <code>int</code> anahtarı bir <code>number</code> anahtarından ayırır. <code>number</code> anahtarlı bir map <code>\"1.5\"</code> anahtarını tutabilir. <code>int</code> validator'ı bu anahtarı reddeder. Bu yüzden <code>Record&lt;int, int&gt;</code> tanımlanan yere <code>Record&lt;number, int&gt;</code> vermek argümanda <code>E0211</code> olur, bir <code>let</code> ya da <code>return</code>'de <code>E0204</code> olur. Ters yön de aynı şekilde reddedilir."
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "<code>number</code> anahtarlardan <code>int</code> anahtarlara geçmek için map'i bir <code>is Record&lt;int, V&gt;</code> arm'ıyla ya da <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ile kontrol edin. <code>int</code>'ten <code>number</code>'a geçmek için <code>int</code> anahtarı koruyun ya da tip argümanını yazın, örneğin <code>keyed&lt;number&gt;(3)</code>."
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "<code>number</code> anahtarlardan <code>int</code> anahtarlara geçmek için map'i bir <code>is Record&lt;int, V&gt;</code> arm'ıyla ya da <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ile kontrol edin. <code>number</code> anahtarlı bir map beklenen yere <code>int</code> anahtarlı bir map vermek için o konumu <code>Record&lt;int, V&gt;</code> olarak tanımlayın. Map'i bir literal'den generic bir çağrı oluşturduysa tip argümanını yazın, örneğin <code>keyed&lt;number&gt;(3)</code>."
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "Bir <code>int</code>, değer konumunda hâlâ bir <code>number</code>'dır"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu sonra bir sınır kontrolü yakalar. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "zh-cn",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "自 0.1.232 起，检查器在代码中也把 <code>int</code> 键和 <code>number</code> 键区分开。以 <code>number</code> 为键的映射可以有 <code>\"1.5\"</code> 这个键。<code>int</code> 的校验器会拒绝它。所以在声明为 <code>Record&lt;int, int&gt;</code> 的位置传入 <code>Record&lt;number, int&gt;</code>，在实参处是 <code>E0211</code>，在 <code>let</code> 或 <code>return</code> 处是 <code>E0204</code>。反方向也以同样方式被拒绝。"
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "要从 <code>number</code> 键转到 <code>int</code> 键，用一个 <code>is Record&lt;int, V&gt;</code> 分支或 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> 检查这个映射。要从 <code>int</code> 转到 <code>number</code>，保留 <code>int</code> 键，或者写出类型参数，例如 <code>keyed&lt;number&gt;(3)</code>。"
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "要从 <code>number</code> 键转到 <code>int</code> 键，用一个 <code>is Record&lt;int, V&gt;</code> 分支或 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> 检查这个映射。要在声明为 <code>number</code> 键映射的位置传入 <code>int</code> 键映射，把那个位置声明为 <code>Record&lt;int, V&gt;</code>。如果映射是泛型调用从字面量创建的，写出它的类型参数，例如 <code>keyed&lt;number&gt;(3)</code>。"
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "在值的位置上，<code>int</code> 仍然是 <code>number</code>"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "当 <code>n</code> 是 <code>number</code> 时，即使它存的是 <code>3.5</code>，<code>let x: int = n</code> 也能通过。之后的边界检查会发现它。<code>int</code> 上的算术在 0.1.233 之前没有类型。<code>std/math</code> 和 <code>number.parse</code> 返回 <code>number</code>。"
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "当 <code>n</code> 是 <code>number</code> 时，即使它存的是 <code>3.5</code>，<code>let x: int = n</code> 也能通过。只有运行时检查，例如 <code>parse</code> 或 <code>json.parse</code>，才会拒绝它。<code>int</code> 上的算术在 0.1.233 之前没有类型。<code>std/math</code> 和 <code>number.parse</code> 返回 <code>number</code>。"
     }
   ]
 }

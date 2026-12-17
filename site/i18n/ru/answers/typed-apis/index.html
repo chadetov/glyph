@@ -1,7 +1,7 @@
 ---
 title: Нужно ли писать валидатор для каждого API вручную? · Glyph
 description: Нет. В Glyph тип сам является своим валидатором во время выполнения, поэтому тела запросов и ответов проверяются без рукописного валидатора, а сами типы можно получить из спецификации OpenAPI или из .d.ts.
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; Назад | Можно ли внедрить Glyph в моё существующее приложение, или только всё или ничего?
 next: /answers/codegen/ | Далее &rarr; | Можно ли сгенерировать типизированный клиент и сервер из спецификации API?
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           С 0.1.232 проверка различает ключ <code>int</code> и ключ <code>number</code> и в коде. Словарь с ключами <code>number</code> может содержать ключ <code>"1.5"</code>. Валидатор <code>int</code> такой ключ отклоняет. Поэтому <code>Record&lt;number, int&gt;</code>, переданный туда, где объявлен <code>Record&lt;int, int&gt;</code>, даёт <code>E0211</code> на аргументе и <code>E0204</code> в <code>let</code> или <code>return</code>. Обратное направление отклоняется так же.
         </p>
         <p>
-          Чтобы перейти от ключей <code>number</code> к ключам <code>int</code>, проверьте словарь веткой <code>is Record&lt;int, V&gt;</code> или через <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Чтобы перейти от <code>int</code> к <code>number</code>, оставьте ключ <code>int</code> или укажите аргумент типа, как в <code>keyed&lt;number&gt;(3)</code>.
+          Чтобы перейти от ключей <code>number</code> к ключам <code>int</code>, проверьте словарь веткой <code>is Record&lt;int, V&gt;</code> или через <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Чтобы передать словарь с ключами <code>int</code> туда, где объявлен словарь с ключами <code>number</code>, объявите это место как <code>Record&lt;int, V&gt;</code>. Если словарь создал из литерала обобщённый вызов, укажите его аргумент типа, как в <code>keyed&lt;number&gt;(3)</code>.
         </p>
         <p>
           Записанный литерал, который не является целым, отклоняется там, где тип <code>int</code>. <code>let a: int = 1.5</code> даёт <code>E0204</code>, потому что такое значение не может быть <code>int</code>. <code>3.0</code> и <code>1e3</code> целые, поэтому они проходят.
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В позиции значения <code>int</code> по-прежнему считается <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробности</summary><div class="body">
-                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Это позже ловит проверка на границе. Арифметика над <code>int</code> не типизирована до 0.1.233. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
+                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Отклоняет это только проверка во время выполнения, например <code>parse</code> или <code>json.parse</code>. Арифметика над <code>int</code> не типизирована до 0.1.233. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
               </div></details>
             </li>
           </ul>

@@ -1,7 +1,7 @@
 ---
 title: API ごとにバリデータを手書きする必要がありますか？ · Glyph
 description: いいえ。Glyph では型がそのまま実行時のバリデータになるので、リクエストとレスポンスのボディはバリデータを書かずに検査されます。型は OpenAPI の仕様や .d.ts から作ることもできます。
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; 前へ | 既存のアプリの中で Glyph を導入できるか、それとも全面移行しかないのか
 next: /answers/codegen/ | 次へ &rarr; | API の仕様から型付きのクライアントとサーバーを生成できるか
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           0.1.232 から、チェッカーはコード中でも <code>int</code> のキーと <code>number</code> のキーを区別します。<code>number</code> をキーとするマップは <code>"1.5"</code> というキーを持てます。<code>int</code> のバリデータはこのキーを拒否します。そのため、<code>Record&lt;int, int&gt;</code> と宣言された場所に <code>Record&lt;number, int&gt;</code> を渡すと、引数では <code>E0211</code> になり、<code>let</code> や <code>return</code> では <code>E0204</code> になります。逆向きも同じように拒否されます。
         </p>
         <p>
-          <code>number</code> のキーから <code>int</code> のキーに移るには、<code>is Record&lt;int, V&gt;</code> のアームか <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> でマップを検査します。<code>int</code> から <code>number</code> に移るには、<code>int</code> のキーのままにするか、<code>keyed&lt;number&gt;(3)</code> のように型引数を書きます。
+          <code>number</code> のキーから <code>int</code> のキーに移るには、<code>is Record&lt;int, V&gt;</code> のアームか <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> でマップを検査します。<code>number</code> のキーのマップが宣言されている場所に <code>int</code> のキーのマップを渡すには、その位置を <code>Record&lt;int, V&gt;</code> と宣言します。ジェネリックな呼び出しがリテラルからマップを作った場合は、<code>keyed&lt;number&gt;(3)</code> のように型引数を書きます。
         </p>
         <p>
           整数でないリテラルは、型が <code>int</code> の場所では拒否されます。<code>let a: int = 1.5</code> は <code>E0204</code> です。この値を持てる <code>int</code> はないからです。<code>3.0</code> と <code>1e3</code> は整数なので通ります。
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">値の位置では、<code>int</code> は今も <code>number</code> として扱われる</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。後で境界の検査がこれを捕まえます。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。</p>
+                <p><code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。これを拒否するのは、<code>parse</code> や <code>json.parse</code> のような実行時の検査だけです。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。</p>
               </div></details>
             </li>
           </ul>

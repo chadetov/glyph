@@ -1,7 +1,7 @@
 ---
 title: 每个 API 都要手写校验器吗？ · Glyph
 description: 不用。在 Glyph 中，类型本身就是它的运行时校验器，所以请求体和响应体无需编写校验器就会被检查，而且类型可以来自 OpenAPI 规范或 .d.ts 文件。
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; 上一篇 | 能在现有应用里引入 Glyph 吗，还是必须全部改写？
 next: /answers/codegen/ | 下一篇 &rarr; | 能根据 API 规范生成类型化的客户端和服务端吗？
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           自 0.1.232 起，检查器在代码中也把 <code>int</code> 键和 <code>number</code> 键区分开。以 <code>number</code> 为键的映射可以有 <code>"1.5"</code> 这个键。<code>int</code> 的校验器会拒绝它。所以在声明为 <code>Record&lt;int, int&gt;</code> 的位置传入 <code>Record&lt;number, int&gt;</code>，在实参处是 <code>E0211</code>，在 <code>let</code> 或 <code>return</code> 处是 <code>E0204</code>。反方向也以同样方式被拒绝。
         </p>
         <p>
-          要从 <code>number</code> 键转到 <code>int</code> 键，用一个 <code>is Record&lt;int, V&gt;</code> 分支或 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> 检查这个映射。要从 <code>int</code> 转到 <code>number</code>，保留 <code>int</code> 键，或者写出类型参数，例如 <code>keyed&lt;number&gt;(3)</code>。
+          要从 <code>number</code> 键转到 <code>int</code> 键，用一个 <code>is Record&lt;int, V&gt;</code> 分支或 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> 检查这个映射。要在声明为 <code>number</code> 键映射的位置传入 <code>int</code> 键映射，把那个位置声明为 <code>Record&lt;int, V&gt;</code>。如果映射是泛型调用从字面量创建的，写出它的类型参数，例如 <code>keyed&lt;number&gt;(3)</code>。
         </p>
         <p>
           在类型为 <code>int</code> 的位置，写出的非整数字面量会被拒绝。<code>let a: int = 1.5</code> 是 <code>E0204</code>，因为没有哪个 <code>int</code> 能装下它。<code>3.0</code> 和 <code>1e3</code> 是整数，所以能通过。
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在值的位置上，<code>int</code> 仍然是 <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>当 <code>n</code> 是 <code>number</code> 时，即使它存的是 <code>3.5</code>，<code>let x: int = n</code> 也能通过。之后的边界检查会发现它。<code>int</code> 上的算术在 0.1.233 之前没有类型。<code>std/math</code> 和 <code>number.parse</code> 返回 <code>number</code>。</p>
+                <p>当 <code>n</code> 是 <code>number</code> 时，即使它存的是 <code>3.5</code>，<code>let x: int = n</code> 也能通过。只有运行时检查，例如 <code>parse</code> 或 <code>json.parse</code>，才会拒绝它。<code>int</code> 上的算术在 0.1.233 之前没有类型。<code>std/math</code> 和 <code>number.parse</code> 返回 <code>number</code>。</p>
               </div></details>
             </li>
           </ul>

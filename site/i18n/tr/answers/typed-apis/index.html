@@ -1,7 +1,7 @@
 ---
 title: Her API için elle validator yazmam gerekiyor mu? · Glyph
 description: Hayır. Glyph'te bir tip kendi çalışma zamanı validator'ıdır; böylece istek ve yanıt gövdeleri hiç validator yazmadan kontrol edilir ve tipler bir OpenAPI spesifikasyonundan ya da bir .d.ts dosyasından gelebilir.
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; Önceki | Glyph'i mevcut uygulamamın içinde benimseyebilir miyim, yoksa ya hep ya hiç mi?
 next: /answers/codegen/ | Sonraki &rarr; | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           0.1.232'den beri checker, kodda da bir <code>int</code> anahtarı bir <code>number</code> anahtarından ayırır. <code>number</code> anahtarlı bir map <code>"1.5"</code> anahtarını tutabilir. <code>int</code> validator'ı bu anahtarı reddeder. Bu yüzden <code>Record&lt;int, int&gt;</code> tanımlanan yere <code>Record&lt;number, int&gt;</code> vermek argümanda <code>E0211</code> olur, bir <code>let</code> ya da <code>return</code>'de <code>E0204</code> olur. Ters yön de aynı şekilde reddedilir.
         </p>
         <p>
-          <code>number</code> anahtarlardan <code>int</code> anahtarlara geçmek için map'i bir <code>is Record&lt;int, V&gt;</code> arm'ıyla ya da <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ile kontrol edin. <code>int</code>'ten <code>number</code>'a geçmek için <code>int</code> anahtarı koruyun ya da tip argümanını yazın, örneğin <code>keyed&lt;number&gt;(3)</code>.
+          <code>number</code> anahtarlardan <code>int</code> anahtarlara geçmek için map'i bir <code>is Record&lt;int, V&gt;</code> arm'ıyla ya da <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ile kontrol edin. <code>number</code> anahtarlı bir map beklenen yere <code>int</code> anahtarlı bir map vermek için o konumu <code>Record&lt;int, V&gt;</code> olarak tanımlayın. Map'i bir literal'den generic bir çağrı oluşturduysa tip argümanını yazın, örneğin <code>keyed&lt;number&gt;(3)</code>.
         </p>
         <p>
           Tam sayı olmayan yazılı bir literal, tipin <code>int</code> olduğu yerde reddedilir. <code>let a: int = 1.5</code> <code>E0204</code> olur, çünkü bu değeri tutan bir <code>int</code> yoktur. <code>3.0</code> ve <code>1e3</code> tam sayıdır, bu yüzden geçerler.
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir <code>int</code>, değer konumunda hâlâ bir <code>number</code>'dır</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu sonra bir sınır kontrolü yakalar. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür.</p>
+                <p><code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür.</p>
               </div></details>
             </li>
           </ul>

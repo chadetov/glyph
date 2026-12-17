@@ -1,7 +1,7 @@
 ---
 title: Muss ich für jede API einen Validator von Hand schreiben? · Glyph
 description: Nein. In Glyph ist ein Typ sein eigener Laufzeitvalidator, also werden Request- und Response-Bodys geprüft, ohne dass du einen Validator schreibst, und die Typen können aus einer OpenAPI-Spezifikation oder einer .d.ts kommen.
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; Zurück | Kann ich Glyph in meiner bestehenden App einführen, oder heißt es alles oder nichts?
 next: /answers/codegen/ | Weiter &rarr; | Kann ich aus meiner API-Spezifikation einen typisierten Client und Server generieren?
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           Seit 0.1.232 trennt der Checker auch im Code einen <code>int</code>-Schlüssel von einem <code>number</code>-Schlüssel. Eine Map mit <code>number</code>-Schlüsseln kann den Schlüssel <code>"1.5"</code> enthalten. Der <code>int</code>-Validator lehnt ihn ab. Wer also einen <code>Record&lt;number, int&gt;</code> übergibt, wo <code>Record&lt;int, int&gt;</code> deklariert ist, bekommt <code>E0211</code> am Argument und <code>E0204</code> bei einem <code>let</code> oder einem <code>return</code>. Die andere Richtung wird genauso abgelehnt.
         </p>
         <p>
-          Um von <code>number</code>-Schlüsseln zu <code>int</code>-Schlüsseln zu kommen, prüfe die Map mit einem Arm <code>is Record&lt;int, V&gt;</code> oder mit <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Um von <code>int</code> zu <code>number</code> zu kommen, behalte den <code>int</code>-Schlüssel oder schreib das Typargument aus, wie in <code>keyed&lt;number&gt;(3)</code>.
+          Um von <code>number</code>-Schlüsseln zu <code>int</code>-Schlüsseln zu kommen, prüfe die Map mit einem Arm <code>is Record&lt;int, V&gt;</code> oder mit <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Um eine Map mit <code>int</code>-Schlüsseln dort zu übergeben, wo eine mit <code>number</code>-Schlüsseln deklariert ist, deklariere diese Stelle als <code>Record&lt;int, V&gt;</code>. Hat ein generischer Aufruf die Map aus einem Literal erzeugt, schreib sein Typargument aus, wie in <code>keyed&lt;number&gt;(3)</code>.
         </p>
         <p>
           Ein geschriebenes Literal, das keine ganze Zahl ist, wird abgelehnt, wo der Typ <code>int</code> ist. <code>let a: int = 1.5</code> ist <code>E0204</code>, weil kein <code>int</code> diesen Wert hält. <code>3.0</code> und <code>1e3</code> sind ganze Zahlen, also gehen sie durch.
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein <code>int</code> ist an einer Wertposition immer noch ein <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>let x: int = n</code> geht durch, wenn <code>n</code> ein <code>number</code> ist, auch wenn er <code>3.5</code> hält. Eine Prüfung an der Grenze fängt das später ab. Arithmetik auf <code>int</code> ist bis 0.1.233 untypisiert. <code>std/math</code> und <code>number.parse</code> geben <code>number</code> zurück.</p>
+                <p><code>let x: int = n</code> geht durch, wenn <code>n</code> ein <code>number</code> ist, auch wenn er <code>3.5</code> hält. Nur eine Prüfung zur Laufzeit, etwa <code>parse</code> oder <code>json.parse</code>, lehnt das ab. Arithmetik auf <code>int</code> ist bis 0.1.233 untypisiert. <code>std/math</code> und <code>number.parse</code> geben <code>number</code> zurück.</p>
               </div></details>
             </li>
           </ul>

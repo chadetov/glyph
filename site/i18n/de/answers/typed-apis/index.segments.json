@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "de",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "Seit 0.1.232 trennt der Checker auch im Code einen <code>int</code>-Schlüssel von einem <code>number</code>-Schlüssel. Eine Map mit <code>number</code>-Schlüsseln kann den Schlüssel <code>\"1.5\"</code> enthalten. Der <code>int</code>-Validator lehnt ihn ab. Wer also einen <code>Record&lt;number, int&gt;</code> übergibt, wo <code>Record&lt;int, int&gt;</code> deklariert ist, bekommt <code>E0211</code> am Argument und <code>E0204</code> bei einem <code>let</code> oder einem <code>return</code>. Die andere Richtung wird genauso abgelehnt."
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "Um von <code>number</code>-Schlüsseln zu <code>int</code>-Schlüsseln zu kommen, prüfe die Map mit einem Arm <code>is Record&lt;int, V&gt;</code> oder mit <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Um von <code>int</code> zu <code>number</code> zu kommen, behalte den <code>int</code>-Schlüssel oder schreib das Typargument aus, wie in <code>keyed&lt;number&gt;(3)</code>."
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "Um von <code>number</code>-Schlüsseln zu <code>int</code>-Schlüsseln zu kommen, prüfe die Map mit einem Arm <code>is Record&lt;int, V&gt;</code> oder mit <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Um eine Map mit <code>int</code>-Schlüsseln dort zu übergeben, wo eine mit <code>number</code>-Schlüsseln deklariert ist, deklariere diese Stelle als <code>Record&lt;int, V&gt;</code>. Hat ein generischer Aufruf die Map aus einem Literal erzeugt, schreib sein Typargument aus, wie in <code>keyed&lt;number&gt;(3)</code>."
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "Ein <code>int</code> ist an einer Wertposition immer noch ein <code>number</code>"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>let x: int = n</code> geht durch, wenn <code>n</code> ein <code>number</code> ist, auch wenn er <code>3.5</code> hält. Eine Prüfung an der Grenze fängt das später ab. Arithmetik auf <code>int</code> ist bis 0.1.233 untypisiert. <code>std/math</code> und <code>number.parse</code> geben <code>number</code> zurück."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> geht durch, wenn <code>n</code> ein <code>number</code> ist, auch wenn er <code>3.5</code> hält. Nur eine Prüfung zur Laufzeit, etwa <code>parse</code> oder <code>json.parse</code>, lehnt das ab. Arithmetik auf <code>int</code> ist bis 0.1.233 untypisiert. <code>std/math</code> und <code>number.parse</code> geben <code>number</code> zurück."
     }
   ]
 }

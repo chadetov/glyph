@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "pt-br",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "Desde a 0.1.232, o verificador também separa uma chave <code>int</code> de uma chave <code>number</code> no código. Um mapa com chaves <code>number</code> pode conter a chave <code>\"1.5\"</code>, e o validador de <code>int</code> a recusa. Por isso, passar um <code>Record&lt;number, int&gt;</code> onde se declara <code>Record&lt;int, int&gt;</code> dá <code>E0211</code> no argumento, e <code>E0204</code> num <code>let</code> ou num <code>return</code>. A direção oposta é recusada do mesmo jeito."
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "Para passar de chaves <code>number</code> para chaves <code>int</code>, verifique o mapa com um braço <code>is Record&lt;int, V&gt;</code> ou com <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Para passar de <code>int</code> para <code>number</code>, mantenha a chave <code>int</code> ou escreva o argumento de tipo, como em <code>keyed&lt;number&gt;(3)</code>."
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "Para passar de chaves <code>number</code> para chaves <code>int</code>, verifique o mapa com um braço <code>is Record&lt;int, V&gt;</code> ou com <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Para passar um mapa com chaves <code>int</code> onde se declara um com chaves <code>number</code>, declare essa posição como <code>Record&lt;int, V&gt;</code>. Se uma chamada genérica criou o mapa a partir de um literal, escreva o argumento de tipo, como em <code>keyed&lt;number&gt;(3)</code>."
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "Um <code>int</code> ainda é um <code>number</code> em posição de valor"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>let x: int = n</code> passa quando <code>n</code> é um <code>number</code>, mesmo que guarde <code>3.5</code>. Uma verificação de fronteira pega isso depois. A aritmética com <code>int</code> não é tipada até a 0.1.233. <code>std/math</code> e <code>number.parse</code> retornam <code>number</code>."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> passa quando <code>n</code> é um <code>number</code>, mesmo que guarde <code>3.5</code>. Só uma verificação em tempo de execução, como <code>parse</code> ou <code>json.parse</code>, recusa isso. A aritmética com <code>int</code> não é tipada até a 0.1.233. <code>std/math</code> e <code>number.parse</code> retornam <code>number</code>."
     }
   ]
 }

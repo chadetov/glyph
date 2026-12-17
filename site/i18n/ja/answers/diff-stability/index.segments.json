@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/diff-stability/index.html",
   "locale": "ja",
-  "source_hash": "e4dd437ddbdd1fba",
+  "source_hash": "75f63895d1e71e16",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "エージェントの編集は差分がきれいなままか、それともファイル全体を整形し直してしまうのか？"
     },
     {
-      "id": "h-7c55dd10",
+      "id": "h-221107bc",
       "kind": "html",
-      "en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a real change under a wall of reformatting</strong>.",
-      "tr": "1 行の変更は、いつでも <strong>1 行の差分</strong>になります。Glyph には正規のレイアウトが 1 つしかないので、エージェントが<strong>実際の変更を大量の整形し直しの下に埋もれさせることはできません</strong>。"
+      "en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a change under a wall of reformatting</strong>.",
+      "tr": "",
+      "was_en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a real change under a wall of reformatting</strong>.",
+      "was_tr": "1 行の変更は、いつでも <strong>1 行の差分</strong>になります。Glyph には正規のレイアウトが 1 つしかないので、エージェントが<strong>実際の変更を大量の整形し直しの下に埋もれさせることはできません</strong>。"
     },
     {
       "id": "h-708ed18b",
@@ -149,10 +151,12 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-58e45c66",
+      "id": "h-99656486",
       "kind": "html",
-      "en": "When an agent opens a pull request, the diff <em>is</em> the review. If a genuine one-line fix arrives as a 200-line reformat, nobody can see what actually changed, and that noise is exactly where a bug slips through.",
-      "tr": "エージェントがプルリクエストを出すとき、レビューの対象は差分<em>そのもの</em>です。本当は 1 行の修正が 200 行の整形し直しとして届いたら、何が変わったのか誰にも見えません。バグが紛れ込むのはまさにそのノイズの中です。"
+      "en": "When an agent opens a pull request, the diff <em>is</em> the review. If a one-line fix arrives as a 200-line reformat, nobody can see what changed, and a bug slips through in the noise.",
+      "tr": "",
+      "was_en": "When an agent opens a pull request, the diff <em>is</em> the review. If a genuine one-line fix arrives as a 200-line reformat, nobody can see what actually changed, and that noise is exactly where a bug slips through.",
+      "was_tr": "エージェントがプルリクエストを出すとき、レビューの対象は差分<em>そのもの</em>です。本当は 1 行の修正が 200 行の整形し直しとして届いたら、何が変わったのか誰にも見えません。バグが紛れ込むのはまさにそのノイズの中です。"
     },
     {
       "id": "h-eaf4f5b7",
@@ -173,10 +177,12 @@
       "tr": "末尾カンマと、1 行に 1 要素"
     },
     {
-      "id": "h-215bfd18",
+      "id": "h-6cbea87a",
       "kind": "html",
-      "en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line rather than being repacked, so inserting, removing, or reordering an entry never disturbs its neighbors.",
-      "tr": "末尾カンマは<strong>必須</strong>です。1 行に収まらないリストは詰め直されず 1 行に 1 要素で並ぶので、要素の挿入、削除、並べ替えで隣の行が乱れることはありません。"
+      "en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line, so inserting, removing, or reordering an entry never disturbs its neighbors.",
+      "tr": "",
+      "was_en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line rather than being repacked, so inserting, removing, or reordering an entry never disturbs its neighbors.",
+      "was_tr": "末尾カンマは<strong>必須</strong>です。1 行に収まらないリストは詰め直されず 1 行に 1 要素で並ぶので、要素の挿入、削除、並べ替えで隣の行が乱れることはありません。"
     },
     {
       "id": "h-1b9fb93d",
@@ -209,10 +215,12 @@
       "tr": "user.glyph：フィールドを 1 つ変え、1 行をレビューする"
     },
     {
-      "id": "h-60cabdbf",
+      "id": "h-fffcf202",
       "kind": "html",
-      "en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, no reflow churn, no &ldquo;my formatter vs. yours&rdquo; noise, and a clean <code>git blame</code> that points at the commit that actually changed a line, not the one that reformatted it.",
-      "tr": "レイアウトが固定されているので、同じファイルを編集する 2 つの別々のエージェントは<strong>バイト単位で同一</strong>のフォーマットを出力します。再フォーマットによる差分も、「自分のフォーマッタと相手のフォーマッタ」のノイズもなく、<code>git blame</code> は行を整形し直したコミットではなく、実際に変えたコミットを指します。"
+      "en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, and <code>git blame</code> points at the commit that changed a line.",
+      "tr": "",
+      "was_en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, no reflow churn, no &ldquo;my formatter vs. yours&rdquo; noise, and a clean <code>git blame</code> that points at the commit that actually changed a line, not the one that reformatted it.",
+      "was_tr": "レイアウトが固定されているので、同じファイルを編集する 2 つの別々のエージェントは<strong>バイト単位で同一</strong>のフォーマットを出力します。再フォーマットによる差分も、「自分のフォーマッタと相手のフォーマッタ」のノイズもなく、<code>git blame</code> は行を整形し直したコミットではなく、実際に変えたコミットを指します。"
     },
     {
       "id": "h-fec9196e",
@@ -221,10 +229,12 @@
       "tr": "レイアウトが 1 つに決まっているなら、フォーマッタはコメントを動かすのか？"
     },
     {
-      "id": "h-c6f55fae",
+      "id": "h-79766f00",
       "kind": "html",
-      "en": "It used to, and that was a bug worth naming. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
-      "tr": "以前は動かしていて、それは名前を挙げておくべきバグでした。現在のルールでは、コメントは書かれたときに上にあった要素の上に出力し直されます。レコード本体、ユニオンのバリアントの並び、配列やオブジェクトのリテラル、引数やパラメータのリスト、<code>match</code> の中でも同じです。"
+      "en": "It used to, and that was a bug. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
+      "tr": "",
+      "was_en": "It used to, and that was a bug worth naming. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
+      "was_tr": "以前は動かしていて、それは名前を挙げておくべきバグでした。現在のルールでは、コメントは書かれたときに上にあった要素の上に出力し直されます。レコード本体、ユニオンのバリアントの並び、配列やオブジェクトのリテラル、引数やパラメータのリスト、<code>match</code> の中でも同じです。"
     },
     {
       "id": "h-32c20cca",
@@ -275,10 +285,12 @@
       "tr": "詳細 <span class=\"hint\">これが正しさのバグに数えられる理由</span>"
     },
     {
-      "id": "h-21ca8ea0",
+      "id": "h-32a91e98",
       "kind": "html",
-      "en": "Why this counts as a correctness bug and not a cosmetic one: nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the same class of failure Glyph exists to remove, just in the formatter rather than the type system.",
-      "tr": "これが見た目の問題ではなく正しさのバグである理由は、何も失敗しなかったことにあります。ビルドは 0 で終了し、<code>tsc</code> も通り、崩れた出力はそれ自体が不動点だったので、CI の <code>glyph fmt --check</code> は、コメントが誤った内容を語るようになったファイルでも成功しました。Glyph が取り除こうとしている失敗と同じ種類のものが、型システムではなくフォーマッタで起きていたわけです。"
+      "en": "It counts as a correctness bug because nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the class of failure Glyph exists to remove, in the formatter this time.",
+      "tr": "",
+      "was_en": "Why this counts as a correctness bug and not a cosmetic one: nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the same class of failure Glyph exists to remove, just in the formatter rather than the type system.",
+      "was_tr": "これが見た目の問題ではなく正しさのバグである理由は、何も失敗しなかったことにあります。ビルドは 0 で終了し、<code>tsc</code> も通り、崩れた出力はそれ自体が不動点だったので、CI の <code>glyph fmt --check</code> は、コメントが誤った内容を語るようになったファイルでも成功しました。Glyph が取り除こうとしている失敗と同じ種類のものが、型システムではなくフォーマッタで起きていたわけです。"
     },
     {
       "id": "h-1d7f4cb7",
@@ -299,10 +311,12 @@
       "tr": "<b>アーム本体</b>現在のプリンタは、先頭のトークンがブロックとして再パースされうる <code>{</code> であるアーム本体を丸括弧で囲みます。空のオブジェクトと、それを基にした式が該当します（<code>({}).size</code> は <code>({}.size)</code> として出力されます）。"
     },
     {
-      "id": "h-13cac55d",
+      "id": "h-897f290e",
       "kind": "html",
-      "en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass instead of waiting for someone to notice.",
-      "tr": "<b>ファザー</b>現在はファザーが整形後のファイルをパースし、その構文木を元のファイルのものと比較するので、ファイルの意味を変えてしまうレイアウトは、誰かが気づくのを待たずに最初の実行で失敗します。"
+      "en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass.",
+      "tr": "",
+      "was_en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass instead of waiting for someone to notice.",
+      "was_tr": "<b>ファザー</b>現在はファザーが整形後のファイルをパースし、その構文木を元のファイルのものと比較するので、ファイルの意味を変えてしまうレイアウトは、誰かが気づくのを待たずに最初の実行で失敗します。"
     },
     {
       "id": "h-1fb024a7",
@@ -359,10 +373,12 @@
       "tr": "末尾カンマの必須化、1 行に 1 要素のリスト、そして <code>glyph fmt</code> による正規のレイアウト。ラウンドトリップでき、冪等で、エディタでは保存時に整形されます。"
     },
     {
-      "id": "h-85557a13",
+      "id": "h-1787802a",
       "kind": "html",
-      "en": "<code>glyph fmt</code> never moves a comment to somewhere it does not belong.",
-      "tr": "<code>glyph fmt</code> がコメントを場違いな場所に動かすことはありません。"
+      "en": "<code>glyph fmt</code> keeps each comment where it belongs.",
+      "tr": "",
+      "was_en": "<code>glyph fmt</code> never moves a comment to somewhere it does not belong.",
+      "was_tr": "<code>glyph fmt</code> がコメントを場違いな場所に動かすことはありません。"
     },
     {
       "id": "h-89c8a999",
@@ -407,10 +423,12 @@
       "tr": "レイアウト上置き場所のないコメントは、動かされずに拒否される"
     },
     {
-      "id": "h-5b543c13",
+      "id": "h-562f6631",
       "kind": "html",
-      "en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, is not moved any more: <code>glyph fmt</code> refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
-      "tr": "インデックスの中、チェーンの途中にある呼び出しの引数の後、<code>!</code> や <code>await</code> のオペランドの前など、レイアウト上置き場所のないコメントは、もう動かされません。<code>glyph fmt</code> はそのファイルを拒否して元のまま残し、行番号とコメントを置くべき場所を示します。<code>glyph check</code> も同じ内容を警告 E0500 として報告します。"
+      "en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, stops <code>glyph fmt</code>: it refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
+      "tr": "",
+      "was_en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, is not moved any more: <code>glyph fmt</code> refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
+      "was_tr": "インデックスの中、チェーンの途中にある呼び出しの引数の後、<code>!</code> や <code>await</code> のオペランドの前など、レイアウト上置き場所のないコメントは、もう動かされません。<code>glyph fmt</code> はそのファイルを拒否して元のまま残し、行番号とコメントを置くべき場所を示します。<code>glyph check</code> も同じ内容を警告 E0500 として報告します。"
     },
     {
       "id": "h-80d7deb5",
@@ -419,10 +437,12 @@
       "tr": "JSX の属性の間や、オブジェクトパターンのフィールドの間にあるコメントも拒否されます。これらは 1 行に 1 つのレイアウトなら置ける場所なので、対応予定のリストに入っています。"
     },
     {
-      "id": "h-cdce7594",
+      "id": "h-634634b6",
       "kind": "html",
-      "en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list instead, which is the wrong place.",
-      "tr": "また、プリンタには長いメソッドチェーンや <code>+</code> の連鎖を折り返すルールがまだないため、長すぎるチェーンは代わりに最も内側の引数リストで折り返されます。これは誤った位置です。"
+      "en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list, which is the wrong place.",
+      "tr": "",
+      "was_en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list instead, which is the wrong place.",
+      "was_tr": "また、プリンタには長いメソッドチェーンや <code>+</code> の連鎖を折り返すルールがまだないため、長すぎるチェーンは代わりに最も内側の引数リストで折り返されます。これは誤った位置です。"
     },
     {
       "id": "h-e182e34e",

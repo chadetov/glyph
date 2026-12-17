@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "zh-cn",
-  "source_hash": "6daedc9d80440598",
+  "source_hash": "88d6ce8ccc4443a8",
   "segments": [
     {
       "id": "title",
@@ -197,10 +197,12 @@
       "tr": "错误也一样：返回 <code>Result&lt;T, E&gt;</code> 的函数应当用 <code>match</code> 处理，或者用 <code>?</code> 向上传递（编译器会检查错误类型是否对得上）。如果你把一个 <code>Result</code> <em>丢掉</em>（把调用当作语句，忽略它的返回值），Glyph 会发出警告（<code>E0217</code>），因为被丢弃的错误就是被吞掉的失败。"
     },
     {
-      "id": "h-3c7c9444",
+      "id": "h-4e13e489",
       "kind": "html",
-      "en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "tr": "要消除警告，你得用 <code>let _ = ...</code> 有意为之，而不会是无意的。"
+      "en": "To silence it, write <code>let _ = ...</code>.",
+      "tr": "",
+      "was_en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
+      "was_tr": "要消除警告，你得用 <code>let _ = ...</code> 有意为之，而不会是无意的。"
     },
     {
       "id": "h-4faa036c",
@@ -239,16 +241,20 @@
       "tr": "详情 <span class=\"hint\">字段拼写错误、返回类型、数字与字符串的 match</span>"
     },
     {
-      "id": "h-0469c431",
+      "id": "h-9237ffc2",
       "kind": "html",
-      "en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
-      "tr": "<code>e.mesage</code> 是 <code>E0210</code>，而不是等到下游由 <code>tsc</code> 发现。返回类型也会传递：<code>string.split(text, \",\")</code> 是 <code>Array&lt;string&gt;</code>，所以 <code>for i, part in string.split(text, \",\")</code> 把 <code>i</code> 绑定为数字，而不是未标注类型的迭代对象会给出的字符串键。"
+      "en": "Glyph reports <code>e.mesage</code> as <code>E0210</code> itself. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number.",
+      "tr": "",
+      "was_en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
+      "was_tr": "<code>e.mesage</code> 是 <code>E0210</code>，而不是等到下游由 <code>tsc</code> 发现。返回类型也会传递：<code>string.split(text, \",\")</code> 是 <code>Array&lt;string&gt;</code>，所以 <code>for i, part in string.split(text, \",\")</code> 把 <code>i</code> 绑定为数字，而不是未标注类型的迭代对象会给出的字符串键。"
     },
     {
-      "id": "h-50f9d186",
+      "id": "h-d26552e8",
       "kind": "html",
-      "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
-      "tr": "穷尽检查不只针对联合类型。对 <code>number</code> 或 <code>string</code> 的 <code>match</code> 如果只有字面量分支，就无法覆盖无界的取值范围，所以 Glyph 要求一个 <code>else</code>（<code>E0218</code>），而不是让未覆盖的值落到运行时抛出异常。"
+      "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>).",
+      "tr": "",
+      "was_en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
+      "was_tr": "穷尽检查不只针对联合类型。对 <code>number</code> 或 <code>string</code> 的 <code>match</code> 如果只有字面量分支，就无法覆盖无界的取值范围，所以 Glyph 要求一个 <code>else</code>（<code>E0218</code>），而不是让未覆盖的值落到运行时抛出异常。"
     },
     {
       "id": "h-bf2adc90",
@@ -287,10 +293,12 @@
       "tr": "历史 <span class=\"hint\">旧版 Glyph 如何处理这个拼写错误</span>"
     },
     {
-      "id": "h-35c640dd",
+      "id": "h-bb686d86",
       "kind": "html",
-      "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
-      "tr": "首字母大写的分支头是<strong>对变体的引用</strong>，而不是新的绑定。所以如果你把 <code>Loading</code> 拼成 <code>Loadign</code>，旧版 Glyph 会把这个错误拼写当作绑定所有值的兜底分支，让这个 match 看起来是完整的。现在分支头必须是被匹配的联合类型中真实存在的变体。不是的话，构建会以 <code>E0220</code> 停止并指出最接近的真实名字，而你真正漏掉的变体仍然会以 <code>E0200</code> 出现在旁边。"
+      "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you skipped still shows up as <code>E0200</code> right next to it.",
+      "tr": "",
+      "was_en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
+      "was_tr": "首字母大写的分支头是<strong>对变体的引用</strong>，而不是新的绑定。所以如果你把 <code>Loading</code> 拼成 <code>Loadign</code>，旧版 Glyph 会把这个错误拼写当作绑定所有值的兜底分支，让这个 match 看起来是完整的。现在分支头必须是被匹配的联合类型中真实存在的变体。不是的话，构建会以 <code>E0220</code> 停止并指出最接近的真实名字，而你真正漏掉的变体仍然会以 <code>E0200</code> 出现在旁边。"
     },
     {
       "id": "h-e45746f9",
@@ -329,16 +337,20 @@
       "tr": "<code>Err(Blank)</code> 写在 <code>Err(e)</code> 旁边，读起来是&ldquo;忽略空行，打印其他所有解析错误&rdquo;。直到 0.1.93，它会被编译成外层标签上的两个 <code>case \"Err\":</code> 标签，第一个把整个负载绑定到名字 <code>Blank</code> 上。所有错误都走第一个分支，第二个成了死代码，而且没有任何提示：Glyph 不报任何诊断，<code>tsc --strict</code> 也接受重复的 case 标签。现在无论外层变体是什么，分支都按负载自身的标签分派，编译器理解这个名字的方式也与类型检查器相同：由负载联合类型自己的变体列表决定，只有拿不到这个列表时才由名字的形式决定。对同一文件中声明的联合类型，大小写已经无关紧要。对从其他模块导入的联合类型，目前拿不到变体列表，所以首字母大写的变体会分派，小写的则让构建停止。"
     },
     {
-      "id": "h-2bcf741d",
+      "id": "h-e7f362ed",
       "kind": "html",
-      "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
-      "tr": "构建之所以停止，是因为 switch 现在有了防护。两个会写出相同 <code>case</code> 标签的分支是 <code>E0305</code>，而不是一个第二个标签永远不会执行的 switch。这让这类问题从悄无声息变成大声报错：一次两次用到同一标签的代码降级会让构建失败，而不是在运行时选错分支。"
+      "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
+      "tr": "",
+      "was_en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
+      "was_tr": "构建之所以停止，是因为 switch 现在有了防护。两个会写出相同 <code>case</code> 标签的分支是 <code>E0305</code>，而不是一个第二个标签永远不会执行的 switch。这让这类问题从悄无声息变成大声报错：一次两次用到同一标签的代码降级会让构建失败，而不是在运行时选错分支。"
     },
     {
-      "id": "h-5ae4d2b0",
+      "id": "h-fe3ffd05",
       "kind": "html",
-      "en": "Import spelling never turns the check off",
-      "tr": "导入的写法永远不会关闭检查"
+      "en": "Every import spelling keeps the check",
+      "tr": "",
+      "was_en": "Import spelling never turns the check off",
+      "was_tr": "导入的写法永远不会关闭检查"
     },
     {
       "id": "h-cf742b0d",
@@ -377,10 +389,12 @@
       "tr": "字符串枚举同样能跨越边界。在 <code>catalog.glyph</code> 中声明并导入到另一个模块的 <code>type ColType = \"text\" | \"int\" | \"real\" | \"bool\"</code> 保留它的四个值，所以覆盖全部四个值的 match 无需 <code>else</code> 就能编译，漏掉一个则是 <code>E0200</code>，并指出漏掉的值。直到 0.1.57 它还是 <code>E0218</code>，帮助文本让你加一个 <code>else</code> 分支。那条帮助对眼前的代码判断有误，照做会把编译错误变成运行时的落空。三种导入写法都有效：<code>import catalog { ColType }</code>，<code>import catalog</code> 配合 <code>catalog.ColType</code>，以及 <code>import catalog as c</code> 配合 <code>c.ColType</code>。"
     },
     {
-      "id": "h-1a86b4ae",
+      "id": "h-d166a56f",
       "kind": "html",
-      "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "tr": "这个问题正是从那个导入列表发现的。一个状态图引擎的每个模块里都手写了这个列表，上面还有一条注释，说联合类型的构造器不会随类型一起导入。这条注释对语法的描述是对的，对原因的解释是错的：之所以需要这个列表，是因为更短的写法会关闭检查，而没有人注意到，因为关闭检查是悄无声息的。现在选哪种写法是一个实际的选择，而不是一个陷阱。具名写法把你处理的每个变体都放在导入列表里，<code>grep</code> 搜 <code>Equals</code> 时能找到它。限定写法在每个分支上标明变体来自哪个模块。两种都不会让你失去检查。"
+      "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Either form is now safe to pick. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
+      "tr": "",
+      "was_en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
+      "was_tr": "这个问题正是从那个导入列表发现的。一个状态图引擎的每个模块里都手写了这个列表，上面还有一条注释，说联合类型的构造器不会随类型一起导入。这条注释对语法的描述是对的，对原因的解释是错的：之所以需要这个列表，是因为更短的写法会关闭检查，而没有人注意到，因为关闭检查是悄无声息的。现在选哪种写法是一个实际的选择，而不是一个陷阱。具名写法把你处理的每个变体都放在导入列表里，<code>grep</code> 搜 <code>Equals</code> 时能找到它。限定写法在每个分支上标明变体来自哪个模块。两种都不会让你失去检查。"
     },
     {
       "id": "h-5d24c15d",
@@ -389,10 +403,12 @@
       "tr": "导入的记录保留它的字段"
     },
     {
-      "id": "h-22710d78",
+      "id": "h-ad7a7839",
       "kind": "html",
-      "en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
-      "tr": "记录现在也能跨越边界，而在 0.1.58 之前不行。因此记录保留它的字段集合，错误的字段是指出该记录的 <code>E0210</code>，而不是一条关于匿名形状的 <code>tsc</code> 错误。"
+      "en": "Records cross too, since 0.1.58. A record keeps its field set, and a bad field is <code>E0210</code> naming the record.",
+      "tr": "",
+      "was_en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
+      "was_tr": "记录现在也能跨越边界，而在 0.1.58 之前不行。因此记录保留它的字段集合，错误的字段是指出该记录的 <code>E0210</code>，而不是一条关于匿名形状的 <code>tsc</code> 错误。"
     },
     {
       "id": "h-7282177b",
@@ -413,16 +429,20 @@
       "tr": "详情 <span class=\"hint\">line 11 的 bug、tsc 漏掉了什么、标识如何跨越边界</span>"
     },
     {
-      "id": "h-14cf6d10",
+      "id": "h-5dd0def4",
       "kind": "html",
-      "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "tr": "在一个文件中声明、在另一个文件中使用的类型，到达时没有任何已知信息，这导致两项检查失效。它上面拼错的字段不会引发任何 Glyph 错误，所以 <code>sheet.rowz</code> 落到 <code>tsc</code>，返回的是一条关于你从没写过的形状的 TypeScript 信息。而 <code>for i, r in sheet.rows</code> 无法判断 <code>rows</code> 是数组，于是生成 <code>Object.entries(sheet.rows)</code> 而不是 <code>sheet.rows.entries()</code>。这会把 <code>i</code> 绑定为字符串 <code>\"0\"</code>。接着 <code>i + 1</code> 变成拼接而不是相加，本应报告为 <code>line 2</code> 的行被报告为 <code>line 11</code>。"
+      "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
+      "tr": "",
+      "was_en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
+      "was_tr": "在一个文件中声明、在另一个文件中使用的类型，到达时没有任何已知信息，这导致两项检查失效。它上面拼错的字段不会引发任何 Glyph 错误，所以 <code>sheet.rowz</code> 落到 <code>tsc</code>，返回的是一条关于你从没写过的形状的 TypeScript 信息。而 <code>for i, r in sheet.rows</code> 无法判断 <code>rows</code> 是数组，于是生成 <code>Object.entries(sheet.rows)</code> 而不是 <code>sheet.rows.entries()</code>。这会把 <code>i</code> 绑定为字符串 <code>\"0\"</code>。接着 <code>i + 1</code> 变成拼接而不是相加，本应报告为 <code>line 2</code> 的行被报告为 <code>line 11</code>。"
     },
     {
-      "id": "h-9abff4c5",
+      "id": "h-ed5e092e",
       "kind": "html",
-      "en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "tr": "值得了解的是 <code>tsc</code> 能发现其中哪一半。对这个索引做算术运算它能发现，不过报告的错误针对的是生成的 TypeScript，涉及的是 Glyph 替你绑定的一个变量。它发现不了的是所有本该用数字却接受了字符串的地方：字符串插值、拼接、<code>record.get</code> 的键。这些在两个检查器下都能干净地编译通过，却打印出错误的数字。这正是本项目要消除的那类 bug，所以一个重新引入它的模块边界，Glyph 不能置之不理。"
+      "en": "What matters is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
+      "tr": "",
+      "was_en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
+      "was_tr": "值得了解的是 <code>tsc</code> 能发现其中哪一半。对这个索引做算术运算它能发现，不过报告的错误针对的是生成的 TypeScript，涉及的是 Glyph 替你绑定的一个变量。它发现不了的是所有本该用数字却接受了字符串的地方：字符串插值、拼接、<code>record.get</code> 的键。这些在两个检查器下都能干净地编译通过，却打印出错误的数字。这正是本项目要消除的那类 bug，所以一个重新引入它的模块边界，Glyph 不能置之不理。"
     },
     {
       "id": "h-458dd926",
@@ -437,10 +457,12 @@
       "tr": "这个问题是在 <code>examples/apps/csvql</code> 的查询引擎中发现的。它带着三个提升出来的 <code>let</code>，唯一作用是为代码生成器重新声明一个导入字段的类型，上面还有四行注释，解释没有它们的话错误信息里的行号和列号会出错。这三个都删掉了，应用对全部十二个查询的输出逐字节相同。"
     },
     {
-      "id": "h-16e56e8c",
+      "id": "h-524cbf53",
       "kind": "html",
-      "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
-      "tr": "仍有一样东西停在边界上。在需要 <code>table.Row</code> 的地方传入 <code>catalog.Sheet</code> 是同时指出两个类型的 E0211，但 <code>interface</code> 的成员列表不会跨越边界，所以在需要导入接口的地方传入的记录，没有可比较的对象。给它与记录字段集合相同的处理，会悄悄改变结构满足的含义，这是一个语言设计决定，而不是一个修复。"
+      "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, so it waits on a language decision.",
+      "tr": "",
+      "was_en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
+      "was_tr": "仍有一样东西停在边界上。在需要 <code>table.Row</code> 的地方传入 <code>catalog.Sheet</code> 是同时指出两个类型的 E0211，但 <code>interface</code> 的成员列表不会跨越边界，所以在需要导入接口的地方传入的记录，没有可比较的对象。给它与记录字段集合相同的处理，会悄悄改变结构满足的含义，这是一个语言设计决定，而不是一个修复。"
     },
     {
       "id": "h-6834f6ea",
@@ -449,10 +471,12 @@
       "tr": "PII 脱敏定义在类型上"
     },
     {
-      "id": "h-e74ab1dc",
+      "id": "h-508912ba",
       "kind": "html",
-      "en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "同样是&ldquo;让它成为类型层面的东西，而不是约定&rdquo;的思路，也用在了 PII 上。在类型上写 <code>@redact fields: [ssn, dob]</code>，编译器会在它的描述符上生成一个屏蔽这些字段的 <code>redact()</code>，所以 <code>json.stringify(User.redact(u))</code> 不会泄露它们。"
+      "en": "PII masking lives on the type too. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "tr": "",
+      "was_en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "was_tr": "同样是&ldquo;让它成为类型层面的东西，而不是约定&rdquo;的思路，也用在了 PII 上。在类型上写 <code>@redact fields: [ssn, dob]</code>，编译器会在它的描述符上生成一个屏蔽这些字段的 <code>redact()</code>，所以 <code>json.stringify(User.redact(u))</code> 不会泄露它们。"
     },
     {
       "id": "h-13194d57",
@@ -461,10 +485,12 @@
       "tr": "E0219 @redact 中的未知字段"
     },
     {
-      "id": "h-a3dc9bf7",
+      "id": "h-6d68b860",
       "kind": "html",
-      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
-      "tr": "写了一个类型中没有的字段就是编译错误（<code>E0219</code>），而不是一个悄悄什么都不做的脱敏。"
+      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
+      "tr": "",
+      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
+      "was_tr": "写了一个类型中没有的字段就是编译错误（<code>E0219</code>），而不是一个悄悄什么都不做的脱敏。"
     },
     {
       "id": "h-f83eef70",
@@ -473,10 +499,12 @@
       "tr": "精化类型会一路检查到底"
     },
     {
-      "id": "h-4f2c9d8a",
+      "id": "h-eb5400a0",
       "kind": "html",
-      "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "tr": "描述符只有在一路到底都执行类型所声明的检查时才有价值。<code>where</code> 精化会在类型出现的任何地方运行它的谓词，而不只是在直接调用 <code>Instant.parse</code> 时：作为记录字段、作为 <code>Array</code> 元素、作为 <code>Option</code> 负载、在联合类型的变体中，以及通过 <code>json.parse&lt;T&gt;</code>。"
+      "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears: at a direct <code>Instant.parse</code>, as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
+      "tr": "",
+      "was_en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
+      "was_tr": "描述符只有在一路到底都执行类型所声明的检查时才有价值。<code>where</code> 精化会在类型出现的任何地方运行它的谓词，而不只是在直接调用 <code>Instant.parse</code> 时：作为记录字段、作为 <code>Array</code> 元素、作为 <code>Option</code> 负载、在联合类型的变体中，以及通过 <code>json.parse&lt;T&gt;</code>。"
     },
     {
       "id": "a-9d24b993",
@@ -563,10 +591,12 @@
       "tr": "一个不成立的断言会像类型错误一样让构建失败，这正是目的所在：重写函数体的智能体不可能通过丢下断言来通过构建。<code>--no-test</code> 可以选择跳过，并打印跳过了多少个测试，所以绕过行为会在日志中留下痕迹。"
     },
     {
-      "id": "h-0c14dec1",
+      "id": "h-5ee3b36b",
       "kind": "html",
-      "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
-      "tr": "智能体读取的 JSON 输出报告同样的结论。<code>glyph build --json</code> 在诊断旁边带有一个 <code>examples</code> 对象，失败的示例会让 <code>ok</code> 为 false，退出码非零。直到 0.1.43，示例只在 <code>--test</code> 下运行，JSON 路径在它们运行之前就返回了，所以智能体唯一能读的通道，对一个自身断言不成立的项目打印出 <code>\"ok\": true</code>。如果 <code>PATH</code> 上没有 <code>tsx</code>，构建会失败，而不是报告一个它从未检查过的通过。"
+      "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code>, the build fails.",
+      "tr": "",
+      "was_en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
+      "was_tr": "智能体读取的 JSON 输出报告同样的结论。<code>glyph build --json</code> 在诊断旁边带有一个 <code>examples</code> 对象，失败的示例会让 <code>ok</code> 为 false，退出码非零。直到 0.1.43，示例只在 <code>--test</code> 下运行，JSON 路径在它们运行之前就返回了，所以智能体唯一能读的通道，对一个自身断言不成立的项目打印出 <code>\"ok\": true</code>。如果 <code>PATH</code> 上没有 <code>tsx</code>，构建会失败，而不是报告一个它从未检查过的通过。"
     },
     {
       "id": "h-39aaaa02",
@@ -587,10 +617,12 @@
       "tr": "实际构建中发现的另外四个"
     },
     {
-      "id": "h-113db4ca",
+      "id": "h-0f3fecbf",
       "kind": "html",
-      "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
-      "tr": "下面每一个都能干净地编译并通过 <code>tsc --strict</code>，每一个都是通过编写应用发现的，而不是通过阅读编译器。它们是同一种失败出现在三个地方：类型说的是一回事，程序做的是另一回事。"
+      "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application. They are the same failure in three places: the types said one thing and the program did another.",
+      "tr": "",
+      "was_en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
+      "was_tr": "下面每一个都能干净地编译并通过 <code>tsc --strict</code>，每一个都是通过编写应用发现的，而不是通过阅读编译器。它们是同一种失败出现在三个地方：类型说的是一回事，程序做的是另一回事。"
     },
     {
       "id": "h-a616a906",
@@ -695,10 +727,12 @@
       "tr": "在循环中消失的穷尽检查"
     },
     {
-      "id": "h-6c2e2fbd",
+      "id": "h-ccfbd9b9",
       "kind": "html",
-      "en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
-      "tr": "现在它会指出你没有处理的变体，这是让你满足检查的建议，而不是让你关掉检查。"
+      "en": "It now names the variant you have not handled.",
+      "tr": "",
+      "was_en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
+      "was_tr": "现在它会指出你没有处理的变体，这是让你满足检查的建议，而不是让你关掉检查。"
     },
     {
       "id": "h-811ca57d",
@@ -803,10 +837,12 @@
       "tr": "每个记录类型都带有运行时描述符。对于编译器无法看清其类型的字段，比如 socket 或任何通过 <code>extern_ts</code> 得到的东西，生成的检查只是&ldquo;它是否存在&rdquo;，报告的信息却写着 <code>field `sock` must be Socket</code>。一个总是为真的布尔值没有用。一个总是为真、信息却声称检查了某个类型的布尔值更糟，因为 <code>parse</code> 正是边界被告知要信任的东西。"
     },
     {
-      "id": "h-f64526be",
+      "id": "h-f823fa0c",
       "kind": "html",
-      "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
-      "tr": "它要求的修复，就是你本来也会写的拆分：一个所有字段都可检查的线上类型，再由它构建一个领域记录。<code>unknown</code> 不会被这条规则拦下，因为它什么也不声称，检查是否存在确实就是全部检查。"
+      "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence is the whole check.",
+      "tr": "",
+      "was_en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
+      "was_tr": "它要求的修复，就是你本来也会写的拆分：一个所有字段都可检查的线上类型，再由它构建一个领域记录。<code>unknown</code> 不会被这条规则拦下，因为它什么也不声称，检查是否存在确实就是全部检查。"
     },
     {
       "id": "h-ffa8c81e",
@@ -953,10 +989,12 @@
       "tr": "对 <code>number</code>/<code>string</code> 的穷尽 <code>match</code>"
     },
     {
-      "id": "h-d12411b5",
+      "id": "h-1c0240b8",
       "kind": "html",
-      "en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
-      "tr": "拼错的变体分支会被当作编译错误发现，并给出最接近的变体建议，而不是成为悄无声息的兜底分支"
+      "en": "A typo'd variant arm caught as a compile error, with a nearest-variant suggestion",
+      "tr": "",
+      "was_en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
+      "was_tr": "拼错的变体分支会被当作编译错误发现，并给出最接近的变体建议，而不是成为悄无声息的兜底分支"
     },
     {
       "id": "h-b2819e07",
@@ -965,10 +1003,12 @@
       "tr": "负载位置上的变体按负载自身的标签分派，而不是绑定它"
     },
     {
-      "id": "h-12d7966b",
+      "id": "h-4b343aca",
       "kind": "html",
-      "en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
-      "tr": "两个会对应同一标签的分支以 <code>E0305</code> 被拒绝，而不是让其中一个悄悄胜出"
+      "en": "Two arms that would answer the same tag refused as <code>E0305</code>",
+      "tr": "",
+      "was_en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
+      "was_tr": "两个会对应同一标签的分支以 <code>E0305</code> 被拒绝，而不是让其中一个悄悄胜出"
     },
     {
       "id": "h-42315da3",
@@ -1151,10 +1191,12 @@
       "tr": "下一步要加深"
     },
     {
-      "id": "h-1398e498",
+      "id": "h-59b3625d",
       "kind": "html",
-      "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
-      "tr": "类型参数曾经会关闭检查：直到 0.1.90，对 <code>Tree&lt;K&gt;</code> 的 <code>match</code> 可以漏掉一个变体，构建通过，通过 <code>tsc --strict</code>，然后在运行时抛出异常，而同样的 match 作用在 <code>Tree</code> 上则是 <code>E0200</code>。对你自己模块声明的联合类型，这已经修复；从 0.1.95 起，对跨一次导入的联合类型也已修复。导入路径上仍然较浅的是深度而不是入口：为导入联合类型运行的检查从不深入变体的负载，所以当导入联合类型的负载本身也是联合类型时，<code>B(X)</code> 会匹配所有 <code>B</code>，而不是报告缺少的 <code>Y</code>，这与类型参数无关。这是下一步要加深的地方。"
+      "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code>, so the missing <code>Y</code> goes unreported. No type parameter is involved. That is the next thing to deepen.",
+      "tr": "",
+      "was_en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
+      "was_tr": "类型参数曾经会关闭检查：直到 0.1.90，对 <code>Tree&lt;K&gt;</code> 的 <code>match</code> 可以漏掉一个变体，构建通过，通过 <code>tsc --strict</code>，然后在运行时抛出异常，而同样的 match 作用在 <code>Tree</code> 上则是 <code>E0200</code>。对你自己模块声明的联合类型，这已经修复；从 0.1.95 起，对跨一次导入的联合类型也已修复。导入路径上仍然较浅的是深度而不是入口：为导入联合类型运行的检查从不深入变体的负载，所以当导入联合类型的负载本身也是联合类型时，<code>B(X)</code> 会匹配所有 <code>B</code>，而不是报告缺少的 <code>Y</code>，这与类型参数无关。这是下一步要加深的地方。"
     },
     {
       "id": "h-8efe9560",
@@ -1235,10 +1277,12 @@
       "tr": "来自普通 <code>.d.ts</code> 的类型没有描述符；用 <code>glyph gen dts</code> 把它物化"
     },
     {
-      "id": "h-5b74c17a",
+      "id": "h-deda3439",
       "kind": "html",
-      "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "tr": "从另一个 Glyph 模块导入的类型现在通过它自己的描述符校验，字段位置上的 <code>where</code> 精化也是如此；从普通 <code>.d.ts</code> 导入的类型没有可用于校验的描述符，现在对包含这类类型的记录调用 <code>parse</code> 会被拒绝（<code>E0304</code>），而不是报告一个它并未检查的成功；用 <code>glyph gen dts</code> 把它物化，就能得到一个可校验的类型。"
+      "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>). Materialize it with <code>glyph gen dts</code> to get a type that validates.",
+      "tr": "",
+      "was_en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
+      "was_tr": "从另一个 Glyph 模块导入的类型现在通过它自己的描述符校验，字段位置上的 <code>where</code> 精化也是如此；从普通 <code>.d.ts</code> 导入的类型没有可用于校验的描述符，现在对包含这类类型的记录调用 <code>parse</code> 会被拒绝（<code>E0304</code>），而不是报告一个它并未检查的成功；用 <code>glyph gen dts</code> 把它物化，就能得到一个可校验的类型。"
     },
     {
       "id": "h-b99fb20b",
@@ -1253,10 +1297,12 @@
       "tr": "在不运行 <code>tsc</code> 的地方，对基本类型和数组的成员访问没有诊断"
     },
     {
-      "id": "h-4ea82084",
+      "id": "h-944c38a1",
       "kind": "html",
-      "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "tr": "对 <code>string</code>、<code>number</code>、<code>bool</code> 和 <code>Array&lt;T&gt;</code> 的成员访问和调用，按设计交给 <code>tsc</code>，而不是遗漏；Glyph 在这些地方允许原生 JS 成员，所以 <code>s.length</code> 和 <code>xs.length</code> 能编译并通过 <code>tsc --strict</code>，仍然缺少的是在四个从不运行 <code>tsc</code> 的场景中的诊断：<code>glyph check --no-tsc</code>、语言服务器、MCP 服务器和 playground。"
+      "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design. Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
+      "tr": "",
+      "was_en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
+      "was_tr": "对 <code>string</code>、<code>number</code>、<code>bool</code> 和 <code>Array&lt;T&gt;</code> 的成员访问和调用，按设计交给 <code>tsc</code>，而不是遗漏；Glyph 在这些地方允许原生 JS 成员，所以 <code>s.length</code> 和 <code>xs.length</code> 能编译并通过 <code>tsc --strict</code>，仍然缺少的是在四个从不运行 <code>tsc</code> 的场景中的诊断：<code>glyph check --no-tsc</code>、语言服务器、MCP 服务器和 playground。"
     },
     {
       "id": "h-92f64275",
@@ -1265,10 +1311,12 @@
       "tr": "离线构建带示例的项目需要 <code>tsx</code> 或 <code>--no-test</code>"
     },
     {
-      "id": "h-be29560d",
+      "id": "h-eea9e9d4",
       "kind": "html",
-      "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "tr": "示例运行器会调用 <code>tsx</code>，所以一个有示例而 <code>PATH</code> 上没有 <code>tsx</code> 的项目会构建失败，而不是悄悄跳过；这是有意的，但意味着离线构建需要安装 <code>tsx</code> 或使用 <code>--no-test</code>。"
+      "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build. That is deliberate, and it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
+      "tr": "",
+      "was_en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
+      "was_tr": "示例运行器会调用 <code>tsx</code>，所以一个有示例而 <code>PATH</code> 上没有 <code>tsx</code> 的项目会构建失败，而不是悄悄跳过；这是有意的，但意味着离线构建需要安装 <code>tsx</code> 或使用 <code>--no-test</code>。"
     },
     {
       "id": "h-b5f0eada",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "de",
-  "source_hash": "70d5051a79f9a8b6",
+  "source_hash": "85e7284a81c3934f",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "Link zu diesem Abschnitt"
     },
     {
-      "id": "h-ff6f4a0b",
+      "id": "h-48234111",
       "kind": "html",
-      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
-      "tr": "Eine Sprache zu bearbeiten, die dein Editor nicht versteht, fühlt sich wie ein Rückschritt an, und anfangs war das ein berechtigter Einwand. Das ist er nicht mehr: Dein Editor gibt dir den modernen Komfort, und die Fehler sind geschrieben, um zu erklären, nicht nur um abzulehnen."
+      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
+      "tr": "",
+      "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
+      "was_tr": "Eine Sprache zu bearbeiten, die dein Editor nicht versteht, fühlt sich wie ein Rückschritt an, und anfangs war das ein berechtigter Einwand. Das ist er nicht mehr: Dein Editor gibt dir den modernen Komfort, und die Fehler sind geschrieben, um zu erklären, nicht nur um abzulehnen."
     },
     {
       "id": "h-0fcb8516",
@@ -197,10 +199,12 @@
       "tr": "Das Umbenennen ist vollständig: Eine Deklaration auf Modulebene umzubenennen ändert ihre Definition, jede Referenz und das <code>import</code>-Binding jedes importierenden Moduls im ganzen Workspace, und es prüft den neuen Namen (ein echter Bezeichner, kein Schlüsselwort), bevor es etwas anfasst."
     },
     {
-      "id": "h-81aa15e1",
+      "id": "h-566728ca",
       "kind": "html",
-      "en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
-      "tr": "Zwei Grenzen, die man kennen sollte: Der dateiübergreifende Index wird bei jeder Anfrage neu aufgebaut statt gecacht (für ein normales Projekt in Ordnung, später lohnt es sich, das zu beschleunigen), und eine Datei, die sich gerade nicht parsen lässt, wird übersprungen, also erreicht ein Umbenennen keine Referenzen in einer Datei, die selbst kaputt ist."
+      "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
+      "tr": "",
+      "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
+      "was_tr": "Zwei Grenzen, die man kennen sollte: Der dateiübergreifende Index wird bei jeder Anfrage neu aufgebaut statt gecacht (für ein normales Projekt in Ordnung, später lohnt es sich, das zu beschleunigen), und eine Datei, die sich gerade nicht parsen lässt, wird übersprungen, also erreicht ein Umbenennen keine Referenzen in einer Datei, die selbst kaputt ist."
     },
     {
       "id": "h-40429184",
@@ -209,10 +213,12 @@
       "tr": "Fehlermeldungen"
     },
     {
-      "id": "h-f4269bfb",
+      "id": "h-d7122f79",
       "kind": "html",
-      "en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "Wir haben die Meldungen genau dort geschärft, wo Agenten und Neulinge am häufigsten stolpern: Wer <code>if</code> schreibt, wird jetzt auf <code>match</code> verwiesen statt auf ein allgemeines &ldquo;unerwartetes Token&rdquo;, und eine falsche Argumentanzahl, ein nicht erschöpfendes <code>match</code> oder eine falsch geschriebene Variante bekommen jeweils einen eigenen Fehler mit Code und Fix."
+      "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "tr": "",
+      "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "was_tr": "Wir haben die Meldungen genau dort geschärft, wo Agenten und Neulinge am häufigsten stolpern: Wer <code>if</code> schreibt, wird jetzt auf <code>match</code> verwiesen statt auf ein allgemeines &ldquo;unerwartetes Token&rdquo;, und eine falsche Argumentanzahl, ein nicht erschöpfendes <code>match</code> oder eine falsch geschriebene Variante bekommen jeweils einen eigenen Fehler mit Code und Fix."
     },
     {
       "id": "h-399b9dab",
@@ -239,10 +245,12 @@
       "tr": "Jeder Build liefert neben jeder <code>.ts</code> eine Standard-v3-Source-Map (mit eingebettetem Glyph-Quellcode), also führt ein Debugger oder ein Bundler, der Maps verkettet, zurück zu den Zeilennummern deiner <code>.glyph</code>."
     },
     {
-      "id": "h-7391441b",
+      "id": "h-c70409c8",
       "kind": "html",
-      "en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "Eine Sache deckt es noch nicht ab: Der eigene Absturz-Stack von <code>glyph run</code> gibt weiterhin <code>.ts</code>-Zeilen aus, weil <code>tsx</code> die Map nicht durch seine Transformation verkettet. Diesen Stack umzurechnen kommt als Nächstes."
+      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "tr": "",
+      "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "was_tr": "Eine Sache deckt es noch nicht ab: Der eigene Absturz-Stack von <code>glyph run</code> gibt weiterhin <code>.ts</code>-Zeilen aus, weil <code>tsx</code> die Map nicht durch seine Transformation verkettet. Diesen Stack umzurechnen kommt als Nächstes."
     },
     {
       "id": "h-9ee5583f",
@@ -251,10 +259,12 @@
       "tr": "Fragen, &ldquo;kompiliert das?&rdquo;, ohne es auszuführen"
     },
     {
-      "id": "h-0084ac49",
+      "id": "h-3f38b725",
       "kind": "html",
-      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
-      "tr": "<code>glyph check path.glyph</code> prüft die Typen einer Datei oder eines ganzen Verzeichnisses und beendet sich. Es schreibt nichts in deinen Baum, was <code>glyph run</code> nicht versprechen konnte und <code>glyph build</code> überhaupt nicht tun würde (es lehnte alles ab, was kein Verzeichnis war)."
+      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
+      "tr": "",
+      "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
+      "was_tr": "<code>glyph check path.glyph</code> prüft die Typen einer Datei oder eines ganzen Verzeichnisses und beendet sich. Es schreibt nichts in deinen Baum, was <code>glyph run</code> nicht versprechen konnte und <code>glyph build</code> überhaupt nicht tun würde (es lehnte alles ab, was kein Verzeichnis war)."
     },
     {
       "id": "h-2b44d12c",
@@ -287,10 +297,12 @@
       "tr": "Es führt dieselbe Pipeline aus wie ein Build, einschließlich <code>tsc --strict</code> über das erzeugte TypeScript, in ein temporäres Verzeichnis, das es am Ende löscht. <code>--no-tsc</code> hört nach den Glyph-Stufen auf, wenn du die schnelle Antwort willst; <code>--json</code> gibt einem Agenten dieselbe Form von Diagnosen wie <code>glyph build --json</code>. Eine Datei wird im Kontext ihres eigenen Verzeichnisses geprüft, also lässt ein kaputtes Geschwister die Prüfung trotzdem scheitern. Deine <code>@example</code>- und <code>@doc @run</code>-Tests laufen hier auch, dasselbe Gate, das <code>glyph build</code> verwendet, also kann eine Prüfung keinen sauberen Baum melden, an dem ein Build scheitern würde; <code>--no-test</code> überspringt sie, wenn du eine Antwort willst, die nichts ausführt."
     },
     {
-      "id": "h-ee530faa",
+      "id": "h-306703ec",
       "kind": "html",
-      "en": "The transcript doesn't lie to you either",
-      "tr": "Auch die Ausgabe lügt dich nicht an"
+      "en": "The transcript matches the result",
+      "tr": "",
+      "was_en": "The transcript doesn't lie to you either",
+      "was_tr": "Auch die Ausgabe lügt dich nicht an"
     },
     {
       "id": "h-2dd69876",
@@ -329,10 +341,12 @@
       "tr": "Und für den Agenten in der Schleife"
     },
     {
-      "id": "h-39af60f1",
+      "id": "h-c791437a",
       "kind": "html",
-      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
-      "tr": "<code>glyph build --json</code> gibt jede Diagnose als strukturiertes JSON aus: ein stabiler Code, Schweregrad, Meldung, Datei und 1-basierter Bereich aus Zeile/Spalte, dazu Hilfe und Hinweis, einschließlich der <code>tsc</code>-Fehler, die auf deinen Glyph-Quellcode abgebildet sind. Ein Agent liest sie und handelt direkt danach, statt Terminaltext auszuwerten."
+      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
+      "tr": "",
+      "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
+      "was_tr": "<code>glyph build --json</code> gibt jede Diagnose als strukturiertes JSON aus: ein stabiler Code, Schweregrad, Meldung, Datei und 1-basierter Bereich aus Zeile/Spalte, dazu Hilfe und Hinweis, einschließlich der <code>tsc</code>-Fehler, die auf deinen Glyph-Quellcode abgebildet sind. Ein Agent liest sie und handelt direkt danach, statt Terminaltext auszuwerten."
     },
     {
       "id": "h-327a87a9",
@@ -347,10 +361,12 @@
       "tr": "Für interaktive Agenten gibt es mehr als Batch-Diagnosen: <a href=\"/mcp/\"><code>glyph mcp</code></a> startet einen Model-Context-Protocol-Server über stdio (dasselbe Binary, dieselbe Analyse, die der Editor verwendet), der die Abfragen des Language Servers als MCP-Tools bereitstellt. Ein Agent kann nach den Diagnosen einer Datei fragen, nach dem Typ an einer Position, wo ein Name definiert ist (Imports folgend), nach jeder Referenz auf ein Symbol im ganzen Projekt oder nach einer Symbolsuche, ohne einen vollständigen Build auszuführen oder jede Datei zu lesen."
     },
     {
-      "id": "h-70b14055",
+      "id": "h-304432b5",
       "kind": "html",
-      "en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
-      "tr": "Es ist ein dünner Adapter über derselben reinen Analyseschicht, keine zweite Implementierung, also kann es nicht von dem abweichen, was Compiler und Editor sehen."
+      "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
+      "tr": "",
+      "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
+      "was_tr": "Es ist ein dünner Adapter über derselben reinen Analyseschicht, keine zweite Implementierung, also kann es nicht von dem abweichen, was Compiler und Editor sehen."
     },
     {
       "id": "h-6bb01c84",
@@ -365,10 +381,12 @@
       "tr": "Glyph hat eine Warnstufe, die Ballast meldet, ohne den Build scheitern zu lassen: einen <em>unbenutzten Import</em> (<code>E0106</code>), ein <em>unbenutztes</em> <code>let</code> (<code>E0107</code>, ausgenommen Namen, die mit <code>_</code> beginnen), und <em>unerreichbaren Code</em> nach einem <code>return</code>/<code>break</code>/<code>continue</code> (<code>E0108</code>)."
     },
     {
-      "id": "h-50a086a5",
+      "id": "h-52c22967",
       "kind": "html",
-      "en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "Diese halten ein Modul ehrlich: Ein toter Import ist genau die Art von Rauschen, die einen Leser nach einer Abhängigkeit suchen lässt, die der Code gar nicht hat. Warnungen erscheinen in derselben gerenderten und <code>--json</code>-Ausgabe, nach Schweregrad markiert, und es wird trotzdem TypeScript erzeugt."
+      "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "tr": "",
+      "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "was_tr": "Diese halten ein Modul ehrlich: Ein toter Import ist genau die Art von Rauschen, die einen Leser nach einer Abhängigkeit suchen lässt, die der Code gar nicht hat. Warnungen erscheinen in derselben gerenderten und <code>--json</code>-Ausgabe, nach Schweregrad markiert, und es wird trotzdem TypeScript erzeugt."
     },
     {
       "id": "h-b55f380c",
@@ -437,16 +455,20 @@
       "tr": "In Arbeit"
     },
     {
-      "id": "h-c337dcaa",
+      "id": "h-5e5b598d",
       "kind": "html",
-      "en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
-      "tr": "Den dateiübergreifenden Index cachen, statt ihn pro Anfrage neu aufzubauen (ein Geschwindigkeitsgewinn bei großen Bäumen)."
+      "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
+      "tr": "",
+      "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
+      "was_tr": "Den dateiübergreifenden Index cachen, statt ihn pro Anfrage neu aufzubauen (ein Geschwindigkeitsgewinn bei großen Bäumen)."
     },
     {
-      "id": "h-fd729464",
+      "id": "h-7b5f904b",
       "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
-      "tr": "Den eigenen Absturz-Stack von <code>glyph run</code> umrechnen, da <code>tsx</code> die erzeugte Map nicht durch seine Transformation verkettet, sodass dieser Stack weiterhin die erzeugte <code>.ts</code> nennt statt deiner <code>.glyph</code>."
+      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
+      "tr": "",
+      "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
+      "was_tr": "Den eigenen Absturz-Stack von <code>glyph run</code> umrechnen, da <code>tsx</code> die erzeugte Map nicht durch seine Transformation verkettet, sodass dieser Stack weiterhin die erzeugte <code>.ts</code> nennt statt deiner <code>.glyph</code>."
     }
   ]
 }

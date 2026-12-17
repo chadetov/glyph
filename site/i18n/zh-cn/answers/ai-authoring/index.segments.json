@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "zh-cn",
-  "source_hash": "7b8c6d4dac416f54",
+  "source_hash": "0a8106ec3673d291",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "这是一个合理的质疑：LLM 根据大量现有语言的代码预测下一个 token，所以一门几乎没有训练数据的语言应该很难写。"
     },
     {
-      "id": "h-d9715266",
+      "id": "h-aea35755",
       "kind": "html",
-      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "tr": "答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败，而不是悄悄通过。"
+      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
+      "tr": "",
+      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
+      "was_tr": "答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败，而不是悄悄通过。"
     },
     {
       "id": "h-2f7de78a",
@@ -101,10 +103,12 @@
       "tr": "修复只差一次编辑"
     },
     {
-      "id": "h-40153cf8",
+      "id": "h-5d15431a",
       "kind": "html",
-      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "tr": "错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑：不用翻源码，也不用猜。正是这个紧凑的循环弥补了训练数据的不足。"
+      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
+      "tr": "",
+      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
+      "was_tr": "错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑：不用翻源码，也不用猜。正是这个紧凑的循环弥补了训练数据的不足。"
     },
     {
       "id": "h-28c79279",

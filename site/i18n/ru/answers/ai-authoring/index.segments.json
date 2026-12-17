@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "ru",
-  "source_hash": "7b8c6d4dac416f54",
+  "source_hash": "0a8106ec3673d291",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "Это честный вопрос скептика: LLM предсказывает следующий токен по огромному объёму кода на существующих языках, значит, на языке почти без обучающих данных писать должно быть трудно."
     },
     {
-      "id": "h-d9715266",
+      "id": "h-aea35755",
       "kind": "html",
-      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "tr": "Ответ в устройстве языка: Glyph не чужой. Он выглядит как TypeScript, поэтому модель уже знает большую его часть; отличий мало, их можно перечислить, и каждое из них падает <em>сразу</em> при компиляции, а не проходит молча."
+      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
+      "tr": "",
+      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
+      "was_tr": "Ответ в устройстве языка: Glyph не чужой. Он выглядит как TypeScript, поэтому модель уже знает большую его часть; отличий мало, их можно перечислить, и каждое из них падает <em>сразу</em> при компиляции, а не проходит молча."
     },
     {
       "id": "h-2f7de78a",
@@ -101,10 +103,12 @@
       "tr": "До исправления одна правка"
     },
     {
-      "id": "h-40153cf8",
+      "id": "h-5d15431a",
       "kind": "html",
-      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "tr": "Ошибка называет конструкцию Glyph и показывает её форму, так что до исправления одна правка: не нужно лезть в исходники и гадать. Этот короткий цикл и компенсирует нехватку обучающих данных."
+      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
+      "tr": "",
+      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
+      "was_tr": "Ошибка называет конструкцию Glyph и показывает её форму, так что до исправления одна правка: не нужно лезть в исходники и гадать. Этот короткий цикл и компенсирует нехватку обучающих данных."
     },
     {
       "id": "h-28c79279",

@@ -2,21 +2,19 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-rescript-gleam-elm/index.html",
   "locale": "th",
-  "source_hash": "befabb9e22feb3a9",
+  "source_hash": "26078ce1e84e9055",
   "segments": [
     {
       "id": "title",
       "kind": "title",
       "en": "TypeScript alternatives compared: Flow, ReScript, Elm · Glyph",
-      "tr": "เปรียบเทียบทางเลือกแทน TypeScript: Flow, ReScript, Elm · Glyph",
-      "was_tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm? · Glyph"
+      "tr": "เปรียบเทียบทางเลือกแทน TypeScript: Flow, ReScript, Elm · Glyph"
     },
     {
       "id": "description",
       "kind": "description",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side: output, npm use, JSON at run time, best fit. Glyph is one row.",
-      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart และ Kotlin/JS เทียบกันแบบเคียงข้าง: output, การใช้ npm, JSON ตอนรัน, งานที่เหมาะที่สุด Glyph เป็นหนึ่งแถว",
-      "was_tr": "สามภาษาที่มี type และคอมไพล์เป็น JavaScript ซึ่งเก่ากว่าและพิสูจน์ตัวเองมากกว่า Glyph แต่ละตัวเหนือกว่าตรงไหน และสี่อย่างที่ Glyph ทำต่างออกไป"
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart และ Kotlin/JS เทียบกันแบบเคียงข้าง: output, การใช้ npm, JSON ตอนรัน, งานที่เหมาะที่สุด Glyph เป็นหนึ่งแถว"
     },
     {
       "id": "ns.heading",
@@ -94,57 +92,43 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "เปรียบเทียบทางเลือกแทน TypeScript",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm?"
+      "tr": "เปรียบเทียบทางเลือกแทน TypeScript"
     },
     {
       "id": "h-6a074b85",
       "kind": "html",
       "en": "The alternatives come in three kinds. Some check plain JavaScript and leave it JavaScript: JSDoc with <code>@ts-check</code>, and Flow. Some are separate languages that compile to JavaScript: ReScript, Elm, PureScript, Gleam, and Reason with Melange. Some are general languages with a JavaScript target: Dart and Kotlin/JS. Glyph is none of these. It compiles to TypeScript source, so the output is ordinary <code>.ts</code> that <code>tsc</code> checks and that you keep if you stop using Glyph.",
-      "tr": "ทางเลือกเหล่านี้แบ่งได้สามแบบ บางตัวตรวจ JavaScript ธรรมดาและปล่อยให้มันเป็น JavaScript ต่อไป: JSDoc กับ <code>@ts-check</code> และ Flow บางตัวเป็นภาษาแยกที่คอมไพล์เป็น JavaScript: ReScript, Elm, PureScript, Gleam และ Reason กับ Melange บางตัวเป็นภาษาทั่วไปที่มี target เป็น JavaScript: Dart และ Kotlin/JS Glyph ไม่ใช่แบบไหนเลย มันคอมไพล์เป็นซอร์ส TypeScript output จึงเป็น <code>.ts</code> ธรรมดาที่ <code>tsc</code> ตรวจ และคุณเก็บไว้ได้ถ้าเลิกใช้ Glyph",
-      "was_en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
-      "was_tr": "ทั้งสามเป็นภาษาที่มี type และคอมไพล์เป็น JavaScript และทั้งสามเก่ากว่า มีคนใช้มากกว่า และนิ่งกว่า Glyph ถ้าคุณกำลังเลือกภาษาสำหรับ codebase ใหม่และไม่จำเป็นต้องอยู่ใกล้ TypeScript ก็ควรดูพวกมันก่อน ความต่างของ Glyph แคบกว่านั้น: มัน emit ซอร์ส TypeScript แทน JavaScript import แพ็กเกจ npm โดยได้ type จาก <code>.d.ts</code> ของแพ็กเกจเอง generate validator สำหรับตอนรันจาก type ของคุณ และคอมไพเลอร์ของมันตอบคิวรีเรื่องผลกระทบให้เอเจนต์ได้"
+      "tr": "ทางเลือกเหล่านี้แบ่งได้สามแบบ บางตัวตรวจ JavaScript ธรรมดาและปล่อยให้มันเป็น JavaScript ต่อไป: JSDoc กับ <code>@ts-check</code> และ Flow บางตัวเป็นภาษาแยกที่คอมไพล์เป็น JavaScript: ReScript, Elm, PureScript, Gleam และ Reason กับ Melange บางตัวเป็นภาษาทั่วไปที่มี target เป็น JavaScript: Dart และ Kotlin/JS Glyph ไม่ใช่แบบไหนเลย มันคอมไพล์เป็นซอร์ส TypeScript output จึงเป็น <code>.ts</code> ธรรมดาที่ <code>tsc</code> ตรวจ และคุณเก็บไว้ได้ถ้าเลิกใช้ Glyph"
     },
     {
       "id": "h-0179e277",
       "kind": "html",
       "en": "Last checked on 2026-12-11, against each project's own documentation and against Glyph 0.1.229. Every cell below links to the page it comes from; \"not documented\" means the pages read do not say, not that the feature is missing.",
-      "tr": "ตรวจล่าสุดเมื่อ 2026-12-11 เทียบกับเอกสารของแต่ละโปรเจกต์เอง และเทียบกับ Glyph 0.1.229 ทุกช่องด้านล่างลิงก์ไปยังหน้าที่ข้อมูลมาจาก \"not documented\" หมายความว่าหน้าที่อ่านไม่ได้บอกไว้ ไม่ได้แปลว่าไม่มีฟีเจอร์นั้น",
-      "was_en": "How each describes itself",
-      "was_tr": "แต่ละตัวอธิบายตัวเองอย่างไร"
+      "tr": "ตรวจล่าสุดเมื่อ 2026-12-11 เทียบกับเอกสารของแต่ละโปรเจกต์เอง และเทียบกับ Glyph 0.1.229 ทุกช่องด้านล่างลิงก์ไปยังหน้าที่ข้อมูลมาจาก \"not documented\" หมายความว่าหน้าที่อ่านไม่ได้บอกไว้ ไม่ได้แปลว่าไม่มีฟีเจอร์นั้น"
     },
     {
       "id": "h-45aaacba",
       "kind": "html",
       "en": "Option",
-      "tr": "ตัวเลือก",
-      "was_en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
-      "was_tr": "หน้าแรกของ ReScript เปิดด้วย \"JavaScript Made Simple for Humans and AI\" และ \"Types &gt; Vibes\" และบอกว่ามัน \"compiles to clean, efficient JavaScript\" โดย \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" และเสนอว่าจะ \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+      "tr": "ตัวเลือก"
     },
     {
       "id": "h-1f36becc",
       "kind": "html",
       "en": "What it is",
-      "tr": "มันคืออะไร",
-      "was_en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
-      "was_tr": "หน้าแรกของ Gleam เรียกตัวเองว่า \"a friendly language for building type-safe systems that scale\" พร้อม \"No null values, no exceptions, clear error messages\" มันรันบน Erlang VM และ \"can additionally compile to JavaScript\" และ \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>)"
+      "tr": "มันคืออะไร"
     },
     {
       "id": "h-b2439bcb",
       "kind": "html",
       "en": "Output",
-      "tr": "Output",
-      "was_en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
-      "was_tr": "หน้าแรกของ Elm อธิบายว่าเป็น \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" สำหรับ \"reliable web applications\" และบอกว่า Elm \"detects all API changes automatically\" เพื่อ \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+      "tr": "Output"
     },
     {
       "id": "h-0350139c",
       "kind": "html",
       "en": "Using an npm package",
-      "tr": "การใช้แพ็กเกจ npm",
-      "was_en": "These quotes were read on 2026-11-19.",
-      "was_tr": "ข้อความที่ยกมานี้อ่านเมื่อวันที่ 2026-11-19"
+      "tr": "การใช้แพ็กเกจ npm"
     },
     {
       "id": "h-4a1bcf63",
@@ -708,9 +692,7 @@
       "id": "h-a12e4d54",
       "kind": "html",
       "en": "The other options",
-      "tr": "ตัวเลือกอื่นๆ",
-      "was_en": "ReScript, Gleam, Elm",
-      "was_tr": "ReScript, Gleam, Elm"
+      "tr": "ตัวเลือกอื่นๆ"
     },
     {
       "id": "h-25e271b6",
@@ -722,9 +704,7 @@
       "id": "h-2a09187b",
       "kind": "html",
       "en": "Years of production use. Elm's home page cites NoRedInk with 300k+ lines and no confusing runtime exception in production; Flutter runs on Dart; Flow has shipped past v0.346",
-      "tr": "ใช้งานจริงใน production มาหลายปี หน้าแรกของ Elm อ้างถึง NoRedInk ที่มีโค้ดมากกว่า 300k บรรทัดและไม่มี runtime exception ที่สับสนใน production Flutter รันบน Dart และ Flow ออกรุ่นมาจนเลย v0.346 แล้ว",
-      "was_en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
-      "was_tr": "ใช้งานจริงใน production มาหลายปี หน้าแรกของ ReScript แสดงโลโก้บริษัทเต็มหน้า ส่วน Elm อ้างถึง NoRedInk ที่มีโค้ดมากกว่า 300k บรรทัดและไม่มี runtime exception ที่สับสนใน production"
+      "tr": "ใช้งานจริงใน production มาหลายปี หน้าแรกของ Elm อ้างถึง NoRedInk ที่มีโค้ดมากกว่า 300k บรรทัดและไม่มี runtime exception ที่สับสนใน production Flutter รันบน Dart และ Flow ออกรุ่นมาจนเลย v0.346 แล้ว"
     },
     {
       "id": "h-d39753e9",
@@ -778,17 +758,13 @@
       "id": "h-5d36aed8",
       "kind": "html",
       "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages; Flutter brings its own UI toolkit",
-      "tr": "Gleam มาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" Elm บังคับใช้ semantic versioning กับแพ็กเกจของมัน และ Flutter มี UI toolkit ของตัวเอง",
-      "was_en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
-      "was_tr": "Gleam มาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" ส่วน Elm บังคับใช้ semantic versioning กับแพ็กเกจของมัน"
+      "tr": "Gleam มาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" Elm บังคับใช้ semantic versioning กับแพ็กเกจของมัน และ Flutter มี UI toolkit ของตัวเอง"
     },
     {
       "id": "h-9e47459b",
       "kind": "html",
       "en": "npm for packages; a VS Code extension on the Marketplace",
-      "tr": "ใช้ npm สำหรับแพ็กเกจ และมี extension ของ VS Code บน Marketplace",
-      "was_en": "npm for packages; the VS Code extension is built from source",
-      "was_tr": "ใช้ npm สำหรับแพ็กเกจ extension ของ VS Code ต้อง build จากซอร์ส"
+      "tr": "ใช้ npm สำหรับแพ็กเกจ และมี extension ของ VS Code บน Marketplace"
     },
     {
       "id": "h-27445f6a",
@@ -800,9 +776,7 @@
       "id": "h-6c5c5a02",
       "kind": "html",
       "en": "Gleam also runs on the Erlang VM; Dart compiles to WebAssembly as well as JavaScript; Kotlin shares code with Android, iOS and the JVM",
-      "tr": "Gleam รันบน Erlang VM ได้ด้วย Dart คอมไพล์เป็น WebAssembly ได้นอกจาก JavaScript และ Kotlin ใช้โค้ดร่วมกับ Android, iOS และ JVM ได้",
-      "was_en": "Gleam also runs on the Erlang VM",
-      "was_tr": "Gleam รันบน Erlang VM ได้ด้วย"
+      "tr": "Gleam รันบน Erlang VM ได้ด้วย Dart คอมไพล์เป็น WebAssembly ได้นอกจาก JavaScript และ Kotlin ใช้โค้ดร่วมกับ Android, iOS และ JVM ได้"
     },
     {
       "id": "h-216bd394",
@@ -814,17 +788,13 @@
       "id": "h-24b31b4d",
       "kind": "html",
       "en": "No build step",
-      "tr": "ไม่มีขั้นตอน build",
-      "was_en": "What Glyph does differently",
-      "was_tr": "สิ่งที่ Glyph ทำต่างออกไป"
+      "tr": "ไม่มีขั้นตอน build"
     },
     {
       "id": "h-b1ba4e5b",
       "kind": "html",
       "en": "JSDoc with <code>@ts-check</code> runs as written",
-      "tr": "JSDoc กับ <code>@ts-check</code> รันได้ตามที่เขียน",
-      "was_en": "Each of these was run on Glyph 0.1.149 for this page.",
-      "was_tr": "แต่ละข้อนี้รันบน Glyph 0.1.149 สำหรับหน้านี้"
+      "tr": "JSDoc กับ <code>@ts-check</code> รันได้ตามที่เขียน"
     },
     {
       "id": "h-874a917a",
@@ -839,10 +809,12 @@
       "tr": "Glyph อยู่ตรงไหน"
     },
     {
-      "id": "h-b6c7784a",
+      "id": "h-6277a698",
       "kind": "html",
-      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
-      "tr": "Glyph คง output และ ecosystem ของ TypeScript ไว้ และเปลี่ยนสิ่งที่คุณเขียน: ภาษาที่เข้มกว่า ไม่มี <code>any</code> และไม่มี cast โดยคอมไพเลอร์ของมันเป็นตัวเขียน TypeScript มันมุ่งไปที่ codebase ที่เอเจนต์เขียนโค้ดส่วนใหญ่และคนเป็นผู้รีวิว ถ้าคุณค้นหาภาษาที่คอมไพล์เป็น TypeScript นี่คือหนึ่งในนั้น และตัวอย่างสี่ข้อด้านล่างแสดงว่าในทางปฏิบัติหมายความว่าอย่างไร"
+      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one. The four examples below show what that means.",
+      "tr": "",
+      "was_en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
+      "was_tr": "Glyph คง output และ ecosystem ของ TypeScript ไว้ และเปลี่ยนสิ่งที่คุณเขียน: ภาษาที่เข้มกว่า ไม่มี <code>any</code> และไม่มี cast โดยคอมไพเลอร์ของมันเป็นตัวเขียน TypeScript มันมุ่งไปที่ codebase ที่เอเจนต์เขียนโค้ดส่วนใหญ่และคนเป็นผู้รีวิว ถ้าคุณค้นหาภาษาที่คอมไพล์เป็น TypeScript นี่คือหนึ่งในนั้น และตัวอย่างสี่ข้อด้านล่างแสดงว่าในทางปฏิบัติหมายความว่าอย่างไร"
     },
     {
       "id": "h-5e1055d5",
@@ -872,17 +844,13 @@
       "id": "h-8d190e75",
       "kind": "html",
       "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first, where ReScript, Gleam, PureScript, Melange, Dart and Kotlin/JS each have you declare the JavaScript side yourself. With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "tr": "module หนึ่ง import แพ็กเกจด้วยชื่อ และ <code>.d.ts</code> ของแพ็กเกจให้ type กับทุกจุดที่ใช้ ไม่มี binding ที่ต้องเขียนก่อน ขณะที่ ReScript, Gleam, PureScript, Melange, Dart และ Kotlin/JS ต่างให้คุณประกาศฝั่ง JavaScript เอง เมื่อติดตั้ง <code>pg</code> และ <code>@types/pg</code> แล้ว โค้ดนี้จะถูกปฏิเสธ:",
-      "was_en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "was_tr": "module หนึ่ง import แพ็กเกจด้วยชื่อ และ <code>.d.ts</code> ของแพ็กเกจให้ type กับทุกจุดที่ใช้ ไม่มี binding ที่ต้องเขียนก่อน ใน ReScript \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>) โดยประกาศ type ไว้ฝั่ง ReScript ส่วน external ของ Gleam ต้องมี type annotation และคอมไพเลอร์ \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>) Elm คุยกับ JavaScript ผ่าน flag, port และ custom element (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>) เมื่อติดตั้ง <code>pg</code> และ <code>@types/pg</code> แล้ว โค้ดนี้จะถูกปฏิเสธ:"
+      "tr": "module หนึ่ง import แพ็กเกจด้วยชื่อ และ <code>.d.ts</code> ของแพ็กเกจให้ type กับทุกจุดที่ใช้ ไม่มี binding ที่ต้องเขียนก่อน ขณะที่ ReScript, Gleam, PureScript, Melange, Dart และ Kotlin/JS ต่างให้คุณประกาศฝั่ง JavaScript เอง เมื่อติดตั้ง <code>pg</code> และ <code>@types/pg</code> แล้ว โค้ดนี้จะถูกปฏิเสธ:"
     },
     {
       "id": "h-8232e95b",
       "kind": "html",
       "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, and the error is mapped back onto the Glyph line. Glyph's own checker does not read <code>.d.ts</code> files, so <code>glyph check --no-tsc</code>, the editor and the MCP tools pass this program, as the second run shows. React's hooks are the one exception: the checker types them from a table it holds. A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "tr": "รหัสเป็น <code>TS2322</code> เพราะ <code>tsc</code> คือตัวที่ตรวจค่าของไลบรารี และ error ถูก map กลับมาที่บรรทัดของ Glyph ตัวตรวจของ Glyph เองไม่อ่านไฟล์ <code>.d.ts</code> ดังนั้น <code>glyph check --no-tsc</code>, editor และเครื่องมือ MCP จึงปล่อยโปรแกรมนี้ผ่าน ตามที่การรันครั้งที่สองแสดง hook ของ React เป็นข้อยกเว้นเดียว: ตัวตรวจให้ type กับมันจากตารางที่มันถือไว้ type ที่ import จาก <code>.d.ts</code> ก็ไม่มีการตรวจตอนรันด้วย",
-      "was_en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "was_tr": "รหัสเป็น <code>TS2322</code> เพราะ <code>tsc</code> คือตัวที่ตรวจค่าของไลบรารี แล้ว map กลับมาที่บรรทัดของ Glyph ตัวตรวจของ Glyph เองมองไม่เห็นค่าเหล่านี้ <code>glyph check --no-tsc</code>, editor และเครื่องมือ MCP จึงพลาด error นี้ (G257) type ที่ import จาก <code>.d.ts</code> ก็ไม่มีการตรวจตอนรันด้วย"
+      "tr": "รหัสเป็น <code>TS2322</code> เพราะ <code>tsc</code> คือตัวที่ตรวจค่าของไลบรารี และ error ถูก map กลับมาที่บรรทัดของ Glyph ตัวตรวจของ Glyph เองไม่อ่านไฟล์ <code>.d.ts</code> ดังนั้น <code>glyph check --no-tsc</code>, editor และเครื่องมือ MCP จึงปล่อยโปรแกรมนี้ผ่าน ตามที่การรันครั้งที่สองแสดง hook ของ React เป็นข้อยกเว้นเดียว: ตัวตรวจให้ type กับมันจากตารางที่มันถือไว้ type ที่ import จาก <code>.d.ts</code> ก็ไม่มีการตรวจตอนรันด้วย"
     },
     {
       "id": "h-7d263a14",
@@ -894,17 +862,13 @@
       "id": "h-a66c86c4",
       "kind": "html",
       "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. Elm and Gleam have you write a decoder for each shape, and ReScript's typed <code>JSON.parse</code> binding checks nothing.",
-      "tr": "ทุก record และ union มีการตรวจตอนรันที่ generate จาก declaration ของมัน <code>json.parse&lt;User&gt;</code> จึงคืน <code>Err</code> เมื่อข้อมูลไม่ตรง Elm และ Gleam ให้คุณเขียน decoder ให้แต่ละรูปร่าง และ binding <code>JSON.parse</code> ที่มี type ของ ReScript ไม่ได้ตรวจอะไรเลย",
-      "was_en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
-      "was_tr": "ทุก record และ union มีการตรวจตอนรันที่ generate จาก declaration ของมัน <code>json.parse&lt;User&gt;</code> จึงคืน <code>Err</code> เมื่อข้อมูลไม่ตรง ใน Elm คุณเขียน decoder ให้แต่ละรูปร่าง และคู่มือของมันบอกว่า \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)"
+      "tr": "ทุก record และ union มีการตรวจตอนรันที่ generate จาก declaration ของมัน <code>json.parse&lt;User&gt;</code> จึงคืน <code>Err</code> เมื่อข้อมูลไม่ตรง Elm และ Gleam ให้คุณเขียน decoder ให้แต่ละรูปร่าง และ binding <code>JSON.parse</code> ที่มี type ของ ReScript ไม่ได้ตรวจอะไรเลย"
     },
     {
       "id": "h-e00a98a5",
       "kind": "html",
       "en": "The JSON has no <code>email</code>, so the program prints <code>refused</code> and exits 1.",
-      "tr": "JSON ไม่มี <code>email</code> โปรแกรมจึงพิมพ์ <code>refused</code> และ exit 1",
-      "was_en": "main.glyph: prints \"refused\", because the JSON has no email",
-      "was_tr": "main.glyph: พิมพ์ \"refused\" เพราะ JSON ไม่มี email"
+      "tr": "JSON ไม่มี <code>email</code> โปรแกรมจึงพิมพ์ <code>refused</code> และ exit 1"
     },
     {
       "id": "h-0b211920",
@@ -916,17 +880,13 @@
       "id": "h-681c6181",
       "kind": "html",
       "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. Here is a union with one <code>match</code> that ends in <code>else</code> and one that names every variant:",
-      "tr": "ก่อนแก้ เอเจนต์ถามได้ว่าการเปลี่ยนแปลงไปถึงจุดไหนบ้าง ผ่าน MCP (<code>glyph_impact</code>) หรือด้วย <code>glyph query impact</code> นี่คือ union ที่มี <code>match</code> หนึ่งจุดซึ่งลงท้ายด้วย <code>else</code> และอีกจุดที่ระบุทุก variant:",
-      "was_en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
-      "was_tr": "ก่อนแก้ เอเจนต์ถามได้ว่าการเปลี่ยนแปลงไปถึงจุดไหนบ้าง ผ่าน MCP (<code>glyph_impact</code>) หรือด้วย <code>glyph query impact</code> บน union <code>Plan = Free | Pro | Team</code> ที่มี <code>match</code> แบบครบทุกกรณีหนึ่งจุด และอีกจุดที่ลงท้ายด้วย <code>else</code> การถามถึง variant ใหม่จะได้คำตอบรายจุด:"
+      "tr": "ก่อนแก้ เอเจนต์ถามได้ว่าการเปลี่ยนแปลงไปถึงจุดไหนบ้าง ผ่าน MCP (<code>glyph_impact</code>) หรือด้วย <code>glyph query impact</code> นี่คือ union ที่มี <code>match</code> หนึ่งจุดซึ่งลงท้ายด้วย <code>else</code> และอีกจุดที่ระบุทุก variant:"
     },
     {
       "id": "h-6929c137",
       "kind": "html",
       "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. The <a href=\"/answers/impact/\">impact answer</a> walks through the rest of the output, and <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "tr": "จุดที่สองจะคอมไพล์ไม่ผ่านหลังการเปลี่ยนแปลง ซึ่งคอมไพเลอร์ตัวไหนในหน้านี้ก็บอกได้เมื่อเปลี่ยนไปแล้ว จุดแรกจะยังคอมไพล์ผ่านและส่ง case ใหม่ไปที่ <code>else</code> ของมัน และคิวรีนี้คือสิ่งที่ระบุชื่อมัน <a href=\"/answers/impact/\">คำตอบเรื่อง impact</a> อธิบาย output ส่วนที่เหลือ และ <a href=\"/agents/\">สำหรับคนสร้างเอเจนต์</a>แสดงเครื่องมืออื่นๆ",
-      "was_en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "was_tr": "จุดที่สองจะคอมไพล์ไม่ผ่านหลังการเปลี่ยนแปลง ซึ่งคอมไพเลอร์ของทั้งสามภาษาก็บอกได้เมื่อเปลี่ยนไปแล้ว จุดแรกจะยังคอมไพล์ผ่านและส่ง case ใหม่ไปที่ <code>else</code> ของมัน และคิวรีนี้คือสิ่งที่ระบุชื่อมัน <a href=\"/agents/\">สำหรับคนสร้างเอเจนต์</a>แสดงเครื่องมืออื่นๆ"
+      "tr": "จุดที่สองจะคอมไพล์ไม่ผ่านหลังการเปลี่ยนแปลง ซึ่งคอมไพเลอร์ตัวไหนในหน้านี้ก็บอกได้เมื่อเปลี่ยนไปแล้ว จุดแรกจะยังคอมไพล์ผ่านและส่ง case ใหม่ไปที่ <code>else</code> ของมัน และคิวรีนี้คือสิ่งที่ระบุชื่อมัน <a href=\"/answers/impact/\">คำตอบเรื่อง impact</a> อธิบาย output ส่วนที่เหลือ และ <a href=\"/agents/\">สำหรับคนสร้างเอเจนต์</a>แสดงเครื่องมืออื่นๆ"
     },
     {
       "id": "h-738097d0",
@@ -938,9 +898,7 @@
       "id": "h-c9ba1227",
       "kind": "html",
       "en": "It has not compared error messages, compile speed, bundle size or runtime performance, and it has not built the same program in each language. It has not tried calling any of these languages from Glyph or the other way round. The \"Best fit\" column is a reading of each project's own documentation, not a measurement, and an option's place in the list is not a ranking.",
-      "tr": "หน้านี้ไม่ได้เปรียบเทียบข้อความ error ความเร็วในการคอมไพล์ ขนาด bundle หรือประสิทธิภาพตอนรัน และไม่ได้สร้างโปรแกรมเดียวกันในแต่ละภาษา ไม่ได้ลองเรียกภาษาใดเหล่านี้จาก Glyph หรือในทางกลับกัน คอลัมน์ \"เหมาะที่สุดกับ\" เป็นการอ่านจากเอกสารของแต่ละโปรเจกต์เอง ไม่ใช่การวัด และตำแหน่งของตัวเลือกในรายการไม่ใช่การจัดอันดับ",
-      "was_en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
-      "was_tr": "หน้านี้ไม่ได้เปรียบเทียบข้อความ error ความเร็วในการคอมไพล์ หรือประสิทธิภาพตอนรัน และไม่ได้ลองเรียกภาษาใดในสามภาษานี้จาก Glyph หรือในทางกลับกัน ข้อความที่ยกมาอธิบายแต่ละโปรเจกต์ด้วยถ้อยคำของมันเอง แต่ละตัวทำได้ตามนั้นแค่ไหนเป็นสิ่งที่คุณต้องตรวจเอง เช่นเดียวกับข้อกล่าวอ้างของ Glyph เองใน<a href=\"/evidence/\">หน้าหลักฐาน</a>"
+      "tr": "หน้านี้ไม่ได้เปรียบเทียบข้อความ error ความเร็วในการคอมไพล์ ขนาด bundle หรือประสิทธิภาพตอนรัน และไม่ได้สร้างโปรแกรมเดียวกันในแต่ละภาษา ไม่ได้ลองเรียกภาษาใดเหล่านี้จาก Glyph หรือในทางกลับกัน คอลัมน์ \"เหมาะที่สุดกับ\" เป็นการอ่านจากเอกสารของแต่ละโปรเจกต์เอง ไม่ใช่การวัด และตำแหน่งของตัวเลือกในรายการไม่ใช่การจัดอันดับ"
     },
     {
       "id": "h-7fb92c99",

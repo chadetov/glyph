@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/codegen/index.html",
   "locale": "th",
-  "source_hash": "1458da457ddd2481",
+  "source_hash": "d4ab33a8e86f5352",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "generate client และ server ที่มี type จากสเปก API ได้ไหม?"
     },
     {
-      "id": "h-b2505a68",
+      "id": "h-e21c9693",
       "kind": "html",
-      "en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit, never a hidden codegen step.",
-      "tr": "ได้ ชี้ <code>glyph gen openapi</code> ไปที่สเปก OpenAPI: <code>--client</code> emit HTTP client ที่มี type หนึ่งฟังก์ชันต่อหนึ่ง operation ส่วน <code>--handlers</code> emit server stub และ dispatcher <code>route</code> ที่ใช้งานได้ ถ้าแหล่งความจริงของคุณคือ schema ของ <code>zod</code> <code>glyph gen zod</code> ก็ทำแบบเดียวกัน ทุกอย่างออกมาเป็น<strong>Glyph ที่ commit ได้และ grep หาได้</strong> ซึ่งคุณเป็นเจ้าของและแก้ได้ ไม่ใช่ขั้นตอน codegen ที่ซ่อนอยู่"
+      "en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit.",
+      "tr": "",
+      "was_en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit, never a hidden codegen step.",
+      "was_tr": "ได้ ชี้ <code>glyph gen openapi</code> ไปที่สเปก OpenAPI: <code>--client</code> emit HTTP client ที่มี type หนึ่งฟังก์ชันต่อหนึ่ง operation ส่วน <code>--handlers</code> emit server stub และ dispatcher <code>route</code> ที่ใช้งานได้ ถ้าแหล่งความจริงของคุณคือ schema ของ <code>zod</code> <code>glyph gen zod</code> ก็ทำแบบเดียวกัน ทุกอย่างออกมาเป็น<strong>Glyph ที่ commit ได้และ grep หาได้</strong> ซึ่งคุณเป็นเจ้าของและแก้ได้ ไม่ใช่ขั้นตอน codegen ที่ซ่อนอยู่"
     },
     {
       "id": "h-48772a26",
@@ -131,10 +133,12 @@
       "tr": "API client ที่เขียนเองและ DTO ของมันเพี้ยนไปจากสเปก และความเพี้ยนนั้นเป็นบั๊กประเภทที่ไม่มีใครชอบ"
     },
     {
-      "id": "h-6b7dbfe2",
+      "id": "h-e094e4cf",
       "kind": "html",
-      "en": "Because Glyph generates <em>real</em> code (typed functions, real <code>type</code> declarations with runtime descriptors), the spec stays the source of truth, and regeneration is an idempotent, reviewable diff, not a black box.",
-      "tr": "เพราะ Glyph generate โค้ด<em>จริง</em> (ฟังก์ชันที่มี type, declaration <code>type</code> จริงพร้อม runtime descriptor) สเปกจึงยังเป็นแหล่งความจริง และการ generate ใหม่คือ diff ที่ให้ผลเท่าเดิมเมื่อรันซ้ำและรีวิวได้ ไม่ใช่กล่องดำ"
+      "en": "Glyph generates <em>ordinary</em> code: typed functions and <code>type</code> declarations with runtime descriptors. The spec stays the source of truth, and regeneration is an idempotent, reviewable diff.",
+      "tr": "",
+      "was_en": "Because Glyph generates <em>real</em> code (typed functions, real <code>type</code> declarations with runtime descriptors), the spec stays the source of truth, and regeneration is an idempotent, reviewable diff, not a black box.",
+      "was_tr": "เพราะ Glyph generate โค้ด<em>จริง</em> (ฟังก์ชันที่มี type, declaration <code>type</code> จริงพร้อม runtime descriptor) สเปกจึงยังเป็นแหล่งความจริง และการ generate ใหม่คือ diff ที่ให้ผลเท่าเดิมเมื่อรันซ้ำและรีวิวได้ ไม่ใช่กล่องดำ"
     },
     {
       "id": "h-b367bcb9",
@@ -191,10 +195,12 @@
       "tr": "สิ่งที่มัน map"
     },
     {
-      "id": "h-ad738665",
+      "id": "h-19a72336",
       "kind": "html",
-      "en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a real Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
-      "tr": "<strong>discriminated union</strong> แบบ polymorphic (<code>discriminator</code> ของ OpenAPI) ออกมาเป็น tagged union ของ Glyph จริงๆ บวกกับ <code>parse_&lt;Name&gt;</code> ที่ generate ขึ้นมาเพื่ออ่าน property ที่เป็น discriminator และ validate เข้า variant ที่ถูกต้อง"
+      "en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
+      "tr": "",
+      "was_en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a real Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
+      "was_tr": "<strong>discriminated union</strong> แบบ polymorphic (<code>discriminator</code> ของ OpenAPI) ออกมาเป็น tagged union ของ Glyph จริงๆ บวกกับ <code>parse_&lt;Name&gt;</code> ที่ generate ขึ้นมาเพื่ออ่าน property ที่เป็น discriminator และ validate เข้า variant ที่ถูกต้อง"
     },
     {
       "id": "h-aba52bb9",
@@ -215,10 +221,12 @@
       "tr": "จุดที่ยังไม่พอ"
     },
     {
-      "id": "h-3721ff3d",
+      "id": "h-6848a784",
       "kind": "html",
-      "en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note rather than a validator that would reject real data. Richer enums are next.",
-      "tr": "การ generate ซื่อตรงต่อข้อมูลบน wire จึง map ส่วนที่พบบ่อย 80%: object, primitive, array, reference, field ที่ไม่บังคับและ nullable (แยกกัน: field ที่ nullable กลายเป็น <code>Nullable&lt;T&gt;</code> และ field ที่ schema ไม่ได้บังคับได้ <code>?</code> ซึ่งไม่รับ <code>null</code>) และ discriminated union สิ่งที่มันแทนได้ไม่ตรงทั้งหมด (string enum, union ที่<em>ไม่มี</em> discriminator) จะถูกทำให้แคบลงพร้อมพิมพ์หมายเหตุ แทนที่จะสร้าง validator ที่ปฏิเสธข้อมูลจริง enum ที่ละเอียดกว่านี้คือสิ่งถัดไป"
+      "en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note, so the validator still accepts valid data. Richer enums are next.",
+      "tr": "",
+      "was_en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note rather than a validator that would reject real data. Richer enums are next.",
+      "was_tr": "การ generate ซื่อตรงต่อข้อมูลบน wire จึง map ส่วนที่พบบ่อย 80%: object, primitive, array, reference, field ที่ไม่บังคับและ nullable (แยกกัน: field ที่ nullable กลายเป็น <code>Nullable&lt;T&gt;</code> และ field ที่ schema ไม่ได้บังคับได้ <code>?</code> ซึ่งไม่รับ <code>null</code>) และ discriminated union สิ่งที่มันแทนได้ไม่ตรงทั้งหมด (string enum, union ที่<em>ไม่มี</em> discriminator) จะถูกทำให้แคบลงพร้อมพิมพ์หมายเหตุ แทนที่จะสร้าง validator ที่ปฏิเสธข้อมูลจริง enum ที่ละเอียดกว่านี้คือสิ่งถัดไป"
     },
     {
       "id": "h-9bac82eb",
@@ -227,10 +235,12 @@
       "tr": "รายละเอียด <span class=\"hint\">generator ต้องติดตั้งอะไรบ้าง</span>"
     },
     {
-      "id": "h-48a2aab0",
+      "id": "h-f6dc3c2e",
       "kind": "html",
-      "en": "And the tooling has real dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you exactly what to install if it's missing.",
-      "tr": "และเครื่องมือมี dependency จริง: <code>gen dts</code>/<code>gen zod</code> ต้องใช้ Node และ <code>typescript</code>/<code>zod</code> <code>gen dts</code> ใช้ได้กับ TypeScript ทุกรุ่น (5, 6 หรือ native port 7.x) โดย resolve จากโปรเจกต์ของคุณก่อน และจะบอกชัดเจนว่าต้องติดตั้งอะไรถ้าขาด"
+      "en": "The generators have dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you what to install if it's missing.",
+      "tr": "",
+      "was_en": "And the tooling has real dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you exactly what to install if it's missing.",
+      "was_tr": "และเครื่องมือมี dependency จริง: <code>gen dts</code>/<code>gen zod</code> ต้องใช้ Node และ <code>typescript</code>/<code>zod</code> <code>gen dts</code> ใช้ได้กับ TypeScript ทุกรุ่น (5, 6 หรือ native port 7.x) โดย resolve จากโปรเจกต์ของคุณก่อน และจะบอกชัดเจนว่าต้องติดตั้งอะไรถ้าขาด"
     },
     {
       "id": "h-9d3f5fa1",
@@ -263,16 +273,20 @@
       "tr": "ใช้ได้วันนี้"
     },
     {
-      "id": "h-46515e67",
+      "id": "h-d5ea932b",
       "kind": "html",
-      "en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a real router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
-      "tr": "<code>glyph gen openapi</code> (type, <code>--client</code>, <code>--handlers</code> พร้อม router จริง), <code>glyph gen dts</code>, <code>glyph gen zod</code> และ <code>glyph regen</code> สำหรับรีเฟรชทั้งหมดจากต้นทาง: ทุกคำสั่ง emit Glyph ที่ commit ได้ มี descriptor และ generate ใหม่ได้ผลเท่าเดิม"
+      "en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a working router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
+      "tr": "",
+      "was_en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a real router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
+      "was_tr": "<code>glyph gen openapi</code> (type, <code>--client</code>, <code>--handlers</code> พร้อม router จริง), <code>glyph gen dts</code>, <code>glyph gen zod</code> และ <code>glyph regen</code> สำหรับรีเฟรชทั้งหมดจากต้นทาง: ทุกคำสั่ง emit Glyph ที่ commit ได้ มี descriptor และ generate ใหม่ได้ผลเท่าเดิม"
     },
     {
-      "id": "h-e97a207e",
+      "id": "h-fca7b54f",
       "kind": "html",
-      "en": "Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
-      "tr": "type สองตัวที่จะถูกเขียนใต้ชื่อ Glyph เดียวกันจะหยุด generator แทนที่จะสร้างไฟล์ที่คอมไพล์ไม่ได้: มันระบุทุกต้นทางที่ชนกัน ไม่เขียนอะไรเลย และ <code>--rename Source=GlyphName</code> แก้ได้"
+      "en": "Two types that would be written under one Glyph name stop the generator: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
+      "tr": "",
+      "was_en": "Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
+      "was_tr": "type สองตัวที่จะถูกเขียนใต้ชื่อ Glyph เดียวกันจะหยุด generator แทนที่จะสร้างไฟล์ที่คอมไพล์ไม่ได้: มันระบุทุกต้นทางที่ชนกัน ไม่เขียนอะไรเลย และ <code>--rename Source=GlyphName</code> แก้ได้"
     },
     {
       "id": "h-4a14a711",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/vs-tooled-ts/index.html",
   "locale": "ja",
-  "source_hash": "559287c196f5e0cc",
+  "source_hash": "5df5217f208f18e3",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "詳細 <span class=\"hint\">エージェントが eslint をすり抜けて書けるもの</span>"
     },
     {
-      "id": "h-c40024ce",
+      "id": "h-c6656970",
       "kind": "html",
-      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "eslint の設定が守れるのは、エージェントがそれを<em>通す</em>コードだけです。エージェントは <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code> を書くことも、単に <code>.exhaustive()</code> を忘れることもでき、それでもコンパイルは通ってマージされます。"
+      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "tr": "",
+      "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "was_tr": "eslint の設定が守れるのは、エージェントがそれを<em>通す</em>コードだけです。エージェントは <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code> を書くことも、単に <code>.exhaustive()</code> を忘れることもでき、それでもコンパイルは通ってマージされます。"
     },
     {
       "id": "h-351a8ad8",
@@ -191,10 +193,12 @@
       "tr": "<b>zod：スキーマが先</b>zod は信頼できる情報源を逆転させます。<em>スキーマ</em>を書き、そこから型を導き出し、型、スキーマ、シリアライザを手で同期させ続けます。"
     },
     {
-      "id": "h-c2556156",
+      "id": "h-5e82ff31",
       "kind": "html",
-      "en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "<b>ずれが入り込む場所</b>それらを揃えておくところこそ、エージェントがずれを持ち込む場所です。型のフィールド名を変えてスキーマは変えず、どちらもコンパイルは通ります。"
+      "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "tr": "",
+      "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "was_tr": "<b>ずれが入り込む場所</b>それらを揃えておくところこそ、エージェントがずれを持ち込む場所です。型のフィールド名を変えてスキーマは変えず、どちらもコンパイルは通ります。"
     },
     {
       "id": "h-e7c43b4b",
@@ -290,17 +294,13 @@
       "id": "h-e1b345ac",
       "kind": "html",
       "en": "Details <span class=\"hint\">Other TypeScript alternatives</span>",
-      "tr": "詳細 <span class=\"hint\">その他の TypeScript の代替</span>",
-      "was_en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
-      "was_tr": "詳細 <span class=\"hint\">ReScript、Gleam、Elm</span>"
+      "tr": "詳細 <span class=\"hint\">その他の TypeScript の代替</span>"
     },
     {
       "id": "h-78417318",
       "kind": "html",
       "en": "If you are open to leaving TypeScript altogether, the <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.",
-      "tr": "TypeScript を完全に離れることも考えているなら、<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript の代替言語の比較</a>のページで Flow、ReScript、Elm、Dart などを並べ、Glyph もその 1 行として比較しています。",
-      "was_en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
-      "was_tr": "TypeScript を離れて、JavaScript にコンパイルされる歴史のある型付き言語に移ることも考えているなら、<a href=\"/design/vs-rescript-gleam-elm/\">ReScript、Gleam、Elm ではなぜ駄目なのか</a>で Glyph とそれらを比較しています。"
+      "tr": "TypeScript を完全に離れることも考えているなら、<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript の代替言語の比較</a>のページで Flow、ReScript、Elm、Dart などを並べ、Glyph もその 1 行として比較しています。"
     },
     {
       "id": "h-b55f380c",

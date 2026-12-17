@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/upgrades/index.html",
   "locale": "tr",
-  "source_hash": "de023b1d5a6b401b",
+  "source_hash": "910f5d02b4dc0011",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "Bu yüzden <code>glyph init</code> hiç <code>^</code> yazmaz. Bir <code>0.x</code> sürümünde caret yine de patch'i serbest bırakır ve tuzak budur: <code>^0.1.9</code>, sonraki her 0.1.x'i sessizce kabul eder."
     },
     {
-      "id": "h-9b0cc8ae",
+      "id": "h-958da8f0",
       "kind": "html",
-      "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
-      "tr": "Yanındaki <code>package-lock.json</code>'u commit edin; temiz bir clone, o zamandan beri yayımlanan herhangi bir sürümle değil, test ettiğiniz araç zinciriyle build olur."
+      "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
+      "tr": "",
+      "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
+      "was_tr": "Yanındaki <code>package-lock.json</code>'u commit edin; temiz bir clone, o zamandan beri yayımlanan herhangi bir sürümle değil, test ettiğiniz araç zinciriyle build olur."
     },
     {
       "id": "h-ff0a175d",
@@ -209,10 +211,12 @@
       "tr": "Yükseltmeyi almak"
     },
     {
-      "id": "h-af615b1b",
+      "id": "h-b5f61e25",
       "kind": "html",
-      "en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "Tek bir satırı yeniden yazar ve <code>npm install</code> çalıştırır. Kaynak kodunuza dokunmaz ve yükseltmenin bittiğini iddia etmez: sonrasında build etmek işin özüdür, çünkü az önce aldığınız sürümün kodunuzun henüz karşılaşmadığı görüşleri olabilir."
+      "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
+      "tr": "",
+      "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
+      "was_tr": "Tek bir satırı yeniden yazar ve <code>npm install</code> çalıştırır. Kaynak kodunuza dokunmaz ve yükseltmenin bittiğini iddia etmez: sonrasında build etmek işin özüdür, çünkü az önce aldığınız sürümün kodunuzun henüz karşılaşmadığı görüşleri olabilir."
     },
     {
       "id": "h-3b711bf0",
@@ -245,10 +249,12 @@
       "tr": "<code>upgrade</code>, bir <code>package.json</code> içindeki sabitlemeyi taşır. <code>glyph --update</code> diğer yarısıdır."
     },
     {
-      "id": "h-e7c180e3",
+      "id": "h-0dc811ec",
       "kind": "html",
-      "en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "Bu ayrım artık bir tesadüf değil, bir kural: flag'ler <code>--version</code>, <code>--help</code> ve <code>--explain</code> gibi araç üzerinde çalışır, alt komutlar ise kodunuz üzerinde."
+      "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
+      "tr": "",
+      "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
+      "was_tr": "Bu ayrım artık bir tesadüf değil, bir kural: flag'ler <code>--version</code>, <code>--help</code> ve <code>--explain</code> gibi araç üzerinde çalışır, alt komutlar ise kodunuz üzerinde."
     },
     {
       "id": "h-a371bfac",
@@ -281,10 +287,12 @@
       "tr": "<b>Yalnızca tanımlayabildiği bir kurulum</b>Yalnızca tanımlayabildiği bir kurulumu taşır. <code>npx</code> üzerinden ulaşılan, bir Glyph kaynak ağacından build edilmiş ya da tanımadığı bir yolda duran bir derleyici için komut yazdırılır ve hiçbir şeyin üzerine yazılmaz; çünkü bir Homebrew binary'sini ya da birinin <code>cargo build</code>'ini tahmine dayanarak değiştirmek, <code>PATH</code>'i kimsenin seçmediği bir şeye yönlendirilmiş bırakır."
     },
     {
-      "id": "h-3004f6d0",
+      "id": "h-2c0383b3",
       "kind": "html",
-      "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
-      "tr": "<b>Gerçekleştiği iddiası yok</b>Ayrıca güncellemenin gerçekleştiğini iddia etmekten kaçınır: npm, indiremediği bir <code>optionalDependency</code>'yi atlamış olarak sıfır ile çıkabilir (bir Glyph sürümü bir keresinde bu şekilde platform binary'si olmadan yayımlandı), bu yüzden son satır başarıyı ilan etmek yerine kontrol olarak <code>glyph --version</code>'ı gösterir."
+      "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
+      "tr": "",
+      "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
+      "was_tr": "<b>Gerçekleştiği iddiası yok</b>Ayrıca güncellemenin gerçekleştiğini iddia etmekten kaçınır: npm, indiremediği bir <code>optionalDependency</code>'yi atlamış olarak sıfır ile çıkabilir (bir Glyph sürümü bir keresinde bu şekilde platform binary'si olmadan yayımlandı), bu yüzden son satır başarıyı ilan etmek yerine kontrol olarak <code>glyph --version</code>'ı gösterir."
     },
     {
       "id": "h-b55f380c",
@@ -317,10 +325,12 @@
       "tr": "<code>glyph upgrade</code> sabitlemeyi taşır, kurar ve eski bir projedeki caret'i okur; böylece önceden var olan projeler de tam bir sabitlemeye taşınabilir."
     },
     {
-      "id": "h-c71d1b04",
+      "id": "h-3fb574a0",
       "kind": "html",
-      "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
-      "tr": "<code>glyph --update</code>, global bir npm kurulumu için derleyicinin kendisini taşır ve oraya ulaşmış olabileceği diğer her yol için tahmin etmek yerine durumu raporlar."
+      "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
+      "tr": "",
+      "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
+      "was_tr": "<code>glyph --update</code>, global bir npm kurulumu için derleyicinin kendisini taşır ve oraya ulaşmış olabileceği diğer her yol için tahmin etmek yerine durumu raporlar."
     },
     {
       "id": "h-5db269e9",
@@ -347,10 +357,12 @@
       "tr": "Ayrıca birkaç sürümü aynı anda atlayarak yükseltmek, tek sürümle aynı tek adımdır ve arada biriken değişikliklerin bir özeti yoktur."
     },
     {
-      "id": "h-4b5f7417",
+      "id": "h-5b953c63",
       "kind": "html",
-      "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
-      "tr": "<code>glyph --update</code>, npm'i çağırır ve çıkış kodunu okur; bu yüzden npm'in bittiğini söyleyebilir ama <code>PATH</code>'teki binary'nin istediğiniz sürüm olduğunu söyleyemez. Bu yüzden çalıştığını söylemek yerine <code>glyph --version</code>'ı gösterir."
+      "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
+      "tr": "",
+      "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
+      "was_tr": "<code>glyph --update</code>, npm'i çağırır ve çıkış kodunu okur; bu yüzden npm'in bittiğini söyleyebilir ama <code>PATH</code>'teki binary'nin istediğiniz sürüm olduğunu söyleyemez. Bu yüzden çalıştığını söylemek yerine <code>glyph --version</code>'ı gösterir."
     }
   ]
 }

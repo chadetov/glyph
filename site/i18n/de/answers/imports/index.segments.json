@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/imports/index.html",
   "locale": "de",
-  "source_hash": "23b2b45b7b2aff03",
+  "source_hash": "7902e729238df5d2",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "Niemand schreibt eine Codebasis neu, um eine Sprache auszuprobieren. Weil Glyphs Ausgabe TypeScript <em>ist</em>, passt eine <code>.glyph</code>-Datei in eine Ecke eines bestehenden TS/React/Node-Projekts, importiert dieselben Pakete und exportiert zurück an das <code>.ts</code> drumherum."
     },
     {
-      "id": "h-8f945607",
+      "id": "h-94c67be5",
       "kind": "html",
-      "en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
-      "tr": "Dieser schrittweise Weg ist der ganze Grund, TypeScript als Ziel zu nehmen, statt eine neue Laufzeit auszuliefern."
+      "en": "That gradual path is why Glyph targets TypeScript.",
+      "tr": "",
+      "was_en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
+      "was_tr": "Dieser schrittweise Weg ist der ganze Grund, TypeScript als Ziel zu nehmen, statt eine neue Laufzeit auszuliefern."
     },
     {
       "id": "h-17e331ce",
@@ -167,10 +169,12 @@
       "tr": "Wenn das Paket installiert ist und eigene Typen mitbringt (oder ein <code>@types/...</code> hat), ist das alles, was du tun musst. Kein Stub, keine Adapter-Datei."
     },
     {
-      "id": "h-5785d33d",
+      "id": "h-e0e82e6b",
       "kind": "html",
-      "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
-      "tr": "<code>glyph build</code> findet das <code>node_modules</code> deines Projekts und richtet den Typchecker darauf aus, also prüfen die echten Typen des Pakets deinen Code, und ein falscher Aufruf ist ein echter Fehler."
+      "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's own types check your code and a wrong call is an error.",
+      "tr": "",
+      "was_en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
+      "was_tr": "<code>glyph build</code> findet das <code>node_modules</code> deines Projekts und richtet den Typchecker darauf aus, also prüfen die echten Typen des Pakets deinen Code, und ein falscher Aufruf ist ein echter Fehler."
     },
     {
       "id": "h-d3a4379a",
@@ -185,10 +189,12 @@
       "tr": "ein Aufruf, den zod nicht definiert"
     },
     {
-      "id": "h-d053ec00",
+      "id": "h-a9304539",
       "kind": "html",
-      "en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "tr": "<code>glyph run</code> führt dasselbe Programm gegen das installierte zod aus, es ist also nicht nur eine Typprüfung: Der eine Konfigurationseintrag, der das Paket für den Typchecker auflöst, löst es auch für die Laufzeit auf."
+      "en": "<code>glyph run</code> executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.",
+      "tr": "",
+      "was_en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
+      "was_tr": "<code>glyph run</code> führt dasselbe Programm gegen das installierte zod aus, es ist also nicht nur eine Typprüfung: Der eine Konfigurationseintrag, der das Paket für den Typchecker auflöst, löst es auch für die Laufzeit auf."
     },
     {
       "id": "h-6c15d6d3",
@@ -209,10 +215,12 @@
       "tr": "Subpath-Imports (<code>pkg/sub</code>) werden ebenfalls über die <code>exports</code>-Map des Pakets aufgelöst, also werden die eigenen Typen eines Subpaths geprüft."
     },
     {
-      "id": "h-1007fe54",
+      "id": "h-23a59810",
       "kind": "html",
-      "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "tr": "Und wenn du die Form einer Bibliothek als vollwertigen, <em>validierten</em> Glyph-Typ statt als reinen Typ-Import willst, macht <code>glyph gen dts</code> aus einer <code>.d.ts</code> echte Typen mit Deskriptoren: siehe <a href=\"/answers/typed-apis/\">Muss ich für jede API einen Validator von Hand schreiben?</a>"
+      "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
+      "tr": "",
+      "was_en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
+      "was_tr": "Und wenn du die Form einer Bibliothek als vollwertigen, <em>validierten</em> Glyph-Typ statt als reinen Typ-Import willst, macht <code>glyph gen dts</code> aus einer <code>.d.ts</code> echte Typen mit Deskriptoren: siehe <a href=\"/answers/typed-apis/\">Muss ich für jede API einen Validator von Hand schreiben?</a>"
     },
     {
       "id": "h-2db57ff2",
@@ -233,10 +241,12 @@
       "tr": "Eine Bibliothek zwingt dich also nie zu einer handgeschriebenen Adapter-Datei."
     },
     {
-      "id": "h-a6d90976",
+      "id": "h-6a07a3f6",
       "kind": "html",
-      "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
-      "tr": "Für das seltene TypeScript-Idiom, das Glyph noch nicht ausdrücken kann, ist <code>extern_ts(\"...\")</code> die abgegrenzte, durchsuchbare Hintertür: <code>tsc</code> prüft es, aber genau genommen ist es eine Vertrauensgrenze, keine zur Laufzeit validierte (undurchsichtig für Glyph, ein Wert kommt als <code>unknown</code> zurück, das du einengen musst)."
+      "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but nothing validates it at run time. A value comes back <code>unknown</code> for you to narrow.",
+      "tr": "",
+      "was_en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
+      "was_tr": "Für das seltene TypeScript-Idiom, das Glyph noch nicht ausdrücken kann, ist <code>extern_ts(\"...\")</code> die abgegrenzte, durchsuchbare Hintertür: <code>tsc</code> prüft es, aber genau genommen ist es eine Vertrauensgrenze, keine zur Laufzeit validierte (undurchsichtig für Glyph, ein Wert kommt als <code>unknown</code> zurück, das du einengen musst)."
     },
     {
       "id": "h-c137232f",
@@ -245,10 +255,12 @@
       "tr": "Details <span class=\"hint\">wie <code>z.infer&lt;typeof s&gt;</code> aufgelöst wird</span>"
     },
     {
-      "id": "h-12585308",
+      "id": "h-7b71e2db",
       "kind": "html",
-      "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> funktioniert direkt: <code>typeof user_schema</code> ist eine Typabfrage über eine echte Wertreferenz (ein Tippfehler ist ein Fehler wegen eines nicht aufgelösten Namens), und <code>z.infer&lt;...&gt;</code> ist ein gewöhnlicher generischer Member-Typ. Er wird wörtlich ausgegeben, und <code>tsc</code> löst ihn auf, also ist <code>u.name</code> ein <code>string</code>; die Validierung kommt aus dem eigenen <code>parse</code> des Schemas, so wie zod ohnehin funktioniert."
+      "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
+      "tr": "",
+      "was_en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
+      "was_tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> funktioniert direkt: <code>typeof user_schema</code> ist eine Typabfrage über eine echte Wertreferenz (ein Tippfehler ist ein Fehler wegen eines nicht aufgelösten Namens), und <code>z.infer&lt;...&gt;</code> ist ein gewöhnlicher generischer Member-Typ. Er wird wörtlich ausgegeben, und <code>tsc</code> löst ihn auf, also ist <code>u.name</code> ein <code>string</code>; die Validierung kommt aus dem eigenen <code>parse</code> des Schemas, so wie zod ohnehin funktioniert."
     },
     {
       "id": "h-933fdf8a",
@@ -257,10 +269,12 @@
       "tr": "Wenn du ganzes handgeschriebenes TypeScript brauchst"
     },
     {
-      "id": "h-d52bfb88",
+      "id": "h-447b12c8",
       "kind": "html",
-      "en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "tr": "Manchmal ist die Hintertür kein Typ oder Ausdruck, sondern echter Laufzeitcode: eine Schleife über einen Node-Stream, ein <code>new Promise</code>, ein Worker-Thread. Leg die <code>.ts</code> unter <code>&lt;src&gt;/extern/</code> ab und erreiche sie mit <code>import extern/&lt;name&gt;</code>."
+      "en": "Sometimes the escape hatch has to be runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
+      "tr": "",
+      "was_en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
+      "was_tr": "Manchmal ist die Hintertür kein Typ oder Ausdruck, sondern echter Laufzeitcode: eine Schleife über einen Node-Stream, ein <code>new Promise</code>, ein Worker-Thread. Leg die <code>.ts</code> unter <code>&lt;src&gt;/extern/</code> ab und erreiche sie mit <code>import extern/&lt;name&gt;</code>."
     },
     {
       "id": "h-fa79d5b6",
@@ -293,10 +307,12 @@
       "tr": "Einen Unterprozess beobachten, ohne etwas zu installieren"
     },
     {
-      "id": "h-5d5cd557",
+      "id": "h-bbb82ec3",
       "kind": "html",
-      "en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
-      "tr": "Die mitgelieferten Node-Deklarationen enthalten die asynchrone Hälfte von <code>child_process</code>, nicht nur die blockierende, also ist ein Tool, das die Ausgabe eines langen Befehls meldet, während er läuft, Glyph und kein Extern:"
+      "en": "The bundled node declarations carry the async half of <code>child_process</code> too, so a tool that reports a long command's output while it runs can be written in Glyph:",
+      "tr": "",
+      "was_en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
+      "was_tr": "Die mitgelieferten Node-Deklarationen enthalten die asynchrone Hälfte von <code>child_process</code>, nicht nur die blockierende, also ist ein Tool, das die Ausgabe eines langen Befehls meldet, während er läuft, Glyph und kein Extern:"
     },
     {
       "id": "h-dd6cd86b",
@@ -305,10 +321,12 @@
       "tr": "<code>io.print</code> und nicht <code>io.println</code>: Ein Chunk ist ein Ausschnitt aus dem Stream, keine Zeile, und eine Zeile kann über zwei davon verteilt ankommen."
     },
     {
-      "id": "h-a7ca9a52",
+      "id": "h-f708dc63",
       "kind": "html",
-      "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
-      "tr": "Die Overloads folgen <code>@types/node</code>, also kommen die Pipes bei einem einfachen <code>spawn(command, args)</code> als nicht-null zurück und als nullbar, sobald du <code>stdio</code> übergibst. <code>child.stdout</code> nach <code>stdio: \"inherit\"</code> zu lesen ist hier <code>TS18047</code> und mit den echten Typings <code>TS18047</code>, statt zwei verschiedener Geschichten über denselben Wert:"
+      "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings:",
+      "tr": "",
+      "was_en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
+      "was_tr": "Die Overloads folgen <code>@types/node</code>, also kommen die Pipes bei einem einfachen <code>spawn(command, args)</code> als nicht-null zurück und als nullbar, sobald du <code>stdio</code> übergibst. <code>child.stdout</code> nach <code>stdio: \"inherit\"</code> zu lesen ist hier <code>TS18047</code> und mit den echten Typings <code>TS18047</code>, statt zwei verschiedener Geschichten über denselben Wert:"
     },
     {
       "id": "h-9dde8adf",
@@ -335,16 +353,20 @@
       "tr": "Details <span class=\"hint\">was einen Neubau auslöst</span>"
     },
     {
-      "id": "h-c636c43d",
+      "id": "h-54aa3e70",
       "kind": "html",
-      "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
-      "tr": "Bearbeite eine, benenne eine um, füge eine hinzu, lösche eine, und der nächste Lauf baut neu und führt <code>tsc</code> erneut aus. Einem verlinkten Shim wird gefolgt, also wird eine <code>.ts</code>, die außerhalb des Quellbaums liegt, nach ihrem tatsächlichen Inhalt gehasht."
+      "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by its contents.",
+      "tr": "",
+      "was_en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
+      "was_tr": "Bearbeite eine, benenne eine um, füge eine hinzu, lösche eine, und der nächste Lauf baut neu und führt <code>tsc</code> erneut aus. Einem verlinkten Shim wird gefolgt, also wird eine <code>.ts</code>, die außerhalb des Quellbaums liegt, nach ihrem tatsächlichen Inhalt gehasht."
     },
     {
-      "id": "h-f9bad1f5",
+      "id": "h-4bdbca91",
       "kind": "html",
-      "en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "tr": "Deshalb kann der Shim einen Typ besitzen, statt dass beide Dateien ihre eigene Kopie davon deklarieren. Exportiere die Form aus dem Shim, importiere sie im Glyph-Modul, und der Compiler hält die beiden bei jedem Lauf zusammen:"
+      "en": "That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
+      "tr": "",
+      "was_en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
+      "was_tr": "Deshalb kann der Shim einen Typ besitzen, statt dass beide Dateien ihre eigene Kopie davon deklarieren. Exportiere die Form aus dem Shim, importiere sie im Glyph-Modul, und der Compiler hält die beiden bei jedem Lauf zusammen:"
     },
     {
       "id": "h-5523ccd7",
@@ -371,10 +393,12 @@
       "tr": "Klassenbasierte Clients: die für Datenbanken und Messaging"
     },
     {
-      "id": "h-42055f0b",
+      "id": "h-9416aa93",
       "kind": "html",
-      "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
-      "tr": "Die meisten Clients für Datenbanken und Messaging sind klassenbasiert: Du schreibst <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Genau dafür hat Glyph <code>new</code>."
+      "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.",
+      "tr": "",
+      "was_en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
+      "was_tr": "Die meisten Clients für Datenbanken und Messaging sind klassenbasiert: Du schreibst <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Genau dafür hat Glyph <code>new</code>."
     },
     {
       "id": "h-89f59f10",
@@ -389,10 +413,12 @@
       "tr": "ein Factory-Client braucht kein <code>new</code>"
     },
     {
-      "id": "h-e340cea4",
+      "id": "h-b2c1ba9e",
       "kind": "html",
-      "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
-      "tr": "Es erzeugt ein wörtliches TypeScript-<code>new</code>, und <code>tsc</code> prüft es gegen den echten Konstruktor des Pakets, also ist ein falsches Argument ein echter Fehler, und ein undefinierter Aufgerufener wird mit Namen erkannt."
+      "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.",
+      "tr": "",
+      "was_en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
+      "was_tr": "Es erzeugt ein wörtliches TypeScript-<code>new</code>, und <code>tsc</code> prüft es gegen den echten Konstruktor des Pakets, also ist ein falsches Argument ein echter Fehler, und ein undefinierter Aufgerufener wird mit Namen erkannt."
     },
     {
       "id": "h-bdcee871",

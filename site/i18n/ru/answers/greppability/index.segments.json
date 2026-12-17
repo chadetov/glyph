@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/greppability/index.html",
   "locale": "ru",
-  "source_hash": "c0dd84348884a9a8",
+  "source_hash": "24e1db1c499927d5",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "один поиск = один полный ответ"
     },
     {
-      "id": "h-4ae95bd1",
+      "id": "h-8bb18bc5",
       "kind": "html",
-      "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
-      "tr": "Нет сокращённой записи объектных литералов, нет второго способа объявить компонент, нет перегруженного синтаксиса, который нужно различать. Меньше способов что-то записать это настоящее ограничение, и в нём весь смысл: именно оно делает поиск агента и ваш поиск надёжными."
+      "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
+      "tr": "",
+      "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
+      "was_tr": "Нет сокращённой записи объектных литералов, нет второго способа объявить компонент, нет перегруженного синтаксиса, который нужно различать. Меньше способов что-то записать это настоящее ограничение, и в нём весь смысл: именно оно делает поиск агента и ваш поиск надёжными."
     },
     {
       "id": "h-127e49f1",

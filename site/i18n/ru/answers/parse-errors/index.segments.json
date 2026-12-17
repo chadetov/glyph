@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/parse-errors/index.html",
   "locale": "ru",
-  "source_hash": "1386cb6b958a72af",
+  "source_hash": "ae40d0adf93c29b0",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "История <span class=\"hint\">где это всплыло</span>"
     },
     {
-      "id": "h-333aed3e",
+      "id": "h-e34a1cae",
       "kind": "html",
-      "en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "tr": "Именно это и случилось при написании API авторизации на Glyph. Регистрация вообще без ключа <code>password</code> возвращалась как <code>weak_password</code>, потому что отсутствующее и слишком короткое значение давали одну и ту же строку."
+      "en": "That happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
+      "tr": "",
+      "was_en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
+      "was_tr": "Именно это и случилось при написании API авторизации на Glyph. Регистрация вообще без ключа <code>password</code> возвращалась как <code>weak_password</code>, потому что отсутствующее и слишком короткое значение давали одну и ту же строку."
     },
     {
       "id": "h-f15fe14d",
@@ -359,10 +361,12 @@
       "tr": "с 0.1.60"
     },
     {
-      "id": "h-04cd298e",
+      "id": "h-dc71c4f5",
       "kind": "html",
-      "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
-      "tr": "Модуль, объявляющий собственный тип с именем <code>Issue</code>, раньше перекрывал тип из прелюдии внутри сгенерированного файла и ломал все дескрипторы в этом модуле; начиная с 0.1.60 такое объявление даёт <code>E0110</code> на строке, где назван тип, так что вы узнаёте, где проблема, вместо того чтобы читать ошибку <code>tsc</code> о сгенерированном коде."
+      "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is.",
+      "tr": "",
+      "was_en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
+      "was_tr": "Модуль, объявляющий собственный тип с именем <code>Issue</code>, раньше перекрывал тип из прелюдии внутри сгенерированного файла и ломал все дескрипторы в этом модуле; начиная с 0.1.60 такое объявление даёт <code>E0110</code> на строке, где назван тип, так что вы узнаёте, где проблема, вместо того чтобы читать ошибку <code>tsc</code> о сгенерированном коде."
     }
   ]
 }

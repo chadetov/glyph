@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/diff-stability/index.html",
   "locale": "es",
-  "source_hash": "efcaa38e3c37f640",
+  "source_hash": "b5f4f5d0c17d7618",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "Glyph's third pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. The diff shows the change, not churn.",
+      "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
       "tr": "El tercer pilar de Glyph: un formato canónico, comas finales, listas que nunca se reempaquetan, sin barrel files y generación de código idempotente. El diff muestra el cambio, no ruido."
     },
     {
@@ -53,10 +53,12 @@
       "tr": "Estabilidad de los diffs"
     },
     {
-      "id": "h-eb5041b5",
+      "id": "h-e8f138b1",
       "kind": "html",
-      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
-      "tr": "Un cambio de una línea es un <strong>diff de una línea</strong>. Un formato canónico, comas finales y una lista que va o entera en línea o entera con un elemento por línea, sin reempaquetarse nunca, así que una revisión muestra el cambio que se hizo, no el ruido a su alrededor."
+      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line. A review shows the change that was made.",
+      "tr": "",
+      "was_en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
+      "was_tr": "Un cambio de una línea es un <strong>diff de una línea</strong>. Un formato canónico, comas finales y una lista que va o entera en línea o entera con un elemento por línea, sin reempaquetarse nunca, así que una revisión muestra el cambio que se hizo, no el ruido a su alrededor."
     },
     {
       "id": "h-79570668",
@@ -149,10 +151,12 @@
       "tr": "Enlace a esta sección"
     },
     {
-      "id": "h-d0dd6080",
+      "id": "h-83cd8a66",
       "kind": "html",
-      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
-      "tr": "Casi todo lo que nos da confianza en un cambio (la revisión, el blame, el revert, el bisect) se basa en el diff. Así que la relación señal/ruido del diff es lo que cuenta de verdad."
+      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.",
+      "tr": "",
+      "was_en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
+      "was_tr": "Casi todo lo que nos da confianza en un cambio (la revisión, el blame, el revert, el bisect) se basa en el diff. Así que la relación señal/ruido del diff es lo que cuenta de verdad."
     },
     {
       "id": "h-f342f678",
@@ -167,10 +171,12 @@
       "tr": "En la mayoría de los códigos es terrible: un formateador recoloca una línea partida, un ordenador de imports baraja un bloque, un renombrado toca los espacios de cada llamada, y la única línea que <em>importa</em> queda enterrada entre cincuenta que no."
     },
     {
-      "id": "h-e3147d32",
+      "id": "h-a5b4b5d2",
       "kind": "html",
-      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
-      "tr": "Los agentes lo empeoran mucho. Ante una tarea pequeña, un modelo reescribe sin problema una función entera, o un archivo entero, para cambiar una cosa, porque regenerar le resulta más fácil que editar con precisión. A quien revisa le toca comparar una reescritura con el original y <em>esperar</em> que el único cambio real sea el que se pidió."
+      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only change is the intended one.",
+      "tr": "",
+      "was_en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
+      "was_tr": "Los agentes lo empeoran mucho. Ante una tarea pequeña, un modelo reescribe sin problema una función entera, o un archivo entero, para cambiar una cosa, porque regenerar le resulta más fácil que editar con precisión. A quien revisa le toca comparar una reescritura con el original y <em>esperar</em> que el único cambio real sea el que se pidió."
     },
     {
       "id": "h-408937d1",
@@ -197,10 +203,12 @@
       "tr": "Detalles <span class=\"hint\">sin reempaquetar, una sola forma legal</span>"
     },
     {
-      "id": "h-138c6b00",
+      "id": "h-3cd28535",
       "kind": "html",
-      "en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "tr": "El formateador nunca reempaqueta tus elementos para llenar una línea, así que una lista nunca está en parte en una fila y en parte en la siguiente, y añadir un campo es una sola línea añadida. Como hay exactamente una forma legal, no hay nada que discutir ni nada que una herramienta pueda \"arreglar\" por su cuenta."
+      "en": "A list that breaks puts each element on its own line, so adding a field adds a single line. With exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "tr": "",
+      "was_en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "was_tr": "El formateador nunca reempaqueta tus elementos para llenar una línea, así que una lista nunca está en parte en una fila y en parte en la siguiente, y añadir un campo es una sola línea añadida. Como hay exactamente una forma legal, no hay nada que discutir ni nada que una herramienta pueda \"arreglar\" por su cuenta."
     },
     {
       "id": "h-d74094e1",
@@ -221,16 +229,20 @@
       "tr": "<span class=\"ex-label\">02</span> El orden es estable, así que el historial se entiende"
     },
     {
-      "id": "h-71cbcedc",
+      "id": "h-325d59f2",
       "kind": "html",
-      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
-      "tr": "Un elemento por línea significa que reordenar, insertar o quitar un elemento solo toca las líneas de ese elemento, nunca las de sus vecinos."
+      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines.",
+      "tr": "",
+      "was_en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
+      "was_tr": "Un elemento por línea significa que reordenar, insertar o quitar un elemento solo toca las líneas de ese elemento, nunca las de sus vecinos."
     },
     {
-      "id": "h-59fb6fdf",
+      "id": "h-af5f652c",
       "kind": "html",
-      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
-      "tr": "<code>git blame</code> sigue teniendo sentido: el último commit que tocó cada línea es el commit que de verdad cambió <em>ese</em> elemento, no la pasada de formato que reempaquetó la fila que compartía."
+      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that changed <em>that</em> element.",
+      "tr": "",
+      "was_en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
+      "was_tr": "<code>git blame</code> sigue teniendo sentido: el último commit que tocó cada línea es el commit que de verdad cambió <em>ese</em> elemento, no la pasada de formato que reempaquetó la fila que compartía."
     },
     {
       "id": "h-bfb2f0bd",
@@ -251,10 +263,12 @@
       "tr": "<span class=\"ex-label\">04</span> La generación es idempotente, no un bloque opaco"
     },
     {
-      "id": "h-6837705f",
+      "id": "h-745d836f",
       "kind": "html",
-      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
-      "tr": "La misma disciplina se extiende al código generado. <code>glyph gen</code> y <code>glyph regen</code> reimprimen su salida con el formateador canónico, así que regenerar tras un cambio en la especificación produce un diff <em>mínimo</em> que de verdad puedes revisar, un par de líneas cambiadas, no la sustitución completa de un archivo escrito por una máquina."
+      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed lines you can review.",
+      "tr": "",
+      "was_en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
+      "was_tr": "La misma disciplina se extiende al código generado. <code>glyph gen</code> y <code>glyph regen</code> reimprimen su salida con el formateador canónico, así que regenerar tras un cambio en la especificación produce un diff <em>mínimo</em> que de verdad puedes revisar, un par de líneas cambiadas, no la sustitución completa de un archivo escrito por una máquina."
     },
     {
       "id": "h-e4efdc9c",
@@ -305,10 +319,12 @@
       "tr": "Hay una cosa de la lista que todavía no está hecha: <code>glyph fmt</code> no ordena los imports, así que dos agentes que añaden un import en sitios distintos siguen produciendo bloques de imports distintos (G358)."
     },
     {
-      "id": "h-7c4f3343",
+      "id": "h-48cfd756",
       "kind": "html",
-      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
-      "tr": "La estabilidad de los diffs es lo que convierte \"el agente cambió algo\" en \"el agente cambió <strong>exactamente esto</strong>\". Cuando el ruido de fondo es cero, revisar es rápido y la confianza sale barata."
+      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\"",
+      "tr": "",
+      "was_en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
+      "was_tr": "La estabilidad de los diffs es lo que convierte \"el agente cambió algo\" en \"el agente cambió <strong>exactamente esto</strong>\". Cuando el ruido de fondo es cero, revisar es rápido y la confianza sale barata."
     },
     {
       "id": "h-71727b66",
@@ -323,10 +339,12 @@
       "tr": "La cifra que lo recoge es el tamaño del diff por cambio lógico: cuántas líneas se mueven al hacer una edición intencionada, en Glyph frente a un cambio equivalente en TypeScript pasado por un formateador típico."
     },
     {
-      "id": "h-4f7ab29f",
+      "id": "h-4d0bfe9f",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
-      "tr": "Glyph todavía no se usa en el mundo real, así que el gráfico de abajo es un marcador de posición que se rellenará con mediciones reales cuando haya un historial real del que sacarlas."
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is repository history to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
+      "was_tr": "Glyph todavía no se usa en el mundo real, así que el gráfico de abajo es un marcador de posición que se rellenará con mediciones reales cuando haya un historial real del que sacarlas."
     },
     {
       "id": "h-2f2e8c1d",
@@ -359,16 +377,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-2dc4c6f7",
+      "id": "h-bf0692e4",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
-      "tr": "<span class=\"h\">Todavía sin medir</span> Sacaremos cifras de tamaño de diff del historial de un repositorio Glyph real y las publicaremos aquí, muestren lo que muestren."
+      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from the history of a Glyph repository in production use and publish them here, whatever they show.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
+      "was_tr": "<span class=\"h\">Todavía sin medir</span> Sacaremos cifras de tamaño de diff del historial de un repositorio Glyph real y las publicaremos aquí, muestren lo que muestren."
     },
     {
-      "id": "h-920a5cb1",
+      "id": "h-b4948ed3",
       "kind": "html",
-      "en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
-      "tr": "Cuesta un poco de libertad (no puedes empaquetar una línea a mano como te guste) y a cambio da mucha legibilidad. Es el intercambio que hace cada pilar de pulido: renunciar a una elección que no importaba para conservar una señal que sí importa."
+      "en": "It costs a little freedom, since you can't hand-pack a line the way you like, and it keeps every diff legible.",
+      "tr": "",
+      "was_en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
+      "was_tr": "Cuesta un poco de libertad (no puedes empaquetar una línea a mano como te guste) y a cambio da mucha legibilidad. Es el intercambio que hace cada pilar de pulido: renunciar a una elección que no importaba para conservar una señal que sí importa."
     },
     {
       "id": "h-210dba6c",

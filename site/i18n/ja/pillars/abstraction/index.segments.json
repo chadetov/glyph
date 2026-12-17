@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/abstraction/index.html",
   "locale": "ja",
-  "source_hash": "20ee19449bc530dd",
+  "source_hash": "110a93d715a3ce31",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "Glyph's fourth pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
+      "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
       "tr": "Glyph の第 4 の柱：1 つの概念に 1 つのやり方。switch の連なりの代わりにパターンマッチ、例外の代わりに Result、タプルの代わりにレコード、そして条件分岐としての match。"
     },
     {
@@ -53,10 +53,12 @@
       "tr": "抽象化"
     },
     {
-      "id": "h-0e2dcb59",
+      "id": "h-5185dc61",
       "kind": "html",
-      "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
-      "tr": "<strong>小さく直交したコア</strong>で、意図をそのまま書きます。switch の連なりの代わりにパターンマッチ、throw される例外の代わりに <code>Result</code>、タプルの代わりに名前付きレコード。TypeScript のように積み重なった層ではなく、1 つの概念に 1 つの良いやり方です。"
+      "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept.",
+      "tr": "",
+      "was_en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
+      "was_tr": "<strong>小さく直交したコア</strong>で、意図をそのまま書きます。switch の連なりの代わりにパターンマッチ、throw される例外の代わりに <code>Result</code>、タプルの代わりに名前付きレコード。TypeScript のように積み重なった層ではなく、1 つの概念に 1 つの良いやり方です。"
     },
     {
       "id": "h-fd1d8f8e",
@@ -221,10 +223,12 @@
       "tr": "<span class=\"ex-label\">03</span> 例外より <code>Result</code>"
     },
     {
-      "id": "h-a6a5d5b4",
+      "id": "h-3f369825",
       "kind": "html",
-      "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
-      "tr": "失敗は隠れた制御フローのジャンプではなく値です。失敗しうる関数はそのことを戻り値の型（<code>Result&lt;T, E&gt;</code>）で示し、呼び出し箇所を <code>try</code>/<code>catch</code> で囲んで正しいものが正しいクラスを throw することを祈る代わりに、<code>?</code> 演算子で失敗を合成します。"
+      "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>), and you compose failures with the <code>?</code> operator.",
+      "tr": "",
+      "was_en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
+      "was_tr": "失敗は隠れた制御フローのジャンプではなく値です。失敗しうる関数はそのことを戻り値の型（<code>Result&lt;T, E&gt;</code>）で示し、呼び出し箇所を <code>try</code>/<code>catch</code> で囲んで正しいものが正しいクラスを throw することを祈る代わりに、<code>?</code> 演算子で失敗を合成します。"
     },
     {
       "id": "h-f4c006e2",
@@ -299,16 +303,20 @@
       "tr": "<b>反復</b>反復は <code>for x in xs</code> です。"
     },
     {
-      "id": "h-7cc956aa",
+      "id": "h-c840b424",
       "kind": "html",
-      "en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
-      "tr": "どれも名前の付いた専用のプリミティブで、汎用部品の寄せ集めから毎回組み立て直して微妙に間違えるパターンではありません。"
+      "en": "Each is a single named primitive built for that job.",
+      "tr": "",
+      "was_en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
+      "was_tr": "どれも名前の付いた専用のプリミティブで、汎用部品の寄せ集めから毎回組み立て直して微妙に間違えるパターンではありません。"
     },
     {
-      "id": "h-73dda756",
+      "id": "h-b5eeb21b",
       "kind": "html",
-      "en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "tr": "ここでの抽象化とは、道具を増やすことではなく<strong>少なく鋭くすること</strong>です。どの概念にもわかりやすい形があり、そのわかりやすい形こそが使うべきものです。"
+      "en": "Abstraction here means <strong>fewer, sharper tools</strong>. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
+      "tr": "",
+      "was_en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
+      "was_tr": "ここでの抽象化とは、道具を増やすことではなく<strong>少なく鋭くすること</strong>です。どの概念にもわかりやすい形があり、そのわかりやすい形こそが使うべきものです。"
     },
     {
       "id": "h-71727b66",
@@ -323,10 +331,12 @@
       "tr": "これを測る方法は表面積です。プログラムを理解するために読む人が頭に置いておくべき概念がいくつあるか、よくあるタスクをきれいに表現するのにどれだけのコードが必要か、です。"
     },
     {
-      "id": "h-5421b526",
+      "id": "h-43496145",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
-      "tr": "Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダで、比較できる実際のプログラムがそろったら実測値で埋まります。"
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a body of Glyph programs to compare.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
+      "was_tr": "Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダで、比較できる実際のプログラムがそろったら実測値で埋まります。"
     },
     {
       "id": "h-a10f7a79",
@@ -359,16 +369,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-bbacebb4",
+      "id": "h-f11a7b04",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
-      "tr": "<span class=\"h\">まだ測定していません</span> 測定できるだけの実際のプログラムがそろい次第、概念の数と、X を表現するのに必要な行数の比較をここに公開します。"
+      "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from Glyph programs here as soon as there are enough to measure.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
+      "was_tr": "<span class=\"h\">まだ測定していません</span> 測定できるだけの実際のプログラムがそろい次第、概念の数と、X を表現するのに必要な行数の比較をここに公開します。"
     },
     {
-      "id": "h-e129d5c1",
+      "id": "h-96c2e6f1",
       "kind": "html",
-      "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
-      "tr": "コアが小さければ、人は一度で覚えやすく、モデルは毎回正しく書きやすくなります。仕上げの層を一言で言えばこうなります。リスクを増やすだけだった選択肢を取り除けば、意図をそのまま表す言語が残ります。"
+      "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. The polish layer takes away the choices that only added risk.",
+      "tr": "",
+      "was_en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
+      "was_tr": "コアが小さければ、人は一度で覚えやすく、モデルは毎回正しく書きやすくなります。仕上げの層を一言で言えばこうなります。リスクを増やすだけだった選択肢を取り除けば、意図をそのまま表す言語が残ります。"
     }
   ]
 }

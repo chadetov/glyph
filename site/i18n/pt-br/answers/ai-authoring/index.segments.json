@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "pt-br",
-  "source_hash": "7b8c6d4dac416f54",
+  "source_hash": "0a8106ec3673d291",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "É a pergunta do cético justo: um LLM prevê o próximo token a partir do enorme volume de código em linguagens que já existem, então uma linguagem quase sem dados de treino deveria ser difícil de escrever."
     },
     {
-      "id": "h-d9715266",
+      "id": "h-aea35755",
       "kind": "html",
-      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "tr": "A resposta é estrutural: o Glyph não é estranho. Ele se parece com TypeScript, então o modelo já conhece a maior parte; as diferenças são poucas, dá para listá-las, e cada uma falha <em>cedo</em>, na compilação, em vez de passar em silêncio."
+      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
+      "tr": "",
+      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
+      "was_tr": "A resposta é estrutural: o Glyph não é estranho. Ele se parece com TypeScript, então o modelo já conhece a maior parte; as diferenças são poucas, dá para listá-las, e cada uma falha <em>cedo</em>, na compilação, em vez de passar em silêncio."
     },
     {
       "id": "h-2f7de78a",
@@ -101,10 +103,12 @@
       "tr": "A correção está a uma edição de distância"
     },
     {
-      "id": "h-40153cf8",
+      "id": "h-5d15431a",
       "kind": "html",
-      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "tr": "O erro nomeia a construção do Glyph e mostra o formato, então a correção está a uma edição de distância: sem cavar o código-fonte, sem chutar. Esse ciclo curto é o que compensa a falta de dados de treino."
+      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
+      "tr": "",
+      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
+      "was_tr": "O erro nomeia a construção do Glyph e mostra o formato, então a correção está a uma edição de distância: sem cavar o código-fonte, sem chutar. Esse ciclo curto é o que compensa a falta de dados de treino."
     },
     {
       "id": "h-28c79279",

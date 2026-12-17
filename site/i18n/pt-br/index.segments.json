@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "pt-br",
-  "source_hash": "8067686638e78b9c",
+  "source_hash": "0945ecae6a06f71a",
   "segments": [
     {
       "id": "title",
@@ -281,10 +281,12 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Quais chamadores são afetados?</a>"
     },
     {
-      "id": "h-f64005d5",
+      "id": "h-22ae69a6",
       "kind": "html",
-      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "tr": "<code>glyph_references</code> separa cada aresta que chega a um símbolo pela relação: <code>CALLS</code>, <code>REFERENCES</code> para um uso que não é uma chamada, e <code>FIELD_ACCESS</code> quando você pergunta por um campo. <code>value::is_null</code> tem sete chamadas em dois arquivos. Um arquivo que não faz parse aparece em <code>unindexed</code> em vez de ser pesquisado, então uma lista vazia ali quer dizer que todos os arquivos foram lidos."
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
+      "tr": "",
+      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "was_tr": "<code>glyph_references</code> separa cada aresta que chega a um símbolo pela relação: <code>CALLS</code>, <code>REFERENCES</code> para um uso que não é uma chamada, e <code>FIELD_ACCESS</code> quando você pergunta por um campo. <code>value::is_null</code> tem sete chamadas em dois arquivos. Um arquivo que não faz parse aparece em <code>unindexed</code> em vez de ser pesquisado, então uma lista vazia ali quer dizer que todos os arquivos foram lidos."
     },
     {
       "id": "h-2237499e",

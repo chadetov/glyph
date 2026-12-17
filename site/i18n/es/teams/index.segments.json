@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "teams/index.html",
   "locale": "es",
-  "source_hash": "e091eea38f6b5238",
+  "source_hash": "dcba9b8e0d14be0e",
   "segments": [
     {
       "id": "title",
@@ -233,10 +233,12 @@
       "tr": "Ritmo de versiones y la marca Breaking"
     },
     {
-      "id": "h-f1666e03",
+      "id": "h-486be969",
       "kind": "html",
-      "en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.",
-      "tr": "La <a href=\"/versions/\">página de versiones</a> tiene una entrada para cada versión desde la 0.1.0 hasta la {{releases:latest}}, {{releases:count}} en total, y {{releases:month-count}} de ellas salieron entre el {{releases:month-start}} y el {{releases:latest-date}}. Una versión se marca como Breaking cuando rechaza un programa que la versión anterior aceptaba, que es como llegan la mayoría de las correcciones. {{releases:breaking}} entradas llevan la marca. Se aplica ejecutando el programa afectado más pequeño con las dos versiones, no leyendo el diff, y las versiones anteriores a la 0.1.99 no se probaron así, de modo que una versión antigua sin marcar no está probada, no es segura."
+      "en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.",
+      "tr": "",
+      "was_en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.",
+      "was_tr": "La <a href=\"/versions/\">página de versiones</a> tiene una entrada para cada versión desde la 0.1.0 hasta la {{releases:latest}}, {{releases:count}} en total, y {{releases:month-count}} de ellas salieron entre el {{releases:month-start}} y el {{releases:latest-date}}. Una versión se marca como Breaking cuando rechaza un programa que la versión anterior aceptaba, que es como llegan la mayoría de las correcciones. {{releases:breaking}} entradas llevan la marca. Se aplica ejecutando el programa afectado más pequeño con las dos versiones, no leyendo el diff, y las versiones anteriores a la 0.1.99 no se probaron así, de modo que una versión antigua sin marcar no está probada, no es segura."
     },
     {
       "id": "h-5ee8f8ce",
@@ -257,10 +259,12 @@
       "tr": "Estado"
     },
     {
-      "id": "h-3a6d82eb",
+      "id": "h-06c3ae5e",
       "kind": "html",
-      "en": "Glyph is pre-1.0. Before 1.0, syntax, the standard library and the shape of the emitted TypeScript may change, and a release may reject code that compiled before. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> says what may change and what is held stable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> says plainly that the project is maintained primarily by one person today. <a href=\"/maintainers/\">Who maintains Glyph</a> covers what happens if that person steps away, how decisions are made and how to report a security issue.",
-      "tr": "Glyph es anterior a la 1.0. Antes de la 1.0, la sintaxis, la librería estándar y la forma del TypeScript generado pueden cambiar, y una versión puede rechazar código que antes compilaba. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> dice qué puede cambiar y qué se mantiene estable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> dice claramente que hoy el proyecto lo mantiene principalmente una persona. <a href=\"/maintainers/\">Quién mantiene Glyph</a> explica qué pasa si esa persona se retira, cómo se toman las decisiones y cómo reportar un problema de seguridad."
+      "en": "Glyph is pre-1.0. Before 1.0, syntax, the standard library and the shape of the emitted TypeScript may change, and a release may reject code that compiled before. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> says what may change and what is held stable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> says that the project is maintained primarily by one person today. <a href=\"/maintainers/\">Who maintains Glyph</a> covers what happens if that person steps away, how decisions are made and how to report a security issue.",
+      "tr": "",
+      "was_en": "Glyph is pre-1.0. Before 1.0, syntax, the standard library and the shape of the emitted TypeScript may change, and a release may reject code that compiled before. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> says what may change and what is held stable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> says plainly that the project is maintained primarily by one person today. <a href=\"/maintainers/\">Who maintains Glyph</a> covers what happens if that person steps away, how decisions are made and how to report a security issue.",
+      "was_tr": "Glyph es anterior a la 1.0. Antes de la 1.0, la sintaxis, la librería estándar y la forma del TypeScript generado pueden cambiar, y una versión puede rechazar código que antes compilaba. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> dice qué puede cambiar y qué se mantiene estable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> dice claramente que hoy el proyecto lo mantiene principalmente una persona. <a href=\"/maintainers/\">Quién mantiene Glyph</a> explica qué pasa si esa persona se retira, cómo se toman las decisiones y cómo reportar un problema de seguridad."
     },
     {
       "id": "h-731f8c8c",

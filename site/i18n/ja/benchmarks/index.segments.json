@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "benchmarks/index.html",
   "locale": "ja",
-  "source_hash": "c2635229de656794",
+  "source_hash": "145a7d9f819bd263",
   "segments": [
     {
       "id": "title",
@@ -29,10 +29,12 @@
       "tr": "2 種類の<span class=\"accent\">根拠</span>。"
     },
     {
-      "id": "h-b3331cb8",
+      "id": "h-9af1b835",
       "kind": "html",
-      "en": "There are two questions worth measuring, and we keep them separate. <strong>Structural:</strong> what does Glyph reject by construction that TypeScript accepts? That's provable today, shown below. <strong>Reliability:</strong> do agents actually ship fewer defects in Glyph than in a <em>well-configured</em> strict-TypeScript setup? That's the number that decides adoption, and we don't have it yet. It's a study we're building, and we won't dress up a proxy as if it were that answer. (The real comparison isn't Glyph vs naive TS; it's Glyph vs <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a>.)",
-      "tr": "測る価値のある問いは 2 つあり、私たちはこれを分けて扱います。<strong>構造面：</strong>TypeScript が受け入れるもののうち、Glyph が構造上拒否するものは何か。これは現時点で証明でき、下に示しています。<strong>信頼性：</strong>エージェントが Glyph で書いたコードは、<em>きちんと設定した</em> strict な TypeScript の構成よりも、実際に出荷される欠陥が少ないのか。導入を決めるのはこの数値ですが、まだありません。構築中の調査で、代わりの指標をその答えであるかのように見せることはしません。（本当の比較は Glyph と素の TS ではなく、Glyph と <a href=\"/answers/vs-tooled-ts/\">strict な TS + zod + eslint + ts-pattern</a> です。）"
+      "en": "There are two questions worth measuring, and we keep them separate. <strong>Structural:</strong> what does Glyph reject by construction that TypeScript accepts? That's provable today, shown below. <strong>Reliability:</strong> do agents ship fewer defects in Glyph than in a <em>well-configured</em> strict-TypeScript setup? That's the number that decides adoption, and we don't have it yet. We are building the study. (The baseline is <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a>.)",
+      "tr": "",
+      "was_en": "There are two questions worth measuring, and we keep them separate. <strong>Structural:</strong> what does Glyph reject by construction that TypeScript accepts? That's provable today, shown below. <strong>Reliability:</strong> do agents actually ship fewer defects in Glyph than in a <em>well-configured</em> strict-TypeScript setup? That's the number that decides adoption, and we don't have it yet. It's a study we're building, and we won't dress up a proxy as if it were that answer. (The real comparison isn't Glyph vs naive TS; it's Glyph vs <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a>.)",
+      "was_tr": "測る価値のある問いは 2 つあり、私たちはこれを分けて扱います。<strong>構造面：</strong>TypeScript が受け入れるもののうち、Glyph が構造上拒否するものは何か。これは現時点で証明でき、下に示しています。<strong>信頼性：</strong>エージェントが Glyph で書いたコードは、<em>きちんと設定した</em> strict な TypeScript の構成よりも、実際に出荷される欠陥が少ないのか。導入を決めるのはこの数値ですが、まだありません。構築中の調査で、代わりの指標をその答えであるかのように見せることはしません。（本当の比較は Glyph と素の TS ではなく、Glyph と <a href=\"/answers/vs-tooled-ts/\">strict な TS + zod + eslint + ts-pattern</a> です。）"
     },
     {
       "id": "h-cae40d7f",
@@ -41,10 +43,12 @@
       "tr": "構造面：構造上証明できること"
     },
     {
-      "id": "h-2f56c6d4",
+      "id": "h-a21dc149",
       "kind": "html",
-      "en": "Not a statistic: paired demonstrations. Each is a case Glyph rejects and <code>tsc --strict</code> accepts, reproducible from the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory.",
-      "tr": "統計ではなく、対になった実証です。どれも Glyph が拒否し <code>tsc --strict</code> が受け入れるケースで、<a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> ディレクトリから再現できます。"
+      "en": "These are paired demonstrations. Each is a case Glyph rejects and <code>tsc --strict</code> accepts, reproducible from the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory.",
+      "tr": "",
+      "was_en": "Not a statistic: paired demonstrations. Each is a case Glyph rejects and <code>tsc --strict</code> accepts, reproducible from the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory.",
+      "was_tr": "統計ではなく、対になった実証です。どれも Glyph が拒否し <code>tsc --strict</code> が受け入れるケースで、<a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> ディレクトリから再現できます。"
     },
     {
       "id": "h-7d361f00",
@@ -59,10 +63,12 @@
       "tr": "<span class=\"accent\">どちらも</span>コンパイル時に検出"
     },
     {
-      "id": "h-d9a4c68e",
+      "id": "h-fd98435b",
       "kind": "html",
-      "en": "Two mistakes agents make constantly (a missing <code>match</code> variant and a cast through <code>as unknown as</code>) are rejected by Glyph and accepted by <code>tsc --strict</code>. Both are checked cases in <code>catches/</code> (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>), re-run by the build gate. Wrong code that compiles is the expensive failure. Glyph won't let it.",
-      "tr": "エージェントがいつも犯す 2 つのミス（<code>match</code> のバリアントの漏れと、<code>as unknown as</code> を通したキャスト）は、Glyph では拒否され、<code>tsc --strict</code> では受け入れられます。どちらも <code>catches/</code> にある検証済みのケース（<code>non-exhaustive-match</code>、<code>E0200</code>。<code>as-unknown-as</code>、<code>E0013</code>）で、ビルドのゲートが再実行します。コンパイルが通る誤ったコードは高くつく失敗です。Glyph はそれを許しません。"
+      "en": "Two mistakes agents make constantly (a missing <code>match</code> variant and a cast through <code>as unknown as</code>) are rejected by Glyph and accepted by <code>tsc --strict</code>. Both are checked cases in <code>catches/</code> (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>), re-run by the build gate. Wrong code that compiles is the expensive failure.",
+      "tr": "",
+      "was_en": "Two mistakes agents make constantly (a missing <code>match</code> variant and a cast through <code>as unknown as</code>) are rejected by Glyph and accepted by <code>tsc --strict</code>. Both are checked cases in <code>catches/</code> (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>), re-run by the build gate. Wrong code that compiles is the expensive failure. Glyph won't let it.",
+      "was_tr": "エージェントがいつも犯す 2 つのミス（<code>match</code> のバリアントの漏れと、<code>as unknown as</code> を通したキャスト）は、Glyph では拒否され、<code>tsc --strict</code> では受け入れられます。どちらも <code>catches/</code> にある検証済みのケース（<code>non-exhaustive-match</code>、<code>E0200</code>。<code>as-unknown-as</code>、<code>E0013</code>）で、ビルドのゲートが再実行します。コンパイルが通る誤ったコードは高くつく失敗です。Glyph はそれを許しません。"
     },
     {
       "id": "h-18ef286e",
@@ -95,10 +101,12 @@
       "tr": "1 行 &rarr; 1 行"
     },
     {
-      "id": "h-78c7e9a8",
+      "id": "h-436d0940",
       "kind": "html",
-      "en": "A one-line Glyph edit produces a one-line TypeScript diff through the transpiler, and <code>glyph fmt</code> adds no churn. The diff is the change, not the noise around it.",
-      "tr": "Glyph での 1 行の編集は、トランスパイラを通しても 1 行の TypeScript の差分になり、<code>glyph fmt</code> は余計な書き換えを加えません。差分は変更そのもので、周りのノイズではありません。"
+      "en": "A one-line Glyph edit produces a one-line TypeScript diff through the transpiler, and <code>glyph fmt</code> adds no churn.",
+      "tr": "",
+      "was_en": "A one-line Glyph edit produces a one-line TypeScript diff through the transpiler, and <code>glyph fmt</code> adds no churn. The diff is the change, not the noise around it.",
+      "was_tr": "Glyph での 1 行の編集は、トランスパイラを通しても 1 行の TypeScript の差分になり、<code>glyph fmt</code> は余計な書き換えを加えません。差分は変更そのもので、周りのノイズではありません。"
     },
     {
       "id": "h-6b841d3c",
@@ -143,10 +151,12 @@
       "tr": "Rust"
     },
     {
-      "id": "h-df8eac6d",
+      "id": "h-9686e509",
       "kind": "html",
-      "en": "Safety usually costs length: Go and Rust, the other rows with static types and explicit error handling, are the longest. Glyph has both and is not longer for it: 436 tokens to TypeScript's 478, about 9% fewer, level with Python, about 23% fewer than Go and 30% fewer than Rust, on real <code>cl100k_base</code> counts of programs that pass <code>glyph check</code> with <code>tsc</code>. The lead is in the function with real control flow (<code>parse_user</code>, 132 to 174); on the one-line <code>slugify</code> Glyph is longer (67 to 47) because it has no regex literal. Three functions, a small sample. An earlier figure of 341 was measured on fixtures the compiler did not accept and is withdrawn. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">See the methodology and caveats &rarr;</a>",
-      "tr": "安全性はふつうコードの長さで払うものです。静的型と明示的なエラー処理を持つほかの行、Go と Rust が最も長くなっています。Glyph はその両方を持ちながら長くなりません。<code>glyph check</code> と <code>tsc</code> を通るプログラムを実際に <code>cl100k_base</code> で数えると、TypeScript の 478 に対して 436 トークンで、約 9% 少なく、Python と同程度、Go より約 23%、Rust より 30% 少なくなります。差がつくのは本当の制御フローを持つ関数（<code>parse_user</code>、132 対 174）で、1 行の <code>slugify</code> では Glyph のほうが長くなります（67 対 47）。正規表現リテラルがないからです。関数 3 つの小さなサンプルです。以前の 341 という数値は、コンパイラが受け入れない fixture で測ったものだったので撤回しました。<a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">方法と注意点を見る &rarr;</a>"
+      "en": "Safety usually costs length: Go and Rust, the other rows with static types and explicit error handling, are the longest. Glyph has both and comes in at 436 tokens. That is about 9% fewer than TypeScript's 478, level with Python, and about 23% fewer than Go and 30% fewer than Rust. The counts are <code>cl100k_base</code> tokens of programs that pass <code>glyph check</code> with <code>tsc</code>. The lead comes from <code>parse_user</code>, the function with control flow (132 to 174). On the one-line <code>slugify</code> Glyph is longer (67 to 47) because it has no regex literal. Three functions, a small sample. An earlier figure of 341 was measured on fixtures the compiler did not accept and is withdrawn. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">See the methodology and caveats &rarr;</a>",
+      "tr": "",
+      "was_en": "Safety usually costs length: Go and Rust, the other rows with static types and explicit error handling, are the longest. Glyph has both and is not longer for it: 436 tokens to TypeScript's 478, about 9% fewer, level with Python, about 23% fewer than Go and 30% fewer than Rust, on real <code>cl100k_base</code> counts of programs that pass <code>glyph check</code> with <code>tsc</code>. The lead is in the function with real control flow (<code>parse_user</code>, 132 to 174); on the one-line <code>slugify</code> Glyph is longer (67 to 47) because it has no regex literal. Three functions, a small sample. An earlier figure of 341 was measured on fixtures the compiler did not accept and is withdrawn. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">See the methodology and caveats &rarr;</a>",
+      "was_tr": "安全性はふつうコードの長さで払うものです。静的型と明示的なエラー処理を持つほかの行、Go と Rust が最も長くなっています。Glyph はその両方を持ちながら長くなりません。<code>glyph check</code> と <code>tsc</code> を通るプログラムを実際に <code>cl100k_base</code> で数えると、TypeScript の 478 に対して 436 トークンで、約 9% 少なく、Python と同程度、Go より約 23%、Rust より 30% 少なくなります。差がつくのは本当の制御フローを持つ関数（<code>parse_user</code>、132 対 174）で、1 行の <code>slugify</code> では Glyph のほうが長くなります（67 対 47）。正規表現リテラルがないからです。関数 3 つの小さなサンプルです。以前の 341 という数値は、コンパイラが受け入れない fixture で測ったものだったので撤回しました。<a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">方法と注意点を見る &rarr;</a>"
     },
     {
       "id": "h-8ac5b0ca",
@@ -155,10 +165,12 @@
       "tr": "信頼性：構築中の調査"
     },
     {
-      "id": "h-a81f267c",
+      "id": "h-5afb9aff",
       "kind": "html",
-      "en": "The structural results above are <em>reasons to expect</em> Glyph helps; they are not proof that it does. The proof is a differential study: the same agent, the same realistic tasks, written once in Glyph and once in a fully-tooled strict-TypeScript setup (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod), scored on <strong>escaped semantic defects</strong> and one-shot green-build rate. That's the number five different reviewers told us would move them, so we're building it, and until it exists these bars are a placeholder, not a claim.",
-      "tr": "上の構造面の結果は、Glyph が役立つと<em>期待する理由</em>であって、役立つことの証明ではありません。証明となるのは差分比較の調査です。同じエージェントが同じ現実的なタスクを、Glyph で 1 回、ツールを完全に揃えた strict な TypeScript の構成（<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod）で 1 回書き、<strong>すり抜けた意味上の欠陥</strong>と、一発でビルドがグリーンになる割合で評価します。5 人の異なるレビュアーが、自分たちを動かすのはこの数値だと言ったので、私たちはこれを構築しています。それができるまで、これらの棒グラフは主張ではなくプレースホルダです。"
+      "en": "The structural results above are <em>reasons to expect</em> Glyph helps. The proof is a differential study: the same agent, the same realistic tasks, written once in Glyph and once in a fully-tooled strict-TypeScript setup (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod), scored on <strong>escaped semantic defects</strong> and one-shot green-build rate. Five reviewers told us that number would move them, so we're building it. Until it exists, these bars are placeholders.",
+      "tr": "",
+      "was_en": "The structural results above are <em>reasons to expect</em> Glyph helps; they are not proof that it does. The proof is a differential study: the same agent, the same realistic tasks, written once in Glyph and once in a fully-tooled strict-TypeScript setup (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod), scored on <strong>escaped semantic defects</strong> and one-shot green-build rate. That's the number five different reviewers told us would move them, so we're building it, and until it exists these bars are a placeholder, not a claim.",
+      "was_tr": "上の構造面の結果は、Glyph が役立つと<em>期待する理由</em>であって、役立つことの証明ではありません。証明となるのは差分比較の調査です。同じエージェントが同じ現実的なタスクを、Glyph で 1 回、ツールを完全に揃えた strict な TypeScript の構成（<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod）で 1 回書き、<strong>すり抜けた意味上の欠陥</strong>と、一発でビルドがグリーンになる割合で評価します。5 人の異なるレビュアーが、自分たちを動かすのはこの数値だと言ったので、私たちはこれを構築しています。それができるまで、これらの棒グラフは主張ではなくプレースホルダです。"
     },
     {
       "id": "h-dcf46d14",
@@ -185,10 +197,12 @@
       "tr": "ツールを揃えた TS"
     },
     {
-      "id": "h-57cc1ce7",
+      "id": "h-32f76b20",
       "kind": "html",
-      "en": "The apparatus (a task corpus, a run/replay harness, and the pinned strongest-honest TS baseline) is in the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory; the first real pilot (with its <em>n</em>, the model, and the cost stated on the label) publishes here the moment it runs. Whatever it shows.",
-      "tr": "仕組み（タスクの集合、実行と再生のハーネス、バージョンを固定した、公正で最も強い TS のベースライン）は <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> ディレクトリにあります。最初の本格的な試行は、実行し次第ここに公開します（<em>n</em>、モデル、コストをラベルに明記します）。結果がどうであれ公開します。"
+      "en": "The apparatus is in the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory: a task corpus, a run/replay harness, and the pinned strongest TS baseline. The first pilot publishes here when it runs, whatever it shows, with its <em>n</em>, the model and the cost on the label.",
+      "tr": "",
+      "was_en": "The apparatus (a task corpus, a run/replay harness, and the pinned strongest-honest TS baseline) is in the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory; the first real pilot (with its <em>n</em>, the model, and the cost stated on the label) publishes here the moment it runs. Whatever it shows.",
+      "was_tr": "仕組み（タスクの集合、実行と再生のハーネス、バージョンを固定した、公正で最も強い TS のベースライン）は <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> ディレクトリにあります。最初の本格的な試行は、実行し次第ここに公開します（<em>n</em>、モデル、コストをラベルに明記します）。結果がどうであれ公開します。"
     },
     {
       "id": "h-88029d8d",

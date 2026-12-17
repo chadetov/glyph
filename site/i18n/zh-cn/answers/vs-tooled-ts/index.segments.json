@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/vs-tooled-ts/index.html",
   "locale": "zh-cn",
-  "source_hash": "559287c196f5e0cc",
+  "source_hash": "5df5217f208f18e3",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "详情 <span class=\"hint\">智能体能绕过 eslint 写出什么</span>"
     },
     {
-      "id": "h-c40024ce",
+      "id": "h-c6656970",
       "kind": "html",
-      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "你的 eslint 配置只保护智能体<em>经过</em>它的代码，而智能体可以写 <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code>，或者干脆忘了 <code>.exhaustive()</code>，代码照样能编译、照样能合并。"
+      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "tr": "",
+      "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "was_tr": "你的 eslint 配置只保护智能体<em>经过</em>它的代码，而智能体可以写 <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code>，或者干脆忘了 <code>.exhaustive()</code>，代码照样能编译、照样能合并。"
     },
     {
       "id": "h-351a8ad8",
@@ -191,10 +193,12 @@
       "tr": "<b>zod：schema 优先</b>zod 颠倒了你的唯一事实来源：你写的是 <em>schema</em>，从中推导出类型，然后手动让类型、schema 以及任何序列化器保持同步。"
     },
     {
-      "id": "h-c2556156",
+      "id": "h-5e82ff31",
       "kind": "html",
-      "en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "<b>偏差从哪里来</b>保持它们一致，恰恰是智能体引入偏差的地方：它在类型里改了字段名，却没改 schema，两者仍然都能编译。"
+      "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "tr": "",
+      "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "was_tr": "<b>偏差从哪里来</b>保持它们一致，恰恰是智能体引入偏差的地方：它在类型里改了字段名，却没改 schema，两者仍然都能编译。"
     },
     {
       "id": "h-e7c43b4b",
@@ -290,17 +294,13 @@
       "id": "h-e1b345ac",
       "kind": "html",
       "en": "Details <span class=\"hint\">Other TypeScript alternatives</span>",
-      "tr": "详情 <span class=\"hint\">其他 TypeScript 替代方案</span>",
-      "was_en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
-      "was_tr": "详情 <span class=\"hint\">ReScript、Gleam 或 Elm</span>"
+      "tr": "详情 <span class=\"hint\">其他 TypeScript 替代方案</span>"
     },
     {
       "id": "h-78417318",
       "kind": "html",
       "en": "If you are open to leaving TypeScript altogether, the <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.",
-      "tr": "如果你愿意彻底离开 TypeScript，<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 替代方案比较</a>页面把 Flow、ReScript、Elm、Dart 等并排列出，Glyph 是其中一行。",
-      "was_en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
-      "was_tr": "如果你愿意离开 TypeScript，改用一门编译到 JavaScript 的、更成熟的类型化语言，<a href=\"/design/vs-rescript-gleam-elm/\">为什么不用 ReScript、Gleam 或 Elm？</a>对比了 Glyph 与它们。"
+      "tr": "如果你愿意彻底离开 TypeScript，<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 替代方案比较</a>页面把 Flow、ReScript、Elm、Dart 等并排列出，Glyph 是其中一行。"
     },
     {
       "id": "h-b55f380c",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/embedding/index.html",
   "locale": "ja",
-  "source_hash": "44473fdf285d315a",
+  "source_hash": "47eb9672f768670f",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "たいていのチームはアプリケーションを書き直せませんし、アプリケーションの大部分には Glyph は必要ありません。必要なのはドメインの中核です。来月 AI エージェントが編集することになり、黙って間違っていては誰も困るルールの部分です。"
     },
     {
-      "id": "h-a693ed56",
+      "id": "h-88d1005f",
       "kind": "html",
-      "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "その中核を Glyph にしておけば、網羅的な <code>match</code>、キャストのないコード、検証された境界を、効果のある場所にだけ導入できます。React コンポーネント、スタイル、インフラはふつうの TypeScript のままです。"
+      "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
+      "tr": "",
+      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
+      "was_tr": "その中核を Glyph にしておけば、網羅的な <code>match</code>、キャストのないコード、検証された境界を、効果のある場所にだけ導入できます。React コンポーネント、スタイル、インフラはふつうの TypeScript のままです。"
     },
     {
       "id": "h-50f65031",
@@ -119,10 +121,12 @@
       "tr": "<b><code>pub</code> による公開</b>アプリから import するものには <code>pub</code> を付けます。付いていない宣言はそのモジュール内に閉じます。"
     },
     {
-      "id": "h-cdeb6b7e",
+      "id": "h-5c680baa",
       "kind": "html",
-      "en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "これは仮定の話ではありません。外部のエンジニアが<a href=\"https://github.com/yildizadem/glyph-kanban\">この方法で React のカンバンボードを作りました</a>。RBAC のマトリクス、分析用の計算式、ステータス遷移を 4 つの Glyph モジュールに置き、その上に手書きの React UI を載せています。"
+      "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
+      "tr": "",
+      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
+      "was_tr": "これは仮定の話ではありません。外部のエンジニアが<a href=\"https://github.com/yildizadem/glyph-kanban\">この方法で React のカンバンボードを作りました</a>。RBAC のマトリクス、分析用の計算式、ステータス遷移を 4 つの Glyph モジュールに置き、その上に手書きの React UI を載せています。"
     },
     {
       "id": "h-b55f380c",

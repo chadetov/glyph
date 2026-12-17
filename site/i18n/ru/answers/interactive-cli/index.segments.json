@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "ru",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b>Завершающий <code>\\r</code> отбрасывается, поэтому файл с CRLF и файл с LF дают одинаковые строки, и вам не придётся отлаживать невидимый символ во вводе из Windows."
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>Без последнего перевода строки</b>Если ввод заканчивается без последнего перевода строки, эта последняя строка всё равно возвращается один раз перед <code>None</code>, так что последняя строка файла без завершающего перевода строки не теряется молча."
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>Без последнего перевода строки</b>Если ввод заканчивается без последнего перевода строки, эта последняя строка всё равно возвращается один раз перед <code>None</code>, так что последняя строка файла без завершающего перевода строки не теряется молча."
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "<code>read_line</code>, затем <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code> читает из того же буфера, поэтому они сочетаются: <code>read_line</code> для заголовка, а затем <code>read_to_string</code> для тела даёт оставшуюся часть, а не вторую копию и не пустую строку. Если вызвать его первым, он по-прежнему возвращает весь stdin."
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code> читает из того же буфера, поэтому они сочетаются: <code>read_line</code> для заголовка, а затем <code>read_to_string</code> для тела даёт оставшуюся часть, а не вторую копию и не пустую строку. Если вызвать его первым, он по-прежнему возвращает весь stdin."
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "Строка заголовка, затем тело"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "200,000 строк из pipe считаются примерно за 20ms, так что чтение по одной строке не жертвует пропускной способностью."
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "200,000 строк из pipe считаются примерно за 20ms, так что чтение по одной строке не жертвует пропускной способностью."
     },
     {
       "id": "h-b55f380c",

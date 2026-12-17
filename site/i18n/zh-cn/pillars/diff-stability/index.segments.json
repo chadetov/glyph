@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/diff-stability/index.html",
   "locale": "zh-cn",
-  "source_hash": "efcaa38e3c37f640",
+  "source_hash": "b5f4f5d0c17d7618",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "Glyph's third pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. The diff shows the change, not churn.",
+      "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
       "tr": "Glyph 的第三个支柱：唯一的标准格式，尾随逗号，列表从不重新打包，没有 barrel 文件，代码生成是幂等的。diff 显示的是改动，而不是无关的变动。"
     },
     {
@@ -53,10 +53,12 @@
       "tr": "稳定的 diff"
     },
     {
-      "id": "h-eb5041b5",
+      "id": "h-e8f138b1",
       "kind": "html",
-      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
-      "tr": "改一行就是<strong>一行 diff</strong>。唯一的标准格式、尾随逗号，列表要么全部写在一行，要么每个元素一行，从不重新打包，所以审查时看到的是真正做出的改动，而不是周围的无关变动。"
+      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line. A review shows the change that was made.",
+      "tr": "",
+      "was_en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
+      "was_tr": "改一行就是<strong>一行 diff</strong>。唯一的标准格式、尾随逗号，列表要么全部写在一行，要么每个元素一行，从不重新打包，所以审查时看到的是真正做出的改动，而不是周围的无关变动。"
     },
     {
       "id": "h-79570668",
@@ -149,10 +151,12 @@
       "tr": "链接到本节"
     },
     {
-      "id": "h-d0dd6080",
+      "id": "h-83cd8a66",
       "kind": "html",
-      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
-      "tr": "我们对一个改动所信任的几乎一切（审查、blame、回退、bisect）都建立在 diff 之上。所以 diff 的信噪比才是真正的硬通货。"
+      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.",
+      "tr": "",
+      "was_en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
+      "was_tr": "我们对一个改动所信任的几乎一切（审查、blame、回退、bisect）都建立在 diff 之上。所以 diff 的信噪比才是真正的硬通货。"
     },
     {
       "id": "h-f342f678",
@@ -167,10 +171,12 @@
       "tr": "在大多数代码库中它都很糟糕：格式化工具把一行折行重新排版，import 排序工具把一块代码打乱，一次重命名改动了每个调用处的空白，而那一行<em>真正重要</em>的改动被埋在五十行无关的改动里。"
     },
     {
-      "id": "h-e3147d32",
+      "id": "h-a5b4b5d2",
       "kind": "html",
-      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
-      "tr": "智能体让情况严重恶化。给它一个小任务，模型会很乐意为了改一处而重写整个函数，甚至整个文件，因为对它来说重新生成比精确编辑容易。审查者只能拿重写后的版本和原版做 diff，然后<em>祈祷</em>唯一真正的改动就是预期的那一处。"
+      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only change is the intended one.",
+      "tr": "",
+      "was_en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
+      "was_tr": "智能体让情况严重恶化。给它一个小任务，模型会很乐意为了改一处而重写整个函数，甚至整个文件，因为对它来说重新生成比精确编辑容易。审查者只能拿重写后的版本和原版做 diff，然后<em>祈祷</em>唯一真正的改动就是预期的那一处。"
     },
     {
       "id": "h-408937d1",
@@ -197,10 +203,12 @@
       "tr": "详情 <span class=\"hint\">不重新打包，只有一种合法形式</span>"
     },
     {
-      "id": "h-138c6b00",
+      "id": "h-3cd28535",
       "kind": "html",
-      "en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "tr": "格式化工具从不为了填满一行而重新打包元素，所以列表永远不会一部分在这一行、一部分在下一行，新增一个字段就是新增一行。因为合法的形式只有一种，所以没有什么可争论的，也没有什么能让工具顺手“修正”的。"
+      "en": "A list that breaks puts each element on its own line, so adding a field adds a single line. With exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "tr": "",
+      "was_en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "was_tr": "格式化工具从不为了填满一行而重新打包元素，所以列表永远不会一部分在这一行、一部分在下一行，新增一个字段就是新增一行。因为合法的形式只有一种，所以没有什么可争论的，也没有什么能让工具顺手“修正”的。"
     },
     {
       "id": "h-d74094e1",
@@ -221,16 +229,20 @@
       "tr": "<span class=\"ex-label\">02</span> 顺序稳定，所以历史清晰可读"
     },
     {
-      "id": "h-71cbcedc",
+      "id": "h-325d59f2",
       "kind": "html",
-      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
-      "tr": "每个元素一行，意味着重新排序、插入或删除一项只影响这一项所在的行，不会碰到相邻的行。"
+      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines.",
+      "tr": "",
+      "was_en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
+      "was_tr": "每个元素一行，意味着重新排序、插入或删除一项只影响这一项所在的行，不会碰到相邻的行。"
     },
     {
-      "id": "h-59fb6fdf",
+      "id": "h-af5f652c",
       "kind": "html",
-      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
-      "tr": "<code>git blame</code> 保持有意义：每一行最后一次被修改的提交，就是真正修改了<em>那个</em>元素的提交，而不是碰巧把它所在的行重新打包的那次格式化。"
+      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that changed <em>that</em> element.",
+      "tr": "",
+      "was_en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
+      "was_tr": "<code>git blame</code> 保持有意义：每一行最后一次被修改的提交，就是真正修改了<em>那个</em>元素的提交，而不是碰巧把它所在的行重新打包的那次格式化。"
     },
     {
       "id": "h-bfb2f0bd",
@@ -251,10 +263,12 @@
       "tr": "<span class=\"ex-label\">04</span> 代码生成是幂等的，而不是一大坨"
     },
     {
-      "id": "h-6837705f",
+      "id": "h-745d836f",
       "kind": "html",
-      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
-      "tr": "同样的规矩也适用于生成的代码。<code>glyph gen</code> 和 <code>glyph regen</code> 会通过标准格式化工具重新打印输出，所以规范变化后重新生成，得到的是一个<em>最小的</em>、真正能审查的 diff，只有几行改动，而不是把机器写的文件整个替换掉。"
+      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed lines you can review.",
+      "tr": "",
+      "was_en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
+      "was_tr": "同样的规矩也适用于生成的代码。<code>glyph gen</code> 和 <code>glyph regen</code> 会通过标准格式化工具重新打印输出，所以规范变化后重新生成，得到的是一个<em>最小的</em>、真正能审查的 diff，只有几行改动，而不是把机器写的文件整个替换掉。"
     },
     {
       "id": "h-e4efdc9c",
@@ -305,10 +319,12 @@
       "tr": "清单上还有一项没有完成：<code>glyph fmt</code> 不会对 import 排序，所以两个智能体在不同位置新增 import，仍然会产生不同的 import 块（G358）。"
     },
     {
-      "id": "h-7c4f3343",
+      "id": "h-48cfd756",
       "kind": "html",
-      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
-      "tr": "稳定的 diff 能把“智能体改了点东西”变成“智能体<strong>恰好改了这些</strong>”。当噪音降到零，审查就快，信任的成本也低。"
+      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\"",
+      "tr": "",
+      "was_en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
+      "was_tr": "稳定的 diff 能把“智能体改了点东西”变成“智能体<strong>恰好改了这些</strong>”。当噪音降到零，审查就快，信任的成本也低。"
     },
     {
       "id": "h-71727b66",
@@ -323,10 +339,12 @@
       "tr": "能体现这一点的数字是每个逻辑改动的 diff 大小：做一处预期的编辑时，Glyph 中有多少行发生变动，对比经过常见格式化工具处理的等价 TypeScript 改动。"
     },
     {
-      "id": "h-4f7ab29f",
+      "id": "h-4d0bfe9f",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
-      "tr": "Glyph 还没有在实际项目中使用，所以下面的图表是占位，一旦有了真实的历史记录可供取材，就会填入真实的测量结果。"
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is repository history to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
+      "was_tr": "Glyph 还没有在实际项目中使用，所以下面的图表是占位，一旦有了真实的历史记录可供取材，就会填入真实的测量结果。"
     },
     {
       "id": "h-2f2e8c1d",
@@ -359,16 +377,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-2dc4c6f7",
+      "id": "h-bf0692e4",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
-      "tr": "<span class=\"h\">尚未测量</span> 我们会从真实 Glyph 仓库的历史中得出 diff 大小的数字，并在这里公布，无论结果如何。"
+      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from the history of a Glyph repository in production use and publish them here, whatever they show.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
+      "was_tr": "<span class=\"h\">尚未测量</span> 我们会从真实 Glyph 仓库的历史中得出 diff 大小的数字，并在这里公布，无论结果如何。"
     },
     {
-      "id": "h-920a5cb1",
+      "id": "h-b4948ed3",
       "kind": "html",
-      "en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
-      "tr": "它让你失去一点自由（不能按自己喜欢的方式手动排一行），换来的是大量的可读性。这是每个打磨类支柱都在做的取舍：放弃一个无关紧要的选择，保住一个重要的信号。"
+      "en": "It costs a little freedom, since you can't hand-pack a line the way you like, and it keeps every diff legible.",
+      "tr": "",
+      "was_en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
+      "was_tr": "它让你失去一点自由（不能按自己喜欢的方式手动排一行），换来的是大量的可读性。这是每个打磨类支柱都在做的取舍：放弃一个无关紧要的选择，保住一个重要的信号。"
     },
     {
       "id": "h-210dba6c",

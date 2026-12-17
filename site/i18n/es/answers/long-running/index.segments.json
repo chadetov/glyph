@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "es",
-  "source_hash": "cad880b98c823710",
+  "source_hash": "d7f8ba667b559935",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "Historia <span class=\"hint\">cómo fallaba antes de la 0.1.63</span>"
     },
     {
-      "id": "h-071771cc",
+      "id": "h-3c3a80ca",
       "kind": "html",
-      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "Hasta la 0.1.63, el runner cerraba el proceso en cuanto <code>main</code> devolvía, así que un servidor abría su puerto y moría en el mismo tick. Eso fallaba de la peor manera posible, que es en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado."
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "",
+      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "was_tr": "Hasta la 0.1.63, el runner cerraba el proceso en cuanto <code>main</code> devolvía, así que un servidor abría su puerto y moría en el mismo tick. Eso fallaba de la peor manera posible, que es en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado."
     },
     {
       "id": "h-80b986b7",
@@ -149,10 +151,12 @@
       "tr": "Después de que <code>main</code> retorne"
     },
     {
-      "id": "h-e6800521",
+      "id": "h-adf63c7c",
       "kind": "html",
-      "en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "Dos cosas que conviene saber. El <code>return 0</code> se ejecuta antes de que se conecte el primer cliente: es el código con el que acabará saliendo el proceso, no una indicación de cuándo sale."
+      "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
+      "tr": "",
+      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
+      "was_tr": "Dos cosas que conviene saber. El <code>return 0</code> se ejecuta antes de que se conecte el primer cliente: es el código con el que acabará saliendo el proceso, no una indicación de cuándo sale."
     },
     {
       "id": "h-6cc8c511",
@@ -173,10 +177,12 @@
       "tr": "<code>net</code> es un módulo nativo de Node, así que es un import normal, pero no es uno de los seis para los que el compilador incluye tipos ambientales (<code>fs</code>, <code>http</code>, <code>path</code>, <code>os</code>, <code>crypto</code>, <code>url</code>). O instalas <code>@types/node</code>, y el build lo prefiere, o pones una declaración en <code>.types/net.d.ts</code> junto a tu código, que es lo que hace la app de chat para no necesitar ninguna dependencia."
     },
     {
-      "id": "h-b957e585",
+      "id": "h-896b814f",
       "kind": "html",
-      "en": "A real one",
-      "tr": "Uno de verdad"
+      "en": "A chat server",
+      "tr": "",
+      "was_en": "A real one",
+      "was_tr": "Uno de verdad"
     },
     {
       "id": "h-e196848d",
@@ -197,10 +203,12 @@
       "tr": "Reensamblado de líneas"
     },
     {
-      "id": "h-6ad09c69",
+      "id": "h-e260de53",
       "kind": "html",
-      "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "tr": "TCP no entrega mensajes, entrega bytes, así que el final de un bloque suele ser media línea. Ese reensamblado es una función pura con los casos complicados escritos como ejemplos en lugar de provocados a través de un socket:"
+      "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
+      "tr": "",
+      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
+      "was_tr": "TCP no entrega mensajes, entrega bytes, así que el final de un bloque suele ser media línea. Ese reensamblado es una función pura con los casos complicados escritos como ejemplos en lugar de provocados a través de un socket:"
     },
     {
       "id": "h-02e0830c",
@@ -221,10 +229,12 @@
       "tr": "Lo que merece la pena copiar es dónde vive la lógica. Decidir qué hacer ante un <code>RECONNECT</code>, un heartbeat perdido o un token rechazado es una función pura que va de una sesión y un evento a una sesión nueva y una lista de acciones. Un módulo ejecuta esas acciones sobre un socket real."
     },
     {
-      "id": "h-7b68ad1d",
+      "id": "h-7d0ac1d9",
       "kind": "html",
-      "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "tr": "Por eso la lógica de reconexión, que es la parte difícil de acertar, se comprueba con <code>@example</code> en lugar de desenchufando un cable de red:"
+      "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
+      "tr": "",
+      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
+      "was_tr": "Por eso la lógica de reconexión, que es la parte difícil de acertar, se comprueba con <code>@example</code> en lugar de desenchufando un cable de red:"
     },
     {
       "id": "h-6cf75bd9",
@@ -275,10 +285,12 @@
       "tr": "Detalles"
     },
     {
-      "id": "h-94dfdcb7",
+      "id": "h-a62d3eb7",
       "kind": "html",
-      "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "tr": "Los módulos nativos de Node como <code>net</code> son imports normales, y un programa que lanza una excepción durante la preparación sigue terminando, ahora después de que su diagnóstico haya llegado a un stderr redirigido en lugar de arriesgarse a quedar cortado por la salida."
+      "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
+      "tr": "",
+      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
+      "was_tr": "Los módulos nativos de Node como <code>net</code> son imports normales, y un programa que lanza una excepción durante la preparación sigue terminando, ahora después de que su diagnóstico haya llegado a un stderr redirigido en lugar de arriesgarse a quedar cortado por la salida."
     },
     {
       "id": "h-1eb5debc",

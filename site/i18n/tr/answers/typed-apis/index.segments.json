@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "tr",
-  "source_hash": "46f9f9ea5d8ba7bb",
+  "source_hash": "64d129a6fd44091b",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "No. In Glyph a type is its own runtime validator, so request and response bodies are checked with no validator to write, and the types can come from an OpenAPI spec or a .d.ts.",
+      "en": "No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.",
       "tr": "Hayır. Glyph'te bir tip kendi çalışma zamanı validator'ıdır; böylece istek ve yanıt gövdeleri hiç validator yazmadan kontrol edilir ve tipler bir OpenAPI spesifikasyonundan ya da bir .d.ts dosyasından gelebilir."
     },
     {
@@ -191,16 +191,20 @@
       "tr": "Bu bölüme bağlantı"
     },
     {
-      "id": "h-3ee97857",
+      "id": "h-893f49e0",
       "kind": "html",
-      "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
-      "tr": "Çoğu TypeScript stack'inde her payload <em>iki kez</em> tanımlanır: bir kez derleyici için bir <code>type</code> olarak, bir kez de değerin çalışma zamanında gerçekten o şekilde olması için elle yazılmış bir validator olarak."
+      "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator that checks the value has that shape at runtime.",
+      "tr": "",
+      "was_en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
+      "was_tr": "Çoğu TypeScript stack'inde her payload <em>iki kez</em> tanımlanır: bir kez derleyici için bir <code>type</code> olarak, bir kez de değerin çalışma zamanında gerçekten o şekilde olması için elle yazılmış bir validator olarak."
     },
     {
-      "id": "h-4f479c04",
+      "id": "h-9100d031",
       "kind": "html",
-      "en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "tr": "İkisi zamanla birbirinden ayrışır ve kötü veri tam da bu ayrışmadan içeri sızar. Glyph ikisini tek bir tanımda birleştirir: tip validator'ı <em>üretir</em>, bu yüzden birbirleriyle çelişemezler."
+      "en": "The two drift, and the drift is where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
+      "tr": "",
+      "was_en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
+      "was_tr": "İkisi zamanla birbirinden ayrışır ve kötü veri tam da bu ayrışmadan içeri sızar. Glyph ikisini tek bir tanımda birleştirir: tip validator'ı <em>üretir</em>, bu yüzden birbirleriyle çelişemezler."
     },
     {
       "id": "h-90eb7554",
@@ -257,10 +261,12 @@
       "tr": "Ayrıntılar <span class=\"hint\">tipin nasıl taşındığı ve generic istisnası</span>"
     },
     {
-      "id": "h-546a2fe9",
+      "id": "h-74b7ebd7",
       "kind": "html",
-      "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "tr": "<code>T.parse</code>'ın tipi <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>'dir ve arm'ları uyuşan bir <code>match</code> onların tipini taşır; böylece <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> fonksiyonun geri kalanı için size bir <code>NewTask</code> verir ve alan adları üretilen TypeScript üzerinde <code>tsc</code> tarafından değil Glyph tarafından kontrol edilir. Bu 0.1.45'te geldi; öncesinde değer <code>match</code>'ten çıkınca tipsiz kalıyordu. Hâlâ bunu yapmayan tek şey generic bir tipin <code>parse</code>'ıdır, çünkü onun descriptor'ı her tip parametresi için bir çalışma zamanı denetleyicisi alır."
+      "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
+      "tr": "",
+      "was_en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
+      "was_tr": "<code>T.parse</code>'ın tipi <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>'dir ve arm'ları uyuşan bir <code>match</code> onların tipini taşır; böylece <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> fonksiyonun geri kalanı için size bir <code>NewTask</code> verir ve alan adları üretilen TypeScript üzerinde <code>tsc</code> tarafından değil Glyph tarafından kontrol edilir. Bu 0.1.45'te geldi; öncesinde değer <code>match</code>'ten çıkınca tipsiz kalıyordu. Hâlâ bunu yapmayan tek şey generic bir tipin <code>parse</code>'ıdır, çünkü onun descriptor'ı her tip parametresi için bir çalışma zamanı denetleyicisi alır."
     },
     {
       "id": "h-fcc2b50a",
@@ -329,10 +335,12 @@
       "tr": "Bazen <code>zod</code> tarzı bir combinator istersiniz: daha küçüklerini birleştirerek bir validator kurmak. TypeScript'teki tuzak, combinator'ın <em>çıktı tipi</em> ile ona verdiğiniz <em>şekil</em>'in birbirinden ayrışmasıdır. Şekli yazarsınız, sonra ikinci bir tip parametresinde kendinizi tekrar edersiniz ve ikisinin uyuştuğunu hiçbir şey kontrol etmez."
     },
     {
-      "id": "h-83a7d8e0",
+      "id": "h-508bc4bb",
       "kind": "html",
-      "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "tr": "Türetilen tip, combinator nasıl dönerse dönsün geçerlidir. <code>infer_output</code>'un fonksiyonun sınırında bir cast'e ihtiyacı vardır, çünkü gövde tip sisteminin şekilden türetilen tipi taşıdığını kanıtlayamadığı bir değer kurar ve bu cast'i derleyici sizin için yazar. 0.1.91'e kadar bu cast düz bir <code>return &lt;value&gt;</code>'a bağlıydı. <code>return</code> ile değer arasına bir <code>match</code> koyun ya da gövdeyi <code>r?</code> ile bitirin, aynı fonksiyon derlenmeyi bırakıyordu: derleyicinin zaten kabul ettiği Glyph üzerinden, üretilen TypeScript'e karşı bir <code>TS2322</code>. 0.1.92 itibarıyla cast, return'ün yazımını değil return'ün kendisini izliyor; böylece <code>return match strict { ... }</code>, aynı gövdenin tek <code>return</code>'lü yazımıyla aynı şekilde tip kontrolünden geçer."
+      "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return in any spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
+      "tr": "",
+      "was_en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
+      "was_tr": "Türetilen tip, combinator nasıl dönerse dönsün geçerlidir. <code>infer_output</code>'un fonksiyonun sınırında bir cast'e ihtiyacı vardır, çünkü gövde tip sisteminin şekilden türetilen tipi taşıdığını kanıtlayamadığı bir değer kurar ve bu cast'i derleyici sizin için yazar. 0.1.91'e kadar bu cast düz bir <code>return &lt;value&gt;</code>'a bağlıydı. <code>return</code> ile değer arasına bir <code>match</code> koyun ya da gövdeyi <code>r?</code> ile bitirin, aynı fonksiyon derlenmeyi bırakıyordu: derleyicinin zaten kabul ettiği Glyph üzerinden, üretilen TypeScript'e karşı bir <code>TS2322</code>. 0.1.92 itibarıyla cast, return'ün yazımını değil return'ün kendisini izliyor; böylece <code>return match strict { ... }</code>, aynı gövdenin tek <code>return</code>'lü yazımıyla aynı şekilde tip kontrolünden geçer."
     },
     {
       "id": "h-78df86c8",
@@ -503,10 +511,12 @@
       "tr": "None, hepsi"
     },
     {
-      "id": "h-1f74fd41",
+      "id": "h-509d7e99",
       "kind": "html",
-      "en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "tr": "İnsanları şaşırtan sonuncusu ve asıl mesele de o. <code>Z</code> ve <code>+HH:MM</code> offset'i olmayan bir datetime, ECMAScript gramerine göre yerel saattir; dolayısıyla onu kabul etmek, aynı string'in programı hangi makinenin çalıştırdığına bağlı olarak farklı bir takvim gününü göstermesi demek olurdu."
+      "en": "The last one surprises people. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
+      "tr": "",
+      "was_en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
+      "was_tr": "İnsanları şaşırtan sonuncusu ve asıl mesele de o. <code>Z</code> ve <code>+HH:MM</code> offset'i olmayan bir datetime, ECMAScript gramerine göre yerel saattir; dolayısıyla onu kabul etmek, aynı string'in programı hangi makinenin çalıştırdığına bağlı olarak farklı bir takvim gününü göstermesi demek olurdu."
     },
     {
       "id": "h-77b099e1",
@@ -521,10 +531,12 @@
       "tr": "Bu, JavaScript'in <code>Date.parse</code>'ından daha güçlü bir iddia; o, serbest biçimli metin alır (<code>\"January 5 2026\"</code>), <code>\"2026-1-3\"</code> gibi sıfırla doldurulmamış bir tarihi süreç hangi saat diliminde çalışıyorsa onda okur ve imkânsız bir günü ileriye kaydırarak başarı olarak raporlar: <code>\"2026-02-31\"</code> 3 Mart olur ve bir şey olduğuna dair hiçbir işaret olmadan bir sayı geri alırsınız."
     },
     {
-      "id": "h-b163f00e",
+      "id": "h-db172dea",
       "kind": "html",
-      "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
-      "tr": "Glyph'in takvim erişimcileri (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) UTC'dir ve bunu açıkça söyler; host'un saat dilimini sessizce içeri alan bir validator onları yalan söyletirdi. Bu yüzden string reddedilir ve ne anlama geldiğine siz karar verirsiniz."
+      "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected, and you decide what it meant.",
+      "tr": "",
+      "was_en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
+      "was_tr": "Glyph'in takvim erişimcileri (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) UTC'dir ve bunu açıkça söyler; host'un saat dilimini sessizce içeri alan bir validator onları yalan söyletirdi. Bu yüzden string reddedilir ve ne anlama geldiğine siz karar verirsiniz."
     },
     {
       "id": "h-43b29fed",
@@ -575,10 +587,12 @@
       "tr": "Tipleri yazmanız bile gerekmiyor"
     },
     {
-      "id": "h-6d14409c",
+      "id": "h-534aeaa7",
       "kind": "html",
-      "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
-      "tr": "Şekil zaten bir OpenAPI spesifikasyonunda ya da bir TypeScript tanım dosyasında varsa Glyph tiplerini ondan üretin: çıkarımla oluşmuş hayali bir şey değil, her biri descriptor'ıyla birlikte gelen, commit edilmiş, grep'lenebilir gerçek <code>type</code> tanımları:"
+      "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: committed, greppable <code>type</code> declarations, each with its descriptor:",
+      "tr": "",
+      "was_en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
+      "was_tr": "Şekil zaten bir OpenAPI spesifikasyonunda ya da bir TypeScript tanım dosyasında varsa Glyph tiplerini ondan üretin: çıkarımla oluşmuş hayali bir şey değil, her biri descriptor'ıyla birlikte gelen, commit edilmiş, grep'lenebilir gerçek <code>type</code> tanımları:"
     },
     {
       "id": "h-9b46e0d2",
@@ -695,28 +709,36 @@
       "tr": "<code>glyph gen dts</code>'i bir <code>.d.ts</code> dosyasına ya da yukarıdaki gibi adıyla kurulu bir npm paketine yöneltin: paketin kendi tanım girişini <code>node_modules</code>'ten çözer ve import ettiğiniz, commit edilen tipler yazar."
     },
     {
-      "id": "h-7d241438",
+      "id": "h-ab5a9ca6",
       "kind": "html",
-      "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "tr": "Bugün üretilenler: <code>gen dts</code>, bir paketin export ettiği <code>interface</code> ve <code>type</code> tanımlarını okur; bir <code>declare namespace</code> ağacının içindekiler (çıplak çapraz referanslar kapsam üzerinden çözülür) ve bir <code>index</code> barrel'ının yeniden export ettiği kardeş dosyalardakiler de buna dahildir (giriş <code>.d.ts</code>'i artı göreli olarak import edilen her <code>.d.ts</code> dolaşılır). Bir generic birinci sınıf olarak korunur: <code>interface Page&lt;T&gt;</code>, <code>type Page&lt;T&gt;</code> olarak üretilir ve her öğeyi yalnızca varlığı için değil, tip argümanı olarak doğrulayan bir descriptor alır. Takma adlı ve <code>export * as</code> yeniden export'lar dosya başına bir binding map'i üzerinden çözülür. Güvenli kılamadığı tek durumda, erişilebilen iki dosya arasında çakışan bir tip adında, yanlış şekli sessizce bağlamak yerine onu <em>bir notla işaretler</em>. Üreticinin ulaşamadığı her şey için sınırı geçerken kullandığınız şekilleri elle yazın ya da <code>extern_ts</code> kaçış kapısını kullanın."
+      "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em>. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
+      "tr": "",
+      "was_en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
+      "was_tr": "Bugün üretilenler: <code>gen dts</code>, bir paketin export ettiği <code>interface</code> ve <code>type</code> tanımlarını okur; bir <code>declare namespace</code> ağacının içindekiler (çıplak çapraz referanslar kapsam üzerinden çözülür) ve bir <code>index</code> barrel'ının yeniden export ettiği kardeş dosyalardakiler de buna dahildir (giriş <code>.d.ts</code>'i artı göreli olarak import edilen her <code>.d.ts</code> dolaşılır). Bir generic birinci sınıf olarak korunur: <code>interface Page&lt;T&gt;</code>, <code>type Page&lt;T&gt;</code> olarak üretilir ve her öğeyi yalnızca varlığı için değil, tip argümanı olarak doğrulayan bir descriptor alır. Takma adlı ve <code>export * as</code> yeniden export'lar dosya başına bir binding map'i üzerinden çözülür. Güvenli kılamadığı tek durumda, erişilebilen iki dosya arasında çakışan bir tip adında, yanlış şekli sessizce bağlamak yerine onu <em>bir notla işaretler</em>. Üreticinin ulaşamadığı her şey için sınırı geçerken kullandığınız şekilleri elle yazın ya da <code>extern_ts</code> kaçış kapısını kullanın."
     },
     {
-      "id": "h-9c95f2a9",
+      "id": "h-e798d408",
       "kind": "html",
-      "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "tr": "Yeniden üretim idempotent'tir; böylece bir spesifikasyon değişikliği temiz, review edilebilir bir diff olur. Üretim <strong>wire'a sadıktır</strong>: bir string enum bir string-literal union olarak üretilir (<code>\"free\" | \"pro\"</code>); böylece <code>parse</code> yalnızca değerin bir string olduğunu değil üyeliği kontrol eder ve onun üzerindeki bir <code>match</code> bir <code>else</code> olmadan kapsamı tamdır. Bir <code>integer</code> alanı <code>int</code> olur; böylece wire'dan gelen bir <code>3.5</code>, düz bir number'ın geçeceği yerde <code>parse</code>'tan geçemez. Bir yapının tam bir Glyph karşılığı olmadığında (discriminator'ı olmayan bir union), gerçek veriyi reddedecek bir validator üretmek yerine daraltır ve <em>bir not yazdırır</em>. Üretilen record'lar ayrıca <code>@open</code> taşır; böylece <code>parse</code>, tanımladığı her alanı doğrulamaya devam ederken API'nin sonradan eklediği bir alana tolerans gösterir. <code>additionalProperties: false</code> ayarlayan bir şema strict kalır. Glyph'te record'lar varsayılan olarak strict'tir ve bu, elle yazılmış bir record'un da kullanacağı, tanım yerindeki aynı grep'lenebilir işarettir; dolayısıyla bir record'un ne anlama geldiğine dair hiçbir şey değişmez."
+      "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em>, so the validator still accepts valid data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
+      "tr": "",
+      "was_en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
+      "was_tr": "Yeniden üretim idempotent'tir; böylece bir spesifikasyon değişikliği temiz, review edilebilir bir diff olur. Üretim <strong>wire'a sadıktır</strong>: bir string enum bir string-literal union olarak üretilir (<code>\"free\" | \"pro\"</code>); böylece <code>parse</code> yalnızca değerin bir string olduğunu değil üyeliği kontrol eder ve onun üzerindeki bir <code>match</code> bir <code>else</code> olmadan kapsamı tamdır. Bir <code>integer</code> alanı <code>int</code> olur; böylece wire'dan gelen bir <code>3.5</code>, düz bir number'ın geçeceği yerde <code>parse</code>'tan geçemez. Bir yapının tam bir Glyph karşılığı olmadığında (discriminator'ı olmayan bir union), gerçek veriyi reddedecek bir validator üretmek yerine daraltır ve <em>bir not yazdırır</em>. Üretilen record'lar ayrıca <code>@open</code> taşır; böylece <code>parse</code>, tanımladığı her alanı doğrulamaya devam ederken API'nin sonradan eklediği bir alana tolerans gösterir. <code>additionalProperties: false</code> ayarlayan bir şema strict kalır. Glyph'te record'lar varsayılan olarak strict'tir ve bu, elle yazılmış bir record'un da kullanacağı, tanım yerindeki aynı grep'lenebilir işarettir; dolayısıyla bir record'un ne anlama geldiğine dair hiçbir şey değişmez."
     },
     {
-      "id": "h-209f2afc",
+      "id": "h-bea50ab0",
       "kind": "html",
-      "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "tr": "Generic tipler de doğrulanır. Bir <code>Paginated&lt;T&gt;</code>, <code>parse</code>'ı tip argümanını alan bir descriptor alır: <code>Paginated.parse&lt;User&gt;(body)</code> her <code>items</code> girdisini yalnızca varlığı için değil, <em>bir <code>User</code> olarak</em> kontrol eder ve <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> aynı şekilde daraltır. Bu modül sınırları boyunca da geçerlidir: <code>Paginated&lt;T&gt;</code>'yi bir dosyada tanımlayın, başka birine <code>import</code> edin; oradaki <code>Paginated.parse&lt;User&gt;(body)</code> da <code>is Paginated&lt;User&gt;</code> da her elemanı yine bir <code>User</code> olarak kontrol eder. Derleyici eleman başına kontrolü çağrı yerindeki tip argümanından kurar; bu yüzden generic tipin hangi dosyada durduğu neyin doğrulandığını değiştirmez."
+      "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
+      "tr": "",
+      "was_en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
+      "was_tr": "Generic tipler de doğrulanır. Bir <code>Paginated&lt;T&gt;</code>, <code>parse</code>'ı tip argümanını alan bir descriptor alır: <code>Paginated.parse&lt;User&gt;(body)</code> her <code>items</code> girdisini yalnızca varlığı için değil, <em>bir <code>User</code> olarak</em> kontrol eder ve <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> aynı şekilde daraltır. Bu modül sınırları boyunca da geçerlidir: <code>Paginated&lt;T&gt;</code>'yi bir dosyada tanımlayın, başka birine <code>import</code> edin; oradaki <code>Paginated.parse&lt;User&gt;(body)</code> da <code>is Paginated&lt;User&gt;</code> da her elemanı yine bir <code>User</code> olarak kontrol eder. Derleyici eleman başına kontrolü çağrı yerindeki tip argümanından kurar; bu yüzden generic tipin hangi dosyada durduğu neyin doğrulandığını değiştirmez."
     },
     {
-      "id": "h-d242942f",
+      "id": "h-983d8936",
       "kind": "html",
-      "en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
-      "tr": "Nerede duruyor: descriptor'lar çoğu payload'ın oluştuğu şekilleri kapsar: nesneler, primitive'ler, array'ler, referanslar, isteğe bağlı ve nullable alanlar ve artık belirli bir örneklemedeki generic tipler. Glyph'in üretmediği bir tip (yalnızca import ettiğiniz harici bir paket ya da <code>.d.ts</code>) tip kontrolünden geçer ama siz onu üretene kadar descriptor taşımaz; bu artık kurulu pakete karşı tek bir komut (<code>glyph gen dts &lt;package&gt;</code>, export ettiği üst seviye interface'ler ve tip takma adları için). Bu sınır bilinçli: Glyph'in üretmediği bir tip çalışma zamanı doğrulaması vaat edemez; bu yüzden paket paket siz katılırsınız ve sonuç her build'de yoktan var edilmez, commit edilir ve grep'lenebilir."
+      "en": "Descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate. A type Glyph didn't emit can't promise runtime validation, so you opt in per package and commit the result.",
+      "tr": "",
+      "was_en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
+      "was_tr": "Nerede duruyor: descriptor'lar çoğu payload'ın oluştuğu şekilleri kapsar: nesneler, primitive'ler, array'ler, referanslar, isteğe bağlı ve nullable alanlar ve artık belirli bir örneklemedeki generic tipler. Glyph'in üretmediği bir tip (yalnızca import ettiğiniz harici bir paket ya da <code>.d.ts</code>) tip kontrolünden geçer ama siz onu üretene kadar descriptor taşımaz; bu artık kurulu pakete karşı tek bir komut (<code>glyph gen dts &lt;package&gt;</code>, export ettiği üst seviye interface'ler ve tip takma adları için). Bu sınır bilinçli: Glyph'in üretmediği bir tip çalışma zamanı doğrulaması vaat edemez; bu yüzden paket paket siz katılırsınız ve sonuç her build'de yoktan var edilmez, commit edilir ve grep'lenebilir."
     },
     {
       "id": "h-babaa99b",
@@ -725,10 +747,12 @@
       "tr": "Veritabanı da bir sınırdır"
     },
     {
-      "id": "h-d85b8f86",
+      "id": "h-8b5289f5",
       "kind": "html",
-      "en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "tr": "Bir veritabanından okunan bir satır, bir istek gövdesiyle tam olarak aynı şekilde güvenilmezdir. Bir istek gövdesinde kullandığınız <code>.parse</code>'ın aynısı bir satırı doğrular."
+      "en": "A row read out of a database is untrusted in the same way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
+      "tr": "",
+      "was_en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
+      "was_tr": "Bir veritabanından okunan bir satır, bir istek gövdesiyle tam olarak aynı şekilde güvenilmezdir. Bir istek gövdesinde kullandığınız <code>.parse</code>'ın aynısı bir satırı doğrular."
     },
     {
       "id": "h-92b13790",
@@ -743,16 +767,20 @@
       "tr": "Ayrıntılar <span class=\"hint\">std/sqlite ve 0 ya da 1 olan boolean</span>"
     },
     {
-      "id": "h-92b9397f",
+      "id": "h-82de5e70",
       "kind": "html",
-      "en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "tr": "Bir veritabanından okunan bir satır, bir istek gövdesiyle tam olarak aynı şekilde güvenilmezdir: veritabanı şeması ile kodunuzun satır hakkındaki fikri uyuşmayabilir ve bir cast (<code>row as Task</code>) bunu örtbas eder. Node'un yerleşik SQLite'ı üzerindeki DB modülü <code>std/sqlite</code> bunu esas alır. Bir sorgu <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> döndürür; dolayısıyla bir satırı önce doğrulamadan bir <code>Task</code> olarak ele almanın yolu yoktur."
+      "en": "A row read out of a database is untrusted in the same way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
+      "tr": "",
+      "was_en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
+      "was_tr": "Bir veritabanından okunan bir satır, bir istek gövdesiyle tam olarak aynı şekilde güvenilmezdir: veritabanı şeması ile kodunuzun satır hakkındaki fikri uyuşmayabilir ve bir cast (<code>row as Task</code>) bunu örtbas eder. Node'un yerleşik SQLite'ı üzerindeki DB modülü <code>std/sqlite</code> bunu esas alır. Bir sorgu <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> döndürür; dolayısıyla bir satırı önce doğrulamadan bir <code>Task</code> olarak ele almanın yolu yoktur."
     },
     {
-      "id": "h-d6878367",
+      "id": "h-8d2ae1fb",
       "kind": "html",
-      "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
-      "tr": "Bu, insanların sürekli production'a gönderdiği bir hatayı yakalar. SQLite'ın boolean tipi yoktur, bu yüzden bir <code>done</code> sütunu <code>0</code> ya da <code>1</code> tamsayısı olarak geri gelir. Satırı <code>bool</code> alanı olan bir record'a cast edin, <code>task.done === true</code> sessizce hiçbir zaman true olmaz. Glyph'te saklama şekli ile domain şekli ayrı tiplerdir ve aralarındaki eşleme gözünüzle gördüğünüz tek bir satırdır:"
+      "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you can read:",
+      "tr": "",
+      "was_en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
+      "was_tr": "Bu, insanların sürekli production'a gönderdiği bir hatayı yakalar. SQLite'ın boolean tipi yoktur, bu yüzden bir <code>done</code> sütunu <code>0</code> ya da <code>1</code> tamsayısı olarak geri gelir. Satırı <code>bool</code> alanı olan bir record'a cast edin, <code>task.done === true</code> sessizce hiçbir zaman true olmaz. Glyph'te saklama şekli ile domain şekli ayrı tiplerdir ve aralarındaki eşleme gözünüzle gördüğünüz tek bir satırdır:"
     },
     {
       "id": "h-bdebab37",
@@ -959,10 +987,12 @@
       "tr": "Bir timestamp ve bir süre ikisi de <code>number</code>"
     },
     {
-      "id": "h-e32f0f0c",
+      "id": "h-dbaace93",
       "kind": "html",
-      "en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
-      "tr": "Tarihlerde katılık özelliğin kendisidir ve parse'ta biter: <code>parse_iso</code> epoch milisaniyesi verir; dolayısıyla bir timestamp ve bir süre ikisi de <code>number</code>'dır ve birini diğerine eklemenizi hiçbir şey engellemez. Ayrı bir tarih tipi daha sonraki bir karar ve küçük bir karar değil."
+      "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
+      "tr": "",
+      "was_en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
+      "was_tr": "Tarihlerde katılık özelliğin kendisidir ve parse'ta biter: <code>parse_iso</code> epoch milisaniyesi verir; dolayısıyla bir timestamp ve bir süre ikisi de <code>number</code>'dır ve birini diğerine eklemenizi hiçbir şey engellemez. Ayrı bir tarih tipi daha sonraki bir karar ve küçük bir karar değil."
     }
   ]
 }

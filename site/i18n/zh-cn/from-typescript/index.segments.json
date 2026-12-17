@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "zh-cn",
-  "source_hash": "dd93c7cb3ad4c85c",
+  "source_hash": "17e6d8e4dba8de56",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "Glyph 这一半更长，主要因为每个分支都是一个单独的元素。<code>&lt;match&gt;</code> 必须覆盖所有值：在这里去掉 <code>&lt;case else&gt;</code>，构建就会以 <code>E0218</code> 停下。对 union 来说，它必须覆盖每个变体（<code>E0200</code>），多出来的行数正是在这里值回成本：<a href=\"/answers/react/\">能和 React 一起用吗？</a> 里有一个例子，包括 hooks 和 Context。"
     },
     {
-      "id": "h-708040f1",
+      "id": "h-a649a79e",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "编辑器支持和调试各有专门的回答：<a href=\"/answers/tooling/\">工具的回答</a> 介绍语言服务器和 VS Code 扩展，<a href=\"/answers/debugging/\">调试的回答</a> 介绍映射回 <code>.glyph</code> 文件的 source map。开发时，<code>glyph build --watch</code> 会在你每次保存 <code>.glyph</code> 文件时重新构建 TypeScript。导入这份输出的 Vite 开发服务器在每次重新构建后会整页刷新，而不是热替换组件，所以组件状态会重置；你自己的 <code>.tsx</code> 文件仍然有 Vite 的热重载。请把输出写到 Vite 的构建目录（默认是 <code>dist/</code>）之外，因为它的开发服务器不监视那个目录。"
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild, so component state resets. Your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "",
+      "was_en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "was_tr": "编辑器支持和调试各有专门的回答：<a href=\"/answers/tooling/\">工具的回答</a> 介绍语言服务器和 VS Code 扩展，<a href=\"/answers/debugging/\">调试的回答</a> 介绍映射回 <code>.glyph</code> 文件的 source map。开发时，<code>glyph build --watch</code> 会在你每次保存 <code>.glyph</code> 文件时重新构建 TypeScript。导入这份输出的 Vite 开发服务器在每次重新构建后会整页刷新，而不是热替换组件，所以组件状态会重置；你自己的 <code>.tsx</code> 文件仍然有 Vite 的热重载。请把输出写到 Vite 的构建目录（默认是 <code>dist/</code>）之外，因为它的开发服务器不监视那个目录。"
     },
     {
       "id": "h-40accee4",
@@ -179,16 +181,20 @@
       "tr": "Glyph"
     },
     {
-      "id": "h-63d595e5",
+      "id": "h-72f64657",
       "kind": "html",
-      "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
-      "tr": "原因是规范中的决策 D3：对值做分支只用一种结构，所以读、写、搜索时都只有一种形式。从分支中得出的值总是来自 <code>match</code>，其结果类型由 Glyph 自己的检查器推导，而不是交给 <code>tsc</code>。对联合类型来说，正是这个结构必须覆盖每一种情况（<code>E0200</code>）。对布尔值来说收益不大，因为 <code>false =&gt; {}</code> 和省略 <code>else</code> 表达的意思一样。"
+      "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, and Glyph's own checker works out its result type. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
+      "tr": "",
+      "was_en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
+      "was_tr": "原因是规范中的决策 D3：对值做分支只用一种结构，所以读、写、搜索时都只有一种形式。从分支中得出的值总是来自 <code>match</code>，其结果类型由 Glyph 自己的检查器推导，而不是交给 <code>tsc</code>。对联合类型来说，正是这个结构必须覆盖每一种情况（<code>E0200</code>）。对布尔值来说收益不大，因为 <code>false =&gt; {}</code> 和省略 <code>else</code> 表达的意思一样。"
     },
     {
-      "id": "h-7765a037",
+      "id": "h-6ea0e173",
       "kind": "html",
-      "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
-      "tr": "这是有代价的。一行三元表达式会变成四行 <code>match</code>，按条件提前返回会变成带一个空分支的 <code>match</code>，而这也是 TypeScript 读者第一眼会觉得别扭的地方。规范把这种啰嗦记为一项可接受的代价。硬要写 <code>if</code> 会得到错误 <code>E0006</code>，其帮助信息会给出 <code>match</code> 写法；三元运算符是 <code>E0013</code>，帮助信息相同。"
+      "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>. An early return on a condition is a <code>match</code> with an empty arm. It is also the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
+      "tr": "",
+      "was_en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
+      "was_tr": "这是有代价的。一行三元表达式会变成四行 <code>match</code>，按条件提前返回会变成带一个空分支的 <code>match</code>，而这也是 TypeScript 读者第一眼会觉得别扭的地方。规范把这种啰嗦记为一项可接受的代价。硬要写 <code>if</code> 会得到错误 <code>E0006</code>，其帮助信息会给出 <code>match</code> 写法；三元运算符是 <code>E0013</code>，帮助信息相同。"
     },
     {
       "id": "h-5a5cbe2a",

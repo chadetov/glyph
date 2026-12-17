@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "tr",
-  "source_hash": "cad880b98c823710",
+  "source_hash": "d7f8ba667b559935",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "Geçmiş <span class=\"hint\">0.1.63 öncesinde nasıl başarısız oluyordu</span>"
     },
     {
-      "id": "h-071771cc",
+      "id": "h-3c3a80ca",
       "kind": "html",
-      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "0.1.63'e kadar runner, <code>main</code> döndüğü anda süreci kapatıyordu, bu yüzden bir sunucu portunu açıp aynı tick'te ölüyordu. Bu, mümkün olan en kötü şekilde, yani sessizce başarısız oluyordu. <code>glyph run app.glyph --serve 4100</code> hiçbir şey yazdırmıyordu, <code>listen</code> callback'i içindeki satırı bile, ve 0 ile çıkıyordu. Kaynakta hiçbir şey yanlış görünmüyordu ve tip kontrolünden geçiyordu. Buna takılan bir ajanın bildirecek bir hatası ve bir şeyin başarısız olduğunu düşünmesi için bir nedeni yoktur."
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "",
+      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "was_tr": "0.1.63'e kadar runner, <code>main</code> döndüğü anda süreci kapatıyordu, bu yüzden bir sunucu portunu açıp aynı tick'te ölüyordu. Bu, mümkün olan en kötü şekilde, yani sessizce başarısız oluyordu. <code>glyph run app.glyph --serve 4100</code> hiçbir şey yazdırmıyordu, <code>listen</code> callback'i içindeki satırı bile, ve 0 ile çıkıyordu. Kaynakta hiçbir şey yanlış görünmüyordu ve tip kontrolünden geçiyordu. Buna takılan bir ajanın bildirecek bir hatası ve bir şeyin başarısız olduğunu düşünmesi için bir nedeni yoktur."
     },
     {
       "id": "h-80b986b7",
@@ -149,10 +151,12 @@
       "tr": "<code>main</code> döndükten sonra"
     },
     {
-      "id": "h-e6800521",
+      "id": "h-adf63c7c",
       "kind": "html",
-      "en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "Bilinmesi gereken iki şey var. <code>return 0</code>, ilk istemci bağlanmadan önce çalışır: sürecin sonunda çıkacağı koddur, ne zaman çıkacağına dair bir ifade değildir."
+      "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
+      "tr": "",
+      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
+      "was_tr": "Bilinmesi gereken iki şey var. <code>return 0</code>, ilk istemci bağlanmadan önce çalışır: sürecin sonunda çıkacağı koddur, ne zaman çıkacağına dair bir ifade değildir."
     },
     {
       "id": "h-6cc8c511",
@@ -173,10 +177,12 @@
       "tr": "<code>net</code> bir Node builtin'i, yani sıradan bir import; ama derleyicinin ortam tiplerini birlikte getirdiği altı modülden biri değil (<code>fs</code>, <code>http</code>, <code>path</code>, <code>os</code>, <code>crypto</code>, <code>url</code>). Ya <code>@types/node</code>'u kurarsınız ve build onu tercih eder, ya da kaynağınızın yanına <code>.types/net.d.ts</code> içine bir tanım koyarsınız; chat uygulaması hiç bağımlılığa ihtiyaç duymamak için bunu yapar."
     },
     {
-      "id": "h-b957e585",
+      "id": "h-896b814f",
       "kind": "html",
-      "en": "A real one",
-      "tr": "Gerçek bir örnek"
+      "en": "A chat server",
+      "tr": "",
+      "was_en": "A real one",
+      "was_tr": "Gerçek bir örnek"
     },
     {
       "id": "h-e196848d",
@@ -197,10 +203,12 @@
       "tr": "Satırları yeniden birleştirme"
     },
     {
-      "id": "h-6ad09c69",
+      "id": "h-e260de53",
       "kind": "html",
-      "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "tr": "TCP mesaj iletmez, bayt iletir; bu yüzden bir parçanın sonu genellikle yarım bir satırdır. Bu birleştirme, zor durumları bir socket üzerinden tetiklemek yerine örnek olarak yazılmış saf bir fonksiyondur:"
+      "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
+      "tr": "",
+      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
+      "was_tr": "TCP mesaj iletmez, bayt iletir; bu yüzden bir parçanın sonu genellikle yarım bir satırdır. Bu birleştirme, zor durumları bir socket üzerinden tetiklemek yerine örnek olarak yazılmış saf bir fonksiyondur:"
     },
     {
       "id": "h-02e0830c",
@@ -221,10 +229,12 @@
       "tr": "Kopyalamaya değer kısım, mantığın nerede durduğu. Bir <code>RECONNECT</code>, kaçırılmış bir heartbeat ya da reddedilmiş bir token hakkında ne yapılacağına karar vermek, bir oturum ve bir event'ten yeni bir oturuma ve bir action listesine giden saf bir fonksiyondur. Bu action'ları gerçek bir socket üzerinde tek bir modül yürütür."
     },
     {
-      "id": "h-7b68ad1d",
+      "id": "h-7d0ac1d9",
       "kind": "html",
-      "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "tr": "Doğru yapılması zor olan kısım olan yeniden bağlanma mantığının bir ağ kablosunu çekerek değil de <code>@example</code> ile kontrol edilmesinin nedeni budur:"
+      "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
+      "tr": "",
+      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
+      "was_tr": "Doğru yapılması zor olan kısım olan yeniden bağlanma mantığının bir ağ kablosunu çekerek değil de <code>@example</code> ile kontrol edilmesinin nedeni budur:"
     },
     {
       "id": "h-6cf75bd9",
@@ -275,10 +285,12 @@
       "tr": "Ayrıntılar"
     },
     {
-      "id": "h-94dfdcb7",
+      "id": "h-a62d3eb7",
       "kind": "html",
-      "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "tr": "<code>net</code> gibi Node builtin'leri sıradan import'lardır ve kurulum sırasında hata fırlatan bir program yine sonlanır; artık diagnostic'i, çıkış tarafından kesilme ihtimali olmadan yönlendirilmiş bir stderr'e ulaştıktan sonra."
+      "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
+      "tr": "",
+      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
+      "was_tr": "<code>net</code> gibi Node builtin'leri sıradan import'lardır ve kurulum sırasında hata fırlatan bir program yine sonlanır; artık diagnostic'i, çıkış tarafından kesilme ihtimali olmadan yönlendirilmiş bir stderr'e ulaştıktan sonra."
     },
     {
       "id": "h-1eb5debc",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "ja",
-  "source_hash": "6daedc9d80440598",
+  "source_hash": "88d6ce8ccc4443a8",
   "segments": [
     {
       "id": "title",
@@ -197,10 +197,12 @@
       "tr": "エラーも同じです。<code>Result&lt;T, E&gt;</code> を返す関数は、<code>match</code> で処理するか <code>?</code> で伝播させるものです（そしてコンパイラはエラー型が一致するかを検査します）。<code>Result</code> を<em>捨てる</em>と（文として呼び出して戻り値を無視すると）、Glyph は警告します（<code>E0217</code>）。捨てられたエラーは握りつぶされた失敗だからです。"
     },
     {
-      "id": "h-3c7c9444",
+      "id": "h-4e13e489",
       "kind": "html",
-      "en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "tr": "黙らせるには <code>let _ = ...</code> と意図して書きます。うっかり黙ることはありません。"
+      "en": "To silence it, write <code>let _ = ...</code>.",
+      "tr": "",
+      "was_en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
+      "was_tr": "黙らせるには <code>let _ = ...</code> と意図して書きます。うっかり黙ることはありません。"
     },
     {
       "id": "h-4faa036c",
@@ -239,16 +241,20 @@
       "tr": "詳細 <span class=\"hint\">フィールドのタイプミス、戻り値の型、数値と文字列の match</span>"
     },
     {
-      "id": "h-0469c431",
+      "id": "h-9237ffc2",
       "kind": "html",
-      "en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
-      "tr": "<code>e.mesage</code> は <code>E0210</code> になり、後段で <code>tsc</code> が拾うものではありません。戻り値の型も伝わります。<code>string.split(text, \",\")</code> は <code>Array&lt;string&gt;</code> なので、<code>for i, part in string.split(text, \",\")</code> では <code>i</code> が数値として束縛されます。型のない反復対象から得られる文字列のキーにはなりません。"
+      "en": "Glyph reports <code>e.mesage</code> as <code>E0210</code> itself. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number.",
+      "tr": "",
+      "was_en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
+      "was_tr": "<code>e.mesage</code> は <code>E0210</code> になり、後段で <code>tsc</code> が拾うものではありません。戻り値の型も伝わります。<code>string.split(text, \",\")</code> は <code>Array&lt;string&gt;</code> なので、<code>for i, part in string.split(text, \",\")</code> では <code>i</code> が数値として束縛されます。型のない反復対象から得られる文字列のキーにはなりません。"
     },
     {
-      "id": "h-50f9d186",
+      "id": "h-d26552e8",
       "kind": "html",
-      "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
-      "tr": "網羅性はユニオンだけのものではありません。<code>number</code> や <code>string</code> に対する <code>match</code> がリテラルのアームしか持たない場合、上限のない値域を網羅できないので、Glyph は <code>else</code> を要求します（<code>E0218</code>）。網羅されない値が実行時の throw まで素通りすることはありません。"
+      "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>).",
+      "tr": "",
+      "was_en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
+      "was_tr": "網羅性はユニオンだけのものではありません。<code>number</code> や <code>string</code> に対する <code>match</code> がリテラルのアームしか持たない場合、上限のない値域を網羅できないので、Glyph は <code>else</code> を要求します（<code>E0218</code>）。網羅されない値が実行時の throw まで素通りすることはありません。"
     },
     {
       "id": "h-bf2adc90",
@@ -287,10 +293,12 @@
       "tr": "経緯 <span class=\"hint\">以前の Glyph がタイプミスをどう扱ったか</span>"
     },
     {
-      "id": "h-35c640dd",
+      "id": "h-bb686d86",
       "kind": "html",
-      "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
-      "tr": "大文字で始まるアームの先頭は<strong>バリアントへの参照</strong>であって、新しい束縛ではありません。以前の Glyph では、<code>Loading</code> を <code>Loadign</code> と綴り間違えると、その誤記をすべての値を束縛する catch-all として読み、match が網羅的に見えていました。今は、先頭は match 対象のユニオンに実在するバリアントを指していなければなりません。そうでなければビルドは <code>E0220</code> で止まり、最も近い実在の名前を示します。実際に飛ばしたバリアントも、そのすぐ隣に <code>E0200</code> として表示されます。"
+      "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you skipped still shows up as <code>E0200</code> right next to it.",
+      "tr": "",
+      "was_en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
+      "was_tr": "大文字で始まるアームの先頭は<strong>バリアントへの参照</strong>であって、新しい束縛ではありません。以前の Glyph では、<code>Loading</code> を <code>Loadign</code> と綴り間違えると、その誤記をすべての値を束縛する catch-all として読み、match が網羅的に見えていました。今は、先頭は match 対象のユニオンに実在するバリアントを指していなければなりません。そうでなければビルドは <code>E0220</code> で止まり、最も近い実在の名前を示します。実際に飛ばしたバリアントも、そのすぐ隣に <code>E0200</code> として表示されます。"
     },
     {
       "id": "h-e45746f9",
@@ -329,16 +337,20 @@
       "tr": "<code>Err(e)</code> の隣にある <code>Err(Blank)</code> は「空行は無視し、それ以外のパースエラーはすべて表示する」と読めます。しかし 0.1.93 までは、外側のタグに対する 2 つの <code>case \"Err\":</code> ラベルにコンパイルされ、最初のラベルがペイロード全体を <code>Blank</code> という名前で束縛していました。すべてのエラーが最初のアームに入り、2 つ目は死んだコードでしたが、何も指摘されませんでした。Glyph は診断を 1 つも出さず、<code>tsc --strict</code> は重複した case ラベルを受け入れます。今は、外側のバリアントが何であってもアームはペイロード自身のタグで分岐し、コンパイラは型チェッカーと同じように名前を読みます。ペイロードのユニオン自身のバリアント一覧で決め、その一覧が手の届かないときだけ名前の形で決めます。同じファイルで宣言したユニオンなら、大文字かどうかはもう関係ありません。別のモジュールからインポートしたユニオンでは、今のところバリアント一覧が手の届かないところにあるので、大文字のバリアントは分岐し、小文字のものはビルドを止めます。"
     },
     {
-      "id": "h-2bcf741d",
+      "id": "h-e7f362ed",
       "kind": "html",
-      "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
-      "tr": "止まるのは、switch にガードが入ったからです。同じ <code>case</code> ラベルを書くことになる 2 つのアームは <code>E0305</code> になり、2 つ目のラベルが決して実行されない switch にはなりません。これでこの種の問題は、黙っていたものが声を上げるようになります。同じタグを 2 回使う変換は、実行時に間違ったアームを選ぶのではなく、ビルドを失敗させます。"
+      "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
+      "tr": "",
+      "was_en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
+      "was_tr": "止まるのは、switch にガードが入ったからです。同じ <code>case</code> ラベルを書くことになる 2 つのアームは <code>E0305</code> になり、2 つ目のラベルが決して実行されない switch にはなりません。これでこの種の問題は、黙っていたものが声を上げるようになります。同じタグを 2 回使う変換は、実行時に間違ったアームを選ぶのではなく、ビルドを失敗させます。"
     },
     {
-      "id": "h-5ae4d2b0",
+      "id": "h-fe3ffd05",
       "kind": "html",
-      "en": "Import spelling never turns the check off",
-      "tr": "インポートの書き方で検査が外れることはない"
+      "en": "Every import spelling keeps the check",
+      "tr": "",
+      "was_en": "Import spelling never turns the check off",
+      "was_tr": "インポートの書き方で検査が外れることはない"
     },
     {
       "id": "h-cf742b0d",
@@ -377,10 +389,12 @@
       "tr": "文字列の列挙も境界を越えます。<code>catalog.glyph</code> で宣言され、別のモジュールにインポートされた <code>type ColType = \"text\" | \"int\" | \"real\" | \"bool\"</code> は 4 つの値を保つので、4 つすべてを網羅する match は <code>else</code> なしでコンパイルでき、1 つを落とすと落とした値を示す <code>E0200</code> になります。0.1.57 までは <code>E0218</code> で、ヘルプには <code>else</code> アームを追加するよう書かれていました。そのヘルプは目の前のコードについて間違っており、従うとコンパイルエラーが実行時の素通りに変わっていました。3 つのインポートの書き方はすべて動きます。<code>import catalog { ColType }</code>、<code>catalog.ColType</code> を使う <code>import catalog</code>、<code>c.ColType</code> を使う <code>import catalog as c</code> です。"
     },
     {
-      "id": "h-1a86b4ae",
+      "id": "h-d166a56f",
       "kind": "html",
-      "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "tr": "このインポート一覧が、この話の出どころです。ステートチャートエンジンのすべてのモジュールに手書きされ、その上には「ユニオンのコンストラクタは型と一緒には入ってこない」というコメントが付いていました。そのコメントは構文については正しく、理由については間違っていました。一覧があったのは、短い書き方だと検査が外れてしまうからで、それに誰も気づいていませんでした。検査が外れても何も言われないからです。今は、どちらの形を選ぶかは罠ではなく、本当の選択です。名前付きの形では、扱うバリアントがすべてインポート一覧に並ぶので、<code>Equals</code> を <code>grep</code> すれば見つかります。修飾付きの形では、各アームでそのバリアントがどのモジュールから来たかがわかります。どちらを選んでも検査は失われません。"
+      "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Either form is now safe to pick. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
+      "tr": "",
+      "was_en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
+      "was_tr": "このインポート一覧が、この話の出どころです。ステートチャートエンジンのすべてのモジュールに手書きされ、その上には「ユニオンのコンストラクタは型と一緒には入ってこない」というコメントが付いていました。そのコメントは構文については正しく、理由については間違っていました。一覧があったのは、短い書き方だと検査が外れてしまうからで、それに誰も気づいていませんでした。検査が外れても何も言われないからです。今は、どちらの形を選ぶかは罠ではなく、本当の選択です。名前付きの形では、扱うバリアントがすべてインポート一覧に並ぶので、<code>Equals</code> を <code>grep</code> すれば見つかります。修飾付きの形では、各アームでそのバリアントがどのモジュールから来たかがわかります。どちらを選んでも検査は失われません。"
     },
     {
       "id": "h-5d24c15d",
@@ -389,10 +403,12 @@
       "tr": "インポートしたレコードはフィールドを保つ"
     },
     {
-      "id": "h-22710d78",
+      "id": "h-ad7a7839",
       "kind": "html",
-      "en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
-      "tr": "今はレコードも境界を越えますが、0.1.58 まではそうではありませんでした。そのためレコードはフィールドの集合を保ち、間違ったフィールドは匿名の形についての <code>tsc</code> のエラーではなく、レコード名を示す <code>E0210</code> になります。"
+      "en": "Records cross too, since 0.1.58. A record keeps its field set, and a bad field is <code>E0210</code> naming the record.",
+      "tr": "",
+      "was_en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
+      "was_tr": "今はレコードも境界を越えますが、0.1.58 まではそうではありませんでした。そのためレコードはフィールドの集合を保ち、間違ったフィールドは匿名の形についての <code>tsc</code> のエラーではなく、レコード名を示す <code>E0210</code> になります。"
     },
     {
       "id": "h-7282177b",
@@ -413,16 +429,20 @@
       "tr": "詳細 <span class=\"hint\">line 11 のバグ、tsc が見逃すもの、同一性の伝わり方</span>"
     },
     {
-      "id": "h-14cf6d10",
+      "id": "h-5dd0def4",
       "kind": "html",
-      "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "tr": "あるファイルで宣言され、別のファイルで使われる型は、何もわからない状態で届いていました。そのせいで 2 つの検査が失われていました。その型のフィールドの綴りを間違えても Glyph のエラーはまったく出ず、<code>sheet.rowz</code> は <code>tsc</code> まで素通りして、自分では書いていない形についての TypeScript のメッセージとして返ってきました。また <code>for i, r in sheet.rows</code> は <code>rows</code> が配列だとわからず、<code>sheet.rows.entries()</code> ではなく <code>Object.entries(sheet.rows)</code> を出力していました。これでは <code>i</code> が文字列 <code>\"0\"</code> に束縛されます。すると <code>i + 1</code> は加算ではなく連結になり、<code>line 2</code> と報告されるべき行が <code>line 11</code> と報告されます。"
+      "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
+      "tr": "",
+      "was_en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
+      "was_tr": "あるファイルで宣言され、別のファイルで使われる型は、何もわからない状態で届いていました。そのせいで 2 つの検査が失われていました。その型のフィールドの綴りを間違えても Glyph のエラーはまったく出ず、<code>sheet.rowz</code> は <code>tsc</code> まで素通りして、自分では書いていない形についての TypeScript のメッセージとして返ってきました。また <code>for i, r in sheet.rows</code> は <code>rows</code> が配列だとわからず、<code>sheet.rows.entries()</code> ではなく <code>Object.entries(sheet.rows)</code> を出力していました。これでは <code>i</code> が文字列 <code>\"0\"</code> に束縛されます。すると <code>i + 1</code> は加算ではなく連結になり、<code>line 2</code> と報告されるべき行が <code>line 11</code> と報告されます。"
     },
     {
-      "id": "h-9abff4c5",
+      "id": "h-ed5e092e",
       "kind": "html",
-      "en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "tr": "知っておく価値があるのは、<code>tsc</code> がどちらの半分を捕まえるかです。そのインデックスに対する算術は捕まえますが、エラーは Glyph が代わりに束縛した変数について、生成された TypeScript に対して報告されます。捕まえられないのは、数値のつもりの場所で文字列が受け入れられるすべての箇所です。文字列補間、連結、<code>record.get</code> のキーなどです。これらはどちらのチェッカーでも問題なくコンパイルされ、間違った数値を出力します。これはまさにこのプロジェクトがなくそうとしている種類のバグなので、それを再び持ち込むモジュール境界を Glyph は放っておけません。"
+      "en": "What matters is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
+      "tr": "",
+      "was_en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
+      "was_tr": "知っておく価値があるのは、<code>tsc</code> がどちらの半分を捕まえるかです。そのインデックスに対する算術は捕まえますが、エラーは Glyph が代わりに束縛した変数について、生成された TypeScript に対して報告されます。捕まえられないのは、数値のつもりの場所で文字列が受け入れられるすべての箇所です。文字列補間、連結、<code>record.get</code> のキーなどです。これらはどちらのチェッカーでも問題なくコンパイルされ、間違った数値を出力します。これはまさにこのプロジェクトがなくそうとしている種類のバグなので、それを再び持ち込むモジュール境界を Glyph は放っておけません。"
     },
     {
       "id": "h-458dd926",
@@ -437,10 +457,12 @@
       "tr": "これが表に出たのは <code>examples/apps/csvql</code> のクエリエンジンでした。そこには、インポートしたフィールドの型をエミッタのために書き直すだけの <code>let</code> の巻き上げが 3 つあり、その上の 4 行のコメントには、これがないとエラーメッセージの行番号と列番号が間違って出ると書かれていました。3 つとも削除し、アプリは 12 個のクエリすべてでバイト単位で同一の出力を返します。"
     },
     {
-      "id": "h-16e56e8c",
+      "id": "h-524cbf53",
       "kind": "html",
-      "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
-      "tr": "境界で止まるものがまだ 1 つあります。<code>table.Row</code> が期待される場所に <code>catalog.Sheet</code> を渡すと両方の型を示す E0211 になりますが、<code>interface</code> のメンバー一覧は境界を越えないので、インポートした interface が期待される場所に渡したレコードは何とも比較されません。レコードのフィールド集合と同じ扱いをすると、構造的な適合の意味が黙って変わってしまいます。これは修正ではなく、言語の設計判断です。"
+      "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, so it waits on a language decision.",
+      "tr": "",
+      "was_en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
+      "was_tr": "境界で止まるものがまだ 1 つあります。<code>table.Row</code> が期待される場所に <code>catalog.Sheet</code> を渡すと両方の型を示す E0211 になりますが、<code>interface</code> のメンバー一覧は境界を越えないので、インポートした interface が期待される場所に渡したレコードは何とも比較されません。レコードのフィールド集合と同じ扱いをすると、構造的な適合の意味が黙って変わってしまいます。これは修正ではなく、言語の設計判断です。"
     },
     {
       "id": "h-6834f6ea",
@@ -449,10 +471,12 @@
       "tr": "PII のマスキングは型に置く"
     },
     {
-      "id": "h-e74ab1dc",
+      "id": "h-508912ba",
       "kind": "html",
-      "en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "「慣習ではなく型のレベルにする」という同じ考え方が PII にも及びます。型に <code>@redact fields: [ssn, dob]</code> を付けると、コンパイラはそのデスクリプタにそれらのフィールドをマスクする <code>redact()</code> を生成するので、<code>json.stringify(User.redact(u))</code> がそれらを漏らすことはありません。"
+      "en": "PII masking lives on the type too. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "tr": "",
+      "was_en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "was_tr": "「慣習ではなく型のレベルにする」という同じ考え方が PII にも及びます。型に <code>@redact fields: [ssn, dob]</code> を付けると、コンパイラはそのデスクリプタにそれらのフィールドをマスクする <code>redact()</code> を生成するので、<code>json.stringify(User.redact(u))</code> がそれらを漏らすことはありません。"
     },
     {
       "id": "h-13194d57",
@@ -461,10 +485,12 @@
       "tr": "E0219 @redact に不明なフィールド"
     },
     {
-      "id": "h-a3dc9bf7",
+      "id": "h-6d68b860",
       "kind": "html",
-      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
-      "tr": "型にないフィールドを指定するとコンパイルエラー（<code>E0219</code>）になり、黙って何もしないマスキングにはなりません。"
+      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
+      "tr": "",
+      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
+      "was_tr": "型にないフィールドを指定するとコンパイルエラー（<code>E0219</code>）になり、黙って何もしないマスキングにはなりません。"
     },
     {
       "id": "h-f83eef70",
@@ -473,10 +499,12 @@
       "tr": "リファインメントは最後まで検査される"
     },
     {
-      "id": "h-4f2c9d8a",
+      "id": "h-eb5400a0",
       "kind": "html",
-      "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "tr": "デスクリプタに価値があるのは、それが型の宣言する検査を最後まで行う場合だけです。<code>where</code> リファインメントは、直接の <code>Instant.parse</code> だけでなく、その型が現れるすべての場所で述語を実行します。レコードのフィールドとして、<code>Array</code> の要素として、<code>Option</code> のペイロードとして、ユニオンのバリアントの中で、そして <code>json.parse&lt;T&gt;</code> を通してです。"
+      "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears: at a direct <code>Instant.parse</code>, as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
+      "tr": "",
+      "was_en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
+      "was_tr": "デスクリプタに価値があるのは、それが型の宣言する検査を最後まで行う場合だけです。<code>where</code> リファインメントは、直接の <code>Instant.parse</code> だけでなく、その型が現れるすべての場所で述語を実行します。レコードのフィールドとして、<code>Array</code> の要素として、<code>Option</code> のペイロードとして、ユニオンのバリアントの中で、そして <code>json.parse&lt;T&gt;</code> を通してです。"
     },
     {
       "id": "a-9d24b993",
@@ -563,10 +591,12 @@
       "tr": "偽になったものは、型エラーと同じようにビルドを失敗させます。それが狙いです。関数の本体を書き直すエージェントは、アサーションを置き去りにしてビルドを通すことはできません。<code>--no-test</code> で除外できますが、飛ばしたテストの数が表示されるので、迂回したことはログに残ります。"
     },
     {
-      "id": "h-0c14dec1",
+      "id": "h-5ee3b36b",
       "kind": "html",
-      "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
-      "tr": "エージェントが読む JSON 出力も同じ判定を報告します。<code>glyph build --json</code> は診断の隣に <code>examples</code> オブジェクトを持ち、失敗した例があると <code>ok</code> が false になり、終了コードは 0 以外になります。0.1.43 までは、例は <code>--test</code> のときだけ実行され、JSON の経路は例を実行する前に返っていました。そのため、エージェントが読める唯一のチャネルが、自分自身のアサーションが偽であるプロジェクトに対して <code>\"ok\": true</code> を出力していました。<code>tsx</code> が <code>PATH</code> にない場合、検査していない合格を報告するのではなく、ビルドが失敗します。"
+      "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code>, the build fails.",
+      "tr": "",
+      "was_en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
+      "was_tr": "エージェントが読む JSON 出力も同じ判定を報告します。<code>glyph build --json</code> は診断の隣に <code>examples</code> オブジェクトを持ち、失敗した例があると <code>ok</code> が false になり、終了コードは 0 以外になります。0.1.43 までは、例は <code>--test</code> のときだけ実行され、JSON の経路は例を実行する前に返っていました。そのため、エージェントが読める唯一のチャネルが、自分自身のアサーションが偽であるプロジェクトに対して <code>\"ok\": true</code> を出力していました。<code>tsx</code> が <code>PATH</code> にない場合、検査していない合格を報告するのではなく、ビルドが失敗します。"
     },
     {
       "id": "h-39aaaa02",
@@ -587,10 +617,12 @@
       "tr": "作って見つけた、さらに 4 つ"
     },
     {
-      "id": "h-113db4ca",
+      "id": "h-0f3fecbf",
       "kind": "html",
-      "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
-      "tr": "これらはどれも問題なくコンパイルされ、<code>tsc --strict</code> も通過しました。そして、どれもコンパイラを読んでではなく、アプリケーションを書いていて見つかりました。3 か所に現れた同じ失敗です。型はあることを言い、プログラムは別のことをしていました。"
+      "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application. They are the same failure in three places: the types said one thing and the program did another.",
+      "tr": "",
+      "was_en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
+      "was_tr": "これらはどれも問題なくコンパイルされ、<code>tsc --strict</code> も通過しました。そして、どれもコンパイラを読んでではなく、アプリケーションを書いていて見つかりました。3 か所に現れた同じ失敗です。型はあることを言い、プログラムは別のことをしていました。"
     },
     {
       "id": "h-a616a906",
@@ -695,10 +727,12 @@
       "tr": "ループの中で消えていた網羅性"
     },
     {
-      "id": "h-6c2e2fbd",
+      "id": "h-ccfbd9b9",
       "kind": "html",
-      "en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
-      "tr": "今は扱っていないバリアントの名前を示します。検査を外すのではなく満たすための助言です。"
+      "en": "It now names the variant you have not handled.",
+      "tr": "",
+      "was_en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
+      "was_tr": "今は扱っていないバリアントの名前を示します。検査を外すのではなく満たすための助言です。"
     },
     {
       "id": "h-811ca57d",
@@ -803,10 +837,12 @@
       "tr": "どのレコード型も実行時のデスクリプタを持ちます。ソケットや、<code>extern_ts</code> を通して届くものなど、コンパイラが中を見られない型のフィールドについては、生成される検査は「存在するか」だけで、報告されるメッセージは <code>field `sock` must be Socket</code> でした。常に真になる真偽値は役に立ちません。何も検査していない型を名指しするメッセージの下で常に真になるのは、もっと悪いことです。<code>parse</code> こそ、境界が信頼するよう言われているものだからです。"
     },
     {
-      "id": "h-f64526be",
+      "id": "h-f823fa0c",
       "kind": "html",
-      "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
-      "tr": "求められる修正は、どのみち書いていたはずの分割です。すべてのフィールドが検査可能なワイヤ型を作り、そこからドメインのレコードを組み立てます。<code>unknown</code> はこれに引っかかりません。何も主張しておらず、存在することがまさに検査のすべてだからです。"
+      "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence is the whole check.",
+      "tr": "",
+      "was_en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
+      "was_tr": "求められる修正は、どのみち書いていたはずの分割です。すべてのフィールドが検査可能なワイヤ型を作り、そこからドメインのレコードを組み立てます。<code>unknown</code> はこれに引っかかりません。何も主張しておらず、存在することがまさに検査のすべてだからです。"
     },
     {
       "id": "h-ffa8c81e",
@@ -953,10 +989,12 @@
       "tr": "<code>number</code>/<code>string</code> に対する網羅的な <code>match</code>"
     },
     {
-      "id": "h-d12411b5",
+      "id": "h-1c0240b8",
       "kind": "html",
-      "en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
-      "tr": "バリアントのアームのタイプミスを、黙った catch-all ではなく、最も近いバリアントを提案するコンパイルエラーとして検出"
+      "en": "A typo'd variant arm caught as a compile error, with a nearest-variant suggestion",
+      "tr": "",
+      "was_en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
+      "was_tr": "バリアントのアームのタイプミスを、黙った catch-all ではなく、最も近いバリアントを提案するコンパイルエラーとして検出"
     },
     {
       "id": "h-b2819e07",
@@ -965,10 +1003,12 @@
       "tr": "ペイロードの位置にあるバリアントは、ペイロードを束縛するのではなく、ペイロード自身のタグで分岐"
     },
     {
-      "id": "h-12d7966b",
+      "id": "h-4b343aca",
       "kind": "html",
-      "en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
-      "tr": "同じタグに応える 2 つのアームは、一方が黙って勝つのではなく <code>E0305</code> として拒否"
+      "en": "Two arms that would answer the same tag refused as <code>E0305</code>",
+      "tr": "",
+      "was_en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
+      "was_tr": "同じタグに応える 2 つのアームは、一方が黙って勝つのではなく <code>E0305</code> として拒否"
     },
     {
       "id": "h-42315da3",
@@ -1151,10 +1191,12 @@
       "tr": "次に深める"
     },
     {
-      "id": "h-1398e498",
+      "id": "h-59b3625d",
       "kind": "html",
-      "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
-      "tr": "以前は型パラメータがあると検査が外れていました。0.1.90 までは、<code>Tree&lt;K&gt;</code> に対する <code>match</code> がバリアントを 1 つ書き漏らしても問題なくビルドされ、<code>tsc --strict</code> を通過し、実行時に throw していました。同じ match を <code>Tree</code> に対して書けば <code>E0200</code> だったのにです。これは自分のモジュールで宣言したユニオンについては解消され、0.1.95 からはインポートしたユニオンについても解消されています。インポートの経路でまだ浅いのは、入口ではなく深さです。インポートしたユニオンに対して実行される検査はバリアントのペイロードの中を見ないので、ペイロード自体がユニオンであるインポートしたユニオンに対する <code>B(X)</code> は、抜けている <code>Y</code> を報告せずにすべての <code>B</code> にマッチします。型パラメータは関係ありません。これが次に深める部分です。"
+      "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code>, so the missing <code>Y</code> goes unreported. No type parameter is involved. That is the next thing to deepen.",
+      "tr": "",
+      "was_en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
+      "was_tr": "以前は型パラメータがあると検査が外れていました。0.1.90 までは、<code>Tree&lt;K&gt;</code> に対する <code>match</code> がバリアントを 1 つ書き漏らしても問題なくビルドされ、<code>tsc --strict</code> を通過し、実行時に throw していました。同じ match を <code>Tree</code> に対して書けば <code>E0200</code> だったのにです。これは自分のモジュールで宣言したユニオンについては解消され、0.1.95 からはインポートしたユニオンについても解消されています。インポートの経路でまだ浅いのは、入口ではなく深さです。インポートしたユニオンに対して実行される検査はバリアントのペイロードの中を見ないので、ペイロード自体がユニオンであるインポートしたユニオンに対する <code>B(X)</code> は、抜けている <code>Y</code> を報告せずにすべての <code>B</code> にマッチします。型パラメータは関係ありません。これが次に深める部分です。"
     },
     {
       "id": "h-8efe9560",
@@ -1235,10 +1277,12 @@
       "tr": "素の <code>.d.ts</code> から来た型はデスクリプタを持たない。<code>glyph gen dts</code> で実体化する"
     },
     {
-      "id": "h-5b74c17a",
+      "id": "h-deda3439",
       "kind": "html",
-      "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "tr": "別の Glyph モジュールからインポートした型は、今は自身のデスクリプタで検証されます。フィールドの位置にある <code>where</code> リファインメントも同様です。素の <code>.d.ts</code> からインポートした型には検証に使うデスクリプタがなく、それを持つレコードに対する <code>parse</code> は、検査していない成功を報告するのではなく拒否されるようになりました（<code>E0304</code>）。<code>glyph gen dts</code> で実体化すれば、検証できる型が得られます。"
+      "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>). Materialize it with <code>glyph gen dts</code> to get a type that validates.",
+      "tr": "",
+      "was_en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
+      "was_tr": "別の Glyph モジュールからインポートした型は、今は自身のデスクリプタで検証されます。フィールドの位置にある <code>where</code> リファインメントも同様です。素の <code>.d.ts</code> からインポートした型には検証に使うデスクリプタがなく、それを持つレコードに対する <code>parse</code> は、検査していない成功を報告するのではなく拒否されるようになりました（<code>E0304</code>）。<code>glyph gen dts</code> で実体化すれば、検証できる型が得られます。"
     },
     {
       "id": "h-b99fb20b",
@@ -1253,10 +1297,12 @@
       "tr": "プリミティブと配列のメンバーアクセスは、<code>tsc</code> が実行されない場所では診断がない"
     },
     {
-      "id": "h-4ea82084",
+      "id": "h-944c38a1",
       "kind": "html",
-      "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "tr": "<code>string</code>、<code>number</code>、<code>bool</code>、<code>Array&lt;T&gt;</code> に対するメンバーアクセスと呼び出しは、穴ではなく設計として <code>tsc</code> に任せています。Glyph はそこで JS の生のメンバーを許すので、<code>s.length</code> や <code>xs.length</code> はコンパイルでき、<code>tsc --strict</code> も通過します。欠けているのは、<code>tsc</code> を一切実行しない 4 つの場所での診断です。<code>glyph check --no-tsc</code>、言語サーバー、MCP サーバー、Playground です。"
+      "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design. Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
+      "tr": "",
+      "was_en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
+      "was_tr": "<code>string</code>、<code>number</code>、<code>bool</code>、<code>Array&lt;T&gt;</code> に対するメンバーアクセスと呼び出しは、穴ではなく設計として <code>tsc</code> に任せています。Glyph はそこで JS の生のメンバーを許すので、<code>s.length</code> や <code>xs.length</code> はコンパイルでき、<code>tsc --strict</code> も通過します。欠けているのは、<code>tsc</code> を一切実行しない 4 つの場所での診断です。<code>glyph check --no-tsc</code>、言語サーバー、MCP サーバー、Playground です。"
     },
     {
       "id": "h-92f64275",
@@ -1265,10 +1311,12 @@
       "tr": "例を含むオフラインのビルドには <code>tsx</code> か <code>--no-test</code> が必要"
     },
     {
-      "id": "h-be29560d",
+      "id": "h-eea9e9d4",
       "kind": "html",
-      "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "tr": "例のランナーは <code>tsx</code> を呼び出すので、例があって <code>PATH</code> に <code>tsx</code> がないプロジェクトは、黙って飛ばすのではなくビルドが失敗します。これは意図したものですが、オフラインでビルドするには <code>tsx</code> をインストールするか <code>--no-test</code> を付ける必要があります。"
+      "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build. That is deliberate, and it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
+      "tr": "",
+      "was_en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
+      "was_tr": "例のランナーは <code>tsx</code> を呼び出すので、例があって <code>PATH</code> に <code>tsx</code> がないプロジェクトは、黙って飛ばすのではなくビルドが失敗します。これは意図したものですが、オフラインでビルドするには <code>tsx</code> をインストールするか <code>--no-test</code> を付ける必要があります。"
     },
     {
       "id": "h-b5f0eada",

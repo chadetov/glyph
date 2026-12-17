@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/parse-errors/index.html",
   "locale": "es",
-  "source_hash": "1386cb6b958a72af",
+  "source_hash": "ae40d0adf93c29b0",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "Historia <span class=\"hint\">dónde surgió esto</span>"
     },
     {
-      "id": "h-333aed3e",
+      "id": "h-e34a1cae",
       "kind": "html",
-      "en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "tr": "Es exactamente lo que pasó al construir una API de autenticación en Glyph. Un registro sin ninguna clave <code>password</code> volvía como <code>weak_password</code>, porque la ausencia y la longitud insuficiente producían el mismo string."
+      "en": "That happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
+      "tr": "",
+      "was_en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
+      "was_tr": "Es exactamente lo que pasó al construir una API de autenticación en Glyph. Un registro sin ninguna clave <code>password</code> volvía como <code>weak_password</code>, porque la ausencia y la longitud insuficiente producían el mismo string."
     },
     {
       "id": "h-f15fe14d",
@@ -359,10 +361,12 @@
       "tr": "desde la 0.1.60"
     },
     {
-      "id": "h-04cd298e",
+      "id": "h-dc71c4f5",
       "kind": "html",
-      "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
-      "tr": "Un módulo que declaraba su propio tipo llamado <code>Issue</code> ocultaba el del preludio dentro del archivo generado y rompía todos los descriptores de ese módulo; desde la 0.1.60 esa declaración da <code>E0110</code> en la línea que nombra el tipo, así que sabes dónde está el problema en lugar de leer un error de <code>tsc</code> sobre código generado."
+      "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is.",
+      "tr": "",
+      "was_en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
+      "was_tr": "Un módulo que declaraba su propio tipo llamado <code>Issue</code> ocultaba el del preludio dentro del archivo generado y rompía todos los descriptores de ese módulo; desde la 0.1.60 esa declaración da <code>E0110</code> en la línea que nombra el tipo, así que sabes dónde está el problema en lugar de leer un error de <code>tsc</code> sobre código generado."
     }
   ]
 }

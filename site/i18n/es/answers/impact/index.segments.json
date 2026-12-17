@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "es",
-  "source_hash": "b77426a8e3ddebfd",
+  "source_hash": "17d1b41f1bc09994",
   "segments": [
     {
       "id": "title",
@@ -77,10 +77,12 @@
       "tr": "resultado, recortado a los tres sitios"
     },
     {
-      "id": "h-a1dce1aa",
+      "id": "h-ea85aa7b",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "tr": "<span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador, no una etiqueta de categoría.</span>"
+      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
+      "tr": "",
+      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
+      "was_tr": "<span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador, no una etiqueta de categoría.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -215,10 +217,12 @@
       "tr": "Detalles <span class=\"hint\">por qué el cambio es obligatorio, y qué contiene cada entrada</span>"
     },
     {
-      "id": "h-3b307258",
+      "id": "h-e3aae0c7",
       "kind": "html",
-      "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia en lugar de como una consecuencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno."
+      "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
+      "tr": "",
+      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
+      "was_tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia en lugar de como una consecuencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno."
     },
     {
       "id": "h-ef9faf49",
@@ -281,10 +285,12 @@
       "tr": "<code>reach</code> es <code>CALLED</code> cuando cada eslabón de la cadena es una llamada que el compilador resolvió, y <code>UNDETERMINED</code> cuando la cadena pasa por un sitio donde la función se entrega como valor, como hace <code>indirect</code> en el recorrido de arriba. <code>uncovered</code> es la lista que hay que leer antes de cambiar lo que devuelve una función: aquí es <code>build</code> y todos los llamadores por encima, a los que no llega ningún test."
     },
     {
-      "id": "h-8a2b87ed",
+      "id": "h-0f044632",
       "kind": "html",
-      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "Algunos usos no se indexan, y la respuesta los nombra en lugar de dejarlos fuera en silencio. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista."
+      "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "",
+      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "was_tr": "Algunos usos no se indexan, y la respuesta los nombra en lugar de dejarlos fuera en silencio. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista."
     },
     {
       "id": "h-ed0c982f",
@@ -299,10 +305,12 @@
       "tr": "<code>examples/apps/csvql</code>, un motor de consultas CSV de once archivos de este repositorio, tiene una unión etiquetada, <code>Value</code>, con cuatro variantes hoy. Preguntarle a <code>glyph_impact</code> qué pasa al añadir una quinta (<code>Blob</code>) encuentra 10 sitios con match en 4 archivos: 8 dejarán de compilar, y 2 contienen un brazo comodín que absorberá la nueva variante sin avisar."
     },
     {
-      "id": "h-57529b83",
+      "id": "h-0fc992b5",
       "kind": "html",
-      "en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "<b>Comprobado por el build</b>Al añadir la variante de verdad, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después."
+      "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
+      "tr": "",
+      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
+      "was_tr": "<b>Comprobado por el build</b>Al añadir la variante de verdad, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después."
     },
     {
       "id": "h-44f82082",
@@ -395,16 +403,20 @@
       "tr": "La profundidad es exacta a un salto y vacía más allá: Glyph nunca infiere el tipo de una declaración a partir de su cuerpo, así que el tipo de una función llamada no puede llegar a la firma de quien la llama, y un cambio en X solo puede invalidar expresiones que nombran X."
     },
     {
-      "id": "h-6fa44778",
+      "id": "h-bebc9fcb",
       "kind": "html",
-      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar"
+      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
+      "tr": "",
+      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
+      "was_tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar"
     },
     {
-      "id": "h-a7b177c5",
+      "id": "h-40fe483a",
       "kind": "html",
-      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar, porque lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe."
+      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
+      "tr": "",
+      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
+      "was_tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar, porque lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe."
     },
     {
       "id": "h-636febd9",
@@ -431,10 +443,12 @@
       "tr": "El renombrado del editor todavía no llega a las pruebas, así que deja un <code>@example</code> con el nombre antiguo (G546). Un acceso a campo o un <code>match</code> dentro de una prueba no se lista; esas búsquedas nombran el caso en <code>not_indexed</code> (G547)."
     },
     {
-      "id": "h-32f66691",
+      "id": "h-d05b63ca",
       "kind": "html",
-      "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, algo que un build en verde nunca te va a mostrar."
+      "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
+      "tr": "",
+      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
+      "was_tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, algo que un build en verde nunca te va a mostrar."
     }
   ]
 }

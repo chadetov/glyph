@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "hardening/index.html",
   "locale": "ko",
-  "source_hash": "fff86bb3cc3ec145",
+  "source_hash": "463c37cbca8527ce",
   "segments": [
     {
       "id": "title",
@@ -29,10 +29,12 @@
       "tr": "에이전트가 깨뜨리려 시도하고, <span class=\"accent\">찾아낸 것은 남겨 둡니다</span>."
     },
     {
-      "id": "h-e264bea0",
+      "id": "h-099e8e64",
       "kind": "html",
-      "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "에이전트가 몰래 깨뜨릴 수 없다고 말하는 언어라면 그 말에 맞춰 테스트해야 합니다. 우리는 회의적인 엔지니어(답답해하는 React 개발자, 삐딱한 백엔드 개발자, 안전성을 노리는 공격자) 역할을 맡은 AI 에이전트에게 앱을 만들고 보장을 깨뜨리게 한 다음, 찾아낸 것을 고치거나 열린 gap으로 기록합니다. 그 루프와 찾아낸 것을 소개합니다."
+      "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
+      "tr": "",
+      "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
+      "was_tr": "에이전트가 몰래 깨뜨릴 수 없다고 말하는 언어라면 그 말에 맞춰 테스트해야 합니다. 우리는 회의적인 엔지니어(답답해하는 React 개발자, 삐딱한 백엔드 개발자, 안전성을 노리는 공격자) 역할을 맡은 AI 에이전트에게 앱을 만들고 보장을 깨뜨리게 한 다음, 찾아낸 것을 고치거나 열린 gap으로 기록합니다. 그 루프와 찾아낸 것을 소개합니다."
     },
     {
       "id": "h-26b9b9ba",
@@ -41,16 +43,20 @@
       "tr": "<code>tsc --strict</code>를 통과하고 Glyph에서는 컴파일되지 않는 사례"
     },
     {
-      "id": "h-c31e98f1",
+      "id": "h-bb77f1b6",
       "kind": "html",
-      "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "각 사례는 파일 두 개입니다. <code>tsc --strict</code>에서 깔끔하게 타입 검사를 통과하는 <code>.ts</code>와, Glyph로 쓴 같은 프로그램으로 컴파일되지 않는 것입니다. 빌드 게이트인 <code>scripts/check_catches.py</code>가 모든 사례를 다시 실행하고, 어느 한쪽이라도 동작이 달라지면 실패합니다. 그래서 보장이 조용히 사라지면 빌드도 함께 실패합니다. 표에는 <a href=\"/catches/\">잡아내는 것 페이지</a>의 TypeScript 사례 {{catches:count}}건 중 이렇게 거부되는 {{catches:refused}}건이 나와 있고, 나머지(데이터가 들어올 때 검사하거나, 경고하거나, 실행 중에 멈추는 것)는 그 페이지에 있습니다. {{catches:breakdown}}"
+      "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
+      "tr": "",
+      "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
+      "was_tr": "각 사례는 파일 두 개입니다. <code>tsc --strict</code>에서 깔끔하게 타입 검사를 통과하는 <code>.ts</code>와, Glyph로 쓴 같은 프로그램으로 컴파일되지 않는 것입니다. 빌드 게이트인 <code>scripts/check_catches.py</code>가 모든 사례를 다시 실행하고, 어느 한쪽이라도 동작이 달라지면 실패합니다. 그래서 보장이 조용히 사라지면 빌드도 함께 실패합니다. 표에는 <a href=\"/catches/\">잡아내는 것 페이지</a>의 TypeScript 사례 {{catches:count}}건 중 이렇게 거부되는 {{catches:refused}}건이 나와 있고, 나머지(데이터가 들어올 때 검사하거나, 경고하거나, 실행 중에 멈추는 것)는 그 페이지에 있습니다. {{catches:breakdown}}"
     },
     {
-      "id": "h-e8999e82",
+      "id": "h-83a4ad78",
       "kind": "html",
-      "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
-      "tr": "TypeScript도 잡아내는 것으로 밝혀졌거나 두 쪽이 같은 프로그램이 아니었던 사례는 완화하지 않고 삭제했습니다. <code>catches/README.md</code>에 각 사례와 그 이유가 나와 있습니다."
+      "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
+      "tr": "",
+      "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
+      "was_tr": "TypeScript도 잡아내는 것으로 밝혀졌거나 두 쪽이 같은 프로그램이 아니었던 사례는 완화하지 않고 삭제했습니다. <code>catches/README.md</code>에 각 사례와 그 이유가 나와 있습니다."
     },
     {
       "id": "h-c3a6a081",
@@ -329,10 +335,12 @@
       "tr": "처음 쓸 때의 걸림돌 제거"
     },
     {
-      "id": "h-639f4987",
+      "id": "h-3dd554df",
       "kind": "html",
-      "en": "The small things that made a bad first impression, none of which served any purpose.",
-      "tr": "첫인상을 나쁘게 만들었지만 아무 쓸모도 없었던 작은 것들."
+      "en": "Small things that made a bad first impression.",
+      "tr": "",
+      "was_en": "The small things that made a bad first impression, none of which served any purpose.",
+      "was_tr": "첫인상을 나쁘게 만들었지만 아무 쓸모도 없었던 작은 것들."
     },
     {
       "id": "h-914bb39e",
@@ -389,10 +397,12 @@
       "tr": "아직 열려 있는 것: 기록으로 남김"
     },
     {
-      "id": "h-6a151a97",
+      "id": "h-7db96984",
       "kind": "html",
-      "en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
-      "tr": "단단하게 만든다는 것은 끝나지 않은 것을 밝히는 것이기도 합니다. 아래는 알려져 있고 추적 중이며, 숨기지 않습니다."
+      "en": "These are known, and each one is tracked.",
+      "tr": "",
+      "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
+      "was_tr": "단단하게 만든다는 것은 끝나지 않은 것을 밝히는 것이기도 합니다. 아래는 알려져 있고 추적 중이며, 숨기지 않습니다."
     },
     {
       "id": "h-e750b9a3",

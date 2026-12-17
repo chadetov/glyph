@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/verifiability/index.html",
   "locale": "es",
-  "source_hash": "27017c2e0eebfe6d",
+  "source_hash": "212aefe8bd086651",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "Verificabilidad"
     },
     {
-      "id": "h-d495bf0b",
+      "id": "h-6a9f95ab",
       "kind": "html",
-      "en": "Glyph closes the holes an agent falls through: there's <strong>no <code>any</code> and no <code>as</code> you can write</strong>, <code>match</code> is <strong>provably exhaustive</strong>, and the types you declare get <strong>strict runtime validators</strong>, all enforced as a strict layer on top of <code>tsc</code>. It doesn't verify everything itself, and it's honest below about exactly where the guarantee stops.",
-      "tr": "Glyph cierra los huecos por los que se cuela un agente: <strong>no hay ningún <code>any</code> ni ningún <code>as</code> que puedas escribir</strong>, <code>match</code> es <strong>demostrablemente exhaustivo</strong> y los tipos que declaras tienen <strong>validadores estrictos en tiempo de ejecución</strong>, todo aplicado como una capa estricta encima de <code>tsc</code>. No lo verifica todo por sí mismo, y más abajo explica con exactitud dónde se detiene la garantía."
+      "en": "Glyph closes the holes an agent falls through. There's no <code>any</code> and no <code>as</code> you can write, <code>match</code> is provably exhaustive, and the types you declare get strict runtime validators. All of it runs as a strict layer on top of <code>tsc</code>. Glyph doesn't verify everything itself, and the sections below say where the guarantee stops.",
+      "tr": "",
+      "was_en": "Glyph closes the holes an agent falls through: there's <strong>no <code>any</code> and no <code>as</code> you can write</strong>, <code>match</code> is <strong>provably exhaustive</strong>, and the types you declare get <strong>strict runtime validators</strong>, all enforced as a strict layer on top of <code>tsc</code>. It doesn't verify everything itself, and it's honest below about exactly where the guarantee stops.",
+      "was_tr": "Glyph cierra los huecos por los que se cuela un agente: <strong>no hay ningún <code>any</code> ni ningún <code>as</code> que puedas escribir</strong>, <code>match</code> es <strong>demostrablemente exhaustivo</strong> y los tipos que declaras tienen <strong>validadores estrictos en tiempo de ejecución</strong>, todo aplicado como una capa estricta encima de <code>tsc</code>. No lo verifica todo por sí mismo, y más abajo explica con exactitud dónde se detiene la garantía."
     },
     {
       "id": "h-efbb175b",
@@ -149,10 +151,12 @@
       "tr": "Enlace a esta sección"
     },
     {
-      "id": "h-51680a37",
+      "id": "h-e14b1f8d",
       "kind": "html",
-      "en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you actually get from a network call, a JSON parse, or a form field could be any shape at all.",
-      "tr": "En TypeScript un tipo es una promesa en tiempo de compilación que se evapora antes de que se ejecute tu código. Una anotación <code>User</code> se borra por completo; el objeto que realmente recibes de una llamada de red, un parseo de JSON o un campo de formulario puede tener cualquier forma."
+      "en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you get from a network call, a JSON parse, or a form field could be any shape at all.",
+      "tr": "",
+      "was_en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you actually get from a network call, a JSON parse, or a form field could be any shape at all.",
+      "was_tr": "En TypeScript un tipo es una promesa en tiempo de compilación que se evapora antes de que se ejecute tu código. Una anotación <code>User</code> se borra por completo; el objeto que realmente recibes de una llamada de red, un parseo de JSON o un campo de formulario puede tener cualquier forma."
     },
     {
       "id": "h-e2e3672a",
@@ -161,10 +165,12 @@
       "tr": "Peor aún, el lenguaje te da tres formas legales de mentirle al checker sobre ello: <code>any</code>, un cast con <code>as</code> y un <code>!</code> de no nulo. Un agente que trabaja deprisa echa mano de los tres, y <code>tsc --strict</code> sigue en verde mientras el bug llega a producción."
     },
     {
-      "id": "h-3e057639",
+      "id": "h-51bf06ff",
       "kind": "html",
-      "en": "Glyph's first job is to close those holes. Not with more annotations, but by removing the escape hatches and making every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
-      "tr": "La primera tarea de Glyph es cerrar esos huecos. No con más anotaciones, sino eliminando las vías de escape y haciendo que cada tipo lleve su prueba hasta el tiempo de ejecución. Esto es lo que significa, garantía a garantía."
+      "en": "Glyph's first job is to close those holes. It removes the escape hatches and makes every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
+      "tr": "",
+      "was_en": "Glyph's first job is to close those holes. Not with more annotations, but by removing the escape hatches and making every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
+      "was_tr": "La primera tarea de Glyph es cerrar esos huecos. No con más anotaciones, sino eliminando las vías de escape y haciendo que cada tipo lleve su prueba hasta el tiempo de ejecución. Esto es lo que significa, garantía a garantía."
     },
     {
       "id": "h-ca35841b",
@@ -227,16 +233,20 @@
       "tr": "Detalles <span class=\"hint\">qué comprueba el descriptor</span>"
     },
     {
-      "id": "h-c49f1369",
+      "id": "h-db125471",
       "kind": "html",
-      "en": "The record's shape is actually inspected at runtime, not assumed, so an <code>is User</code> check is a real check, not an erased no-op.",
-      "tr": "La forma del record se inspecciona de verdad en tiempo de ejecución, no se supone, así que una comprobación <code>is User</code> es una comprobación real, no una operación vacía que se borra."
+      "en": "The record's shape is inspected at runtime, so an <code>is User</code> check runs when the program does.",
+      "tr": "",
+      "was_en": "The record's shape is actually inspected at runtime, not assumed, so an <code>is User</code> check is a real check, not an erased no-op.",
+      "was_tr": "La forma del record se inspecciona de verdad en tiempo de ejecución, no se supone, así que una comprobación <code>is User</code> es una comprobación real, no una operación vacía que se borra."
     },
     {
-      "id": "h-7ec41b58",
+      "id": "h-b1043173",
       "kind": "html",
-      "en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can actually reject bad data.",
-      "tr": "Una frontera (el cuerpo de una petición, un archivo de configuración, la respuesta de un tercero) solo pasa a estar tipada al atravesar una comprobación que de verdad puede rechazar datos incorrectos."
+      "en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can reject bad data.",
+      "tr": "",
+      "was_en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can actually reject bad data.",
+      "was_tr": "Una frontera (el cuerpo de una petición, un archivo de configuración, la respuesta de un tercero) solo pasa a estar tipada al atravesar una comprobación que de verdad puede rechazar datos incorrectos."
     },
     {
       "id": "h-c1597e84",
@@ -245,10 +255,12 @@
       "tr": "Dónde se detiene: el descriptor de un record es estricto por defecto. Confirma los campos declarados y rechaza un valor que lleve claves no declaradas (pon <code>@open</code> en el tipo para permitir extras). Los tipos record tienen descriptor, también los genéricos, así que <code>Paginated&lt;User&gt;</code> comprueba cada elemento como un <code>User</code>, y el descriptor de una unión etiquetada comprueba la etiqueta y luego los campos del payload de esa variante."
     },
     {
-      "id": "h-9ae0aa14",
+      "id": "h-ae27173f",
       "kind": "html",
-      "en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so instead of implying a guarantee it can't make.",
-      "tr": "Lo que todavía no tiene uno es una unión etiquetada genérica (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> no tiene <code>Box.parse</code>), ni un tipo importado de un <code>.d.ts</code> al que solo haces referencia. Cuando una comprobación solo puede demostrar parte de una forma, el compilador lo dice en lugar de dar a entender una garantía que no puede ofrecer."
+      "en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so.",
+      "tr": "",
+      "was_en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so instead of implying a guarantee it can't make.",
+      "was_tr": "Lo que todavía no tiene uno es una unión etiquetada genérica (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> no tiene <code>Box.parse</code>), ni un tipo importado de un <code>.d.ts</code> al que solo haces referencia. Cuando una comprobación solo puede demostrar parte de una forma, el compilador lo dice en lugar de dar a entender una garantía que no puede ofrecer."
     },
     {
       "id": "h-7f6e1258",
@@ -275,10 +287,12 @@
       "tr": "Detalles <span class=\"hint\">match sobre números y strings</span>"
     },
     {
-      "id": "h-2121973b",
+      "id": "h-38e8126f",
       "kind": "html",
-      "en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. And it isn't only unions: matching a <code>number</code> or <code>string</code> on literal values requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
-      "tr": "El caso nuevo no puede caer sin avisar en <code>undefined</code> como hace una rama de <code>switch</code> olvidada. Y no son solo las uniones: hacer match de un <code>number</code> o un <code>string</code> sobre valores literales exige un <code>else</code> (<code>E0218</code>), porque esos dominios no tienen límite y un conjunto de literales nunca puede estar completo."
+      "en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. Matching a <code>number</code> or <code>string</code> on literal values also requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
+      "tr": "",
+      "was_en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. And it isn't only unions: matching a <code>number</code> or <code>string</code> on literal values requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
+      "was_tr": "El caso nuevo no puede caer sin avisar en <code>undefined</code> como hace una rama de <code>switch</code> olvidada. Y no son solo las uniones: hacer match de un <code>number</code> o un <code>string</code> sobre valores literales exige un <code>else</code> (<code>E0218</code>), porque esos dominios no tienen límite y un conjunto de literales nunca puede estar completo."
     },
     {
       "id": "h-85b49cf2",
@@ -293,10 +307,12 @@
       "tr": "Una función que puede fallar devuelve <code>Result&lt;T, E&gt;</code>. Lo manejas con <code>match</code>, o lo propagas con el operador <code>?</code>, y el tipo de error tiene que encajar (no hay conversiones implícitas que oculten una discrepancia)."
     },
     {
-      "id": "h-51e3ca2c",
+      "id": "h-a8935aab",
       "kind": "html",
-      "en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "tr": "Ignora un <code>Result</code> por completo (llama a la función por su efecto y descarta lo que devolvió) y Glyph te avisa (<code>E0217</code>), porque un error descartado es un fallo que se traga. Lo silencias a propósito con <code>let _ = ...</code>, nunca por accidente."
+      "en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>.",
+      "tr": "",
+      "was_en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>, never by accident.",
+      "was_tr": "Ignora un <code>Result</code> por completo (llama a la función por su efecto y descarta lo que devolvió) y Glyph te avisa (<code>E0217</code>), porque un error descartado es un fallo que se traga. Lo silencias a propósito con <code>let _ = ...</code>, nunca por accidente."
     },
     {
       "id": "h-bc93cc11",
@@ -305,22 +321,28 @@
       "tr": "<span class=\"ex-label\">05</span> Hasta los datos personales van en el tipo"
     },
     {
-      "id": "h-559df4dc",
+      "id": "h-e468a7df",
       "kind": "html",
-      "en": "The same \"make it the compiler's job, not a convention\" instinct reaches all the way to sensitive data. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "El mismo instinto de \"que sea trabajo del compilador, no una convención\" llega hasta los datos sensibles. Pon <code>@redact</code> en un tipo y su descriptor gana un <code>redact()</code> que enmascara esos campos, así que un <code>json.stringify(User.redact(u))</code> despistado no puede filtrarlos."
+      "en": "Sensitive data gets the same treatment. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "tr": "",
+      "was_en": "The same \"make it the compiler's job, not a convention\" instinct reaches all the way to sensitive data. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "was_tr": "El mismo instinto de \"que sea trabajo del compilador, no una convención\" llega hasta los datos sensibles. Pon <code>@redact</code> en un tipo y su descriptor gana un <code>redact()</code> que enmascara esos campos, así que un <code>json.stringify(User.redact(u))</code> despistado no puede filtrarlos."
     },
     {
-      "id": "h-e0c731d9",
+      "id": "h-6d68b860",
       "kind": "html",
-      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently protects nothing.",
-      "tr": "Nombra un campo que el tipo no tiene y es un error de compilación (<code>E0219</code>), no un enmascarado que sin avisar no protege nada."
+      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
+      "tr": "",
+      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently protects nothing.",
+      "was_tr": "Nombra un campo que el tipo no tiene y es un error de compilación (<code>E0219</code>), no un enmascarado que sin avisar no protege nada."
     },
     {
-      "id": "h-725757af",
+      "id": "h-bad6bf8f",
       "kind": "html",
-      "en": "Five different failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
-      "tr": "Cinco modos de fallo distintos (entrada sin comprobar, un caso olvidado, un error descartado, un secreto filtrado, una clave sin validar) y en todos el arreglo tiene la misma forma: <strong>el compilador se niega a fingir.</strong>"
+      "en": "Five failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
+      "tr": "",
+      "was_en": "Five different failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
+      "was_tr": "Cinco modos de fallo distintos (entrada sin comprobar, un caso olvidado, un error descartado, un secreto filtrado, una clave sin validar) y en todos el arreglo tiene la misma forma: <strong>el compilador se niega a fingir.</strong>"
     },
     {
       "id": "h-ee1644b5",
@@ -329,10 +351,12 @@
       "tr": "Cómo se aplica, y dónde se detiene la garantía"
     },
     {
-      "id": "h-c91b558b",
+      "id": "h-1e807482",
       "kind": "html",
-      "en": "Being precise, because the difference matters: Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
-      "tr": "Siendo precisos, porque la diferencia importa: Glyph es un <strong>dialecto estricto y obligatorio sobre <code>tsc</code></strong>, no un verificador independiente."
+      "en": "Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
+      "tr": "",
+      "was_en": "Being precise, because the difference matters: Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
+      "was_tr": "Siendo precisos, porque la diferencia importa: Glyph es un <strong>dialecto estricto y obligatorio sobre <code>tsc</code></strong>, no un verificador independiente."
     },
     {
       "id": "h-540f13a2",
@@ -347,10 +371,12 @@
       "tr": "<b>Se aplica a través de tsc</b>El resto de la compatibilidad de tipos la aplica generando TypeScript y ejecutando <code>tsc --strict</code>, que hace fallar el build."
     },
     {
-      "id": "h-afd82d3a",
+      "id": "h-f6ee0f6c",
       "kind": "html",
-      "en": "The wedge is that these checks are the <em>language</em>, not opt-in lint the agent can disable, not that Glyph re-implements a type checker.",
-      "tr": "La cuña es que estas comprobaciones son el <em>lenguaje</em>, no un lint opcional que el agente puede desactivar, no que Glyph reimplemente un type checker."
+      "en": "The wedge is that these checks belong to the <em>language</em>, so an agent can't disable them the way it can switch off a lint rule.",
+      "tr": "",
+      "was_en": "The wedge is that these checks are the <em>language</em>, not opt-in lint the agent can disable, not that Glyph re-implements a type checker.",
+      "was_tr": "La cuña es que estas comprobaciones son el <em>lenguaje</em>, no un lint opcional que el agente puede desactivar, no que Glyph reimplemente un type checker."
     },
     {
       "id": "h-d0732969",
@@ -359,22 +385,28 @@
       "tr": "Historia <span class=\"hint\">límites cerrados en la 0.1.10, validación profunda de genéricos</span>"
     },
     {
-      "id": "h-c25c2286",
+      "id": "h-d5e73339",
       "kind": "html",
-      "en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every honest generic emits with no cast at all. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
-      "tr": "Dos límites anteriores de esta sección se cerraron en la 0.1.10. El emisor antes insertaba un cast de retorno comprobado-por-Glyph-y-no-por-<code>tsc</code> en <em>todas</em> las funciones genéricas; ahora solo aparece donde un combinador de validadores construye un valor de un tipo derivado de una forma (<code>infer_output&lt;Shape&gt;</code>), y cualquier genérico honesto se genera sin ningún cast. Y ya no se confía en el tipo de salida de un validador: <code>infer_output</code> lo deriva de la forma que pasas, y <code>tsc</code> comprueba tu anotación contra él: una forma a la que le falta un campo del tipo que afirmas ahora no compila."
+      "en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every other generic emits with no cast. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
+      "tr": "",
+      "was_en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every honest generic emits with no cast at all. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
+      "was_tr": "Dos límites anteriores de esta sección se cerraron en la 0.1.10. El emisor antes insertaba un cast de retorno comprobado-por-Glyph-y-no-por-<code>tsc</code> en <em>todas</em> las funciones genéricas; ahora solo aparece donde un combinador de validadores construye un valor de un tipo derivado de una forma (<code>infer_output&lt;Shape&gt;</code>), y cualquier genérico honesto se genera sin ningún cast. Y ya no se confía en el tipo de salida de un validador: <code>infer_output</code> lo deriva de la forma que pasas, y <code>tsc</code> comprueba tu anotación contra él: una forma a la que le falta un campo del tipo que afirmas ahora no compila."
     },
     {
-      "id": "h-84808e67",
+      "id": "h-5fc343ac",
       "kind": "html",
-      "en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>, not just for presence.",
-      "tr": "Los tipos genéricos ahora también validan en profundidad: un descriptor de <code>Paginated&lt;User&gt;</code> comprueba cada elemento <em>como un <code>User</code></em>, no solo que exista."
+      "en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>.",
+      "tr": "",
+      "was_en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>, not just for presence.",
+      "was_tr": "Los tipos genéricos ahora también validan en profundidad: un descriptor de <code>Paginated&lt;User&gt;</code> comprueba cada elemento <em>como un <code>User</code></em>, no solo que exista."
     },
     {
-      "id": "h-20559d87",
+      "id": "h-de45c35f",
       "kind": "html",
-      "en": "One edge remains, named plainly: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. That boundary is deliberate (a type Glyph didn't emit can't promise runtime validation) and materializing it closes it.",
-      "tr": "Queda un límite, dicho claramente: un tipo <em>importado</em> de un <code>.d.ts</code> externo al que solo haces referencia no lleva descriptor hasta que lo materializas con <code>glyph gen dts</code>, así que de un campo de ese tipo se comprueba que exista, no su forma. Esa frontera es deliberada (un tipo que Glyph no generó no puede prometer validación en tiempo de ejecución) y materializarlo la cierra."
+      "en": "One edge remains: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. The boundary is deliberate, because a type Glyph didn't emit can't promise runtime validation. Materializing the type closes it.",
+      "tr": "",
+      "was_en": "One edge remains, named plainly: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. That boundary is deliberate (a type Glyph didn't emit can't promise runtime validation) and materializing it closes it.",
+      "was_tr": "Queda un límite, dicho claramente: un tipo <em>importado</em> de un <code>.d.ts</code> externo al que solo haces referencia no lleva descriptor hasta que lo materializas con <code>glyph gen dts</code>, así que de un campo de ese tipo se comprueba que exista, no su forma. Esa frontera es deliberada (un tipo que Glyph no generó no puede prometer validación en tiempo de ejecución) y materializarlo la cierra."
     },
     {
       "id": "h-71727b66",
@@ -383,16 +415,20 @@
       "tr": "El benchmark: en camino"
     },
     {
-      "id": "h-d5addd8d",
+      "id": "h-011d8f68",
       "kind": "html",
-      "en": "This claim is empirical, so we intend to measure it: take a corpus of real agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one actually catches.",
-      "tr": "Esta afirmación es empírica, así que pensamos medirla: tomar un corpus de cambios reales escritos por agentes, pasar cada uno por <code>tsc --strict</code> y por Glyph, y contar lo que detecta realmente cada uno."
+      "en": "This claim is empirical, so we intend to measure it: take a corpus of agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one catches.",
+      "tr": "",
+      "was_en": "This claim is empirical, so we intend to measure it: take a corpus of real agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one actually catches.",
+      "was_tr": "Esta afirmación es empírica, así que pensamos medirla: tomar un corpus de cambios reales escritos por agentes, pasar cada uno por <code>tsc --strict</code> y por Glyph, y contar lo que detecta realmente cada uno."
     },
     {
-      "id": "h-3d020067",
+      "id": "h-ba756215",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so there are no numbers to report. The chart below is a placeholder, and it fills in with real data the moment there is real usage.",
-      "tr": "Glyph todavía no se usa en el mundo real, así que no hay cifras que dar. El gráfico de abajo es un marcador de posición, y se rellenará con datos reales en cuanto haya uso real."
+      "en": "Glyph isn't in production use yet, so there are no numbers to report. The chart below is a placeholder until there is usage to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so there are no numbers to report. The chart below is a placeholder, and it fills in with real data the moment there is real usage.",
+      "was_tr": "Glyph todavía no se usa en el mundo real, así que no hay cifras que dar. El gráfico de abajo es un marcador de posición, y se rellenará con datos reales en cuanto haya uso real."
     },
     {
       "id": "h-53997b9b",
@@ -425,16 +461,20 @@
       "tr": "tsc --strict"
     },
     {
-      "id": "h-179d799d",
+      "id": "h-f87cccb3",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs real Glyph usage to draw from. We'll publish the numbers (whatever they are) here as soon as they exist.",
-      "tr": "<span class=\"h\">Todavía sin medir</span> La metodología está definida; el corpus necesita uso real de Glyph del que sacar datos. Publicaremos aquí las cifras (sean cuales sean) en cuanto existan."
+      "en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs Glyph usage to draw from. We'll publish the numbers here, whatever they are.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs real Glyph usage to draw from. We'll publish the numbers (whatever they are) here as soon as they exist.",
+      "was_tr": "<span class=\"h\">Todavía sin medir</span> La metodología está definida; el corpus necesita uso real de Glyph del que sacar datos. Publicaremos aquí las cifras (sean cuales sean) en cuanto existan."
     },
     {
-      "id": "h-487c6fec",
+      "id": "h-4a77dd51",
       "kind": "html",
-      "en": "None of this is bought with ceremony. There are no proof annotations, no contracts, no verifier to satisfy. The code above is just ordinary Glyph. Verifiability isn't a feature you turn on; it's what's left once the ways to lie are gone.",
-      "tr": "Nada de esto se paga con ceremonia. No hay anotaciones de prueba, ni contratos, ni un verificador al que satisfacer. El código de arriba es Glyph normal. La verificabilidad no es una característica que se activa; es lo que queda cuando desaparecen las formas de mentir."
+      "en": "None of this needs ceremony. The code above is ordinary Glyph, with no proof annotations and no contracts. Verifiability is what's left once the ways to lie are gone.",
+      "tr": "",
+      "was_en": "None of this is bought with ceremony. There are no proof annotations, no contracts, no verifier to satisfy. The code above is just ordinary Glyph. Verifiability isn't a feature you turn on; it's what's left once the ways to lie are gone.",
+      "was_tr": "Nada de esto se paga con ceremonia. No hay anotaciones de prueba, ni contratos, ni un verificador al que satisfacer. El código de arriba es Glyph normal. La verificabilidad no es una característica que se activa; es lo que queda cuando desaparecen las formas de mentir."
     },
     {
       "id": "h-ea1f5d16",
@@ -449,10 +489,12 @@
       "tr": "Dentro de un programa se acercan. <code>strict</code>, <code>noUncheckedIndexedAccess</code> y una regla contra el <code>any</code> explícito detectan casi todo lo que un agente colaría de otro modo. Se detienen en los bordes."
     },
     {
-      "id": "h-62c1627b",
+      "id": "h-75bb5adc",
       "kind": "html",
-      "en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused rather than trusted.",
-      "tr": "<b>En la frontera</b><code>JSON.parse(body) as User</code> compila con cualquier configuración que exista, y el arreglo habitual, un schema de zod, es una segunda descripción de <code>User</code> que hay que mantener sincronizada con la primera a mano. En Glyph el tipo es el validador: <code>json.parse&lt;User&gt;(body)</code> se comprueba contra el propio <code>User</code>, y un tipo que Glyph no puede comprobar en tiempo de ejecución se rechaza en lugar de darse por bueno."
+      "en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused.",
+      "tr": "",
+      "was_en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused rather than trusted.",
+      "was_tr": "<b>En la frontera</b><code>JSON.parse(body) as User</code> compila con cualquier configuración que exista, y el arreglo habitual, un schema de zod, es una segunda descripción de <code>User</code> que hay que mantener sincronizada con la primera a mano. En Glyph el tipo es el validador: <code>json.parse&lt;User&gt;(body)</code> se comprueba contra el propio <code>User</code>, y un tipo que Glyph no puede comprobar en tiempo de ejecución se rechaza en lugar de darse por bueno."
     },
     {
       "id": "h-4e201e12",

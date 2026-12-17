@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/vs-tooled-ts/index.html",
   "locale": "ko",
-  "source_hash": "559287c196f5e0cc",
+  "source_hash": "5df5217f208f18e3",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "자세히 <span class=\"hint\">에이전트가 eslint를 지나쳐 쓸 수 있는 것</span>"
     },
     {
-      "id": "h-c40024ce",
+      "id": "h-c6656970",
       "kind": "html",
-      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "eslint 설정은 에이전트가 그것을 <em>거쳐 가는</em> 코드만 보호하며, 에이전트는 <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>을 쓰거나 그냥 <code>.exhaustive()</code>를 잊을 수 있고, 그래도 컴파일되고 병합됩니다."
+      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "tr": "",
+      "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "was_tr": "eslint 설정은 에이전트가 그것을 <em>거쳐 가는</em> 코드만 보호하며, 에이전트는 <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>을 쓰거나 그냥 <code>.exhaustive()</code>를 잊을 수 있고, 그래도 컴파일되고 병합됩니다."
     },
     {
       "id": "h-351a8ad8",
@@ -191,10 +193,12 @@
       "tr": "<b>zod: 스키마가 먼저</b>zod는 기준을 뒤집습니다. <em>스키마</em>를 작성하고 거기서 타입을 끌어낸 다음, 타입, 스키마, 직렬화 코드를 직접 맞춰 둬야 합니다."
     },
     {
-      "id": "h-c2556156",
+      "id": "h-5e82ff31",
       "kind": "html",
-      "en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "<b>어긋남이 들어오는 곳</b>이를 맞추는 곳이 바로 에이전트가 어긋남을 만드는 곳입니다. 타입에서는 필드 이름을 바꾸고 스키마에서는 바꾸지 않아도 둘 다 컴파일됩니다."
+      "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "tr": "",
+      "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "was_tr": "<b>어긋남이 들어오는 곳</b>이를 맞추는 곳이 바로 에이전트가 어긋남을 만드는 곳입니다. 타입에서는 필드 이름을 바꾸고 스키마에서는 바꾸지 않아도 둘 다 컴파일됩니다."
     },
     {
       "id": "h-e7c43b4b",
@@ -290,17 +294,13 @@
       "id": "h-e1b345ac",
       "kind": "html",
       "en": "Details <span class=\"hint\">Other TypeScript alternatives</span>",
-      "tr": "자세히 <span class=\"hint\">다른 TypeScript 대안</span>",
-      "was_en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
-      "was_tr": "자세히 <span class=\"hint\">ReScript, Gleam, Elm</span>"
+      "tr": "자세히 <span class=\"hint\">다른 TypeScript 대안</span>"
     },
     {
       "id": "h-78417318",
       "kind": "html",
       "en": "If you are open to leaving TypeScript altogether, the <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.",
-      "tr": "TypeScript를 아예 떠날 생각이 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a> 페이지에서 Flow, ReScript, Elm, Dart 등을 나란히 놓고 Glyph를 그중 한 행으로 비교합니다.",
-      "was_en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
-      "was_tr": "TypeScript를 떠나 JavaScript로 컴파일되는 더 오래된 타입 언어로 갈 생각이 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">왜 ReScript, Gleam, Elm이 아닌가요?</a>에서 Glyph와 비교합니다."
+      "tr": "TypeScript를 아예 떠날 생각이 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a> 페이지에서 Flow, ReScript, Elm, Dart 등을 나란히 놓고 Glyph를 그중 한 행으로 비교합니다."
     },
     {
       "id": "h-b55f380c",

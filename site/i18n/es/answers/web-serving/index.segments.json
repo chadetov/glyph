@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/web-serving/index.html",
   "locale": "es",
-  "source_hash": "2b27bbc04709f35e",
+  "source_hash": "2da5c9f5f1f193a3",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "Cada respuesta lleva cabeceras"
     },
     {
-      "id": "h-63e976c0",
+      "id": "h-57e426e9",
       "kind": "html",
-      "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
-      "tr": "<code>Response</code> lleva un <code>headers: Record&lt;string, string&gt;</code> obligatorio. Obligatorio, no opcional: cada constructor lo rellena, así que leer <code>resp.headers</code> nunca necesita comprobar si falta, y el canal no se puede olvidar."
+      "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Every constructor fills it in, so reading <code>resp.headers</code> needs no absence check.",
+      "tr": "",
+      "was_en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
+      "was_tr": "<code>Response</code> lleva un <code>headers: Record&lt;string, string&gt;</code> obligatorio. Obligatorio, no opcional: cada constructor lo rellena, así que leer <code>resp.headers</code> nunca necesita comprobar si falta, y el canal no se puede olvidar."
     },
     {
       "id": "h-c203e854",
@@ -179,10 +181,12 @@
       "tr": "<b>Una respuesta nueva, no una modificación</b><code>with_header(resp, \"cache-control\", \"no-store\")</code> devuelve una respuesta nueva en lugar de modificar una existente, porque Glyph no permite modificar campos de records."
     },
     {
-      "id": "h-3d6a66c4",
+      "id": "h-a0acc4dd",
       "kind": "html",
-      "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
-      "tr": "<b>Comprobado en Glyph</b>El type checker sabe que los tres constructores devuelven un <code>Response</code>, así que un handler cuyo tipo de retorno declarado dice <code>Result&lt;Response, string&gt;</code> se comprueba en Glyph, no con <code>tsc</code> sobre la salida generada."
+      "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph.",
+      "tr": "",
+      "was_en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
+      "was_tr": "<b>Comprobado en Glyph</b>El type checker sabe que los tres constructores devuelven un <code>Response</code>, así que un handler cuyo tipo de retorno declarado dice <code>Result&lt;Response, string&gt;</code> se comprueba en Glyph, no con <code>tsc</code> sobre la salida generada."
     },
     {
       "id": "h-0c451afb",
@@ -233,10 +237,12 @@
       "tr": "Cabeceras de la petición, parámetros de la query, segmentos de la ruta y el cuerpo en bruto a la entrada"
     },
     {
-      "id": "h-524136e0",
+      "id": "h-6e39a08b",
       "kind": "html",
-      "en": "The client reports the response headers it received.",
-      "tr": "El cliente informa de las cabeceras de respuesta que recibió."
+      "en": "The client is <code>std/fetch</code>, which loads in a browser page as well as under node, with a deadline on every request and the response headers it received. <code>std/http</code> keeps the same client names for programs already written against it.",
+      "tr": "",
+      "was_en": "The client reports the response headers it received.",
+      "was_tr": "El cliente informa de las cabeceras de respuesta que recibió."
     },
     {
       "id": "h-b63a305d",
@@ -263,10 +269,12 @@
       "tr": "La codificación con porcentajes es el hueco que muestra el fragmento de arriba: <code>form</code> decodifica el cuerpo de un formulario, pero no hay <code>encode_component</code> para construir una URL, así que el acortador escribe el suyo."
     },
     {
-      "id": "h-84527f52",
+      "id": "h-60741e90",
       "kind": "html",
-      "en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
-      "tr": "También faltan en el lado del cliente: un timeout, una política de redirecciones, <code>head</code> y la URL final a la que llevó una redirección."
+      "en": "No example app reads its data through <code>std/fetch</code> in a browser yet. The React reference app that will is not in the repository.",
+      "tr": "",
+      "was_en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
+      "was_tr": "También faltan en el lado del cliente: un timeout, una política de redirecciones, <code>head</code> y la URL final a la que llevó una redirección."
     },
     {
       "id": "h-bb1590b8",

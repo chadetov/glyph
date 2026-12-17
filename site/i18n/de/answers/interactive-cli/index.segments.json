@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "de",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b>Ein abschließendes <code>\\r</code> wird entfernt, also bekommst du aus einer CRLF-Datei und einer LF-Datei dieselben Zeilen und debuggst kein unsichtbares Zeichen in einer Windows-Eingabe."
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>Kein abschließender Zeilenumbruch</b>Eine Eingabe, die ohne abschließenden Zeilenumbruch endet, liefert diese letzte Zeile trotzdem einmal vor <code>None</code>, also geht die letzte Zeile einer Datei ohne abschließenden Zeilenumbruch nicht stillschweigend verloren."
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>Kein abschließender Zeilenumbruch</b>Eine Eingabe, die ohne abschließenden Zeilenumbruch endet, liefert diese letzte Zeile trotzdem einmal vor <code>None</code>, also geht die letzte Zeile einer Datei ohne abschließenden Zeilenumbruch nicht stillschweigend verloren."
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "<code>read_line</code>, dann <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code> leert denselben Puffer, also lassen sich die beiden kombinieren: <code>read_line</code> für eine Kopfzeile und dann <code>read_to_string</code> für den Body liefert dir den Rest, keine zweite Kopie und keinen leeren String. Zuerst aufgerufen, gibt es weiterhin das ganze stdin zurück."
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code> leert denselben Puffer, also lassen sich die beiden kombinieren: <code>read_line</code> für eine Kopfzeile und dann <code>read_to_string</code> für den Body liefert dir den Rest, keine zweite Kopie und keinen leeren String. Zuerst aufgerufen, gibt es weiterhin das ganze stdin zurück."
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "Eine Kopfzeile, dann der Body"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "200.000 durchgeleitete Zeilen werden in etwa 20ms gezählt, also ist zeilenweises Lesen kein Kompromiss beim Durchsatz."
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "200.000 durchgeleitete Zeilen werden in etwa 20ms gezählt, also ist zeilenweises Lesen kein Kompromiss beim Durchsatz."
     },
     {
       "id": "h-b55f380c",

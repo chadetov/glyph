@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "th",
-  "source_hash": "7b8c6d4dac416f54",
+  "source_hash": "0a8106ec3673d291",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "นี่คือคำถามที่ยุติธรรมของคนขี้สงสัย: LLM ทำนาย token ถัดไปจากโค้ดจำนวนมหาศาลของภาษาที่มีอยู่ ภาษาที่แทบไม่มีข้อมูลฝึกก็น่าจะเขียนยาก"
     },
     {
-      "id": "h-d9715266",
+      "id": "h-aea35755",
       "kind": "html",
-      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "tr": "คำตอบอยู่ที่โครงสร้าง: Glyph ไม่ได้แปลกประหลาด มันหน้าตาเหมือน TypeScript โมเดลจึงรู้เกือบทั้งหมดอยู่แล้ว ความต่างมีไม่กี่ข้อ นับได้ และแต่ละข้อจะ fail <em>ทันที</em>ตอนคอมไพล์ ไม่ใช่ผ่านไปแบบเงียบๆ"
+      "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
+      "tr": "",
+      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
+      "was_tr": "คำตอบอยู่ที่โครงสร้าง: Glyph ไม่ได้แปลกประหลาด มันหน้าตาเหมือน TypeScript โมเดลจึงรู้เกือบทั้งหมดอยู่แล้ว ความต่างมีไม่กี่ข้อ นับได้ และแต่ละข้อจะ fail <em>ทันที</em>ตอนคอมไพล์ ไม่ใช่ผ่านไปแบบเงียบๆ"
     },
     {
       "id": "h-2f7de78a",
@@ -101,10 +103,12 @@
       "tr": "แก้ได้ในการแก้ครั้งเดียว"
     },
     {
-      "id": "h-40153cf8",
+      "id": "h-5d15431a",
       "kind": "html",
-      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "tr": "error ระบุ construct ของ Glyph และแสดงรูปแบบ การแก้จึงห่างไปแค่การแก้ครั้งเดียว ไม่ต้องขุดซอร์ส ไม่ต้องเดา loop ที่กระชับนี้คือสิ่งที่ชดเชยข้อมูลฝึกที่ขาดไป"
+      "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
+      "tr": "",
+      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
+      "was_tr": "error ระบุ construct ของ Glyph และแสดงรูปแบบ การแก้จึงห่างไปแค่การแก้ครั้งเดียว ไม่ต้องขุดซอร์ส ไม่ต้องเดา loop ที่กระชับนี้คือสิ่งที่ชดเชยข้อมูลฝึกที่ขาดไป"
     },
     {
       "id": "h-28c79279",

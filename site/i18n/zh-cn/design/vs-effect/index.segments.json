@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-effect/index.html",
   "locale": "zh-cn",
-  "source_hash": "f62ac4a8fc9859e6",
+  "source_hash": "031a8860edb75775",
   "segments": [
     {
       "id": "title",
@@ -251,10 +251,12 @@
       "tr": "Glyph 能做而库做不到的事"
     },
     {
-      "id": "h-bd1481c3",
+      "id": "h-ec143240",
       "kind": "html",
-      "en": "A language decides what can be written. Glyph has no <code>any</code>, no cast, no non-null assertion and no comment that silences an error, and every <code>match</code> over a union has to cover every case. Records and unions carry a runtime check generated from the declaration, so <code>json.parse&lt;User&gt;(body)</code> validates. Effect's Schema also derives a type from one description (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> in <a href=\"https://effect.website/docs/schema/introduction/\">its introduction</a>), so the type and the validator don't drift there either; what differs is that nothing in TypeScript makes a codebase use it. The compiler also answers questions about a program for an agent, such as what a change will break, <a href=\"/agents/\">over MCP or the command line</a>.",
-      "tr": "语言决定了什么能写出来。Glyph 没有 <code>any</code>，没有类型断言，没有非空断言，也没有能屏蔽错误的注释，而且对联合类型的每个 <code>match</code> 都必须覆盖每种情况。记录和联合类型带有根据声明生成的运行时检查，所以 <code>json.parse&lt;User&gt;(body)</code> 会做校验。Effect 的 Schema 也是从一份描述推导出类型（见<a href=\"https://effect.website/docs/schema/introduction/\">它的介绍</a>中的 <code>Schema.Schema.Type&lt;typeof Person&gt;</code>），所以在那里类型和校验器也不会出现偏差；区别在于，TypeScript 中没有任何东西强制代码库使用它。编译器还能为智能体回答关于程序的问题，比如某个改动会破坏什么，<a href=\"/agents/\">通过 MCP 或命令行</a>都可以。"
+      "en": "A language decides what can be written. Glyph has no <code>any</code>, no cast, no non-null assertion and no comment that silences an error, and every <code>match</code> over a union has to cover every case. Records and unions carry a runtime check generated from the declaration, so <code>json.parse&lt;User&gt;(body)</code> validates. Effect's Schema also derives a type from one description (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> in <a href=\"https://effect.website/docs/schema/introduction/\">its introduction</a>), so the type and the validator stay in step there too. The difference is that nothing in TypeScript makes a codebase use it. The compiler also answers questions about a program for an agent, such as what a change will break, <a href=\"/agents/\">over MCP or the command line</a>.",
+      "tr": "",
+      "was_en": "A language decides what can be written. Glyph has no <code>any</code>, no cast, no non-null assertion and no comment that silences an error, and every <code>match</code> over a union has to cover every case. Records and unions carry a runtime check generated from the declaration, so <code>json.parse&lt;User&gt;(body)</code> validates. Effect's Schema also derives a type from one description (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> in <a href=\"https://effect.website/docs/schema/introduction/\">its introduction</a>), so the type and the validator don't drift there either; what differs is that nothing in TypeScript makes a codebase use it. The compiler also answers questions about a program for an agent, such as what a change will break, <a href=\"/agents/\">over MCP or the command line</a>.",
+      "was_tr": "语言决定了什么能写出来。Glyph 没有 <code>any</code>，没有类型断言，没有非空断言，也没有能屏蔽错误的注释，而且对联合类型的每个 <code>match</code> 都必须覆盖每种情况。记录和联合类型带有根据声明生成的运行时检查，所以 <code>json.parse&lt;User&gt;(body)</code> 会做校验。Effect 的 Schema 也是从一份描述推导出类型（见<a href=\"https://effect.website/docs/schema/introduction/\">它的介绍</a>中的 <code>Schema.Schema.Type&lt;typeof Person&gt;</code>），所以在那里类型和校验器也不会出现偏差；区别在于，TypeScript 中没有任何东西强制代码库使用它。编译器还能为智能体回答关于程序的问题，比如某个改动会破坏什么，<a href=\"/agents/\">通过 MCP 或命令行</a>都可以。"
     },
     {
       "id": "h-3b2c6b8a",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "tr",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b>Sondaki <code>\\r</code> kaldırılır; böylece CRLF ve LF dosyaları size aynı satırları verir ve Windows girdisinde görünmez bir karakterle uğraşmazsınız."
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>Son satır sonu yok</b>Son satır sonu olmadan biten girdi, <code>None</code>'dan önce o son satırı bir kez döndürür; böylece sonunda satır sonu olmayan bir dosyanın son satırı sessizce kaybolmaz."
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>Son satır sonu yok</b>Son satır sonu olmadan biten girdi, <code>None</code>'dan önce o son satırı bir kez döndürür; böylece sonunda satır sonu olmayan bir dosyanın son satırı sessizce kaybolmaz."
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "Önce <code>read_line</code>, sonra <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code> aynı tamponu boşaltır, yani ikisi birlikte kullanılabilir: başlık için <code>read_line</code> ve ardından gövde için <code>read_to_string</code>, size ikinci bir kopya ya da boş bir string değil, geri kalanını verir. Önce çağrılırsa yine stdin'in tamamını döndürür."
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code> aynı tamponu boşaltır, yani ikisi birlikte kullanılabilir: başlık için <code>read_line</code> ve ardından gövde için <code>read_to_string</code>, size ikinci bir kopya ya da boş bir string değil, geri kalanını verir. Önce çağrılırsa yine stdin'in tamamını döndürür."
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "Bir başlık satırı, ardından gövde"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "Pipe ile gelen 200.000 satır yaklaşık 20ms'de sayılır; yani satır satır okumak bir verim kaybı değildir."
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "Pipe ile gelen 200.000 satır yaklaşık 20ms'de sayılır; yani satır satır okumak bir verim kaybı değildir."
     },
     {
       "id": "h-b55f380c",

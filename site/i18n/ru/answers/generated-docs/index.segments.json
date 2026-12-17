@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ru",
-  "source_hash": "8d2bd6fa2a007b46",
+  "source_hash": "5b41de10ed41c906",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "Ссылка на этот раздел"
     },
     {
-      "id": "h-ca6074b0",
+      "id": "h-a932e6a3",
       "kind": "html",
-      "en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
-      "tr": "Вопрос не риторический, потому что раньше правдивый ответ был «вручную, и да»."
+      "en": "Until recently, the answer was \"written by hand, and yes.\"",
+      "tr": "",
+      "was_en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
+      "was_tr": "Вопрос не риторический, потому что раньше правдивый ответ был «вручную, и да»."
     },
     {
       "id": "h-af97880e",
@@ -227,10 +229,12 @@
       "tr": "Подробнее <span class=\"hint\">как делятся экспорты</span>"
     },
     {
-      "id": "h-75da957e",
+      "id": "h-9756011c",
       "kind": "html",
-      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Экспорты делятся на три группы, и никогда на две: 155 сигнатур смоделированы во всех позициях, у 58 на месте типа параметра стоит <code>?</code>, они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось, а у 154 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
+      "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "",
+      "was_en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "was_tr": "Экспорты делятся на три группы, и никогда на две: 155 сигнатур смоделированы во всех позициях, у 58 на месте типа параметра стоит <code>?</code>, они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось, а у 154 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +243,12 @@
       "tr": "История <span class=\"hint\">зачем существует <code>duplicate_numbers</code></span>"
     },
     {
-      "id": "h-b6f58abf",
+      "id": "h-6aa53742",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "<code>duplicate_numbers</code> существует потому, что генератор читает собственный список спецификации, и при первом запуске он нашёл два разных решения с одним номером D43 и напечатал <code>\"duplicate_numbers\": [43]</code>. Он сообщает о коллизии, а не устраняет дубликат, и только так о ней кто-то узнал. Ничто в компиляторе не опирается на номер D, так что ни одна программа не пострадала; пострадал читатель, переходящий по ссылке. Это исправлено: D43 это правило <code>mut</code> через <code>await</code>, а <code>never</code> это D47, так что список возвращается пустым. Сегодня решений 80, от D1 до D100."
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "",
+      "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "was_tr": "<code>duplicate_numbers</code> существует потому, что генератор читает собственный список спецификации, и при первом запуске он нашёл два разных решения с одним номером D43 и напечатал <code>\"duplicate_numbers\": [43]</code>. Он сообщает о коллизии, а не устраняет дубликат, и только так о ней кто-то узнал. Ничто в компиляторе не опирается на номер D, так что ни одна программа не пострадала; пострадал читатель, переходящий по ссылке. Это исправлено: D43 это правило <code>mut</code> через <code>await</code>, а <code>never</code> это D47, так что список возвращается пустым. Сегодня решений 80, от D1 до D100."
     },
     {
       "id": "h-8539cac7",
@@ -257,10 +263,12 @@
       "tr": "Негативный корпус компилятора это набор программ, которые должны падать, с кодом, который каждая должна вызвать. Раньше его видел только <code>cargo test</code>."
     },
     {
-      "id": "h-5743f0ef",
+      "id": "h-777c0f0b",
       "kind": "html",
-      "en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
-      "tr": "Агент, который изучает, что отклоняет правило, это именно тот читатель, для которого корпус писался, поэтому теперь он отвечает, а каждый случай компилируется в момент запроса, так что диагностика рядом с ним выдана именно этим компилятором."
+      "en": "An agent learning what a rule refuses is the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "tr": "",
+      "was_en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "was_tr": "Агент, который изучает, что отклоняет правило, это именно тот читатель, для которого корпус писался, поэтому теперь он отвечает, а каждый случай компилируется в момент запроса, так что диагностика рядом с ним выдана именно этим компилятором."
     },
     {
       "id": "h-eb5a2b6c",
@@ -275,10 +283,12 @@
       "tr": "Подробнее <span class=\"hint\">покрытие и корпус <code>catches/</code></span>"
     },
     {
-      "id": "h-b6a24747",
+      "id": "h-18862628",
       "kind": "html",
-      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "Без кода команда перечисляет 172 случаев по 65 из 97 кодов в 0.1.229 и называет 32 кода, у которых случаев нет, а не оставляет вас выводить покрытие из того, что вернулось. Второй корпус, <code>catches/</code>, сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, и такие пары возвращаются в том же ответе, где они есть. Оба корпуса встраиваются прямо из своих каталогов, так что случай, добавленный в любой из них, попадает в ответ без второй правки, о которой надо помнить."
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "",
+      "was_en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "was_tr": "Без кода команда перечисляет 172 случаев по 65 из 97 кодов в 0.1.229 и называет 32 кода, у которых случаев нет, а не оставляет вас выводить покрытие из того, что вернулось. Второй корпус, <code>catches/</code>, сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, и такие пары возвращаются в том же ответе, где они есть. Оба корпуса встраиваются прямо из своих каталогов, так что случай, добавленный в любой из них, попадает в ответ без второй правки, о которой надо помнить."
     },
     {
       "id": "h-94746f75",
@@ -323,10 +333,12 @@
       "tr": "Подробнее <span class=\"hint\">две находки при компиляции документов</span>"
     },
     {
-      "id": "h-10fd6248",
+      "id": "h-2a88b066",
       "kind": "html",
-      "en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
-      "tr": "Компиляция документов нашла две вещи, которые чтение никогда бы не нашло. Тройной обратный апостроф внутри строки читался как открытие блока, так что 250 строк считались одним фрагментом и ничего внутри них не проверялось. А рабочий пример сервера в справочнике по стандартной библиотеке вызывал <code>http.serve</code>, которую <code>std/http</code> не экспортирует. Функция называется <code>listen</code>."
+      "en": "Compiling the documents found two things that reading them had missed. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "tr": "",
+      "was_en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "was_tr": "Компиляция документов нашла две вещи, которые чтение никогда бы не нашло. Тройной обратный апостроф внутри строки читался как открытие блока, так что 250 строк считались одним фрагментом и ничего внутри них не проверялось. А рабочий пример сервера в справочнике по стандартной библиотеке вызывал <code>http.serve</code>, которую <code>std/http</code> не экспортирует. Функция называется <code>listen</code>."
     },
     {
       "id": "h-f2abc397",
@@ -341,10 +353,12 @@
       "tr": "Одиннадцать инструментов MCP раньше несли всё своё руководство в ответе <code>tools/list</code>, за который платит каждая сессия при подключении: 31 446 байт описаний в ответе на 45 509 байт. Теперь те же одиннадцать инструментов несут 8 627 байт в ответе на 20 386 байт."
     },
     {
-      "id": "h-06024752",
+      "id": "h-068d0059",
       "kind": "html",
-      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
-      "tr": "Ничего не удалено. Прежний текст хранится дословно, по имени инструмента, и публикуется внутри <code>glyph llms --json</code>, так что контракт, нужный в момент вызова, находится в описании, а остальное доступно одной командой, а не в первом ответе каждой сессии."
+      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away.",
+      "tr": "",
+      "was_en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
+      "was_tr": "Ничего не удалено. Прежний текст хранится дословно, по имени инструмента, и публикуется внутри <code>glyph llms --json</code>, так что контракт, нужный в момент вызова, находится в описании, а остальное доступно одной командой, а не в первом ответе каждой сессии."
     },
     {
       "id": "h-af7632b1",
@@ -461,10 +475,12 @@
       "tr": "В этом документе есть два числа неправильных программ, и они считают разное: 57 из 97 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 65 кодам, потому что читает ещё и отказы в <code>catches/</code>."
     },
     {
-      "id": "h-fe97a2fc",
+      "id": "h-21220580",
       "kind": "html",
-      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их, а не выдумывает пример."
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.",
+      "tr": "",
+      "was_en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "was_tr": "В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их, а не выдумывает пример."
     },
     {
       "id": "h-51020527",
@@ -485,10 +501,12 @@
       "tr": "Из 175, у которых сигнатура есть, у 46 на месте типа параметра всё ещё стоит <code>?</code>."
     },
     {
-      "id": "h-438793a7",
+      "id": "h-8ba5c2ac",
       "kind": "html",
-      "en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
-      "tr": "И документ это снимок, который вы скачиваете, а не сервис: нет слоя поиска, нет эмбеддингов и нет чата поверх него."
+      "en": "The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.",
+      "tr": "",
+      "was_en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
+      "was_tr": "И документ это снимок, который вы скачиваете, а не сервис: нет слоя поиска, нет эмбеддингов и нет чата поверх него."
     }
   ]
 }

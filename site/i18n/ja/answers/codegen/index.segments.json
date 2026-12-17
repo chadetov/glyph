@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/codegen/index.html",
   "locale": "ja",
-  "source_hash": "1458da457ddd2481",
+  "source_hash": "d4ab33a8e86f5352",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "API の仕様から型付きのクライアントとサーバーを生成できるか"
     },
     {
-      "id": "h-b2505a68",
+      "id": "h-e21c9693",
       "kind": "html",
-      "en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit, never a hidden codegen step.",
-      "tr": "できます。<code>glyph gen openapi</code> に OpenAPI の仕様を渡します。<code>--client</code> は型付きの HTTP クライアントを、オペレーションごとに 1 つの関数として出力します。<code>--handlers</code> はサーバースタブと、実際に動く <code>route</code> ディスパッチャを出力します。信頼できる情報源が <code>zod</code> スキーマなら、<code>glyph gen zod</code> が同じことをします。出力はすべて、自分のものとして編集できる<strong>コミットされた、grep できる Glyph</strong> で、隠れたコード生成ステップにはなりません。"
+      "en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit.",
+      "tr": "",
+      "was_en": "Yes. Point <code>glyph gen openapi</code> at an OpenAPI spec: <code>--client</code> emits a typed HTTP client, one function per operation; <code>--handlers</code> emits server stubs and a working <code>route</code> dispatcher. If your source of truth is a <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as <strong>committed, greppable Glyph</strong> you own and edit, never a hidden codegen step.",
+      "was_tr": "できます。<code>glyph gen openapi</code> に OpenAPI の仕様を渡します。<code>--client</code> は型付きの HTTP クライアントを、オペレーションごとに 1 つの関数として出力します。<code>--handlers</code> はサーバースタブと、実際に動く <code>route</code> ディスパッチャを出力します。信頼できる情報源が <code>zod</code> スキーマなら、<code>glyph gen zod</code> が同じことをします。出力はすべて、自分のものとして編集できる<strong>コミットされた、grep できる Glyph</strong> で、隠れたコード生成ステップにはなりません。"
     },
     {
       "id": "h-48772a26",
@@ -131,10 +133,12 @@
       "tr": "手書きの API クライアントと DTO は仕様からずれていきます。このずれは誰にとっても楽しくない種類のバグです。"
     },
     {
-      "id": "h-6b7dbfe2",
+      "id": "h-e094e4cf",
       "kind": "html",
-      "en": "Because Glyph generates <em>real</em> code (typed functions, real <code>type</code> declarations with runtime descriptors), the spec stays the source of truth, and regeneration is an idempotent, reviewable diff, not a black box.",
-      "tr": "Glyph は<em>本物の</em>コード（型付きの関数、実行時ディスクリプタを持つ本物の <code>type</code> 宣言）を生成するので、仕様が信頼できる情報源であり続け、再生成はブラックボックスではなく、冪等でレビューできる差分になります。"
+      "en": "Glyph generates <em>ordinary</em> code: typed functions and <code>type</code> declarations with runtime descriptors. The spec stays the source of truth, and regeneration is an idempotent, reviewable diff.",
+      "tr": "",
+      "was_en": "Because Glyph generates <em>real</em> code (typed functions, real <code>type</code> declarations with runtime descriptors), the spec stays the source of truth, and regeneration is an idempotent, reviewable diff, not a black box.",
+      "was_tr": "Glyph は<em>本物の</em>コード（型付きの関数、実行時ディスクリプタを持つ本物の <code>type</code> 宣言）を生成するので、仕様が信頼できる情報源であり続け、再生成はブラックボックスではなく、冪等でレビューできる差分になります。"
     },
     {
       "id": "h-b367bcb9",
@@ -191,10 +195,12 @@
       "tr": "マッピングするもの"
     },
     {
-      "id": "h-ad738665",
+      "id": "h-19a72336",
       "kind": "html",
-      "en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a real Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
-      "tr": "多相的な<strong>判別可能ユニオン</strong>（OpenAPI の <code>discriminator</code>）は、本物の Glyph のタグ付きユニオンと、生成された <code>parse_&lt;Name&gt;</code> になります。この関数は判別用のプロパティを読み、正しいバリアントとして検証します。"
+      "en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
+      "tr": "",
+      "was_en": "A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>) comes out as a real Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code> that reads the discriminator property and validates into the right variant.",
+      "was_tr": "多相的な<strong>判別可能ユニオン</strong>（OpenAPI の <code>discriminator</code>）は、本物の Glyph のタグ付きユニオンと、生成された <code>parse_&lt;Name&gt;</code> になります。この関数は判別用のプロパティを読み、正しいバリアントとして検証します。"
     },
     {
       "id": "h-aba52bb9",
@@ -215,10 +221,12 @@
       "tr": "足りない点"
     },
     {
-      "id": "h-3721ff3d",
+      "id": "h-6848a784",
       "kind": "html",
-      "en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note rather than a validator that would reject real data. Richer enums are next.",
-      "tr": "生成は通信上の形に忠実なので、よくある 80% をマッピングします。オブジェクト、プリミティブ、配列、参照、省略可能なフィールドと nullable なフィールド（両者は区別されます。nullable なフィールドは <code>Nullable&lt;T&gt;</code> になり、スキーマが必須としていないフィールドには <code>?</code> が付きます。こちらは <code>null</code> を受け付けません）、判別可能ユニオンです。正確に表せないもの（文字列の enum、判別子の<em>ない</em>ユニオン）は、実データを拒否してしまうバリデータを作る代わりに、注記を出力したうえで型を狭めます。より豊かな enum が次の対応対象です。"
+      "en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note, so the validator still accepts valid data. Richer enums are next.",
+      "tr": "",
+      "was_en": "Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the schema does not require gets <code>?</code>, which takes no <code>null</code>), and discriminated unions. It narrows what it can't represent exactly (a string enum, an <em>un</em>discriminated union) with a printed note rather than a validator that would reject real data. Richer enums are next.",
+      "was_tr": "生成は通信上の形に忠実なので、よくある 80% をマッピングします。オブジェクト、プリミティブ、配列、参照、省略可能なフィールドと nullable なフィールド（両者は区別されます。nullable なフィールドは <code>Nullable&lt;T&gt;</code> になり、スキーマが必須としていないフィールドには <code>?</code> が付きます。こちらは <code>null</code> を受け付けません）、判別可能ユニオンです。正確に表せないもの（文字列の enum、判別子の<em>ない</em>ユニオン）は、実データを拒否してしまうバリデータを作る代わりに、注記を出力したうえで型を狭めます。より豊かな enum が次の対応対象です。"
     },
     {
       "id": "h-9bac82eb",
@@ -227,10 +235,12 @@
       "tr": "詳細 <span class=\"hint\">ジェネレータに必要なインストール</span>"
     },
     {
-      "id": "h-48a2aab0",
+      "id": "h-f6dc3c2e",
       "kind": "html",
-      "en": "And the tooling has real dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you exactly what to install if it's missing.",
-      "tr": "また、ツールには実際の依存関係があります。<code>gen dts</code>/<code>gen zod</code> には Node と <code>typescript</code>/<code>zod</code> が必要です。<code>gen dts</code> はどの TypeScript（5、6、7.x のネイティブ移植版）でも動き、まずプロジェクトから解決します。足りないものがあれば、何をインストールすればよいかを正確に教えてくれます。"
+      "en": "The generators have dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you what to install if it's missing.",
+      "tr": "",
+      "was_en": "And the tooling has real dependencies: <code>gen dts</code>/<code>gen zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you exactly what to install if it's missing.",
+      "was_tr": "また、ツールには実際の依存関係があります。<code>gen dts</code>/<code>gen zod</code> には Node と <code>typescript</code>/<code>zod</code> が必要です。<code>gen dts</code> はどの TypeScript（5、6、7.x のネイティブ移植版）でも動き、まずプロジェクトから解決します。足りないものがあれば、何をインストールすればよいかを正確に教えてくれます。"
     },
     {
       "id": "h-9d3f5fa1",
@@ -263,16 +273,20 @@
       "tr": "提供中"
     },
     {
-      "id": "h-46515e67",
+      "id": "h-d5ea932b",
       "kind": "html",
-      "en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a real router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
-      "tr": "<code>glyph gen openapi</code>（型、<code>--client</code>、本物のルーター付きの <code>--handlers</code>）、<code>glyph gen dts</code>、<code>glyph gen zod</code>、そしてソースからすべてを更新する <code>glyph regen</code>。どのコマンドも、コミットされ、ディスクリプタを持ち、冪等に再生成される Glyph を出力します。"
+      "en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a working router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
+      "tr": "",
+      "was_en": "<code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a real router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.",
+      "was_tr": "<code>glyph gen openapi</code>（型、<code>--client</code>、本物のルーター付きの <code>--handlers</code>）、<code>glyph gen dts</code>、<code>glyph gen zod</code>、そしてソースからすべてを更新する <code>glyph regen</code>。どのコマンドも、コミットされ、ディスクリプタを持ち、冪等に再生成される Glyph を出力します。"
     },
     {
-      "id": "h-e97a207e",
+      "id": "h-fca7b54f",
       "kind": "html",
-      "en": "Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
-      "tr": "Glyph で同じ名前になってしまう 2 つの型があると、ジェネレータはコンパイルできないファイルを作る代わりに停止します。衝突しているソースをすべて名指しし、何も書き出さず、<code>--rename Source=GlyphName</code> で解決できます。"
+      "en": "Two types that would be written under one Glyph name stop the generator: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
+      "tr": "",
+      "was_en": "Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.",
+      "was_tr": "Glyph で同じ名前になってしまう 2 つの型があると、ジェネレータはコンパイルできないファイルを作る代わりに停止します。衝突しているソースをすべて名指しし、何も書き出さず、<code>--rename Source=GlyphName</code> で解決できます。"
     },
     {
       "id": "h-4a14a711",

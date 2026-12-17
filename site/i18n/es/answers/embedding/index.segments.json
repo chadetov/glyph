@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/embedding/index.html",
   "locale": "es",
-  "source_hash": "44473fdf285d315a",
+  "source_hash": "47eb9672f768670f",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "La mayoría de los equipos no pueden reescribir una aplicación, y la mayor parte de una aplicación no necesita Glyph. La parte que sí lo necesita es el núcleo del dominio: las reglas que un agente de IA editará el mes que viene y que nadie quiere que estén mal sin que se note."
     },
     {
-      "id": "h-a693ed56",
+      "id": "h-88d1005f",
       "kind": "html",
-      "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "Mantener ese núcleo en Glyph te da <code>match</code> exhaustivo, ningún cast y fronteras validadas justo donde compensa, mientras los componentes de React, los estilos y la infraestructura siguen siendo TypeScript normal."
+      "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
+      "tr": "",
+      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
+      "was_tr": "Mantener ese núcleo en Glyph te da <code>match</code> exhaustivo, ningún cast y fronteras validadas justo donde compensa, mientras los componentes de React, los estilos y la infraestructura siguen siendo TypeScript normal."
     },
     {
       "id": "h-50f65031",
@@ -119,10 +121,12 @@
       "tr": "<b>Exports con <code>pub</code></b>Marca con <code>pub</code> lo que importa la app; una declaración sin él es privada de su módulo."
     },
     {
-      "id": "h-cdeb6b7e",
+      "id": "h-5c680baa",
       "kind": "html",
-      "en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "No es una hipótesis: un ingeniero de fuera <a href=\"https://github.com/yildizadem/glyph-kanban\">construyó así un tablero Kanban en React</a>, con la matriz RBAC, las fórmulas de analítica y las transiciones de estado en cuatro módulos de Glyph bajo una UI de React escrita a mano."
+      "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
+      "tr": "",
+      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
+      "was_tr": "No es una hipótesis: un ingeniero de fuera <a href=\"https://github.com/yildizadem/glyph-kanban\">construyó así un tablero Kanban en React</a>, con la matriz RBAC, las fórmulas de analítica y las transiciones de estado en cuatro módulos de Glyph bajo una UI de React escrita a mano."
     },
     {
       "id": "h-b55f380c",

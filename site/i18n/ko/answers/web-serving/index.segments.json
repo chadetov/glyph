@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/web-serving/index.html",
   "locale": "ko",
-  "source_hash": "2b27bbc04709f35e",
+  "source_hash": "2da5c9f5f1f193a3",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "모든 응답에는 헤더가 있습니다"
     },
     {
-      "id": "h-63e976c0",
+      "id": "h-57e426e9",
       "kind": "html",
-      "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
-      "tr": "<code>Response</code>에는 필수 필드 <code>headers: Record&lt;string, string&gt;</code>가 있습니다. 선택이 아니라 필수입니다. 모든 생성자가 이를 채우므로 <code>resp.headers</code>를 읽을 때 없는지 확인할 필요가 없고, 이 채널을 잊을 수도 없습니다."
+      "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Every constructor fills it in, so reading <code>resp.headers</code> needs no absence check.",
+      "tr": "",
+      "was_en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
+      "was_tr": "<code>Response</code>에는 필수 필드 <code>headers: Record&lt;string, string&gt;</code>가 있습니다. 선택이 아니라 필수입니다. 모든 생성자가 이를 채우므로 <code>resp.headers</code>를 읽을 때 없는지 확인할 필요가 없고, 이 채널을 잊을 수도 없습니다."
     },
     {
       "id": "h-c203e854",
@@ -179,10 +181,12 @@
       "tr": "<b>변경이 아니라 새 응답</b>Glyph에는 레코드 필드 변경이 없으므로 <code>with_header(resp, \"cache-control\", \"no-store\")</code>는 응답을 바꾸지 않고 새 응답을 반환합니다."
     },
     {
-      "id": "h-3d6a66c4",
+      "id": "h-a0acc4dd",
       "kind": "html",
-      "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
-      "tr": "<b>Glyph에서 검사됨</b>타입 검사기는 세 생성자가 모두 <code>Response</code>를 반환한다는 것을 알기 때문에, 선언된 반환 타입이 <code>Result&lt;Response, string&gt;</code>인 핸들러는 생성된 출력에 대한 <code>tsc</code>가 아니라 Glyph에서 검사됩니다."
+      "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph.",
+      "tr": "",
+      "was_en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
+      "was_tr": "<b>Glyph에서 검사됨</b>타입 검사기는 세 생성자가 모두 <code>Response</code>를 반환한다는 것을 알기 때문에, 선언된 반환 타입이 <code>Result&lt;Response, string&gt;</code>인 핸들러는 생성된 출력에 대한 <code>tsc</code>가 아니라 Glyph에서 검사됩니다."
     },
     {
       "id": "h-0c451afb",
@@ -233,10 +237,12 @@
       "tr": "들어오는 쪽의 요청 헤더, 쿼리 매개변수, 경로 세그먼트, 원본 본문"
     },
     {
-      "id": "h-524136e0",
+      "id": "h-6e39a08b",
       "kind": "html",
-      "en": "The client reports the response headers it received.",
-      "tr": "클라이언트는 받은 응답 헤더를 알려 줍니다."
+      "en": "The client is <code>std/fetch</code>, which loads in a browser page as well as under node, with a deadline on every request and the response headers it received. <code>std/http</code> keeps the same client names for programs already written against it.",
+      "tr": "",
+      "was_en": "The client reports the response headers it received.",
+      "was_tr": "클라이언트는 받은 응답 헤더를 알려 줍니다."
     },
     {
       "id": "h-b63a305d",
@@ -263,10 +269,12 @@
       "tr": "위 코드에서 보이는 빈틈은 퍼센트 인코딩입니다. <code>form</code>은 폼 본문을 디코딩하지만 URL을 만들기 위한 <code>encode_component</code>는 없어서 단축기가 직접 구현합니다."
     },
     {
-      "id": "h-84527f52",
+      "id": "h-60741e90",
       "kind": "html",
-      "en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
-      "tr": "클라이언트 쪽에서도 타임아웃, 리다이렉트 정책, <code>head</code>, 리다이렉트가 도착한 최종 URL이 빠져 있습니다."
+      "en": "No example app reads its data through <code>std/fetch</code> in a browser yet. The React reference app that will is not in the repository.",
+      "tr": "",
+      "was_en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
+      "was_tr": "클라이언트 쪽에서도 타임아웃, 리다이렉트 정책, <code>head</code>, 리다이렉트가 도착한 최종 URL이 빠져 있습니다."
     },
     {
       "id": "h-bb1590b8",

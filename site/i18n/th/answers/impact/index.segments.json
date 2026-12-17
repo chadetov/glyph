@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "th",
-  "source_hash": "b77426a8e3ddebfd",
+  "source_hash": "17d1b41f1bc09994",
   "segments": [
     {
       "id": "title",
@@ -77,10 +77,12 @@
       "tr": "ผลลัพธ์ ตัดเหลือสามจุด"
     },
     {
-      "id": "h-a1dce1aa",
+      "id": "h-ea85aa7b",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "tr": "<span>การแก้เดียวกัน สามจุด สามคำตัดสิน และ <code>because</code> ในแต่ละข้อคือประโยคจริงที่คอมไพเลอร์สร้าง ไม่ใช่ป้ายหมวดหมู่</span>"
+      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
+      "tr": "",
+      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
+      "was_tr": "<span>การแก้เดียวกัน สามจุด สามคำตัดสิน และ <code>because</code> ในแต่ละข้อคือประโยคจริงที่คอมไพเลอร์สร้าง ไม่ใช่ป้ายหมวดหมู่</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -215,10 +217,12 @@
       "tr": "รายละเอียด <span class=\"hint\">ทำไมต้องระบุการเปลี่ยนแปลง และแต่ละรายการมีอะไร</span>"
     },
     {
-      "id": "h-3b307258",
+      "id": "h-e3aae0c7",
       "kind": "html",
-      "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "การเปลี่ยนแปลงเป็นสิ่งบังคับ เพราะคำตัดสินคือข้อเท็จจริงเกี่ยวกับการแก้ ถ้าไม่ระบุการแก้ ทุกจุดจะกลับมาเป็นแค่ reference แทนที่จะเป็นผลที่ตามมา คำตอบระบุ entity การเปลี่ยนแปลง และรายการ <code>impact</code>: หนึ่งรายการต่อจุด แต่ละรายการมี declaration ที่มันอยู่ <code>relation</code>, <code>verdict</code>, <code>because</code> และรหัส diagnostic ที่คอมไพเลอร์จะแจ้งเมื่อมีอยู่ตัวเดียว"
+      "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
+      "tr": "",
+      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
+      "was_tr": "การเปลี่ยนแปลงเป็นสิ่งบังคับ เพราะคำตัดสินคือข้อเท็จจริงเกี่ยวกับการแก้ ถ้าไม่ระบุการแก้ ทุกจุดจะกลับมาเป็นแค่ reference แทนที่จะเป็นผลที่ตามมา คำตอบระบุ entity การเปลี่ยนแปลง และรายการ <code>impact</code>: หนึ่งรายการต่อจุด แต่ละรายการมี declaration ที่มันอยู่ <code>relation</code>, <code>verdict</code>, <code>because</code> และรหัส diagnostic ที่คอมไพเลอร์จะแจ้งเมื่อมีอยู่ตัวเดียว"
     },
     {
       "id": "h-ef9faf49",
@@ -281,10 +285,12 @@
       "tr": "<code>reach</code> เป็น <code>CALLED</code> เมื่อทุกข้อต่อในสายเป็นการเรียกที่คอมไพเลอร์ resolve ได้ และเป็น <code>UNDETERMINED</code> เมื่อสายผ่านจุดที่ฟังก์ชันถูกส่งต่อเป็นค่า แบบที่ <code>indirect</code> ทำในตัวอย่างข้างบน <code>uncovered</code> คือรายการที่ควรอ่านก่อนเปลี่ยนสิ่งที่ฟังก์ชันคืน ในที่นี้คือ <code>build</code> และผู้เรียกทุกตัวที่อยู่เหนือขึ้นไป ซึ่งไม่มีเทสต์ไหนไปถึง"
     },
     {
-      "id": "h-8a2b87ed",
+      "id": "h-0f044632",
       "kind": "html",
-      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "การใช้บางแบบไม่ถูกทำดัชนี และคำตอบจะระบุชื่อไว้แทนที่จะตัดทิ้งเงียบ ๆ การอ่านฟิลด์หรือ <code>match</code> ภายในเทสต์เป็นหนึ่งในนั้น (G547): ดัชนีฟิลด์เขียนโดย checker จากตัวโปรแกรม และ checker ไม่ได้ตรวจชนิดของเทสต์ ฟิลด์ที่ถูกเปลี่ยนชื่อยังคงทำให้เทสต์ fail เมื่อ build รันมัน การเรียกผ่านฟังก์ชันที่เก็บในฟิลด์ของ record ส่งเป็นพารามิเตอร์ หรือเข้าถึงผ่านเมธอดของ interface ก็เป็นอีกแบบหนึ่ง เช่นเดียวกับ callback จากโค้ด npm เทสต์ที่ไปถึงจุดที่เปลี่ยนได้ทางนี้เท่านั้นจะไม่อยู่ในรายการ"
+      "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "",
+      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "was_tr": "การใช้บางแบบไม่ถูกทำดัชนี และคำตอบจะระบุชื่อไว้แทนที่จะตัดทิ้งเงียบ ๆ การอ่านฟิลด์หรือ <code>match</code> ภายในเทสต์เป็นหนึ่งในนั้น (G547): ดัชนีฟิลด์เขียนโดย checker จากตัวโปรแกรม และ checker ไม่ได้ตรวจชนิดของเทสต์ ฟิลด์ที่ถูกเปลี่ยนชื่อยังคงทำให้เทสต์ fail เมื่อ build รันมัน การเรียกผ่านฟังก์ชันที่เก็บในฟิลด์ของ record ส่งเป็นพารามิเตอร์ หรือเข้าถึงผ่านเมธอดของ interface ก็เป็นอีกแบบหนึ่ง เช่นเดียวกับ callback จากโค้ด npm เทสต์ที่ไปถึงจุดที่เปลี่ยนได้ทางนี้เท่านั้นจะไม่อยู่ในรายการ"
     },
     {
       "id": "h-ed0c982f",
@@ -299,10 +305,12 @@
       "tr": "<code>examples/apps/csvql</code> query engine สำหรับ CSV สิบเอ็ดไฟล์ใน repository นี้ มี tagged union หนึ่งตัวคือ <code>Value</code> ซึ่งวันนี้มีสี่ variant การถาม <code>glyph_impact</code> ว่าการเพิ่มตัวที่ห้า (<code>Blob</code>) ทำอะไร เจอจุดที่ match 10 จุดใน 4 ไฟล์: 8 จุดจะคอมไพล์ไม่ผ่าน และ 2 จุดมี arm แบบ catch-all ที่จะกลืน variant ใหม่ไปเงียบๆ"
     },
     {
-      "id": "h-57529b83",
+      "id": "h-0fc992b5",
       "kind": "html",
-      "en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "<b>ตรวจด้วย build</b>เมื่อเพิ่ม variant จริงๆ คอมไพเลอร์รายงาน <code>E0200</code> 8 ตัวพอดี ที่ 8 จุดที่คาดไว้พอดี และไม่บอกอะไรเลยที่ 2 จุด <code>ABSORBS</code> ทั้งก่อนและหลัง"
+      "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
+      "tr": "",
+      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
+      "was_tr": "<b>ตรวจด้วย build</b>เมื่อเพิ่ม variant จริงๆ คอมไพเลอร์รายงาน <code>E0200</code> 8 ตัวพอดี ที่ 8 จุดที่คาดไว้พอดี และไม่บอกอะไรเลยที่ 2 จุด <code>ABSORBS</code> ทั้งก่อนและหลัง"
     },
     {
       "id": "h-44f82082",
@@ -395,16 +403,20 @@
       "tr": "ความลึกแม่นยำที่หนึ่งขั้นและว่างเปล่าเลยจากนั้น: Glyph ไม่เคยอนุมาน type ของ declaration จาก body ของมัน type ของฟังก์ชันที่ถูกเรียกจึงไปไม่ถึง signature ของผู้เรียก และการเปลี่ยน X ทำให้เป็นโมฆะได้เฉพาะ expression ที่ระบุชื่อ X"
     },
     {
-      "id": "h-6fa44778",
+      "id": "h-bebc9fcb",
       "kind": "html",
-      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "tr": "ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามที่ถูกต้องแทน"
+      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
+      "tr": "",
+      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
+      "was_tr": "ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามที่ถูกต้องแทน"
     },
     {
-      "id": "h-a7b177c5",
+      "id": "h-40fe483a",
       "kind": "html",
-      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามที่ถูกต้องแทน เพราะสิ่งที่ขั้นที่สองต้องใช้คือการแก้ที่ใครสักคนทำให้จุดแรก และการแก้นั้นยังไม่มี"
+      "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
+      "tr": "",
+      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
+      "was_tr": "ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามที่ถูกต้องแทน เพราะสิ่งที่ขั้นที่สองต้องใช้คือการแก้ที่ใครสักคนทำให้จุดแรก และการแก้นั้นยังไม่มี"
     },
     {
       "id": "h-636febd9",
@@ -431,10 +443,12 @@
       "tr": "การเปลี่ยนชื่อในเอดิเตอร์ยังไปไม่ถึงเทสต์ จึงทิ้ง <code>@example</code> ไว้ด้วยชื่อเดิม (G546) การเข้าถึงฟิลด์หรือ <code>match</code> ภายในเทสต์จะไม่ถูกแสดง การค้นหาเหล่านั้นระบุกรณีนี้ไว้ใน <code>not_indexed</code> (G547)"
     },
     {
-      "id": "h-32f66691",
+      "id": "h-d05b63ca",
       "kind": "html",
-      "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "tr": "<code>ABSORBS</code> คือตัวที่ต้องจับตา: จุดนั้นยังคอมไพล์ผ่านและถูกพิสูจน์แล้วว่าผิด ซึ่ง build ที่เขียวจะไม่มีวันแสดงให้คุณเห็น"
+      "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
+      "tr": "",
+      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
+      "was_tr": "<code>ABSORBS</code> คือตัวที่ต้องจับตา: จุดนั้นยังคอมไพล์ผ่านและถูกพิสูจน์แล้วว่าผิด ซึ่ง build ที่เขียวจะไม่มีวันแสดงให้คุณเห็น"
     }
   ]
 }

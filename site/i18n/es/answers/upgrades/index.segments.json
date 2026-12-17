@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/upgrades/index.html",
   "locale": "es",
-  "source_hash": "de023b1d5a6b401b",
+  "source_hash": "910f5d02b4dc0011",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "Así que <code>glyph init</code> no escribe ningún <code>^</code>. En una versión <code>0.x</code> el circunflejo sigue dejando flotar el parche, y esa es la trampa: <code>^0.1.9</code> acepta sin avisar cualquier 0.1.x posterior."
     },
     {
-      "id": "h-9b0cc8ae",
+      "id": "h-958da8f0",
       "kind": "html",
-      "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
-      "tr": "Haz commit del <code>package-lock.json</code> a su lado y un clon nuevo compila con el toolchain que probaste, no con lo que se haya publicado después."
+      "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
+      "tr": "",
+      "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
+      "was_tr": "Haz commit del <code>package-lock.json</code> a su lado y un clon nuevo compila con el toolchain que probaste, no con lo que se haya publicado después."
     },
     {
       "id": "h-ff0a175d",
@@ -209,10 +211,12 @@
       "tr": "Actualizar"
     },
     {
-      "id": "h-af615b1b",
+      "id": "h-b5f61e25",
       "kind": "html",
-      "en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "Reescribe una línea y ejecuta <code>npm install</code>. No toca tu código, y no finge que la actualización ha terminado: compilar después es justo lo importante, porque la versión que acabas de adoptar puede tener opiniones con las que tu código todavía no se ha encontrado."
+      "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
+      "tr": "",
+      "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
+      "was_tr": "Reescribe una línea y ejecuta <code>npm install</code>. No toca tu código, y no finge que la actualización ha terminado: compilar después es justo lo importante, porque la versión que acabas de adoptar puede tener opiniones con las que tu código todavía no se ha encontrado."
     },
     {
       "id": "h-3b711bf0",
@@ -245,10 +249,12 @@
       "tr": "<code>upgrade</code> mueve una versión fijada en un <code>package.json</code>. <code>glyph --update</code> es la otra mitad."
     },
     {
-      "id": "h-e7c180e3",
+      "id": "h-0dc811ec",
       "kind": "html",
-      "en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "La separación ahora es una regla y no una casualidad: los flags actúan sobre la herramienta, como hacen <code>--version</code>, <code>--help</code> y <code>--explain</code>, y los subcomandos actúan sobre tu código."
+      "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
+      "tr": "",
+      "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
+      "was_tr": "La separación ahora es una regla y no una casualidad: los flags actúan sobre la herramienta, como hacen <code>--version</code>, <code>--help</code> y <code>--explain</code>, y los subcomandos actúan sobre tu código."
     },
     {
       "id": "h-a371bfac",
@@ -281,10 +287,12 @@
       "tr": "<b>Solo una instalación que sabe identificar</b>Solo mueve una instalación que sabe identificar. A un compilador al que se llega por <code>npx</code>, compilado desde un árbol de fuentes de Glyph, o situado en una ruta que no reconoce, se le imprime el comando y no se sobrescribe nada, porque reemplazar a ciegas un binario de Homebrew o el <code>cargo build</code> de alguien deja el <code>PATH</code> apuntando a algo que nadie eligió."
     },
     {
-      "id": "h-3004f6d0",
+      "id": "h-2c0383b3",
       "kind": "html",
-      "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
-      "tr": "<b>No afirma que se aplicó</b>Tampoco llega a afirmar que la actualización se aplicó: npm puede salir con cero tras saltarse una <code>optionalDependency</code> que no pudo descargar, que es como una versión de Glyph se publicó una vez sin binario para la plataforma, así que la última línea indica <code>glyph --version</code> como comprobación en lugar de afirmar que funcionó."
+      "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
+      "tr": "",
+      "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
+      "was_tr": "<b>No afirma que se aplicó</b>Tampoco llega a afirmar que la actualización se aplicó: npm puede salir con cero tras saltarse una <code>optionalDependency</code> que no pudo descargar, que es como una versión de Glyph se publicó una vez sin binario para la plataforma, así que la última línea indica <code>glyph --version</code> como comprobación en lugar de afirmar que funcionó."
     },
     {
       "id": "h-b55f380c",
@@ -317,10 +325,12 @@
       "tr": "<code>glyph upgrade</code> mueve la versión fijada, la instala y lee el circunflejo de un proyecto antiguo, para que los proyectos que ya existían también puedan pasar a una versión exacta."
     },
     {
-      "id": "h-c71d1b04",
+      "id": "h-3fb574a0",
       "kind": "html",
-      "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
-      "tr": "<code>glyph --update</code> mueve el propio compilador, para una instalación global de npm, e informa en lugar de adivinar para cualquier otra forma en que pudiera haber llegado ahí."
+      "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
+      "tr": "",
+      "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
+      "was_tr": "<code>glyph --update</code> mueve el propio compilador, para una instalación global de npm, e informa en lugar de adivinar para cualquier otra forma en que pudiera haber llegado ahí."
     },
     {
       "id": "h-5db269e9",
@@ -347,10 +357,12 @@
       "tr": "Y actualizar saltando varias versiones a la vez es el mismo paso único que con una, sin un resumen de lo que se ha acumulado entre medias."
     },
     {
-      "id": "h-4b5f7417",
+      "id": "h-5b953c63",
       "kind": "html",
-      "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
-      "tr": "<code>glyph --update</code> llama a npm y lee su código de salida, así que puede decirte que npm terminó pero no que el binario del <code>PATH</code> es la versión que pediste; por eso remite a <code>glyph --version</code> en lugar de decir que ha funcionado."
+      "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
+      "tr": "",
+      "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
+      "was_tr": "<code>glyph --update</code> llama a npm y lee su código de salida, así que puede decirte que npm terminó pero no que el binario del <code>PATH</code> es la versión que pediste; por eso remite a <code>glyph --version</code> en lugar de decir que ha funcionado."
     }
   ]
 }

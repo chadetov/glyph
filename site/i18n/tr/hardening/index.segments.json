@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "hardening/index.html",
   "locale": "tr",
-  "source_hash": "fff86bb3cc3ec145",
+  "source_hash": "463c37cbca8527ce",
   "segments": [
     {
       "id": "title",
@@ -29,10 +29,12 @@
       "tr": "Ajanlar onu bozmaya çalışıyor, <span class=\"accent\">biz de buldukları her şeyi kayda geçiriyoruz</span>."
     },
     {
-      "id": "h-e264bea0",
+      "id": "h-099e8e64",
       "kind": "html",
-      "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "Ajanlarınızın onu siz fark etmeden bozamayacağını söyleyen bir dilin buna karşı test edilmesi gerekir. Şüpheci mühendis rolüne giren yapay zekâ ajanları çalıştırıyoruz (bıkmış bir React geliştiricisi, her şeye itiraz eden bir backend geliştiricisi, güvenlik odaklı bir saldırgan); uygulamalar geliştirip garantileri bozmaya çalışıyorlar, biz de bulduklarını düzeltiyoruz ya da açık bir gap olarak kaydediyoruz. Döngü ve bulduğu şeyler burada."
+      "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
+      "tr": "",
+      "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
+      "was_tr": "Ajanlarınızın onu siz fark etmeden bozamayacağını söyleyen bir dilin buna karşı test edilmesi gerekir. Şüpheci mühendis rolüne giren yapay zekâ ajanları çalıştırıyoruz (bıkmış bir React geliştiricisi, her şeye itiraz eden bir backend geliştiricisi, güvenlik odaklı bir saldırgan); uygulamalar geliştirip garantileri bozmaya çalışıyorlar, biz de bulduklarını düzeltiyoruz ya da açık bir gap olarak kaydediyoruz. Döngü ve bulduğu şeyler burada."
     },
     {
       "id": "h-26b9b9ba",
@@ -41,16 +43,20 @@
       "tr": "<code>tsc --strict</code>'ten geçen ve Glyph'te derlenmeyen vakalar"
     },
     {
-      "id": "h-c31e98f1",
+      "id": "h-bb77f1b6",
       "kind": "html",
-      "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "Her biri iki dosyadan oluşur: <code>tsc --strict</code> altında temiz tip kontrolünden geçen bir <code>.ts</code> ve aynı programın derlenmeyen Glyph hâli. Bir build kontrolü, <code>scripts/check_catches.py</code>, her birini yeniden çalıştırır ve iki yarıdan biri beklenen davranışı bırakırsa başarısız olur; böylece sessizce kaybolan bir garanti build'i de beraberinde götürür. Tablo, <a href=\"/catches/\">yakaladıkları sayfasındaki</a> {{catches:count}} TypeScript vakasından bu şekilde reddedilen {{catches:refused}} tanesini listeler; Glyph'in veri geldiğinde kontrol ettiği, uyardığı ya da çalışırken durdurduğu geri kalanlar o sayfada. {{catches:breakdown}}"
+      "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
+      "tr": "",
+      "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
+      "was_tr": "Her biri iki dosyadan oluşur: <code>tsc --strict</code> altında temiz tip kontrolünden geçen bir <code>.ts</code> ve aynı programın derlenmeyen Glyph hâli. Bir build kontrolü, <code>scripts/check_catches.py</code>, her birini yeniden çalıştırır ve iki yarıdan biri beklenen davranışı bırakırsa başarısız olur; böylece sessizce kaybolan bir garanti build'i de beraberinde götürür. Tablo, <a href=\"/catches/\">yakaladıkları sayfasındaki</a> {{catches:count}} TypeScript vakasından bu şekilde reddedilen {{catches:refused}} tanesini listeler; Glyph'in veri geldiğinde kontrol ettiği, uyardığı ya da çalışırken durdurduğu geri kalanlar o sayfada. {{catches:breakdown}}"
     },
     {
-      "id": "h-e8999e82",
+      "id": "h-83a4ad78",
       "kind": "html",
-      "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
-      "tr": "TypeScript tarafından da yakalandığı ortaya çıkan ya da iki yarısı aynı program olmayan vakalar yumuşatılmadı, silindi; <code>catches/README.md</code> her birini ve nedenini listeler."
+      "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
+      "tr": "",
+      "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
+      "was_tr": "TypeScript tarafından da yakalandığı ortaya çıkan ya da iki yarısı aynı program olmayan vakalar yumuşatılmadı, silindi; <code>catches/README.md</code> her birini ve nedenini listeler."
     },
     {
       "id": "h-c3a6a081",
@@ -329,10 +335,12 @@
       "tr": "İlk temastaki sürtünmeler giderildi"
     },
     {
-      "id": "h-639f4987",
+      "id": "h-3dd554df",
       "kind": "html",
-      "en": "The small things that made a bad first impression, none of which served any purpose.",
-      "tr": "Kötü bir ilk izlenim bırakan ve hiçbir işe yaramayan küçük şeyler."
+      "en": "Small things that made a bad first impression.",
+      "tr": "",
+      "was_en": "The small things that made a bad first impression, none of which served any purpose.",
+      "was_tr": "Kötü bir ilk izlenim bırakan ve hiçbir işe yaramayan küçük şeyler."
     },
     {
       "id": "h-914bb39e",
@@ -389,10 +397,12 @@
       "tr": "Hâlâ açık olanlar: kayıtta"
     },
     {
-      "id": "h-6a151a97",
+      "id": "h-7db96984",
       "kind": "html",
-      "en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
-      "tr": "Sağlamlaştırma, yapılmamış olanı adıyla belirtmek demektir. Bunlar biliniyor ve takip ediliyor, gizlenmiyor."
+      "en": "These are known, and each one is tracked.",
+      "tr": "",
+      "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
+      "was_tr": "Sağlamlaştırma, yapılmamış olanı adıyla belirtmek demektir. Bunlar biliniyor ve takip ediliyor, gizlenmiyor."
     },
     {
       "id": "h-e750b9a3",

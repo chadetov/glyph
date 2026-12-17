@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "ru",
-  "source_hash": "70d5051a79f9a8b6",
+  "source_hash": "85e7284a81c3934f",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "Ссылка на этот раздел"
     },
     {
-      "id": "h-ff6f4a0b",
+      "id": "h-48234111",
       "kind": "html",
-      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
-      "tr": "Править код на языке, которого ваш редактор не понимает, ощущается как шаг назад, и поначалу это была справедливая претензия. Теперь уже нет: редактор даёт вам привычные современные удобства, а ошибки написаны так, чтобы учить, а не просто отклонять."
+      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
+      "tr": "",
+      "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
+      "was_tr": "Править код на языке, которого ваш редактор не понимает, ощущается как шаг назад, и поначалу это была справедливая претензия. Теперь уже нет: редактор даёт вам привычные современные удобства, а ошибки написаны так, чтобы учить, а не просто отклонять."
     },
     {
       "id": "h-0fcb8516",
@@ -197,10 +199,12 @@
       "tr": "Переименование полное: переименование объявления уровня модуля правит его определение, каждую ссылку и привязку <code>import</code> в каждом импортирующем модуле по всему рабочему пространству, а перед любыми изменениями проверяет новое имя (настоящий идентификатор, а не ключевое слово)."
     },
     {
-      "id": "h-81aa15e1",
+      "id": "h-566728ca",
       "kind": "html",
-      "en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
-      "tr": "Два ограничения, о которых стоит знать: межфайловый индекс перестраивается на каждый запрос, а не кэшируется (для обычного проекта нормально, позже стоит ускорить), и файл, который сейчас не разбирается, пропускается, так что переименование не дойдёт до ссылок внутри файла, который сам сломан."
+      "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
+      "tr": "",
+      "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
+      "was_tr": "Два ограничения, о которых стоит знать: межфайловый индекс перестраивается на каждый запрос, а не кэшируется (для обычного проекта нормально, позже стоит ускорить), и файл, который сейчас не разбирается, пропускается, так что переименование не дойдёт до ссылок внутри файла, который сам сломан."
     },
     {
       "id": "h-40429184",
@@ -209,10 +213,12 @@
       "tr": "Сообщения об ошибках"
     },
     {
-      "id": "h-f4269bfb",
+      "id": "h-d7122f79",
       "kind": "html",
-      "en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "Мы доработали сообщения именно там, где чаще всего спотыкаются агенты и новички: если написать <code>if</code>, вас теперь направят к <code>match</code>, а не выдадут общее «unexpected token», а неверное число аргументов, неполный <code>match</code> или опечатка в варианте получают каждый свою ошибку с кодом, которую можно исправить."
+      "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "tr": "",
+      "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "was_tr": "Мы доработали сообщения именно там, где чаще всего спотыкаются агенты и новички: если написать <code>if</code>, вас теперь направят к <code>match</code>, а не выдадут общее «unexpected token», а неверное число аргументов, неполный <code>match</code> или опечатка в варианте получают каждый свою ошибку с кодом, которую можно исправить."
     },
     {
       "id": "h-399b9dab",
@@ -239,10 +245,12 @@
       "tr": "Каждая сборка кладёт рядом с каждым <code>.ts</code> стандартную source map v3 (с встроенным исходником на Glyph), так что отладчик или бандлер, который сцепляет карты, возвращается к номерам строк вашего <code>.glyph</code>."
     },
     {
-      "id": "h-7391441b",
+      "id": "h-c70409c8",
       "kind": "html",
-      "en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "Одно это пока не покрывает: собственный стек падения <code>glyph run</code> всё ещё печатает строки <code>.ts</code>, потому что <code>tsx</code> не протягивает карту через своё преобразование. Перенос этого стека следующий на очереди."
+      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "tr": "",
+      "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "was_tr": "Одно это пока не покрывает: собственный стек падения <code>glyph run</code> всё ещё печатает строки <code>.ts</code>, потому что <code>tsx</code> не протягивает карту через своё преобразование. Перенос этого стека следующий на очереди."
     },
     {
       "id": "h-9ee5583f",
@@ -251,10 +259,12 @@
       "tr": "Узнать «компилируется ли это?», не запуская"
     },
     {
-      "id": "h-0084ac49",
+      "id": "h-3f38b725",
       "kind": "html",
-      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
-      "tr": "<code>glyph check path.glyph</code> проверяет типы одного файла или целого каталога и завершается. Он ничего не пишет в ваше дерево, чего не мог обещать <code>glyph run</code> и чего вообще не делал <code>glyph build</code> (он отказывался работать со всем, что не каталог)."
+      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
+      "tr": "",
+      "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
+      "was_tr": "<code>glyph check path.glyph</code> проверяет типы одного файла или целого каталога и завершается. Он ничего не пишет в ваше дерево, чего не мог обещать <code>glyph run</code> и чего вообще не делал <code>glyph build</code> (он отказывался работать со всем, что не каталог)."
     },
     {
       "id": "h-2b44d12c",
@@ -287,10 +297,12 @@
       "tr": "Он выполняет тот же конвейер, что и сборка, включая <code>tsc --strict</code> по сгенерированному TypeScript, во временный каталог, который удаляет на выходе. <code>--no-tsc</code> останавливается после стадий Glyph, когда нужен быстрый ответ; <code>--json</code> даёт агенту ту же форму диагностик, что и <code>glyph build --json</code>. Файл проверяется в контексте своего каталога, так что сломанный соседний файл всё равно валит проверку. Ваши тесты <code>@example</code> и <code>@doc @run</code> тоже запускаются здесь, тот же гейт, что использует <code>glyph build</code>, так что проверка не может сообщить о чистом дереве, на котором упала бы сборка; <code>--no-test</code> их пропускает, когда нужен ответ, при котором ничего не выполняется."
     },
     {
-      "id": "h-ee530faa",
+      "id": "h-306703ec",
       "kind": "html",
-      "en": "The transcript doesn't lie to you either",
-      "tr": "Вывод тоже вам не врёт"
+      "en": "The transcript matches the result",
+      "tr": "",
+      "was_en": "The transcript doesn't lie to you either",
+      "was_tr": "Вывод тоже вам не врёт"
     },
     {
       "id": "h-2dd69876",
@@ -329,10 +341,12 @@
       "tr": "А для агента в цикле"
     },
     {
-      "id": "h-39af60f1",
+      "id": "h-c791437a",
       "kind": "html",
-      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
-      "tr": "<code>glyph build --json</code> выдаёт каждую диагностику как структурированный JSON: стабильный код, серьёзность, сообщение, файл и диапазон строк и столбцов с единицы, плюс подсказку и примечание, включая ошибки <code>tsc</code>, перенесённые на ваш исходник Glyph. Агент читает их и действует по ним напрямую, а не выковыривает из текста терминала."
+      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
+      "tr": "",
+      "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
+      "was_tr": "<code>glyph build --json</code> выдаёт каждую диагностику как структурированный JSON: стабильный код, серьёзность, сообщение, файл и диапазон строк и столбцов с единицы, плюс подсказку и примечание, включая ошибки <code>tsc</code>, перенесённые на ваш исходник Glyph. Агент читает их и действует по ним напрямую, а не выковыривает из текста терминала."
     },
     {
       "id": "h-327a87a9",
@@ -347,10 +361,12 @@
       "tr": "Для интерактивных агентов есть не только пакетные диагностики: <a href=\"/mcp/\"><code>glyph mcp</code></a> запускает сервер Model Context Protocol через stdio (тот же бинарный файл, тот же анализ, что использует редактор) и предоставляет запросы языкового сервера как инструменты MCP. Агент может запросить диагностики файла, тип в позиции, где определено имя (с переходом по импортам), каждую ссылку на символ во всём проекте или поиск символов, не запуская полную сборку и не читая каждый файл."
     },
     {
-      "id": "h-70b14055",
+      "id": "h-304432b5",
       "kind": "html",
-      "en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
-      "tr": "Это тонкий адаптер над тем же чистым слоем анализа, а не вторая реализация, так что он не может разойтись с тем, что видят компилятор и редактор."
+      "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
+      "tr": "",
+      "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
+      "was_tr": "Это тонкий адаптер над тем же чистым слоем анализа, а не вторая реализация, так что он не может разойтись с тем, что видят компилятор и редактор."
     },
     {
       "id": "h-6bb01c84",
@@ -365,10 +381,12 @@
       "tr": "В Glyph есть уровень предупреждений, который отмечает мёртвый груз, не валя сборку: <em>неиспользуемый импорт</em> (<code>E0106</code>), <em>неиспользуемый</em> <code>let</code> (<code>E0107</code>, кроме имён, начинающихся с <code>_</code>) и <em>недостижимый код</em> после <code>return</code>/<code>break</code>/<code>continue</code> (<code>E0108</code>)."
     },
     {
-      "id": "h-50a086a5",
+      "id": "h-52c22967",
       "kind": "html",
-      "en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "Они держат модуль в чистоте: мёртвый импорт это как раз тот шум, который мешает поиску и заставляет читателя искать зависимость, которой у кода на самом деле нет. Предупреждения появляются в том же отрисованном выводе и в выводе <code>--json</code>, помечены уровнем серьёзности, и TypeScript при этом всё равно генерируется."
+      "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "tr": "",
+      "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "was_tr": "Они держат модуль в чистоте: мёртвый импорт это как раз тот шум, который мешает поиску и заставляет читателя искать зависимость, которой у кода на самом деле нет. Предупреждения появляются в том же отрисованном выводе и в выводе <code>--json</code>, помечены уровнем серьёзности, и TypeScript при этом всё равно генерируется."
     },
     {
       "id": "h-b55f380c",
@@ -437,16 +455,20 @@
       "tr": "В работе"
     },
     {
-      "id": "h-c337dcaa",
+      "id": "h-5e5b598d",
       "kind": "html",
-      "en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
-      "tr": "Кэширование межфайлового индекса вместо перестройки на каждый запрос (выигрыш в скорости на больших деревьях)."
+      "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
+      "tr": "",
+      "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
+      "was_tr": "Кэширование межфайлового индекса вместо перестройки на каждый запрос (выигрыш в скорости на больших деревьях)."
     },
     {
-      "id": "h-fd729464",
+      "id": "h-7b5f904b",
       "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
-      "tr": "Перенос собственного стека падения <code>glyph run</code>: <code>tsx</code> не протягивает сгенерированную карту через своё преобразование, поэтому этот стек всё ещё называет сгенерированный <code>.ts</code>, а не ваш <code>.glyph</code>."
+      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
+      "tr": "",
+      "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
+      "was_tr": "Перенос собственного стека падения <code>glyph run</code>: <code>tsx</code> не протягивает сгенерированную карту через своё преобразование, поэтому этот стек всё ещё называет сгенерированный <code>.ts</code>, а не ваш <code>.glyph</code>."
     }
   ]
 }

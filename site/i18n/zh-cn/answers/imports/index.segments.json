@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/imports/index.html",
   "locale": "zh-cn",
-  "source_hash": "23b2b45b7b2aff03",
+  "source_hash": "7902e729238df5d2",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "没有人会为了试一门语言而重写代码库。因为 Glyph 的输出<em>就是</em> TypeScript，一个 <code>.glyph</code> 文件可以放进现有 TS/React/Node 项目的某个角落，导入同样的包，并导出给周围的 <code>.ts</code> 使用。"
     },
     {
-      "id": "h-8f945607",
+      "id": "h-94c67be5",
       "kind": "html",
-      "en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
-      "tr": "正是这条渐进的路径，让我们选择以 TypeScript 为目标，而不是发布一个新的运行时。"
+      "en": "That gradual path is why Glyph targets TypeScript.",
+      "tr": "",
+      "was_en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
+      "was_tr": "正是这条渐进的路径，让我们选择以 TypeScript 为目标，而不是发布一个新的运行时。"
     },
     {
       "id": "h-17e331ce",
@@ -167,10 +169,12 @@
       "tr": "如果包已经安装，并且自带类型（或者有 <code>@types/...</code>），你要做的就只有这些。不需要存根，也不需要适配文件。"
     },
     {
-      "id": "h-5785d33d",
+      "id": "h-e0e82e6b",
       "kind": "html",
-      "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
-      "tr": "<code>glyph build</code> 会找到项目的 <code>node_modules</code>，并让类型检查器使用它，所以检查你代码的是这个包的真实类型，错误的调用就是真正的错误。"
+      "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's own types check your code and a wrong call is an error.",
+      "tr": "",
+      "was_en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
+      "was_tr": "<code>glyph build</code> 会找到项目的 <code>node_modules</code>，并让类型检查器使用它，所以检查你代码的是这个包的真实类型，错误的调用就是真正的错误。"
     },
     {
       "id": "h-d3a4379a",
@@ -185,10 +189,12 @@
       "tr": "调用 zod 没有定义的方法"
     },
     {
-      "id": "h-d053ec00",
+      "id": "h-a9304539",
       "kind": "html",
-      "en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "tr": "<code>glyph run</code> 会针对已安装的 zod 执行同一个程序，所以这不只是类型检查：为类型检查器解析这个包的那一项配置，同样为运行时解析它。"
+      "en": "<code>glyph run</code> executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.",
+      "tr": "",
+      "was_en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
+      "was_tr": "<code>glyph run</code> 会针对已安装的 zod 执行同一个程序，所以这不只是类型检查：为类型检查器解析这个包的那一项配置，同样为运行时解析它。"
     },
     {
       "id": "h-6c15d6d3",
@@ -209,10 +215,12 @@
       "tr": "子路径导入（<code>pkg/sub</code>）也会通过包的 <code>exports</code> 映射解析，所以子路径自己的类型也会被检查。"
     },
     {
-      "id": "h-1007fe54",
+      "id": "h-23a59810",
       "kind": "html",
-      "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "tr": "如果你想把一个库的形状变成一等的、<em>经过校验的</em> Glyph 类型，而不是只做类型导入，<code>glyph gen dts</code> 可以把 <code>.d.ts</code> 实化为带描述符的真实类型：见<a href=\"/answers/typed-apis/\">每个 API 都要手写校验器吗？</a>"
+      "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
+      "tr": "",
+      "was_en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
+      "was_tr": "如果你想把一个库的形状变成一等的、<em>经过校验的</em> Glyph 类型，而不是只做类型导入，<code>glyph gen dts</code> 可以把 <code>.d.ts</code> 实化为带描述符的真实类型：见<a href=\"/answers/typed-apis/\">每个 API 都要手写校验器吗？</a>"
     },
     {
       "id": "h-2db57ff2",
@@ -233,10 +241,12 @@
       "tr": "所以库永远不会迫使你手写适配文件。"
     },
     {
-      "id": "h-a6d90976",
+      "id": "h-6a07a3f6",
       "kind": "html",
-      "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
-      "tr": "对于 Glyph 仍然写不出来的少数 TypeScript 惯用法，<code>extern_ts(\"...\")</code> 是作用域受限、可以 grep 的逃生口：<code>tsc</code> 会检查它，但要说清楚，它是信任边界，而不是经过运行时校验的边界（对 Glyph 不透明，返回的值是 <code>unknown</code>，需要自己收窄）。"
+      "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but nothing validates it at run time. A value comes back <code>unknown</code> for you to narrow.",
+      "tr": "",
+      "was_en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
+      "was_tr": "对于 Glyph 仍然写不出来的少数 TypeScript 惯用法，<code>extern_ts(\"...\")</code> 是作用域受限、可以 grep 的逃生口：<code>tsc</code> 会检查它，但要说清楚，它是信任边界，而不是经过运行时校验的边界（对 Glyph 不透明，返回的值是 <code>unknown</code>，需要自己收窄）。"
     },
     {
       "id": "h-c137232f",
@@ -245,10 +255,12 @@
       "tr": "详情 <span class=\"hint\"><code>z.infer&lt;typeof s&gt;</code> 是如何解析的</span>"
     },
     {
-      "id": "h-12585308",
+      "id": "h-7b71e2db",
       "kind": "html",
-      "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> 可以直接使用：<code>typeof user_schema</code> 是对一个真实值引用的类型查询（拼错了会报未解析名字的错误），<code>z.infer&lt;...&gt;</code> 是普通的成员泛型类型。它会原样生成，由 <code>tsc</code> 化简，所以 <code>u.name</code> 是 <code>string</code>；校验来自 schema 自己的 <code>parse</code>，zod 本来就是这样工作的。"
+      "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
+      "tr": "",
+      "was_en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
+      "was_tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> 可以直接使用：<code>typeof user_schema</code> 是对一个真实值引用的类型查询（拼错了会报未解析名字的错误），<code>z.infer&lt;...&gt;</code> 是普通的成员泛型类型。它会原样生成，由 <code>tsc</code> 化简，所以 <code>u.name</code> 是 <code>string</code>；校验来自 schema 自己的 <code>parse</code>，zod 本来就是这样工作的。"
     },
     {
       "id": "h-933fdf8a",
@@ -257,10 +269,12 @@
       "tr": "需要整段手写 TypeScript 时"
     },
     {
-      "id": "h-d52bfb88",
+      "id": "h-447b12c8",
       "kind": "html",
-      "en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "tr": "有时逃生口不是一个类型或表达式，而是真正的运行时代码：一个 node stream 循环、一个 <code>new Promise</code>、一个 worker 线程。把 <code>.ts</code> 放在 <code>&lt;src&gt;/extern/</code> 下，然后用 <code>import extern/&lt;name&gt;</code> 引用它。"
+      "en": "Sometimes the escape hatch has to be runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
+      "tr": "",
+      "was_en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
+      "was_tr": "有时逃生口不是一个类型或表达式，而是真正的运行时代码：一个 node stream 循环、一个 <code>new Promise</code>、一个 worker 线程。把 <code>.ts</code> 放在 <code>&lt;src&gt;/extern/</code> 下，然后用 <code>import extern/&lt;name&gt;</code> 引用它。"
     },
     {
       "id": "h-fa79d5b6",
@@ -293,10 +307,12 @@
       "tr": "监视子进程，无需安装任何东西"
     },
     {
-      "id": "h-5d5cd557",
+      "id": "h-bbb82ec3",
       "kind": "html",
-      "en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
-      "tr": "内置的 node 声明包含了 <code>child_process</code> 的异步部分，而不只是阻塞的部分，所以一个在长命令运行时报告其输出的工具，可以用 Glyph 写，而不必写成 extern："
+      "en": "The bundled node declarations carry the async half of <code>child_process</code> too, so a tool that reports a long command's output while it runs can be written in Glyph:",
+      "tr": "",
+      "was_en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
+      "was_tr": "内置的 node 声明包含了 <code>child_process</code> 的异步部分，而不只是阻塞的部分，所以一个在长命令运行时报告其输出的工具，可以用 Glyph 写，而不必写成 extern："
     },
     {
       "id": "h-dd6cd86b",
@@ -305,10 +321,12 @@
       "tr": "用 <code>io.print</code> 而不是 <code>io.println</code>：一个数据块是流的一个片段，而不是一行，一行可能分成两个数据块到达。"
     },
     {
-      "id": "h-a7ca9a52",
+      "id": "h-f708dc63",
       "kind": "html",
-      "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
-      "tr": "重载遵循 <code>@types/node</code>，所以普通的 <code>spawn(command, args)</code> 返回的管道不为 null，传入 <code>stdio</code> 后则可能为 null。在 <code>stdio: \"inherit\"</code> 之后读取 <code>child.stdout</code>，在这里是 <code>TS18047</code>，使用真实类型定义时也是 <code>TS18047</code>，而不是对同一个值给出两种说法："
+      "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings:",
+      "tr": "",
+      "was_en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
+      "was_tr": "重载遵循 <code>@types/node</code>，所以普通的 <code>spawn(command, args)</code> 返回的管道不为 null，传入 <code>stdio</code> 后则可能为 null。在 <code>stdio: \"inherit\"</code> 之后读取 <code>child.stdout</code>，在这里是 <code>TS18047</code>，使用真实类型定义时也是 <code>TS18047</code>，而不是对同一个值给出两种说法："
     },
     {
       "id": "h-9dde8adf",
@@ -335,16 +353,20 @@
       "tr": "详情 <span class=\"hint\">什么会触发重新构建</span>"
     },
     {
-      "id": "h-c636c43d",
+      "id": "h-54aa3e70",
       "kind": "html",
-      "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
-      "tr": "修改、重命名、新增或删除其中一个，下一次运行都会重新构建并重新运行 <code>tsc</code>。符号链接的适配层会被跟随，所以放在源码树之外的 <code>.ts</code> 会按它的实际内容计算哈希。"
+      "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by its contents.",
+      "tr": "",
+      "was_en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
+      "was_tr": "修改、重命名、新增或删除其中一个，下一次运行都会重新构建并重新运行 <code>tsc</code>。符号链接的适配层会被跟随，所以放在源码树之外的 <code>.ts</code> 会按它的实际内容计算哈希。"
     },
     {
-      "id": "h-f9bad1f5",
+      "id": "h-4bdbca91",
       "kind": "html",
-      "en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "tr": "正因如此，类型可以由适配层持有，而不必两个文件各自声明一份。从适配层导出这个形状，在 Glyph 模块中导入它，编译器在每次运行时都会让两者保持一致："
+      "en": "That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
+      "tr": "",
+      "was_en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
+      "was_tr": "正因如此，类型可以由适配层持有，而不必两个文件各自声明一份。从适配层导出这个形状，在 Glyph 模块中导入它，编译器在每次运行时都会让两者保持一致："
     },
     {
       "id": "h-5523ccd7",
@@ -371,10 +393,12 @@
       "tr": "基于类的客户端：数据库和消息队列客户端"
     },
     {
-      "id": "h-42055f0b",
+      "id": "h-9416aa93",
       "kind": "html",
-      "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
-      "tr": "大多数数据库和消息队列客户端都是基于类的：你要写 <code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code>。Glyph 的 <code>new</code> 正是为此准备的。"
+      "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.",
+      "tr": "",
+      "was_en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
+      "was_tr": "大多数数据库和消息队列客户端都是基于类的：你要写 <code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code>。Glyph 的 <code>new</code> 正是为此准备的。"
     },
     {
       "id": "h-89f59f10",
@@ -389,10 +413,12 @@
       "tr": "工厂函数式的客户端不需要 <code>new</code>"
     },
     {
-      "id": "h-e340cea4",
+      "id": "h-b2c1ba9e",
       "kind": "html",
-      "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
-      "tr": "它原样生成 TypeScript 的 <code>new</code>，由 <code>tsc</code> 对照包的真实构造函数检查，所以错误的参数就是真正的错误，未定义的被调用者会按名字报出来。"
+      "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.",
+      "tr": "",
+      "was_en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
+      "was_tr": "它原样生成 TypeScript 的 <code>new</code>，由 <code>tsc</code> 对照包的真实构造函数检查，所以错误的参数就是真正的错误，未定义的被调用者会按名字报出来。"
     },
     {
       "id": "h-bdcee871",

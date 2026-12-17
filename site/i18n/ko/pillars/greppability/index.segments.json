@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/greppability/index.html",
   "locale": "ko",
-  "source_hash": "9c3cf289350d83ef",
+  "source_hash": "a1e5810755729a98",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "검색 용이성"
     },
     {
-      "id": "h-376314fa",
+      "id": "h-d02b992b",
       "kind": "html",
-      "en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition, always, with no index, no language server, and no luck required.",
-      "tr": "<strong>이름 하나에 위치 하나.</strong> 모든 심볼은 선언된 자리에서 문법 형태가 정확히 하나이므로, 평범한 <code>grep</code>이 언제나 정의를 찾습니다. 인덱스도, 언어 서버도, 운도 필요 없습니다."
+      "en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition without an index or a language server.",
+      "tr": "",
+      "was_en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition, always, with no index, no language server, and no luck required.",
+      "was_tr": "<strong>이름 하나에 위치 하나.</strong> 모든 심볼은 선언된 자리에서 문법 형태가 정확히 하나이므로, 평범한 <code>grep</code>이 언제나 정의를 찾습니다. 인덱스도, 언어 서버도, 운도 필요 없습니다."
     },
     {
       "id": "h-e3252323",
@@ -149,10 +151,12 @@
       "tr": "자세히 <span class=\"hint\">오버로드, 데코레이터, 병합, 확장, barrel</span>"
     },
     {
-      "id": "h-fb571be7",
+      "id": "h-ce8a008e",
       "kind": "html",
-      "en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything actually lives.",
-      "tr": "언어가 심볼 하나를 여러 곳에 흩어 놓는 방법을 여섯 가지쯤 제공합니다. 오버로드는 함수를 여러 시그니처로 나누고, 데코레이터는 함수를 다른 것으로 감싸고, <code>namespace</code>와 <code>interface</code> 병합은 타입을 여러 파일에 흩어 놓고, <code>declare module</code>은 소유하지 않은 코드를 확장하고, barrel <code>index.ts</code> 파일은 모든 것을 재export해서 import하는 경로가 실제로 무언가가 있는 곳이 아니게 만듭니다."
+      "en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything lives.",
+      "tr": "",
+      "was_en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything actually lives.",
+      "was_tr": "언어가 심볼 하나를 여러 곳에 흩어 놓는 방법을 여섯 가지쯤 제공합니다. 오버로드는 함수를 여러 시그니처로 나누고, 데코레이터는 함수를 다른 것으로 감싸고, <code>namespace</code>와 <code>interface</code> 병합은 타입을 여러 파일에 흩어 놓고, <code>declare module</code>은 소유하지 않은 코드를 확장하고, barrel <code>index.ts</code> 파일은 모든 것을 재export해서 import하는 경로가 실제로 무언가가 있는 곳이 아니게 만듭니다."
     },
     {
       "id": "h-58f30961",
@@ -161,10 +165,12 @@
       "tr": "사람은 LSP와 손에 익은 습관으로 버팁니다. <strong>에이전트</strong>는 grep합니다. 저장소를 텍스트로 읽는데, 이런 구문 하나하나가 코드가 어디 있는지에 대해 텍스트가 거짓말하는 곳입니다."
     },
     {
-      "id": "h-d45a6d81",
+      "id": "h-b5393079",
       "kind": "html",
-      "en": "Glyph removes them. The result is a language where search is a reliable primitive, not a heuristic.",
-      "tr": "Glyph는 이것들을 없앱니다. 그 결과 검색이 휴리스틱이 아니라 믿을 수 있는 기본 도구인 언어가 됩니다."
+      "en": "Glyph removes them, so search in Glyph is reliable.",
+      "tr": "",
+      "was_en": "Glyph removes them. The result is a language where search is a reliable primitive, not a heuristic.",
+      "was_tr": "Glyph는 이것들을 없앱니다. 그 결과 검색이 휴리스틱이 아니라 믿을 수 있는 기본 도구인 언어가 됩니다."
     },
     {
       "id": "h-e0bad820",
@@ -209,10 +215,12 @@
       "tr": "import가 어디를 봐야 하는지 정확히 알려 줍니다"
     },
     {
-      "id": "h-5d9e758c",
+      "id": "h-5afb7456",
       "kind": "html",
-      "en": "So an import names the module the symbol actually lives in: the path <em>is</em> the address.",
-      "tr": "그래서 import는 심볼이 실제로 있는 모듈을 가리킵니다. 경로가 <em>곧</em> 주소입니다."
+      "en": "So an import names the module the symbol lives in: the path <em>is</em> the address.",
+      "tr": "",
+      "was_en": "So an import names the module the symbol actually lives in: the path <em>is</em> the address.",
+      "was_tr": "그래서 import는 심볼이 실제로 있는 모듈을 가리킵니다. 경로가 <em>곧</em> 주소입니다."
     },
     {
       "id": "h-6c9d2ede",
@@ -239,22 +247,28 @@
       "tr": "<span class=\"ex-label\">04</span> 변경도 grep할 수 있습니다"
     },
     {
-      "id": "h-f2ca2c10",
+      "id": "h-42629f63",
       "kind": "html",
-      "en": "Greppability isn't only about finding definitions, it's about finding <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "tr": "검색 용이성은 정의를 찾는 것만이 아니라 <em>효과</em>를 찾는 것이기도 합니다. 공유 상태는 <code>std/store</code>에 있고, 그에 대한 모든 변경은 <code>.set(</code>이나 <code>.update(</code> 호출 그대로입니다."
+      "en": "Greppability covers <em>effects</em> as well as definitions. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
+      "tr": "",
+      "was_en": "Greppability isn't only about finding definitions, it's about finding <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
+      "was_tr": "검색 용이성은 정의를 찾는 것만이 아니라 <em>효과</em>를 찾는 것이기도 합니다. 공유 상태는 <code>std/store</code>에 있고, 그에 대한 모든 변경은 <code>.set(</code>이나 <code>.update(</code> 호출 그대로입니다."
     },
     {
-      "id": "h-8d916673",
+      "id": "h-4d7f59ac",
       "kind": "html",
-      "en": "So one search enumerates the entire write-surface of a piece of state, instead of hunting for assignments scattered through the file.",
-      "tr": "그래서 파일 곳곳에 흩어진 대입을 찾아다니는 대신 검색 한 번으로 상태 하나의 쓰기 창구 전체를 나열할 수 있습니다."
+      "en": "So one search enumerates the entire write-surface of a piece of state.",
+      "tr": "",
+      "was_en": "So one search enumerates the entire write-surface of a piece of state, instead of hunting for assignments scattered through the file.",
+      "was_tr": "그래서 파일 곳곳에 흩어진 대입을 찾아다니는 대신 검색 한 번으로 상태 하나의 쓰기 창구 전체를 나열할 수 있습니다."
     },
     {
-      "id": "h-69824f13",
+      "id": "h-bc878410",
       "kind": "html",
-      "en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer, not a lead.",
-      "tr": "코드베이스의 <strong>텍스트가 구조에 대해 사실을 말할 때</strong> grep할 수 있습니다. 여기 있는 모든 제약(이름마다 형태 하나, 재export 없음, 병합 없음)은 검색이 단서가 아니라 답을 돌려주게 하려고 있습니다."
+      "en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer.",
+      "tr": "",
+      "was_en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer, not a lead.",
+      "was_tr": "코드베이스의 <strong>텍스트가 구조에 대해 사실을 말할 때</strong> grep할 수 있습니다. 여기 있는 모든 제약(이름마다 형태 하나, 재export 없음, 병합 없음)은 검색이 단서가 아니라 답을 돌려주게 하려고 있습니다."
     },
     {
       "id": "h-71727b66",
@@ -263,16 +277,20 @@
       "tr": "벤치마크: 준비 중"
     },
     {
-      "id": "h-16e77859",
+      "id": "h-070e1cdf",
       "kind": "html",
-      "en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were actually looking for, and how many steps does it take an agent to reach a definition?",
-      "tr": "이 주장을 측정할 수 있는 형태는 정밀도입니다. 어떤 심볼에 대해 평범한 grep 결과 중 실제로 찾던 것의 비율은 얼마이고, 에이전트가 정의에 닿기까지 몇 단계가 걸리는가."
+      "en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were looking for, and how many steps does it take an agent to reach a definition?",
+      "tr": "",
+      "was_en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were actually looking for, and how many steps does it take an agent to reach a definition?",
+      "was_tr": "이 주장을 측정할 수 있는 형태는 정밀도입니다. 어떤 심볼에 대해 평범한 grep 결과 중 실제로 찾던 것의 비율은 얼마이고, 에이전트가 정의에 닿기까지 몇 단계가 걸리는가."
     },
     {
-      "id": "h-bbe0254d",
+      "id": "h-ca24877a",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder, it fills in with real numbers once there's a real codebase to measure.",
-      "tr": "Glyph는 아직 실제 환경에서 쓰이지 않으므로 아래 차트는 자리 표시이며, 측정할 실제 코드베이스가 생기면 실제 숫자로 채워집니다."
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a Glyph codebase to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder, it fills in with real numbers once there's a real codebase to measure.",
+      "was_tr": "Glyph는 아직 실제 환경에서 쓰이지 않으므로 아래 차트는 자리 표시이며, 측정할 실제 코드베이스가 생기면 실제 숫자로 채워집니다."
     },
     {
       "id": "h-22a29cf4",
@@ -305,16 +323,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-78ff0968",
+      "id": "h-3d23e2d3",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as one exists, and publish the numbers here whatever they turn out to be.",
-      "tr": "<span class=\"h\">아직 측정하지 않음</span> 실제 Glyph 코드베이스가 생기는 대로 grep 정밀도와 정의까지의 단계 수를 보고하고, 결과가 어떻든 여기에 숫자를 공개하겠습니다."
+      "en": "<span class=\"h\">Not measured yet</span> We'll publish grep precision and steps-to-definition here once a Glyph codebase in production use exists, whatever the numbers turn out to be.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as one exists, and publish the numbers here whatever they turn out to be.",
+      "was_tr": "<span class=\"h\">아직 측정하지 않음</span> 실제 Glyph 코드베이스가 생기는 대로 grep 정밀도와 정의까지의 단계 수를 보고하고, 결과가 어떻든 여기에 숫자를 공개하겠습니다."
     },
     {
-      "id": "h-31f8c9a6",
+      "id": "h-2b022bd6",
       "kind": "html",
-      "en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate by reading, the way the repo actually is.",
-      "tr": "효과는 규모와 자율성에 따라 커집니다. 사람은 코드베이스의 숨은 곳을 배우지만, 처음 보는 에이전트는 그렇지 않습니다. 검색 용이성 덕분에 도구(또는 새 팀원)가 저장소를 실제 모습 그대로 읽으며 탐색할 수 있습니다."
+      "en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate the repo by reading it.",
+      "tr": "",
+      "was_en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate by reading, the way the repo actually is.",
+      "was_tr": "효과는 규모와 자율성에 따라 커집니다. 사람은 코드베이스의 숨은 곳을 배우지만, 처음 보는 에이전트는 그렇지 않습니다. 검색 용이성 덕분에 도구(또는 새 팀원)가 저장소를 실제 모습 그대로 읽으며 탐색할 수 있습니다."
     },
     {
       "id": "h-1ee9e785",

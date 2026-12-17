@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "th",
-  "source_hash": "cad880b98c823710",
+  "source_hash": "d7f8ba667b559935",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "ที่มา <span class=\"hint\">มันล้มเหลวอย่างไรก่อน 0.1.63</span>"
     },
     {
-      "id": "h-071771cc",
+      "id": "h-3c3a80ca",
       "kind": "html",
-      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "จนถึง 0.1.63 runner ปิดโพรเซสทันทีที่ <code>main</code> คืนค่า เซิร์ฟเวอร์จึงเปิดพอร์ตแล้วตายใน tick เดียวกัน มันพังแบบที่แย่ที่สุด คือพังเงียบ ๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว"
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "",
+      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "was_tr": "จนถึง 0.1.63 runner ปิดโพรเซสทันทีที่ <code>main</code> คืนค่า เซิร์ฟเวอร์จึงเปิดพอร์ตแล้วตายใน tick เดียวกัน มันพังแบบที่แย่ที่สุด คือพังเงียบ ๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว"
     },
     {
       "id": "h-80b986b7",
@@ -149,10 +151,12 @@
       "tr": "หลัง <code>main</code> return"
     },
     {
-      "id": "h-e6800521",
+      "id": "h-adf63c7c",
       "kind": "html",
-      "en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "สองเรื่องที่ควรรู้ <code>return 0</code> รันก่อนที่ client แรกจะเชื่อมต่อด้วยซ้ำ: มันคือรหัสที่ process จะใช้ตอนออกในที่สุด ไม่ใช่การบอกว่าจะออกเมื่อไร"
+      "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
+      "tr": "",
+      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
+      "was_tr": "สองเรื่องที่ควรรู้ <code>return 0</code> รันก่อนที่ client แรกจะเชื่อมต่อด้วยซ้ำ: มันคือรหัสที่ process จะใช้ตอนออกในที่สุด ไม่ใช่การบอกว่าจะออกเมื่อไร"
     },
     {
       "id": "h-6cc8c511",
@@ -173,10 +177,12 @@
       "tr": "<code>net</code> เป็น builtin ของ Node จึงเป็น import ธรรมดา แต่มันไม่ใช่หนึ่งในหกตัวที่คอมไพเลอร์มี type แบบ ambient มาให้ (<code>fs</code>, <code>http</code>, <code>path</code>, <code>os</code>, <code>crypto</code>, <code>url</code>) ให้ติดตั้ง <code>@types/node</code> แล้ว build จะเลือกใช้มัน หรือวาง declaration ไว้ใน <code>.types/net.d.ts</code> ข้างซอร์ส ซึ่งเป็นสิ่งที่แอป chat ทำเพื่อไม่ต้องมี dependency เลย"
     },
     {
-      "id": "h-b957e585",
+      "id": "h-896b814f",
       "kind": "html",
-      "en": "A real one",
-      "tr": "ตัวจริง"
+      "en": "A chat server",
+      "tr": "",
+      "was_en": "A real one",
+      "was_tr": "ตัวจริง"
     },
     {
       "id": "h-e196848d",
@@ -197,10 +203,12 @@
       "tr": "การประกอบบรรทัดกลับ"
     },
     {
-      "id": "h-6ad09c69",
+      "id": "h-e260de53",
       "kind": "html",
-      "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "tr": "TCP ไม่ได้ส่งข้อความ มันส่งไบต์ ท้าย chunk จึงมักเป็นครึ่งบรรทัด การต่อบรรทัดเป็น pure function ที่เขียนกรณียุ่งยากไว้เป็นตัวอย่าง แทนที่จะไปกระตุ้นให้เกิดผ่าน socket:"
+      "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
+      "tr": "",
+      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
+      "was_tr": "TCP ไม่ได้ส่งข้อความ มันส่งไบต์ ท้าย chunk จึงมักเป็นครึ่งบรรทัด การต่อบรรทัดเป็น pure function ที่เขียนกรณียุ่งยากไว้เป็นตัวอย่าง แทนที่จะไปกระตุ้นให้เกิดผ่าน socket:"
     },
     {
       "id": "h-02e0830c",
@@ -221,10 +229,12 @@
       "tr": "ส่วนที่ควรลอกไปคือที่ที่ logic อยู่ การตัดสินว่าจะทำอะไรกับ <code>RECONNECT</code>, heartbeat ที่พลาด หรือ token ที่ถูกปฏิเสธ เป็น pure function จาก session กับ event หนึ่งตัว ไปเป็น session ใหม่และรายการ action มี module เดียวที่ทำ action เหล่านั้นบน socket จริง"
     },
     {
-      "id": "h-7b68ad1d",
+      "id": "h-7d0ac1d9",
       "kind": "html",
-      "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "tr": "นั่นคือเหตุผลที่ logic การเชื่อมต่อใหม่ ซึ่งเป็นส่วนที่ทำให้ถูกยาก ถูกตรวจด้วย <code>@example</code> แทนที่จะต้องถอดสาย network:"
+      "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
+      "tr": "",
+      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
+      "was_tr": "นั่นคือเหตุผลที่ logic การเชื่อมต่อใหม่ ซึ่งเป็นส่วนที่ทำให้ถูกยาก ถูกตรวจด้วย <code>@example</code> แทนที่จะต้องถอดสาย network:"
     },
     {
       "id": "h-6cf75bd9",
@@ -275,10 +285,12 @@
       "tr": "รายละเอียด"
     },
     {
-      "id": "h-94dfdcb7",
+      "id": "h-a62d3eb7",
       "kind": "html",
-      "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "tr": "builtin ของ Node อย่าง <code>net</code> เป็น import ธรรมดา และโปรแกรมที่ throw ระหว่างเตรียมการยังจบการทำงาน โดยตอนนี้จบหลังจากที่ diagnostic ไปถึง stderr ที่ pipe ไว้แล้ว แทนที่จะอาจถูกตัดทิ้งตอน exit"
+      "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
+      "tr": "",
+      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
+      "was_tr": "builtin ของ Node อย่าง <code>net</code> เป็น import ธรรมดา และโปรแกรมที่ throw ระหว่างเตรียมการยังจบการทำงาน โดยตอนนี้จบหลังจากที่ diagnostic ไปถึง stderr ที่ pipe ไว้แล้ว แทนที่จะอาจถูกตัดทิ้งตอน exit"
     },
     {
       "id": "h-1eb5debc",

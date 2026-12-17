@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "tr",
-  "source_hash": "8d2bd6fa2a007b46",
+  "source_hash": "5b41de10ed41c906",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "Bu bölüme bağlantı"
     },
     {
-      "id": "h-ca6074b0",
+      "id": "h-a932e6a3",
       "kind": "html",
-      "en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
-      "tr": "Bu soru retorik değil, çünkü dürüst yanıt eskiden \"elle yazılmış ve evet\" idi."
+      "en": "Until recently, the answer was \"written by hand, and yes.\"",
+      "tr": "",
+      "was_en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
+      "was_tr": "Bu soru retorik değil, çünkü dürüst yanıt eskiden \"elle yazılmış ve evet\" idi."
     },
     {
       "id": "h-af97880e",
@@ -227,10 +229,12 @@
       "tr": "Ayrıntılar <span class=\"hint\">export'ların nasıl ayrıldığı</span>"
     },
     {
-      "id": "h-75da957e",
+      "id": "h-9756011c",
       "kind": "html",
-      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Export'lar üçe ayrılır, asla ikiye değil: 155 imza her konumda modellenmiştir, 58'sı bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır, 154'inin ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
+      "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "",
+      "was_en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "was_tr": "Export'lar üçe ayrılır, asla ikiye değil: 155 imza her konumda modellenmiştir, 58'sı bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır, 154'inin ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +243,12 @@
       "tr": "Geçmiş <span class=\"hint\"><code>duplicate_numbers</code> neden var</span>"
     },
     {
-      "id": "h-b6f58abf",
+      "id": "h-6aa53742",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "<code>duplicate_numbers</code> orada, çünkü üretici spesifikasyonun kendi listesini okur ve ilk çalıştığında ikisi de D43 numaralı iki farklı karar buldu ve <code>\"duplicate_numbers\": [43]</code> yazdırdı. Çakışmayı tekilleştirmek yerine bildirir; bunu fark etmemizin yolu da buydu. Derleyicide hiçbir şey bir D numarasına bağlı değildir, yani hiçbir program etkilenmedi; bir atfı takip eden okuyucu etkilendi. Bu düzeltildi: D43 <code>await</code> boyunca <code>mut</code> kuralı, <code>never</code> ise D47; böylece liste boş döner. Bugün D1'den D100'a kadar 80 karar var."
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "",
+      "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "was_tr": "<code>duplicate_numbers</code> orada, çünkü üretici spesifikasyonun kendi listesini okur ve ilk çalıştığında ikisi de D43 numaralı iki farklı karar buldu ve <code>\"duplicate_numbers\": [43]</code> yazdırdı. Çakışmayı tekilleştirmek yerine bildirir; bunu fark etmemizin yolu da buydu. Derleyicide hiçbir şey bir D numarasına bağlı değildir, yani hiçbir program etkilenmedi; bir atfı takip eden okuyucu etkilendi. Bu düzeltildi: D43 <code>await</code> boyunca <code>mut</code> kuralı, <code>never</code> ise D47; böylece liste boş döner. Bugün D1'den D100'a kadar 80 karar var."
     },
     {
       "id": "h-8539cac7",
@@ -257,10 +263,12 @@
       "tr": "Derleyicinin negatif derlemi, her birinin tetiklemesi gereken kodla birlikte, başarısız olması gereken programlardan oluşan bir kümedir. Eskiden yalnızca <code>cargo test</code> onu görebiliyordu."
     },
     {
-      "id": "h-5743f0ef",
+      "id": "h-777c0f0b",
       "kind": "html",
-      "en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
-      "tr": "Bir kuralın neyi reddettiğini öğrenen bir ajan, tam da onun yazıldığı okuyucudur; bu yüzden artık yanıt veriyor ve her durum siz sorduğunuzda derleniyor, böylece yanındaki diagnostic bu derleyicinin diagnostic'i oluyor."
+      "en": "An agent learning what a rule refuses is the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "tr": "",
+      "was_en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "was_tr": "Bir kuralın neyi reddettiğini öğrenen bir ajan, tam da onun yazıldığı okuyucudur; bu yüzden artık yanıt veriyor ve her durum siz sorduğunuzda derleniyor, böylece yanındaki diagnostic bu derleyicinin diagnostic'i oluyor."
     },
     {
       "id": "h-eb5a2b6c",
@@ -275,10 +283,12 @@
       "tr": "Ayrıntılar <span class=\"hint\">kapsam ve <code>catches/</code> derlemi</span>"
     },
     {
-      "id": "h-b6a24747",
+      "id": "h-18862628",
       "kind": "html",
-      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "Kod verilmezse 0.1.229'da 97 kodun 65'ü üzerinde 172 durum listeler ve kapsamı dönenlere bakıp çıkarmanızı beklemek yerine hiç durumu olmayan 32 kodu adıyla söyler. İkinci bir derlem olan <code>catches/</code>, <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirir; var oldukları yerde bunlar da aynı yanıtta gelir. İkisi de doğrudan dizinlerin kendisinden gömülür, yani herhangi birine eklenen bir durum, hatırlanması gereken ikinci bir düzenleme olmadan yanıtta yer alır."
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "",
+      "was_en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "was_tr": "Kod verilmezse 0.1.229'da 97 kodun 65'ü üzerinde 172 durum listeler ve kapsamı dönenlere bakıp çıkarmanızı beklemek yerine hiç durumu olmayan 32 kodu adıyla söyler. İkinci bir derlem olan <code>catches/</code>, <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirir; var oldukları yerde bunlar da aynı yanıtta gelir. İkisi de doğrudan dizinlerin kendisinden gömülür, yani herhangi birine eklenen bir durum, hatırlanması gereken ikinci bir düzenleme olmadan yanıtta yer alır."
     },
     {
       "id": "h-94746f75",
@@ -323,10 +333,12 @@
       "tr": "Ayrıntılar <span class=\"hint\">dokümanları derlemenin ortaya çıkardığı iki şey</span>"
     },
     {
-      "id": "h-10fd6248",
+      "id": "h-2a88b066",
       "kind": "html",
-      "en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
-      "tr": "Dokümanları derlemek, onları okumanın asla bulamayacağı iki şey buldu. Satır içi üçlü bir backtick bir kod bloğu açılışı olarak okunmuştu, bu yüzden 250 satır tek bir parça sayılmış ve içlerindeki hiçbir şey kontrol edilmemişti. Ayrıca stdlib referansındaki çalışan bir sunucu örneği, <code>std/http</code>'nin export etmediği <code>http.serve</code>'ü çağırıyordu. Fonksiyonun adı <code>listen</code>."
+      "en": "Compiling the documents found two things that reading them had missed. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "tr": "",
+      "was_en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "was_tr": "Dokümanları derlemek, onları okumanın asla bulamayacağı iki şey buldu. Satır içi üçlü bir backtick bir kod bloğu açılışı olarak okunmuştu, bu yüzden 250 satır tek bir parça sayılmış ve içlerindeki hiçbir şey kontrol edilmemişti. Ayrıca stdlib referansındaki çalışan bir sunucu örneği, <code>std/http</code>'nin export etmediği <code>http.serve</code>'ü çağırıyordu. Fonksiyonun adı <code>listen</code>."
     },
     {
       "id": "h-f2abc397",
@@ -341,10 +353,12 @@
       "tr": "On bir MCP aracı eskiden tüm kılavuzlarını <code>tools/list</code> yanıtında taşıyordu ve her oturum bağlanırken bunun bedelini öder: 45.509 baytlık bir yanıtta 31.446 bayt açıklama. Aynı on bir araç artık 20.386 baytlık bir yanıtta 8.627 bayt taşıyor."
     },
     {
-      "id": "h-06024752",
+      "id": "h-068d0059",
       "kind": "html",
-      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
-      "tr": "Hiçbir şey silinmedi. Önceki metin araç adına göre anahtarlanmış olarak birebir saklanır ve <code>glyph llms --json</code> içinde yayımlanır; böylece çağrı anında ihtiyaç duyduğunuz sözleşme açıklamada, geri kalanı ise her oturumun ilk yanıtında değil bir komut uzaklıkta."
+      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away.",
+      "tr": "",
+      "was_en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
+      "was_tr": "Hiçbir şey silinmedi. Önceki metin araç adına göre anahtarlanmış olarak birebir saklanır ve <code>glyph llms --json</code> içinde yayımlanır; böylece çağrı anında ihtiyaç duyduğunuz sözleşme açıklamada, geri kalanı ise her oturumun ilk yanıtında değil bir komut uzaklıkta."
     },
     {
       "id": "h-af7632b1",
@@ -461,10 +475,12 @@
       "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 97 kodun 57'i <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler."
     },
     {
-      "id": "h-fe97a2fc",
+      "id": "h-21220580",
       "kind": "html",
-      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt bir tane uydurmak yerine onları adıyla söyler."
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.",
+      "tr": "",
+      "was_en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "was_tr": "0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt bir tane uydurmak yerine onları adıyla söyler."
     },
     {
       "id": "h-51020527",
@@ -485,10 +501,12 @@
       "tr": "İmzası olan 175 export'tan 46'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır."
     },
     {
-      "id": "h-438793a7",
+      "id": "h-8ba5c2ac",
       "kind": "html",
-      "en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
-      "tr": "Ayrıca doküman bir servis değil, indirdiğiniz bir anlık görüntüdür: üzerinde bir retrieval katmanı, embedding'ler ya da bir sohbet arayüzü yoktur."
+      "en": "The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.",
+      "tr": "",
+      "was_en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
+      "was_tr": "Ayrıca doküman bir servis değil, indirdiğiniz bir anlık görüntüdür: üzerinde bir retrieval katmanı, embedding'ler ya da bir sohbet arayüzü yoktur."
     }
   ]
 }

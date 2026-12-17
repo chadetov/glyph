@@ -8176,7 +8176,7 @@ impl<'a> Emitter<'a> {
             return None;
         }
         match resolve_alias_chain(self.module, self.resolved, &self.lowerer, ty) {
-            Ty::Prim(Primitive::Number) => Some(true),
+            Ty::Prim(Primitive::Number | Primitive::Int) => Some(true),
             Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) => Some(false),
             named @ Ty::Named { .. } => {
                 let td = direct_type_decl(self.module, self.resolved, &named)?;

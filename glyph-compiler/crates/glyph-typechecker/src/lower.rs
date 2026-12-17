@@ -715,9 +715,10 @@ impl<'a> Lowerer<'a> {
         match kind {
             PreludeKind::String => Ty::Prim(Primitive::String),
             PreludeKind::Number => Ty::Prim(Primitive::Number),
-            // `int` is a `number` to Glyph's checker; its integer-ness is a
-            // runtime descriptor check, not a static type (TS has no `int`).
-            PreludeKind::Int => Ty::Prim(Primitive::Number),
+            // `int` keeps its identity (D31, record 254): assignable to and
+            // from `number` in a value position, its own `Record` key domain,
+            // and its integer-ness a descriptor check at the boundary.
+            PreludeKind::Int => Ty::Prim(Primitive::Int),
             // `bigint` is a type of its own (D38), never a `number`: `tsc`
             // refuses one where the other is declared, in both directions.
             PreludeKind::BigInt => Ty::Prim(Primitive::BigInt),

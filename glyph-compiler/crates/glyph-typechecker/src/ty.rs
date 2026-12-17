@@ -573,6 +573,12 @@ impl From<glyph_resolver::SymbolId> for SymbolRef {
 pub enum Primitive {
     String,
     Number,
+    /// `int` (D31, record 254): a `number` the program declares whole. It is
+    /// a type of its own so it keeps its name and its key domain, and it is
+    /// assignable to and from `number` in every value position; the two
+    /// differ only as a `Record` key (D30). Its integer-ness is checked at
+    /// the boundary by its descriptor, not proved here.
+    Int,
     /// `bigint` (D38): an exact integer of any size, and its own type. It is
     /// not a `number` and a `number` is not one, in either direction, as in
     /// TypeScript; `int` (D31) is a `number`, so it is not a `bigint` either.
@@ -697,10 +703,18 @@ impl Ty {
 }
 
 impl Primitive {
+    /// Whether this is `number` or `int`: the two are one type to `tsc`, and
+    /// to every rule here that is not about an `int`'s identity (D31).
+    pub fn is_numeric(self) -> bool {
+        matches!(self, Primitive::Number | Primitive::Int)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Primitive::String => "string",
             Primitive::Number => "number",
+            // Printed as `number` until the display step of record 254.
+            Primitive::Int => "number",
             Primitive::BigInt => "bigint",
             Primitive::Bool => "bool",
             Primitive::Void => "void",

@@ -6576,7 +6576,7 @@ impl Assigner<'_> {
                     .is_some_and(|td| self.key_domain(&self.lowerer.lower(&td.body)) == KeyDomain::Number),
                 Ty::Imported { module, name } => {
                     imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref())
-                        .is_some_and(|(_, _, d)| matches!(d.body, Ty::Prim(Primitive::Number)))
+                        .is_some_and(|(_, _, d)| matches!(d.body, Ty::Prim(p) if p.is_numeric()))
                 }
                 _ => false,
             },
@@ -7576,7 +7576,7 @@ impl Assigner<'_> {
         // arm (a number/string literal pattern only type-checks over that
         // primitive), mirroring the bool recovery just above.
         let value_kind = match scrutinee_ty {
-            Ty::Prim(Primitive::Number) => Some("number"),
+            Ty::Prim(Primitive::Number | Primitive::Int) => Some("number"),
             Ty::Prim(Primitive::BigInt) => Some("bigint"),
             Ty::Prim(Primitive::String) => Some("string"),
             _ => arms.iter().find_map(|a| match &a.pattern {
@@ -9389,7 +9389,7 @@ impl Assigner<'_> {
                     return;
                 }
                 let elem = match elem_ty {
-                    Ty::Prim(Primitive::Number) => ElemKind::Number,
+                    Ty::Prim(Primitive::Number | Primitive::Int) => ElemKind::Number,
                     Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
                         ElemKind::String
                     }
@@ -9539,7 +9539,7 @@ impl Assigner<'_> {
         let order = match (written.as_deref(), self.numeric_prim(elem)) {
             (_, Some(Primitive::BigInt)) => NumericOrder::Compare,
             (Some("number" | "int"), _) => NumericOrder::Subtract,
-            (None, _) if matches!(elem, Ty::Prim(Primitive::Number)) => NumericOrder::Subtract,
+            (None, _) if matches!(elem, Ty::Prim(Primitive::Number | Primitive::Int)) => NumericOrder::Subtract,
             _ => NumericOrder::Unwritten,
         };
         Some(crate::mutation::TextOrderSort { elem: elem_text, order })
@@ -9998,7 +9998,7 @@ impl Assigner<'_> {
                 Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
                     return Some((BuiltinReceiver::String, Ty::Unknown))
                 }
-                Ty::Prim(Primitive::Number) => return Some((BuiltinReceiver::Number, Ty::Unknown)),
+                Ty::Prim(Primitive::Number | Primitive::Int) => return Some((BuiltinReceiver::Number, Ty::Unknown)),
                 Ty::Prim(Primitive::BigInt) => return Some((BuiltinReceiver::BigInt, Ty::Unknown)),
                 Ty::Prim(Primitive::Bool) => return Some((BuiltinReceiver::Bool, Ty::Unknown)),
                 Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&current, &[])?,
@@ -10009,8 +10009,8 @@ impl Assigner<'_> {
         None
     }
 
-    /// Whether `ty` is a `number` or a `bigint` (D38), read through second
-    /// names and `where` refinements. `None` for any other type, and for a
+    /// Whether `ty` is a `number`, an `int` or a `bigint` (D38), read
+    /// through second names and `where` refinements. `None` for any other type, and for a
     /// name whose declaration the checker cannot read.
     fn numeric_prim(&self, ty: &Ty) -> Option<Primitive> {
         let mut current = ty.clone();
@@ -10018,7 +10018,7 @@ impl Assigner<'_> {
         // see it; the bound stops a cycle there.
         for _ in 0..16 {
             current = match &current {
-                Ty::Prim(p @ (Primitive::Number | Primitive::BigInt)) => return Some(*p),
+                Ty::Prim(p @ (Primitive::Number | Primitive::Int | Primitive::BigInt)) => return Some(*p),
                 Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&current, &[])?,
                 Ty::App { base, args } => self.alias_body(base, args)?,
                 _ => return None,
@@ -10236,8 +10236,8 @@ impl Assigner<'_> {
                 Ty::Unknown
             }
             (Some(Primitive::BigInt), Some(Primitive::BigInt)) => Ty::Prim(Primitive::BigInt),
-            (Some(Primitive::BigInt), Some(Primitive::Number)) | (Some(Primitive::Number), Some(Primitive::BigInt)) => {
-                let number_side = if l == Some(Primitive::Number) { left } else { right };
+            (Some(Primitive::BigInt), Some(n)) | (Some(n), Some(Primitive::BigInt)) if n.is_numeric() => {
+                let number_side = if r == Some(Primitive::BigInt) { left } else { right };
                 let help = match number_side {
                     Expr::Number { raw, .. } if raw.bytes().all(|b| b.is_ascii_digit() || b == b'_') => format!(
                         "Write the literal as a `bigint`, `{raw}n`, so both operands are `bigint`s."
@@ -10251,7 +10251,9 @@ impl Assigner<'_> {
                 };
                 self.errors.push(TypeError::BigIntOperator {
                     message: format!(
-                        "{shown} applies `{symbol}` to a `bigint` and a `number`, which JavaScript refuses to mix: it throws a TypeError"
+                        "{shown} applies `{symbol}` to a `bigint` and {} `{}`, which JavaScript refuses to mix: it throws a TypeError",
+                        article(n.as_str()),
+                        n.as_str()
                     ),
                     help,
                     span,
@@ -12741,11 +12743,9 @@ impl Assigner<'_> {
         }
         match ty {
             Ty::Prim(Primitive::String) => KeyDomain::String,
-            // `int` is erased to `number` by the lowerer, so the two are one
-            // domain here until `int` has an identity of its own (G373b,
-            // G395). A `bigint` is no key at all to `tsc` (`Record`'s key is
+            // A `bigint` is no key at all to `tsc` (`Record`'s key is
             // `string | number | symbol`), so it falls to `Undecided` below.
-            Ty::Prim(Primitive::Number) => KeyDomain::Number,
+            Ty::Prim(Primitive::Number | Primitive::Int) => KeyDomain::Number,
             Ty::StringLiteralUnion(values) => KeyDomain::Literals(values.iter().cloned().collect()),
             // A join's domain is its literal set (G648).
             Ty::LiteralJoin(_) => match self.string_literal_union_values(ty) {
@@ -13697,7 +13697,7 @@ impl Assigner<'_> {
             );
         }
         match (&found, &expected) {
-            (Ty::Prim(a), Ty::Prim(b)) if a == b => Some(
+            (Ty::Prim(a), Ty::Prim(b)) if a == b || (a.is_numeric() && b.is_numeric()) => Some(
                 "two primitives are compared, and these are the same primitive",
             ),
             // G216's backward direction. A `string`, a `number` or a `bool`
@@ -14884,6 +14884,10 @@ fn definitely_incompatible(found: &Ty, expected: &Ty) -> bool {
         return false;
     }
     match (found, expected) {
+        // D31: an `int` and a `number` stand for each other in every value
+        // position. Only a `Record` key tells them apart, and that position
+        // is compared by key domain, never here.
+        (Ty::Prim(a), Ty::Prim(b)) if a.is_numeric() && b.is_numeric() => false,
         (Ty::Prim(a), Ty::Prim(b)) => a != b,
         (Ty::Named { path: a, .. }, Ty::Named { path: b, .. }) => {
             !a.is_empty() && !b.is_empty() && a != b
@@ -15018,11 +15022,15 @@ impl ImportedUnionOrRecord {
     }
 }
 
-/// True for a concrete scalar primitive (`string`/`number`/`bigint`/`bool`)
-/// — the ones that are never a record or function. `void` is deliberately
-/// excluded; its assignability in return and callback positions is subtler.
+/// True for a concrete scalar primitive (`string`/`number`/`int`/`bigint`/
+/// `bool`) — the ones that are never a record or function. `void` is
+/// deliberately excluded; its assignability in return and callback positions
+/// is subtler.
 fn is_concrete_scalar(p: Primitive) -> bool {
-    matches!(p, Primitive::String | Primitive::Number | Primitive::BigInt | Primitive::Bool)
+    matches!(
+        p,
+        Primitive::String | Primitive::Number | Primitive::Int | Primitive::BigInt | Primitive::Bool
+    )
 }
 
 /// E0258's help for a `bigint` beside a `number` that is not a literal. The
@@ -15997,6 +16005,13 @@ fn join_ty(a: &Ty, b: &Ty) -> Ty {
     if a == b {
         return a.clone();
     }
+    // An `int` joined with a `number` is a `number` (D31): only `int`s join
+    // to an `int`.
+    if let (Ty::Prim(x), Ty::Prim(y)) = (a, b) {
+        if x.is_numeric() && y.is_numeric() {
+            return Ty::Prim(Primitive::Number);
+        }
+    }
     // Two literal sets join to their union, which is what makes an array
     // literal of mixed literals an `Array<"read" | "write">` and a
     // value-position `match` of literal arms the set of its arms (G237).
@@ -16319,13 +16334,16 @@ impl Candidates {
         let mut co: Vec<(Ty, bool, usize)> = self.co.get(key).cloned().unwrap_or_default();
         co.sort_by_key(|c| c.2);
         let co: Vec<(Ty, bool)> = co.into_iter().map(|(t, lit, _)| (t, lit)).collect();
-        let reduced = reduce_literal_candidates(&co, reads);
+        let reduced = join_int_candidates(reduce_literal_candidates(&co, reads));
         let supertype = reduced
             .iter()
             .position(|(c, _)| reduced.iter().all(|(o, _)| std::ptr::eq(o, c) || accepts(o, c)));
         let mut contra: Vec<(Ty, usize)> = self.contra.get(key).cloned().unwrap_or_default();
         contra.sort_by_key(|c| c.1);
-        let contra: Vec<Ty> = contra.into_iter().map(|(t, _)| t).collect();
+        let contra: Vec<Ty> = join_int_candidates(contra.into_iter().map(|(t, _)| (t, false)).collect())
+            .into_iter()
+            .map(|(t, _)| t)
+            .collect();
         let contra_undecided = self.contra_undecided.contains(key);
         if contra.is_empty() && !contra_undecided {
             return match (supertype, reduced.first()) {
@@ -16405,6 +16423,74 @@ fn reduce_literal_candidates(co: &[(Ty, bool)], reads: &BinderReads<'_>) -> Vec<
         out[at] = (joined, out[at].1 && *lit);
     }
     out
+}
+
+/// A parameter's candidates with each `int` and `number` pair joined to the
+/// `number`, in either order and at any depth (`Array<int>` and
+/// `Array<number>` join to `Array<number>`), standing where the first of them
+/// was written (D31, record 254). Only `int` candidates bind `int`. The
+/// common-supertype choice cannot do this itself: the relation lets a
+/// `number` into an `int`, which is D31's permission in a value position and
+/// not a supertype, so it would keep whichever came first.
+fn join_int_candidates(cands: Vec<(Ty, bool)>) -> Vec<(Ty, bool)> {
+    let mut out: Vec<(Ty, bool)> = Vec::with_capacity(cands.len());
+    for (t, lit) in cands {
+        let wide = widen_int(&t);
+        if let Some(at) = out.iter().position(|(o, _)| *o != t && widen_int(o) == wide) {
+            out[at] = (wide, out[at].1 && lit);
+            continue;
+        }
+        out.push((t, lit));
+    }
+    out
+}
+
+/// `ty` with every `int` in it read as `number`.
+pub(crate) fn widen_int(ty: &Ty) -> Ty {
+    match ty {
+        Ty::Prim(Primitive::Int) => Ty::Prim(Primitive::Number),
+        Ty::App { base, args } => Ty::App {
+            base: Arc::new(widen_int(base)),
+            args: args.iter().map(widen_int).collect(),
+        },
+        Ty::Fn {
+            params,
+            return_ty,
+            is_async,
+            type_params,
+        } => Ty::Fn {
+            params: params
+                .iter()
+                .map(|p| FnParam {
+                    ty: widen_int(&p.ty),
+                    ..p.clone()
+                })
+                .collect(),
+            return_ty: Arc::new(widen_int(return_ty)),
+            is_async: *is_async,
+            type_params: type_params.clone(),
+        },
+        Ty::Record { fields } => Ty::Record {
+            fields: fields
+                .iter()
+                .map(|f| RecordField {
+                    ty: widen_int(&f.ty),
+                    ..f.clone()
+                })
+                .collect(),
+        },
+        Ty::Union { variants } => Ty::Union {
+            variants: variants
+                .iter()
+                .map(|v| UnionVariant {
+                    name: v.name.clone(),
+                    payload: v.payload.as_ref().map(widen_int),
+                })
+                .collect(),
+        },
+        Ty::Pending(inner) => Ty::Pending(Arc::new(widen_int(inner))),
+        _ => ty.clone(),
+    }
 }
 
 /// What the call binder asks the checker, as functions so the binder stays a

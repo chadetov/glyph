@@ -9216,6 +9216,7 @@ impl Assigner<'_> {
         BinderReads {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
+            nullable: Box::new(move |t| self.nullable_inner(t)),
             fits: Box::new(move |found, expected| !self.assign_incompatible(found, expected)),
             accepts: Box::new(move |found, expected| {
                 found == expected
@@ -15716,13 +15717,21 @@ fn without_omitted_params(slot: &Ty, found: Ty, arg: &Expr) -> (Ty, Ty) {
 /// Whether the candidates `arg` gives through `slot` are object or array
 /// literals, which `tsc` unions with one another before it looks for a
 /// common supertype (D92, record 248): the argument itself where the slot is
-/// a type parameter, every element of an array literal in an `Array<T>`
+/// a type parameter or a `Nullable` of one, every element of an array literal in an `Array<T>`
 /// slot, a `Some(..)` payload, and every value a lambda with no written
 /// return type returns.
 fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
     let written = |e: &Expr| matches!(e, Expr::Object { .. } | Expr::Array { .. });
     match (slot, arg) {
         (Ty::Param { .. }, e) => written(e),
+        // A `Nullable<T>` slot takes the whole value as `T`'s candidate
+        // (G680, record 251), so a written array or object there is one.
+        (Ty::App { base, args }, e)
+            if args.len() == 1
+                && matches!(base.as_ref(), Ty::Named { path, .. } if path.last().map(|s| s.as_ref()) == Some("Nullable")) =>
+        {
+            literal_candidate(&args[0], e)
+        }
         (Ty::App { args, .. }, Expr::Array { elements, .. }) if args.len() == 1 => {
             !elements.is_empty()
                 && elements
@@ -16115,6 +16124,18 @@ fn bind_candidates(
             }
             bind_candidates(pret, aret, out, keys, reads, flipped, literal);
         }
+        // A `Nullable<T>` slot collects the whole value (G680, G738, D92 as
+        // record 251 amends it), as `tsc` infers to `T | null` by matching
+        // `null` against the source's own constituents first and inferring
+        // the rest to the naked `T`. A `Nullable<X>` gives `X`; any other
+        // decided type gives itself, an array or a map included, and never
+        // its element. An undecided argument is left to the arms below,
+        // which mark the slot undecided (G675, G676).
+        (slot, arg) if !(reads.undecided)(arg) && (reads.nullable)(slot).is_some() => {
+            let Some(inner) = (reads.nullable)(slot) else { return };
+            let whole = (reads.nullable)(arg).unwrap_or_else(|| arg.clone());
+            bind_candidates(&inner, &whole, out, keys, reads, flipped, literal);
+        }
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
             bind_candidates(pbase, abase, out, keys, reads, flipped, literal);
             for (p, a) in pargs.iter().zip(aargs.iter()) {
@@ -16363,10 +16384,14 @@ fn reduce_literal_candidates(co: &[(Ty, bool)], reads: &BinderReads<'_>) -> Vec<
 /// assignability relation leaves a `found` where `expected` is declared
 /// unrefused, the relation every argument is then judged by; `accepts` is
 /// whether a rule of the relation accepts it (`Compatible`), so a candidate
-/// is a supertype of another only where the relation says so.
+/// is a supertype of another only where the relation says so. `nullable` is
+/// the argument of a `Nullable`, through every name it is reached by.
 struct BinderReads<'a> {
     lits: Box<LiteralSets<'a>>,
     undecided: Box<dyn Fn(&Ty) -> bool + 'a>,
+    /// `T` when a type is a `Nullable<T>`, read through second names and
+    /// `type` bodies, and `None` for any other type.
+    nullable: Box<dyn Fn(&Ty) -> Option<Ty> + 'a>,
     fits: Box<TypeRelation<'a>>,
     accepts: Box<TypeRelation<'a>>,
 }
@@ -32608,5 +32633,83 @@ pub fn f() -> number {
         assert!(diags[0].2.contains("expected `Mode`, found `\"x\"`"), "{diags:?}");
         let src = "module x\npub fn a(o: Option<string>) -> number {\n  let x: Nullable<Option<string>> = o\n  return 1\n}\n";
         assert!(r251_codes(src).contains(&(3, "E0227")), "{:?}", r251_diags(src));
+    }
+
+    const G680_DECLS: &str = "module x\n\
+         import std/nullable\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Other = { id: number, }\n\
+         type Loose = extern_ts(\"any\")\n\
+         fn g<T>(p0: Nullable<T>, p1: T) -> T {\n  return p1\n}\n\
+         fn t<T>(p0: T, p1: Nullable<T>) -> T {\n  return p0\n}\n\
+         fn n1<T>(p0: Nullable<T>) -> T {\n  return n1(p0)\n}\n\
+         fn b<T: Mode>(p0: Nullable<T>) -> Nullable<T> {\n  return p0\n}\n\
+         fn ea<T>(p0: Array<Nullable<T>>, p1: T) -> T {\n  return p1\n}\n";
+
+    /// G680 and G738's binder half (D92 as record 251 amends it), probes P1,
+    /// P3, P4, P11 and P12. A plain value in a `Nullable<T>` slot is `T`'s
+    /// candidate, the whole value and never its element, as `tsc` infers to
+    /// `T | null`. Each of these was E0211 on 0.1.230 ("expected
+    /// `Nullable<Mode>`, found `string`"; "expected `Nullable<string>`, found
+    /// `Array<string>`"), and `tsc` accepts each. The controls C4 and C6 stay
+    /// accepted.
+    #[test]
+    fn a_plain_value_in_a_nullable_slot_is_the_whole_candidate() {
+        let src = format!(
+            "{G680_DECLS}\
+             pub fn p1(s: string, m: Mode) -> string {{\n  return g(s, m)\n}}\n\
+             pub fn p3(u: unknown, m: Mode) -> unknown {{\n  return g(u, m)\n}}\n\
+             pub fn p4(m: Mode) -> string {{\n  let j = g(\"c\", m)\n  return j\n}}\n\
+             pub fn p11(xs: Array<string>) -> Array<string> {{\n  return t(xs, xs)\n}}\n\
+             pub fn p12(xs: Array<string>) -> Array<string> {{\n  let a: Array<string> = n1([\"a\", \"c\"])\n  let b: Array<string> = n1(xs)\n  return b\n}}\n\
+             pub fn c4(ns: Nullable<string>, m: Mode) -> string {{\n  return g(ns, m)\n}}\n\
+             pub fn c6(l: Loose, m: Mode) -> number {{\n  let k: number = g(l, m)\n  return k\n}}\n"
+        );
+        assert_eq!(r251_diags(&src), vec![], "{:?}", r251_diags(&src));
+        assert_eq!(crate::display_ty(&object_ty(&src, "g(s, m)")), "string");
+        assert_eq!(crate::display_ty(&object_ty(&src, "g(u, m)")), "unknown");
+        assert_eq!(crate::display_ty(&object_ty(&src, "t(xs, xs)")), "Array<string>");
+    }
+
+    /// G680's miss side (record 251), probes P2, P5 to P8 and P13. A
+    /// `Nullable<T>` slot that bound nothing now binds, so a call that was
+    /// unbound is judged, and each refusal is one `tsc` makes: P2 TS2322 at
+    /// the return, P5 TS2345 at `o`, P6 and P7 TS2322, P8 TS2345 at `n`
+    /// (with TS2322 at the return), P13 TS2322. These are the release's
+    /// breaking change under `--no-tsc`. C5, a `T` that is itself a
+    /// `Nullable`, keeps 0.1.230's E0204 at the return, and C7
+    /// (`nullable.none()`, G747) still binds nothing.
+    #[test]
+    fn a_nullable_slot_that_binds_exposes_the_refusals_tsc_makes() {
+        let src = format!(
+            "{G680_DECLS}\
+             pub fn p2(s: string, m: Mode) -> Mode {{\n  return g(s, m)\n}}\n\
+             pub fn p5(o: Other) -> number {{\n  let k = b(o)\n  return 1\n}}\n\
+             pub fn p6(s: string) -> number {{\n  let k: number = n1(s)\n  return k\n}}\n\
+             pub fn p7(s: string) -> Option<number> {{\n  let o: Option<number> = nullable.to_option(s)\n  return o\n}}\n\
+             pub fn p8(xs: Array<string>, n: number) -> number {{\n  return ea(xs, n)\n}}\n\
+             pub fn p13(xs: Array<string>) -> string {{\n  let s: string = n1(xs)\n  return s\n}}\n\
+             pub fn c5(ns: Nullable<string>, s: string) -> string {{\n  return t(ns, s)\n}}\n\
+             pub fn c7(m: Mode) -> number {{\n  let k: number = g(nullable.none(), m)\n  return 1\n}}\n"
+        );
+        let diags = r251_diags(&src);
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "return g(s, m)"), "E0204"),
+                (line_of(&src, "let k = b(o)"), "E0211"),
+                (line_of(&src, "let k: number = n1(s)"), "E0204"),
+                (line_of(&src, "nullable.to_option(s)"), "E0204"),
+                (line_of(&src, "return ea(xs, n)"), "E0204"),
+                (line_of(&src, "return ea(xs, n)"), "E0211"),
+                (line_of(&src, "n1(xs)\n  return s"), "E0204"),
+                (line_of(&src, "return t(ns, s)"), "E0204"),
+            ],
+            "{diags:?}"
+        );
+        assert!(diags[0].2.contains("expected `Mode`, found `string`"), "{diags:?}");
+        assert!(diags[1].2.contains("expected `Mode`, found `Other`"), "{diags:?}");
+        assert!(diags[5].2.contains("expected `string`, found `number`"), "{diags:?}");
+        assert!(diags[6].2.contains("expected `string`, found `Array<string>`"), "{diags:?}");
     }
 }

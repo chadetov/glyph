@@ -1,7 +1,7 @@
 ---
 title: Говорит ли компилятор агенту, как это починить? · Glyph
 description: Каждая диагностика содержит типы, виновный символ и допустимые альтернативы, а glyph fix записывает те исправления, которые компилятор может определить сам.
-source_hash: 37346a8df9ab464e
+source_hash: 3198dfa6c2e0c222
 prev: /answers/ask-the-compiler/ | &larr; Назад | Может ли агент спросить у компилятора, что такое символ, до того как писать код?
 next: /answers/generated-docs/ | Далее &rarr; | Документация, которую читает агент, генерируется или пишется вручную и устаревает?
 ---
@@ -88,7 +88,7 @@ next: /answers/generated-docs/ | Далее &rarr; | Документация, �
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>constraints</code></b><code>constraints</code> не являются исправлением. Каждое из них это то, что компилятор уже проверяет, выписанное явно, чтобы правка, удовлетворяющая диагностике, не сломала стоящую за ней гарантию.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b><code>symbols</code></b><code>symbols</code> это ответ <code>glyph_symbol</code> для каждого символа, который называет диагностика, поэтому следующей правке агента не нужен второй вызов.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Каждый ключ присутствует всегда. Факт, которого у компилятора нет, приходит как явный <code>null</code>, а не как отсутствующий ключ, так что отсутствие записывается одинаково для каждого кода и в CLI, и в MCP.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Каждый ключ присутствует всегда. Факт, которого у компилятора нет, приходит как явный <code>null</code>, так что отсутствие записывается одинаково для каждого кода и в CLI, и в MCP.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">адреса в цепочке, ограничение про else, symbols_absent</span></summary><div class="body">
         <p>
           Оба значения являются адресами, которые принимают другие инструменты, так что ответы выстраиваются в цепочку без повторного вывода.
@@ -126,7 +126,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           Поэтому правило отказывается и называет случаи. Всё, что нужно, чтобы написать ветки, уже есть в ответе <code>--agent</code> выше: <code>missing_variants</code> и запись <code>construct</code> для каждого варианта в <code>symbols</code>. Ветки пишете вы или ваш агент, как и любой другой код, поведение которого компилятор вывести не может.
         </p>
         <p>
-          То, что <code>glyph fix</code> записывает, он записывает без догадок, а каждое правило, которое не может прийти к ответу, печатает отказ и причину в том же выводе, что и применённые исправления. Два поля, отличающиеся от опечатки на один символ, это два поля, а не одно, и он так и говорит, вместо того чтобы выбирать.
+          То, что <code>glyph fix</code> записывает, он записывает без догадок. Каждое правило, которое не может прийти к ответу, печатает отказ и причину в том же выводе, что и применённые исправления. Когда два поля отличаются от опечатки на один символ, он так и говорит и не выбирает ни одно.
         </p>
       </div></details>
 
@@ -134,7 +134,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <p class="ak-lede">
         <code>glyph --explain &lt;CODE&gt; --json</code> отвечает развёрнутым объяснением, однострочным <code>help</code>, URL документации и неправильной программой из негативного корпуса компилятора в паре с диагностикой, которую этот компилятор на неё выдаёт.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Диагностика компилируется в момент запроса, а не хранится, поэтому не может разойтись с тем, что компилятор говорит на самом деле.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Диагностика компилируется в момент запроса, поэтому совпадает с тем, что компилятор говорит сегодня.</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -162,10 +162,10 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
   }
 }</pre>
       </div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Код, который корпус не покрывает, возвращается с <code>counter_example: null</code> и фразой о том, что в корпусе для него нет случая, а не с выдуманным примером. Корпус заявляет то, что покрывает, и ничего не утверждает об остальном.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Код, который корпус не покрывает, возвращается с <code>counter_example: null</code> и фразой о том, что в корпусе для него нет случая. Корпус заявляет то, что покрывает, и ничего не утверждает об остальном.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">весь корпус через glyph llms --negative</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> отдаёт один случай на код. Весь корпус тоже можно прочитать: <code>glyph llms --negative E0200</code> печатает все неправильные программы, на которые выдаётся этот код, каждая компилируется в момент запроса, а если второй корпус сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, она возвращается рядом. Без кода команда перечисляет 102 случая по 46 из 70 кодов и называет 24 кода, у которых случаев нет, так что покрытие заявлено явно, а не выводится из того, что вернулось. Об этом и обо всём остальном, что компилятор публикует о себе, рассказывает <a href="/answers/generated-docs/">отдельная страница</a>.
+          <code>glyph --explain</code> отдаёт один случай на код. Весь корпус тоже можно прочитать: <code>glyph llms --negative E0200</code> печатает все неправильные программы, на которые выдаётся этот код, каждая компилируется в момент запроса. Если второй корпус сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, она возвращается рядом. Без кода команда перечисляет 102 случая по 46 из 70 кодов и называет 24 кода, у которых случаев нет. Об этом и обо всём остальном, что компилятор публикует о себе, рассказывает <a href="/answers/generated-docs/">отдельная страница</a>.
         </p>
       </div></details>
 
@@ -176,7 +176,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Каждая диагностика содержит <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>, <code>related</code>, <code>module</code>, <code>file</code> и <code>explain</code>, и каждое равно явному <code>null</code>, если у компилятора такого факта нет</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Каждая диагностика содержит <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (где <code>alternatives_kind</code> говорит, что в списке: <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> или <code>exports</code>, и задаётся там, где возникает ошибка), <code>related</code>, <code>module</code>, <code>file</code> и <code>explain</code>. Они заполняются из ошибки, которую выдал компилятор, а не выводятся заново, и каждое равно явному <code>null</code>, если у компилятора такого факта нет.</p>
+                <p>Каждая диагностика содержит <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (где <code>alternatives_kind</code> говорит, что в списке: <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> или <code>exports</code>, и задаётся там, где возникает ошибка), <code>related</code>, <code>module</code>, <code>file</code> и <code>explain</code>. Они заполняются из ошибки, которую выдал компилятор, и каждое равно явному <code>null</code>, если у компилятора такого факта нет.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code> это путь относительно корня разрешения, а отчёт называет этот корень в <code>project_root</code>, так что файл открывается.</span></span></li>
@@ -189,9 +189,9 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Где он останавливается</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> для <code>E0211</code> равен <code>null</code>: виновный символ в аргументе вызова это параметр, а <code>module::fn.param</code> нельзя записать в словаре идентичностей, так что null здесь намеренный, а не упущение.</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> для <code>E0211</code> равен <code>null</code>: виновный символ в аргументе вызова это параметр, а <code>module::fn.param</code> нельзя записать в словаре идентичностей, так что null здесь намеренный.</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>corrected</code> у контрпримера всегда <code>null</code>, потому что негативный корпус не сопоставляет случаю исправленную программу, а у 24 из 70 кодов случаев нет вообще.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> записывает три правила и больше ничего, и не пишет ни одной ветки для неполного <code>match</code>: они остаются вам или вашему агенту, а случаи и их шаблоны есть в диагностике.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> записывает три правила. Веток для неполного <code>match</code> он не пишет: они остаются вам или вашему агенту, а случаи и их шаблоны есть в диагностике.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">От всего, от чего он отказывается, он отказывается открыто.</span></span></li>
           </ul>
         </section>

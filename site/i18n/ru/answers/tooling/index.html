@@ -1,7 +1,7 @@
 ---
 title: Как обстоят дела с редактором, отладкой и ошибками? · Glyph
 description: Языковой сервер для любого редактора, расширение для VS Code, сообщения об ошибках со стабильными кодами и glyph --explain. Отлаживаете вы читаемый TypeScript, который он генерирует.
-source_hash: 70d5051a79f9a8b6
+source_hash: 85e7284a81c3934f
 prev: /answers/banned-imports/ | &larr; Назад | Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?
 next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит то же, что tsc, но раньше?
 ---
@@ -40,7 +40,7 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
 
       <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Править код на языке, которого ваш редактор не понимает, ощущается как шаг назад, и поначалу это была справедливая претензия. Теперь уже нет: редактор даёт вам привычные современные удобства, а ошибки написаны так, чтобы учить, а не просто отклонять.
+        Править код на языке, которого ваш редактор не понимает, ощущается как шаг назад, и поначалу это была справедливая претензия. Теперь уже нет: редактор даёт вам современные удобства, а ошибки написаны так, чтобы учить.
       </p>
 
       <h2 class="ak-h" id="is-it-a-real-lsp-or-just-a-vs-code-plugin">Это настоящий LSP или просто плагин для VS Code?<a class="ak-anchor" href="#is-it-a-real-lsp-or-just-a-vs-code-plugin" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -62,12 +62,12 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
         Переименование полное: переименование объявления уровня модуля правит его определение, каждую ссылку и привязку <code>import</code> в каждом импортирующем модуле по всему рабочему пространству, а перед любыми изменениями проверяет новое имя (настоящий идентификатор, а не ключевое слово).
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Два ограничения, о которых стоит знать: межфайловый индекс перестраивается на каждый запрос, а не кэшируется (для обычного проекта нормально, позже стоит ускорить), и файл, который сейчас не разбирается, пропускается, так что переименование не дойдёт до ссылок внутри файла, который сам сломан.
+        Межфайловый индекс перестраивается на каждый запрос, для обычного проекта этого достаточно. Файл, который не разбирается, пропускается, так что переименование не дойдёт до ссылок внутри него.
       </p></div>
 
       <h2 class="ak-h" id="error-messages">Сообщения об ошибках<a class="ak-anchor" href="#error-messages" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Мы доработали сообщения именно там, где чаще всего спотыкаются агенты и новички: если написать <code>if</code>, вас теперь направят к <code>match</code>, а не выдадут общее «unexpected token», а неверное число аргументов, неполный <code>match</code> или опечатка в варианте получают каждый свою ошибку с кодом, которую можно исправить.
+        Мы доработали сообщения там, где чаще всего спотыкаются агенты и новички: если написать <code>if</code>, вас теперь направят к <code>match</code>, а неверное число аргументов, неполный <code>match</code> или опечатка в варианте получают каждый свою ошибку с кодом, которую можно исправить.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Ошибки типов, которые может поймать только бэкенд TypeScript, раньше указывали на сгенерированный <code>.ts</code>. Теперь они переносятся обратно на ваш <code>.glyph</code> (та же каретка ariadne, тот же стабильный код), так что ошибка <code>tsc</code> читается как родная ошибка Glyph.
@@ -81,12 +81,12 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
         Каждая сборка кладёт рядом с каждым <code>.ts</code> стандартную source map v3 (с встроенным исходником на Glyph), так что отладчик или бандлер, который сцепляет карты, возвращается к номерам строк вашего <code>.glyph</code>.
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Одно это пока не покрывает: собственный стек падения <code>glyph run</code> всё ещё печатает строки <code>.ts</code>, потому что <code>tsx</code> не протягивает карту через своё преобразование. Перенос этого стека следующий на очереди.
+        Собственный стек падения <code>glyph run</code> всё ещё печатает строки <code>.ts</code>, потому что <code>tsx</code> не протягивает карту через своё преобразование. Перенос этого стека следующий на очереди.
       </p></div>
 
       <h2 class="ak-h" id="checking-without-running">Узнать «компилируется ли это?», не запуская<a class="ak-anchor" href="#checking-without-running" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph check path.glyph</code> проверяет типы одного файла или целого каталога и завершается. Он ничего не пишет в ваше дерево, чего не мог обещать <code>glyph run</code> и чего вообще не делал <code>glyph build</code> (он отказывался работать со всем, что не каталог).
+        <code>glyph check path.glyph</code> проверяет типы одного файла или целого каталога и завершается. Он ничего не пишет в ваше дерево.
       </p>
       <div class="ak-chips"><span class="chip code">--no-tsc</span><span class="chip code">--json</span><span class="chip code">--no-test</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что он запускает и флаги</span></summary><div class="body">
@@ -95,7 +95,7 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="an-honest-transcript">Вывод тоже вам не врёт<a class="ak-anchor" href="#an-honest-transcript" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="an-honest-transcript">Вывод совпадает с результатом<a class="ak-anchor" href="#an-honest-transcript" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Теперь сводка печатается после каждой стадии, которая может сделать сборку красной, так что в красной сборке никогда не бывает зелёной строки.
       </p>
@@ -113,7 +113,7 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
 
       <h2 class="ak-h" id="for-the-agent-in-the-loop">А для агента в цикле<a class="ak-anchor" href="#for-the-agent-in-the-loop" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph build --json</code> выдаёт каждую диагностику как структурированный JSON: стабильный код, серьёзность, сообщение, файл и диапазон строк и столбцов с единицы, плюс подсказку и примечание, включая ошибки <code>tsc</code>, перенесённые на ваш исходник Glyph. Агент читает их и действует по ним напрямую, а не выковыривает из текста терминала.
+        <code>glyph build --json</code> выдаёт каждую диагностику как структурированный JSON: стабильный код, серьёзность, сообщение, файл и диапазон строк и столбцов с единицы, плюс подсказку и примечание, включая ошибки <code>tsc</code>, перенесённые на ваш исходник Glyph. Агент читает их и действует по ним напрямую.
       </p>
 
       <h3 class="ak-h3" id="glyph-mcp"><code>glyph mcp</code> для интерактивных агентов<a class="ak-anchor" href="#glyph-mcp" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -121,7 +121,7 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
         Для интерактивных агентов есть не только пакетные диагностики: <a href="/mcp/"><code>glyph mcp</code></a> запускает сервер Model Context Protocol через stdio (тот же бинарный файл, тот же анализ, что использует редактор) и предоставляет запросы языкового сервера как инструменты MCP. Агент может запросить диагностики файла, тип в позиции, где определено имя (с переходом по импортам), каждую ссылку на символ во всём проекте или поиск символов, не запуская полную сборку и не читая каждый файл.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Это тонкий адаптер над тем же чистым слоем анализа, а не вторая реализация, так что он не может разойтись с тем, что видят компилятор и редактор.
+        Это тонкий адаптер над тем же слоем анализа, так что он не может разойтись с тем, что видят компилятор и редактор.
       </p></div>
 
       <h2 class="ak-h" id="warnings">Не всё является жёсткой ошибкой<a class="ak-anchor" href="#warnings" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
       </p>
       <div class="ak-chips"><span class="chip code">E0106</span><span class="chip code">E0107</span><span class="chip code">E0108</span></div>
       <p>
-        Они держат модуль в чистоте: мёртвый импорт это как раз тот шум, который мешает поиску и заставляет читателя искать зависимость, которой у кода на самом деле нет. Предупреждения появляются в том же отрисованном выводе и в выводе <code>--json</code>, помечены уровнем серьёзности, и TypeScript при этом всё равно генерируется.
+        Мёртвый импорт это шум для поиска: он заставляет читателя искать зависимость, которой у кода нет. Предупреждения появляются в том же отрисованном выводе и в выводе <code>--json</code>, помечены уровнем серьёзности, и TypeScript при этом всё равно генерируется.
       </p>
 
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -157,8 +157,8 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> В работе</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кэширование межфайлового индекса вместо перестройки на каждый запрос (выигрыш в скорости на больших деревьях).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Перенос собственного стека падения <code>glyph run</code>: <code>tsx</code> не протягивает сгенерированную карту через своё преобразование, поэтому этот стек всё ещё называет сгенерированный <code>.ts</code>, а не ваш <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кэширование межфайлового индекса, который сегодня перестраивается на каждый запрос (выигрыш в скорости на больших деревьях).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Перенос собственного стека падения <code>glyph run</code>: <code>tsx</code> не протягивает сгенерированную карту через своё преобразование, поэтому этот стек всё ещё называет сгенерированный <code>.ts</code>.</span></span></li>
           </ul>
         </section>
       </div>

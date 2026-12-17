@@ -1,7 +1,7 @@
 ---
 title: Можно ли внедрить Glyph в моё существующее приложение? · Glyph
 description: Без переписывания: приложение остаётся на TypeScript, ядро предметной области пишется на Glyph, а скомпилированные модули импортируются как любой локальный файл. Работает в стандартном Vite.
-source_hash: 44473fdf285d315a
+source_hash: 47eb9672f768670f
 prev: /answers/imports/ | &larr; Назад | Можно ли использовать мой существующий TypeScript, JavaScript и библиотеки из npm?
 next: /answers/typed-apis/ | Далее &rarr; | Нужно ли писать валидатор для каждого API вручную?
 ---
@@ -32,7 +32,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
       <p class="ak-lede">
           Большинство команд не могут переписать приложение, и большей части приложения Glyph не нужен. Нужен он ядру предметной области: правилам, которые ИИ-агент будет править в следующем месяце и которые никто не хочет получить тихо сломанными.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Если держать это ядро на Glyph, исчерпывающий <code>match</code>, отсутствие приведений типов и проверенные границы будут ровно там, где они окупаются, а компоненты React, стили и инфраструктура останутся обычным TypeScript.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Если держать это ядро на Glyph, вы получаете исчерпывающий <code>match</code>, отсутствие приведений типов и проверенные границы там, где они окупаются. Компоненты React, стили и инфраструктура остаются обычным TypeScript.</p></div>
 
       <h2 class="ak-h" id="nothing-to-add-in-the-host">В основном проекте ничего добавлять не нужно<a class="ak-anchor" href="#nothing-to-add-in-the-host" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -42,7 +42,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg></span><b>Относительные импорты</b>Импорты относительные, включая встроенную стандартную библиотеку, поэтому в <code>tsconfig.json</code> и бандлер вашего проекта ничего добавлять не нужно: стандартный шаблон Vite компилирует и собирает результат как есть, и те же файлы проходят <code>tsc --strict</code> основного проекта.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Экспорт через <code>pub</code></b>Помечайте то, что импортирует приложение, через <code>pub</code>; объявление без него приватно для своего модуля.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Это не гипотеза: сторонний инженер <a href="https://github.com/yildizadem/glyph-kanban">так и построил Kanban-доску на React</a>, где матрица RBAC, формулы аналитики и переходы статусов лежат в четырёх модулях Glyph под написанным вручную интерфейсом на React.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Сторонний инженер <a href="https://github.com/yildizadem/glyph-kanban">так и построил Kanban-доску на React</a>: матрица RBAC, формулы аналитики и переходы статусов лежат в четырёх модулях Glyph под написанным вручную интерфейсом на React.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">

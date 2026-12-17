@@ -1,7 +1,7 @@
 ---
 title: Ответы · что инженеры спрашивают о Glyph · Glyph
 description: Конкретные ответы на вопросы инженеров о Glyph: что мешает тихим поломкам, React и npm, почему не TypeScript с инструментами и отладка в продакшене.
-source_hash: 1265c3636f4c1daf
+source_hash: 167c9cf0dc71e92d
 ---
       <header class="page-hero">
         <p class="eyebrow">Ответы</p>
@@ -56,7 +56,7 @@ source_hash: 1265c3636f4c1daf
           <a class="a-card" href="/answers/web-serving/"><span class="n">18</span><span class="q">Можно ли отдавать веб-страницу, или только JSON API?</span><p>HTML, редиректы, заголовки ответа и отправка форм без рукописного сервера.</p></a>
           <a class="a-card" href="/answers/interactive-cli/"><span class="n">19</span><span class="q">Можно ли написать программу, в которую пользователь вводит текст?</span><p><code>io.read_line</code> отвечает на строку, как только она приходит, а не ждёт закрытия stdin, так что REPL или игровой цикл работают.</p></a>
           <a class="a-card" href="/answers/long-running/"><span class="n">20</span><span class="q">Можно ли написать сервер, или процесс просто завершится?</span><p><code>main</code> выполняет настройку и возвращается; процесс живёт, пока есть ожидающие сокеты и таймеры, по тому же правилу, что и в Node.</p></a>
-          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">Можно ли работать с бинарными данными, или всё строка?</span><p><code>std/bytes</code> это последовательность октетов с кодеками, которые отклоняют некорректный ввод, а не пропускают его, и HMAC, принимающими настоящий ключ.</p></a>
+          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">Можно ли работать с бинарными данными, или всё строка?</span><p><code>std/bytes</code> это последовательность октетов с кодеками, которые отклоняют некорректный ввод, и HMAC, принимающими сырой ключ.</p></a>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ source_hash: 1265c3636f4c1daf
         <p class="ans-group-sub">Что вы видите, когда что-то не так, от редактора до дежурства.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/tooling/"><span class="n">27</span><span class="q">Как обстоят дела с редактором, отладкой и ошибками?</span><p>Языковой сервер для любого редактора с LSP и ошибки со стабильным кодом, которые называют исправление.</p></a>
-          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">Почему Glyph ловит то же, что tsc, но раньше?</span><p>Контекст <code>await</code>, ветка <code>match</code> без значения и пропущенный <code>mut</code> сообщаются относительно вашего исходного кода, а не сгенерированного TypeScript.</p></a>
+          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">Почему Glyph ловит то же, что tsc, но раньше?</span><p>Контекст <code>await</code>, ветка <code>match</code> без значения и пропущенный <code>mut</code> сообщаются относительно вашего исходного кода.</p></a>
           <a class="a-card" href="/answers/parse-errors/"><span class="n">29</span><span class="q">Когда разбор не удаётся, узнаю ли я почему?</span><p>Какое поле, какое правило нарушено, какой предикат <code>where</code> не выполнен и <code>code</code>, по которому можно ветвиться.</p></a>
           <a class="a-card" href="/answers/debugging/"><span class="n">30</span><span class="q">Когда в три часа ночи всё ломается в продакшене, что видит дежурный?</span><p>Читаемый TS, который принадлежит вам, source maps обратно в ваш <code>.glyph</code> и <code>run</code>, который сообщает то же, что и <code>build</code>.</p></a>
         </div>

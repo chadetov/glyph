@@ -32,9 +32,7 @@
       "id": "h-099e8e64",
       "kind": "html",
       "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "",
-      "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "was_tr": "Язык, который обещает, что агенты не сломают ваш код незаметно, нужно проверять именно на это. Мы запускаем ИИ-агентов, которые играют роль скептичных инженеров (раздражённый React-разработчик, бэкендер-спорщик, противник с упором на безопасность), просим их писать приложения и ломать гарантии, а затем исправляем найденное или заводим как открытый gap. Вот этот цикл и то, что он нашёл."
+      "tr": "Язык, который обещает, что агенты не сломают ваш код незаметно, нужно проверять именно на это. Мы запускаем ИИ-агентов, которые играют роль скептичных инженеров: раздражённого React-разработчика, бэкендера-спорщика, противника с упором на безопасность. Они пишут приложения и пытаются сломать гарантии. Найденное мы исправляем или заводим как открытый gap. Вот этот цикл и то, что он нашёл."
     },
     {
       "id": "h-26b9b9ba",
@@ -46,17 +44,13 @@
       "id": "h-bb77f1b6",
       "kind": "html",
       "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "",
-      "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "was_tr": "Каждый случай это два файла: <code>.ts</code>, который без ошибок проходит проверку типов под <code>tsc --strict</code>, и та же программа на Glyph, которая не компилируется. Проверка при сборке, <code>scripts/check_catches.py</code>, перезапускает каждый из них и падает, если какая-то половина перестаёт вести себя как ожидается, так что гарантия, которая тихо исчезает, роняет сборку. В таблице перечислены {{catches:refused}} из {{catches:count}} случаев в TypeScript со <a href=\"/catches/\">страницы случаев</a>, которые отклоняются таким образом; остальные есть на той странице: их Glyph проверяет при поступлении данных, о них предупреждает или останавливает их при выполнении. {{catches:breakdown}}"
+      "tr": "Каждый случай это два файла: <code>.ts</code>, который без ошибок проходит проверку типов под <code>tsc --strict</code>, и та же программа на Glyph, которая не компилируется. Проверка при сборке, <code>scripts/check_catches.py</code>, перезапускает каждый из них и падает, если какая-то половина перестаёт вести себя как ожидается, так что гарантия, которая тихо исчезает, роняет сборку. В таблице перечислены {{catches:refused}} из {{catches:count}} случаев в TypeScript со <a href=\"/catches/\">страницы случаев</a>, которые отклоняются таким образом. Остальные есть на той странице: их Glyph проверяет при поступлении данных, о них предупреждает или останавливает их при выполнении. {{catches:breakdown}}"
     },
     {
       "id": "h-83a4ad78",
       "kind": "html",
       "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
-      "tr": "",
-      "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
-      "was_tr": "Случаи, которые, как оказалось, ловит и TypeScript, или чьи две половины не были одной и той же программой, удалены, а не смягчены; <code>catches/README.md</code> перечисляет каждый из них и причину."
+      "tr": "Случаи, которые, как оказалось, ловит и TypeScript, или чьи две половины не были одной и той же программой, удалены. <code>catches/README.md</code> перечисляет каждый из них и причину."
     },
     {
       "id": "h-c3a6a081",
@@ -338,9 +332,7 @@
       "id": "h-3dd554df",
       "kind": "html",
       "en": "Small things that made a bad first impression.",
-      "tr": "",
-      "was_en": "The small things that made a bad first impression, none of which served any purpose.",
-      "was_tr": "Мелочи, которые производили плохое первое впечатление и не служили никакой цели."
+      "tr": "Мелочи, которые производили плохое первое впечатление."
     },
     {
       "id": "h-914bb39e",
@@ -400,9 +392,7 @@
       "id": "h-7db96984",
       "kind": "html",
       "en": "These are known, and each one is tracked.",
-      "tr": "",
-      "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
-      "was_tr": "Проверка на прочность означает и то, что мы называем несделанное. Это известно и отслеживается, а не спрятано."
+      "tr": "Это известно, и каждый пункт отслеживается."
     },
     {
       "id": "h-e750b9a3",

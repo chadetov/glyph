@@ -1,7 +1,7 @@
 ---
 title: Начните здесь · первая программа на Glyph за 10 минут · Glyph
 description: Создайте проект Glyph через npx, запустите его, намеренно сломайте, прочитайте ошибку компилятора и исправьте её. Десять минут, ничего не устанавливается глобально.
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; Главная | TypeScript, который агенты не сломают незаметно
 next: /answers/verifiability/ | Далее &rarr; | Что мешает агенту незаметно сломать мой код?
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; Посмотрите, что получилось</h2>
-        <p><code>glyph init</code> создаёт готовую к запуску заготовку: <code>src/main.glyph</code>; <code>src/.types/README.md</code>, где объясняется, что типизированному пакету из npm там ничего не нужно, а каталог предназначен для пакетов без типов; <code>package.json</code>; <code>.gitignore</code>; и два файла, которые агенты читают сами: <code>AGENTS.md</code>, который отсылает к <code>glyph llms</code> за полным справочником по языку, и <code>.mcp.json</code>, который регистрирует <code>glyph mcp</code>, чтобы агент мог спрашивать у компилятора типы и ссылки, а не искать их. В уже существующем проекте эти два файла пишет <code>glyph agents</code>. <code>package.json</code> фиксирует компилятор, <code>typescript</code> и <code>tsx</code> в <code>devDependencies</code>, поэтому любой, кто клонирует проект, соберёт его через <code>npm install</code> без глобальной установки.</p>
+        <p><code>glyph init</code> создаёт готовую к запуску заготовку: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, <code>.vscode/extensions.json</code> и два файла, которые агенты читают сами. Каталог <code>src/.types/</code> нужен для пакета из npm, который не поставляет типы; README объясняет, что типизированному пакету там ничего не нужно. <code>.vscode/extensions.json</code> заставляет VS Code предложить расширение Glyph, когда вы открываете папку. <code>AGENTS.md</code> отсылает к <code>glyph llms</code> за полным справочником по языку, а <code>.mcp.json</code> регистрирует <code>glyph mcp</code>, чтобы агент мог спрашивать у компилятора типы и ссылки. В уже существующем проекте эти два файла пишет <code>glyph agents</code>. <code>package.json</code> фиксирует компилятор, <code>typescript</code> и <code>tsx</code> в <code>devDependencies</code>, поэтому любой, кто клонирует проект, соберёт его через <code>npm install</code> без глобальной установки.</p>
         <p>Откройте <code>src/main.glyph</code>. Это hello world:</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          Это и есть основной цикл: пишете, запускаете, а если что-то не так, компилятор точно говорит, что и как исправить, до того как код попадёт в продакшен, а не после.
+          Это и есть основной цикл: пишете и запускаете. Если что-то не так, компилятор говорит, что и как исправить, до того как код попадёт в продакшен.
         </p>
       </div>

@@ -206,9 +206,7 @@
       "id": "h-f58f5303",
       "kind": "html",
       "en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "tr": "",
-      "was_en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, never as a missing key, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "was_tr": "Каждый ключ присутствует всегда. Факт, которого у компилятора нет, приходит как явный <code>null</code>, а не как отсутствующий ключ, так что отсутствие записывается одинаково для каждого кода и в CLI, и в MCP."
+      "tr": "Каждый ключ присутствует всегда. Факт, которого у компилятора нет, приходит как явный <code>null</code>, так что отсутствие записывается одинаково для каждого кода и в CLI, и в MCP."
     },
     {
       "id": "h-fc85bbcb",
@@ -286,9 +284,7 @@
       "id": "h-e6b64256",
       "kind": "html",
       "en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. When two fields are a character away from a typo, it says so and picks neither.",
-      "tr": "",
-      "was_en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. Two fields a character away from a typo are two, not one, and it says so rather than picking.",
-      "was_tr": "То, что <code>glyph fix</code> записывает, он записывает без догадок, а каждое правило, которое не может прийти к ответу, печатает отказ и причину в том же выводе, что и применённые исправления. Два поля, отличающиеся от опечатки на один символ, это два поля, а не одно, и он так и говорит, вместо того чтобы выбирать."
+      "tr": "То, что <code>glyph fix</code> записывает, он записывает без догадок. Каждое правило, которое не может прийти к ответу, печатает отказ и причину в том же выводе, что и применённые исправления. Когда два поля отличаются от опечатки на один символ, он так и говорит и не выбирает ни одно."
     },
     {
       "id": "h-e426e014",
@@ -306,9 +302,7 @@
       "id": "h-2642317e",
       "kind": "html",
       "en": "The diagnostic is compiled when you ask, so it matches what the compiler says today.",
-      "tr": "",
-      "was_en": "The diagnostic is compiled when you ask, not stored, so it cannot drift from what the compiler actually says.",
-      "was_tr": "Диагностика компилируется в момент запроса, а не хранится, поэтому не может разойтись с тем, что компилятор говорит на самом деле."
+      "tr": "Диагностика компилируется в момент запроса, поэтому совпадает с тем, что компилятор говорит сегодня."
     },
     {
       "id": "h-da4c5d63",
@@ -320,9 +314,7 @@
       "id": "h-82dc4383",
       "kind": "html",
       "en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.",
-      "tr": "",
-      "was_en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it, rather than a made-up example. The corpus claims what it covers and nothing about the rest.",
-      "was_tr": "Код, который корпус не покрывает, возвращается с <code>counter_example: null</code> и фразой о том, что в корпусе для него нет случая, а не с выдуманным примером. Корпус заявляет то, что покрывает, и ничего не утверждает об остальном."
+      "tr": "Код, который корпус не покрывает, возвращается с <code>counter_example: null</code> и фразой о том, что в корпусе для него нет случая. Корпус заявляет то, что покрывает, и ничего не утверждает об остальном."
     },
     {
       "id": "h-05573974",
@@ -334,9 +326,7 @@
       "id": "h-feb82068",
       "kind": "html",
       "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "",
-      "was_en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none, so coverage is stated rather than inferred from what came back. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "was_tr": "<code>glyph --explain</code> отдаёт один случай на код. Весь корпус тоже можно прочитать: <code>glyph llms --negative E0200</code> печатает все неправильные программы, на которые выдаётся этот код, каждая компилируется в момент запроса, а если второй корпус сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, она возвращается рядом. Без кода команда перечисляет 102 случая по 46 из 70 кодов и называет 24 кода, у которых случаев нет, так что покрытие заявлено явно, а не выводится из того, что вернулось. Об этом и обо всём остальном, что компилятор публикует о себе, рассказывает <a href=\"/answers/generated-docs/\">отдельная страница</a>."
+      "tr": "<code>glyph --explain</code> отдаёт один случай на код. Весь корпус тоже можно прочитать: <code>glyph llms --negative E0200</code> печатает все неправильные программы, на которые выдаётся этот код, каждая компилируется в момент запроса. Если второй корпус сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, она возвращается рядом. Без кода команда перечисляет 102 случая по 46 из 70 кодов и называет 24 кода, у которых случаев нет. Об этом и обо всём остальном, что компилятор публикует о себе, рассказывает <a href=\"/answers/generated-docs/\">отдельная страница</a>."
     },
     {
       "id": "h-b55f380c",
@@ -366,9 +356,7 @@
       "id": "h-00caf291",
       "kind": "html",
       "en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "tr": "",
-      "was_en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised rather than re-derived, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "was_tr": "Каждая диагностика содержит <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (где <code>alternatives_kind</code> говорит, что в списке: <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> или <code>exports</code>, и задаётся там, где возникает ошибка), <code>related</code>, <code>module</code>, <code>file</code> и <code>explain</code>. Они заполняются из ошибки, которую выдал компилятор, а не выводятся заново, и каждое равно явному <code>null</code>, если у компилятора такого факта нет."
+      "tr": "Каждая диагностика содержит <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (где <code>alternatives_kind</code> говорит, что в списке: <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> или <code>exports</code>, и задаётся там, где возникает ошибка), <code>related</code>, <code>module</code>, <code>file</code> и <code>explain</code>. Они заполняются из ошибки, которую выдал компилятор, и каждое равно явному <code>null</code>, если у компилятора такого факта нет."
     },
     {
       "id": "h-0e417299",
@@ -404,9 +392,7 @@
       "id": "h-a4153350",
       "kind": "html",
       "en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate.",
-      "tr": "",
-      "was_en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate rather than an omission.",
-      "was_tr": "<code>cause</code> для <code>E0211</code> равен <code>null</code>: виновный символ в аргументе вызова это параметр, а <code>module::fn.param</code> нельзя записать в словаре идентичностей, так что null здесь намеренный, а не упущение."
+      "tr": "<code>cause</code> для <code>E0211</code> равен <code>null</code>: виновный символ в аргументе вызова это параметр, а <code>module::fn.param</code> нельзя записать в словаре идентичностей, так что null здесь намеренный."
     },
     {
       "id": "h-672cdb61",
@@ -418,9 +404,7 @@
       "id": "h-8d6af36d",
       "kind": "html",
       "en": "<code>glyph fix</code> writes three rules. It writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "tr": "",
-      "was_en": "<code>glyph fix</code> writes three rules and nothing else, and it writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "was_tr": "<code>glyph fix</code> записывает три правила и больше ничего, и не пишет ни одной ветки для неполного <code>match</code>: они остаются вам или вашему агенту, а случаи и их шаблоны есть в диагностике."
+      "tr": "<code>glyph fix</code> записывает три правила. Веток для неполного <code>match</code> он не пишет: они остаются вам или вашему агенту, а случаи и их шаблоны есть в диагностике."
     },
     {
       "id": "h-d0d18970",

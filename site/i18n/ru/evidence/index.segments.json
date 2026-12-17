@@ -110,9 +110,7 @@
       "id": "h-bea79ba5",
       "kind": "html",
       "en": "Each directory under <a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> holds <code>ts.ts</code>, <code>glyph.glyph</code> and a <code>case.toml</code> saying what each one does. <code>scripts/check_catches.py</code> runs in CI. It requires every <code>ts.ts</code> to pass <code>tsc --strict</code>, since a TypeScript program that doesn't compile proves nothing. It checks the Glyph half according to the case's kind. {{catches:breakdown}} By the kind the gate checks:",
-      "tr": "",
-      "was_en": "Each directory under <a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> holds <code>ts.ts</code>, <code>glyph.glyph</code> and a <code>case.toml</code> saying what each one does. <code>scripts/check_catches.py</code> runs in CI. It requires every <code>ts.ts</code> to pass <code>tsc --strict</code>, since a TypeScript program that doesn't compile proves nothing, and checks the Glyph half according to the case's kind. {{catches:breakdown}} By the kind the gate checks:",
-      "was_tr": "В каждом каталоге внутри <a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> лежат <code>ts.ts</code>, <code>glyph.glyph</code> и <code>case.toml</code>, где сказано, что делает каждый из них. <code>scripts/check_catches.py</code> работает в CI. Он требует, чтобы каждый <code>ts.ts</code> проходил <code>tsc --strict</code>, потому что программа на TypeScript, которая не компилируется, ничего не доказывает, а половину на Glyph проверяет в соответствии с видом случая. {{catches:breakdown}} По видам, которые проверяет гейт:"
+      "tr": "В каждом каталоге внутри <a href=\"https://github.com/chadetov/glyph/tree/main/catches\">catches/</a> лежат <code>ts.ts</code>, <code>glyph.glyph</code> и <code>case.toml</code>, где сказано, что делает каждый из них. <code>scripts/check_catches.py</code> работает в CI. Он требует, чтобы каждый <code>ts.ts</code> проходил <code>tsc --strict</code>, потому что программа на TypeScript, которая не компилируется, ничего не доказывает. Половину на Glyph он проверяет в соответствии с видом случая. {{catches:breakdown}} По видам, которые проверяет гейт:"
     },
     {
       "id": "h-f5387f9b",
@@ -166,9 +164,7 @@
       "id": "h-af5375f6",
       "kind": "html",
       "en": "A case that stops being demonstrable is deleted. The <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">catches README</a> lists the six that were deleted and why. One of them turned out to be caught by <code>tsc</code> too; another only worked because its TypeScript took a value as <code>any</code>.",
-      "tr": "",
-      "was_en": "A case that stops being demonstrable is deleted rather than softened, and the <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">catches README</a> lists the six that were deleted and why. One of them turned out to be caught by <code>tsc</code> too; another only worked because its TypeScript took a value as <code>any</code>.",
-      "was_tr": "Случай, который перестаёт быть доказуемым, удаляется, а не смягчается, и <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">README случаев</a> перечисляет шесть удалённых и причины. Один из них, как оказалось, ловит и <code>tsc</code>; другой работал только потому, что его TypeScript принимал значение как <code>any</code>."
+      "tr": "Случай, который перестаёт быть доказуемым, удаляется. <a href=\"https://github.com/chadetov/glyph/blob/main/catches/README.md\">README случаев</a> перечисляет шесть удалённых и причины. Один из них, как оказалось, ловит и <code>tsc</code>; другой работал только потому, что его TypeScript принимал значение как <code>any</code>."
     },
     {
       "id": "h-db083445",
@@ -180,9 +176,7 @@
       "id": "h-deebec25",
       "kind": "html",
       "en": "Each case also says whether a fully configured TypeScript project would have caught the mistake, which is where the \"would TypeScript catch it\" tag comes from. \"Fully configured\" is <code>tsc --strict</code> plus every option that makes it stricter, and a typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 and the latest <code>@types/node</code>). Without the network, it fails.",
-      "tr": "",
-      "was_en": "Each case also says whether a fully configured TypeScript project would have caught the mistake, which is where the \"would TypeScript catch it\" tag comes from. \"Fully configured\" is <code>tsc --strict</code> plus every option that makes it stricter, and a typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 and the latest <code>@types/node</code>) and fails, rather than skips, without the network.",
-      "was_tr": "Для каждого случая также указано, поймал бы ошибку полностью настроенный проект на TypeScript или нет; отсюда метка «поймал бы это TypeScript». «Полностью настроенный» означает <code>tsc --strict</code> плюс все опции, которые делают его строже, и прогон typescript-eslint. Гейт при каждом запуске заново устанавливает пакеты (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 и последний <code>@types/node</code>) и без сети падает, а не пропускает проверку."
+      "tr": "Для каждого случая также указано, поймал бы ошибку полностью настроенный проект на TypeScript или нет; отсюда метка «поймал бы это TypeScript». «Полностью настроенный» означает <code>tsc --strict</code> плюс все опции, которые делают его строже, и прогон typescript-eslint. Гейт при каждом запуске заново устанавливает пакеты (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 и последний <code>@types/node</code>). Без сети он падает."
     },
     {
       "id": "h-f909a15d",
@@ -236,9 +230,7 @@
       "id": "h-0056c5f2",
       "kind": "html",
       "en": "<code>scripts/check_docs_compile.py</code> runs in CI and compiles every Glyph snippet on the site that stands on its own (it opens with <code>module</code> and declares something), plus the ones in the docs and <code>llms.txt</code>. A snippet that is meant to fail has to name the error it draws, and it has to draw exactly that one. Snippets that need React or an npm package are compiled against those packages' real types. Fragments are skipped, and the script prints how many it skipped.",
-      "tr": "",
-      "was_en": "<code>scripts/check_docs_compile.py</code> runs in CI and compiles every Glyph snippet on the site that stands on its own (it opens with <code>module</code> and declares something), plus the ones in the docs and <code>llms.txt</code>. A snippet that is meant to fail has to name the error it draws, and it has to draw exactly that one. Snippets that need React or an npm package are compiled against those packages' real types. Fragments are counted and skipped, and the count is printed so the skipped share stays visible.",
-      "was_tr": "<code>scripts/check_docs_compile.py</code> работает в CI и компилирует каждый самостоятельный фрагмент Glyph на сайте (он начинается с <code>module</code> и что-то объявляет), а также фрагменты в документации и в <code>llms.txt</code>. Фрагмент, который должен падать, обязан назвать ошибку, которую вызывает, и вызывать ровно её. Фрагменты, которым нужен React или пакет из npm, компилируются с настоящими типами этих пакетов. Неполные фрагменты подсчитываются и пропускаются, а их число печатается, чтобы доля пропущенных оставалась на виду."
+      "tr": "<code>scripts/check_docs_compile.py</code> работает в CI и компилирует каждый самостоятельный фрагмент Glyph на сайте (он начинается с <code>module</code> и что-то объявляет), а также фрагменты в документации и в <code>llms.txt</code>. Фрагмент, который должен падать, обязан назвать ошибку, которую вызывает, и вызывать ровно её. Фрагменты, которым нужен React или пакет из npm, компилируются с настоящими типами этих пакетов. Неполные фрагменты пропускаются, и скрипт печатает, сколько их пропущено."
     },
     {
       "id": "h-260fe982",
@@ -250,9 +242,7 @@
       "id": "h-5f1f91c6",
       "kind": "html",
       "en": "The {{catches:gap-cases}} <code>gap</code> cases are on <a href=\"/catches/#not-yet\">the catches page</a>, each with its gap number. Every gap found by building apps in Glyph is in the ledger, <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>. A bracketed marker on each entry is its status: <code>[FIXED]</code>, <code>[HALF FIXED]</code>, or none for open. <code>scripts/check_gaps.py</code> fails CI when an open entry was last reproduced more than five releases ago.",
-      "tr": "",
-      "was_en": "The {{catches:gap-cases}} <code>gap</code> cases are on <a href=\"/catches/#not-yet\">the catches page</a>, each with its gap number. Every gap found by building apps in Glyph is in the ledger, <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>, where a bracketed marker is the only live status (<code>[FIXED]</code>, <code>[HALF FIXED]</code>, or none for open) and <code>scripts/check_gaps.py</code> fails CI when an open entry was last reproduced more than five releases ago.",
-      "was_tr": "Случаи вида <code>gap</code> ({{catches:gap-cases}}) есть на <a href=\"/catches/#not-yet\">странице случаев</a>, у каждого свой номер gap. Каждая дыра, найденная при написании приложений на Glyph, есть в реестре <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>, где единственный живой статус это пометка в квадратных скобках (<code>[FIXED]</code>, <code>[HALF FIXED]</code> или никакой для открытых), а <code>scripts/check_gaps.py</code> валит CI, если открытая запись последний раз воспроизводилась больше пяти выпусков назад."
+      "tr": "Случаи вида <code>gap</code> ({{catches:gap-cases}}) есть на <a href=\"/catches/#not-yet\">странице случаев</a>, у каждого свой номер gap. Каждая дыра, найденная при написании приложений на Glyph, есть в реестре <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a>. Пометка в квадратных скобках у каждой записи это её статус: <code>[FIXED]</code>, <code>[HALF FIXED]</code> или никакой для открытых. <code>scripts/check_gaps.py</code> валит CI, если открытая запись последний раз воспроизводилась больше пяти выпусков назад."
     },
     {
       "id": "h-ae7fa29b",
@@ -264,9 +254,7 @@
       "id": "h-389e8660",
       "kind": "html",
       "en": "A release is marked Breaking when it rejects a program the previous version accepted. We run the smallest affected program under both versions and compare exit codes. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
-      "tr": "",
-      "was_en": "A release is marked Breaking when it rejects a program the previous version accepted. That is decided by writing the smallest affected program and running it under the published previous release and the new binary, then comparing exit codes. It is not inferred from the wording of the notes. Releases before 0.1.99 were never tested this way, so an unmarked one is untested rather than safe. The record is on <a href=\"/versions/\">the versions page</a>.",
-      "was_tr": "Выпуск помечается как Breaking, если он отклоняет программу, которую принимала предыдущая версия. Это решается так: пишется самая маленькая затронутая программа, она запускается под опубликованным предыдущим выпуском и под новым бинарным файлом, и сравниваются коды завершения. Из формулировок заметок это не выводится. Выпуски до 0.1.99 так никогда не проверялись, поэтому выпуск без пометки не проверен, а не безопасен. Записи есть на <a href=\"/versions/\">странице версий</a>."
+      "tr": "Выпуск помечается как Breaking, если он отклоняет программу, которую принимала предыдущая версия. Мы запускаем самую маленькую затронутую программу под обеими версиями и сравниваем коды завершения. Выпуски до 0.1.99 так не проверялись. Записи есть на <a href=\"/versions/\">странице версий</a>."
     }
   ]
 }

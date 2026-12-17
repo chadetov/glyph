@@ -1,7 +1,7 @@
 ---
 title: Можно ли написать сервер, или процесс просто завершится? · Glyph
 description: Программа на Glyph может быть долгоживущим сервером. main выполняет настройку и возвращается; процесс живёт, пока есть ожидающие сокеты и таймеры, точно как в Node.
-source_hash: cad880b98c823710
+source_hash: d7f8ba667b559935
 prev: /answers/interactive-cli/ | &larr; Назад | Можно ли написать программу, в которую пользователь вводит текст?
 next: /answers/binary/ | Далее &rarr; | Можно ли работать с бинарными данными, или всё строка?
 ---
@@ -58,13 +58,13 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">как это ломалось до 0.1.63</span></summary><div class="body">
         <p>
-          До 0.1.63 раннер завершал процесс в момент возврата из <code>main</code>, поэтому сервер открывал порт и умирал в том же тике. Это был худший способ упасть, то есть молча. <code>glyph run app.glyph --serve 4100</code> ничего не печатал, даже строку внутри колбэка <code>listen</code>, и завершался с кодом 0. В исходнике ничего не выглядело неправильным, и проверка типов проходила. У агента, который на это наткнётся, нет ни ошибки, о которой можно сообщить, ни причины думать, что что-то сломалось.
+          До 0.1.63 раннер завершал процесс в момент возврата из <code>main</code>, поэтому сервер открывал порт и умирал в том же тике. Он падал молча, а это худший способ упасть. <code>glyph run app.glyph --serve 4100</code> ничего не печатал, даже строку внутри колбэка <code>listen</code>, и завершался с кодом 0. В исходнике ничего не выглядело неправильным, и проверка типов проходила. У агента, который на это наткнётся, нет ни ошибки, о которой можно сообщить, ни причины думать, что что-то сломалось.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="after-main-returns">После возврата из <code>main</code><a class="ak-anchor" href="#after-main-returns" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Две вещи, которые стоит знать. <code>return 0</code> выполняется ещё до того, как подключится первый клиент: это код, с которым процесс в итоге завершится, а не указание, когда он завершится.
+        <code>return 0</code> выполняется ещё до того, как подключится первый клиент: это код, с которым процесс в итоге завершится, а не указание, когда он завершится.
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>И всё, что падает <em>после</em> возврата из <code>main</code>, должно само выставить код выхода, потому что возвращаемое значение <code>main</code> уже использовано. Для этого и нужен обработчик <code>error</code>. Без него сервер, который не может занять порт, опустошает цикл событий и завершается с кодом 0, сообщая об успехе.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">типы для импорта net</span></summary><div class="body">
@@ -73,7 +73,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="a-real-one">Настоящий пример<a class="ak-anchor" href="#a-real-one" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="a-real-one">Чат-сервер<a class="ak-anchor" href="#a-real-one" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/chat</code> это чат-сервер, который держит несколько TCP-клиентов одновременно. Части, которые не касаются сети, остаются отдельными и тестируемыми: сборка строк, маршрутизация и движок комнат это чистые функции, проверяемые <code>@example</code>, и только один файл работает с сокетами.
       </p>
@@ -91,7 +91,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
 
       <h3 class="ak-h3" id="framing">Сборка строк<a class="ak-anchor" href="#framing" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        TCP доставляет не сообщения, а байты, поэтому конец фрагмента обычно оказывается половиной строки. Сборка строк это чистая функция, а неудобные случаи записаны как примеры, а не воспроизводятся через сокет:
+        TCP доставляет не сообщения, а байты, поэтому конец фрагмента обычно оказывается половиной строки. Сборка строк это чистая функция, а неудобные случаи записаны как примеры:
       </p>
       <div class="code">
         <span class="cap">examples/apps/chat/framing.glyph</span>
@@ -109,7 +109,7 @@ pub fn feed(buffered: string, chunk: string) -&gt; Framed {</pre>
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Перенимать стоит то, где живёт логика. Решение, что делать с <code>RECONNECT</code>, пропущенным heartbeat или отклонённым токеном, это чистая функция от сессии и одного события к новой сессии и списку действий. Один модуль выполняет эти действия на настоящем сокете.</p></div>
       <p class="ak-lede">
-        Поэтому логика переподключения, которую труднее всего сделать правильно, проверяется <code>@example</code>, а не выдёргиванием сетевого кабеля:
+        Поэтому логику переподключения, которую труднее всего сделать правильно, проверяет <code>@example</code>:
       </p>
       <div class="code">
         <span class="cap">examples/apps/discord/session.glyph</span>
@@ -133,7 +133,7 @@ pub fn disconnected(current: Session, code: int, reason: string) -&gt; Step {</p
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Программа, которая только вычисляет, по-прежнему завершается в момент возврата из <code>main</code> с тем же кодом, так что для коротких программ ничего не изменилось.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Встроенные модули Node вроде <code>net</code> импортируются обычным образом, а исключение во время настройки по-прежнему завершает программу</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Встроенные модули Node вроде <code>net</code> импортируются обычным образом, а программа, которая бросает исключение во время настройки, по-прежнему завершается, теперь уже после того, как её диагностика дошла до stderr в пайпе, а не, возможно, обрезалась при выходе.</p>
+                <p>Встроенные модули Node вроде <code>net</code> импортируются обычным образом. Программа, которая бросает исключение во время настройки, по-прежнему завершается, теперь уже после того, как её диагностика дошла до stderr в пайпе.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/timers</code> планирует работу (<code>after</code>, <code>every</code>, <code>cancel</code>, <code>unref</code>), а <code>std/websocket</code> открывает соединение, так что ни тому, ни другому не нужно рукописное объявление.</span></span></li>

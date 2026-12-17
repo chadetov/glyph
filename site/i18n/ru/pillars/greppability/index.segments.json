@@ -56,9 +56,7 @@
       "id": "h-d02b992b",
       "kind": "html",
       "en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition without an index or a language server.",
-      "tr": "",
-      "was_en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition, always, with no index, no language server, and no luck required.",
-      "was_tr": "<strong>Одно имя, одно место.</strong> У каждого символа ровно одна синтаксическая форма в месте объявления, поэтому обычный <code>grep</code> всегда находит определение, без индекса, без языкового сервера и без везения."
+      "tr": "<strong>Одно имя, одно место.</strong> У каждого символа ровно одна синтаксическая форма в месте объявления, поэтому обычный <code>grep</code> находит определение без индекса и без языкового сервера."
     },
     {
       "id": "h-e3252323",
@@ -154,9 +152,7 @@
       "id": "h-ce8a008e",
       "kind": "html",
       "en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything lives.",
-      "tr": "",
-      "was_en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything actually lives.",
-      "was_tr": "Язык предлагает полдюжины способов размазать один символ по многим местам: перегрузки делят функцию на несколько сигнатур, декораторы оборачивают её во что-то другое, слияние <code>namespace</code> и <code>interface</code> разбрасывает тип по файлам, <code>declare module</code> дополняет чужой код, а barrel-файлы <code>index.ts</code> реэкспортируют всё подряд, так что путь импорта не совпадает с местом, где что-то на самом деле лежит."
+      "tr": "Язык предлагает полдюжины способов размазать один символ по многим местам: перегрузки делят функцию на несколько сигнатур, декораторы оборачивают её во что-то другое, слияние <code>namespace</code> и <code>interface</code> разбрасывает тип по файлам, <code>declare module</code> дополняет чужой код, а barrel-файлы <code>index.ts</code> реэкспортируют всё подряд, так что путь импорта не совпадает с местом, где что-то лежит."
     },
     {
       "id": "h-58f30961",
@@ -168,9 +164,7 @@
       "id": "h-b5393079",
       "kind": "html",
       "en": "Glyph removes them, so search in Glyph is reliable.",
-      "tr": "",
-      "was_en": "Glyph removes them. The result is a language where search is a reliable primitive, not a heuristic.",
-      "was_tr": "Glyph их убирает. В результате поиск становится надёжным примитивом, а не эвристикой."
+      "tr": "Glyph их убирает, поэтому поиск в Glyph надёжен."
     },
     {
       "id": "h-e0bad820",
@@ -218,9 +212,7 @@
       "id": "h-5afb7456",
       "kind": "html",
       "en": "So an import names the module the symbol lives in: the path <em>is</em> the address.",
-      "tr": "",
-      "was_en": "So an import names the module the symbol actually lives in: the path <em>is</em> the address.",
-      "was_tr": "Поэтому импорт называет модуль, где символ действительно лежит: путь <em>и есть</em> адрес."
+      "tr": "Поэтому импорт называет модуль, где лежит символ: путь <em>и есть</em> адрес."
     },
     {
       "id": "h-6c9d2ede",
@@ -250,25 +242,19 @@
       "id": "h-42629f63",
       "kind": "html",
       "en": "Greppability covers <em>effects</em> as well as definitions. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "tr": "",
-      "was_en": "Greppability isn't only about finding definitions, it's about finding <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "was_tr": "Удобство поиска касается не только поиска определений, но и поиска <em>эффектов</em>. Общее состояние живёт в <code>std/store</code>, и каждое его изменение это буквальный вызов <code>.set(</code> или <code>.update(</code>."
+      "tr": "Удобство поиска касается не только определений, но и <em>эффектов</em>. Общее состояние живёт в <code>std/store</code>, и каждое его изменение это буквальный вызов <code>.set(</code> или <code>.update(</code>."
     },
     {
       "id": "h-4d7f59ac",
       "kind": "html",
       "en": "So one search enumerates the entire write-surface of a piece of state.",
-      "tr": "",
-      "was_en": "So one search enumerates the entire write-surface of a piece of state, instead of hunting for assignments scattered through the file.",
-      "was_tr": "Поэтому один поиск перечисляет всю поверхность записи для этого состояния, и не нужно выискивать присваивания, разбросанные по файлу."
+      "tr": "Поэтому один поиск перечисляет всю поверхность записи для этого состояния."
     },
     {
       "id": "h-bc878410",
       "kind": "html",
       "en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer.",
-      "tr": "",
-      "was_en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer, not a lead.",
-      "was_tr": "Кодовая база удобна для поиска, когда её <strong>текст говорит правду о её структуре.</strong> Каждое ограничение здесь (одна форма на имя, никаких реэкспортов, никакого слияния) нужно для того, чтобы поиск возвращал ответ, а не зацепку."
+      "tr": "Кодовая база удобна для поиска, когда её <strong>текст говорит правду о её структуре.</strong> Каждое ограничение здесь (одна форма на имя, никаких реэкспортов, никакого слияния) нужно для того, чтобы поиск возвращал ответ."
     },
     {
       "id": "h-71727b66",
@@ -280,17 +266,13 @@
       "id": "h-070e1cdf",
       "kind": "html",
       "en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were looking for, and how many steps does it take an agent to reach a definition?",
-      "tr": "",
-      "was_en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were actually looking for, and how many steps does it take an agent to reach a definition?",
-      "was_tr": "Измеримая версия этого утверждения это точность: какая доля совпадений обычного grep для данного символа оказывается тем, что вы искали, и за сколько шагов агент добирается до определения?"
+      "tr": "Измеримая версия этого утверждения это точность: какая доля совпадений обычного grep для данного символа оказывается тем, что вы искали, и за сколько шагов агент добирается до определения?"
     },
     {
       "id": "h-ca24877a",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a Glyph codebase to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder, it fills in with real numbers once there's a real codebase to measure.",
-      "was_tr": "Glyph пока не используется в реальных проектах, поэтому график ниже это заглушка, он заполнится настоящими числами, когда появится реальная кодовая база для измерения."
+      "tr": "Glyph пока не используется в продакшене, поэтому график ниже это заглушка, пока не появится кодовая база на Glyph для измерения."
     },
     {
       "id": "h-22a29cf4",
@@ -326,17 +308,13 @@
       "id": "h-3d23e2d3",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish grep precision and steps-to-definition here once a Glyph codebase in production use exists, whatever the numbers turn out to be.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as one exists, and publish the numbers here whatever they turn out to be.",
-      "was_tr": "<span class=\"h\">Пока не измерено</span> Мы сообщим точность grep и число шагов до определения на реальной кодовой базе на Glyph, как только такая появится, и опубликуем числа здесь, какими бы они ни оказались."
+      "tr": "<span class=\"h\">Пока не измерено</span> Мы опубликуем здесь точность grep и число шагов до определения, как только появится кодовая база на Glyph, которая используется в продакшене, какими бы ни оказались числа."
     },
     {
       "id": "h-2b022bd6",
       "kind": "html",
       "en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate the repo by reading it.",
-      "tr": "",
-      "was_en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate by reading, the way the repo actually is.",
-      "was_tr": "Выигрыш растёт с масштабом и с автономностью. Человек узнаёт, где в кодовой базе что спрятано; агент, начинающий с нуля, этого не знает. Удобство поиска позволяет инструменту (или новому коллеге) ориентироваться, просто читая репозиторий таким, какой он есть."
+      "tr": "Выигрыш растёт с масштабом и с автономностью. Человек узнаёт, где в кодовой базе что спрятано; агент, начинающий с нуля, этого не знает. Удобство поиска позволяет инструменту (или новому коллеге) ориентироваться в репозитории, просто читая его."
     },
     {
       "id": "h-1ee9e785",

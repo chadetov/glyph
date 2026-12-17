@@ -86,9 +86,7 @@
       "id": "h-fd9411ef",
       "kind": "html",
       "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you keep your codebase, bundler, test runner and deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
-      "tr": "",
-      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
-      "was_tr": "Новый язык живёт или умирает в зависимости от того, как дойти от нуля до продакшена. Компиляция в TypeScript означает, что вы не уходите из своей кодовой базы, своего бандлера, своего тест-раннера и своего деплоя. Если вместо этого вы выбираете среди языков, компилируемых в JavaScript, страница <a href=\"/design/vs-rescript-gleam-elm/\">Сравнение альтернатив TypeScript</a> ставит их рядом."
+      "tr": "Новый язык живёт или умирает в зависимости от того, как дойти от нуля до продакшена. Компиляция в TypeScript означает, что вы сохраняете свою кодовую базу, бандлер, тест-раннер и деплой. Если вместо этого вы выбираете среди языков, компилируемых в JavaScript, страница <a href=\"/design/vs-rescript-gleam-elm/\">Сравнение альтернатив TypeScript</a> ставит их рядом."
     },
     {
       "id": "h-4eb97fa1",
@@ -106,9 +104,7 @@
       "id": "h-a9881d39",
       "kind": "html",
       "en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's why Glyph keeps a small core with one way to do each thing.",
-      "tr": "",
-      "was_en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's exactly why Glyph keeps a deliberately small core with one way to do each thing.",
-      "was_tr": "Небольшой и стабильный набор ключевых слов оставляет агенту меньше способов ошибиться. Мы согласны, и именно поэтому у Glyph намеренно маленькое ядро с одним способом сделать каждую вещь."
+      "tr": "Небольшой и стабильный набор ключевых слов оставляет агенту меньше способов ошибиться. Мы согласны, поэтому у Glyph маленькое ядро с одним способом сделать каждую вещь."
     },
     {
       "id": "h-bbac4976",
@@ -156,9 +152,7 @@
       "id": "h-91e03c15",
       "kind": "html",
       "en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a measured number.",
-      "tr": "",
-      "was_en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a number, not an assertion.",
-      "was_tr": "Межъязыковой бенчмарк (Glyph, TS, Go, Python, Rust) растёт вместе с корпусом, поэтому утверждение о «небольшой поверхности» остаётся числом, а не голословным заявлением."
+      "tr": "Межъязыковой бенчмарк (Glyph, TS, Go, Python, Rust) растёт вместе с корпусом, поэтому утверждение о «небольшой поверхности» остаётся измеренным числом."
     }
   ]
 }

@@ -170,9 +170,7 @@
       "id": "h-e34a1cae",
       "kind": "html",
       "en": "That happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "tr": "",
-      "was_en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "was_tr": "Именно это и случилось при написании API авторизации на Glyph. Регистрация вообще без ключа <code>password</code> возвращалась как <code>weak_password</code>, потому что отсутствующее и слишком короткое значение давали одну и ту же строку."
+      "tr": "Это случилось при написании API авторизации на Glyph. Регистрация вообще без ключа <code>password</code> возвращалась как <code>weak_password</code>, потому что отсутствующее и слишком короткое значение давали одну и ту же строку."
     },
     {
       "id": "h-f15fe14d",
@@ -364,9 +362,7 @@
       "id": "h-dc71c4f5",
       "kind": "html",
       "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is.",
-      "tr": "",
-      "was_en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
-      "was_tr": "Модуль, объявляющий собственный тип с именем <code>Issue</code>, раньше перекрывал тип из прелюдии внутри сгенерированного файла и ломал все дескрипторы в этом модуле; начиная с 0.1.60 такое объявление даёт <code>E0110</code> на строке, где назван тип, так что вы узнаёте, где проблема, вместо того чтобы читать ошибку <code>tsc</code> о сгенерированном коде."
+      "tr": "Модуль, объявляющий собственный тип с именем <code>Issue</code>, раньше перекрывал тип из прелюдии внутри сгенерированного файла и ломал все дескрипторы в этом модуле. Начиная с 0.1.60 такое объявление даёт <code>E0110</code> на строке, где назван тип, так что вы узнаёте, где проблема."
     }
   ]
 }

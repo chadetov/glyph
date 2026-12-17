@@ -116,9 +116,7 @@
       "id": "h-a70077cf",
       "kind": "html",
       "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph brings them to a TypeScript-shaped language you can adopt one file at a time.",
-      "tr": "",
-      "was_en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
-      "was_tr": "Любой, кто писал на Rust, Elm или OCaml, узнает в этом то, что делает кодовую базу приятной в поддержке. Это были хорошие идеи задолго до того, как ИИ начал писать код. Glyph просто переносит их в язык в духе TypeScript, который можно внедрять по одному файлу."
+      "tr": "Любой, кто писал на Rust, Elm или OCaml, узнает в этом то, что делает кодовую базу приятной в поддержке. Это были хорошие идеи задолго до того, как ИИ начал писать код. Glyph переносит их в язык в духе TypeScript, который можно внедрять по одному файлу."
     },
     {
       "id": "h-bad10559",
@@ -136,9 +134,7 @@
       "id": "h-e1c8dbc2",
       "kind": "html",
       "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads only the change.",
-      "tr": "",
-      "was_en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
-      "was_tr": "<b>Быстрее ревью.</b>Изменение в одну строку даёт дифф в одну строку, так что ревьюер читает само изменение, а не переформатирование вокруг него."
+      "tr": "<b>Быстрее ревью.</b>Изменение в одну строку даёт дифф в одну строку, так что ревьюер читает только само изменение."
     },
     {
       "id": "h-10c51631",
@@ -180,9 +176,7 @@
       "id": "h-0a538673",
       "kind": "html",
       "en": "Think of it as a stricter TypeScript that happens to suit agents.",
-      "tr": "",
-      "was_en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
-      "was_tr": "Считайте это более строгим TypeScript, который заодно отлично подходит агентам, а не инструментом для агентов, оправданным только если вы им пользуетесь."
+      "tr": "Считайте это более строгим TypeScript, который заодно подходит агентам."
     },
     {
       "id": "h-b55f380c",
@@ -206,9 +200,7 @@
       "id": "h-eb14dd6c",
       "kind": "html",
       "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a cost to weigh.",
-      "tr": "",
-      "was_en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
-      "was_tr": "Если вы один на зрелом TS-стеке с хорошими инструментами, решение не такое очевидное: Glyph это ранняя предварительная версия, и это реальная цена, которую стоит учесть."
+      "tr": "Если вы один на зрелом TS-стеке с хорошими инструментами, решение не такое очевидное: Glyph это ранняя предварительная версия, и эту цену стоит учесть."
     },
     {
       "id": "h-e15e4388",

@@ -1,7 +1,7 @@
 ---
 title: Когда разбор не удаётся, узнаю ли я почему? · Glyph
 description: Неудачный разбор называет поле, говорит, какое правило нарушило значение, цитирует нарушенный предикат where и помечает проблему кодом, по которому можно ветвиться.
-source_hash: 1386cb6b958a72af
+source_hash: ae40d0adf93c29b0
 prev: /answers/early-errors/ | &larr; Назад | Почему Glyph ловит то же, что tsc, но раньше?
 next: /answers/debugging/ | Далее &rarr; | Когда в три часа ночи всё ломается в продакшене, что видит дежурный?
 ---
@@ -72,7 +72,7 @@ type        []            expected Signup (an object), got an array</pre>
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">где это всплыло</span></summary><div class="body">
         <p>
-          Именно это и случилось при написании API авторизации на Glyph. Регистрация вообще без ключа <code>password</code> возвращалась как <code>weak_password</code>, потому что отсутствующее и слишком короткое значение давали одну и ту же строку.
+          Это случилось при написании API авторизации на Glyph. Регистрация вообще без ключа <code>password</code> возвращалась как <code>weak_password</code>, потому что отсутствующее и слишком короткое значение давали одну и ту же строку.
         </p>
       </div></details>
 
@@ -138,7 +138,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Собственный тип модуля с именем <code>Issue</code> отклоняется на строке, где он назван</span><span class="chip code">E0110</span><span class="chip since">с 0.1.60</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Модуль, объявляющий собственный тип с именем <code>Issue</code>, раньше перекрывал тип из прелюдии внутри сгенерированного файла и ломал все дескрипторы в этом модуле; начиная с 0.1.60 такое объявление даёт <code>E0110</code> на строке, где назван тип, так что вы узнаёте, где проблема, вместо того чтобы читать ошибку <code>tsc</code> о сгенерированном коде.</p>
+                <p>Модуль, объявляющий собственный тип с именем <code>Issue</code>, раньше перекрывал тип из прелюдии внутри сгенерированного файла и ломал все дескрипторы в этом модуле. Начиная с 0.1.60 такое объявление даёт <code>E0110</code> на строке, где назван тип, так что вы узнаёте, где проблема.</p>
               </div></details>
             </li>
           </ul>

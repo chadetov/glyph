@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Muss ich für jede API einen Validator von Hand schreiben?","item":"https://glyphlang.io/de/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/typed-apis/#article","headline":"Muss ich für jede API einen Validator von Hand schreiben?","description":"Nein. In Glyph ist ein Typ sein eigener Laufzeitvalidator, also werden Request- und Response-Bodys geprüft, ohne dass du einen Validator schreibst, und die Typen können aus einer OpenAPI-Spezifikation oder einer .d.ts kommen.","url":"https://glyphlang.io/de/answers/typed-apis/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/typed-apis/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Muss ich für jede API einen Validator von Hand schreiben?","item":"https://glyphlang.io/de/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/typed-apis/#article","headline":"Muss ich für jede API einen Validator von Hand schreiben?","description":"Nein. In Glyph ist ein Typ sein eigener Laufzeitvalidator, also werden Request- und Response-Bodys geprüft, ohne dass du einen Validator schreibst, und die Typen können aus einer OpenAPI-Spezifikation oder einer .d.ts kommen.","url":"https://glyphlang.io/de/answers/typed-apis/","inLanguage":"de","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/typed-apis/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="nav-brand">
           <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.231</a>
+          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.232</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -728,6 +728,37 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
         <p>
           Ein mit <code>where</code> verfeinerter Schlüsseltyp führt sein Prädikat auf jedem Schlüssel aus, und ein <code>int</code>-Schlüssel muss die einfache Schreibweise einer ganzen Zahl sein, also werden <code>"01"</code> und <code>"1.5"</code> abgelehnt. Ein <code>Record&lt;string, V&gt;</code> wird genau wie vorher geprüft. Ein <code>where</code> kann keine Union aus String-Literalen verfeinern (<code>type T2 = Tier where value != "pro"</code> ist seit 0.1.152 <code>E0300</code>); schreib die gemeinten Mitglieder als eigene Union, <code>type T2 = "free"</code>, und sie dient als Schlüssel eines <code>Record</code> mit derselben Prüfung auf genau diese Schlüssel. Seit 0.1.153 hält Glyphs eigener Checker auch den Schlüssel eines Werts fest, den du im Code schreibst: Ein <code>Record&lt;string, int&gt;</code> steht nicht dort, wo ein <code>Record&lt;Tier, int&gt;</code> deklariert ist, und umgekehrt auch nicht, also führt der Übergang über ein <code>json.parse</code> oder einen <code>is Record&lt;Tier, int&gt;</code>-Arm, und <code>record.set</code> behält den Schlüssel, den es bekommen hat. Ein generischer Record, dessen Schlüssel sein eigener Typparameter ist, wird abgelehnt, es sei denn, dieser Parameter ist <code>string</code>.
         </p>
+        <p>
+          Seit 0.1.232 trennt der Checker auch im Code einen <code>int</code>-Schlüssel von einem <code>number</code>-Schlüssel. Eine Map mit <code>number</code>-Schlüsseln kann den Schlüssel <code>"1.5"</code> enthalten. Der <code>int</code>-Validator lehnt ihn ab. Wer also einen <code>Record&lt;number, int&gt;</code> übergibt, wo <code>Record&lt;int, int&gt;</code> deklariert ist, bekommt <code>E0211</code> am Argument und <code>E0204</code> bei einem <code>let</code> oder einem <code>return</code>. Die andere Richtung wird genauso abgelehnt.
+        </p>
+        <p>
+          Um von <code>number</code>-Schlüsseln zu <code>int</code>-Schlüsseln zu kommen, prüfe die Map mit einem Arm <code>is Record&lt;int, V&gt;</code> oder mit <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Um eine Map mit <code>int</code>-Schlüsseln dort zu übergeben, wo eine mit <code>number</code>-Schlüsseln deklariert ist, deklariere diese Stelle als <code>Record&lt;int, V&gt;</code>. Hat ein generischer Aufruf die Map aus einem Literal erzeugt, schreib sein Typargument aus, wie in <code>keyed&lt;number&gt;(3)</code>.
+        </p>
+        <p>
+          Ein geschriebenes Literal, das keine ganze Zahl ist, wird abgelehnt, wo der Typ <code>int</code> ist. <code>let a: int = 1.5</code> ist <code>E0204</code>, weil kein <code>int</code> diesen Wert hält. <code>3.0</code> und <code>1e3</code> sind ganze Zahlen, also gehen sie durch.
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre><span class="k">fn</span> g(r: <span class="t">Record</span>&lt;<span class="t">number</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="n">1</span>
+}
+
+<span class="k">pub</span> <span class="k">fn</span> f(r: <span class="t">Record</span>&lt;<span class="t">int</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check, 0.1.232</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch:
+  expected <span class="q">`Record&lt;number, int&gt;`</span>, found <span class="q">`Record&lt;int, int&gt;`</span>
+<span class="f">Help:</span> Keep the key <span class="q">`int`</span>: declare this position
+  <span class="q">`Record&lt;int, int&gt;`</span>.
+<span class="f">Note:</span> a <span class="q">`Record`</span>'s key type must match exactly. <span class="q">`int`</span> and
+  <span class="q">`number`</span> are different key types, so a <span class="q">`Record`</span> keyed by
+  one is not a <span class="q">`Record`</span> keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">Wenn ich ein Datum parse, bekomme ich ein echtes Datum?<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -968,7 +999,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
       <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar <span class="count">11</span></h3>
 
           <p class="ak-st-group">Deskriptoren</p>
           <ul class="ak-list">
@@ -976,6 +1007,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code> gibt dasselbe <code>Result</code> zurück, das der Rest der Sprache verwendet, also lässt es sich mit <code>map_err</code>, mit <code>?</code> und mit jeder Funktion kombinieren, die eins zurückgibt</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Eine <code>where</code>-Verfeinerung (<code>int where value &gt;= 0</code>) validiert eine Invariante an der Grenze, nicht nur eine Form</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code> validiert JSON</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein <code>Record</code> mit <code>int</code>-Schlüsseln und einer mit <code>number</code>-Schlüsseln sind zwei Typen, im Code und bei <code>parse</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code> leitet den Ausgabetyp eines Kombinators aus seiner Form ab, damit die beiden nicht auseinanderlaufen</span></span></li>
           </ul>
 
@@ -1006,7 +1038,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> In Arbeit <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> In Arbeit <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Discriminated Unions werden aus einer Spezifikation und aus einer <code>.d.ts</code> generiert; Enums und Mapped Types als Nächstes</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
@@ -1019,10 +1051,15 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
                 <p>Bei Datumswerten hört die Strenge beim Parsen auf: <code>parse_iso</code> liefert Epoch-Millisekunden, also sind ein Zeitstempel und eine Dauer beide <code>number</code>, und nichts hindert dich daran, das eine zum anderen zu addieren. Ein eigener Datumstyp ist eine größere Entscheidung und kommt später.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein <code>int</code> ist an einer Wertposition immer noch ein <code>number</code></span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
+                <p><code>let x: int = n</code> geht durch, wenn <code>n</code> ein <code>number</code> ist, auch wenn er <code>3.5</code> hält. Nur eine Prüfung zur Laufzeit, etwa <code>parse</code> oder <code>json.parse</code>, lehnt das ab. Arithmetik auf <code>int</code> ist bis 0.1.233 untypisiert. <code>std/math</code> und <code>number.parse</code> geben <code>number</code> zurück.</p>
+              </div></details>
+            </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.231 geprüft. Zuletzt geändert: <time datetime="2026-12-17">17. Dez. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.232 geprüft. Zuletzt geändert: <time datetime="2026-12-18">18. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/embedding/">
           <span class="dir">&larr; Zurück</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Her API için elle validator yazmam gerekiyor mu?","item":"https://glyphlang.io/tr/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/typed-apis/#article","headline":"Her API için elle validator yazmam gerekiyor mu?","description":"Hayır. Glyph'te bir tip kendi çalışma zamanı validator'ıdır; böylece istek ve yanıt gövdeleri hiç validator yazmadan kontrol edilir ve tipler bir OpenAPI spesifikasyonundan ya da bir .d.ts dosyasından gelebilir.","url":"https://glyphlang.io/tr/answers/typed-apis/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/typed-apis/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Her API için elle validator yazmam gerekiyor mu?","item":"https://glyphlang.io/tr/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/typed-apis/#article","headline":"Her API için elle validator yazmam gerekiyor mu?","description":"Hayır. Glyph'te bir tip kendi çalışma zamanı validator'ıdır; böylece istek ve yanıt gövdeleri hiç validator yazmadan kontrol edilir ve tipler bir OpenAPI spesifikasyonundan ya da bir .d.ts dosyasından gelebilir.","url":"https://glyphlang.io/tr/answers/typed-apis/","inLanguage":"tr","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/typed-apis/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Ana menü">
         <div class="nav-brand">
           <a href="/tr/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Sürüm notları">v0.1.231</a>
+          <a href="/versions/" class="nav-version" title="Sürüm notları">v0.1.232</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -728,6 +728,37 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
         <p>
           <code>where</code> ile daraltılmış bir anahtar tipi koşulunu her anahtarda çalıştırır ve bir <code>int</code> anahtarın bir tam sayının düz yazımı olması gerekir; bu yüzden <code>"01"</code> ve <code>"1.5"</code> reddedilir. Bir <code>Record&lt;string, V&gt;</code> tam olarak eskisi gibi kontrol edilir. Bir <code>where</code>, bir string-literal union'ı daraltamaz (<code>type T2 = Tier where value != "pro"</code> 0.1.152'den beri <code>E0300</code>); kastettiğiniz üyeleri kendi union'ları olarak yazın, <code>type T2 = "free"</code>, ve bu tip bir <code>Record</code>'u aynı birebir anahtar kontrolüyle anahtarlar. 0.1.153'ten beri Glyph'in kendi checker'ı kodda yazdığınız bir değerin anahtarını da tutar: bir <code>Record&lt;string, int&gt;</code>, bir <code>Record&lt;Tier, int&gt;</code> bildirilen yerde duramaz, tersi de geçerli; bu yüzden geçiş noktası bir <code>json.parse</code> ya da bir <code>is Record&lt;Tier, int&gt;</code> arm'ıdır ve <code>record.set</code> kendisine verilen anahtarı korur. Kendi tip parametresiyle anahtarlanmış generic bir record, o parametre <code>string</code> olmadığı sürece reddedilir.
         </p>
+        <p>
+          0.1.232'den beri checker, kodda da bir <code>int</code> anahtarı bir <code>number</code> anahtarından ayırır. <code>number</code> anahtarlı bir map <code>"1.5"</code> anahtarını tutabilir. <code>int</code> validator'ı bu anahtarı reddeder. Bu yüzden <code>Record&lt;int, int&gt;</code> tanımlanan yere <code>Record&lt;number, int&gt;</code> vermek argümanda <code>E0211</code> olur, bir <code>let</code> ya da <code>return</code>'de <code>E0204</code> olur. Ters yön de aynı şekilde reddedilir.
+        </p>
+        <p>
+          <code>number</code> anahtarlardan <code>int</code> anahtarlara geçmek için map'i bir <code>is Record&lt;int, V&gt;</code> arm'ıyla ya da <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ile kontrol edin. <code>number</code> anahtarlı bir map beklenen yere <code>int</code> anahtarlı bir map vermek için o konumu <code>Record&lt;int, V&gt;</code> olarak tanımlayın. Map'i bir literal'den generic bir çağrı oluşturduysa tip argümanını yazın, örneğin <code>keyed&lt;number&gt;(3)</code>.
+        </p>
+        <p>
+          Tam sayı olmayan yazılı bir literal, tipin <code>int</code> olduğu yerde reddedilir. <code>let a: int = 1.5</code> <code>E0204</code> olur, çünkü bu değeri tutan bir <code>int</code> yoktur. <code>3.0</code> ve <code>1e3</code> tam sayıdır, bu yüzden geçerler.
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre><span class="k">fn</span> g(r: <span class="t">Record</span>&lt;<span class="t">number</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="n">1</span>
+}
+
+<span class="k">pub</span> <span class="k">fn</span> f(r: <span class="t">Record</span>&lt;<span class="t">int</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check, 0.1.232</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch:
+  expected <span class="q">`Record&lt;number, int&gt;`</span>, found <span class="q">`Record&lt;int, int&gt;`</span>
+<span class="f">Help:</span> Keep the key <span class="q">`int`</span>: declare this position
+  <span class="q">`Record&lt;int, int&gt;`</span>.
+<span class="f">Note:</span> a <span class="q">`Record`</span>'s key type must match exactly. <span class="q">`int`</span> and
+  <span class="q">`number`</span> are different key types, so a <span class="q">`Record`</span> keyed by
+  one is not a <span class="q">`Record`</span> keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">Bir tarihi parse edersem gerçek bir tarih mi alırım?<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -968,7 +999,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün kullanılabilir <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün kullanılabilir <span class="count">11</span></h3>
 
           <p class="ak-st-group">Descriptor'lar</p>
           <ul class="ak-list">
@@ -976,6 +1007,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code>, dilin geri kalanının kullandığı <code>Result</code>'ın aynısını döndürür; böylece <code>map_err</code> ile, <code>?</code> ile ve onu döndüren her fonksiyonla birlikte kullanılabilir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir <code>where</code> daraltması (<code>int where value &gt;= 0</code>), sınırda yalnızca bir şekli değil bir değişmezi doğrular</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code> JSON'u doğrular</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>int</code> anahtarlı bir <code>Record</code> ile <code>number</code> anahtarlı bir tanesi iki ayrı tiptir, hem kodda hem <code>parse</code>'ta</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code>, bir combinator'ın çıktı tipini şeklinden türetir, böylece ikisi ayrışamaz</span></span></li>
           </ul>
 
@@ -1006,7 +1038,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Discriminated union'lar bir spesifikasyondan ve bir <code>.d.ts</code>'ten üretiliyor; sırada enum ve mapped type kapsamı var</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
@@ -1019,10 +1051,15 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
                 <p>Tarihlerde katılık parse'ta biter: <code>parse_iso</code> epoch milisaniyesi verir. Dolayısıyla bir timestamp ve bir süre ikisi de <code>number</code>'dır ve birini diğerine eklemenizi hiçbir şey engellemez. Ayrı bir tarih tipi daha büyük bir karar ve sonraya bırakıldı.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir <code>int</code>, değer konumunda hâlâ bir <code>number</code>'dır</span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
+                <p><code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür.</p>
+              </div></details>
+            </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.231 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-17">17 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.232 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-18">18 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/embedding/">
           <span class="dir">&larr; Önceki</span>

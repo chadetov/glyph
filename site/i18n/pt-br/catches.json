@@ -30,6 +30,14 @@
       "page_note": {
         "en": "TypeScript's <code>Record&lt;string, string&gt;</code> claims every possible key has a string. Glyph treats it as a map, where a lookup can find nothing, so it refuses the correctly spelled <code>row.name</code> too.",
         "tr": "O <code>Record&lt;string, string&gt;</code> do TypeScript afirma que toda chave possível tem uma string. O Glyph trata isso como um map, em que uma busca pode não achar nada, então recusa até o <code>row.name</code> escrito certo."
+      },
+      "search_title": {
+        "en": "noUncheckedIndexedAccess: missing key is undefined",
+        "tr": "noUncheckedIndexedAccess: chave ausente é undefined"
+      },
+      "search_description": {
+        "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
+        "tr": ""
       }
     },
     "array-covariance": {
@@ -60,6 +68,14 @@
       "page_note": {
         "en": "TypeScript lets <code>Dog[]</code> stand in for <code>Animal[]</code> even when the function adds to it.",
         "tr": "O TypeScript deixa <code>Dog[]</code> ocupar o lugar de <code>Animal[]</code> mesmo quando a função adiciona itens a ela."
+      },
+      "search_title": {
+        "en": "Dog[] as Animal[], then TypeError: is not a function",
+        "tr": "Dog[] como Animal[], e TypeError: is not a function"
+      },
+      "search_description": {
+        "en": "TypeScript accepts Dog[] where Animal[] is expected even when the function adds a cat, so d.bark is not a function at run time. Glyph refuses the call.",
+        "tr": "O TypeScript aceita Dog[] onde se espera Animal[] mesmo quando a função adiciona um gato, então d.bark não é função em execução. O Glyph recusa a chamada."
       }
     },
     "arrow-function-returns-nothing": {
@@ -90,6 +106,14 @@
       "page_note": {
         "en": "To return an object from a TypeScript arrow function, the braces need parentheses: <code>u =&gt; ({ ... })</code>.",
         "tr": "Para retornar um objeto de uma arrow function em TypeScript, as chaves precisam de parênteses: <code>u =&gt; ({ ... })</code>."
+      },
+      "search_title": {
+        "en": "Arrow function returning an object gives undefined",
+        "tr": "Arrow function que retorna objeto dá undefined"
+      },
+      "search_description": {
+        "en": "(u) => { label: u.name } is a function body with a statement label, so map returns [ undefined ]. Glyph does not accept the ambiguous form.",
+        "tr": "(u) => { label: u.name } é um corpo de função com um label de statement, então o map devolve [ undefined ]. O Glyph não aceita a forma ambígua."
       }
     },
     "as-unknown-as": {
@@ -120,6 +144,14 @@
       "page_note": {
         "en": "<code>as unknown as T</code> is how agents silence a type error they can't fix.",
         "tr": "<code>as unknown as T</code> é como agentes calam um erro de tipo que não conseguem corrigir."
+      },
+      "search_title": {
+        "en": "as unknown as T compiles, then crashes at run time",
+        "tr": "as unknown as T compila e quebra em execução"
+      },
+      "search_description": {
+        "en": "A double cast silences tsc, then the value throws Cannot read properties of undefined (reading 'length'). Glyph has no cast to write.",
+        "tr": "Um cast duplo cala o tsc, e depois o valor lança Cannot read properties of undefined (reading 'length'). O Glyph não tem cast para escrever."
       }
     },
     "change-hidden-in-a-helper": {
@@ -150,6 +182,14 @@
       "page_note": {
         "en": "Glyph does not forbid the change. It makes it visible: searching for <code>mut</code> lists every field a function writes.",
         "tr": "O Glyph não proíbe a mudança. Ele a deixa visível: buscar por <code>mut</code> lista todo campo que uma função escreve."
+      },
+      "search_title": {
+        "en": "Function mutates its argument object in TypeScript",
+        "tr": "Função altera o objeto recebido no TypeScript"
+      },
+      "search_description": {
+        "en": "A helper renames the user it was given, and nothing at the call site says so. Glyph requires mut to change a field, so a search for mut finds every write.",
+        "tr": "Um helper renomeia o usuário que recebeu, e nada na chamada indica isso. O Glyph exige mut para alterar um campo, então buscar por mut acha toda escrita."
       }
     },
     "code-after-return": {
@@ -180,6 +220,14 @@
       "page_note": {
         "en": "TypeScript only shows unreachable code as a faded hint in the editor by default.",
         "tr": "Por padrão, o TypeScript só mostra código inalcançável como uma dica apagada no editor."
+      },
+      "search_title": {
+        "en": "allowUnreachableCode: code after return never runs",
+        "tr": "allowUnreachableCode: código após return não roda"
+      },
+      "search_description": {
+        "en": "A tax line after return never runs, and TypeScript only fades it in the editor by default. Glyph warns about the unreachable line (E0108).",
+        "tr": "Uma linha de imposto depois do return nunca roda, e por padrão o TypeScript só a deixa apagada no editor. O Glyph avisa sobre a linha inalcançável (E0108)."
       }
     },
     "comparing-records-with-triple-equals": {
@@ -210,6 +258,14 @@
       "page_note": {
         "en": "This is JavaScript working as designed: <code>===</code> on objects compares identity, and comparing data needs a helper such as lodash's <code>isEqual</code>. The mistake is reaching for <code>===</code> when the data was meant. In Glyph <code>==</code> on records compares the data, so the obvious spelling is the right one.",
         "tr": "Isso é o JavaScript funcionando como projetado: <code>===</code> em objetos compara identidade, e comparar dados exige um helper como o <code>isEqual</code> do lodash. O erro é usar <code>===</code> quando a intenção era comparar os dados. Em Glyph, <code>==</code> em records compara os dados, então a forma óbvia é a certa."
+      },
+      "search_title": {
+        "en": "=== on two objects is false for the same data",
+        "tr": "=== em dois objetos dá false para os mesmos dados"
+      },
+      "search_description": {
+        "en": "=== compares object identity, so two objects with the same fields are not equal and the save runs every time. In Glyph == on records compares the data.",
+        "tr": "=== compara a identidade, então dois objetos com os mesmos campos são diferentes e o save roda toda vez. No Glyph, == em records compara os dados."
       }
     },
     "computed-value-never-used": {
@@ -240,6 +296,14 @@
       "page_note": {
         "en": "<code>noUnusedLocals</code> is not part of <code>--strict</code>, so TypeScript says nothing by default.",
         "tr": "<code>noUnusedLocals</code> não faz parte do <code>--strict</code>, então por padrão o TypeScript não diz nada."
+      },
+      "search_title": {
+        "en": "Value computed but never used: noUnusedLocals",
+        "tr": "Valor calculado e nunca usado: noUnusedLocals"
+      },
+      "search_description": {
+        "en": "A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107).",
+        "tr": "Uma entrada limpa é calculada e a original é devolvida, então a limpeza nunca acontece, e noUnusedLocals não está no --strict. O Glyph avisa (E0107)."
       }
     },
     "config-with-a-setting-missing": {
@@ -270,6 +334,14 @@
       "page_note": {
         "en": "<code>Record&lt;Plan, number&gt;</code> promises a value for every plan, and <code>as</code> never looks. Glyph requires every key in the type and refuses extra ones.",
         "tr": "<code>Record&lt;Plan, number&gt;</code> promete um valor para cada plano, e <code>as</code> nunca confere. O Glyph exige toda chave do tipo e recusa as que sobram."
+      },
+      "search_title": {
+        "en": "Record<Plan, number> missing a key gives NaN",
+        "tr": ""
+      },
+      "search_description": {
+        "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
+        "tr": ""
       }
     },
     "connection-left-open": {
@@ -300,6 +372,14 @@
       "page_note": {
         "en": "This check applies to values declared <code>owned</code>. A resource without it is not tracked.",
         "tr": "Essa verificação vale para valores declarados <code>owned</code>. Um recurso sem isso não é rastreado."
+      },
+      "search_title": {
+        "en": "Connection leak on early return in TypeScript",
+        "tr": "Conexão vazada num return antecipado no TypeScript"
+      },
+      "search_description": {
+        "en": "An early return skips closeConn, so every rejected request leaks a connection. Glyph makes every path close a value declared owned.",
+        "tr": "Um return antecipado pula o closeConn, então toda requisição rejeitada vaza uma conexão. O Glyph faz todo caminho fechar um valor declarado owned."
       }
     },
     "data-from-outside-the-program": {
@@ -330,6 +410,14 @@
       "page_note": {
         "en": "<code>as User</code> does not check anything. It tells the compiler to trust you. Glyph has no <code>as</code>.",
         "tr": "<code>as User</code> não verifica nada. Ele manda o compilador confiar em você. O Glyph não tem <code>as</code>."
+      },
+      "search_title": {
+        "en": "JSON.parse as User validates nothing in TypeScript",
+        "tr": "JSON.parse as User não valida nada no TypeScript"
+      },
+      "search_description": {
+        "en": "JSON.parse(body) as User compiles, and a body with no plan prints \"invoice for the undefined plan\". Glyph has no as; a bad body is an Err.",
+        "tr": "JSON.parse(body) as User compila, e um body sem plan imprime \"invoice for the undefined plan\". O Glyph não tem as; um body inválido é um Err."
       }
     },
     "duplicate-case": {
@@ -360,6 +448,14 @@
       "page_note": {
         "en": "tsc does not flag a <code>case</code> label that appears twice.",
         "tr": "O tsc não acusa um label <code>case</code> que aparece duas vezes."
+      },
+      "search_title": {
+        "en": "Duplicate case label in switch: tsc doesn't flag it",
+        "tr": "Case duplicado no switch: o tsc não aponta"
+      },
+      "search_description": {
+        "en": "A case label written twice makes the second rule dead, and tsc --strict says nothing. Glyph refuses an arm that can never run (E0305).",
+        "tr": "Um label de case escrito duas vezes deixa a segunda regra morta, e o tsc --strict não diz nada. O Glyph recusa um braço que nunca pode rodar (E0305)."
       }
     },
     "error-nobody-looked-at": {
@@ -390,6 +486,14 @@
       "page_note": {
         "en": "A warning, not an error. To drop it on purpose, say so: <code>let _ = save(user)</code>.",
         "tr": "É um aviso, não um erro. Para descartar de propósito, diga isso: <code>let _ = save(user)</code>."
+      },
+      "search_title": {
+        "en": "Ignored { ok: false } result, no TypeScript warning",
+        "tr": "Resultado { ok: false } ignorado, sem aviso do TS"
+      },
+      "search_description": {
+        "en": "save(user) returns { ok: false }, the code reports \"done\" anyway, and tsc says nothing. Glyph warns about a discarded Result (E0217).",
+        "tr": "save(user) devolve { ok: false }, o código informa \"done\" mesmo assim, e o tsc não diz nada. O Glyph avisa sobre um Result descartado (E0217)."
       }
     },
     "error-the-signature-hides": {
@@ -420,6 +524,14 @@
       "page_note": {
         "en": "A TypeScript function's type lists what it returns, never what it throws. In Glyph, failure is part of the return type, so every caller can see it.",
         "tr": "O tipo de uma função TypeScript lista o que ela retorna, nunca o que ela lança. Em Glyph, a falha faz parte do tipo de retorno, então todo chamador consegue vê-la."
+      },
+      "search_title": {
+        "en": "TypeScript function types don't say what they throw",
+        "tr": "Tipos de função do TS não dizem o que lançam"
+      },
+      "search_description": {
+        "en": "loadConfig(): Config can throw, and a caller with no try gets no warning. In Glyph failure is part of the return type, so every caller has to handle it.",
+        "tr": "loadConfig(): Config pode lançar, e quem chama sem try não recebe aviso. No Glyph, a falha faz parte do tipo de retorno, e todo chamador precisa tratá-la."
       }
     },
     "filter-that-keeps-everyone": {
@@ -450,54 +562,20 @@
       "page_note": {
         "en": "An async function returns a Promise, and any Promise counts as true. A permission filter built this way lets everyone through.",
         "tr": "Uma função async retorna uma Promise, e qualquer Promise conta como verdadeira. Um filtro de permissão feito assim deixa todo mundo passar."
-      }
-    },
-    "gap-g380-mutation-without-mut": {
-      "summary": {
-        "en": "<code>xs.sort(...)</code> inside a helper reorders the caller's array, and no <code>mut</code> marks it.",
-        "tr": "<code>xs.sort(...)</code> dentro de um helper reordena o array de quem chamou, e nenhum <code>mut</code> marca isso."
+      },
+      "search_title": {
+        "en": "Array filter with an async callback keeps everything",
+        "tr": "filter com callback async mantém tudo"
+      },
+      "search_description": {
+        "en": "names.filter(async (n) => await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate.",
+        "tr": "names.filter(async (n) => await isActive(n)) mantém todos os nomes, porque uma Promise é truthy. O tsc --strict aceita; o Glyph recusa o predicado async."
       }
     },
     "gap-g382-string-plus-number": {
       "summary": {
         "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
         "tr": "<code>input + 1</code> sobre uma string, retornado como número, só é pego pela etapa do <code>tsc</code>, não pelo próprio checker do Glyph, então o editor e as ferramentas de agentes não o veem."
-      }
-    },
-    "gap-g384-dropped-async-call": {
-      "summary": {
-        "en": "<code>forEach(async ...)</code> drops every promise, so the work finishes after the code that depends on it, and nothing warns.",
-        "tr": "<code>forEach(async ...)</code> descarta todas as promises, então o trabalho termina depois do código que depende dele, e nada avisa."
-      }
-    },
-    "gap-g385-record-in-template": {
-      "summary": {
-        "en": "<code>\"Welcome back, ${user}!\"</code> with a record prints <code>[object Object]</code>.",
-        "tr": "<code>\"Welcome back, ${user}!\"</code> com um record imprime <code>[object Object]</code>."
-      }
-    },
-    "gap-g387-sql-by-interpolation": {
-      "summary": {
-        "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",
-        "tr": "Uma query SQL montada com <code>${name}</code> é aceita pelo <code>std/sqlite</code>."
-      }
-    },
-    "gap-g388-sort-as-text": {
-      "summary": {
-        "en": "<code>.sort()</code> on numbers sorts them as text: <code>100,25,9</code>.",
-        "tr": "<code>.sort()</code> em números ordena como texto: <code>100,25,9</code>."
-      }
-    },
-    "gap-g391-null-in-optional-field": {
-      "summary": {
-        "en": "A JSON <code>null</code> in an optional field survives the check, so a spread over a default leaves <code>null</code> behind.",
-        "tr": "Um <code>null</code> de JSON em um campo opcional passa pela verificação, então um spread sobre um valor padrão deixa um <code>null</code> para trás."
-      }
-    },
-    "gap-g392-find-method-option": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "<code>input + 1</code> em uma string, <code>users.find(...).name</code> e a leitura de um campo em <code>unknown</code> só são detectados pela etapa do <code>tsc</code>, não pelo checker do próprio Glyph, então o editor e as ferramentas de agente não os veem."
       }
     },
     "invalid-date": {
@@ -528,6 +606,14 @@
       "page_note": {
         "en": "JavaScript's <code>Date</code> turns February 30 into March 2 without complaint. Glyph has no <code>Date</code>; <code>time.parse_iso</code> returns <code>None</code>.",
         "tr": "O <code>Date</code> do JavaScript transforma 30 de fevereiro em 2 de março sem reclamar. O Glyph não tem <code>Date</code>; <code>time.parse_iso</code> retorna <code>None</code>."
+      },
+      "search_title": {
+        "en": "new Date('2025-02-30') silently becomes March 2",
+        "tr": "new Date('2025-02-30') vira 2 de março sem aviso"
+      },
+      "search_description": {
+        "en": "JavaScript's Date rolls February 30 over to March 2, and text it can't read throws RangeError: Invalid time value. Glyph's time.parse_iso returns None.",
+        "tr": "O Date do JavaScript leva 30 de fevereiro a 2 de março, e texto ilegível lança RangeError: Invalid time value. O time.parse_iso do Glyph devolve None."
       }
     },
     "lost-update-across-await": {
@@ -558,6 +644,14 @@
       "page_note": {
         "en": "While one call waits on <code>fee()</code>, another can update the balance. The first then writes back a stale value.",
         "tr": "Enquanto uma chamada espera <code>fee()</code>, outra pode atualizar o saldo. A primeira então grava de volta um valor desatualizado."
+      },
+      "search_title": {
+        "en": "TypeScript race condition: update lost across await",
+        "tr": "Race condition no TS: update perdido no await"
+      },
+      "search_description": {
+        "en": "Read a balance, await a fee, write it back: of two concurrent charges one is lost, and tsc --strict says nothing. Glyph flags the read-then-write (E0225).",
+        "tr": "Leia um saldo, aguarde uma taxa, grave de volta: de duas cobranças simultâneas, uma se perde, sem aviso do tsc --strict. O Glyph aponta isso (E0225)."
       }
     },
     "median-with-a-fractional-index": {
@@ -588,6 +682,14 @@
       "page_note": {
         "en": "Glyph checks every array index when the code runs. This one is not caught at build time.",
         "tr": "O Glyph verifica todo índice de array quando o código roda. Este caso não é detectado no build."
+      },
+      "search_title": {
+        "en": "Array index 1.5 returns undefined, then NaN",
+        "tr": "Índice 1.5 num array dá undefined, depois NaN"
+      },
+      "search_description": {
+        "en": "sorted[sorted.length / 2] reads index 1.5 on an odd-length list, gets undefined, and the result is NaN. Glyph checks every array index at run time.",
+        "tr": "sorted[sorted.length / 2] lê o índice 1.5 numa lista ímpar, recebe undefined, e o resultado é NaN. O Glyph verifica cada índice de array em execução."
       }
     },
     "method-forgets-its-object": {
@@ -618,6 +720,14 @@
       "page_note": {
         "en": "A TypeScript method depends on the object it is called on (<code>this</code>). Taken out of <code>name.toUpperCase()</code> as a value, it no longer knows which string to use.",
         "tr": "Um método TypeScript depende do objeto em que é chamado (<code>this</code>). Tirado de <code>name.toUpperCase()</code> como valor, ele não sabe mais qual string usar."
+      },
+      "search_title": {
+        "en": "Unbound method: called on null or undefined",
+        "tr": "Método solto: called on null or undefined"
+      },
+      "search_description": {
+        "en": "Passing name.toUpperCase as a value throws String.prototype.toUpperCase called on null or undefined. Glyph requires a method to be called where it is read.",
+        "tr": "Passar name.toUpperCase como valor lança String.prototype.toUpperCase called on null or undefined. O Glyph exige que um método seja chamado onde é lido."
       }
     },
     "negative-age": {
@@ -648,6 +758,14 @@
       "page_note": {
         "en": "In TypeScript, a rule like \"never negative\" lives in a comment or a separate validator. In Glyph it is part of the type, so every check of the type enforces it.",
         "tr": "Em TypeScript, uma regra como \"nunca negativo\" fica em um comentário ou em um validador separado. Em Glyph ela faz parte do tipo, então toda verificação do tipo a aplica."
+      },
+      "search_title": {
+        "en": "TypeScript type for a non-negative number",
+        "tr": "Tipo TypeScript para número não negativo"
+      },
+      "search_description": {
+        "en": "TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type.",
+        "tr": "O TypeScript não tem tipo para nunca negativo, então uma idade de -5 passa e a regra fica num comentário. No Glyph, a regra faz parte do tipo."
       }
     },
     "non-exhaustive-match": {
@@ -678,6 +796,14 @@
       "page_note": {
         "en": "TypeScript checks that a <code>switch</code> covers every case only when the function returns a value from every branch, or with the <code>assertNever</code> idiom. A handler that returns nothing gets neither. In Glyph every <code>match</code> must cover every case, so adding a variant lists each place that has to change.",
         "tr": "O TypeScript só verifica se um <code>switch</code> cobre todos os casos quando a função retorna um valor em todo branch, ou com o idioma <code>assertNever</code>. Um handler que não retorna nada não tem nenhum dos dois. Em Glyph, todo <code>match</code> precisa cobrir todos os casos, então adicionar uma variante lista cada lugar que precisa mudar."
+      },
+      "search_title": {
+        "en": "TypeScript switch misses a union case with no error",
+        "tr": "switch do TS esquece um caso da união sem erro"
+      },
+      "search_description": {
+        "en": "Add \"archived\" to a union and a void switch over it logs nothing, with no tsc error. In Glyph every match covers every case, so the build names the gap.",
+        "tr": "Acrescente \"archived\" a uma união, e um switch void sobre ela não registra nada, sem erro do tsc. No Glyph, todo match cobre todo caso, e o build aponta."
       }
     },
     "number-accepted-as-enum": {
@@ -708,6 +834,14 @@
       "page_note": {
         "en": "Any number is assignable to a numeric enum in TypeScript, even one with no matching member.",
         "tr": "Em TypeScript, qualquer número pode ser atribuído a um enum numérico, mesmo um sem membro correspondente."
+      },
+      "search_title": {
+        "en": "TypeScript numeric enum accepts any number",
+        "tr": "Enum numérico do TypeScript aceita qualquer número"
+      },
+      "search_description": {
+        "en": "A status code read from the database is passed as a numeric enum, and a code with no member becomes a real status. In Glyph a number is not a Status.",
+        "tr": "Um código de status lido do banco é passado como enum numérico, e um código sem membro vira um status real. No Glyph, um number não é um Status."
       }
     },
     "number-that-is-not-a-number": {
@@ -738,6 +872,14 @@
       "page_note": {
         "en": "The error points at this line, before <code>total</code> is ever called. To compile, the code has to say what a bad input means: <code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code>",
         "tr": "O erro aponta para esta linha, antes de <code>total</code> sequer ser chamado. Para compilar, o código precisa dizer o que uma entrada inválida significa: <code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code>"
+      },
+      "search_title": {
+        "en": "parseInt returns NaN and TypeScript says nothing",
+        "tr": "parseInt devolve NaN e o TypeScript não diz nada"
+      },
+      "search_description": {
+        "en": "parseInt(input) is typed number, so bad input becomes NaN and spreads through every sum. Glyph's number.parse returns a Result: a number or why it failed.",
+        "tr": "parseInt(input) é tipado como number, então entrada inválida vira NaN e contamina as somas. O number.parse do Glyph devolve um Result: o número ou o erro."
       }
     },
     "one-function-many-names": {
@@ -768,6 +910,14 @@
       "page_note": {
         "en": "This is what lets an agent change a function safely: it can find every place that uses it with a plain text search.",
         "tr": "É isso que permite a um agente mudar uma função com segurança: ele consegue achar todo lugar que a usa com uma busca de texto simples."
+      },
+      "search_title": {
+        "en": "grep misses callers of a renamed default export",
+        "tr": "grep não acha quem chama um default export renomeado"
+      },
+      "search_description": {
+        "en": "A default export imported as getUser, fetchUser and load hides two of three callers from grep getUser. Glyph has no default exports or renamed imports.",
+        "tr": "Um default export importado como getUser, fetchUser e load esconde de grep getUser dois de três chamadores. O Glyph não tem default export nem rename."
       }
     },
     "one-step-past-the-end": {
@@ -798,6 +948,14 @@
       "page_note": {
         "en": "Out-of-range reads return <code>undefined</code> in TypeScript, and arithmetic turns that into <code>NaN</code>.",
         "tr": "Em TypeScript, leituras fora do intervalo retornam <code>undefined</code>, e a aritmética transforma isso em <code>NaN</code>."
+      },
+      "search_title": {
+        "en": "Off-by-one for loop with <= gives NaN in TypeScript",
+        "tr": "Loop for com <= erra por um e dá NaN no TypeScript"
+      },
+      "search_description": {
+        "en": "for (let i = 0; i <= prices.length; i++) reads one past the end, gets undefined and sums to NaN. Glyph has no C-style for, and reading past the end stops.",
+        "tr": "for (let i = 0; i <= prices.length; i++) lê um além do fim, recebe undefined e soma NaN. O Glyph não tem for no estilo C, e ler além do fim interrompe."
       }
     },
     "quantity-of-one-and-a-half": {
@@ -828,6 +986,14 @@
       "page_note": {
         "en": "TypeScript has one <code>number</code> type for whole numbers and fractions alike. Glyph has <code>int</code>, and checks it when the data arrives.",
         "tr": "O TypeScript tem um único tipo <code>number</code> para inteiros e frações. O Glyph tem <code>int</code>, e o verifica quando os dados chegam."
+      },
+      "search_title": {
+        "en": "TypeScript has no integer type: 1.5 items ship",
+        "tr": "O TypeScript não tem tipo inteiro: 1,5 item sai"
+      },
+      "search_description": {
+        "en": "number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives.",
+        "tr": "number cobre inteiros e frações, então uma linha de pedido com 1.5 passa. O Glyph tem int como tipo próprio e o verifica quando os dados chegam."
       }
     },
     "split-into-a-pair": {
@@ -858,6 +1024,14 @@
       "page_note": {
         "en": "<code>split</code> can return one piece. TypeScript types <code>host</code> as <code>string</code> anyway.",
         "tr": "<code>split</code> pode retornar um pedaço só. O TypeScript tipa <code>host</code> como <code>string</code> mesmo assim."
+      },
+      "search_title": {
+        "en": "const [user, host] = s.split() gives undefined",
+        "tr": "const [user, host] = s.split() dá undefined"
+      },
+      "search_description": {
+        "en": "Destructuring split(\"@\") types host as string, so an address with no @ prints \"nobody at undefined\". Glyph makes the missing part a case to handle.",
+        "tr": "Desestruturar split(\"@\") tipa host como string, então um endereço sem @ imprime \"nobody at undefined\". O Glyph faz da parte ausente um caso a tratar."
       }
     },
     "switch-fallthrough": {
@@ -888,6 +1062,14 @@
       "page_note": {
         "en": "<code>noFallthroughCasesInSwitch</code> is not part of <code>--strict</code>.",
         "tr": "<code>noFallthroughCasesInSwitch</code> não faz parte do <code>--strict</code>."
+      },
+      "search_title": {
+        "en": "Missing break in switch: noFallthroughCasesInSwitch",
+        "tr": "break esquecido: noFallthroughCasesInSwitch"
+      },
+      "search_description": {
+        "en": "A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph's match never falls through.",
+        "tr": "Um break esquecido roda o case seguinte, e o pro ganha o desconto de time. noFallthroughCasesInSwitch não está no --strict. No Glyph não há fallthrough."
       }
     },
     "template-prints-undefined": {
@@ -918,6 +1100,14 @@
       "page_note": {
         "en": "<code>?.</code> stops the crash, but the <code>undefined</code> it produces still gets printed.",
         "tr": "<code>?.</code> evita o crash, mas o <code>undefined</code> que ele produz continua sendo impresso."
+      },
+      "search_title": {
+        "en": "Template literal prints undefined in TypeScript",
+        "tr": "Template literal imprime undefined no TypeScript"
+      },
+      "search_description": {
+        "en": "`Reports to: ${e.manager?.name}` prints \"Reports to: undefined\", and tsc --strict accepts it. Glyph refuses the optional value until it has a default.",
+        "tr": "`Reports to: ${e.manager?.name}` imprime \"Reports to: undefined\", e o tsc --strict aceita. O Glyph recusa o valor opcional até ele ter um default."
       }
     },
     "trap-array-holes": {
@@ -978,6 +1168,14 @@
       "page_note": {
         "en": "Without the <code>!</code>, <code>tsc --strict</code> refuses this line. The <code>!</code> is what switches that check off, and it does nothing at run time. Glyph has no <code>!</code>.",
         "tr": "Sem o <code>!</code>, o <code>tsc --strict</code> recusa esta linha. É o <code>!</code> que desliga essa verificação, e ele não faz nada em tempo de execução. O Glyph não tem <code>!</code>."
+      },
+      "search_title": {
+        "en": "find()! then Cannot read properties of undefined",
+        "tr": "find()! e depois Cannot read properties of undefined"
+      },
+      "search_description": {
+        "en": "users.find(...)! compiles, then throws Cannot read properties of undefined (reading 'name'). Glyph's find returns an Option and has no ! to skip it.",
+        "tr": "users.find(...)! compila e depois lança Cannot read properties of undefined (reading 'name'). O find do Glyph devolve um Option e não tem ! para pulá-lo."
       }
     },
     "two-types-same-shape": {
@@ -1008,6 +1206,14 @@
       "page_note": {
         "en": "TypeScript compares object types by shape, so same-shaped types are interchangeable whatever they are called.",
         "tr": "O TypeScript compara tipos de objeto pelo formato, então tipos com o mesmo formato são intercambiáveis, seja qual for o nome deles."
+      },
+      "search_title": {
+        "en": "Same-shape types are interchangeable in TypeScript",
+        "tr": "Tipos de mesma forma são intercambiáveis no TS"
+      },
+      "search_description": {
+        "en": "UnverifiedEmail and VerifiedEmail have the same shape, so tsc lets an unverified address receive the invoice. In Glyph two named types are different types.",
+        "tr": "UnverifiedEmail e VerifiedEmail têm a mesma forma, e o tsc deixa um endereço não verificado receber a fatura. No Glyph, dois tipos nomeados são distintos."
       }
     },
     "type-guard-that-checks-less": {
@@ -1038,6 +1244,14 @@
       "page_note": {
         "en": "TypeScript trusts a <code>x is User</code> function completely, whatever its body actually checks.",
         "tr": "O TypeScript confia totalmente em uma função <code>x is User</code>, seja lá o que o corpo dela verifique de fato."
+      },
+      "search_title": {
+        "en": "TypeScript type guard passes, then undefined crash",
+        "tr": "Type guard do TS passa, depois quebra com undefined"
+      },
+      "search_description": {
+        "en": "An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph's User.is checks every field.",
+        "tr": "Um guard x is User que verifica um só campo deixa passar um body inválido, e vem Cannot read properties of undefined. O User.is do Glyph verifica tudo."
       }
     },
     "typo-in-an-options-object": {
@@ -1068,6 +1282,14 @@
       "page_note": {
         "en": "TypeScript only checks for unknown keys on a literal written directly in the call, not on one built in a variable first.",
         "tr": "O TypeScript só procura chaves desconhecidas em um literal escrito direto na chamada, não em um montado antes em uma variável."
+      },
+      "search_title": {
+        "en": "Excess property check misses a typo in a variable",
+        "tr": "Excess property check não pega typo numa variável"
+      },
+      "search_description": {
+        "en": "Options built in a variable with timeoutMS misspelled pass tsc, and the default 30000 applies. Glyph refuses the unknown field wherever it is built.",
+        "tr": "Opções montadas numa variável com timeoutMS mal escrito passam no tsc, e vale o default 30000. O Glyph recusa o campo desconhecido onde quer que seja."
       }
     },
     "typo-nobody-sees": {
@@ -1098,6 +1320,14 @@
       "page_note": {
         "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
         "tr": "<code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. O próprio checker do Glyph recusa a leitura (E0265), então o editor e as ferramentas de agentes também a veem, e a ajuda aponta para <code>json.parse&lt;User&gt;</code>."
+      },
+      "search_title": {
+        "en": "res.json() is any, so a field typo goes unchecked",
+        "tr": "res.json() é any, e o typo no campo passa"
+      },
+      "search_description": {
+        "en": "await res.json() is any, so data.usr.name compiles and throws Cannot read properties of undefined. Glyph has no any, and refuses the read (E0265).",
+        "tr": "await res.json() é any, então data.usr.name compila e lança Cannot read properties of undefined. O Glyph não tem any e recusa a leitura (E0265)."
       }
     },
     "unvalidated-boundary-read": {
@@ -1128,6 +1358,14 @@
       "page_note": {
         "en": "Writing <code>const user: User</code> looks like a check and is not one. In Glyph, <code>json.parse&lt;User&gt;(body)</code> checks the body and returns a <code>Result</code> to match on.",
         "tr": "Escrever <code>const user: User</code> parece uma verificação e não é. Em Glyph, <code>json.parse&lt;User&gt;(body)</code> verifica o body e retorna um <code>Result</code> para você tratar com match."
+      },
+      "search_title": {
+        "en": "const user: User = JSON.parse() checks nothing",
+        "tr": "const user: User = JSON.parse() não verifica nada"
+      },
+      "search_description": {
+        "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
+        "tr": ""
       }
     },
     "unverifiable-parse": {
@@ -1158,6 +1396,14 @@
       "page_note": {
         "en": "Split the wire type from the domain type: parse the fields that can be checked, then build the record around the socket.",
         "tr": "Separe o tipo de transporte do tipo de domínio: faça o parse dos campos que podem ser verificados e depois monte o record em volta do socket."
+      },
+      "search_title": {
+        "en": "Type guard says net.Socket but accepts a string",
+        "tr": "Type guard diz net.Socket mas aceita uma string"
+      },
+      "search_description": {
+        "en": "A hand-written guard checks only that sock exists and calls the value a Conn, so a string passes as a socket. Glyph refuses Conn.parse for a socket field.",
+        "tr": "Um guard escrito à mão só verifica se sock existe e chama o valor de Conn, então uma string passa como socket. O Glyph recusa Conn.parse num campo socket."
       }
     },
     "value-outside-the-list": {
@@ -1188,6 +1434,14 @@
       "page_note": {
         "en": "In TypeScript a union like <code>\"active\" | \"banned\"</code> exists only while compiling. At run time nothing stops a third value. Glyph checks it when the data comes in.",
         "tr": "Em TypeScript, uma union como <code>\"active\" | \"banned\"</code> só existe durante a compilação. Em tempo de execução nada impede um terceiro valor. O Glyph verifica isso quando os dados chegam."
+      },
+      "search_title": {
+        "en": "TypeScript string union not checked at run time",
+        "tr": "União de strings do TS não é verificada em execução"
+      },
+      "search_description": {
+        "en": "An API sends \"deleted\" to a field typed \"active\" | \"banned\", and the code treats it as one of the two. Glyph checks the listed values when data comes in.",
+        "tr": "Uma API manda \"deleted\" a um campo tipado \"active\" | \"banned\", e o código o trata como um dos dois. O Glyph verifica os valores listados na entrada."
       }
     }
   }

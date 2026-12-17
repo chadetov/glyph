@@ -1,0 +1,302 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "maintainers/index.html",
+  "locale": "pt-br",
+  "source_hash": "6eae48f8bb3362f6",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Who maintains Glyph: governance and security · Glyph",
+      "tr": "Quem mantém o Glyph: governança e segurança · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Who maintains Glyph, what happens if the lead steps away, how decisions are made, how to report a security issue, and how releases and deprecations work.",
+      "tr": "Quem mantém o Glyph, o que acontece se o líder sair, como se decide, como relatar um problema de segurança e como funcionam releases e depreciações."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Por onde seguir"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Recomendado"
+    },
+    {
+      "id": "ns./teams/.title",
+      "kind": "ns.title",
+      "en": "For teams",
+      "tr": "Para times"
+    },
+    {
+      "id": "ns./teams/.desc",
+      "kind": "ns.desc",
+      "en": "What the compiler guarantees, what adopting it costs, and how you get out.",
+      "tr": "O que o compilador garante, quanto custa adotá-lo e como sair dele."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Read it",
+      "tr": "Ler"
+    },
+    {
+      "id": "ns./contribute/.title",
+      "kind": "ns.title",
+      "en": "Contribute",
+      "tr": "Contribuir"
+    },
+    {
+      "id": "ns./contribute/.desc",
+      "kind": "ns.desc",
+      "en": "How the compiler is built, and how issues and pull requests work.",
+      "tr": "Como o compilador é construído, e como funcionam issues e pull requests."
+    },
+    {
+      "id": "ns./versions/.title",
+      "kind": "ns.title",
+      "en": "Release notes",
+      "tr": "Notas de release"
+    },
+    {
+      "id": "ns./versions/.desc",
+      "kind": "ns.desc",
+      "en": "Every release, with the Breaking ones marked.",
+      "tr": "Todas as releases, com as Breaking marcadas."
+    },
+    {
+      "id": "h-01ff0f89",
+      "kind": "html",
+      "en": "Who maintains it",
+      "tr": "Quem mantém"
+    },
+    {
+      "id": "h-c6dc0740",
+      "kind": "html",
+      "en": "Who maintains Glyph, and what happens if they stop",
+      "tr": "Quem mantém o Glyph, e o que acontece se parar"
+    },
+    {
+      "id": "h-cceb46a8",
+      "kind": "html",
+      "en": "One person maintains Glyph today: the project lead, who handles the language design, the compiler and the releases. If the project stopped, the TypeScript your builds emitted would keep compiling with <code>tsc</code> and no Glyph dependency, and the MIT or Apache-2.0 licence lets anyone fork it.",
+      "tr": "Hoje uma pessoa mantém o Glyph: o líder do projeto, que cuida do design da linguagem, do compilador e das releases. Se o projeto parasse, o TypeScript que seus builds emitiram continuaria compilando com <code>tsc</code>, sem dependência do Glyph, e a licença MIT ou Apache-2.0 permite que qualquer pessoa faça um fork."
+    },
+    {
+      "id": "h-57a69bb3",
+      "kind": "html",
+      "en": "Maintainer",
+      "tr": "Mantenedor"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "Área"
+    },
+    {
+      "id": "h-f911e414",
+      "kind": "html",
+      "en": "GitHub",
+      "tr": "GitHub"
+    },
+    {
+      "id": "h-45532041",
+      "kind": "html",
+      "en": "Project lead",
+      "tr": "Líder do projeto"
+    },
+    {
+      "id": "h-afa4258b",
+      "kind": "html",
+      "en": "Language design, compiler, releases",
+      "tr": "Design da linguagem, compilador, releases"
+    },
+    {
+      "id": "h-7ec4768c",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov\">@chadetov</a>",
+      "tr": "<a href=\"https://github.com/chadetov\">@chadetov</a>"
+    },
+    {
+      "id": "h-cb90af29",
+      "kind": "html",
+      "en": "That table is <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, and this page says what it and the other project documents commit to. Maintainers review and merge pull requests, triage issues, shepherd RFCs, cut releases and uphold the <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Code of Conduct</a>.",
+      "tr": "Essa tabela é o <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, e esta página diz com o que ele e os outros documentos do projeto se comprometem. Os mantenedores revisam e fazem merge de pull requests, fazem a triagem de issues, conduzem RFCs, cortam releases e zelam pelo <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Código de Conduta</a>."
+    },
+    {
+      "id": "h-07b012fa",
+      "kind": "html",
+      "en": "The bus factor",
+      "tr": "O bus factor"
+    },
+    {
+      "id": "h-c4a9d658",
+      "kind": "html",
+      "en": "The bus factor is one. Growing the maintainer list is a stated goal, but it has not happened yet. Three things limit what a stalled project would cost you:",
+      "tr": "O bus factor é um. Aumentar a lista de mantenedores é uma meta declarada, mas ainda não aconteceu. Três coisas limitam quanto um projeto parado custaria a você:"
+    },
+    {
+      "id": "h-4228b514",
+      "kind": "html",
+      "en": "The output is yours. <code>glyph build</code> writes plain TypeScript that passes <code>tsc --strict</code>, and you commit it. Without Glyph, your code keeps building with <code>tsc</code>.",
+      "tr": "A saída é sua. O <code>glyph build</code> escreve TypeScript puro que passa no <code>tsc --strict</code>, e você o commita. Sem o Glyph, seu código continua compilando com <code>tsc</code>."
+    },
+    {
+      "id": "h-d4fc547b",
+      "kind": "html",
+      "en": "The licence is MIT or Apache-2.0, at your option, so anyone can fork the compiler and continue it.",
+      "tr": "A licença é MIT ou Apache-2.0, à sua escolha, então qualquer pessoa pode fazer um fork do compilador e continuá-lo."
+    },
+    {
+      "id": "h-bf5a78c0",
+      "kind": "html",
+      "en": "<code>glyph init</code> pins the compiler to an exact version, and published npm versions are never yanked, so a build you have today keeps the compiler it was tested with.",
+      "tr": "O <code>glyph init</code> fixa o compilador numa versão exata, e versões publicadas no npm nunca são retiradas. Assim, um build que você tem hoje mantém o compilador com que foi testado."
+    },
+    {
+      "id": "h-755ccd79",
+      "kind": "html",
+      "en": "If the lead steps away",
+      "tr": "Se o líder sair"
+    },
+    {
+      "id": "h-f665ce30",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> treats the repository, the <code>glyphlang.io</code> domain and the npm org as project assets rather than personal ones. Today one maintainer holds access to all three, and adding a second maintainer with access is the first step of the succession plan. Once there is more than one maintainer, the others choose a new lead by majority vote if the lead becomes unavailable. Until then, continuity rests on the emitted TypeScript, the licence, and the fact that published npm versions are never removed.",
+      "tr": "O <a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> trata o repositório, o domínio <code>glyphlang.io</code> e a org no npm como bens do projeto, e não pessoais. Hoje um mantenedor tem acesso aos três, e acrescentar um segundo mantenedor com acesso é o primeiro passo do plano de sucessão. Quando houver mais de um mantenedor, os outros escolhem um novo líder por maioria de votos se o líder ficar indisponível. Até lá, a continuidade se apoia no TypeScript emitido, na licença e no fato de que versões publicadas no npm nunca são removidas."
+    },
+    {
+      "id": "h-4b96a19f",
+      "kind": "html",
+      "en": "Maintainers are added by invitation from the existing ones, on a record of good contributions and reviews and agreement with the project's direction. There is no quota. If you have been contributing and want to help maintain it, open a thread in <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>.",
+      "tr": "Mantenedores entram por convite dos atuais, com base num histórico de boas contribuições e revisões e em concordância com a direção do projeto. Não há cota. Se você vem contribuindo e quer ajudar a manter o projeto, abra uma thread em <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>."
+    },
+    {
+      "id": "h-8ce529e1",
+      "kind": "html",
+      "en": "How decisions are made",
+      "tr": "Como as decisões são tomadas"
+    },
+    {
+      "id": "h-1a0bfee0",
+      "kind": "html",
+      "en": "The model is a project lead with the final say on language design and direction, and review, triage and merging shared among the maintainers. The stated intent is to move toward a steering council as the contributor base grows.",
+      "tr": "O modelo é um líder de projeto com a palavra final sobre o design e a direção da linguagem, e revisão, triagem e merge divididos entre os mantenedores. A intenção declarada é caminhar para um conselho diretor à medida que a base de contribuidores crescer."
+    },
+    {
+      "id": "h-24283d00",
+      "kind": "html",
+      "en": "Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request review. Three CI checks must pass before anything merges: version consistency, the test suite with the examples type-checked, and the site's links, HTML and sub-nav. Reviews are not required. GitHub does not let authors approve their own pull requests, so with one maintainer a required review would block every merge or need an admin bypass. That is the first setting to revisit when a second maintainer arrives.",
+      "tr": "Correções de bugs, documentação, diagnósticos, exemplos e ferramentas passam por revisão comum de pull request. Três verificações de CI precisam passar antes de qualquer merge: consistência de versões, a suíte de testes com os exemplos verificados por tipo, e os links, o HTML e o sub-nav do site. Revisões não são obrigatórias. O GitHub não deixa autores aprovarem seus próprios pull requests, então, com um mantenedor só, uma revisão obrigatória bloquearia todo merge ou exigiria um bypass de admin. É a primeira configuração a rever quando chegar um segundo mantenedor."
+    },
+    {
+      "id": "h-35269639",
+      "kind": "html",
+      "en": "A change to the language's syntax or semantics goes through the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC process</a>: a written proposal, public discussion, and a maintainer decision recorded on the RFC. The <a href=\"/design/\">four pillars</a> are the criteria, and \"the constraint is the point\" is a valid reason to decline. A proposal that reopens the abandoned, annotation-heavy direction starts from a presumption of no.",
+      "tr": "Uma mudança na sintaxe ou na semântica da linguagem passa pelo <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">processo de RFC</a>: uma proposta escrita, discussão pública e uma decisão de mantenedor registrada na RFC. Os <a href=\"/design/\">quatro pilares</a> são os critérios, e \"a restrição é o objetivo\" é um motivo válido para recusar. Uma proposta que reabre a direção abandonada, cheia de anotações, parte de uma presunção de não."
+    },
+    {
+      "id": "h-8116a2ff",
+      "kind": "html",
+      "en": "When maintainers disagree, the proposal stays open for at least a week so every objection is answered in writing. If there is still no consensus, the lead decides and records the reasoning on the issue or RFC. A contested language change defaults to not shipping, because reversing a released syntax decision is expensive.",
+      "tr": "Quando os mantenedores discordam, a proposta fica aberta por pelo menos uma semana, para que toda objeção seja respondida por escrito. Se ainda não houver consenso, o líder decide e registra o raciocínio na issue ou na RFC. Uma mudança de linguagem contestada, por padrão, não é lançada, porque reverter uma decisão de sintaxe já lançada é caro."
+    },
+    {
+      "id": "h-eab62bcf",
+      "kind": "html",
+      "en": "A change to the governance document is itself an RFC, and its history is in the repository.",
+      "tr": "Uma mudança no documento de governança é ela mesma uma RFC, e o histórico dela está no repositório."
+    },
+    {
+      "id": "h-eeb107fe",
+      "kind": "html",
+      "en": "Reporting a security issue",
+      "tr": "Relatar um problema de segurança"
+    },
+    {
+      "id": "h-d1c8dbf5",
+      "kind": "html",
+      "en": "Report it privately, through a <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a> on the repository, or by email to <code>security@glyphlang.io</code> with a description, the affected version and a reproducer if you have one. Please don't open a public issue until it has been triaged and a fix is available.",
+      "tr": "Relate em privado, por um <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">security advisory privado</a> no repositório, ou por email para <code>security@glyphlang.io</code>, com uma descrição, a versão afetada e um reprodutor, se você tiver. Por favor, não abra uma issue pública antes da triagem e de haver uma correção disponível."
+    },
+    {
+      "id": "h-b3e57a84",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promises an acknowledgement within a few days and an assessment of severity and affected versions. A fix is released as promptly as the severity warrants and named in the <a href=\"/versions/\">release notes</a>. You get credit in the advisory unless you would rather stay anonymous.",
+      "tr": "O <a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promete uma confirmação em poucos dias e uma avaliação da gravidade e das versões afetadas. A correção é lançada tão rápido quanto a gravidade pede, e citada nas <a href=\"/versions/\">notas de release</a>. Você recebe crédito no advisory, a menos que prefira ficar anônimo."
+    },
+    {
+      "id": "h-85d00af1",
+      "kind": "html",
+      "en": "In scope: the compiler and CLI (<code>@glyphlang/glyph</code> and its platform packages), the bundled standard-library runtime, <code>glyph gen</code>, and any way Glyph could emit unsafe TypeScript or run untrusted input during a build. Out of scope: vulnerabilities in npm packages you install yourself, which go upstream, and issues that need an already compromised developer machine. Published npm packages carry provenance attestations, and CI fails when the Cargo version and the npm package versions disagree.",
+      "tr": "No escopo: o compilador e a CLI (<code>@glyphlang/glyph</code> e seus pacotes de plataforma), o runtime da biblioteca padrão que vem junto, o <code>glyph gen</code>, e qualquer forma de o Glyph emitir TypeScript inseguro ou rodar entrada não confiável durante um build. Fora do escopo: vulnerabilidades em pacotes npm que você mesmo instala, que vão para o projeto de origem, e problemas que exigem uma máquina de desenvolvimento já comprometida. Os pacotes publicados no npm trazem atestados de procedência, e o CI falha quando a versão do Cargo e as versões dos pacotes npm discordam."
+    },
+    {
+      "id": "h-c5371647",
+      "kind": "html",
+      "en": "Release cadence",
+      "tr": "Ritmo de releases"
+    },
+    {
+      "id": "h-e9c92a45",
+      "kind": "html",
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "As releases saem quando o trabalho é concluído, e a linha 0.1.x anda rápido. Um bump de minor (0.2.0, 0.3.0) marca um marco atingido. Toda release é uma tag git <code>v*</code> que dispara o workflow de publicação, então a versão no npm e o código da tag sempre batem. Uma release é marcada como Breaking quando rejeita um programa que a versão anterior aceitava; <a href=\"/teams/\">a página para times</a> diz o que isso significou na prática, e <a href=\"/versions/\">as notas de release</a> listam todas as versões."
+    },
+    {
+      "id": "h-5acfe848",
+      "kind": "html",
+      "en": "Deprecation policy",
+      "tr": "Política de depreciação"
+    },
+    {
+      "id": "h-cc9b4fee",
+      "kind": "html",
+      "en": "When a construct or a standard-library name is going away:",
+      "tr": "Quando uma construção ou um nome da biblioteca padrão vai sair:"
+    },
+    {
+      "id": "h-0bfea5d7",
+      "kind": "html",
+      "en": "A release marks it deprecated with a warning that names the replacement, and the release notes say so.",
+      "tr": "Uma release o marca como deprecated com um aviso que nomeia o substituto, e as notas de release dizem isso."
+    },
+    {
+      "id": "h-ea2e969b",
+      "kind": "html",
+      "en": "It keeps working for at least one more 0.1.x release after the warning first appears, so you can upgrade first and fix the warning afterwards.",
+      "tr": "Ele continua funcionando por pelo menos mais uma release 0.1.x depois que o aviso aparece, para que você possa atualizar primeiro e corrigir o aviso depois."
+    },
+    {
+      "id": "h-0b4e37e5",
+      "kind": "html",
+      "en": "Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the rewrite.",
+      "tr": "Onde a migração é mecânica, o <code>glyph fmt</code> ou um codemod faz a reescrita."
+    },
+    {
+      "id": "h-7623b119",
+      "kind": "html",
+      "en": "The policy covers names being removed. It does not cover new diagnostics: before 1.0 a release may reject code that compiled before, with no deprecation window, because catching a latent bug is usually the point of the change. After 1.0 the windows lengthen, and a breaking language change needs a major version. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> has the full pre-1.0 policy.",
+      "tr": "A política cobre nomes que são removidos. Ela não cobre diagnósticos novos: antes da 1.0, uma release pode rejeitar código que compilava antes, sem janela de depreciação, porque pegar um bug latente costuma ser o objetivo da mudança. Depois da 1.0, as janelas ficam mais longas, e uma mudança de linguagem que quebra código exige uma versão major. O <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> tem a política completa até a 1.0."
+    },
+    {
+      "id": "h-0932a559",
+      "kind": "html",
+      "en": "Who uses it",
+      "tr": "Quem usa"
+    },
+    {
+      "id": "h-7d41a031",
+      "kind": "html",
+      "en": "No company or production deployment is documented, and there are no case studies yet. Two applications by authors with no connection to the project have been read and recorded in the repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, a tic-tac-toe game whose engine, HTTP server and terminal client are Glyph, and <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, a React Kanban board whose domain core is 292 lines of Glyph imported by hand-written TSX under Vite. What each one found is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap log</a>.",
+      "tr": "Nenhuma empresa ou implantação em produção está documentada, e ainda não há estudos de caso. Duas aplicações de autores sem ligação com o projeto foram lidas e registradas no repositório: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, um jogo da velha cujo motor, servidor HTTP e cliente de terminal são Glyph, e <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, um quadro Kanban em React cujo núcleo de domínio são 292 linhas de Glyph importadas por TSX escrito à mão, com Vite. O que cada uma encontrou está no <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">registro de gaps</a>."
+    }
+  ]
+}

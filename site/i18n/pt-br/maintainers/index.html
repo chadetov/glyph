@@ -1,0 +1,116 @@
+---
+title: Quem mantém o Glyph: governança e segurança · Glyph
+description: Quem mantém o Glyph, o que acontece se o líder sair, como se decide, como relatar um problema de segurança e como funcionam releases e depreciações.
+source_hash: 6eae48f8bb3362f6
+next_steps: |
+  Por onde seguir
+  Recomendado | /teams/ | teams | Para times | O que o compilador garante, quanto custa adotá-lo e como sair dele. | Ler
+  /contribute/ | contribute | Contribuir | Como o compilador é construído, e como funcionam issues e pull requests.
+  /versions/ | versions | Notas de release | Todas as releases, com as Breaking marcadas.
+---
+      <p class="q-eyebrow">Quem mantém</p>
+      <h1 class="q-title">Quem mantém o Glyph, e o que acontece se parar</h1>
+
+      <p class="short-answer">
+        Hoje uma pessoa mantém o Glyph: o líder do projeto, que cuida do design da linguagem, do compilador e das releases. Se o projeto parasse, o TypeScript que seus builds emitiram continuaria compilando com <code>tsc</code>, sem dependência do Glyph, e a licença MIT ou Apache-2.0 permite que qualquer pessoa faça um fork.
+      </p>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Mantenedor</th><th>Área</th><th>GitHub</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Maintainer">Líder do projeto</td><td data-label="Area">Design da linguagem, compilador, releases</td><td data-label="GitHub"><a href="https://github.com/chadetov">@chadetov</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          Essa tabela é o <a href="https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md">MAINTAINERS.md</a>, e esta página diz com o que ele e os outros documentos do projeto se comprometem. Os mantenedores revisam e fazem merge de pull requests, fazem a triagem de issues, conduzem RFCs, cortam releases e zelam pelo <a href="https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md">Código de Conduta</a>.
+        </p>
+
+        <h2 class="block-label">O bus factor</h2>
+        <p>
+          O bus factor é um. Aumentar a lista de mantenedores é uma meta declarada, mas ainda não aconteceu. Três coisas limitam quanto um projeto parado custaria a você:
+        </p>
+        <ul>
+          <li>
+            A saída é sua. O <code>glyph build</code> escreve TypeScript puro que passa no <code>tsc --strict</code>, e você o commita. Sem o Glyph, seu código continua compilando com <code>tsc</code>.
+          </li>
+          <li>
+            A licença é MIT ou Apache-2.0, à sua escolha, então qualquer pessoa pode fazer um fork do compilador e continuá-lo.
+          </li>
+          <li>
+            O <code>glyph init</code> fixa o compilador numa versão exata, e versões publicadas no npm nunca são retiradas. Assim, um build que você tem hoje mantém o compilador com que foi testado.
+          </li>
+        </ul>
+
+        <h2 class="block-label">Se o líder sair</h2>
+        <p>
+          O <a href="https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md">GOVERNANCE.md</a> trata o repositório, o domínio <code>glyphlang.io</code> e a org no npm como bens do projeto, e não pessoais. Hoje um mantenedor tem acesso aos três, e acrescentar um segundo mantenedor com acesso é o primeiro passo do plano de sucessão. Quando houver mais de um mantenedor, os outros escolhem um novo líder por maioria de votos se o líder ficar indisponível. Até lá, a continuidade se apoia no TypeScript emitido, na licença e no fato de que versões publicadas no npm nunca são removidas.
+        </p>
+        <p>
+          Mantenedores entram por convite dos atuais, com base num histórico de boas contribuições e revisões e em concordância com a direção do projeto. Não há cota. Se você vem contribuindo e quer ajudar a manter o projeto, abra uma thread em <a href="https://github.com/chadetov/glyph/discussions">Discussions</a>.
+        </p>
+
+        <h2 class="block-label">Como as decisões são tomadas</h2>
+        <p>
+          O modelo é um líder de projeto com a palavra final sobre o design e a direção da linguagem, e revisão, triagem e merge divididos entre os mantenedores. A intenção declarada é caminhar para um conselho diretor à medida que a base de contribuidores crescer.
+        </p>
+        <ul>
+          <li>
+            Correções de bugs, documentação, diagnósticos, exemplos e ferramentas passam por revisão comum de pull request. Três verificações de CI precisam passar antes de qualquer merge: consistência de versões, a suíte de testes com os exemplos verificados por tipo, e os links, o HTML e o sub-nav do site. Revisões não são obrigatórias. O GitHub não deixa autores aprovarem seus próprios pull requests, então, com um mantenedor só, uma revisão obrigatória bloquearia todo merge ou exigiria um bypass de admin. É a primeira configuração a rever quando chegar um segundo mantenedor.
+          </li>
+          <li>
+            Uma mudança na sintaxe ou na semântica da linguagem passa pelo <a href="https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md">processo de RFC</a>: uma proposta escrita, discussão pública e uma decisão de mantenedor registrada na RFC. Os <a href="/design/">quatro pilares</a> são os critérios, e "a restrição é o objetivo" é um motivo válido para recusar. Uma proposta que reabre a direção abandonada, cheia de anotações, parte de uma presunção de não.
+          </li>
+          <li>
+            Quando os mantenedores discordam, a proposta fica aberta por pelo menos uma semana, para que toda objeção seja respondida por escrito. Se ainda não houver consenso, o líder decide e registra o raciocínio na issue ou na RFC. Uma mudança de linguagem contestada, por padrão, não é lançada, porque reverter uma decisão de sintaxe já lançada é caro.
+          </li>
+          <li>
+            Uma mudança no documento de governança é ela mesma uma RFC, e o histórico dela está no repositório.
+          </li>
+        </ul>
+
+        <h2 class="block-label">Relatar um problema de segurança</h2>
+        <p>
+          Relate em privado, por um <a href="https://github.com/chadetov/glyph/security/advisories/new">security advisory privado</a> no repositório, ou por email para <code>security@glyphlang.io</code>, com uma descrição, a versão afetada e um reprodutor, se você tiver. Por favor, não abra uma issue pública antes da triagem e de haver uma correção disponível.
+        </p>
+        <p>
+          O <a href="https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md">SECURITY.md</a> promete uma confirmação em poucos dias e uma avaliação da gravidade e das versões afetadas. A correção é lançada tão rápido quanto a gravidade pede, e citada nas <a href="/versions/">notas de release</a>. Você recebe crédito no advisory, a menos que prefira ficar anônimo.
+        </p>
+        <p>
+          No escopo: o compilador e a CLI (<code>@glyphlang/glyph</code> e seus pacotes de plataforma), o runtime da biblioteca padrão que vem junto, o <code>glyph gen</code>, e qualquer forma de o Glyph emitir TypeScript inseguro ou rodar entrada não confiável durante um build. Fora do escopo: vulnerabilidades em pacotes npm que você mesmo instala, que vão para o projeto de origem, e problemas que exigem uma máquina de desenvolvimento já comprometida. Os pacotes publicados no npm trazem atestados de procedência, e o CI falha quando a versão do Cargo e as versões dos pacotes npm discordam.
+        </p>
+
+        <h2 class="block-label">Ritmo de releases</h2>
+        <p>
+          As releases saem quando o trabalho é concluído, e a linha 0.1.x anda rápido. Um bump de minor (0.2.0, 0.3.0) marca um marco atingido. Toda release é uma tag git <code>v*</code> que dispara o workflow de publicação, então a versão no npm e o código da tag sempre batem. Uma release é marcada como Breaking quando rejeita um programa que a versão anterior aceitava; <a href="/teams/">a página para times</a> diz o que isso significou na prática, e <a href="/versions/">as notas de release</a> listam todas as versões.
+        </p>
+
+        <h2 class="block-label">Política de depreciação</h2>
+        <p>
+          Quando uma construção ou um nome da biblioteca padrão vai sair:
+        </p>
+        <ol>
+          <li>
+            Uma release o marca como deprecated com um aviso que nomeia o substituto, e as notas de release dizem isso.
+          </li>
+          <li>
+            Ele continua funcionando por pelo menos mais uma release 0.1.x depois que o aviso aparece, para que você possa atualizar primeiro e corrigir o aviso depois.
+          </li>
+          <li>
+            Onde a migração é mecânica, o <code>glyph fmt</code> ou um codemod faz a reescrita.
+          </li>
+        </ol>
+        <p>
+          A política cobre nomes que são removidos. Ela não cobre diagnósticos novos: antes da 1.0, uma release pode rejeitar código que compilava antes, sem janela de depreciação, porque pegar um bug latente costuma ser o objetivo da mudança. Depois da 1.0, as janelas ficam mais longas, e uma mudança de linguagem que quebra código exige uma versão major. O <a href="https://github.com/chadetov/glyph/blob/main/docs/stability.md">docs/stability.md</a> tem a política completa até a 1.0.
+        </p>
+
+        <h2 class="block-label">Quem usa</h2>
+        <p>
+          Nenhuma empresa ou implantação em produção está documentada, e ainda não há estudos de caso. Duas aplicações de autores sem ligação com o projeto foram lidas e registradas no repositório: <a href="https://github.com/canpolatoral/glyph-hello">glyph-hello</a>, um jogo da velha cujo motor, servidor HTTP e cliente de terminal são Glyph, e <a href="https://github.com/yildizadem/glyph-kanban">glyph-kanban</a>, um quadro Kanban em React cujo núcleo de domínio são 292 linhas de Glyph importadas por TSX escrito à mão, com Vite. O que cada uma encontrou está no <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">registro de gaps</a>.
+        </p>
+      </div>

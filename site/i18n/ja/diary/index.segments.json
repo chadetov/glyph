@@ -1,0 +1,50 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/index.html",
+  "locale": "ja",
+  "source_hash": "1184def4e3b94387",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Diary · how Glyph's design decisions were made · Glyph",
+      "tr": "日記 · Glyph の設計判断はどう下されたか · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "One post per design decision in Glyph, written for TypeScript engineers: the TypeScript behavior it starts from, the options, what was rejected and why, and what it cost.",
+      "tr": "Glyph の設計判断ごとに 1 本、TypeScript のエンジニア向けに書いた記事です。出発点となる TypeScript の挙動、選択肢、却下したものとその理由、そのコストを書きます。"
+    },
+    {
+      "id": "h-bc64125d",
+      "kind": "html",
+      "en": "Diary",
+      "tr": "日記"
+    },
+    {
+      "id": "h-c1202c9b",
+      "kind": "html",
+      "en": "How the decisions <span class=\"accent\">were made</span>.",
+      "tr": "判断は<span class=\"accent\">どう下されたか</span>。"
+    },
+    {
+      "id": "h-d28ce7bf",
+      "kind": "html",
+      "en": "Each post follows one decision from the TypeScript behavior it starts from to what shipped: the options we had, the one we turned down and why, whether it broke anyone's build, and what is still open. A post can span several releases; it says which ones. You don't need to know Glyph to read them.",
+      "tr": "各記事は一つの判断を、出発点となる TypeScript の挙動からリリースされたものまで追います。取りうる選択肢、却下したものとその理由、誰かのビルドを壊したかどうか、まだ残っている課題を書きます。1 本の記事が複数のリリースにまたがることもあり、その場合はどのリリースかを書きます。Glyph を知らなくても読めます。"
+    },
+    {
+      "id": "h-64fc284e",
+      "kind": "html",
+      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "リリースごとの記録は<a href=\"/versions/\">バージョン</a>にあります。記事は <a href=\"/diary/feed.xml\">Atom フィード</a>でも配信しています。"
+    },
+    {
+      "id": "h-89a55f4d",
+      "kind": "html",
+      "en": "Posts, newest first",
+      "tr": "記事（新しい順）"
+    }
+  ]
+}

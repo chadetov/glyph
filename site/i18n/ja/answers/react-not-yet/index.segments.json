@@ -1,0 +1,332 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/react-not-yet/index.html",
+  "locale": "ja",
+  "source_hash": "4d55e07e71b04416",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "What doesn't Glyph do for React yet? · Glyph",
+      "tr": "React で Glyph がまだできないことは？ · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.",
+      "tr": "Glyph がまだ扱えない React のパターンを、ギャップ番号ごとに 1 行で示し、当面の書き方を添えます。各行は、それを解決するリリースで削除されます。"
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; 前へ"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Does it work with React: components, hooks, and Context?",
+      "tr": "React で使えるか。コンポーネント、フック、Context は？"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "次へ &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "How do I share mutable state between functions?",
+      "tr": "関数の間で可変の状態をどう共有するか"
+    },
+    {
+      "id": "h-0b06e9df",
+      "kind": "html",
+      "en": "14 &middot; React: not yet",
+      "tr": "14 &middot; React：未対応"
+    },
+    {
+      "id": "h-5ae77794",
+      "kind": "html",
+      "en": "What doesn't Glyph do for React yet?",
+      "tr": "React で Glyph がまだできないことは？"
+    },
+    {
+      "id": "h-7127cebc",
+      "kind": "html",
+      "en": "The rows below. Several of them come down to one fact: outside the hooks and <code>createContext</code>, which it models for <code>@types/react</code> 18 and 19, Glyph's own checker does not type what comes from React, so <code>tsc</code> catches those mistakes in a full build while the editor and <code>check --no-tsc</code> do not. A few patterns need a different spelling, Fast Refresh does not work yet, and two features are not planned. Every row has a gap number, and the release that closes a gap removes its row.",
+      "tr": "下の表のとおりです。いくつかの行は一つの事実に行き着きます。Glyph 自身のチェッカーは、<code>@types/react</code> 18 と 19 向けにモデル化したフックと <code>createContext</code> を除き、React から来るものに型を付けません。そのため、こうした誤りはフルビルドでは <code>tsc</code> が検出しますが、エディタと <code>check --no-tsc</code> では検出されません。いくつかのパターンは別の書き方が必要です。Fast Refresh はまだ動きません。2 つの機能は予定がありません。どの行にもギャップ番号があり、ギャップを解決するリリースでその行を削除します。"
+    },
+    {
+      "id": "a-92dc7c75",
+      "kind": "attr:aria-label",
+      "en": "On this page",
+      "tr": "このページの内容"
+    },
+    {
+      "id": "h-b5658fc8",
+      "kind": "html",
+      "en": "On this page",
+      "tr": "このページの内容"
+    },
+    {
+      "id": "h-6395f941",
+      "kind": "html",
+      "en": "<a href=\"#the-list\">The list</a>",
+      "tr": "<a href=\"#the-list\">一覧</a>"
+    },
+    {
+      "id": "h-9fdeb84a",
+      "kind": "html",
+      "en": "<a href=\"#the-spellings-that-work\">The spellings that work</a>",
+      "tr": "<a href=\"#the-spellings-that-work\">動く書き方</a>"
+    },
+    {
+      "id": "h-22909751",
+      "kind": "html",
+      "en": "<a href=\"#how-the-list-is-kept\">How the list is kept</a>",
+      "tr": "<a href=\"#how-the-list-is-kept\">一覧の管理方法</a>"
+    },
+    {
+      "id": "h-f4560333",
+      "kind": "html",
+      "en": "<a href=\"#where-it-stands\">Where it stands</a>",
+      "tr": "<a href=\"#where-it-stands\">現状</a>"
+    },
+    {
+      "id": "h-840178c4",
+      "kind": "html",
+      "en": "The list",
+      "tr": "一覧"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "このセクションへのリンク"
+    },
+    {
+      "id": "h-1189065c",
+      "kind": "html",
+      "en": "Each row was reproduced against the published compiler in a project with React 18 and <code>@types/react</code> 18. The gap entries hold the exact programs.",
+      "tr": "各行は、React 18 と <code>@types/react</code> 18 を入れたプロジェクトで、公開済みのコンパイラを使って再現しました。正確なプログラムはギャップのエントリにあります。"
+    },
+    {
+      "id": "h-f8cf83a7",
+      "kind": "html",
+      "en": "What",
+      "tr": "内容"
+    },
+    {
+      "id": "h-2b065c7c",
+      "kind": "html",
+      "en": "Today",
+      "tr": "現在"
+    },
+    {
+      "id": "h-22da70ec",
+      "kind": "html",
+      "en": "Meanwhile",
+      "tr": "当面の対処"
+    },
+    {
+      "id": "h-cb129306",
+      "kind": "html",
+      "en": "Gap",
+      "tr": "ギャップ"
+    },
+    {
+      "id": "h-f4c1b0ac",
+      "kind": "html",
+      "en": "forwardRef",
+      "tr": "forwardRef"
+    },
+    {
+      "id": "h-449bcd01",
+      "kind": "html",
+      "en": "<code>ref</code> on a <code>component</code> is E0210, which matches React 18. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> compiles, but only <code>tsc</code> checks the props of the component it returns.",
+      "tr": "<code>component</code> に <code>ref</code> を付けると E0210 になります。これは React 18 と同じです。<code>forwardRef(fn(props: { label: string }, ref) { ... })</code> はコンパイルできますが、返されるコンポーネントの props をチェックするのは <code>tsc</code> だけです。"
+    },
+    {
+      "id": "h-162f89ad",
+      "kind": "html",
+      "en": "Use <code>forwardRef</code> and rely on the full check for its props.",
+      "tr": "<code>forwardRef</code> を使い、props はフルチェックに任せます。"
+    },
+    {
+      "id": "h-c55395ec",
+      "kind": "html",
+      "en": "Context and custom hooks",
+      "tr": "Context とカスタムフック"
+    },
+    {
+      "id": "h-1bcd4b02",
+      "kind": "html",
+      "en": "<code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> and <code>useContext</code> are typed by Glyph's checker. Under <code>@types/react</code> 18, a context rendered as itself, <code>&lt;Theme value=\"dark\"&gt;</code>, which only 19 allows, is caught by <code>tsc</code> only. <code>Theme.Consumer</code>'s render function is checked by <code>tsc</code> only. A custom hook cannot write <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> as its return type, because Glyph has no tuple type.",
+      "tr": "<code>createContext</code>、<code>&lt;Theme.Provider&gt;</code>、<code>useContext</code> には Glyph のチェッカーが型を付けます。<code>@types/react</code> 18 では、context をそれ自体として描画する <code>&lt;Theme value=\"dark\"&gt;</code>（19 だけが許す書き方）を検出するのは <code>tsc</code> だけです。<code>Theme.Consumer</code> の描画関数をチェックするのも <code>tsc</code> だけです。Glyph にはタプル型がないので、カスタムフックの戻り値の型に <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> とは書けません。"
+    },
+    {
+      "id": "h-e6dae375",
+      "kind": "html",
+      "en": "Write <code>&lt;Theme.Provider&gt;</code> and read with <code>useContext</code>. Return a record from a custom hook, <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>.",
+      "tr": "<code>&lt;Theme.Provider&gt;</code> と書き、<code>useContext</code> で読みます。カスタムフックからはレコード <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code> を返します。"
+    },
+    {
+      "id": "h-0fef9944",
+      "kind": "html",
+      "en": "Other hooks",
+      "tr": "その他のフック"
+    },
+    {
+      "id": "h-c9daf2ed",
+      "kind": "html",
+      "en": "Glyph's checker types thirteen of React's hooks under <code>@types/react</code> 18 and 19, <code>useContext</code>, <code>useId</code> and <code>useTransition</code> among them. <code>useDebugValue</code>, <code>useInsertionEffect</code> and 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> are typed by <code>tsc</code> only, though Glyph holds them to the order of hooks (E0262). A hook's pair passed where <code>Array&lt;number&gt;</code> is declared is caught by <code>tsc</code> only.",
+      "tr": "Glyph のチェッカーは、<code>@types/react</code> 18 と 19 で React のフックのうち 13 個に型を付けます。<code>useContext</code>、<code>useId</code>、<code>useTransition</code> もその中にあります。<code>useDebugValue</code>、<code>useInsertionEffect</code>、19 の <code>useActionState</code>、<code>useOptimistic</code>、<code>useEffectEvent</code> に型を付けるのは <code>tsc</code> だけです。ただし Glyph はこれらにもフックの呼び出し順のルール（E0262）を適用します。<code>Array&lt;number&gt;</code> と宣言された場所にフックのペアを渡す誤りを検出するのは <code>tsc</code> だけです。"
+    },
+    {
+      "id": "h-34e21429",
+      "kind": "html",
+      "en": "Call them as in TypeScript; the full check covers them. Destructure a pair rather than passing it on.",
+      "tr": "TypeScript と同じように呼びます。フルチェックが対象にします。ペアはそのまま渡さず、分割代入します。"
+    },
+    {
+      "id": "h-9f0f09ca",
+      "kind": "html",
+      "en": "Fast Refresh",
+      "tr": "Fast Refresh"
+    },
+    {
+      "id": "h-2f1dfc3b",
+      "kind": "html",
+      "en": "Saving a <code>.glyph</code> file under <code>glyph build --watch</code> beside a Vite dev server reloads the page, and component state is lost, even with <code>@vitejs/plugin-react</code>. Watch mode now rewrites only the module you changed, but an emitted module does not import React's JSX runtime, which the plugin needs before it hot-swaps a <code>.ts</code> file, so that one change still reloads the page.",
+      "tr": "Vite の開発サーバーの横で <code>glyph build --watch</code> を動かし、<code>.glyph</code> ファイルを保存すると、ページがリロードされ、コンポーネントの state は失われます。<code>@vitejs/plugin-react</code> を使っても同じです。watch モードは変更したモジュールだけを書き直すようになりました。しかし出力されたモジュールは React の JSX ランタイムをインポートしません。プラグインが <code>.ts</code> ファイルをホットスワップするにはそれが必要なので、その 1 つの変更でもページはリロードされます。"
+    },
+    {
+      "id": "h-11fb8799",
+      "kind": "html",
+      "en": "Expect a full reload on each save. <code>vite build</code> is not affected.",
+      "tr": "保存のたびにフルリロードされる前提で使います。<code>vite build</code> には影響しません。"
+    },
+    {
+      "id": "h-ee508187",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a> (its fix files it as G609)",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a>（修正は G609 として起票）"
+    },
+    {
+      "id": "h-0b1190df",
+      "kind": "html",
+      "en": "Class components",
+      "tr": "クラスコンポーネント"
+    },
+    {
+      "id": "h-dd703a42",
+      "kind": "html",
+      "en": "Not planned. Glyph has no classes, so <code>class Old extends Component</code> is E0003.",
+      "tr": "予定なし。Glyph にはクラスがないので、<code>class Old extends Component</code> は E0003 です。"
+    },
+    {
+      "id": "h-dd0af329",
+      "kind": "html",
+      "en": "Write function components. A class component from npm still renders: <code>react-error-boundary</code>'s <code>ErrorBoundary</code> passes a full check as an element, and covers error boundaries, which React only offers as a class.",
+      "tr": "関数コンポーネントを書きます。npm のクラスコンポーネントは描画できます。<code>react-error-boundary</code> の <code>ErrorBoundary</code> は要素としてフルチェックを通ります。React がクラスでしか提供していないエラーバウンダリもこれで扱えます。"
+    },
+    {
+      "id": "h-4d0f3e3b",
+      "kind": "html",
+      "en": "Server components",
+      "tr": "サーバーコンポーネント"
+    },
+    {
+      "id": "h-db51ab39",
+      "kind": "html",
+      "en": "Not planned before 1.0. A module cannot start with <code>\"use client\"</code> (E0003), and a component cannot be <code>async</code> (E0002).",
+      "tr": "1.0 より前の予定はありません。モジュールを <code>\"use client\"</code> で始めることはできず（E0003）、コンポーネントを <code>async</code> にすることもできません（E0002）。"
+    },
+    {
+      "id": "h-956027ea",
+      "kind": "html",
+      "en": "Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as <a href=\"/answers/embedding/\">the embedding answer</a> describes.",
+      "tr": "ディレクティブが必要なファイルは TypeScript のままにし、そこから出力された Glyph をインポートします。<a href=\"/answers/embedding/\">組み込みの回答</a>に書いてあるとおりです。"
+    },
+    {
+      "id": "h-9430d18a",
+      "kind": "html",
+      "en": "A <code>key</code> inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, <code>tsc</code> refuses the <code>key</code> instead, as TS2769, on a component; on a DOM element such as <code>&lt;li&gt;</code> nothing refuses it, and React's development build warns about it at run time. Either way, write <code>key={...}</code> as its own attribute.",
+      "tr": "スプレッドの中の <code>key</code> は、Glyph のチェッカーがスプレッドに型を付けられる場合は E0211 です。スプレッドが型を付けられない npm の値の場合、コンポーネントでは代わりに <code>tsc</code> が <code>key</code> を TS2769 として拒否します。<code>&lt;li&gt;</code> のような DOM 要素では何も拒否せず、React の開発ビルドが実行時に警告します。どちらの場合も <code>key={...}</code> は独立した属性として書きます。"
+    },
+    {
+      "id": "h-993189ea",
+      "kind": "html",
+      "en": "The spellings that work",
+      "tr": "動く書き方"
+    },
+    {
+      "id": "h-676070c2",
+      "kind": "html",
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
+      "tr": "1 つのモジュールに 3 つの書き方があります。省略可能な <code>children</code>、<code>-&gt; void</code> と注釈したエフェクト、コールバック ref です。React 18 に対して <code>tsc --strict</code> 付きの <code>glyph check</code> を通り、サイトのビルドが毎回もう一度コンパイルします。"
+    },
+    {
+      "id": "h-48de2ea1",
+      "kind": "html",
+      "en": "The element in the callback takes its type from the tag, <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code>, which <code>tsc</code> reads as <code>HTMLInputElement | null</code>; that is why it goes through <code>nullable.to_option</code> before <code>focus()</code>. Glyph's checker does not type an element's members, so a misspelled method there is a <code>tsc</code> error.",
+      "tr": "コールバックの中の要素はタグから型 <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code> を受け取り、<code>tsc</code> はこれを <code>HTMLInputElement | null</code> と読みます。そのため <code>focus()</code> の前に <code>nullable.to_option</code> を通します。Glyph のチェッカーは要素のメンバーに型を付けないので、そこでメソッド名を間違えると <code>tsc</code> のエラーになります。"
+    },
+    {
+      "id": "h-a3942335",
+      "kind": "html",
+      "en": "How the list is kept",
+      "tr": "一覧の管理方法"
+    },
+    {
+      "id": "h-e5d2596e",
+      "kind": "html",
+      "en": "A row leaves this page in the same pull request that closes its gap, so the page does not outlive the problem. The plan for each open row is in <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">the release roadmap</a>, and what works today is on <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "行は、そのギャップを解決するプルリクエストでこのページから消えます。そのため、問題が解決した後にページが残ることはありません。未解決の各行の計画は<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">リリースロードマップ</a>にあり、現在動くものは<a href=\"/answers/react/\">React の回答</a>にあります。"
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "現状"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "提供中"
+    },
+    {
+      "id": "h-ca4345ca",
+      "kind": "html",
+      "en": "Components, JSX, React's hooks imported by name, Context and prop spread, with <code>tsc</code> checking everything React declares. See <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "コンポーネント、JSX、名前でインポートする React のフック、Context、props のスプレッド。React が宣言するものはすべて <code>tsc</code> がチェックします。<a href=\"/answers/react/\">React の回答</a>を参照してください。"
+    },
+    {
+      "id": "h-b672cd76",
+      "kind": "html",
+      "en": "React 18 and React 19 both build.",
+      "tr": "React 18 と React 19 のどちらでもビルドできます。"
+    },
+    {
+      "id": "h-b63a305d",
+      "kind": "html",
+      "en": "On the way",
+      "tr": "予定"
+    },
+    {
+      "id": "h-bd91944c",
+      "kind": "html",
+      "en": "A Vite plugin with Fast Refresh (G638).",
+      "tr": "Fast Refresh 付きの Vite プラグイン（G638）。"
+    },
+    {
+      "id": "h-18c98156",
+      "kind": "html",
+      "en": "Not planned: class components (G639), and server components before 1.0 (G640).",
+      "tr": "予定なし：クラスコンポーネント（G639）、1.0 より前のサーバーコンポーネント（G640）。"
+    }
+  ]
+}

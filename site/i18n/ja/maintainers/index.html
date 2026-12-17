@@ -1,0 +1,116 @@
+---
+title: Glyph のメンテナー：ガバナンスとセキュリティ · Glyph
+description: Glyph を誰がメンテナンスしているか、リーダーが離れたらどうなるか、決定の方法、セキュリティ問題の報告方法、リリースと非推奨の扱いを説明します。
+source_hash: 6eae48f8bb3362f6
+next_steps: |
+  次に読むもの
+  おすすめ | /teams/ | teams | チーム向け | コンパイラが保証すること、導入のコスト、やめるときの方法。 | 読む
+  /contribute/ | contribute | コントリビュート | コンパイラの作り方と、issue とプルリクエストの進め方。
+  /versions/ | versions | リリースノート | すべてのリリース。Breaking なものには印が付いています。
+---
+      <p class="q-eyebrow">メンテナー</p>
+      <h1 class="q-title">Glyph を誰がメンテナンスしているか、やめたらどうなるか</h1>
+
+      <p class="short-answer">
+        現在、Glyph をメンテナンスしているのは 1 人です。プロジェクトリーダーが言語設計、コンパイラ、リリースを担当しています。プロジェクトが止まっても、ビルドが出力した TypeScript は Glyph に依存せず <code>tsc</code> でコンパイルできます。ライセンスは MIT または Apache-2.0 なので、誰でもフォークできます。
+      </p>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>メンテナー</th><th>分野</th><th>GitHub</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Maintainer">プロジェクトリーダー</td><td data-label="Area">言語設計、コンパイラ、リリース</td><td data-label="GitHub"><a href="https://github.com/chadetov">@chadetov</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          この表は <a href="https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md">MAINTAINERS.md</a> です。このページでは、それと他のプロジェクト文書が約束していることを説明します。メンテナーはプルリクエストをレビューしてマージし、issue をトリアージし、RFC を取りまとめ、リリースを作り、<a href="https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md">行動規範</a>を守らせます。
+        </p>
+
+        <h2 class="block-label">バス係数</h2>
+        <p>
+          バス係数は 1 です。メンテナーを増やすことは目標として掲げていますが、まだ実現していません。プロジェクトが止まった場合のコストは、次の 3 点で抑えられます。
+        </p>
+        <ul>
+          <li>
+            出力はあなたのものです。<code>glyph build</code> は <code>tsc --strict</code> を通る素の TypeScript を書き出し、それをコミットします。Glyph がなくても、コードは <code>tsc</code> でビルドできます。
+          </li>
+          <li>
+            ライセンスは MIT または Apache-2.0 から選べます。誰でもコンパイラをフォークして続けられます。
+          </li>
+          <li>
+            <code>glyph init</code> はコンパイラを正確なバージョンに固定します。公開済みの npm のバージョンは取り下げられません。そのため、今あるビルドはテストしたときのコンパイラを使い続けます。
+          </li>
+        </ul>
+
+        <h2 class="block-label">リーダーが離れた場合</h2>
+        <p>
+          <a href="https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md">GOVERNANCE.md</a> は、リポジトリ、<code>glyphlang.io</code> ドメイン、npm の org を個人ではなくプロジェクトの資産として扱います。現在は 1 人のメンテナーが 3 つすべてのアクセス権を持っています。アクセス権を持つ 2 人目のメンテナーを加えることが、後継計画の最初の段階です。メンテナーが複数になれば、リーダーが不在になったときは他のメンテナーが多数決で新しいリーダーを選びます。それまでは、出力された TypeScript、ライセンス、公開済みの npm のバージョンが削除されないことが継続性を支えます。
+        </p>
+        <p>
+          メンテナーは、既存のメンテナーの招待で加わります。良いコントリビューションとレビューの実績があり、プロジェクトの方向性に同意していることが条件です。人数の枠はありません。コントリビュートしていて、メンテナンスを手伝いたい場合は、<a href="https://github.com/chadetov/glyph/discussions">Discussions</a> でスレッドを立ててください。
+        </p>
+
+        <h2 class="block-label">決定の方法</h2>
+        <p>
+          言語設計と方向性はプロジェクトリーダーが最終決定し、レビュー、トリアージ、マージはメンテナーで分担する形です。コントリビューターが増えるにつれて、運営委員会に移行する意向を表明しています。
+        </p>
+        <ul>
+          <li>
+            バグ修正、ドキュメント、診断、サンプル、ツールは、通常のプルリクエストのレビューを通ります。マージの前に 3 つの CI チェックを通る必要があります。バージョンの一貫性、サンプルの型チェックを含むテストスイート、サイトのリンク、HTML、サブナビです。レビューは必須ではありません。GitHub では作者が自分のプルリクエストを承認できないので、メンテナーが 1 人だと、必須のレビューはすべてのマージを止めるか、管理者による回避が必要になります。2 人目のメンテナーが加わったら、最初に見直す設定です。
+          </li>
+          <li>
+            言語の構文や意味論の変更は <a href="https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md">RFC プロセス</a>を通ります。書面の提案、公開の議論、RFC に記録されるメンテナーの決定です。判断基準は<a href="/design/">4 つの柱</a>で、「制約こそが目的」は却下の正当な理由になります。放棄した、注釈の多い方向性を再び持ち出す提案は、却下を前提に検討します。
+          </li>
+          <li>
+            メンテナーの意見が分かれたときは、すべての反対意見に書面で答えられるよう、提案を少なくとも 1 週間開いておきます。それでも合意できなければ、リーダーが決定し、その理由を issue か RFC に記録します。異論のある言語の変更は、既定ではリリースしません。リリース済みの構文の決定を覆すのはコストが高いからです。
+          </li>
+          <li>
+            ガバナンス文書の変更もそれ自体が RFC で、その履歴はリポジトリにあります。
+          </li>
+        </ul>
+
+        <h2 class="block-label">セキュリティ問題の報告</h2>
+        <p>
+          非公開で報告してください。リポジトリの<a href="https://github.com/chadetov/glyph/security/advisories/new">非公開のセキュリティアドバイザリ</a>を使うか、<code>security@glyphlang.io</code> にメールします。説明、影響を受けるバージョン、あれば再現手順を添えてください。トリアージが済み、修正が出るまでは、公開の issue を立てないでください。
+        </p>
+        <p>
+          <a href="https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md">SECURITY.md</a> は、数日以内の受領連絡と、深刻度および影響を受けるバージョンの評価を約束しています。修正は深刻度に応じた速さでリリースされ、<a href="/versions/">リリースノート</a>に記載されます。匿名を希望しない限り、アドバイザリにクレジットが載ります。
+        </p>
+        <p>
+          対象：コンパイラと CLI（<code>@glyphlang/glyph</code> とそのプラットフォーム別パッケージ）、同梱の標準ライブラリのランタイム、<code>glyph gen</code>、そして Glyph が安全でない TypeScript を出力したり、ビルド中に信頼できない入力を実行したりする経路すべて。対象外：自分でインストールした npm パッケージの脆弱性（上流に報告します）と、すでに侵害された開発マシンを前提とする問題。公開済みの npm パッケージには provenance の証明が付いています。Cargo のバージョンと npm パッケージのバージョンが食い違うと CI が失敗します。
+        </p>
+
+        <h2 class="block-label">リリースの頻度</h2>
+        <p>
+          リリースは作業が入った時点で作られ、0.1.x 系は速く進みます。マイナーバージョンの更新（0.2.0、0.3.0）はマイルストーンの到達を示します。どのリリースも publish ワークフローを起動する <code>v*</code> の git タグなので、npm のバージョンとタグ付けされたソースは常に一致します。前のバージョンが受け入れたプログラムを拒否するリリースには Breaking の印が付きます。それが実際に何を意味してきたかは<a href="/teams/">チーム向けページ</a>に、すべてのバージョンは<a href="/versions/">リリースノート</a>にあります。
+        </p>
+
+        <h2 class="block-label">非推奨のポリシー</h2>
+        <p>
+          構文や標準ライブラリの名前を廃止するとき：
+        </p>
+        <ol>
+          <li>
+            あるリリースで、代わりのものを示す警告を付けて非推奨にし、リリースノートにも書きます。
+          </li>
+          <li>
+            警告が最初に出てから少なくとも 0.1.x のもう 1 リリースは動き続けます。そのため、先にアップグレードして、後から警告を直せます。
+          </li>
+          <li>
+            移行が機械的にできる場合は、<code>glyph fmt</code> か codemod が書き換えます。
+          </li>
+        </ol>
+        <p>
+          このポリシーは名前の削除を対象にします。新しい診断は対象外です。1.0 より前は、以前コンパイルできたコードを非推奨期間なしに拒否するリリースがありえます。潜在的なバグを検出することが、たいていその変更の目的だからです。1.0 以降は期間が長くなり、破壊的な言語の変更にはメジャーバージョンが必要です。1.0 より前のポリシーの全体は <a href="https://github.com/chadetov/glyph/blob/main/docs/stability.md">docs/stability.md</a> にあります。
+        </p>
+
+        <h2 class="block-label">利用者</h2>
+        <p>
+          企業での利用や本番環境での導入は記録されておらず、事例紹介もまだありません。プロジェクトと関係のない作者による 2 つのアプリケーションを読み、リポジトリに記録しています。<a href="https://github.com/canpolatoral/glyph-hello">glyph-hello</a> は三目並べのゲームで、エンジン、HTTP サーバー、ターミナルクライアントが Glyph です。<a href="https://github.com/yildizadem/glyph-kanban">glyph-kanban</a> は React のカンバンボードで、ドメインの中核は 292 行の Glyph です。これを Vite 上の手書きの TSX がインポートしています。それぞれが見つけたことは<a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">ギャップログ</a>にあります。
+        </p>
+      </div>

@@ -1,0 +1,440 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/typescript-numeric-string-keys/index.html",
+  "locale": "ja",
+  "source_hash": "efdce863a3ca1b3d",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why TypeScript accepts v[\"1e+21\"] and rejects v[\"1e21\"] · Glyph",
+      "tr": "TypeScript が v[\"1e+21\"] を受け入れ、v[\"1e21\"] を拒否する理由 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down.",
+      "tr": "TypeScript の配列が文字列のキーを受け入れるのは String(Number(s)) === s のときだけです。Glyph がインデックスのキーを自分でチェックする方法と、却下した読み取り専用の拒否を説明します。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "次に読むもの"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "おすすめ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Glyph をインストールしてプログラムを動かす"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "ここから始める"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日記の他の記事"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "設計判断ごとに 1 本、新しい順。"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.title",
+      "kind": "ns.title",
+      "en": "The 0.1.199 release notes",
+      "tr": "0.1.199 のリリースノート"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "kind": "ns.desc",
+      "en": "What shipped, with the probes and the breaking-change measurement.",
+      "tr": "リリースした内容と、検証用のプログラムと、破壊的変更の測定。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日記 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-b69632ad",
+      "kind": "html",
+      "en": "Why TypeScript accepts <code>v[\"1e+21\"]</code> and rejects <code>v[\"1e21\"]</code>",
+      "tr": "TypeScript が <code>v[\"1e+21\"]</code> を受け入れ、<code>v[\"1e21\"]</code> を拒否する理由"
+    },
+    {
+      "id": "h-0a4f2b66",
+      "kind": "html",
+      "en": "TypeScript lets you index an array with a string only when that string is exactly how JavaScript prints the number it stands for. Glyph compiles to TypeScript and used to leave index keys for <code>tsc</code> to judge. Since 0.1.199 it checks every index key itself, on reads and writes, by the same rule. This post is about how that rule was settled, an option we turned down, and the fix to the emitted code that followed in 0.1.200.",
+      "tr": "TypeScript で配列を文字列でインデックスできるのは、その文字列が、表す数値を JavaScript が出力したときの形とちょうど同じ場合だけです。Glyph は TypeScript にコンパイルされ、以前はインデックスのキーの判定を <code>tsc</code> に任せていました。0.1.199 からは、読み取りでも書き込みでも、すべてのインデックスのキーを同じルールで自分でチェックします。この記事では、そのルールが決まった経緯、却下した選択肢、0.1.200 で続いた出力コードの修正について書きます。"
+    },
+    {
+      "id": "h-3c9ac1b1",
+      "kind": "html",
+      "en": "The rule TypeScript uses",
+      "tr": "TypeScript が使うルール"
+    },
+    {
+      "id": "h-54a2c8d6",
+      "kind": "html",
+      "en": "Here are nine writes into a <code>string[]</code>, checked with <code>tsc</code> 6.0.3 under <code>--strict</code>. The first five are accepted. The last four are TS7015.",
+      "tr": "次は <code>string[]</code> への 9 つの書き込みを、<code>tsc</code> 6.0.3 の <code>--strict</code> でチェックしたものです。最初の 5 つは受け入れられ、最後の 4 つは TS7015 です。"
+    },
+    {
+      "id": "h-be6cb5cd",
+      "kind": "html",
+      "en": "A string key on an array counts as a numeric index when it is a numeric name: turn it into a number and back into a string, and you get the same string. In code, <code>String(Number(s)) === s</code>. Node shows the round trip for each key above:",
+      "tr": "配列に対する文字列のキーは、それが数値名であるときに数値インデックスとみなされます。数値に変換して文字列に戻すと、同じ文字列になるということです。コードで書くと <code>String(Number(s)) === s</code> です。上の各キーの往復を Node で示します。"
+    },
+    {
+      "id": "h-d40f691b",
+      "kind": "html",
+      "en": "each key, then String(Number(key)), then whether they match",
+      "tr": "各キー、String(Number(key))、一致するかどうか"
+    },
+    {
+      "id": "h-ff2d75f5",
+      "kind": "html",
+      "en": "<code>\"1e21\"</code> fails because JavaScript prints that number as <code>\"1e+21\"</code>. <code>\"-0\"</code> fails because <code>String(-0)</code> is <code>\"0\"</code>. <code>\"NaN\"</code> and <code>\"Infinity\"</code> pass, because those are the strings JavaScript prints for those values. None of this is a mistake on TypeScript's part: an object key is always a string at runtime, and <code>v[\"1e+21\"]</code> and <code>v[1e21]</code> name the same property while <code>v[\"1e21\"]</code> names another one.",
+      "tr": "<code>\"1e21\"</code> が失敗するのは、JavaScript がその数値を <code>\"1e+21\"</code> と出力するからです。<code>\"-0\"</code> が失敗するのは、<code>String(-0)</code> が <code>\"0\"</code> だからです。<code>\"NaN\"</code> と <code>\"Infinity\"</code> は通ります。それらの値に対して JavaScript が出力する文字列だからです。どれも TypeScript の誤りではありません。オブジェクトのキーは実行時には常に文字列で、<code>v[\"1e+21\"]</code> と <code>v[1e21]</code> は同じプロパティを指し、<code>v[\"1e21\"]</code> は別のプロパティを指します。"
+    },
+    {
+      "id": "h-e928f2bb",
+      "kind": "html",
+      "en": "On a map whose keys are a union of strings, the check is simpler: the key has to be one of them.",
+      "tr": "キーが文字列のユニオンであるマップでは、チェックはもっと単純です。キーはそのどれかでなければなりません。"
+    },
+    {
+      "id": "h-eabaf78c",
+      "kind": "html",
+      "en": "Why Glyph checks the key itself",
+      "tr": "Glyph がキーを自分でチェックする理由"
+    },
+    {
+      "id": "h-da88f75b",
+      "kind": "html",
+      "en": "Glyph is a language that compiles to TypeScript. <code>glyph build</code> and <code>glyph check</code> run <code>tsc --strict</code> on the output, so a bad key was always caught in the end. Here is the same map write in Glyph under 0.1.198, the last release that left the key to <code>tsc</code>:",
+      "tr": "Glyph は TypeScript にコンパイルされる言語です。<code>glyph build</code> と <code>glyph check</code> は出力に対して <code>tsc --strict</code> を実行するので、誤ったキーは最終的には必ず検出されていました。次は同じマップへの書き込みを、キーを <code>tsc</code> に任せていた最後のリリース 0.1.198 の Glyph で書いたものです。"
+    },
+    {
+      "id": "h-b300a79e",
+      "kind": "html",
+      "en": "0.1.198, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.198、glyph check --no-tsc（exit 0）"
+    },
+    {
+      "id": "h-4dfa637b",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1)",
+      "tr": "0.1.198、glyph check（exit 1）"
+    },
+    {
+      "id": "h-767ee469",
+      "kind": "html",
+      "en": "That left two problems. The first is that not every check runs <code>tsc</code>. <code>glyph check --no-tsc</code> exists because it is fast, and the language server in your editor checks without <code>tsc</code> too. Both said nothing here. The second is that <code>tsc</code> judges the TypeScript Glyph emits, so its message describes that code. A read shows it more plainly than a write:",
+      "tr": "これには 2 つの問題がありました。1 つ目は、すべてのチェックが <code>tsc</code> を実行するわけではないことです。<code>glyph check --no-tsc</code> は速いからこそあり、エディタの言語サーバーも <code>tsc</code> なしでチェックします。どちらもここでは何も言いませんでした。2 つ目は、<code>tsc</code> が判定するのは Glyph が出力した TypeScript なので、メッセージもそのコードについて書かれることです。これは書き込みより読み取りのほうがはっきり見えます。"
+    },
+    {
+      "id": "h-8896dbfb",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.198、glyph check（exit 1。--no-tsc では exit 0）"
+    },
+    {
+      "id": "h-74b5713c",
+      "kind": "html",
+      "en": "There is no argument in that line. Glyph compiles an index read to a call, <code>__glyph_index(u, \"exec\")</code>, so that a read past the end of an array throws a <code>RangeError</code> naming the index, where plain JavaScript would hand back <code>undefined</code> and fail somewhere later. <code>tsc</code> is right that the key is wrong, and it describes the mistake in terms of a function you never wrote.",
+      "tr": "その行に引数はありません。Glyph はインデックスの読み取りを <code>__glyph_index(u, \"exec\")</code> という呼び出しにコンパイルします。配列の末尾を越えた読み取りが、インデックスを示す <code>RangeError</code> を投げるようにするためです。素の JavaScript なら <code>undefined</code> を返し、後のどこかで失敗します。キーが誤っているという <code>tsc</code> の指摘は正しいのですが、書いた覚えのない関数の言葉で誤りを説明します。"
+    },
+    {
+      "id": "h-139065e8",
+      "kind": "html",
+      "en": "Checking keys ourselves needed one thing first. Until 0.1.184, Glyph's own checker did not know the type of an index read at all, so there was nothing to compare a key or an element against. This compiled under <code>--no-tsc</code> in 0.1.183:",
+      "tr": "キーを自分でチェックするには、先に一つ必要なことがありました。0.1.184 まで、Glyph 自身のチェッカーはインデックスの読み取りの型をまったく知らなかったので、キーや要素を比べる対象がありませんでした。次のコードは 0.1.183 の <code>--no-tsc</code> でコンパイルできました。"
+    },
+    {
+      "id": "h-b41fb138",
+      "kind": "html",
+      "en": "0.1.183, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.183、glyph check --no-tsc（exit 0）"
+    },
+    {
+      "id": "h-f18c89ee",
+      "kind": "html",
+      "en": "0.1.184, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.184、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-62d5b831",
+      "kind": "html",
+      "en": "0.1.184 gave <code>xs[i]</code> on an <code>Array&lt;E&gt;</code> the type <code>E</code>, and <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> the type <code>V</code>. The key check in 0.1.199 is built on the same code.",
+      "tr": "0.1.184 は、<code>Array&lt;E&gt;</code> に対する <code>xs[i]</code> に型 <code>E</code> を、<code>Record&lt;K, V&gt;</code> に対する <code>m[k]</code> に型 <code>V</code> を与えました。0.1.199 のキーのチェックは同じコードの上に作られています。"
+    },
+    {
+      "id": "h-a4215270",
+      "kind": "html",
+      "en": "Which error to report",
+      "tr": "どのエラーを報告するか"
+    },
+    {
+      "id": "h-a624ebb0",
+      "kind": "html",
+      "en": "Glyph already had an error about map reads. E0224 refuses <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> because the key may not be there, and points you at <code>record.get</code>, which returns an <code>Option</code>. Folding wrong keys into E0224 was the first option, and we turned it down: a key that may be absent and a key outside the map's key type are different mistakes with different fixes. A new error code was the second option, also turned down, because the fix is the same as for any other type mismatch: pass a value of the declared type. So a wrong key is E0204, the type mismatch error, underlined at the key, with a note that names the key type.",
+      "tr": "Glyph にはすでにマップの読み取りについてのエラーがありました。E0224 は、キーが存在しないかもしれないという理由で <code>Record&lt;K, V&gt;</code> に対する <code>m[k]</code> を拒否し、<code>Option</code> を返す <code>record.get</code> を案内します。誤ったキーを E0224 に含めるのが最初の選択肢でしたが、却下しました。存在しないかもしれないキーと、マップのキーの型の外にあるキーは、直し方の異なる別の誤りだからです。新しいエラーコードが 2 つ目の選択肢でしたが、これも却下しました。直し方は他の型の不一致と同じで、宣言された型の値を渡すことだからです。そのため誤ったキーは型の不一致のエラー E0204 で、キーに下線が引かれ、キーの型を示す注記が付きます。"
+    },
+    {
+      "id": "h-09491803",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc perms.glyph (exit 1)",
+      "tr": "0.1.199、glyph check --no-tsc perms.glyph（exit 1）"
+    },
+    {
+      "id": "h-5b02577d",
+      "kind": "html",
+      "en": "It applies to a key held in a variable as well as to a literal. A <code>string</code> coming in from outside is not a <code>Mode</code>:",
+      "tr": "リテラルだけでなく、変数に入ったキーにも適用されます。外から来た <code>string</code> は <code>Mode</code> ではありません。"
+    },
+    {
+      "id": "h-46f2bb61",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.199、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-6e9e5f2c",
+      "kind": "html",
+      "en": "When a read is wrong both ways, both errors are reported, since there are two fixes to make:",
+      "tr": "読み取りが両方の点で誤っている場合は、直すべき点が 2 つあるので、両方のエラーを報告します。"
+    },
+    {
+      "id": "h-ff208c3c",
+      "kind": "html",
+      "en": "Matching tsc key for key",
+      "tr": "キーごとに tsc と一致させる"
+    },
+    {
+      "id": "h-001003dc",
+      "kind": "html",
+      "en": "A check that runs before <code>tsc</code> has to agree with it. If it refuses a key <code>tsc</code> accepts, it breaks a correct program. If it lets through a key <code>tsc</code> refuses, you are back to the message about the helper. So for arrays the question was which strings count as numbers.",
+      "tr": "<code>tsc</code> の前に動くチェックは、それと一致しなければなりません。<code>tsc</code> が受け入れるキーを拒否すれば、正しいプログラムを壊します。<code>tsc</code> が拒否するキーを通せば、ヘルパーについてのメッセージに逆戻りです。そのため配列については、どの文字列を数値とみなすかが問題でした。"
+    },
+    {
+      "id": "h-3b6805e1",
+      "kind": "html",
+      "en": "The first version of the check asked whether the string parses as a finite number. That is wrong in both directions. It refuses <code>\"Infinity\"</code> and <code>\"NaN\"</code>, which <code>tsc</code> accepts, and it lets through <code>\"01\"</code>, <code>\"1e3\"</code> and <code>\"-0\"</code>, which <code>tsc</code> refuses. We replaced it with TypeScript's own test, <code>String(Number(s)) === s</code>. Doing that in the compiler means formatting a number exactly the way JavaScript does (where the exponent starts, the <code>+</code> in <code>1e+21</code>). Rust's float formatting follows different rules, so the compiler carries its own copy of JavaScript's. A table test holds every key from the first section next to the verdict <code>tsc</code> 6.0.3 gives it.",
+      "tr": "チェックの最初の版は、文字列が有限の数値としてパースできるかを調べていました。これは両方向に誤っています。<code>tsc</code> が受け入れる <code>\"Infinity\"</code> と <code>\"NaN\"</code> を拒否し、<code>tsc</code> が拒否する <code>\"01\"</code>、<code>\"1e3\"</code>、<code>\"-0\"</code> を通します。私たちはこれを TypeScript 自身の判定 <code>String(Number(s)) === s</code> に置き換えました。これをコンパイラで行うには、数値を JavaScript とまったく同じ形で整形する必要があります（どこから指数表記になるか、<code>1e+21</code> の <code>+</code> など）。Rust の浮動小数点の整形は別のルールに従うので、コンパイラは JavaScript の整形の独自のコピーを持っています。表形式のテストが、最初の節のすべてのキーを <code>tsc</code> 6.0.3 の判定と並べて保持しています。"
+    },
+    {
+      "id": "h-e7f68082",
+      "kind": "html",
+      "en": "Line 4 passes and line 5 is refused, the same split <code>tsc</code> makes. An array also accepts a string naming one of its own members, such as <code>v[\"length\"]</code>, because <code>tsc</code> does.",
+      "tr": "4 行目は通り、5 行目は拒否されます。<code>tsc</code> と同じ分かれ方です。配列は、<code>v[\"length\"]</code> のように自分のメンバーの名前を表す文字列も受け入れます。<code>tsc</code> がそうするからです。"
+    },
+    {
+      "id": "h-8999e2a7",
+      "kind": "html",
+      "en": "One key, two verdicts",
+      "tr": "一つのキーに二つの判定"
+    },
+    {
+      "id": "h-122c2574",
+      "kind": "html",
+      "en": "Building the key check turned up a problem that predates it. The helper a read compiles to is declared like this:",
+      "tr": "キーのチェックを作る中で、それ以前からあった問題が見つかりました。読み取りのコンパイル先のヘルパーは次のように宣言されています。"
+    },
+    {
+      "id": "h-984ca237",
+      "kind": "html",
+      "en": "glyph-prelude.d.ts, as emitted by 0.1.199",
+      "tr": "glyph-prelude.d.ts（0.1.199 の出力）"
+    },
+    {
+      "id": "h-61afcdbb",
+      "kind": "html",
+      "en": "The comment is not true for every key. <code>keyof string[]</code> holds no numeric strings, and <code>keyof Record&lt;string, V&gt;</code> is <code>string</code> with no <code>number</code> in it. So a read through the helper refuses keys that a direct <code>c[k]</code> accepts. A write is emitted as a plain assignment and has no such problem. The same key on the same array, written and then read:",
+      "tr": "このコメントはすべてのキーには当てはまりません。<code>keyof string[]</code> には数値の文字列が含まれず、<code>keyof Record&lt;string, V&gt;</code> は <code>string</code> で、<code>number</code> を含みません。そのためヘルパーを通した読み取りは、直接の <code>c[k]</code> が受け入れるキーを拒否します。書き込みは素の代入として出力されるので、この問題はありません。同じ配列への同じキーで、書き込んでから読み取ると次のようになります。"
+    },
+    {
+      "id": "h-53a6ee3a",
+      "kind": "html",
+      "en": "the TypeScript 0.1.199 emits for it",
+      "tr": "これに対して 0.1.199 が出力する TypeScript"
+    },
+    {
+      "id": "h-15440795",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.199、glyph check（exit 1。--no-tsc では exit 0）"
+    },
+    {
+      "id": "h-e424b0f4",
+      "kind": "html",
+      "en": "Plain TypeScript accepts both, along with a number key on a <code>Record&lt;string, V&gt;</code>:",
+      "tr": "素の TypeScript はどちらも受け入れます。<code>Record&lt;string, V&gt;</code> に対する数値のキーも受け入れます。"
+    },
+    {
+      "id": "h-4c877919",
+      "kind": "html",
+      "en": "direct.ts: tsc --strict --noEmit --target es2022 direct.ts exits 0 with no output",
+      "tr": "direct.ts：tsc --strict --noEmit --target es2022 direct.ts は出力なしで exit 0"
+    },
+    {
+      "id": "h-128b316c",
+      "kind": "html",
+      "en": "There were two ways to make this consistent. The first was to have Glyph's checker refuse these keys on reads, so the error would at least come early, at the key, in the editor. It is the smaller change, and we turned it down. The same key on the same array would then be accepted when written and refused when read, and the refusal would not correspond to anything TypeScript refuses; its only cause would be our own helper. We spent 0.1.56 and 0.1.57 removing checks whose result depended on how you happened to import a union. A rule whose answer depends on whether you read or write the slot is the same kind of defect.",
+      "tr": "これを一貫させる方法は 2 つありました。1 つ目は、Glyph のチェッカーが読み取りでこれらのキーを拒否することです。そうすればエラーは少なくとも早く、キーの位置で、エディタに出ます。変更は小さいほうですが、却下しました。同じ配列への同じキーが、書き込みでは受け入れられ、読み取りでは拒否されることになるからです。その拒否は TypeScript が拒否するものと対応せず、原因は私たち自身のヘルパーだけです。私たちは 0.1.56 と 0.1.57 を、ユニオンをどうインポートしたかで結果が変わるチェックの除去に費やしました。スロットを読むか書くかで答えが変わるルールは、同じ種類の欠陥です。"
+    },
+    {
+      "id": "h-6b43d497",
+      "kind": "html",
+      "en": "The second way, which shipped in 0.1.200, was to fix the helper. Before writing it we set four conditions it had to meet:",
+      "tr": "2 つ目の方法は、0.1.200 でリリースした、ヘルパーの修正です。書く前に、満たすべき 4 つの条件を決めました。"
+    },
+    {
+      "id": "h-29473ce2",
+      "kind": "html",
+      "en": "The emitted read accepts exactly the keys <code>c[k]</code> accepts under <code>--strict</code>, and has the same type.",
+      "tr": "出力される読み取りは、<code>--strict</code> で <code>c[k]</code> が受け入れるキーをちょうど受け入れ、同じ型を持つ。"
+    },
+    {
+      "id": "h-b0d0cd19",
+      "kind": "html",
+      "en": "<code>c</code> and <code>k</code> are each evaluated once, in source order.",
+      "tr": "<code>c</code> と <code>k</code> はそれぞれ 1 回、ソースの順に評価される。"
+    },
+    {
+      "id": "h-b351c39d",
+      "kind": "html",
+      "en": "The bounds check on arrays still runs.",
+      "tr": "配列の範囲チェックは引き続き動く。"
+    },
+    {
+      "id": "h-bee1b22e",
+      "kind": "html",
+      "en": "A test runs a table of containers (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, a record type) and keys through <code>tsc</code> twice, as a direct <code>c[k]</code> and as the emitted read, and requires the same verdict and type from both. <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> is in the table and has to stay refused.",
+      "tr": "テストが、コンテナ（<code>Array&lt;E&gt;</code>、<code>Record&lt;string, V&gt;</code>、<code>Record&lt;number, V&gt;</code>、<code>Record&lt;Mode, V&gt;</code>、レコード型）とキーの表を、直接の <code>c[k]</code> と出力された読み取りとして 2 回 <code>tsc</code> に通し、両方で同じ判定と型を要求する。<code>Record&lt;Mode, V&gt;</code> に対する <code>\"exec\"</code> は表にあり、拒否され続けなければならない。"
+    },
+    {
+      "id": "h-e0024f99",
+      "kind": "html",
+      "en": "There were two candidate implementations: overloads on the helper, or passing the key through a separate check function. Overloads were tried first, and the table rejected them: they accepted <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> and <code>v[\"01\"]</code> on an array, both of which a direct read refuses. So 0.1.200 emits a read as the direct read, and only the key goes through the check, which hands it back with its own type. <code>tsc</code> then judges the read exactly as it judges <code>c[k]</code>, and the same file passes:",
+      "tr": "実装の候補は 2 つありました。ヘルパーのオーバーロードか、キーを別のチェック関数に通すかです。最初にオーバーロードを試し、表がそれを退けました。<code>Record&lt;Mode, V&gt;</code> に対する <code>\"exec\"</code> と、配列に対する <code>v[\"01\"]</code> を受け入れたからです。どちらも直接の読み取りでは拒否されます。そのため 0.1.200 は読み取りを直接の読み取りとして出力し、キーだけをチェックに通します。チェックはキーをそれ自身の型のまま返します。こうして <code>tsc</code> は読み取りを <code>c[k]</code> とまったく同じように判定し、同じファイルが通ります。"
+    },
+    {
+      "id": "h-f23efcbe",
+      "kind": "html",
+      "en": "the TypeScript 0.1.200 emits for rows.glyph",
+      "tr": "rows.glyph に対して 0.1.200 が出力する TypeScript"
+    },
+    {
+      "id": "h-0dcd9bf0",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 0)",
+      "tr": "0.1.200、glyph check（exit 0）"
+    },
+    {
+      "id": "h-815b6d38",
+      "kind": "html",
+      "en": "The table grew to 7 containers by 31 keys, a tuple and a <code>ReadonlyArray</code> among them, and it runs in the test suite, so a later change to the helper that gives any cell a different verdict fails the build.",
+      "tr": "表は 7 個のコンテナ × 31 個のキーに増え、その中にはタプルと <code>ReadonlyArray</code> もあります。表はテストスイートで動くので、後でヘルパーを変更してどれかのセルの判定が変わると、ビルドが失敗します。"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "コスト"
+    },
+    {
+      "id": "h-7adf366e",
+      "kind": "html",
+      "en": "0.1.199 is marked Breaking: it refuses programs that 0.1.198 accepted. We establish that by running both versions on the same file. <code>perms.glyph</code> above exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199's. Under the full <code>check</code> it exits 1 under both, TS7053 before and E0204 after. So a project whose build runs <code>tsc</code> was already red on these programs. What changed is that the fast check and the editor now say so, and the error points at the key. The release notes record a run over the 379 test programs the project keeps for this purpose, with no program changing its exit status between the two versions.",
+      "tr": "0.1.199 は Breaking と印を付けています。0.1.198 が受け入れたプログラムを拒否するからです。これは同じファイルを両方のバージョンで実行して確かめます。上の <code>perms.glyph</code> は、0.1.198 の <code>check --no-tsc</code> で exit 0、0.1.199 では exit 1 です。フルの <code>check</code> ではどちらも exit 1 で、以前は TS7053、以後は E0204 です。つまり、ビルドで <code>tsc</code> を実行するプロジェクトでは、これらのプログラムはすでに失敗していました。変わったのは、速いチェックとエディタがそれを示すようになり、エラーがキーを指すようになったことです。リリースノートには、この目的のためにプロジェクトが持つ 379 個のテストプログラムでの実行結果が記録されていて、2 つのバージョンの間で exit ステータスが変わったプログラムはありません。"
+    },
+    {
+      "id": "h-774ed652",
+      "kind": "html",
+      "en": "0.1.184, which typed index reads, was breaking the same way, under <code>--no-tsc</code> only. 0.1.200 widened what a read accepts, and running both versions found one program it refuses that 0.1.199 accepted. The old helper let a literal index past the end of a tuple through, and a direct read does not:",
+      "tr": "インデックスの読み取りに型を付けた 0.1.184 も、<code>--no-tsc</code> でのみ同じように破壊的でした。0.1.200 は読み取りが受け入れるものを広げましたが、両方のバージョンを実行すると、0.1.199 が受け入れていたプログラムを 1 つ拒否することがわかりました。古いヘルパーはタプルの末尾を越えたリテラルのインデックスを通していましたが、直接の読み取りは通しません。"
+    },
+    {
+      "id": "h-0dc94b26",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 0)",
+      "tr": "0.1.199、glyph check（exit 0）"
+    },
+    {
+      "id": "h-d9ef9975",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 1)",
+      "tr": "0.1.200、glyph check（exit 1）"
+    },
+    {
+      "id": "h-8716d569",
+      "kind": "html",
+      "en": "So 0.1.200 is marked Breaking too, for that case only; <code>check --no-tsc</code> gives the same answer under both versions.",
+      "tr": "そのため 0.1.200 もこのケースに限って Breaking と印を付けています。<code>check --no-tsc</code> は両方のバージョンで同じ答えです。"
+    },
+    {
+      "id": "h-6106d282",
+      "kind": "html",
+      "en": "It also had a side effect we did not catch before it shipped. With the read emitted directly, <code>xs[\"push\"](4)</code> ran as the method, so it changed <code>xs</code> with no <code>mut</code>. Under 0.1.199 the helper handed back the bare method, and calling it threw a <code>TypeError</code>. Neither checker said anything in either version. 0.1.202 refuses calling a method through a string index (E0234), so a method has one spelling.",
+      "tr": "リリース前に気づかなかった副作用もありました。読み取りを直接出力したことで、<code>xs[\"push\"](4)</code> がメソッドとして実行され、<code>mut</code> なしで <code>xs</code> を変更しました。0.1.199 ではヘルパーがメソッドだけを返し、それを呼ぶと <code>TypeError</code> が投げられていました。どちらのバージョンでも、どちらのチェッカーも何も言いませんでした。0.1.202 は文字列のインデックスを通したメソッドの呼び出しを拒否します（E0234）。これでメソッドの書き方は一つになります。"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "まだ残っている課題"
+    },
+    {
+      "id": "h-1e64a000",
+      "kind": "html",
+      "en": "Some keys are not judged at all. A map keyed by a refined type or a type parameter, a key type the checker cannot read, and a key whose type the checker does not know are left to <code>tsc</code>.",
+      "tr": "まったく判定されないキーもあります。refined 型や型パラメータをキーとするマップ、チェッカーが読めないキーの型、チェッカーが型を知らないキーは <code>tsc</code> に任されます。"
+    },
+    {
+      "id": "h-fe695111",
+      "kind": "html",
+      "en": "Try it",
+      "tr": "試してみる"
+    },
+    {
+      "id": "h-a666ff69",
+      "kind": "html",
+      "en": "A map keyed by a union, written through a function and directly, then printed:",
+      "tr": "ユニオンをキーとするマップに、関数経由と直接で書き込み、出力します。"
+    },
+    {
+      "id": "h-478a6016",
+      "kind": "html",
+      "en": "Add <code>mut counts[\"exec\"] = 1</code> after the <code>\"read\"</code> line and run it again:",
+      "tr": "<code>\"read\"</code> の行の後に <code>mut counts[\"exec\"] = 1</code> を追加して、もう一度実行します。"
+    },
+    {
+      "id": "h-f0e42520",
+      "kind": "html",
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "<code>glyph run</code> には <code>tsx</code> と <code>typescript</code> のインストールが必要です。インストール手順は<a href=\"/start/\">ここから始める</a>にあります。<a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>、<a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>、<a href=\"/versions/2026-12/#0.1.200\">0.1.200</a>、<a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> のリリースノートに、各リリースで変わったことが書いてあります。ルールそのものは<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">仕様</a>の D79 です。"
+    }
+  ]
+}

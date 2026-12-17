@@ -62,6 +62,17 @@
   </url>
   <url>
     <loc>https://glyphlang.io/answers/banned-imports/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/banned-imports/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/banned-imports/" />
     <lastmod>2026-12-12</lastmod>
   </url>
   <url>
@@ -321,6 +332,17 @@
   </url>
   <url>
     <loc>https://glyphlang.io/answers/react-not-yet/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/react-not-yet/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/react-not-yet/" />
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -565,18 +587,62 @@
   </url>
   <url>
     <loc>https://glyphlang.io/diary/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/" />
     <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/react-19-context-and-custom-hooks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/react-19-context-and-custom-hooks/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/react-19-context-and-custom-hooks/" />
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/truthiness-and-bool-conditions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/truthiness-and-bool-conditions/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/typescript-numeric-string-keys/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/typescript-numeric-string-keys/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/typescript-numeric-string-keys/" />
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>
@@ -626,6 +692,17 @@
   </url>
   <url>
     <loc>https://glyphlang.io/maintainers/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/maintainers/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/maintainers/" />
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>

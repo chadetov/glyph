@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TypeScript'te İki record'u === ile karşılaştırmak · Glyph</title>
-    <meta name="description" content="Hiçbir şey değişmediyse kaydetmeyi atlamak. Veri aynı, ama === ikisinin aynı nesne olup olmadığını sorar. Her kayıt işlemi çalışır." />
+    <title>İki nesnede === aynı veri için false verir · Glyph</title>
+    <meta name="description" content="=== nesne kimliğini karşılaştırır. Aynı alanlı iki nesne eşit sayılmaz ve kaydetme her seferinde çalışır. Glyph&#x27;te record&#x27;larda == veriyi karşılaştırır." />
     <link rel="canonical" href="https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/" />
-    <meta property="og:title" content="TypeScript&#x27;te İki record&#x27;u === ile karşılaştırmak" />
-    <meta property="og:description" content="Hiçbir şey değişmediyse kaydetmeyi atlamak. Veri aynı, ama === ikisinin aynı nesne olup olmadığını sorar. Her kayıt işlemi çalışır." />
+    <meta property="og:title" content="İki nesnede === aynı veri için false verir" />
+    <meta property="og:description" content="=== nesne kimliğini karşılaştırır. Aynı alanlı iki nesne eşit sayılmaz ve kaydetme her seferinde çalışır. Glyph&#x27;te record&#x27;larda == veriyi karşılaştırır." />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te İki record'u === ile karşılaştırmak","item":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#article","headline":"TypeScript'te İki record'u === ile karşılaştırmak","description":"Hiçbir şey değişmediyse kaydetmeyi atlamak. Veri aynı, ama === ikisinin aynı nesne olup olmadığını sorar. Her kayıt işlemi çalışır.","url":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"İki nesnede === aynı veri için false verir","item":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#article","headline":"İki nesnede === aynı veri için false verir","description":"=== nesne kimliğini karşılaştırır. Aynı alanlı iki nesne eşit sayılmaz ve kaydetme her seferinde çalışır. Glyph'te record'larda == veriyi karşılaştırır.","url":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/comparing-records-with-triple-equals/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/comparing-records-with-triple-equals/" />
@@ -85,8 +85,8 @@
                       <li><a href="/tr/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Tasarım</span><span class="nav-desc">Dört temel ilke ve bilerek dışarıda bırakılanlar</span></span></a></li>
                       <li><a href="/tr/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Dört temel ilke</span><span class="nav-desc">Doğrulanabilirlik, aranabilirlik, soyutlama, kararlı diff</span></span></a></li>
                       <li><a href="/tr/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph ve Effect</span><span class="nav-desc">Bir dil ile bir kütüphanenin karşılaştırması</span></span></a></li>
-                      <li><a href="/tr/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
-                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/tr/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatiflerinin karşılaştırması</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart ve diğerleri, yan yana</span></span></a></li>
+                      <li><a href="/tr/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Günlük</span><span class="nav-desc">Her karar nasıl verildi ve bedeli ne oldu</span></span></a></li>
                       <li><a href="/tr/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph ve araçlarla donatılmış TypeScript</span><span class="nav-desc">Strict tsc, zod ve eslint'in hâlâ gözden kaçırdıkları</span></span></a></li>
                     </ul>
                   </div>
@@ -423,10 +423,10 @@
       <article class="catch c-page" data-ts="none" data-glyph="design">
         <div class="c-head">
           <span class="c-num">23</span>
-          <h1>İki record'u <code>===</code> ile karşılaştırmak</h1>
+          <h1>İki nesnede === aynı veri için false verir</h1>
           <div class="c-scores"><span class="c-score likely" title="Olasılık: 5 üzerinden 3">Olasılık <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">5 üzerinden 3</span></span><span class="c-score severe" title="Ciddiyet: 5 üzerinden 3">Ciddiyet <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">5 üzerinden 3</span></span></div>
         </div>
-        <p class="c-why">Hiçbir şey değişmediyse kaydetmeyi atlamak.</p>
+        <p class="c-why">=== nesne kimliğini karşılaştırır. Aynı alanlı iki nesne eşit sayılmaz ve kaydetme her seferinde çalışır. Glyph'te record'larda == veriyi karşılaştırır.</p>
         <div class="c-pair">
           <div class="c-side ts">
             <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">derlenir, sonra veriyi değil kimliği karşılaştırır</span></div>
@@ -503,7 +503,7 @@
             <a href="https://github.com/chadetov/glyph">GitHub</a>
             <a href="https://github.com/chadetov/glyph/issues">Issue'lar</a>
             <a href="/tr/contribute/">Katkıda bulun</a>
-            <a href="/maintainers/">Bakımını kim yapıyor</a>
+            <a href="/tr/maintainers/">Bakımını kim yapıyor</a>
             <a href="https://github.com/chadetov/glyph/releases">GitHub'daki release'ler</a>
             <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
             <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/tr/catches.json">Bu sayfayı düzenle</a>

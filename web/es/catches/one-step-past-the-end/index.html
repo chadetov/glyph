@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Un paso más allá del final en TypeScript · Glyph</title>
-    <meta name="description" content="Sumar una lista con un bucle. &lt;= lee uno más allá del final." />
+    <title>Un for con &lt;= se pasa en uno y da NaN en TypeScript · Glyph</title>
+    <meta name="description" content="for (let i = 0; i &lt;= prices.length; i++) lee una posición de más, obtiene undefined y suma NaN. Glyph no tiene for estilo C, y leer tras el final se detiene." />
     <link rel="canonical" href="https://glyphlang.io/es/catches/one-step-past-the-end/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/es/catches/one-step-past-the-end/" />
-    <meta property="og:title" content="Un paso más allá del final en TypeScript" />
-    <meta property="og:description" content="Sumar una lista con un bucle. &lt;= lee uno más allá del final." />
+    <meta property="og:title" content="Un for con &lt;= se pasa en uno y da NaN en TypeScript" />
+    <meta property="og:description" content="for (let i = 0; i &lt;= prices.length; i++) lee una posición de más, obtiene undefined y suma NaN. Glyph no tiene for estilo C, y leer tras el final se detiene." />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un paso más allá del final en TypeScript","item":"https://glyphlang.io/es/catches/one-step-past-the-end/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#article","headline":"Un paso más allá del final en TypeScript","description":"Sumar una lista con un bucle. <= lee uno más allá del final.","url":"https://glyphlang.io/es/catches/one-step-past-the-end/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un for con <= se pasa en uno y da NaN en TypeScript","item":"https://glyphlang.io/es/catches/one-step-past-the-end/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#article","headline":"Un for con <= se pasa en uno y da NaN en TypeScript","description":"for (let i = 0; i <= prices.length; i++) lee una posición de más, obtiene undefined y suma NaN. Glyph no tiene for estilo C, y leer tras el final se detiene.","url":"https://glyphlang.io/es/catches/one-step-past-the-end/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-step-past-the-end/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-step-past-the-end/" />
@@ -85,8 +85,8 @@
                       <li><a href="/es/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">El diseño</span><span class="nav-desc">Los cuatro pilares y lo que se dejó fuera a propósito</span></span></a></li>
                       <li><a href="/es/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Los cuatro pilares</span><span class="nav-desc">Verificabilidad, buscabilidad, abstracción, diffs estables</span></span></a></li>
                       <li><a href="/es/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph frente a Effect</span><span class="nav-desc">Un lenguaje y una biblioteca, comparados</span></span></a></li>
-                      <li><a href="/es/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
-                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/es/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Alternativas a TypeScript comparadas</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart y más, lado a lado</span></span></a></li>
+                      <li><a href="/es/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diario</span><span class="nav-desc">Cómo se tomó cada decisión y cuánto costó</span></span></a></li>
                       <li><a href="/es/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph frente a TypeScript con todas las herramientas</span><span class="nav-desc">Lo que tsc estricto, zod y eslint siguen dejando pasar</span></span></a></li>
                     </ul>
                   </div>
@@ -423,10 +423,10 @@
       <article class="catch c-page" data-ts="none" data-glyph="run">
         <div class="c-head">
           <span class="c-num">29</span>
-          <h1>Un paso más allá del final</h1>
+          <h1>Un for con &lt;= se pasa en uno y da NaN en TypeScript</h1>
           <div class="c-scores"><span class="c-score likely" title="Probabilidad: 3 de 5">Probabilidad <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 de 5</span></span><span class="c-score severe" title="Gravedad: 3 de 5">Gravedad <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 de 5</span></span></div>
         </div>
-        <p class="c-why">Sumar una lista con un bucle.</p>
+        <p class="c-why">for (let i = 0; i &lt;= prices.length; i++) lee una posición de más, obtiene undefined y suma NaN. Glyph no tiene for estilo C, y leer tras el final se detiene.</p>
         <div class="c-pair">
           <div class="c-side ts">
             <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
@@ -500,7 +500,7 @@
             <a href="https://github.com/chadetov/glyph">GitHub</a>
             <a href="https://github.com/chadetov/glyph/issues">Issues</a>
             <a href="/es/contribute/">Contribuir</a>
-            <a href="/maintainers/">Quién lo mantiene</a>
+            <a href="/es/maintainers/">Quién lo mantiene</a>
             <a href="https://github.com/chadetov/glyph/releases">Releases en GitHub</a>
             <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
             <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/es/catches.json">Editar esta página</a>

@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Warum Glyph requested || 3 und eine verirrte 0 in JSX ablehnt · Glyph</title>
+    <meta name="description" content="In JavaScript prüfen || und ! auf Truthiness. So wird eine 0 zum Default, und ein None besteht einen Test. Warum Glyph ein bool verlangt und was das für JSX heißt." />
+    <link rel="canonical" href="https://glyphlang.io/de/diary/truthiness-and-bool-conditions/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glyph" />
+    <meta property="og:url" content="https://glyphlang.io/de/diary/truthiness-and-bool-conditions/" />
+    <meta property="og:title" content="Warum Glyph requested || 3 und eine verirrte 0 in JSX ablehnt" />
+    <meta property="og:description" content="In JavaScript prüfen || und ! auf Truthiness. So wird eine 0 zum Default, und ein None besteht einen Test. Warum Glyph ein bool verlangt und was das für JSX heißt." />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="th_TH" />
+    <meta property="og:image" content="https://glyphlang.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Glyph. Your AI agent writes it. The compiler checks it. Compiles to TypeScript." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("glyph-theme");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d1424" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/css/site.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Tagebuch","item":"https://glyphlang.io/de/diary/"},{"@type":"ListItem","position":3,"name":"Warum Glyph requested || 3 und eine verirrte 0 in JSX ablehnt","item":"https://glyphlang.io/de/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/diary/truthiness-and-bool-conditions/#article","headline":"Warum Glyph requested || 3 und eine verirrte 0 in JSX ablehnt","description":"In JavaScript prüfen || und ! auf Truthiness. So wird eine 0 zum Default, und ein None besteht einen Test. Warum Glyph ein bool verlangt und was das für JSX heißt.","url":"https://glyphlang.io/de/diary/truthiness-and-bool-conditions/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
+
+    <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/truthiness-and-bool-conditions/" />
+    <link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <div class="nav-brand">
+          <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.231</a>
+        </div>
+        <div class="nav-panel" id="nav-panel">
+          <ul class="nav-links">
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top active" aria-controls="nav-why">Warum Glyph<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-why">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Für wen es ist</p>
+                    <ul>
+                      <li><a href="/de/agents/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">Für Entwickler von Agenten</span><span class="nav-desc">Der MCP-Server und die Abfragen, die er beantwortet</span></span></a></li>
+                      <li><a href="/de/from-typescript/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="nav-text"><span class="nav-label">Umstieg von TypeScript</span><span class="nav-desc">Was sich ändert und was gleich bleibt</span></span></a></li>
+                      <li><a href="/de/teams/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span><span class="nav-text"><span class="nav-label">Für Teams</span><span class="nav-desc">Was es garantiert und was die Einführung kostet</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">Das Design</p>
+                    <ul>
+                      <li><a href="/de/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Das Design</span><span class="nav-desc">Die vier Säulen und was bewusst weggelassen wurde</span></span></a></li>
+                      <li><a href="/de/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Die vier Säulen</span><span class="nav-desc">Überprüfbarkeit, Durchsuchbarkeit, Abstraktion, stabile Diffs</span></span></a></li>
+                      <li><a href="/de/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph im Vergleich zu Effect</span><span class="nav-desc">Eine Sprache und eine Bibliothek im Vergleich</span></span></a></li>
+                      <li><a href="/de/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript-Alternativen im Vergleich</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart und mehr, nebeneinander</span></span></a></li>
+                      <li><a href="/de/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Tagebuch</span><span class="nav-desc">Wie jede Entscheidung getroffen wurde und was sie kostete</span></span></a></li>
+                      <li><a href="/de/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph im Vergleich zu TypeScript mit vollem Tooling</span><span class="nav-desc">Was striktes tsc, zod und eslint trotzdem durchlassen</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-learn">Lernen<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-learn">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Loslegen</p>
+                    <ul>
+                      <li><a href="/de/start/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="nav-text"><span class="nav-label">In 10 Minuten loslegen</span><span class="nav-desc">Installieren, ein Programm schreiben, ausführen</span></span></a></li>
+                      <li><a href="/de/answers/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9.5L4 20V5z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.6M12 14v.01"/></svg></span><span class="nav-text"><span class="nav-label">Antworten <span class="nav-count">30</span></span><span class="nav-desc">Fragen von Entwicklern, mit durchgearbeiteten Beispielen</span></span></a></li>
+                      <li><a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 016.5 3H20v15H6.5A1.5 1.5 0 005 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H20v-3M9 7.5h7"/></svg></span><span class="nav-text"><span class="nav-label">Sprachreferenz</span><span class="nav-desc">Die vollständige Spezifikation, auf GitHub</span></span></a></li>
+                      <li><a href="/de/contribute/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></svg></span><span class="nav-text"><span class="nav-label">Mitmachen</span><span class="nav-desc">Wie der Compiler aufgebaut ist und wie du helfen kannst</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">Agent anbinden</p>
+                    <ul>
+                      <li><a href="/de/mcp/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">MCP-Server</span><span class="nav-desc">Verbinde deinen Agenten mit den Abfragen des Compilers</span></span></a></li>
+                      <li><a href="/de/answers/ask-the-compiler/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="nav-text"><span class="nav-label">Den Compiler fragen</span><span class="nav-desc">Symbol, Typ oder Änderung vor dem Bearbeiten nachschlagen</span></span></a></li>
+                      <li><a href="/llms.txt"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">llms.txt für Agenten</span><span class="nav-desc">Die Sprache in einer Datei, die ein Agent lesen kann</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/de/catches/">Was es findet</a></li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-evidence">Belege<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2 has-feature" id="nav-evidence">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Wie es geprüft wird</p>
+                    <ul>
+                      <li><a href="/de/evidence/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Wie Aussagen geprüft werden</span><span class="nav-desc">Die Fixtures und das CI-Gate hinter jeder Aussage</span></span></a></li>
+                      <li><a href="/de/hardening/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Härtung</span><span class="nav-desc">Agenten, die es kaputtmachen wollten, und was sie gefunden haben</span></span></a></li>
+                      <li><a href="/de/benchmarks/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="nav-text"><span class="nav-label">Benchmarks</span><span class="nav-desc">Die vier Säulen in Zahlen, mit Einschränkungen</span></span></a></li>
+                      <li><a href="/de/catches/#not-yet"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><span class="nav-text"><span class="nav-label">Noch nicht erkannt</span><span class="nav-desc">Bekannte Lücken, jede mit einer Reproduktion</span></span></a></li>
+                    </ul>
+                  </div>
+                  <a class="nav-feature" href="/de/catches/"><span class="nav-feature-big">21 von 37</span><span class="nav-feature-text">TypeScript-Fälle, die in einem maximal konfigurierten Setup nichts findet</span><span class="nav-feature-cta">Sehen, was es findet <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/releases/">Versionen</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-cta" href="/playground/">Playground</a>
+            <a class="nav-gh" href="https://github.com/chadetov/glyph"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+          </div>
+        </div>
+        <details class="lang-menu">
+          <summary class="lang-btn" aria-label="Sprache: Deutsch (DE)"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" decoding="async"><span class="lang-cur">Deutsch</span><span class="lang-short" aria-hidden="true">DE</span><span class="nav-chev" aria-hidden="true"></span></summary>
+          <div class="lang-drop">
+            <p class="lang-head">Sprache</p>
+            <ul>
+              <li><a href="/diary/truthiness-and-bool-conditions/" hreflang="en" lang="en" data-lang="en"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">English</span></a></li>
+              <li><a href="/pt-br/diary/truthiness-and-bool-conditions/" hreflang="pt-BR" lang="pt-BR" data-lang="pt-br"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Português (Brasil)</span></a></li>
+              <li><a href="/es/diary/truthiness-and-bool-conditions/" hreflang="es" lang="es" data-lang="es"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Español</span></a></li>
+              <li><a href="/ja/diary/truthiness-and-bool-conditions/" hreflang="ja" lang="ja" data-lang="ja"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">日本語</span></a></li>
+              <li><a href="/tr/diary/truthiness-and-bool-conditions/" hreflang="tr" lang="tr" data-lang="tr"><img class="lang-flag" src="/flags/tr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Türkçe</span></a></li>
+              <li><a href="/zh-cn/diary/truthiness-and-bool-conditions/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh-cn"><img class="lang-flag" src="/flags/cn.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">简体中文</span></a></li>
+              <li><a href="/ko/diary/truthiness-and-bool-conditions/" hreflang="ko" lang="ko" data-lang="ko"><img class="lang-flag" src="/flags/kr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">한국어</span></a></li>
+              <li><a href="/de/diary/truthiness-and-bool-conditions/" hreflang="de" lang="de" data-lang="de" aria-current="true"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Deutsch</span><span class="lang-tick" aria-hidden="true"></span></a></li>
+              <li><a href="/ru/diary/truthiness-and-bool-conditions/" hreflang="ru" lang="ru" data-lang="ru"><img class="lang-flag" src="/flags/ru.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Русский</span></a></li>
+              <li><a href="/th/diary/truthiness-and-bool-conditions/" hreflang="th" lang="th" data-lang="th"><img class="lang-flag" src="/flags/th.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">ไทย</span></a></li>
+            </ul>
+            <a class="lang-en" href="/diary/truthiness-and-bool-conditions/" hreflang="en" data-lang="en">Auf Englisch lesen</a>
+          </div>
+        </details>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Farbschema: automatisch (folgt dem System). Zu hell wechseln.">
+          <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Auto</span>
+        </button>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menü öffnen">
+          <span class="burger-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var header = document.querySelector(".site-header");
+        if (!header) return;
+        var menus = [].slice.call(header.querySelectorAll("details.nav-menu"));
+        var burger = header.querySelector(".nav-burger");
+        var phone = window.matchMedia("(max-width: 860px)");
+        var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+        function summary(d) {
+          return d.querySelector("summary");
+        }
+        function anyOpen() {
+          return menus.some(function (d) {
+            return d.open;
+          });
+        }
+        function closeMenus(except) {
+          menus.forEach(function (d) {
+            if (d !== except) d.open = false;
+          });
+        }
+        // A pointer press hides the focus ring; the next key brings it back.
+        document.addEventListener("pointerdown", function () {
+          root.classList.add("nav-pointer");
+        });
+        document.addEventListener("keydown", function () {
+          root.classList.remove("nav-pointer");
+        });
+        menus.forEach(function (d) {
+          var s = summary(d);
+          var timer = null;
+          s.setAttribute("aria-expanded", "false");
+          d.addEventListener("toggle", function () {
+            s.setAttribute("aria-expanded", d.open ? "true" : "false");
+            if (phone.matches) return;
+            if (d.open) {
+              closeMenus(d);
+              var drop = d.querySelector(".nav-drop");
+              drop.style.transform = "";
+              var r = drop.getBoundingClientRect();
+              var over = r.right - (window.innerWidth - 8);
+              var under = 8 - r.left;
+              if (over > 0) drop.style.transform = "translateX(" + -over + "px)";
+              else if (under > 0) drop.style.transform = "translateX(" + under + "px)";
+            } else {
+              delete d.dataset.hover;
+            }
+            root.classList.toggle("nav-dim", anyOpen());
+          });
+          s.addEventListener("click", function (e) {
+            // On a phone the groups are always-open sections of the panel.
+            if (phone.matches) return e.preventDefault();
+            // A click on a panel that hover just opened keeps it open.
+            if (d.open && d.dataset.hover) {
+              e.preventDefault();
+              delete d.dataset.hover;
+            }
+          });
+          // Hover intent: open after a short rest, close after a short leave.
+          var li = d.parentNode;
+          li.addEventListener("pointerenter", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (!d.open) {
+                d.dataset.hover = "1";
+                d.open = true;
+              }
+            }, anyOpen() ? 0 : 120);
+          });
+          li.addEventListener("pointerleave", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (d.dataset.hover) d.open = false;
+            }, 220);
+          });
+          d.addEventListener("keydown", function (e) {
+            if (phone.matches || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            var links = [].slice.call(d.querySelectorAll(".nav-drop a"));
+            e.preventDefault();
+            d.open = true;
+            var i = links.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") i = (i + 1) % links.length;
+            else i = i <= 0 ? links.length - 1 : i - 1;
+            links[i].focus();
+          });
+        });
+        function setPanel(open) {
+          // Measure the header before locking the page: the lock must not move
+          // it, and the panel never starts above the top of the screen.
+          if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+          header.classList.toggle("nav-open", open);
+          root.classList.toggle("nav-locked", open);
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+          burger.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+          // While the panel is open the page behind it is out of reach: Tab
+          // cycles through the header and the panel only.
+          [].forEach.call(document.body.children, function (el) {
+            if (el !== header && el.tagName !== "SCRIPT") el.inert = open;
+          });
+        }
+        burger.addEventListener("click", function () {
+          setPanel(!header.classList.contains("nav-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("focusin", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (phone.matches) {
+            if (header.classList.contains("nav-open")) {
+              setPanel(false);
+              burger.focus();
+            }
+            return;
+          }
+          var open = menus.filter(function (d) {
+            return d.open;
+          });
+          if (!open.length) return;
+          closeMenus();
+          summary(open[0]).focus();
+        });
+        // Leaving the page (a link inside a panel, back/forward) closes everything.
+        window.addEventListener("pagehide", function () {
+          closeMenus();
+          setPanel(false);
+        });
+        function layout() {
+          menus.forEach(function (d) {
+            d.open = phone.matches;
+            if (phone.matches) summary(d).setAttribute("tabindex", "-1");
+            else summary(d).removeAttribute("tabindex");
+          });
+          if (!phone.matches) setPanel(false);
+          root.classList.remove("nav-dim");
+        }
+        if (phone.addEventListener) phone.addEventListener("change", layout);
+        else phone.addListener(layout);
+        layout();
+      })();
+    </script>
+    <script>
+      // A code block wider than its box says so: site/style.css fades the
+      // edge it can scroll toward. A block in a closed <details> has no width
+      // until it opens, so each one is re-measured whenever its size changes.
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.ResizeObserver) return;
+        function edges(p) {
+          var scrolls = p.scrollWidth > p.clientWidth + 1;
+          p.classList.toggle("scrolls", scrolls);
+          p.classList.toggle("at-start", scrolls && p.scrollLeft < 2);
+          p.classList.toggle("at-end", scrolls && p.scrollLeft + p.clientWidth >= p.scrollWidth - 2);
+        }
+        var seen = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            edges(e.target);
+          });
+        });
+        var pres = [].slice.call(document.querySelectorAll("pre"));
+        pres.forEach(function (p) {
+          seen.observe(p);
+          p.addEventListener("scroll", function () {
+            edges(p);
+          }, { passive: true });
+        });
+        // the web font changes how wide a line is without resizing the box
+        if (document.fonts) document.fonts.ready.then(function () {
+          pres.forEach(edges);
+        });
+      });
+    </script>
+    <script>
+      // The answers list: a sidebar on wide screens needs nothing, and on
+      // narrow ones the bar's button opens the same list as a panel.
+      document.addEventListener("DOMContentLoaded", function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".ans-all");
+        var side = document.getElementById("ans-nav");
+        if (!btn || !side) return;
+        var bar = document.querySelector(".ans-bar");
+        var close = side.querySelector(".ans-close");
+        function set(open, fromKey) {
+          if (open) root.style.setProperty("--ans-top", Math.max(0, bar.getBoundingClientRect().bottom) + "px");
+          root.classList.toggle("ans-open", open);
+          root.classList.toggle("nav-dim", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && fromKey) {
+            var cur = side.querySelector('[aria-current="page"]');
+            if (cur) cur.focus();
+          }
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          // a click from the keyboard (detail 0) moves focus into the list
+          set(!root.classList.contains("ans-open"), e.detail === 0);
+        });
+        close.addEventListener("click", function () {
+          set(false);
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (root.classList.contains("ans-open") && !side.contains(e.target)) set(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("ans-open")) {
+            set(false);
+            btn.focus();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (root.classList.contains("ans-open") && window.innerWidth >= 1240) set(false);
+        });
+      });
+    </script>
+    <div class="i18n-auto" role="status" hidden>
+      <p><span>Sprache: Deutsch</span><span class="sep" aria-hidden="true">&middot;</span><a href="/diary/truthiness-and-bool-conditions/" hreflang="en" data-lang="en">Auf Englisch lesen</a></p>
+      <button class="i18n-x" type="button" aria-label="Schließen"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="i18n-note" role="note">
+      <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fdiary%2Ftruthiness-and-bool-conditions%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fdiary%2Ftruthiness-and-bool-conditions%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Ftruthiness-and-bool-conditions%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
+    </div>
+    <script>
+      (function () {
+        var bar = document.querySelector(".i18n-auto");
+        try {
+          if (sessionStorage.getItem("glyph-lang-auto") === "1") bar.hidden = false;
+        } catch (e) {}
+        bar.querySelector(".i18n-x").addEventListener("click", function () {
+          bar.hidden = true;
+          try {
+            sessionStorage.removeItem("glyph-lang-auto");
+          } catch (e) {}
+        });
+      })();
+    </script>
+    <main id="main">
+    <article class="answer-page">
+      <p class="q-eyebrow">Tagebuch &middot; <time datetime="2026-12-11">11 December 2026</time> &middot; Covers 0.1.220, 0.1.223 and 0.1.224</p>
+      <h1 class="q-title">Warum Glyph <code>requested || 3</code> und eine verirrte <code>0</code> in JSX ablehnt</h1>
+
+      <p class="short-answer">
+        In JavaScript nehmen <code>&amp;&amp;</code>, <code>||</code> und <code>!</code> jeden Wert und prüfen, ob er truthy ist. TypeScript behält diese Regel bei. Seit 0.1.220 verlangt Glyph auf jeder Seite ein <code>bool</code>, und seit 0.1.224 weiß sein Checker, dass ein Vergleich eines liefert. Dieser Beitrag zeigt die Bugs, die uns dazu gebracht haben, den Fall in JSX, in dem wir <code>&amp;&amp;</code> sogar mit einem <code>bool</code> ablehnen, was es gebrochen hat und was der Checker noch nicht sieht.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label" id="three-bugs-typescript-accepts">Drei Bugs, die TypeScript akzeptiert<a class="h-anchor" href="#three-bugs-typescript-accepts" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Glyph kompiliert diese Operatoren zu denselben Operatoren in TypeScript, und bis 0.1.219 akzeptierte es jeden Operanden, den TypeScript akzeptiert. Der erste Bug ist der Default, der eine Null verschluckt. Wer null Elemente anfordert, bekommt drei:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">price.glyph</span>
+<pre data-check="expect-error E0264"><span class="k">module</span> price
+
+<span class="k">import</span> std/io
+
+<span class="k">fn</span> quantity(requested: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> requested || <span class="n">3</span>
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  io.println(<span class="s">"</span><span class="ip">${</span>quantity(<span class="n">0</span>)<span class="ip">}</span><span class="s">"</span>)
+  io.println(<span class="s">"</span><span class="ip">${</span>quantity(<span class="n">5</span>)<span class="ip">}</span><span class="s">"</span>)
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.219, glyph check (Exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.219, glyph run (Exit 0)</span>
+<pre><span class="n">3</span>
+<span class="n">5</span></pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc --strict</code> lässt es durch, weil <code>number || number</code> eine <code>number</code> ist und an den Typen nichts falsch ist. Der Fehler steckt im Wert: JavaScript liest <code>0</code> als false, also ersetzt <code>||</code> ihn.
+        </p>
+        <p>
+          Der zweite Bug ist ein Test auf einem Objekt. Glyphs <code>Option</code> ist zur Laufzeit ein Objekt, <code>{ tag, value }</code>, und jedes Objekt ist truthy, auch <code>None</code>. Also ist <code>!d</code> false, egal was <code>d</code> enthält:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">discount.glyph</span>
+<pre data-check="expect-error E0264"><span class="k">module</span> discount
+
+<span class="k">import</span> std/io
+<span class="k">import</span> std/option { <span class="t">Option</span>, <span class="t">Some</span>, <span class="t">None</span> }
+
+<span class="k">fn</span> has_no_discount(d: <span class="t">Option</span>&lt;<span class="t">number</span>&gt;) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> !d
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> none: <span class="t">Option</span>&lt;<span class="t">number</span>&gt; = <span class="t">None</span>
+  io.println(<span class="s">"</span><span class="ip">${</span>has_no_discount(none)<span class="ip">}</span><span class="s">"</span>)
+  io.println(<span class="s">"</span><span class="ip">${</span>has_no_discount(<span class="t">Some</span>(<span class="n">10</span>))<span class="ip">}</span><span class="s">"</span>)
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.219, glyph run (Exit 0)</span>
+<pre>false
+false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Beide Zeilen geben <code>false</code> aus, und unter 0.1.219 besteht das Programm <code>check</code> samt <code>tsc</code>. Den dritten Bug haben die meisten React-Entwickler mindestens einmal ausgeliefert. <code>count &amp;&amp; &lt;span/&gt;</code> ist <code>0</code>, wenn der Zähler null ist, und React rendert eine Zahl:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">zero.mjs, mit react 18 und react-dom 18</span>
+<pre><span class="k">import</span> <span class="t">React</span> <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> { renderToString } <span class="k">from</span> <span class="s">"react-dom/server"</span>;
+<span class="k">const</span> h = <span class="t">React</span>.createElement;
+<span class="k">for</span> (<span class="k">const</span> count <span class="k">of</span> [<span class="n">0</span>, <span class="n">3</span>]) {
+  console.log(renderToString(h(<span class="s">"div"</span>, <span class="k">null</span>, count &amp;&amp; h(<span class="s">"span"</span>, <span class="k">null</span>, count, <span class="s">" unread"</span>))));
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ node zero.mjs</span>
+<pre class="wraps">&lt;<span class="t">div</span>&gt;0&lt;/<span class="t">div</span>&gt;
+&lt;<span class="t">div</span>&gt;&lt;<span class="t">span</span>&gt;3&lt;!-- --&gt; unread&lt;/<span class="t">span</span>&gt;&lt;/<span class="t">div</span>&gt;</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Keiner der drei ist in TypeScript ein Typfehler, und keiner kann einer sein, ohne zu ändern, was die Operatoren akzeptieren. Genau diese Änderung hat Glyph vorgenommen.
+        </p>
+
+        <h2 class="block-label" id="the-rule">Die Regel<a class="h-anchor" href="#the-rule" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Ab 0.1.220 muss jeder Operand von <code>&amp;&amp;</code> und <code>||</code>, der Operand von <code>!</code> und die <code>cond</code> eines JSX-<code>&lt;if&gt;</code> ein <code>bool</code> sein. Alles andere ist E0264. Wir hätten den Operanden ablehnen und es dabei belassen können. Wer den Fehler liest, meinte aber meist einen bestimmten Test, also schreibt die Hilfe ihn aus:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre class="wraps"><span class="e">[E0264]</span> <span class="e">Error:</span> typecheck: <span class="q">`requested`</span> is of type <span class="q">`number`</span>, and <span class="q">`||`</span> takes <span class="q">`bool`</span> operands
+   <span class="bx">╭─</span>[ price:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return requested || 3
+   <span class="bx">│</span>          <span class="bx">────┬────</span>  
+   <span class="bx">│</span>              <span class="bx">╰──────</span> <span class="q">`requested`</span> is of type <span class="q">`number`</span>, and <span class="q">`||`</span> takes <span class="q">`bool`</span> operands
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Write the test out: <span class="q">`requested != 0`</span>. JavaScript reads <span class="q">`0`</span> as false, so <span class="q">`||`</span> replaces a real <span class="q">`0`</span> with its right side.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264</span> (or run <span class="q">`glyph --explain E0264`</span>)
+<span class="bx">───╯</span>
+
+<span class="e">[E0264]</span> <span class="e">Error:</span> typecheck: <span class="q">`3`</span> is of type <span class="q">`number`</span>, and <span class="q">`||`</span> takes <span class="q">`bool`</span> operands
+   <span class="bx">╭─</span>[ price:6:23 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return requested || 3
+   <span class="bx">│</span>                       <span class="bx">┬</span>  
+   <span class="bx">│</span>                       <span class="bx">╰──</span> <span class="q">`3`</span> is of type <span class="q">`number`</span>, and <span class="q">`||`</span> takes <span class="q">`bool`</span> operands
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> A literal is not a condition. For a default, <span class="q">`??`</span> gives one to a value that can be absent (a <span class="q">`Nullable`</span>); for a test, compare with <span class="q">`==`</span>.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264</span> (or run <span class="q">`glyph --explain E0264`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Stand <code>||</code> für einen Default, ist der Fix, zu sagen, dass der Wert fehlen kann. Eine <code>Nullable&lt;number&gt;</code> mit <code>??</code> behält eine <code>0</code>, die der Aufrufer übergeben hat:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fixed.glyph</span>
+<pre><span class="k">module</span> fixed
+
+<span class="k">import</span> std/io
+<span class="k">import</span> std/nullable
+
+<span class="k">fn</span> quantity(requested: <span class="t">Nullable</span>&lt;<span class="t">number</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> requested <span class="op">??</span> <span class="n">3</span>
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  io.println(<span class="s">"</span><span class="ip">${</span>quantity(nullable.of(<span class="n">0</span>))<span class="ip">}</span><span class="s">"</span>)
+  io.println(<span class="s">"</span><span class="ip">${</span>quantity(nullable.none())<span class="ip">}</span><span class="s">"</span>)
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph run (Exit 0)</span>
+<pre><span class="n">0</span>
+<span class="n">3</span></pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Die Hilfe hängt vom Typ des Operanden ab. Bei einer <code>Option</code> sagt sie, warum der Test nie funktionieren konnte, und schreibt das <code>match</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre class="wraps"><span class="e">[E0264]</span> <span class="e">Error:</span> typecheck: <span class="q">`d`</span> is of type <span class="q">`Option&lt;number&gt;`</span>, and <span class="q">`!`</span> takes a <span class="q">`bool`</span>
+   <span class="bx">╭─</span>[ discount:7:11 ]
+   <span class="bx">│</span>
+ 7 <span class="bx">│</span>   return !d
+   <span class="bx">│</span>           <span class="bx">┬</span>  
+   <span class="bx">│</span>           <span class="bx">╰──</span> <span class="q">`d`</span> is of type <span class="q">`Option&lt;number&gt;`</span>, and <span class="q">`!`</span> takes a <span class="q">`bool`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> An <span class="q">`Option`</span> is an object, which JavaScript reads as true even when it is <span class="q">`None`</span>. <span class="q">`match`</span> on it to test which it is: <span class="q">`match d { Some(v) =&gt; ..., None =&gt; ... }`</span>.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264</span> (or run <span class="q">`glyph --explain E0264`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">discount.glyph, umgeschrieben</span>
+<pre><span class="k">module</span> discount
+
+<span class="k">import</span> std/io
+<span class="k">import</span> std/option { <span class="t">Option</span>, <span class="t">Some</span>, <span class="t">None</span> }
+
+<span class="k">fn</span> has_no_discount(d: <span class="t">Option</span>&lt;<span class="t">number</span>&gt;) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> <span class="k">match</span> d {
+    <span class="t">Some</span>(pct) <span class="op">=&gt;</span> <span class="k">false</span>,
+    <span class="t">None</span> <span class="op">=&gt;</span> <span class="k">true</span>,
+  }
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> none: <span class="t">Option</span>&lt;<span class="t">number</span>&gt; = <span class="t">None</span>
+  io.println(<span class="s">"</span><span class="ip">${</span>has_no_discount(none)<span class="ip">}</span><span class="s">"</span>)
+  io.println(<span class="s">"</span><span class="ip">${</span>has_no_discount(<span class="t">Some</span>(<span class="n">10</span>))<span class="ip">}</span><span class="s">"</span>)
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph run (Exit 0)</span>
+<pre>true
+false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Für einen <code>string</code> schreibt die Hilfe <code>s != ""</code>, für einen <code>bigint</code> <code>b != 0n</code>. Eine Menge von String-Literalen ohne <code>""</code>, etwa <code>"read" | "write"</code>, bekommt eine andere Meldung: Jeder Wert darin ist truthy, also besteht der Test immer, und die Hilfe fragt nach dem Vergleich, der gemeint war.
+        </p>
+
+        <h2 class="block-label" id="conditional-rendering-and-the-case-we-refuse-anyway">Bedingtes Rendern, und der Fall, den wir trotzdem ablehnen<a class="h-anchor" href="#conditional-rendering-and-the-case-we-refuse-anyway" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Die Regel gilt für JSX-Kinder. Hier ist die verirrte <code>0</code> von oben, in Glyph geschrieben:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">unread.glyph</span>
+<pre data-check="needs-react expect-error E0264"><span class="k">module</span> unread
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Unread</span>(props: { count: <span class="t">number</span> }) {
+  <span class="k">return</span> &lt;<span class="t">div</span>&gt;
+    <span class="ip">{</span>props.count &amp;&amp; &lt;<span class="t">span</span>&gt;<span class="ip">{</span>props.count<span class="ip">}</span> unread&lt;/<span class="t">span</span>&gt;<span class="ip">}</span>
+  &lt;/<span class="t">div</span>&gt;
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.219, glyph check (Exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre class="wraps"><span class="e">[E0264]</span> <span class="e">Error:</span> typecheck: <span class="q">`{props.count &amp;&amp; ...}`</span> renders conditionally with <span class="q">`&amp;&amp;`</span>; JSX in Glyph does that with <span class="q">`&lt;if&gt;`</span>
+   <span class="bx">╭─</span>[ unread:5:6 ]
+   <span class="bx">│</span>
+ 5 <span class="bx">│</span>     {props.count &amp;&amp; &lt;span&gt;{props.count} unread&lt;/span&gt;}
+   <span class="bx">│</span>      <span class="bx">────────────────────────┬───────────────────────</span>  
+   <span class="bx">│</span>                              <span class="bx">╰─────────────────────────</span> <span class="q">`{props.count &amp;&amp; ...}`</span> renders conditionally with <span class="q">`&amp;&amp;`</span>; JSX in Glyph does that with <span class="q">`&lt;if&gt;`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Write <span class="q">`&lt;if cond={props.count != 0}&gt;...&lt;/if&gt;`</span>, which renders its children when the condition holds and nothing otherwise. The condition is of type <span class="q">`number`</span>, which this <span class="q">`&amp;&amp;`</span> would render as <span class="q">`0`</span>.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264</span> (or run <span class="q">`glyph --explain E0264`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Die naheliegende Fassung der Regel hört hier auf: <code>{n &amp;&amp; ...}</code> ablehnen, wenn <code>n</code> kein <code>bool</code> ist, und <code>{flag &amp;&amp; ...}</code> durchlassen, da ein <code>bool</code> nicht als <code>0</code> rendern kann. Das haben wir abgelehnt. Glyph hatte schon einen Weg, bedingt zu rendern, das Element <code>&lt;if&gt;</code>. <code>&amp;&amp;</code> für Booleans zu erlauben, würde zwei Schreibweisen für dieselbe Sache lassen. Mit zweien findet eine Suche nach <code>&lt;if</code> nur einen Teil des bedingten Renderns einer Komponente. Jede Stelle zu finden, die etwas tut, ist eine der Eigenschaften, um die die Sprache gebaut ist. Ein mit <code>&amp;&amp;</code> geschriebenes Kind wird also abgelehnt, egal wie seine Bedingung lautet:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flag.glyph</span>
+<pre data-check="needs-react expect-error E0264"><span class="k">module</span> flag
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Banner</span>(props: { show: <span class="t">bool</span> }) {
+  <span class="k">return</span> &lt;<span class="t">div</span>&gt;
+    <span class="ip">{</span>props.show &amp;&amp; &lt;<span class="t">p</span>&gt;Saved&lt;/<span class="t">p</span>&gt;<span class="ip">}</span>
+  &lt;/<span class="t">div</span>&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre class="wraps"><span class="e">[E0264]</span> <span class="e">Error:</span> typecheck: <span class="q">`{props.show &amp;&amp; ...}`</span> renders conditionally with <span class="q">`&amp;&amp;`</span>; JSX in Glyph does that with <span class="q">`&lt;if&gt;`</span>
+   <span class="bx">╭─</span>[ flag:5:6 ]
+   <span class="bx">│</span>
+ 5 <span class="bx">│</span>     {props.show &amp;&amp; &lt;p&gt;Saved&lt;/p&gt;}
+   <span class="bx">│</span>      <span class="bx">─────────────┬────────────</span>  
+   <span class="bx">│</span>                   <span class="bx">╰──────────────</span> <span class="q">`{props.show &amp;&amp; ...}`</span> renders conditionally with <span class="q">`&amp;&amp;`</span>; JSX in Glyph does that with <span class="q">`&lt;if&gt;`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Write <span class="q">`&lt;if cond={props.show}&gt;...&lt;/if&gt;`</span>, which renders its children when the condition holds and nothing otherwise.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264</span> (or run <span class="q">`glyph --explain E0264`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Der Wert ist hier nicht falsch, und die Meldung behauptet das auch nicht. Sie nennt die eine Schreibweise. In einem Attributwert wie <code>disabled={a &amp;&amp; b}</code> ist <code>&amp;&amp;</code> ein gewöhnlicher Operator, und nur seine Operanden werden beurteilt. Das umgeschriebene <code>Unread</code> besteht unter 0.1.220 beide Prüfungen:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">unread.glyph, umgeschrieben</span>
+<pre data-check="needs-react"><span class="k">module</span> unread
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Unread</span>(props: { count: <span class="t">number</span> }) {
+  <span class="k">return</span> &lt;<span class="t">div</span>&gt;
+    &lt;<span class="t">if</span> cond={props.count != <span class="n">0</span>}&gt;
+      &lt;<span class="t">span</span>&gt;<span class="ip">{</span>props.count<span class="ip">}</span> unread&lt;/<span class="t">span</span>&gt;
+    &lt;/<span class="t">if</span>&gt;
+  &lt;/<span class="t">div</span>&gt;
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="a-comparison-has-to-be-a-bool-too">Auch ein Vergleich muss ein <code>bool</code> sein<a class="h-anchor" href="#a-comparison-has-to-be-a-bool-too" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Die Regel in 0.1.220 hatte ein Loch, das sie nicht vergrößerte, aber auch nicht schloss. Glyphs Checker gab dem Ergebnis von <code>==</code>, <code>&lt;</code> und den anderen Vergleichen keinen Typ. Als Operand von <code>&amp;&amp;</code> war das harmlos, da ein Vergleich zur Laufzeit ein Boolean ist. Überall sonst hatte der Checker nichts, womit er vergleichen konnte, und nur <code>tsc</code> bemerkte einen Fehlgebrauch:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cmp.glyph</span>
+<pre data-check="expect-error E0204"><span class="k">module</span> cmp
+
+<span class="k">pub</span> <span class="k">fn</span> matches(a: <span class="t">number</span>, b: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> n: <span class="t">number</span> = a == b
+  <span class="k">return</span> n
+}
+
+<span class="k">pub</span> <span class="k">fn</span> label(a: <span class="t">number</span>, b: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">let</span> same = a == b
+  <span class="k">return</span> same.to_string()
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.223, glyph check (Exit 1)</span>
+<pre>[<span class="e">TS2322</span>] <span class="e">Error:</span> tsc: Type 'boolean' is not assignable to type 'number'.
+   <span class="bx">╭─</span>[ cmp:4:3 ]
+   <span class="bx">│</span>
+ 4 <span class="bx">│</span>   let n: number = a == b
+   <span class="bx">│</span>   <span class="bx">───────────┬──────────</span>  
+   <span class="bx">│</span>              <span class="bx">╰────────────</span> Type 'boolean' is not assignable to type 'number'.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated <span class="q">`.ts`</span> in the build output.
+<span class="bx">───╯</span>
+[<span class="e">TS2339</span>] <span class="e">Error:</span> tsc: Property 'to_string' does not exist on type 'boolean'.
+    <span class="bx">╭─</span>[ cmp:10:10 ]
+    <span class="bx">│</span>
+ 10 <span class="bx">│</span>   return same.to_string()
+    <span class="bx">│</span>          <span class="bx">───────┬──────</span>  
+    <span class="bx">│</span>                 <span class="bx">╰────────</span> Property 'to_string' does not exist on type 'boolean'.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">────╯</span>
+glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Das stammt aus einem vollständigen <code>check</code>. Unter <code>check --no-tsc</code>, das auch der Editor ausführt, gab 0.1.223 <code>no diagnostics</code> aus und endete mit Exit 0. 0.1.224 typisiert jeden Vergleich und jedes <code>!</code> als <code>bool</code>, und Glyphs eigener Checker lehnt dieselbe Datei ab:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.224, glyph check --no-tsc (Exit 1)</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`number`</span>, found <span class="q">`bool`</span>
+   <span class="bx">╭─</span>[ cmp:4:19 ]
+   <span class="bx">│</span>
+ 4 <span class="bx">│</span>   let n: number = a == b
+   <span class="bx">│</span>                   <span class="bx">───┬──</span>  
+   <span class="bx">│</span>                      <span class="bx">╰────</span> type mismatch: expected <span class="q">`number`</span>, found <span class="q">`bool`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Change the value, or the declared type, so the two agree.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+<span class="e">[E0210]</span> <span class="e">Error:</span> typecheck: type <span class="q">`bool`</span> has no field <span class="q">`to_string`</span>; did you mean <span class="q">`toString`</span>?
+    <span class="bx">╭─</span>[ cmp:10:10 ]
+    <span class="bx">│</span>
+ 10 <span class="bx">│</span>   return same.to_string()
+    <span class="bx">│</span>          <span class="bx">───────┬──────</span>  
+    <span class="bx">│</span>                 <span class="bx">╰────────</span> type <span class="q">`bool`</span> has no field <span class="q">`to_string`</span>; did you mean <span class="q">`toString`</span>?
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> Check the member name for a typo. <span class="q">`bool`</span> is a JavaScript boolean, so its members are the ones TypeScript's library declares for it and no others.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210</span> (or run <span class="q">`glyph --explain E0210`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Der zweite Fehler hängt an 0.1.223. Diese Version gab <code>bool</code> die Member, die TypeScripts Bibliothek für einen JavaScript-Boolean deklariert. Ein fehlender Member ist also E0210, und der knapp verfehlte Name wird vorgeschlagen.
+        </p>
+        <p>
+          Die schwierigere Frage war das Ergebnis von <code>&amp;&amp;</code> und <code>||</code>. Die einfache Antwort ist immer <code>bool</code>, und wir haben sie nach einem Versuch verworfen. <code>requested || 3</code> sind schon zwei E0264, und zur Laufzeit ist es eine <code>number</code>. Als <code>bool</code> typisiert, zog es noch einen dritten Fehler nach sich, "expected <code>number</code>, found <code>bool</code>": derselbe Fehler zweimal gemeldet, beim zweiten Mal mit einem Typ, den das Programm nie hatte. Also sind <code>a &amp;&amp; b</code> und <code>a || b</code> nur dann ein <code>bool</code>, wenn beide Operanden es sind. Andernfalls bleibt das Ergebnis offen. 0.1.224 meldet bei <code>price.glyph</code> weiterhin genau die zwei E0264.
+        </p>
+
+        <h2 class="block-label" id="what-it-cost">Was es kostete<a class="h-anchor" href="#what-it-cost" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          0.1.220 ist als Breaking markiert, unter <code>check --no-tsc</code> und unter dem vollständigen <code>check</code>. TypeScript akzeptiert jedes Programm, das diese Regel ablehnt, also kann ein Build, der unter 0.1.219 grün war, beim Upgrade rot werden. <code>price.glyph</code> zeigt es: Exit 0 in beiden Modi von 0.1.219, Exit 1 in beiden Modi von 0.1.220. Die Release Notes halten einen Lauf über die 404 Testprogramme fest, die das Projekt für diese Art Messung pflegt: Zwei änderten sich, und beide sind Testprogramme für genau diesen Bug. Keine der 32 Beispielanwendungen änderte sich. Die Migration ist der Hilfetext, und die Notes zu 0.1.220 enthalten eine Tabelle davon nach Operandentyp.
+        </p>
+        <p>
+          0.1.224 ist nur unter <code>--no-tsc</code> als Breaking markiert. Jede Ablehnung, die es hinzufügt, hat <code>tsc</code> schon am selben Ausdruck ausgesprochen: <code>cmp.glyph</code> endet mit 0 unter dem <code>check --no-tsc</code> von 0.1.223 und mit 1 unter dem von 0.1.224, und mit 1 unter dem vollständigen <code>check</code> in beiden. Auch 0.1.223 ist als Breaking markiert, für die <code>bool</code>-Member oben und für einen Member-Zugriff auf einem unbeschränkten Typparameter. Seine Notes listen, welche dieser Ablehnungen von TypeScript stammen und welche von Glyph selbst.
+        </p>
+
+        <h2 class="block-label" id="what-is-still-open">Was noch offen ist<a class="h-anchor" href="#what-is-still-open" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Ein Operand, den der Checker nicht typisieren kann, wird nicht beurteilt. Das betrifft einen Wert aus einem npm-Paket, den ein vollständiger <code>check</code> an <code>tsc</code> übergibt, und das Ergebnis von Arithmetik, die Glyphs Checker noch nicht typisiert. Das JavaScript-Idiom für eine gerade Zahl kompiliert also weiterhin, unter 0.1.229, mit <code>tsc</code> oder ohne:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre><span class="k">module</span> arith
+
+<span class="k">pub</span> <span class="k">fn</span> is_even(n: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> !(n % <span class="n">2</span>)
+}
+
+<span class="k">pub</span> <span class="k">fn</span> is_even_direct(n: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">let</span> rest = n % <span class="n">2</span>
+  <span class="k">return</span> !rest
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (Exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Für eine ganze Zahl liefert es die richtige Antwort. Es ist aber genau die Form, die die Regel ausgeschrieben haben will, als <code>n % 2 == 0</code>, und ein <code>let rest = n % 2</code> gefolgt von <code>!rest</code> geht ebenfalls durch. Arithmetik zu typisieren, ist in der Release-Roadmap eingeplant. Sobald der Checker weiß, dass <code>n % 2</code> eine <code>number</code> ist, gilt die Operandenregel dafür wie für jeden anderen.
+        </p>
+        <p>
+          Die Regel selbst, mit ihren Ausnahmen, ist D99 in der <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Spezifikation</a>, und E0264 steht in der <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">Fehlerreferenz</a>. Die Release Notes zu <a href="/versions/2026-12/#0.1.220">0.1.220</a>, <a href="/versions/2026-12/#0.1.223">0.1.223</a> und <a href="/versions/2026-12/#0.1.224">0.1.224</a> sagen, was jedes Release geändert hat. Jede Ausgabe oben stammt aus dem veröffentlichten Paket, mit <code>npx -y @glyphlang/glyph@0.1.N</code> und <code>tsc</code> 6.0.3. Die JSX-Beispiele liefen gegen <code>@types/react</code> 18.3.32.
+        </p>
+      </div>
+      <section class="next-steps">
+        <h2 class="block-label" id="where-to-go-next">Wie es weitergeht<a class="h-anchor" href="#where-to-go-next" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <a class="ns-primary" href="/de/start/">
+          <span class="ns-body"><span class="ns-eyebrow">Empfohlen</span><span class="ns-title">Glyph installieren und ein Programm ausführen</span><span class="ns-desc">Installieren, Projekt anlegen, ausführen, absichtlich kaputtmachen, den Fehler lesen. Etwa zehn Minuten.</span><span class="ns-cta">Hier anfangen <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+        </a>
+        <div class="ns-grid">
+          <a class="ns-card span-3" href="/de/diary/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">Mehr aus dem Tagebuch</span><span class="ns-card-desc">Ein Beitrag pro Designentscheidung, neueste zuerst.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-3" href="/versions/2026-12/#0.1.220"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">Die Release Notes zu 0.1.220</span><span class="ns-card-desc">Die Regel, die Migrationstabelle und die Messung der Breaking Changes.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </section>
+    </article>
+    </main>
+    <footer class="site-footer">
+      <div class="foot-inner">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+            <p>Eine typisierte Sprache, die zu TypeScript kompiliert, gebaut, damit Agenten Code ändern können, ohne ihn kaputtzumachen.</p>
+          </div>
+          <div class="foot-col">
+            <h2>Loslegen</h2>
+            <a href="/de/start/">Dein erstes Programm</a>
+            <a href="/de/from-typescript/">Umstieg von TypeScript</a>
+            <a href="/de/teams/">Für Teams</a>
+            <a href="/playground/">Playground</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md">Die Fünf-Minuten-Tour</a>
+          </div>
+          <div class="foot-col">
+            <h2>Lernen</h2>
+            <a href="/de/answers/">Antworten</a>
+            <a href="/de/answers/verifiability/">Die Antworten der Reihe nach lesen</a>
+            <a href="/de/answers/tooling/">Editor- und Agenten-Tooling</a>
+            <a href="/de/agents/">Für Agenten</a>
+            <a href="/de/mcp/">MCP-Server</a>
+            <a href="/llms-pages.txt">Seiten als Markdown</a>
+            <a href="/de/design/">Design</a>
+            <a href="/de/pillars/verifiability/">Die vier Säulen</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Sprachspezifikation</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifest</a>
+          </div>
+          <div class="foot-col">
+            <h2>Belege</h2>
+            <a href="/de/catches/">Was es findet</a>
+            <a href="/de/evidence/">Wie Aussagen geprüft werden</a>
+            <a href="/de/hardening/">Härtung</a>
+            <a href="/de/benchmarks/">Benchmarks</a>
+            <a href="/versions/">Versionen</a>
+          </div>
+          <div class="foot-col">
+            <h2>Quellcode</h2>
+            <a href="https://github.com/chadetov/glyph">GitHub</a>
+            <a href="https://github.com/chadetov/glyph/issues">Issues</a>
+            <a href="/de/contribute/">Mitmachen</a>
+            <a href="/de/maintainers/">Wer Glyph pflegt</a>
+            <a href="https://github.com/chadetov/glyph/releases">Releases auf GitHub</a>
+            <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/de/diary/truthiness-and-bool-conditions/index.segments.json">Diese Seite bearbeiten</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Glyph: TypeScript, das deine Agenten nicht unbemerkt kaputtmachen können.</span>
+          <span>&copy; 2026 Glyph &middot; MIT oder Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var names = { auto: "Auto", light: "Hell", dark: "Dunkel" };
+        var labels = { auto: "Farbschema: automatisch (folgt dem System). Zu hell wechseln.", light: "Farbschema: hell. Zu dunkel wechseln.", dark: "Farbschema: dunkel. Zu automatisch wechseln." };
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-theme-toggle]");
+        if (!btn) return;
+        function current() {
+          var t = root.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function show(mode) {
+          btn.querySelector(".theme-label").textContent = names[mode];
+          btn.setAttribute("data-mode", mode);
+          btn.setAttribute("aria-label", labels[mode]);
+        }
+        btn.addEventListener("click", function () {
+          var mode = order[(order.indexOf(current()) + 1) % order.length];
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          try {
+            if (mode === "auto") localStorage.removeItem("glyph-theme");
+            else localStorage.setItem("glyph-theme", mode);
+          } catch (e) {}
+          show(mode);
+        });
+        show(current());
+      })();
+    </script>
+    <script>
+      // Translated nav labels vary in length and the bar does not grow, so
+      // when its contents overflow it first shortens the language button to
+      // its short label, then tightens the spacing.
+      (function () {
+        var root = document.documentElement;
+        var panel = document.querySelector(".nav-panel");
+        if (!panel) return;
+        var phone = window.matchMedia("(max-width: 860px)");
+        function over() {
+          return panel.scrollWidth > panel.clientWidth + 1;
+        }
+        function fit() {
+          root.classList.remove("nav-fit-1", "nav-fit-2");
+          if (phone.matches) return;
+          if (over()) root.classList.add("nav-fit-1");
+          if (over()) root.classList.add("nav-fit-2");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+      // The language menu closes on a click or tap outside it, and on Escape,
+      // which returns focus to its button.
+      (function () {
+        var menu = document.querySelector("details.lang-menu");
+        if (!menu) return;
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            var s = menu.querySelector("summary");
+            if (s) s.focus();
+          }
+        });
+      })();
+      // A language picked from the menu or a "Read in English" link is the
+      // reader's choice from then on; the first-visit redirect never overrides it.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[data-lang]");
+        if (!a) return;
+        try {
+          localStorage.setItem("glyph-lang", a.getAttribute("data-lang"));
+          sessionStorage.removeItem("glyph-lang-auto");
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>

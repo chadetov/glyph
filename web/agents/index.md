@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 For agents and tool builders
 
@@ -78,7 +78,7 @@ result
 
 ## Before an edit: what will it break?
 
-`examples/apps/csvql` is an eleven-file CSV query engine with a four-case union, `Value`. Asked what adding a fifth case does, `glyph_impact` lists 10 `match` sites in 4 files: 8 `WILL_FAIL` and 2 `ABSORBS`, where a catch-all arm will swallow the new case and keep compiling. Adding the case for real gives exactly 8 `E0200` errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.
+`examples/apps/csvql` is an eleven-file CSV query engine with a four-case union, `Value`. Asked what adding a fifth case does, `glyph_impact` lists 10 `match` sites in 4 files: 8 `WILL_FAIL` and 2 `ABSORBS`, where a catch-all arm will swallow the new case and keep compiling. Adding the case gives exactly 8 `E0200` errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.
 
 the same question on the command line
 
@@ -140,7 +140,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}
 
 ### [Which callers are affected?](https://glyphlang.io/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does)
 
-4. `glyph_references` splits every edge into a symbol by relation: `CALLS`, `REFERENCES` for a use that is not a call, and `FIELD_ACCESS` when you ask about a field. `value::is_null` has seven calls in two files. A file that does not parse is listed under `unindexed` rather than searched, so an empty list there means every file was read.
+4. `glyph_references` splits every edge into a symbol by relation: `CALLS`, `REFERENCES` for a use that is not a call, and `FIELD_ACCESS` when you ask about a field. `value::is_null` has seven calls in two files. A file that does not parse is listed under `unindexed`, so an empty list there means every file was read.
 
   $ glyph query references --path value.glyph --name is_null
 

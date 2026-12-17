@@ -141,9 +141,8 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           <a href="/answers/debugging/">the debugging answer</a> covers source maps back to the
           <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the
           TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports
-          that output reloads the whole page after each rebuild instead of hot-swapping the
-          component, so component state resets, while your own <code>.tsx</code> files keep
-          Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code>
+          that output reloads the whole page after each rebuild, so component state resets.
+          Your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code>
           by default), because its dev server does not watch that directory.
         </p>
       </div>
@@ -196,14 +195,14 @@ match verbose {
         <p>
           The reason is decision D3 in the spec: one construct for branching on a value, so
           there is one shape to read, write and search for. A value that comes out of a branch
-          always comes out of a <code>match</code>, whose result type Glyph's own checker works
-          out instead of handing it to <code>tsc</code>. For a union, the same construct is the one
+          always comes out of a <code>match</code>, and Glyph's own checker works out its result
+          type. For a union, the same construct is the one
           that must cover every case (<code>E0200</code>). For a boolean that buys little, since
           <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.
         </p>
         <p>
-          It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early
-          return on a condition is a <code>match</code> with an empty arm, and it is the first
+          It costs you something. A one-line ternary becomes a four-line <code>match</code>. An early
+          return on a condition is a <code>match</code> with an empty arm. It is also the first
           thing that looks wrong to a TypeScript reader. The spec records the verbosity as an
           accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows
           the <code>match</code> form; a ternary is <code>E0013</code> with the same help.

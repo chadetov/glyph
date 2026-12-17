@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/from-typescript/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/from-typescript/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 Coming from TypeScript
 
@@ -102,7 +102,7 @@ pub component InviteList(props: { invites: Array<Invite> }) {
 
 The Glyph half is longer, mostly because each branch is its own element. A `<match>` has to cover every value: drop `<case else>` here and the build stops with `E0218`. Over a union, it has to cover every variant (`E0200`), which is where it pays for the extra lines: [Does it work with React?](https://glyphlang.io/answers/react/) shows one, with hooks and Context.
 
-Editor support and debugging have their own answers: [the tooling answer](https://glyphlang.io/answers/tooling/) covers the language server and the VS Code extension, and [the debugging answer](https://glyphlang.io/answers/debugging/) covers source maps back to the `.glyph` file. For the dev loop, `glyph build --watch` rebuilds the TypeScript each time you save a `.glyph` file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own `.tsx` files keep Vite's hot reload. Write the output outside Vite's build directory (`dist/` by default), because its dev server does not watch that directory.
+Editor support and debugging have their own answers: [the tooling answer](https://glyphlang.io/answers/tooling/) covers the language server and the VS Code extension, and [the debugging answer](https://glyphlang.io/answers/debugging/) covers source maps back to the `.glyph` file. For the dev loop, `glyph build --watch` rebuilds the TypeScript each time you save a `.glyph` file. A Vite dev server that imports that output reloads the whole page after each rebuild, so component state resets. Your own `.tsx` files keep Vite's hot reload. Write the output outside Vite's build directory (`dist/` by default), because its dev server does not watch that directory.
 
 "Agents" on this site means AI coding assistants such as Claude, Copilot and Cursor. Glyph helps them most, but the checks are the same whether a person or a model wrote the code. If you already run strict TypeScript with zod and eslint, [here is what a language adds over that](https://glyphlang.io/answers/vs-tooled-ts/).
 
@@ -138,9 +138,9 @@ match verbose {
 }
 ```
 
-The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a `match`, whose result type Glyph's own checker works out instead of handing it to `tsc`. For a union, the same construct is the one that must cover every case (`E0200`). For a boolean that buys little, since `false => {}` says no more than leaving out an `else`.
+The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a `match`, and Glyph's own checker works out its result type. For a union, the same construct is the one that must cover every case (`E0200`). For a boolean that buys little, since `false => {}` says no more than leaving out an `else`.
 
-It costs you something. A one-line ternary becomes a four-line `match`, an early return on a condition is a `match` with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing `if` anyway is error `E0006`, whose help shows the `match` form; a ternary is `E0013` with the same help.
+It costs you something. A one-line ternary becomes a four-line `match`. An early return on a condition is a `match` with an empty arm. It is also the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing `if` anyway is error `E0006`, whose help shows the `match` form; a ternary is `E0013` with the same help.
 
 ## The tax you already pay
 

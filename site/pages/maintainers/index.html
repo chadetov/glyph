@@ -89,10 +89,9 @@ next_steps: |
             Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request
             review. Three CI checks must pass before anything merges: version consistency, the
             test suite with the examples type-checked, and the site's links, HTML and sub-nav.
-            GitHub does not let an author approve their own pull request, so on a one-maintainer
-            repository a required review would mean either nothing merges or an admin bypasses
-            it. Reviews are not required for that reason, and that is the first setting to revisit
-            when a second maintainer arrives.
+            Reviews are not required. GitHub does not let authors approve their own pull requests,
+            so with one maintainer a required review would block every merge or need an admin
+            bypass. That is the first setting to revisit when a second maintainer arrives.
           </li>
           <li>
             A change to the language's syntax or semantics goes through the
@@ -124,9 +123,9 @@ next_steps: |
         </p>
         <p>
           <a href="https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md">SECURITY.md</a>
-          promises an acknowledgement within a few days, an assessment of severity and affected
-          versions, a fix released as promptly as the severity warrants and named in the
-          <a href="/versions/">release notes</a>, and credit in the advisory unless you would
+          promises an acknowledgement within a few days and an assessment of severity and affected
+          versions. A fix is released as promptly as the severity warrants and named in the
+          <a href="/versions/">release notes</a>. You get credit in the advisory unless you would
           rather stay anonymous.
         </p>
         <p>
@@ -141,8 +140,8 @@ next_steps: |
 
         <h2 class="block-label">Release cadence</h2>
         <p>
-          Releases are cut when work lands, not on a calendar, and the 0.1.x line moves quickly.
-          A minor bump (0.2.0, 0.3.0) marks a milestone reached, not a date. Every release is a
+          Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump
+          (0.2.0, 0.3.0) marks a milestone reached. Every release is a
           <code>v*</code> git tag that triggers the publish workflow, so the npm version and the
           tagged source always match. A release is marked Breaking when it rejects a program the
           previous version accepted; <a href="/teams/">the teams page</a> says what that has meant
@@ -160,7 +159,7 @@ next_steps: |
           </li>
           <li>
             It keeps working for at least one more 0.1.x release after the warning first appears,
-            so an upgrade never breaks and forces a fix in the same step.
+            so you can upgrade first and fix the warning afterwards.
           </li>
           <li>
             Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the

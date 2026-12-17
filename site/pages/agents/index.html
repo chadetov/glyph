@@ -114,7 +114,7 @@ next_steps: |
           <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists
           10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2
           <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep
-          compiling. Adding the case for real gives exactly 8 <code>E0200</code> errors, at those
+          compiling. Adding the case gives exactly 8 <code>E0200</code> errors, at those
           8 sites. The 2 absorbing sites stay silent, which is why the answer names them.
         </p>
       </div>
@@ -205,8 +205,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
             <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and
             <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has
             seven calls in two files. A file that does not parse is listed under
-            <code>unindexed</code> rather than searched, so an empty list there means every file
-            was read.
+            <code>unindexed</code>, so an empty list there means every file was read.
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

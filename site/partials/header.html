@@ -117,6 +117,11 @@
           // it, and the panel never starts above the top of the screen.
           if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
           header.classList.toggle("nav-open", open);
+          // On a phone the groups are sections of the panel, so they open and
+          // close with it; their summaries do not toggle them.
+          if (phone.matches) menus.forEach(function (d) {
+            d.open = open;
+          });
           root.classList.toggle("nav-locked", open);
           burger.setAttribute("aria-expanded", open ? "true" : "false");
           burger.setAttribute("aria-label", open ? {{tj:nav.close}} : {{tj:nav.open}});
@@ -171,6 +176,11 @@
           if (!phone.matches) setPanel(false);
           root.classList.remove("nav-dim");
         }
+        // A page restored from the back/forward cache comes back with the
+        // groups pagehide closed, so it is laid out again.
+        window.addEventListener("pageshow", function (e) {
+          if (e.persisted) layout();
+        });
         if (phone.addEventListener) phone.addEventListener("change", layout);
         else phone.addListener(layout);
         layout();

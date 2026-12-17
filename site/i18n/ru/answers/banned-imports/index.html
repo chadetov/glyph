@@ -1,0 +1,109 @@
+---
+title: Можно ли запретить агенту импортировать библиотеку напрямую? · Glyph
+description: Запретите путь импорта в package.json и укажите модуль-замену. Такой импорт станет ошибкой компиляции, которая указывает на вашу обёртку, в том числе в extern_ts.
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; Назад | Документация, которую читает агент, генерируется или пишется вручную и устаревает?
+next: /answers/tooling/ | Далее &rarr; | Как обстоят дела с редактором, отладкой и ошибками?
+---
+      <p class="q-eyebrow">26 &middot; Защищённые библиотеки</p>
+      <h1 class="q-title">Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?</h1>
+
+      <p class="short-answer">
+        Да. Укажите путь импорта в <code>glyph.banned_imports</code> в <code>package.json</code> вместе с модулем-заменой. Glyph отклонит такой импорт в любом другом месте с ошибкой <code>E0115</code>. Её подсказка называет вашу обёртку. Проверка работает в <code>glyph check</code>, <code>glyph build</code>, редакторе и MCP-сервере.
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Правило хранится в манифесте самого проекта, а ошибка говорит, что написать вместо этого.</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        В большинстве кодовых баз есть несколько библиотек, которые нужно использовать определённым способом. HTTP-клиент вызывается через обёртку, которая делает повторы и добавляет авторизацию. Драйвер базы данных вызывается через слой запросов. Доступ к файлам идёт через модуль хранилища, чтобы тесты могли его подменить.
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Человек узнаёт это на первом код-ревью. Агент нет. Он видел тысячу проектов, которые вызывают <code>axios</code> напрямую, и пишет так же. Результат компилируется, проходит тесты и обходит логику повторов. Запрет превращает соглашение в ошибку компиляции. Агент читает её в том же цикле, что и любую другую.</p></div>
+
+      <h2 class="ak-h" id="what-you-write">Что вы пишете<a class="ak-anchor" href="#what-you-write" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Каждая запись сопоставляет запрещённый путь импорта с заменой. К ней можно добавить причину и список модулей, которым он всё ещё разрешён.
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Ключ покрывает всё, что под ним</b><code>axios</code> запрещает и <code>axios/lib/core</code>, но не <code>axios-retry</code>. Ключом может быть npm-пакет, модуль <code>std/</code> или ваш собственный модуль.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Обёртке можно</b>Модуль, указанный в <code>use</code>, всегда может импортировать запрещённый путь. <code>allow_in</code> добавляет другие модули. Запись, оканчивающаяся на <code>/</code>, покрывает каталог.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Подсказка говорит, что делать</b>Она называет замену и запрос, который перечисляет её экспорты. Она не упоминает <code>allow_in</code>: объяснять агенту, как снять запрет, значит сделать запрет бесполезным.</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">Обходной путь тоже закрыт<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>extern_ts</code> позволяет модулю перейти на чистый TypeScript, поэтому это очевидный способ обойти запрет. Тот же спецификатор в кавычках внутри тела <code>extern_ts</code> тоже даёт <code>E0115</code>:
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>Если пакет к тому же не установлен, <code>E0115</code> остаётся единственной ошибкой. Обычная ошибка «unresolved import» посоветовала бы агенту установить пакет, а это неверный совет.</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">Опечатки не проходят молча<a class="ak-anchor" href="#typos-fail-loudly" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Ключ <code>glyph</code> имеет закрытую схему. Неизвестный ключ или поле даёт ошибку <code>E0116</code>. Она указывает на ключ в <code>package.json</code> и его путь в JSON. Поэтому <code>banned_import</code> или <code>alow_in</code> не могут незаметно отключить политику.
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p><code>use</code>, который не называет модуль, <code>use</code>, который сам запрещён, и запись <code>allow_in</code> с несуществующим модулем тоже дают <code>E0116</code>. Полный справочник есть в <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">руководстве по конфигурации</a>.</p>
+
+      <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>E0115</code> и <code>E0116</code> в <code>glyph check</code>, <code>glyph build</code>, языковом сервере и MCP-инструменте <code>glyph_diagnostics</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Редактор и MCP-сервер перечитывают <code>package.json</code> при изменении, без перезапуска.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Вложенный проект со своим маркером подчиняется своему ключу. Запреты не наследуются.</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Где он останавливается</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Спецификатор, вычисленный внутри чистого TypeScript (<code>extern_ts("require(name)")</code>), не виден. Такие места проверяют через <code>grep extern_ts</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Рукописные файлы <code>.ts</code> в гибридном проекте и npm-код, который сам импортирует пакет, Glyph не компилирует.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>package.json</code>, который не парсится, не считается маркером проекта, поэтому его запреты не действуют. Задача сделать это ошибкой заведена.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Запроса, который перечисляет запреты проекта, пока нет. Агент читает <code>package.json</code> или встречает их как <code>E0115</code>. Задача на такой запрос заведена.</span></span></li>
+          </ul>
+        </section>
+      </div>

@@ -1,0 +1,224 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/banned-imports/index.html",
+  "locale": "ru",
+  "source_hash": "a03902e981f8194c",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Can I stop an agent importing the raw library? · Glyph",
+      "tr": "Можно ли запретить агенту импортировать библиотеку напрямую? · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Ban an import path in package.json and name the module to use instead. Importing it is a compile error that points at your wrapper, extern_ts included.",
+      "tr": "Запретите путь импорта в package.json и укажите модуль-замену. Такой импорт станет ошибкой компиляции, которая указывает на вашу обёртку, в том числе в extern_ts."
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; Назад"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Is the documentation my agent reads generated, or written by hand and out of date?",
+      "tr": "Документация, которую читает агент, генерируется или пишется вручную и устаревает?"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "Далее &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "What's the editor, debugging, and error experience?",
+      "tr": "Как обстоят дела с редактором, отладкой и ошибками?"
+    },
+    {
+      "id": "h-9824c7fb",
+      "kind": "html",
+      "en": "26 &middot; Guarded libraries",
+      "tr": "26 &middot; Защищённые библиотеки"
+    },
+    {
+      "id": "h-6f02dbb6",
+      "kind": "html",
+      "en": "Can I stop an agent importing the raw library when we have a wrapper for it?",
+      "tr": "Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?"
+    },
+    {
+      "id": "h-814d1e8d",
+      "kind": "html",
+      "en": "Yes. List the import path under <code>glyph.banned_imports</code> in <code>package.json</code> with the module to use instead, and Glyph rejects an import of it anywhere else with error <code>E0115</code>, whose help names your wrapper. The check runs in <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.",
+      "tr": "Да. Укажите путь импорта в <code>glyph.banned_imports</code> в <code>package.json</code> вместе с модулем-заменой. Glyph отклонит такой импорт в любом другом месте с ошибкой <code>E0115</code>. Её подсказка называет вашу обёртку. Проверка работает в <code>glyph check</code>, <code>glyph build</code>, редакторе и MCP-сервере."
+    },
+    {
+      "id": "h-060ae7a5",
+      "kind": "html",
+      "en": "glyph check",
+      "tr": "glyph check"
+    },
+    {
+      "id": "h-08dabcbc",
+      "kind": "html",
+      "en": "<span>The rule lives in the project's own manifest, and the error says what to write instead.</span>",
+      "tr": "<span>Правило хранится в манифесте самого проекта, а ошибка говорит, что написать вместо этого.</span>"
+    },
+    {
+      "id": "h-b8bda68d",
+      "kind": "html",
+      "en": "Why it matters",
+      "tr": "Почему это важно"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "Ссылка на этот раздел"
+    },
+    {
+      "id": "h-ee626eb8",
+      "kind": "html",
+      "en": "Most codebases have a few libraries that are meant to be used one way. The HTTP client goes through a wrapper that retries and attaches auth. The database driver goes through the query layer. Raw file access goes through a storage module so tests can swap it.",
+      "tr": "В большинстве кодовых баз есть несколько библиотек, которые нужно использовать определённым способом. HTTP-клиент вызывается через обёртку, которая делает повторы и добавляет авторизацию. Драйвер базы данных вызывается через слой запросов. Доступ к файлам идёт через модуль хранилища, чтобы тесты могли его подменить."
+    },
+    {
+      "id": "h-fdaa395a",
+      "kind": "html",
+      "en": "A person learns this in their first code review. An agent doesn't. It has seen a thousand projects call <code>axios</code> directly, so that is what it writes, and the result compiles, passes the tests and skips the retry logic. A ban turns the convention into a compile error the agent reads in the same loop as any other.",
+      "tr": "Человек узнаёт это на первом код-ревью. Агент нет. Он видел тысячу проектов, которые вызывают <code>axios</code> напрямую, и пишет так же. Результат компилируется, проходит тесты и обходит логику повторов. Запрет превращает соглашение в ошибку компиляции. Агент читает её в том же цикле, что и любую другую."
+    },
+    {
+      "id": "h-72464c5d",
+      "kind": "html",
+      "en": "What you write",
+      "tr": "Что вы пишете"
+    },
+    {
+      "id": "h-f1ab3a0a",
+      "kind": "html",
+      "en": "Each entry maps a banned import path to the replacement, with an optional reason and an optional list of modules that may still use it.",
+      "tr": "Каждая запись сопоставляет запрещённый путь импорта с заменой. К ней можно добавить причину и список модулей, которым он всё ещё разрешён."
+    },
+    {
+      "id": "h-4056b589",
+      "kind": "html",
+      "en": "<b>A key covers what is under it</b><code>axios</code> bans <code>axios/lib/core</code> too, and does not ban <code>axios-retry</code>. A key can be an npm package, a <code>std/</code> module or a module of your own.",
+      "tr": "<b>Ключ покрывает всё, что под ним</b><code>axios</code> запрещает и <code>axios/lib/core</code>, но не <code>axios-retry</code>. Ключом может быть npm-пакет, модуль <code>std/</code> или ваш собственный модуль."
+    },
+    {
+      "id": "h-f64a668b",
+      "kind": "html",
+      "en": "<b>The wrapper may use it</b>The module <code>use</code> names can always import the banned path. <code>allow_in</code> adds others, and an entry ending in <code>/</code> covers a directory.",
+      "tr": "<b>Обёртке можно</b>Модуль, указанный в <code>use</code>, всегда может импортировать запрещённый путь. <code>allow_in</code> добавляет другие модули. Запись, оканчивающаяся на <code>/</code>, покрывает каталог."
+    },
+    {
+      "id": "h-c097ec49",
+      "kind": "html",
+      "en": "<b>The help says what to do</b>It names the replacement and the query that lists what it exports. It doesn't mention <code>allow_in</code>, because telling the agent how to lift the ban would defeat it.",
+      "tr": "<b>Подсказка говорит, что делать</b>Она называет замену и запрос, который перечисляет её экспорты. Она не упоминает <code>allow_in</code>: объяснять агенту, как снять запрет, значит сделать запрет бесполезным."
+    },
+    {
+      "id": "h-45b0e38c",
+      "kind": "html",
+      "en": "The escape hatch is covered",
+      "tr": "Обходной путь тоже закрыт"
+    },
+    {
+      "id": "h-556b7061",
+      "kind": "html",
+      "en": "<code>extern_ts</code> lets a module drop into raw TypeScript, which makes it the obvious way around a ban. The same specifier quoted inside an <code>extern_ts</code> body is <code>E0115</code> as well:",
+      "tr": "<code>extern_ts</code> позволяет модулю перейти на чистый TypeScript, поэтому это очевидный способ обойти запрет. Тот же спецификатор в кавычках внутри тела <code>extern_ts</code> тоже даёт <code>E0115</code>:"
+    },
+    {
+      "id": "h-e884775c",
+      "kind": "html",
+      "en": "When the package isn't installed either, <code>E0115</code> is the only error. The usual \"unresolved import\" would tell the agent to install it, which is the wrong advice.",
+      "tr": "Если пакет к тому же не установлен, <code>E0115</code> остаётся единственной ошибкой. Обычная ошибка «unresolved import» посоветовала бы агенту установить пакет, а это неверный совет."
+    },
+    {
+      "id": "h-bfaf58db",
+      "kind": "html",
+      "en": "Typos fail loudly",
+      "tr": "Опечатки не проходят молча"
+    },
+    {
+      "id": "h-ad56a1a7",
+      "kind": "html",
+      "en": "The <code>glyph</code> key is a closed schema. An unknown key or field is error <code>E0116</code>, reported in <code>package.json</code> at the key with its JSON path, so <code>banned_import</code> or <code>alow_in</code> can't switch a policy off without anyone noticing.",
+      "tr": "Ключ <code>glyph</code> имеет закрытую схему. Неизвестный ключ или поле даёт ошибку <code>E0116</code>. Она указывает на ключ в <code>package.json</code> и его путь в JSON. Поэтому <code>banned_import</code> или <code>alow_in</code> не могут незаметно отключить политику."
+    },
+    {
+      "id": "h-9b374214",
+      "kind": "html",
+      "en": "A <code>use</code> that names no module, a <code>use</code> that is itself banned, and an <code>allow_in</code> entry naming a module that doesn't exist are all <code>E0116</code> too. The full reference is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md\">configuration guide</a>.",
+      "tr": "<code>use</code>, который не называет модуль, <code>use</code>, который сам запрещён, и запись <code>allow_in</code> с несуществующим модулем тоже дают <code>E0116</code>. Полный справочник есть в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md\">руководстве по конфигурации</a>."
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "Текущее состояние"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "Уже работает"
+    },
+    {
+      "id": "h-aa85cfd0",
+      "kind": "html",
+      "en": "<code>E0115</code> and <code>E0116</code> in <code>glyph check</code>, <code>glyph build</code>, the language server and the MCP <code>glyph_diagnostics</code> tool.",
+      "tr": "<code>E0115</code> и <code>E0116</code> в <code>glyph check</code>, <code>glyph build</code>, языковом сервере и MCP-инструменте <code>glyph_diagnostics</code>."
+    },
+    {
+      "id": "h-b95f5798",
+      "kind": "html",
+      "en": "The editor and the MCP server re-read <code>package.json</code> when it changes, with no restart.",
+      "tr": "Редактор и MCP-сервер перечитывают <code>package.json</code> при изменении, без перезапуска."
+    },
+    {
+      "id": "h-77df5ff0",
+      "kind": "html",
+      "en": "A nested project with its own marker is governed by its own key. Bans are not inherited.",
+      "tr": "Вложенный проект со своим маркером подчиняется своему ключу. Запреты не наследуются."
+    },
+    {
+      "id": "h-c647197d",
+      "kind": "html",
+      "en": "Where it stops",
+      "tr": "Где он останавливается"
+    },
+    {
+      "id": "h-ffe0d171",
+      "kind": "html",
+      "en": "A specifier computed inside raw TypeScript (<code>extern_ts(\"require(name)\")</code>) isn't seen. <code>grep extern_ts</code> is how to review those.",
+      "tr": "Спецификатор, вычисленный внутри чистого TypeScript (<code>extern_ts(\"require(name)\")</code>), не виден. Такие места проверяют через <code>grep extern_ts</code>."
+    },
+    {
+      "id": "h-e67ba94d",
+      "kind": "html",
+      "en": "Hand-written <code>.ts</code> files in a hybrid project, and npm code importing the package itself, are outside what Glyph compiles.",
+      "tr": "Рукописные файлы <code>.ts</code> в гибридном проекте и npm-код, который сам импортирует пакет, Glyph не компилирует."
+    },
+    {
+      "id": "h-a350b06a",
+      "kind": "html",
+      "en": "A <code>package.json</code> that doesn't parse isn't a project marker, so its bans don't apply. Making that an error is filed.",
+      "tr": "<code>package.json</code>, который не парсится, не считается маркером проекта, поэтому его запреты не действуют. Задача сделать это ошибкой заведена."
+    },
+    {
+      "id": "h-4e60e758",
+      "kind": "html",
+      "en": "No query lists a project's bans yet; an agent reads <code>package.json</code> or meets them as <code>E0115</code>. A query verb is filed.",
+      "tr": "Запроса, который перечисляет запреты проекта, пока нет. Агент читает <code>package.json</code> или встречает их как <code>E0115</code>. Задача на такой запрос заведена."
+    }
+  ]
+}

@@ -1800,11 +1800,14 @@ pub fn const_binding_ty(value: &Expr, initializer: Ty, tm: &TypeMap) -> Ty {
             .all(|a| matches!(&a.body, MatchArmBody::Expr(e) if scalar(e))),
         e => scalar(e),
     };
-    if keeps_literal {
+    let ty = if keeps_literal {
         initializer
     } else {
         widen_fresh(value, initializer, tm)
-    }
+    };
+    // An integer literal inside an object or array literal is a `number`
+    // here too, and through each arm of a `match` (D31, record 256).
+    widen_int_literals_in(value, ty, tm, true)
 }
 
 impl Assigner<'_> {
@@ -2990,6 +2993,8 @@ impl Assigner<'_> {
             }
             if !keeps && matches!(v, Expr::Object { .. } | Expr::Array { .. }) {
                 t = widen_fresh(v, t, self.tm);
+            }
+            if !keeps && matches!(v, Expr::Object { .. } | Expr::Array { .. } | Expr::Match { .. }) {
                 t = self.widen_int_literals(v, t);
             }
             values_joined = Some(match values_joined {
@@ -4701,6 +4706,7 @@ impl Assigner<'_> {
                     {
                         let written = sql_query::render_call(callee, args);
                         self.written_literal_calls.insert(*span, written);
+                        self.tm.insert_literal_bound_call(*span);
                     }
                     // D51: calling an async callee starts it and hands back a
                     // pending value, which is what the emitted `Promise<T>`
@@ -12632,56 +12638,7 @@ impl Assigner<'_> {
     /// with `I: int` stays `{ n: int }`. A bare literal or call at the top is
     /// left to the rules that read those (`let i = 0`, G658).
     fn widen_int_literals(&self, value: &Expr, ty: Ty) -> Ty {
-        self.widen_int_literals_at(value, ty, true)
-    }
-
-    fn widen_int_literals_at(&self, value: &Expr, ty: Ty, top: bool) -> Ty {
-        match (value, &ty) {
-            (Expr::Number { .. } | Expr::Unary { .. }, Ty::Prim(Primitive::Int))
-                if !top && produces_fresh_literal(value) =>
-            {
-                Ty::Prim(Primitive::Number)
-            }
-            (Expr::Call { span, .. }, Ty::Prim(Primitive::Int))
-                if !top && self.written_literal_calls.contains_key(span) =>
-            {
-                Ty::Prim(Primitive::Number)
-            }
-            (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => {
-                Ty::Record {
-                    fields: fields
-                        .iter()
-                        .zip(recorded.iter())
-                        .map(|(written, field)| match written {
-                            ObjectField::KeyValue { value, .. } => RecordField {
-                                ty: self.widen_int_literals_at(value, field.ty.clone(), false),
-                                ..field.clone()
-                            },
-                            ObjectField::Spread { .. } => field.clone(),
-                        })
-                        .collect(),
-                }
-            }
-            (Expr::Array { elements, .. }, Ty::App { base, args }) if args.len() == 1 && !elements.is_empty() => {
-                let mut joined: Option<Ty> = None;
-                for el in elements {
-                    let ArrayElem::Expr(e) = el else { return ty };
-                    let t = self.widen_int_literals_at(e, self.tm.get(e.span()).clone(), false);
-                    joined = Some(match joined {
-                        None => t,
-                        Some(prev) => join_ty(&prev, &t),
-                    });
-                }
-                match joined {
-                    Some(j) if !j.is_unknown() && j != args[0] && widen_int(&j) == widen_int(&args[0]) => Ty::App {
-                        base: base.clone(),
-                        args: vec![j],
-                    },
-                    _ => ty,
-                }
-            }
-            _ => ty,
-        }
+        widen_int_literals_in(value, ty, self.tm, true)
     }
 
     /// Whether a parameter type mentions one of the call's type parameters
@@ -15780,6 +15737,69 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
         widen_int(&widen_literals(&ty))
     } else {
         ty
+    }
+}
+
+/// The body of `Assigner::widen_int_literals`, free of the walk so the
+/// `const` rule (`const_binding_ty`), which holds only a finished `TypeMap`,
+/// applies the same widening. At the top of the value (`top`), a `match` is
+/// read through each arm its value ends in (record 256), and a bare literal
+/// or call is left to the rules that read those.
+fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
+    match (value, &ty) {
+        (Expr::Number { .. } | Expr::Unary { .. }, Ty::Prim(Primitive::Int)) if !top && produces_fresh_literal(value) => {
+            Ty::Prim(Primitive::Number)
+        }
+        (Expr::Call { span, .. }, Ty::Prim(Primitive::Int)) if !top && tm.is_literal_bound_call(*span) => {
+            Ty::Prim(Primitive::Number)
+        }
+        (Expr::Match { arms, .. }, _) if top => {
+            let mut joined: Option<Ty> = None;
+            for a in arms {
+                let MatchArmBody::Expr(e) = &a.body else { return ty };
+                let t = widen_int_literals_in(e, tm.get(e.span()).clone(), tm, true);
+                joined = Some(match joined {
+                    None => t,
+                    Some(prev) => join_ty(&prev, &t),
+                });
+            }
+            match joined {
+                Some(j) if !j.is_unknown() && j != ty && widen_int(&j) == widen_int(&ty) => j,
+                _ => ty,
+            }
+        }
+        (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => Ty::Record {
+            fields: fields
+                .iter()
+                .zip(recorded.iter())
+                .map(|(written, field)| match written {
+                    ObjectField::KeyValue { value, .. } => RecordField {
+                        ty: widen_int_literals_in(value, field.ty.clone(), tm, false),
+                        ..field.clone()
+                    },
+                    ObjectField::Spread { .. } => field.clone(),
+                })
+                .collect(),
+        },
+        (Expr::Array { elements, .. }, Ty::App { base, args }) if args.len() == 1 && !elements.is_empty() => {
+            let mut joined: Option<Ty> = None;
+            for el in elements {
+                let ArrayElem::Expr(e) = el else { return ty };
+                let t = widen_int_literals_in(e, tm.get(e.span()).clone(), tm, false);
+                joined = Some(match joined {
+                    None => t,
+                    Some(prev) => join_ty(&prev, &t),
+                });
+            }
+            match joined {
+                Some(j) if !j.is_unknown() && j != args[0] && widen_int(&j) == widen_int(&args[0]) => Ty::App {
+                    base: base.clone(),
+                    args: vec![j],
+                },
+                _ => ty,
+            }
+        }
+        _ => ty,
     }
 }
 

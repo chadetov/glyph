@@ -469,11 +469,11 @@ Inferred types
 
 Library
 
-- `string` indexes UTF-16 code units, and no `chars` or `char_at` is planned
+- `string` indexes UTF-16 code units, and there is no `chars`
 
   **Details**
 
-  On the library side, `string` indexes UTF-16 code units the way `len` and `split` always have, and that is settled: there is no `chars` or `char_at` and none is planned, because a returned surrogate half looks like a character right up to the point where it's written out. Encode with `encoding.hex_encode` and read two hex digits at a time.
+  On the library side, `string` indexes UTF-16 code units the way `len` and `split` always have. `string.char_at` and `string.code_point_at` return the whole code point that starts at an index, or `None` when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with `encoding.hex_encode` and read two hex digits at a time.
 
 - `captures_all` gives no offsets; `fs.read_dir` keeps the OS's order
 

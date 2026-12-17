@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "ko",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b>줄 끝의 <code>\\r</code>는 제거되므로 CRLF 파일과 LF 파일이 같은 줄을 주고, Windows 입력에서 보이지 않는 문자를 디버깅할 일이 없습니다."
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>마지막 줄바꿈 없음</b>마지막 줄바꿈 없이 끝나는 입력도 <code>None</code> 전에 마지막 줄을 한 번 돌려주므로, 줄바꿈으로 끝나지 않는 파일의 마지막 행이 조용히 버려지지 않습니다."
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>마지막 줄바꿈 없음</b>마지막 줄바꿈 없이 끝나는 입력도 <code>None</code> 전에 마지막 줄을 한 번 돌려주므로, 줄바꿈으로 끝나지 않는 파일의 마지막 행이 조용히 버려지지 않습니다."
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "<code>read_line</code> 다음에 <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code>은 같은 버퍼를 비우므로 둘을 함께 쓸 수 있습니다. 헤더에 <code>read_line</code>을 쓰고 본문에 <code>read_to_string</code>을 쓰면 두 번째 사본이나 빈 문자열이 아니라 나머지를 받습니다. 먼저 호출하면 여전히 stdin 전체를 반환합니다."
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code>은 같은 버퍼를 비우므로 둘을 함께 쓸 수 있습니다. 헤더에 <code>read_line</code>을 쓰고 본문에 <code>read_to_string</code>을 쓰면 두 번째 사본이나 빈 문자열이 아니라 나머지를 받습니다. 먼저 호출하면 여전히 stdin 전체를 반환합니다."
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "헤더 한 줄, 그다음 본문"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "파이프로 넘긴 200,000줄을 세는 데 약 20ms가 걸리므로, 한 줄씩 읽는다고 처리량을 희생하지 않습니다."
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "파이프로 넘긴 200,000줄을 세는 데 약 20ms가 걸리므로, 한 줄씩 읽는다고 처리량을 희생하지 않습니다."
     },
     {
       "id": "h-b55f380c",

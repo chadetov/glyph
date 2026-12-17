@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "zh-cn",
-  "source_hash": "70d5051a79f9a8b6",
+  "source_hash": "85e7284a81c3934f",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "链接到本节"
     },
     {
-      "id": "h-ff6f4a0b",
+      "id": "h-48234111",
       "kind": "html",
-      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
-      "tr": "在编辑器不理解的语言里写代码，感觉像是在倒退，早期这确实是合理的抱怨。现在不是了：编辑器提供现代的便利功能，报错的写法是为了教会你，而不只是拒绝你。"
+      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
+      "tr": "",
+      "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
+      "was_tr": "在编辑器不理解的语言里写代码，感觉像是在倒退，早期这确实是合理的抱怨。现在不是了：编辑器提供现代的便利功能，报错的写法是为了教会你，而不只是拒绝你。"
     },
     {
       "id": "h-0fcb8516",
@@ -197,10 +199,12 @@
       "tr": "重命名是完整的：重命名一个模块级声明，会修改它的定义、每一处引用，以及工作区中每个导入它的模块的 <code>import</code> 绑定，并且在改动任何东西之前先检查新名字（必须是真正的标识符，而不是关键字）。"
     },
     {
-      "id": "h-81aa15e1",
+      "id": "h-566728ca",
       "kind": "html",
-      "en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
-      "tr": "有两个限制值得了解：跨文件索引在每次请求时重建，而不是缓存（对普通项目没问题，以后值得加速）；当前无法解析的文件会被跳过，所以重命名不会触及本身已经损坏的文件里的引用。"
+      "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
+      "tr": "",
+      "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
+      "was_tr": "有两个限制值得了解：跨文件索引在每次请求时重建，而不是缓存（对普通项目没问题，以后值得加速）；当前无法解析的文件会被跳过，所以重命名不会触及本身已经损坏的文件里的引用。"
     },
     {
       "id": "h-40429184",
@@ -209,10 +213,12 @@
       "tr": "错误信息"
     },
     {
-      "id": "h-f4269bfb",
+      "id": "h-d7122f79",
       "kind": "html",
-      "en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "我们正是在智能体和新手最容易绊倒的地方改进了报错信息：写 <code>if</code> 时现在会指引你使用 <code>match</code>，而不是笼统的&ldquo;意外的 token&rdquo;；参数数量错误、不穷尽的 <code>match</code>、拼错的变体，各自都有带错误码、可修复的报错。"
+      "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "tr": "",
+      "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "was_tr": "我们正是在智能体和新手最容易绊倒的地方改进了报错信息：写 <code>if</code> 时现在会指引你使用 <code>match</code>，而不是笼统的&ldquo;意外的 token&rdquo;；参数数量错误、不穷尽的 <code>match</code>、拼错的变体，各自都有带错误码、可修复的报错。"
     },
     {
       "id": "h-399b9dab",
@@ -239,10 +245,12 @@
       "tr": "每次构建都会在每个 <code>.ts</code> 旁边附上一个标准的 v3 source map（嵌入了 Glyph 源码），所以能串联 source map 的调试器或打包工具会定位回你的 <code>.glyph</code> 行号。"
     },
     {
-      "id": "h-7391441b",
+      "id": "h-c70409c8",
       "kind": "html",
-      "en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "还有一点没覆盖到：<code>glyph run</code> 自身的崩溃堆栈仍然打印 <code>.ts</code> 的行，因为 <code>tsx</code> 不会把 source map 串过它的转换。下一步就是重新映射这个堆栈。"
+      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "tr": "",
+      "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "was_tr": "还有一点没覆盖到：<code>glyph run</code> 自身的崩溃堆栈仍然打印 <code>.ts</code> 的行，因为 <code>tsx</code> 不会把 source map 串过它的转换。下一步就是重新映射这个堆栈。"
     },
     {
       "id": "h-9ee5583f",
@@ -251,10 +259,12 @@
       "tr": "不运行就问&ldquo;这能编译吗？&rdquo;"
     },
     {
-      "id": "h-0084ac49",
+      "id": "h-3f38b725",
       "kind": "html",
-      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
-      "tr": "<code>glyph check path.glyph</code> 对单个文件或整个目录做类型检查，然后退出。它不会往你的目录树里写任何东西，这是 <code>glyph run</code> 无法保证的，而 <code>glyph build</code> 根本不会这样做（它拒绝任何不是目录的参数）。"
+      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
+      "tr": "",
+      "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
+      "was_tr": "<code>glyph check path.glyph</code> 对单个文件或整个目录做类型检查，然后退出。它不会往你的目录树里写任何东西，这是 <code>glyph run</code> 无法保证的，而 <code>glyph build</code> 根本不会这样做（它拒绝任何不是目录的参数）。"
     },
     {
       "id": "h-2b44d12c",
@@ -287,10 +297,12 @@
       "tr": "它运行的流水线和构建相同，包括对生成的 TypeScript 运行 <code>tsc --strict</code>，输出到一个退出时会删除的临时目录。想要快速得到答案时，<code>--no-tsc</code> 会在 Glyph 阶段之后停止；<code>--json</code> 给智能体提供和 <code>glyph build --json</code> 相同格式的诊断。文件会在它所在目录的上下文中检查，所以有问题的同级文件仍然会让检查失败。你的 <code>@example</code> 和 <code>@doc @run</code> 测试也在这里运行，与 <code>glyph build</code> 使用的是同一道关卡，所以检查不可能对一棵构建会失败的目录树报告通过；如果你想要一个不执行任何代码的答案，<code>--no-test</code> 会跳过它们。"
     },
     {
-      "id": "h-ee530faa",
+      "id": "h-306703ec",
       "kind": "html",
-      "en": "The transcript doesn't lie to you either",
-      "tr": "终端输出也不会骗你"
+      "en": "The transcript matches the result",
+      "tr": "",
+      "was_en": "The transcript doesn't lie to you either",
+      "was_tr": "终端输出也不会骗你"
     },
     {
       "id": "h-2dd69876",
@@ -329,10 +341,12 @@
       "tr": "对于循环中的智能体"
     },
     {
-      "id": "h-39af60f1",
+      "id": "h-c791437a",
       "kind": "html",
-      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
-      "tr": "<code>glyph build --json</code> 把每条诊断输出为结构化 JSON：稳定的错误码、严重程度、信息、文件、从 1 开始的行/列范围，以及帮助和注释，其中包括映射到你的 Glyph 源码上的 <code>tsc</code> 错误。智能体直接读取并据此行动，而不用从终端文本里抓取。"
+      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
+      "tr": "",
+      "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
+      "was_tr": "<code>glyph build --json</code> 把每条诊断输出为结构化 JSON：稳定的错误码、严重程度、信息、文件、从 1 开始的行/列范围，以及帮助和注释，其中包括映射到你的 Glyph 源码上的 <code>tsc</code> 错误。智能体直接读取并据此行动，而不用从终端文本里抓取。"
     },
     {
       "id": "h-327a87a9",
@@ -347,10 +361,12 @@
       "tr": "对于交互式智能体，除了批量诊断还有更多：<a href=\"/mcp/\"><code>glyph mcp</code></a> 通过 stdio 运行一个 Model Context Protocol 服务器（同一个二进制文件，与编辑器使用相同的分析），把语言服务器的查询作为 MCP 工具提供。智能体可以询问一个文件的诊断、某个位置的类型、一个名字在哪里定义（会跟随导入）、某个符号在整个项目中的每一处引用，或者进行符号搜索，不需要运行完整构建，也不需要读遍每个文件。"
     },
     {
-      "id": "h-70b14055",
+      "id": "h-304432b5",
       "kind": "html",
-      "en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
-      "tr": "它是同一个纯分析层之上的薄适配层，而不是第二套实现，所以不会和编译器、编辑器看到的内容产生偏差。"
+      "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
+      "tr": "",
+      "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
+      "was_tr": "它是同一个纯分析层之上的薄适配层，而不是第二套实现，所以不会和编译器、编辑器看到的内容产生偏差。"
     },
     {
       "id": "h-6bb01c84",
@@ -365,10 +381,12 @@
       "tr": "Glyph 有一个警告级别，用来标出无用的代码而不让构建失败：<em>未使用的导入</em>（<code>E0106</code>）、<em>未使用的</em> <code>let</code>（<code>E0107</code>，以 <code>_</code> 开头的名字除外），以及 <code>return</code>/<code>break</code>/<code>continue</code> 之后的<em>不可达代码</em>（<code>E0108</code>）。"
     },
     {
-      "id": "h-50a086a5",
+      "id": "h-52c22967",
       "kind": "html",
-      "en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "它们让模块保持如实：一个无用的导入正是那种损害可检索性的噪音，会让读者去寻找代码实际上并不存在的依赖。警告会出现在同样的渲染输出和 <code>--json</code> 输出中，以严重程度标记，并且仍然会生成 TypeScript。"
+      "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "tr": "",
+      "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "was_tr": "它们让模块保持如实：一个无用的导入正是那种损害可检索性的噪音，会让读者去寻找代码实际上并不存在的依赖。警告会出现在同样的渲染输出和 <code>--json</code> 输出中，以严重程度标记，并且仍然会生成 TypeScript。"
     },
     {
       "id": "h-b55f380c",
@@ -437,16 +455,20 @@
       "tr": "正在进行"
     },
     {
-      "id": "h-c337dcaa",
+      "id": "h-5e5b598d",
       "kind": "html",
-      "en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
-      "tr": "缓存跨文件索引，而不是每次请求都重建（在大型目录树上能提速）。"
+      "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
+      "tr": "",
+      "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
+      "was_tr": "缓存跨文件索引，而不是每次请求都重建（在大型目录树上能提速）。"
     },
     {
-      "id": "h-fd729464",
+      "id": "h-7b5f904b",
       "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
-      "tr": "重新映射 <code>glyph run</code> 自身的崩溃堆栈：由于 <code>tsx</code> 不会把生成的 source map 串过它的转换，这个堆栈仍然指向生成的 <code>.ts</code>，而不是你的 <code>.glyph</code>。"
+      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
+      "tr": "",
+      "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
+      "was_tr": "重新映射 <code>glyph run</code> 自身的崩溃堆栈：由于 <code>tsx</code> 不会把生成的 source map 串过它的转换，这个堆栈仍然指向生成的 <code>.ts</code>，而不是你的 <code>.glyph</code>。"
     }
   ]
 }

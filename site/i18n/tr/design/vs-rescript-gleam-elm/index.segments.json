@@ -2,21 +2,19 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-rescript-gleam-elm/index.html",
   "locale": "tr",
-  "source_hash": "befabb9e22feb3a9",
+  "source_hash": "26078ce1e84e9055",
   "segments": [
     {
       "id": "title",
       "kind": "title",
       "en": "TypeScript alternatives compared: Flow, ReScript, Elm · Glyph",
-      "tr": "TypeScript alternatiflerinin karşılaştırması: Flow, ReScript, Elm · Glyph",
-      "was_tr": "Neden ReScript, Gleam ya da Elm değil? · Glyph"
+      "tr": "TypeScript alternatiflerinin karşılaştırması: Flow, ReScript, Elm · Glyph"
     },
     {
       "id": "description",
       "kind": "description",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side: output, npm use, JSON at run time, best fit. Glyph is one row.",
-      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart ve Kotlin/JS yan yana: çıktı, npm kullanımı, çalışma zamanında JSON, en uygun kullanım. Glyph bir satır.",
-      "was_tr": "JavaScript'e derlenen, Glyph'ten daha eski ve kendini daha çok kanıtlamış üç tipli dil. Her birinin önde olduğu yerler ve Glyph'in farklı yaptığı dört şey."
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart ve Kotlin/JS yan yana: çıktı, npm kullanımı, çalışma zamanında JSON, en uygun kullanım. Glyph bir satır."
     },
     {
       "id": "ns.heading",
@@ -94,57 +92,43 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "TypeScript alternatiflerinin karşılaştırması",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "Neden ReScript, Gleam ya da Elm değil?"
+      "tr": "TypeScript alternatiflerinin karşılaştırması"
     },
     {
       "id": "h-6a074b85",
       "kind": "html",
       "en": "The alternatives come in three kinds. Some check plain JavaScript and leave it JavaScript: JSDoc with <code>@ts-check</code>, and Flow. Some are separate languages that compile to JavaScript: ReScript, Elm, PureScript, Gleam, and Reason with Melange. Some are general languages with a JavaScript target: Dart and Kotlin/JS. Glyph is none of these. It compiles to TypeScript source, so the output is ordinary <code>.ts</code> that <code>tsc</code> checks and that you keep if you stop using Glyph.",
-      "tr": "Alternatifler üç türe ayrılıyor. Bazıları düz JavaScript'i kontrol eder ve onu JavaScript olarak bırakır: <code>@ts-check</code> ile JSDoc ve Flow. Bazıları JavaScript'e derlenen ayrı dillerdir: ReScript, Elm, PureScript, Gleam ve Melange ile Reason. Bazıları da JavaScript hedefi olan genel amaçlı dillerdir: Dart ve Kotlin/JS. Glyph bunların hiçbiri değil. TypeScript kaynak koduna derlenir; yani çıktı, <code>tsc</code>'nin kontrol ettiği ve Glyph'i kullanmayı bırakırsanız elinizde kalan sıradan <code>.ts</code> dosyalarıdır.",
-      "was_en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
-      "was_tr": "Üçü de JavaScript'e derlenen tipli diller ve üçü de Glyph'ten daha eski, daha yaygın kullanılan ve daha oturmuş. Yeni bir kod tabanı için dil seçiyorsanız ve TypeScript'e yakın kalmanız gerekmiyorsa, önce onlara bakmaya değer. Glyph'in farkları daha dar: JavaScript yerine TypeScript kaynak kodu üretir, npm paketlerini kendi <code>.d.ts</code>'lerinden gelen tiplerle import eder, tiplerinizden çalışma zamanı validator'ları üretir ve derleyicisi bir ajan için etki sorgularını yanıtlar."
+      "tr": "Alternatifler üç türe ayrılıyor. Bazıları düz JavaScript'i kontrol eder ve onu JavaScript olarak bırakır: <code>@ts-check</code> ile JSDoc ve Flow. Bazıları JavaScript'e derlenen ayrı dillerdir: ReScript, Elm, PureScript, Gleam ve Melange ile Reason. Bazıları da JavaScript hedefi olan genel amaçlı dillerdir: Dart ve Kotlin/JS. Glyph bunların hiçbiri değil. TypeScript kaynak koduna derlenir; yani çıktı, <code>tsc</code>'nin kontrol ettiği ve Glyph'i kullanmayı bırakırsanız elinizde kalan sıradan <code>.ts</code> dosyalarıdır."
     },
     {
       "id": "h-0179e277",
       "kind": "html",
       "en": "Last checked on 2026-12-11, against each project's own documentation and against Glyph 0.1.229. Every cell below links to the page it comes from; \"not documented\" means the pages read do not say, not that the feature is missing.",
-      "tr": "Son kontrol 2026-12-11'de, her projenin kendi dokümantasyonuna ve Glyph 0.1.229'a karşı yapıldı. Aşağıdaki her hücre bilginin alındığı sayfaya bağlanıyor; \"belgelenmemiş\", özelliğin olmadığı anlamına gelmez, okunan sayfaların bundan söz etmediği anlamına gelir.",
-      "was_en": "How each describes itself",
-      "was_tr": "Her biri kendini nasıl tanımlıyor"
+      "tr": "Son kontrol 2026-12-11'de, her projenin kendi dokümantasyonuna ve Glyph 0.1.229'a karşı yapıldı. Aşağıdaki her hücre bilginin alındığı sayfaya bağlanıyor; \"belgelenmemiş\", özelliğin olmadığı anlamına gelmez, okunan sayfaların bundan söz etmediği anlamına gelir."
     },
     {
       "id": "h-45aaacba",
       "kind": "html",
       "en": "Option",
-      "tr": "Seçenek",
-      "was_en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
-      "was_tr": "ReScript'in ana sayfası \"JavaScript Made Simple for Humans and AI\" ve \"Types &gt; Vibes\" ile açılıyor ve dilin \"compiles to clean, efficient JavaScript\" olduğunu, \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" sunduğunu söylüyor. \"automatically generate TypeScript types\" seçeneği de sunuyor (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)."
+      "tr": "Seçenek"
     },
     {
       "id": "h-1f36becc",
       "kind": "html",
       "en": "What it is",
-      "tr": "Nedir",
-      "was_en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
-      "was_tr": "Gleam'in ana sayfası onu \"a friendly language for building type-safe systems that scale\" olarak, \"No null values, no exceptions, clear error messages\" ile tanımlıyor. Erlang VM üzerinde çalışıyor, \"can additionally compile to JavaScript\" ve \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>)."
+      "tr": "Nedir"
     },
     {
       "id": "h-b2439bcb",
       "kind": "html",
       "en": "Output",
-      "tr": "Çıktı",
-      "was_en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
-      "was_tr": "Elm'in ana sayfası \"reliable web applications\" için \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" tanımını yapıyor ve Elm'in \"detects all API changes automatically\" ederek \"guarantee that every single Elm package follows semantic versioning\" sağladığını söylüyor (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)."
+      "tr": "Çıktı"
     },
     {
       "id": "h-0350139c",
       "kind": "html",
       "en": "Using an npm package",
-      "tr": "Bir npm paketini kullanmak",
-      "was_en": "These quotes were read on 2026-11-19.",
-      "was_tr": "Bu alıntılar 2026-11-19'da okundu."
+      "tr": "Bir npm paketini kullanmak"
     },
     {
       "id": "h-4a1bcf63",
@@ -708,9 +692,7 @@
       "id": "h-a12e4d54",
       "kind": "html",
       "en": "The other options",
-      "tr": "Diğer seçenekler",
-      "was_en": "ReScript, Gleam, Elm",
-      "was_tr": "ReScript, Gleam, Elm"
+      "tr": "Diğer seçenekler"
     },
     {
       "id": "h-25e271b6",
@@ -722,9 +704,7 @@
       "id": "h-2a09187b",
       "kind": "html",
       "en": "Years of production use. Elm's home page cites NoRedInk with 300k+ lines and no confusing runtime exception in production; Flutter runs on Dart; Flow has shipped past v0.346",
-      "tr": "Yıllarca production'da kullanım. Elm'in ana sayfası 300 bin+ satırla ve production'da kafa karıştırıcı bir çalışma zamanı exception'ı olmadan NoRedInk'i örnek veriyor; Flutter Dart üzerinde çalışıyor; Flow v0.346'yı geçti",
-      "was_en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
-      "was_tr": "Yıllarca production'da kullanım. ReScript'in ana sayfası bir şirket logoları duvarı gösteriyor; Elm'inki 300 bin+ satırla ve production'da kafa karıştırıcı tek bir çalışma zamanı exception'ı olmadan NoRedInk'i örnek veriyor"
+      "tr": "Yıllarca production'da kullanım. Elm'in ana sayfası 300 bin+ satırla ve production'da kafa karıştırıcı bir çalışma zamanı exception'ı olmadan NoRedInk'i örnek veriyor; Flutter Dart üzerinde çalışıyor; Flow v0.346'yı geçti"
     },
     {
       "id": "h-d39753e9",
@@ -778,17 +758,13 @@
       "id": "h-5d36aed8",
       "kind": "html",
       "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages; Flutter brings its own UI toolkit",
-      "tr": "Gleam \"compiler, build tool, formatter, editor integrations, and package manager all built in\" ile geliyor; Elm paketlerinde semantic versioning'i zorunlu tutuyor; Flutter kendi UI araç takımını getiriyor",
-      "was_en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
-      "was_tr": "Gleam \"compiler, build tool, formatter, editor integrations, and package manager all built in\" ile geliyor; Elm paketlerinde semantic versioning'i zorunlu tutuyor"
+      "tr": "Gleam \"compiler, build tool, formatter, editor integrations, and package manager all built in\" ile geliyor; Elm paketlerinde semantic versioning'i zorunlu tutuyor; Flutter kendi UI araç takımını getiriyor"
     },
     {
       "id": "h-9e47459b",
       "kind": "html",
       "en": "npm for packages; a VS Code extension on the Marketplace",
-      "tr": "Paketler için npm; Marketplace'te bir VS Code eklentisi",
-      "was_en": "npm for packages; the VS Code extension is built from source",
-      "was_tr": "Paketler için npm; VS Code eklentisi kaynak koddan build ediliyor"
+      "tr": "Paketler için npm; Marketplace'te bir VS Code eklentisi"
     },
     {
       "id": "h-27445f6a",
@@ -800,9 +776,7 @@
       "id": "h-6c5c5a02",
       "kind": "html",
       "en": "Gleam also runs on the Erlang VM; Dart compiles to WebAssembly as well as JavaScript; Kotlin shares code with Android, iOS and the JVM",
-      "tr": "Gleam ayrıca Erlang VM üzerinde de çalışıyor; Dart JavaScript'in yanı sıra WebAssembly'ye de derleniyor; Kotlin Android, iOS ve JVM ile kod paylaşıyor",
-      "was_en": "Gleam also runs on the Erlang VM",
-      "was_tr": "Gleam ayrıca Erlang VM üzerinde de çalışıyor"
+      "tr": "Gleam ayrıca Erlang VM üzerinde de çalışıyor; Dart JavaScript'in yanı sıra WebAssembly'ye de derleniyor; Kotlin Android, iOS ve JVM ile kod paylaşıyor"
     },
     {
       "id": "h-216bd394",
@@ -814,17 +788,13 @@
       "id": "h-24b31b4d",
       "kind": "html",
       "en": "No build step",
-      "tr": "Build adımı yok",
-      "was_en": "What Glyph does differently",
-      "was_tr": "Glyph'in farklı yaptıkları"
+      "tr": "Build adımı yok"
     },
     {
       "id": "h-b1ba4e5b",
       "kind": "html",
       "en": "JSDoc with <code>@ts-check</code> runs as written",
-      "tr": "<code>@ts-check</code> ile JSDoc yazıldığı gibi çalışır",
-      "was_en": "Each of these was run on Glyph 0.1.149 for this page.",
-      "was_tr": "Bunların her biri bu sayfa için Glyph 0.1.149 üzerinde çalıştırıldı."
+      "tr": "<code>@ts-check</code> ile JSDoc yazıldığı gibi çalışır"
     },
     {
       "id": "h-874a917a",
@@ -839,10 +809,12 @@
       "tr": "Glyph nereye oturuyor"
     },
     {
-      "id": "h-b6c7784a",
+      "id": "h-6277a698",
       "kind": "html",
-      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
-      "tr": "Glyph, TypeScript'in çıktısını ve ekosistemini korur, yazdığınız şeyi değiştirir: <code>any</code> ve cast içermeyen, TypeScript'i derleyicisinin yazdığı daha sıkı bir dil. Kodun büyük kısmını bir ajanın yazdığı ve insanların gözden geçirdiği kod tabanlarını hedefler. TypeScript'e derlenen bir dil aradıysanız bu onlardan biri; aşağıdaki dört örnek bunun pratikte ne anlama geldiğini gösteriyor."
+      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one. The four examples below show what that means.",
+      "tr": "",
+      "was_en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
+      "was_tr": "Glyph, TypeScript'in çıktısını ve ekosistemini korur, yazdığınız şeyi değiştirir: <code>any</code> ve cast içermeyen, TypeScript'i derleyicisinin yazdığı daha sıkı bir dil. Kodun büyük kısmını bir ajanın yazdığı ve insanların gözden geçirdiği kod tabanlarını hedefler. TypeScript'e derlenen bir dil aradıysanız bu onlardan biri; aşağıdaki dört örnek bunun pratikte ne anlama geldiğini gösteriyor."
     },
     {
       "id": "h-5e1055d5",
@@ -872,17 +844,13 @@
       "id": "h-8d190e75",
       "kind": "html",
       "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first, where ReScript, Gleam, PureScript, Melange, Dart and Kotlin/JS each have you declare the JavaScript side yourself. With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "tr": "Bir modül bir paketi adıyla import eder ve paketin <code>.d.ts</code>'i her kullanımı tipler. Önce yazılması gereken bir binding yoktur; ReScript, Gleam, PureScript, Melange, Dart ve Kotlin/JS'nin her birinde ise JavaScript tarafını kendiniz tanımlarsınız. <code>pg</code> ve <code>@types/pg</code> kuruluyken şu reddedilir:",
-      "was_en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "was_tr": "Bir modül bir paketi adıyla import eder ve paketin <code>.d.ts</code>'i her kullanımı tipler. Önce yazılması gereken bir binding yoktur. ReScript'te \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>) ve tipler ReScript tarafında tanımlanır. Gleam'in external'ları tip anotasyonu gerektirir ve derleyici \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm, JavaScript ile flag'ler, port'lar ve custom element'ler üzerinden konuşur (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). <code>pg</code> ve <code>@types/pg</code> kuruluyken şu reddedilir:"
+      "tr": "Bir modül bir paketi adıyla import eder ve paketin <code>.d.ts</code>'i her kullanımı tipler. Önce yazılması gereken bir binding yoktur; ReScript, Gleam, PureScript, Melange, Dart ve Kotlin/JS'nin her birinde ise JavaScript tarafını kendiniz tanımlarsınız. <code>pg</code> ve <code>@types/pg</code> kuruluyken şu reddedilir:"
     },
     {
       "id": "h-8232e95b",
       "kind": "html",
       "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, and the error is mapped back onto the Glyph line. Glyph's own checker does not read <code>.d.ts</code> files, so <code>glyph check --no-tsc</code>, the editor and the MCP tools pass this program, as the second run shows. React's hooks are the one exception: the checker types them from a table it holds. A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "tr": "Kod <code>TS2322</code>'dir, çünkü bir kütüphanenin değerlerini kontrol eden <code>tsc</code>'dir ve hata Glyph satırına geri eşlenir. Glyph'in kendi checker'ı <code>.d.ts</code> dosyalarını okumaz; bu yüzden ikinci çalıştırmanın gösterdiği gibi <code>glyph check --no-tsc</code>, editör ve MCP araçları bu programı geçirir. Tek istisna React'in hook'larıdır: checker onları elinde tuttuğu bir tablodan tipler. Bir <code>.d.ts</code>'ten import edilen tipin çalışma zamanı kontrolü de yoktur.",
-      "was_en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "was_tr": "Kod <code>TS2322</code>'dir, çünkü bir kütüphanenin değerlerini kontrol eden <code>tsc</code>'dir ve sonuç Glyph satırına geri eşlenir. Glyph'in kendi checker'ı bunları görmez; bu yüzden <code>glyph check --no-tsc</code>, editör ve MCP araçları bu hatayı kaçırır (G257). Bir <code>.d.ts</code>'ten import edilen tipin çalışma zamanı kontrolü de yoktur."
+      "tr": "Kod <code>TS2322</code>'dir, çünkü bir kütüphanenin değerlerini kontrol eden <code>tsc</code>'dir ve hata Glyph satırına geri eşlenir. Glyph'in kendi checker'ı <code>.d.ts</code> dosyalarını okumaz; bu yüzden ikinci çalıştırmanın gösterdiği gibi <code>glyph check --no-tsc</code>, editör ve MCP araçları bu programı geçirir. Tek istisna React'in hook'larıdır: checker onları elinde tuttuğu bir tablodan tipler. Bir <code>.d.ts</code>'ten import edilen tipin çalışma zamanı kontrolü de yoktur."
     },
     {
       "id": "h-7d263a14",
@@ -894,17 +862,13 @@
       "id": "h-a66c86c4",
       "kind": "html",
       "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. Elm and Gleam have you write a decoder for each shape, and ReScript's typed <code>JSON.parse</code> binding checks nothing.",
-      "tr": "Her record ve union, tanımından üretilen bir çalışma zamanı kontrolü taşır; bu yüzden veri eşleşmediğinde <code>json.parse&lt;User&gt;</code> <code>Err</code> döndürür. Elm ve Gleam'de her yapı için bir decoder yazarsınız, ReScript'in tipli <code>JSON.parse</code> binding'i ise hiçbir şeyi kontrol etmez.",
-      "was_en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
-      "was_tr": "Her record ve union, tanımından üretilen bir çalışma zamanı kontrolü taşır; bu yüzden veri eşleşmediğinde <code>json.parse&lt;User&gt;</code> <code>Err</code> döndürür. Elm'de her yapı için bir decoder yazarsınız ve rehberi \"the decoders people write end up working as a validation phase\" diye not düşer (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)."
+      "tr": "Her record ve union, tanımından üretilen bir çalışma zamanı kontrolü taşır; bu yüzden veri eşleşmediğinde <code>json.parse&lt;User&gt;</code> <code>Err</code> döndürür. Elm ve Gleam'de her yapı için bir decoder yazarsınız, ReScript'in tipli <code>JSON.parse</code> binding'i ise hiçbir şeyi kontrol etmez."
     },
     {
       "id": "h-e00a98a5",
       "kind": "html",
       "en": "The JSON has no <code>email</code>, so the program prints <code>refused</code> and exits 1.",
-      "tr": "JSON'da <code>email</code> yok, bu yüzden program <code>refused</code> yazdırır ve 1 ile çıkar.",
-      "was_en": "main.glyph: prints \"refused\", because the JSON has no email",
-      "was_tr": "main.glyph: JSON'da email olmadığı için \"refused\" yazdırır"
+      "tr": "JSON'da <code>email</code> yok, bu yüzden program <code>refused</code> yazdırır ve 1 ile çıkar."
     },
     {
       "id": "h-0b211920",
@@ -916,17 +880,13 @@
       "id": "h-681c6181",
       "kind": "html",
       "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. Here is a union with one <code>match</code> that ends in <code>else</code> and one that names every variant:",
-      "tr": "Bir düzenlemeden önce bir ajan, bir değişikliğin hangi yerlere ulaştığını MCP üzerinden (<code>glyph_impact</code>) ya da <code>glyph query impact</code> ile sorabilir. İşte biri <code>else</code> ile biten, diğeri her variant'ı adıyla sayan iki <code>match</code> içeren bir union:",
-      "was_en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
-      "was_tr": "Bir düzenlemeden önce bir ajan, bir değişikliğin hangi yerlere ulaştığını MCP üzerinden (<code>glyph_impact</code>) ya da <code>glyph query impact</code> ile sorabilir. Biri kapsamı tam bir <code>match</code>, diğeri <code>else</code> ile biten iki eşleşme içeren bir <code>Plan = Free | Pro | Team</code> union'ında, yeni bir variant hakkında sormak her yer için ayrı yanıt verir:"
+      "tr": "Bir düzenlemeden önce bir ajan, bir değişikliğin hangi yerlere ulaştığını MCP üzerinden (<code>glyph_impact</code>) ya da <code>glyph query impact</code> ile sorabilir. İşte biri <code>else</code> ile biten, diğeri her variant'ı adıyla sayan iki <code>match</code> içeren bir union:"
     },
     {
       "id": "h-6929c137",
       "kind": "html",
       "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. The <a href=\"/answers/impact/\">impact answer</a> walks through the rest of the output, and <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "tr": "İkinci yer değişiklikten sonra derlenemez; değişiklik yapıldığında bu derleyicilerin herhangi biri de bunu söylerdi. Birincisi derlenmeye devam eder ve yeni durumu kendi <code>else</code>'ine gönderir; onu adıyla belirten şey sorgudur. Çıktının geri kalanını <a href=\"/answers/impact/\">etki yanıtı</a> adım adım anlatıyor, diğer araçlar da <a href=\"/agents/\">Ajan geliştirenler için</a> sayfasında listeleniyor.",
-      "was_en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "was_tr": "İkinci yer değişiklikten sonra derlenemez; değişiklik yapıldığında bu derleyicilerin herhangi biri de bunu söylerdi. Birincisi derlenmeye devam eder ve yeni durumu kendi <code>else</code>'ine gönderir; onu adıyla belirten şey sorgudur. Diğer araçlar <a href=\"/agents/\">Ajan geliştirenler için</a> sayfasında listeleniyor."
+      "tr": "İkinci yer değişiklikten sonra derlenemez; değişiklik yapıldığında bu derleyicilerin herhangi biri de bunu söylerdi. Birincisi derlenmeye devam eder ve yeni durumu kendi <code>else</code>'ine gönderir; onu adıyla belirten şey sorgudur. Çıktının geri kalanını <a href=\"/answers/impact/\">etki yanıtı</a> adım adım anlatıyor, diğer araçlar da <a href=\"/agents/\">Ajan geliştirenler için</a> sayfasında listeleniyor."
     },
     {
       "id": "h-738097d0",
@@ -938,9 +898,7 @@
       "id": "h-c9ba1227",
       "kind": "html",
       "en": "It has not compared error messages, compile speed, bundle size or runtime performance, and it has not built the same program in each language. It has not tried calling any of these languages from Glyph or the other way round. The \"Best fit\" column is a reading of each project's own documentation, not a measurement, and an option's place in the list is not a ranking.",
-      "tr": "Hata mesajlarını, derleme hızını, bundle boyutunu ya da çalışma zamanı performansını karşılaştırmadı ve aynı programı her dilde yazmadı. Bu dillerden herhangi birini Glyph'ten ya da tersi yönde çağırmayı denemedi. \"En uygun olduğu yer\" sütunu her projenin kendi dokümantasyonunun bir yorumudur, bir ölçüm değildir; bir seçeneğin listedeki yeri de bir derecelendirme değildir.",
-      "was_en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
-      "was_tr": "Hata mesajlarını, derleme hızını ya da çalışma zamanı performansını karşılaştırmadı ve üçünden herhangi birini Glyph'ten ya da tersi yönde çağırmayı denemedi. Alıntılar her projeyi kendi sözleriyle anlatıyor; her birinin bunlara ne kadar uyduğunu kontrol etmek size kalıyor, tıpkı Glyph'in <a href=\"/evidence/\">kanıtlar sayfasındaki</a> kendi iddiaları için olduğu gibi."
+      "tr": "Hata mesajlarını, derleme hızını, bundle boyutunu ya da çalışma zamanı performansını karşılaştırmadı ve aynı programı her dilde yazmadı. Bu dillerden herhangi birini Glyph'ten ya da tersi yönde çağırmayı denemedi. \"En uygun olduğu yer\" sütunu her projenin kendi dokümantasyonunun bir yorumudur, bir ölçüm değildir; bir seçeneğin listedeki yeri de bir derecelendirme değildir."
     },
     {
       "id": "h-7fb92c99",

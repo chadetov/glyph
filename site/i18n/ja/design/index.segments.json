@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "ja",
-  "source_hash": "017db33e53c56cd0",
+  "source_hash": "d846f59b9719e011",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "4 つの柱と、すべてのルールに対する設計判断の記録"
     },
     {
-      "id": "h-00bba438",
+      "id": "h-8b631699",
       "kind": "html",
-      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
-      "tr": "Glyph のすべてのルールは 4 つの性質に照らして検討され、各ルールはどの柱に資するかを添えた番号付きの設計判断として仕様に記されています。柱はプロジェクトの設定ではなく言語の性質なので、見慣れない Glyph のコードベースを開いたエージェントは、どの設定が選ばれているかを先に調べることなく、それを前提にできます。"
+      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language. An agent opening an unfamiliar Glyph codebase can rely on them without first checking which settings the project chose.",
+      "tr": "",
+      "was_en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
+      "was_tr": "Glyph のすべてのルールは 4 つの性質に照らして検討され、各ルールはどの柱に資するかを添えた番号付きの設計判断として仕様に記されています。柱はプロジェクトの設定ではなく言語の性質なので、見慣れない Glyph のコードベースを開いたエージェントは、どの設定が選ばれているかを先に調べることなく、それを前提にできます。"
     },
     {
       "id": "h-9336e2ad",
@@ -113,10 +115,12 @@
       "tr": "検証可能性"
     },
     {
-      "id": "h-833bdc5b",
+      "id": "h-e9c4e3c5",
       "kind": "html",
-      "en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
-      "tr": "<code>any</code> も、書ける <code>as</code> もありません。<code>match</code> はすべてのケースを扱わなければならず、レコード型とユニオン型からは厳密な実行時バリデータが生成されるので、境界を越える値は前提とされるのではなく検査されます。<code>tsc</code> の上に載った、無効にできない厳密な層です。<code>tsc --strict</code> が受け入れるミスの多くは、ここではコンパイルが通りません。まだ通ってしまうものは<a href=\"/catches/#not-yet\">まだ検出できないもの</a>に載せています。"
+      "en": "No <code>any</code> and no <code>as</code>. A <code>match</code> must cover every case. Record and union types generate strict runtime validators, so a value is checked when it crosses a boundary. The checks run on top of <code>tsc</code> and can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "tr": "",
+      "was_en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "was_tr": "<code>any</code> も、書ける <code>as</code> もありません。<code>match</code> はすべてのケースを扱わなければならず、レコード型とユニオン型からは厳密な実行時バリデータが生成されるので、境界を越える値は前提とされるのではなく検査されます。<code>tsc</code> の上に載った、無効にできない厳密な層です。<code>tsc --strict</code> が受け入れるミスの多くは、ここではコンパイルが通りません。まだ通ってしまうものは<a href=\"/catches/#not-yet\">まだ検出できないもの</a>に載せています。"
     },
     {
       "id": "h-340b6574",
@@ -149,10 +153,12 @@
       "tr": "抽象化"
     },
     {
-      "id": "h-f3e218e0",
+      "id": "h-68df5c3d",
       "kind": "html",
-      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
-      "tr": "意図をそのまま書く：switch の連なりではなくパターンマッチ、throw される例外ではなく <code>Result</code>、タプルではなく名前付きのレコード。TypeScript のように積み重なった層ではなく、小さく直交したコアから組み立てます。"
+      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples. The core is small and orthogonal.",
+      "tr": "",
+      "was_en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
+      "was_tr": "意図をそのまま書く：switch の連なりではなくパターンマッチ、throw される例外ではなく <code>Result</code>、タプルではなく名前付きのレコード。TypeScript のように積み重なった層ではなく、小さく直交したコアから組み立てます。"
     },
     {
       "id": "h-80299b6d",
@@ -167,10 +173,12 @@
       "tr": "差分の安定性"
     },
     {
-      "id": "h-0a940571",
+      "id": "h-d6feda48",
       "kind": "html",
-      "en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
-      "tr": "1 行の変更は 1 行の差分になります。正規のレイアウトは 1 つだけです。リストは収まる間は 1 行に書き、収まらなければ 1 要素 1 行にして、詰め直すことはしません。末尾のカンマがあり、バレルファイルもオプションもないので、同じコードはどのプロジェクトでも同じように出力されます。レビュアーが読むのは変更そのもので、無関係な書き換えではありません。"
+      "en": "A one-line change is a one-line diff. There is one canonical layout: a list stays inline while it fits and goes one element per line when it doesn't. Trailing commas are required, and there are no barrel files and no formatter options. The same code prints the same way in every project.",
+      "tr": "",
+      "was_en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
+      "was_tr": "1 行の変更は 1 行の差分になります。正規のレイアウトは 1 つだけです。リストは収まる間は 1 行に書き、収まらなければ 1 要素 1 行にして、詰め直すことはしません。末尾のカンマがあり、バレルファイルもオプションもないので、同じコードはどのプロジェクトでも同じように出力されます。レビュアーが読むのは変更そのもので、無関係な書き換えではありません。"
     },
     {
       "id": "h-8bfd62a3",
@@ -197,10 +205,12 @@
       "tr": "意図的に入れなかったもの"
     },
     {
-      "id": "h-256e589c",
+      "id": "h-65b01649",
       "kind": "html",
-      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
-      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">マニフェスト</a>に基本姿勢が書かれていますが、要するに、それぞれの制約は柱に照らして存在理由があるということです。Glyph には <code>if</code>/<code>else</code> がなく（条件分岐は <code>match</code> だけです）、クラスも、オーバーロードもデコレータも、キャストも、<code>any</code> も、相対 import も、フォーマッタのオプションもありません。設定もできません。フォーマッタは 1 つ、モジュール解決は 1 つ、厳しさのレベルも 1 つです。煩わしい制約にはドキュメントで応え、ルールを緩めることはしません。"
+      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance: each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. When a restriction is annoying, the answer is documentation and the rule stays.",
+      "tr": "",
+      "was_en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
+      "was_tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">マニフェスト</a>に基本姿勢が書かれていますが、要するに、それぞれの制約は柱に照らして存在理由があるということです。Glyph には <code>if</code>/<code>else</code> がなく（条件分岐は <code>match</code> だけです）、クラスも、オーバーロードもデコレータも、キャストも、<code>any</code> も、相対 import も、フォーマッタのオプションもありません。設定もできません。フォーマッタは 1 つ、モジュール解決は 1 つ、厳しさのレベルも 1 つです。煩わしい制約にはドキュメントで応え、ルールを緩めることはしません。"
     },
     {
       "id": "h-3f7ad4a6",
@@ -254,17 +264,13 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "TypeScript の代替言語の比較",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "ReScript、Gleam、Elm ではなぜ駄目なのか"
+      "tr": "TypeScript の代替言語の比較"
     },
     {
       "id": "h-c78bfdd6",
       "kind": "html",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
-      "tr": "JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較し、それぞれが優れている点と、Glyph の位置づけを示します。",
-      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "was_tr": "JavaScript にコンパイルされる、より歴史のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている点。"
+      "tr": "JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較し、それぞれが優れている点と、Glyph の位置づけを示します。"
     },
     {
       "id": "h-49ee7f98",
@@ -279,10 +285,12 @@
       "tr": "モジュールの可視性、インターフェース、defer、標準ライブラリ、そしてまだ残っている制約。"
     },
     {
-      "id": "h-c0af297f",
+      "id": "h-f927078b",
       "kind": "html",
-      "en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
-      "tr": "そのすべての裏にある仮説は、まだ結果ではありません。同じタスクを与えられたエージェントは、TypeScript より Glyph のほうが確実に正しいコードを書き、レビュアーがそれを確認する時間も短くなる、というものです。その研究はまだ行っていないので、このサイトではそれに数値を付けていません。これまでに何を測定したかは<a href=\"/benchmarks/\">ベンチマーク</a>に書いてあります。"
+      "en": "The hypothesis behind all of it: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "tr": "",
+      "was_en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "was_tr": "そのすべての裏にある仮説は、まだ結果ではありません。同じタスクを与えられたエージェントは、TypeScript より Glyph のほうが確実に正しいコードを書き、レビュアーがそれを確認する時間も短くなる、というものです。その研究はまだ行っていないので、このサイトではそれに数値を付けていません。これまでに何を測定したかは<a href=\"/benchmarks/\">ベンチマーク</a>に書いてあります。"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/abstraction/index.html",
   "locale": "de",
-  "source_hash": "20ee19449bc530dd",
+  "source_hash": "110a93d715a3ce31",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "Glyph's fourth pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
+      "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
       "tr": "Glyphs vierte Säule: ein Weg pro Konzept. Pattern Matching statt switch-Kaskaden, Result statt Exceptions, Records statt Tupel und match als Bedingung."
     },
     {
@@ -53,10 +53,12 @@
       "tr": "Abstraktion"
     },
     {
-      "id": "h-0e2dcb59",
+      "id": "h-5185dc61",
       "kind": "html",
-      "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
-      "tr": "Sag, was du meinst, mit einem <strong>kleinen, orthogonalen Kern</strong>: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel. Ein guter Weg pro Konzept, nicht die angesammelten Schichten von TypeScript."
+      "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept.",
+      "tr": "",
+      "was_en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
+      "was_tr": "Sag, was du meinst, mit einem <strong>kleinen, orthogonalen Kern</strong>: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel. Ein guter Weg pro Konzept, nicht die angesammelten Schichten von TypeScript."
     },
     {
       "id": "h-fd1d8f8e",
@@ -221,10 +223,12 @@
       "tr": "<span class=\"ex-label\">03</span> <code>Result</code> statt Exceptions"
     },
     {
-      "id": "h-a6a5d5b4",
+      "id": "h-3f369825",
       "kind": "html",
-      "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
-      "tr": "Ein Fehlschlag ist ein Wert, kein versteckter Sprung im Kontrollfluss. Eine Funktion, die fehlschlagen kann, sagt das in ihrem Rückgabetyp (<code>Result&lt;T, E&gt;</code>), und du setzt Fehlschläge mit dem Operator <code>?</code> zusammen, statt Aufrufstellen in <code>try</code>/<code>catch</code> zu packen und zu hoffen, dass das Richtige die richtige Klasse wirft."
+      "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>), and you compose failures with the <code>?</code> operator.",
+      "tr": "",
+      "was_en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
+      "was_tr": "Ein Fehlschlag ist ein Wert, kein versteckter Sprung im Kontrollfluss. Eine Funktion, die fehlschlagen kann, sagt das in ihrem Rückgabetyp (<code>Result&lt;T, E&gt;</code>), und du setzt Fehlschläge mit dem Operator <code>?</code> zusammen, statt Aufrufstellen in <code>try</code>/<code>catch</code> zu packen und zu hoffen, dass das Richtige die richtige Klasse wirft."
     },
     {
       "id": "h-f4c006e2",
@@ -299,16 +303,20 @@
       "tr": "<b>Iteration</b>Iteration ist <code>for x in xs</code>."
     },
     {
-      "id": "h-7cc956aa",
+      "id": "h-c840b424",
       "kind": "html",
-      "en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
-      "tr": "Jedes ist ein einzelner, benannter, zweckgebauter Grundbaustein, kein Muster, das du dir aus einer Kiste allgemeiner Teile neu herleitest und dabei subtil falsch machst."
+      "en": "Each is a single named primitive built for that job.",
+      "tr": "",
+      "was_en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
+      "was_tr": "Jedes ist ein einzelner, benannter, zweckgebauter Grundbaustein, kein Muster, das du dir aus einer Kiste allgemeiner Teile neu herleitest und dabei subtil falsch machst."
     },
     {
-      "id": "h-73dda756",
+      "id": "h-b5eeb21b",
       "kind": "html",
-      "en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "tr": "Abstraktion heißt hier <strong>weniger, schärfere Werkzeuge</strong>, nicht mehr. Jedes Konzept hat eine naheliegende Form, und die naheliegende Form ist die, die du verwenden sollst."
+      "en": "Abstraction here means <strong>fewer, sharper tools</strong>. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
+      "tr": "",
+      "was_en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
+      "was_tr": "Abstraktion heißt hier <strong>weniger, schärfere Werkzeuge</strong>, nicht mehr. Jedes Konzept hat eine naheliegende Form, und die naheliegende Form ist die, die du verwenden sollst."
     },
     {
       "id": "h-71727b66",
@@ -323,10 +331,12 @@
       "tr": "Gemessen wird das über die Oberfläche: wie viele verschiedene Konzepte ein Leser im Kopf behalten muss, um ein Programm zu verstehen, und wie viel Code es braucht, eine übliche Aufgabe sauber auszudrücken."
     },
     {
-      "id": "h-5421b526",
+      "id": "h-43496145",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
-      "tr": "Glyph ist noch nicht im echten Einsatz, also ist das Diagramm unten ein Platzhalter, der sich mit echten Messungen füllt, sobald es genug echte Programme zum Vergleichen gibt."
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a body of Glyph programs to compare.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
+      "was_tr": "Glyph ist noch nicht im echten Einsatz, also ist das Diagramm unten ein Platzhalter, der sich mit echten Messungen füllt, sobald es genug echte Programme zum Vergleichen gibt."
     },
     {
       "id": "h-a10f7a79",
@@ -359,16 +369,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-bbacebb4",
+      "id": "h-f11a7b04",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
-      "tr": "<span class=\"h\">Noch nicht gemessen</span> Wir veröffentlichen hier Vergleiche der Konzeptanzahl und der Zeilen, die man braucht, um X auszudrücken, aus echten Programmen, sobald es genug zum Messen gibt."
+      "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from Glyph programs here as soon as there are enough to measure.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
+      "was_tr": "<span class=\"h\">Noch nicht gemessen</span> Wir veröffentlichen hier Vergleiche der Konzeptanzahl und der Zeilen, die man braucht, um X auszudrücken, aus echten Programmen, sobald es genug zum Messen gibt."
     },
     {
-      "id": "h-e129d5c1",
+      "id": "h-96c2e6f1",
       "kind": "html",
-      "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
-      "tr": "Ein kleinerer Kern ist für einen Menschen leichter einmal zu lernen und für ein Modell leichter jedes Mal richtig zu treffen. Das ist die ganze Feinschliff-Schicht in einem Satz: Nimm die Wahlmöglichkeiten weg, die nur Risiko hinzugefügt haben, und übrig bleibt eine Sprache, die sagt, was sie meint."
+      "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. The polish layer takes away the choices that only added risk.",
+      "tr": "",
+      "was_en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
+      "was_tr": "Ein kleinerer Kern ist für einen Menschen leichter einmal zu lernen und für ein Modell leichter jedes Mal richtig zu treffen. Das ist die ganze Feinschliff-Schicht in einem Satz: Nimm die Wahlmöglichkeiten weg, die nur Risiko hinzugefügt haben, und übrig bleibt eine Sprache, die sagt, was sie meint."
     }
   ]
 }

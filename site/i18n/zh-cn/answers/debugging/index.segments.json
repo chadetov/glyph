@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/debugging/index.html",
   "locale": "zh-cn",
-  "source_hash": "0fbcd771f2e361fb",
+  "source_hash": "d34728079f902534",
   "segments": [
     {
       "id": "title",
@@ -125,10 +125,12 @@
       "tr": "Glyph 不附带不透明的运行时。它生成普通的、格式化好的 TypeScript，你像对待其他 TS 一样提交和部署它。"
     },
     {
-      "id": "h-5e597c9e",
+      "id": "h-6061ec48",
       "kind": "html",
-      "en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript, not a dialect. There's no black box between your source and production.",
-      "tr": "所以最坏的情况（凌晨 3 点，一个不懂 Glyph 的值班工程师）读的仍然是普通的 TypeScript，而不是某种方言。从你的源码到生产环境之间没有黑盒。"
+      "en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript. There's no black box between your source and production.",
+      "tr": "",
+      "was_en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript, not a dialect. There's no black box between your source and production.",
+      "was_tr": "所以最坏的情况（凌晨 3 点，一个不懂 Glyph 的值班工程师）读的仍然是普通的 TypeScript，而不是某种方言。从你的源码到生产环境之间没有黑盒。"
     },
     {
       "id": "h-a717c0e5",
@@ -137,10 +139,12 @@
       "tr": "2 &middot; 指回 <code>.glyph</code> 的 source map"
     },
     {
-      "id": "h-4d19e462",
+      "id": "h-4e9b7075",
       "kind": "html",
-      "en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>).",
-      "tr": "每个生成的 <code>.ts</code> 旁边都有一个标准的 v3 source map（<code>.ts.map</code>），带有 <code>sourceMappingURL</code> 注释，并嵌入了你的 Glyph 源码（<code>sourcesContent</code>）。"
+      "en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>). The map names the <code>.glyph</code> file by its path from the map, <code>../src/main.glyph</code> for <code>dist/main.ts.map</code>.",
+      "tr": "",
+      "was_en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>).",
+      "was_tr": "每个生成的 <code>.ts</code> 旁边都有一个标准的 v3 source map（<code>.ts.map</code>），带有 <code>sourceMappingURL</code> 注释，并嵌入了你的 Glyph 源码（<code>sourcesContent</code>）。"
     },
     {
       "id": "h-8723e53b",
@@ -149,10 +153,12 @@
       "tr": "dist/main.ts（末尾）"
     },
     {
-      "id": "h-bbc36693",
+      "id": "h-b2a4f0c7",
       "kind": "html",
-      "en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line, not the generated one.",
-      "tr": "任何使用 source map 的工具（Chrome DevTools、Node 调试器、Sentry 这样的错误追踪服务、你的打包工具）都能沿着它串起来，显示 <code>.glyph</code> 的行，而不是生成代码的行。"
+      "en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line.",
+      "tr": "",
+      "was_en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line, not the generated one.",
+      "was_tr": "任何使用 source map 的工具（Chrome DevTools、Node 调试器、Sentry 这样的错误追踪服务、你的打包工具）都能沿着它串起来，显示 <code>.glyph</code> 的行，而不是生成代码的行。"
     },
     {
       "id": "h-00ec273b",
@@ -209,10 +215,12 @@
       "tr": "详情 <span class=\"hint\">运行缓存</span>"
     },
     {
-      "id": "h-f83bcf81",
+      "id": "h-11a11821",
       "kind": "html",
-      "en": "The run cache carries them, so a second run of unchanged sources says what the first one said rather than falling silent, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
-      "tr": "运行缓存会保存这些诊断，所以对未改动的源码第二次运行时，说的和第一次一样，不会变得沉默；缺少诊断的缓存条目算作未命中，会重新构建。"
+      "en": "The run cache carries them, so a second run of unchanged sources says what the first one said, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
+      "tr": "",
+      "was_en": "The run cache carries them, so a second run of unchanged sources says what the first one said rather than falling silent, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
+      "was_tr": "运行缓存会保存这些诊断，所以对未改动的源码第二次运行时，说的和第一次一样，不会变得沉默；缺少诊断的缓存条目算作未命中，会重新构建。"
     },
     {
       "id": "h-c498308c",
@@ -233,10 +241,12 @@
       "tr": "当前的两个限制"
     },
     {
-      "id": "h-afa28129",
+      "id": "h-257fe7ac",
       "kind": "html",
-      "en": "<b><code>glyph run</code>'s own crash stack still shows <code>.ts</code> line numbers.</b><code>glyph run</code> executes via <code>tsx</code>, and <code>tsx</code> doesn't chain the source map through its own <code>.ts</code>&rarr;<code>.js</code> transform, so an uncaught throw during <code>glyph run</code> reports the generated line. Remapping that stack is a follow-up.",
-      "tr": "<b><code>glyph run</code> 自身的崩溃堆栈仍然显示 <code>.ts</code> 行号。</b><code>glyph run</code> 通过 <code>tsx</code> 执行，而 <code>tsx</code> 不会把 source map 串过它自己的 <code>.ts</code>&rarr;<code>.js</code> 转换，所以 <code>glyph run</code> 期间未捕获的异常报告的是生成代码的行。重新映射这个堆栈是后续工作。"
+      "en": "<b><code>glyph run</code> prints frames at the absolute <code>.glyph</code> path.</b><code>glyph run</code> runs Node with <code>--enable-source-maps</code>, so an uncaught throw prints <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. Node prints the absolute path it resolved, not one relative to your shell, and frames from the runtime and the run entrypoint have no <code>.glyph</code> behind them, so they print as they are.",
+      "tr": "",
+      "was_en": "<b><code>glyph run</code>'s own crash stack still shows <code>.ts</code> line numbers.</b><code>glyph run</code> executes via <code>tsx</code>, and <code>tsx</code> doesn't chain the source map through its own <code>.ts</code>&rarr;<code>.js</code> transform, so an uncaught throw during <code>glyph run</code> reports the generated line. Remapping that stack is a follow-up.",
+      "was_tr": "<b><code>glyph run</code> 自身的崩溃堆栈仍然显示 <code>.ts</code> 行号。</b><code>glyph run</code> 通过 <code>tsx</code> 执行，而 <code>tsx</code> 不会把 source map 串过它自己的 <code>.ts</code>&rarr;<code>.js</code> 转换，所以 <code>glyph run</code> 期间未捕获的异常报告的是生成代码的行。重新映射这个堆栈是后续工作。"
     },
     {
       "id": "h-d5a381c9",
@@ -251,16 +261,20 @@
       "tr": "详情 <span class=\"hint\">生产环境的堆栈，以及退出码为什么保持不变</span>"
     },
     {
-      "id": "h-b248d268",
+      "id": "h-4802cc15",
       "kind": "html",
-      "en": "It matters for the local <code>run</code> loop; in a real deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you actually page on maps back to <code>.glyph</code>.",
-      "tr": "它影响本地的 <code>run</code> 循环；在实际部署中，你用 <code>glyph build</code> 生成 <code>.ts</code>，用常规工具链打包，<code>.ts.map</code> 照常串起来，所以真正让你被呼叫的生产堆栈能映射回 <code>.glyph</code>。"
+      "en": "In a deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you page on maps back to <code>.glyph</code>.",
+      "tr": "",
+      "was_en": "It matters for the local <code>run</code> loop; in a real deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you actually page on maps back to <code>.glyph</code>.",
+      "was_tr": "它影响本地的 <code>run</code> 循环；在实际部署中，你用 <code>glyph build</code> 生成 <code>.ts</code>，用常规工具链打包，<code>.ts.map</code> 照常串起来，所以真正让你被呼叫的生产堆栈能映射回 <code>.glyph</code>。"
     },
     {
-      "id": "h-f778d0a9",
+      "id": "h-2f174630",
       "kind": "html",
-      "en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision rather than an oversight. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
-      "tr": "让它以非零退出，会使今天运行正常的目录树失败，所以这是一个尚未做出的决定，而不是疏忽。如果你希望由目录树的健康状况决定退出码，那就用 <code>glyph build</code>。"
+      "en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
+      "tr": "",
+      "was_en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision rather than an oversight. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
+      "was_tr": "让它以非零退出，会使今天运行正常的目录树失败，所以这是一个尚未做出的决定，而不是疏忽。如果你希望由目录树的健康状况决定退出码，那就用 <code>glyph build</code>。"
     },
     {
       "id": "h-b55f380c",
@@ -305,10 +319,12 @@
       "tr": "<code>glyph run</code> 报告的内容和 <code>glyph build</code> 一致，缓存命中时也一样。"
     },
     {
-      "id": "h-f523a3fc",
+      "id": "h-9fc01b6c",
       "kind": "html",
-      "en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>.",
-      "tr": "你的部署工具链的 source map 链能追溯到 <code>.glyph</code>。"
+      "en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>, and so does a <code>glyph run</code> crash stack.",
+      "tr": "",
+      "was_en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>.",
+      "was_tr": "你的部署工具链的 source map 链能追溯到 <code>.glyph</code>。"
     },
     {
       "id": "h-b63a305d",
@@ -317,10 +333,12 @@
       "tr": "正在进行"
     },
     {
-      "id": "h-d493c944",
+      "id": "h-337170fa",
       "kind": "html",
-      "en": "Remapping the <code>glyph run</code> crash stack itself (so the local run loop shows <code>.glyph</code> frames too).",
-      "tr": "重新映射 <code>glyph run</code> 自身的崩溃堆栈（让本地运行循环也显示 <code>.glyph</code> 帧）。"
+      "en": "A CI job that checks the chain end to end: the Vite dev server, a production bundle, and <code>glyph run</code>.",
+      "tr": "",
+      "was_en": "Remapping the <code>glyph run</code> crash stack itself (so the local run loop shows <code>.glyph</code> frames too).",
+      "was_tr": "重新映射 <code>glyph run</code> 自身的崩溃堆栈（让本地运行循环也显示 <code>.glyph</code> 帧）。"
     },
     {
       "id": "h-eb0e2b45",

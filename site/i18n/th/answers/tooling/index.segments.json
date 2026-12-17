@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "th",
-  "source_hash": "70d5051a79f9a8b6",
+  "source_hash": "85e7284a81c3934f",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "ลิงก์มายังหัวข้อนี้"
     },
     {
-      "id": "h-ff6f4a0b",
+      "id": "h-48234111",
       "kind": "html",
-      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
-      "tr": "การแก้ภาษาที่ editor ไม่เข้าใจให้ความรู้สึกเหมือนถอยหลัง และช่วงแรกนั่นเป็นข้อตำหนิที่ยุติธรรม ตอนนี้ไม่ใช่แล้ว: editor ให้ความสะดวกสมัยใหม่ครบ และ error ถูกเขียนมาเพื่อสอน ไม่ใช่แค่ปฏิเสธ"
+      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
+      "tr": "",
+      "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
+      "was_tr": "การแก้ภาษาที่ editor ไม่เข้าใจให้ความรู้สึกเหมือนถอยหลัง และช่วงแรกนั่นเป็นข้อตำหนิที่ยุติธรรม ตอนนี้ไม่ใช่แล้ว: editor ให้ความสะดวกสมัยใหม่ครบ และ error ถูกเขียนมาเพื่อสอน ไม่ใช่แค่ปฏิเสธ"
     },
     {
       "id": "h-0fcb8516",
@@ -197,10 +199,12 @@
       "tr": "rename ครบถ้วน: การเปลี่ยนชื่อ declaration ระดับ module แก้นิยามของมัน ทุก reference และ binding ของ <code>import</code> ในแต่ละ module ที่ import มันทั่ว workspace และตรวจชื่อใหม่ (ต้องเป็น identifier จริง ไม่ใช่ keyword) ก่อนจะแตะอะไร"
     },
     {
-      "id": "h-81aa15e1",
+      "id": "h-566728ca",
       "kind": "html",
-      "en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
-      "tr": "มีสองข้อจำกัดที่ควรรู้: index ข้ามไฟล์ถูกสร้างใหม่ทุก request แทนที่จะ cache ไว้ (ใช้ได้ดีกับโปรเจกต์ปกติ ควรทำให้เร็วขึ้นทีหลัง) และไฟล์ที่ตอนนี้ parse ไม่ผ่านจะถูกข้าม rename จึงไปไม่ถึง reference ในไฟล์ที่พังอยู่เอง"
+      "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
+      "tr": "",
+      "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
+      "was_tr": "มีสองข้อจำกัดที่ควรรู้: index ข้ามไฟล์ถูกสร้างใหม่ทุก request แทนที่จะ cache ไว้ (ใช้ได้ดีกับโปรเจกต์ปกติ ควรทำให้เร็วขึ้นทีหลัง) และไฟล์ที่ตอนนี้ parse ไม่ผ่านจะถูกข้าม rename จึงไปไม่ถึง reference ในไฟล์ที่พังอยู่เอง"
     },
     {
       "id": "h-40429184",
@@ -209,10 +213,12 @@
       "tr": "ข้อความ error"
     },
     {
-      "id": "h-f4269bfb",
+      "id": "h-d7122f79",
       "kind": "html",
-      "en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "เราปรับข้อความให้คมขึ้นตรงจุดที่เอเจนต์และคนใหม่สะดุดบ่อยที่สุด: การเขียน <code>if</code> ตอนนี้ชี้คุณไปที่ <code>match</code> แทนที่จะเป็น &ldquo;unexpected token&rdquo; ทั่วไป และจำนวน argument ที่ผิด <code>match</code> ที่ไม่ครบ หรือ variant ที่พิมพ์ผิด ต่างก็ได้ error ที่มีรหัสและแก้ได้ของตัวเอง"
+      "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "tr": "",
+      "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "was_tr": "เราปรับข้อความให้คมขึ้นตรงจุดที่เอเจนต์และคนใหม่สะดุดบ่อยที่สุด: การเขียน <code>if</code> ตอนนี้ชี้คุณไปที่ <code>match</code> แทนที่จะเป็น &ldquo;unexpected token&rdquo; ทั่วไป และจำนวน argument ที่ผิด <code>match</code> ที่ไม่ครบ หรือ variant ที่พิมพ์ผิด ต่างก็ได้ error ที่มีรหัสและแก้ได้ของตัวเอง"
     },
     {
       "id": "h-399b9dab",
@@ -239,10 +245,12 @@
       "tr": "ทุก build มี source map มาตรฐาน v3 ข้างแต่ละ <code>.ts</code> (พร้อมฝังซอร์ส Glyph) debugger หรือ bundler ที่ไล่ map ต่อกันจึงก้าวกลับไปยังเลขบรรทัดใน <code>.glyph</code> ได้"
     },
     {
-      "id": "h-7391441b",
+      "id": "h-c70409c8",
       "kind": "html",
-      "en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "มีอย่างหนึ่งที่ยังไม่ครอบคลุม: stack ตอน crash ของ <code>glyph run</code> เองยังพิมพ์บรรทัดของ <code>.ts</code> เพราะ <code>tsx</code> ไม่ได้ไล่ map ต่อผ่านการแปลงของมัน การ remap stack นั้นคือสิ่งถัดไป"
+      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "tr": "",
+      "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "was_tr": "มีอย่างหนึ่งที่ยังไม่ครอบคลุม: stack ตอน crash ของ <code>glyph run</code> เองยังพิมพ์บรรทัดของ <code>.ts</code> เพราะ <code>tsx</code> ไม่ได้ไล่ map ต่อผ่านการแปลงของมัน การ remap stack นั้นคือสิ่งถัดไป"
     },
     {
       "id": "h-9ee5583f",
@@ -251,10 +259,12 @@
       "tr": "ถามว่า &ldquo;มันคอมไพล์ผ่านไหม?&rdquo; โดยไม่ต้องรัน"
     },
     {
-      "id": "h-0084ac49",
+      "id": "h-3f38b725",
       "kind": "html",
-      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
-      "tr": "<code>glyph check path.glyph</code> ตรวจ type ไฟล์เดียวหรือทั้งไดเรกทอรีแล้วจบ มันไม่เขียนอะไรลง tree ของคุณ ซึ่ง <code>glyph run</code> สัญญาไม่ได้ และ <code>glyph build</code> ก็ไม่ทำเลย (มันปฏิเสธทุกอย่างที่ไม่ใช่ไดเรกทอรี)"
+      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
+      "tr": "",
+      "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
+      "was_tr": "<code>glyph check path.glyph</code> ตรวจ type ไฟล์เดียวหรือทั้งไดเรกทอรีแล้วจบ มันไม่เขียนอะไรลง tree ของคุณ ซึ่ง <code>glyph run</code> สัญญาไม่ได้ และ <code>glyph build</code> ก็ไม่ทำเลย (มันปฏิเสธทุกอย่างที่ไม่ใช่ไดเรกทอรี)"
     },
     {
       "id": "h-2b44d12c",
@@ -287,10 +297,12 @@
       "tr": "มันรัน pipeline เดียวกับที่ build รัน รวมถึง <code>tsc --strict</code> บน TypeScript ที่ emit ออกมา ลงในไดเรกทอรีชั่วคราวที่มันลบตอนออก <code>--no-tsc</code> หยุดหลังขั้นของ Glyph เมื่อคุณต้องการคำตอบเร็ว <code>--json</code> ให้เอเจนต์ได้รูปแบบ diagnostic เดียวกับที่ <code>glyph build --json</code> ให้ ไฟล์ถูกตรวจในบริบทของไดเรกทอรีของมันเอง ไฟล์ข้างเคียงที่พังจึงยังทำให้การตรวจ fail เทสต์ <code>@example</code> และ <code>@doc @run</code> ก็รันที่นี่ด้วย เป็น gate เดียวกับที่ <code>glyph build</code> ใช้ การตรวจจึงรายงานว่า tree สะอาดในขณะที่ build จะ fail ไม่ได้ <code>--no-test</code> ข้ามมันเมื่อคุณต้องการคำตอบที่ไม่รันอะไรเลย"
     },
     {
-      "id": "h-ee530faa",
+      "id": "h-306703ec",
       "kind": "html",
-      "en": "The transcript doesn't lie to you either",
-      "tr": "transcript ก็ไม่โกหกคุณเช่นกัน"
+      "en": "The transcript matches the result",
+      "tr": "",
+      "was_en": "The transcript doesn't lie to you either",
+      "was_tr": "transcript ก็ไม่โกหกคุณเช่นกัน"
     },
     {
       "id": "h-2dd69876",
@@ -329,10 +341,12 @@
       "tr": "และสำหรับเอเจนต์ใน loop"
     },
     {
-      "id": "h-39af60f1",
+      "id": "h-c791437a",
       "kind": "html",
-      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
-      "tr": "<code>glyph build --json</code> emit ทุก diagnostic เป็น JSON ที่มีโครงสร้าง: รหัสคงที่ severity ข้อความ ไฟล์ และช่วง line/column เริ่มจาก 1 พร้อม help และ note รวมถึง error ของ <code>tsc</code> ที่ map ไปยังซอร์ส Glyph เอเจนต์อ่านและใช้ได้โดยตรงแทนที่จะขูดข้อความจาก terminal"
+      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
+      "tr": "",
+      "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
+      "was_tr": "<code>glyph build --json</code> emit ทุก diagnostic เป็น JSON ที่มีโครงสร้าง: รหัสคงที่ severity ข้อความ ไฟล์ และช่วง line/column เริ่มจาก 1 พร้อม help และ note รวมถึง error ของ <code>tsc</code> ที่ map ไปยังซอร์ส Glyph เอเจนต์อ่านและใช้ได้โดยตรงแทนที่จะขูดข้อความจาก terminal"
     },
     {
       "id": "h-327a87a9",
@@ -347,10 +361,12 @@
       "tr": "สำหรับเอเจนต์แบบโต้ตอบ มีมากกว่า diagnostic แบบ batch: <a href=\"/mcp/\"><code>glyph mcp</code></a> รันเซิร์ฟเวอร์ Model Context Protocol ผ่าน stdio (binary ตัวเดียวกัน การวิเคราะห์เดียวกับที่ editor ใช้) เปิดคิวรีของ language server ให้เป็นเครื่องมือ MCP เอเจนต์ถามได้ทั้ง diagnostic ของไฟล์, type ที่ตำแหน่งหนึ่ง, ชื่อหนึ่งถูกนิยามไว้ที่ไหน (ตาม import ไป), ทุกการอ้างอิงถึงสัญลักษณ์ทั่วทั้งโปรเจกต์ หรือการค้นหาสัญลักษณ์ โดยไม่ต้องรัน build เต็มหรืออ่านทุกไฟล์"
     },
     {
-      "id": "h-70b14055",
+      "id": "h-304432b5",
       "kind": "html",
-      "en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
-      "tr": "มันเป็น adapter บางๆ บนชั้นวิเคราะห์ที่บริสุทธิ์ชั้นเดียวกัน ไม่ใช่ implementation ตัวที่สอง จึงเพี้ยนจากสิ่งที่คอมไพเลอร์และ editor เห็นไม่ได้"
+      "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
+      "tr": "",
+      "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
+      "was_tr": "มันเป็น adapter บางๆ บนชั้นวิเคราะห์ที่บริสุทธิ์ชั้นเดียวกัน ไม่ใช่ implementation ตัวที่สอง จึงเพี้ยนจากสิ่งที่คอมไพเลอร์และ editor เห็นไม่ได้"
     },
     {
       "id": "h-6bb01c84",
@@ -365,10 +381,12 @@
       "tr": "Glyph มีระดับคำเตือนที่ชี้ส่วนที่ไม่มีประโยชน์โดยไม่ทำให้ build fail: <em>import ที่ไม่ได้ใช้</em> (<code>E0106</code>), <code>let</code> <em>ที่ไม่ได้ใช้</em> (<code>E0107</code> ยกเว้นชื่อที่ขึ้นต้นด้วย <code>_</code>) และ<em>โค้ดที่ไปไม่ถึง</em>หลัง <code>return</code>/<code>break</code>/<code>continue</code> (<code>E0108</code>)"
     },
     {
-      "id": "h-50a086a5",
+      "id": "h-52c22967",
       "kind": "html",
-      "en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "สิ่งเหล่านี้รักษา module ให้ซื่อตรง: import ที่ไม่ได้ใช้คือความรกที่ขัดกับการค้นหาด้วย grep ซึ่งทำให้คนอ่านต้องไล่หา dependency ที่โค้ดไม่ได้มีจริง คำเตือนแสดงใน output แบบ render และแบบ <code>--json</code> เหมือนกัน ทำเครื่องหมายด้วย severity และยัง emit TypeScript ออกมา"
+      "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "tr": "",
+      "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "was_tr": "สิ่งเหล่านี้รักษา module ให้ซื่อตรง: import ที่ไม่ได้ใช้คือความรกที่ขัดกับการค้นหาด้วย grep ซึ่งทำให้คนอ่านต้องไล่หา dependency ที่โค้ดไม่ได้มีจริง คำเตือนแสดงใน output แบบ render และแบบ <code>--json</code> เหมือนกัน ทำเครื่องหมายด้วย severity และยัง emit TypeScript ออกมา"
     },
     {
       "id": "h-b55f380c",
@@ -437,16 +455,20 @@
       "tr": "กำลังมา"
     },
     {
-      "id": "h-c337dcaa",
+      "id": "h-5e5b598d",
       "kind": "html",
-      "en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
-      "tr": "cache index ข้ามไฟล์แทนที่จะสร้างใหม่ทุก request (เร็วขึ้นบน tree ขนาดใหญ่)"
+      "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
+      "tr": "",
+      "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
+      "was_tr": "cache index ข้ามไฟล์แทนที่จะสร้างใหม่ทุก request (เร็วขึ้นบน tree ขนาดใหญ่)"
     },
     {
-      "id": "h-fd729464",
+      "id": "h-7b5f904b",
       "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
-      "tr": "remap stack ตอน crash ของ <code>glyph run</code> เอง เพราะ <code>tsx</code> ไม่ได้ไล่ map ที่ emit ต่อผ่านการแปลงของมัน stack นั้นจึงยังอ้างถึง <code>.ts</code> ที่ emit แทนที่จะเป็น <code>.glyph</code> ของคุณ"
+      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
+      "tr": "",
+      "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
+      "was_tr": "remap stack ตอน crash ของ <code>glyph run</code> เอง เพราะ <code>tsx</code> ไม่ได้ไล่ map ที่ emit ต่อผ่านการแปลงของมัน stack นั้นจึงยังอ้างถึง <code>.ts</code> ที่ emit แทนที่จะเป็น <code>.glyph</code> ของคุณ"
     }
   ]
 }

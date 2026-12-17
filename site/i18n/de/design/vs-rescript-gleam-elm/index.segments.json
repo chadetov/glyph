@@ -2,21 +2,19 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-rescript-gleam-elm/index.html",
   "locale": "de",
-  "source_hash": "befabb9e22feb3a9",
+  "source_hash": "26078ce1e84e9055",
   "segments": [
     {
       "id": "title",
       "kind": "title",
       "en": "TypeScript alternatives compared: Flow, ReScript, Elm · Glyph",
-      "tr": "TypeScript-Alternativen im Vergleich: Flow, ReScript, Elm · Glyph",
-      "was_tr": "Warum nicht ReScript, Gleam oder Elm? · Glyph"
+      "tr": "TypeScript-Alternativen im Vergleich: Flow, ReScript, Elm · Glyph"
     },
     {
       "id": "description",
       "kind": "description",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side: output, npm use, JSON at run time, best fit. Glyph is one row.",
-      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart und Kotlin/JS nebeneinander: Ausgabe, npm-Nutzung, JSON zur Laufzeit, beste Eignung. Glyph ist eine Zeile.",
-      "was_tr": "Drei typisierte Sprachen, die zu JavaScript kompilieren und älter und erprobter sind als Glyph. Wo jede vorn liegt und die vier Dinge, die Glyph anders macht."
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart und Kotlin/JS nebeneinander: Ausgabe, npm-Nutzung, JSON zur Laufzeit, beste Eignung. Glyph ist eine Zeile."
     },
     {
       "id": "ns.heading",
@@ -94,57 +92,43 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "TypeScript-Alternativen im Vergleich",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "Warum nicht ReScript, Gleam oder Elm?"
+      "tr": "TypeScript-Alternativen im Vergleich"
     },
     {
       "id": "h-6a074b85",
       "kind": "html",
       "en": "The alternatives come in three kinds. Some check plain JavaScript and leave it JavaScript: JSDoc with <code>@ts-check</code>, and Flow. Some are separate languages that compile to JavaScript: ReScript, Elm, PureScript, Gleam, and Reason with Melange. Some are general languages with a JavaScript target: Dart and Kotlin/JS. Glyph is none of these. It compiles to TypeScript source, so the output is ordinary <code>.ts</code> that <code>tsc</code> checks and that you keep if you stop using Glyph.",
-      "tr": "Die Alternativen gibt es in drei Arten. Manche prüfen einfaches JavaScript und lassen es JavaScript bleiben: JSDoc mit <code>@ts-check</code> und Flow. Manche sind eigene Sprachen, die zu JavaScript kompilieren: ReScript, Elm, PureScript, Gleam und Reason mit Melange. Manche sind allgemeine Sprachen mit einem JavaScript-Ziel: Dart und Kotlin/JS. Glyph ist nichts davon. Es kompiliert zu TypeScript-Quellcode, die Ausgabe ist also gewöhnliches <code>.ts</code>, das <code>tsc</code> prüft und das du behältst, wenn du Glyph nicht mehr verwendest.",
-      "was_en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
-      "was_tr": "Alle drei sind typisierte Sprachen, die zu JavaScript kompilieren, und alle drei sind älter, weiter verbreitet und gefestigter als Glyph. Wenn du eine Sprache für eine neue Codebasis wählst und nicht nah an TypeScript bleiben musst, solltest du sie dir zuerst ansehen. Die Unterschiede von Glyph sind enger gefasst: Es erzeugt TypeScript-Quellcode statt JavaScript, es importiert npm-Pakete typisiert aus ihren eigenen <code>.d.ts</code>, es erzeugt Laufzeitvalidatoren aus deinen Typen, und sein Compiler beantwortet Impact-Abfragen für einen Agenten."
+      "tr": "Die Alternativen gibt es in drei Arten. Manche prüfen einfaches JavaScript und lassen es JavaScript bleiben: JSDoc mit <code>@ts-check</code> und Flow. Manche sind eigene Sprachen, die zu JavaScript kompilieren: ReScript, Elm, PureScript, Gleam und Reason mit Melange. Manche sind allgemeine Sprachen mit einem JavaScript-Ziel: Dart und Kotlin/JS. Glyph ist nichts davon. Es kompiliert zu TypeScript-Quellcode, die Ausgabe ist also gewöhnliches <code>.ts</code>, das <code>tsc</code> prüft und das du behältst, wenn du Glyph nicht mehr verwendest."
     },
     {
       "id": "h-0179e277",
       "kind": "html",
       "en": "Last checked on 2026-12-11, against each project's own documentation and against Glyph 0.1.229. Every cell below links to the page it comes from; \"not documented\" means the pages read do not say, not that the feature is missing.",
-      "tr": "Zuletzt geprüft am 2026-12-11, anhand der eigenen Dokumentation jedes Projekts und anhand von Glyph 0.1.229. Jede Zelle unten verlinkt auf die Seite, von der sie stammt; \"nicht dokumentiert\" heißt, dass die gelesenen Seiten es nicht sagen, nicht dass die Funktion fehlt.",
-      "was_en": "How each describes itself",
-      "was_tr": "Wie sich jede selbst beschreibt"
+      "tr": "Zuletzt geprüft am 2026-12-11, anhand der eigenen Dokumentation jedes Projekts und anhand von Glyph 0.1.229. Jede Zelle unten verlinkt auf die Seite, von der sie stammt; \"nicht dokumentiert\" heißt, dass die gelesenen Seiten es nicht sagen, nicht dass die Funktion fehlt."
     },
     {
       "id": "h-45aaacba",
       "kind": "html",
       "en": "Option",
-      "tr": "Option",
-      "was_en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
-      "was_tr": "Die Startseite von ReScript beginnt mit \"JavaScript Made Simple for Humans and AI\" und \"Types &gt; Vibes\" und sagt, es \"compiles to clean, efficient JavaScript\" mit \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" Es bietet an, \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)."
+      "tr": "Option"
     },
     {
       "id": "h-1f36becc",
       "kind": "html",
       "en": "What it is",
-      "tr": "Was es ist",
-      "was_en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
-      "was_tr": "Die Startseite von Gleam nennt es \"a friendly language for building type-safe systems that scale\" mit \"No null values, no exceptions, clear error messages\". Es läuft auf der Erlang-VM und \"can additionally compile to JavaScript\", und es \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>)."
+      "tr": "Was es ist"
     },
     {
       "id": "h-b2439bcb",
       "kind": "html",
       "en": "Output",
-      "tr": "Ausgabe",
-      "was_en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
-      "was_tr": "Die Startseite von Elm beschreibt \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" für \"reliable web applications\" und sagt, dass Elm \"detects all API changes automatically\", um zu \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)."
+      "tr": "Ausgabe"
     },
     {
       "id": "h-0350139c",
       "kind": "html",
       "en": "Using an npm package",
-      "tr": "Ein npm-Paket verwenden",
-      "was_en": "These quotes were read on 2026-11-19.",
-      "was_tr": "Diese Zitate wurden am 2026-11-19 gelesen."
+      "tr": "Ein npm-Paket verwenden"
     },
     {
       "id": "h-4a1bcf63",
@@ -708,9 +692,7 @@
       "id": "h-a12e4d54",
       "kind": "html",
       "en": "The other options",
-      "tr": "Die anderen Optionen",
-      "was_en": "ReScript, Gleam, Elm",
-      "was_tr": "ReScript, Gleam, Elm"
+      "tr": "Die anderen Optionen"
     },
     {
       "id": "h-25e271b6",
@@ -722,9 +704,7 @@
       "id": "h-2a09187b",
       "kind": "html",
       "en": "Years of production use. Elm's home page cites NoRedInk with 300k+ lines and no confusing runtime exception in production; Flutter runs on Dart; Flow has shipped past v0.346",
-      "tr": "Jahre im Produktionseinsatz. Die Startseite von Elm nennt NoRedInk mit über 300k Zeilen und keiner verwirrenden Laufzeit-Exception in Produktion; Flutter läuft auf Dart; Flow ist schon über v0.346 hinaus",
-      "was_en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
-      "was_tr": "Jahre im Produktionseinsatz. Die Startseite von ReScript zeigt eine Wand aus Firmenlogos; die von Elm nennt NoRedInk mit über 300k Zeilen und keiner verwirrenden Laufzeit-Exception in Produktion"
+      "tr": "Jahre im Produktionseinsatz. Die Startseite von Elm nennt NoRedInk mit über 300k Zeilen und keiner verwirrenden Laufzeit-Exception in Produktion; Flutter läuft auf Dart; Flow ist schon über v0.346 hinaus"
     },
     {
       "id": "h-d39753e9",
@@ -778,17 +758,13 @@
       "id": "h-5d36aed8",
       "kind": "html",
       "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages; Flutter brings its own UI toolkit",
-      "tr": "Gleam liefert \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm erzwingt semantische Versionierung für seine Pakete; Flutter bringt sein eigenes UI-Toolkit mit",
-      "was_en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
-      "was_tr": "Gleam liefert \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm erzwingt semantische Versionierung für seine Pakete"
+      "tr": "Gleam liefert \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm erzwingt semantische Versionierung für seine Pakete; Flutter bringt sein eigenes UI-Toolkit mit"
     },
     {
       "id": "h-9e47459b",
       "kind": "html",
       "en": "npm for packages; a VS Code extension on the Marketplace",
-      "tr": "npm für Pakete; eine VS-Code-Erweiterung im Marketplace",
-      "was_en": "npm for packages; the VS Code extension is built from source",
-      "was_tr": "npm für Pakete; die VS-Code-Erweiterung wird aus dem Quellcode gebaut"
+      "tr": "npm für Pakete; eine VS-Code-Erweiterung im Marketplace"
     },
     {
       "id": "h-27445f6a",
@@ -800,9 +776,7 @@
       "id": "h-6c5c5a02",
       "kind": "html",
       "en": "Gleam also runs on the Erlang VM; Dart compiles to WebAssembly as well as JavaScript; Kotlin shares code with Android, iOS and the JVM",
-      "tr": "Gleam läuft außerdem auf der Erlang-VM; Dart kompiliert neben JavaScript auch zu WebAssembly; Kotlin teilt Code mit Android, iOS und der JVM",
-      "was_en": "Gleam also runs on the Erlang VM",
-      "was_tr": "Gleam läuft außerdem auf der Erlang-VM"
+      "tr": "Gleam läuft außerdem auf der Erlang-VM; Dart kompiliert neben JavaScript auch zu WebAssembly; Kotlin teilt Code mit Android, iOS und der JVM"
     },
     {
       "id": "h-216bd394",
@@ -814,17 +788,13 @@
       "id": "h-24b31b4d",
       "kind": "html",
       "en": "No build step",
-      "tr": "Kein Build-Schritt",
-      "was_en": "What Glyph does differently",
-      "was_tr": "Was Glyph anders macht"
+      "tr": "Kein Build-Schritt"
     },
     {
       "id": "h-b1ba4e5b",
       "kind": "html",
       "en": "JSDoc with <code>@ts-check</code> runs as written",
-      "tr": "JSDoc mit <code>@ts-check</code> läuft so, wie es geschrieben ist",
-      "was_en": "Each of these was run on Glyph 0.1.149 for this page.",
-      "was_tr": "Jedes davon wurde für diese Seite auf Glyph 0.1.149 ausgeführt."
+      "tr": "JSDoc mit <code>@ts-check</code> läuft so, wie es geschrieben ist"
     },
     {
       "id": "h-874a917a",
@@ -839,10 +809,12 @@
       "tr": "Wo Glyph hineinpasst"
     },
     {
-      "id": "h-b6c7784a",
+      "id": "h-6277a698",
       "kind": "html",
-      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
-      "tr": "Glyph behält die Ausgabe und das Ökosystem von TypeScript und ändert, was du schreibst: eine strengere Sprache ohne <code>any</code> und ohne Cast, deren Compiler das TypeScript schreibt. Sie zielt auf Codebasen, in denen ein Agent einen Großteil des Codes schreibt und Menschen ihn prüfen. Wenn du nach einer Sprache gesucht hast, die zu TypeScript kompiliert, ist das eine, und die vier Beispiele unten zeigen, was das in der Praxis heißt."
+      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one. The four examples below show what that means.",
+      "tr": "",
+      "was_en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
+      "was_tr": "Glyph behält die Ausgabe und das Ökosystem von TypeScript und ändert, was du schreibst: eine strengere Sprache ohne <code>any</code> und ohne Cast, deren Compiler das TypeScript schreibt. Sie zielt auf Codebasen, in denen ein Agent einen Großteil des Codes schreibt und Menschen ihn prüfen. Wenn du nach einer Sprache gesucht hast, die zu TypeScript kompiliert, ist das eine, und die vier Beispiele unten zeigen, was das in der Praxis heißt."
     },
     {
       "id": "h-5e1055d5",
@@ -872,17 +844,13 @@
       "id": "h-8d190e75",
       "kind": "html",
       "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first, where ReScript, Gleam, PureScript, Melange, Dart and Kotlin/JS each have you declare the JavaScript side yourself. With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "tr": "Ein Modul importiert ein Paket über seinen Namen, und die <code>.d.ts</code> des Pakets typisiert jede Verwendung. Es gibt vorher kein Binding zu schreiben, während du bei ReScript, Gleam, PureScript, Melange, Dart und Kotlin/JS jeweils die JavaScript-Seite selbst deklarierst. Mit installiertem <code>pg</code> und <code>@types/pg</code> wird das hier abgelehnt:",
-      "was_en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "was_tr": "Ein Modul importiert ein Paket über seinen Namen, und die <code>.d.ts</code> des Pakets typisiert jede Verwendung. Es gibt vorher kein Binding zu schreiben. In ReScript ist \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), mit den Typen auf der ReScript-Seite deklariert. Die Externals von Gleam brauchen Typannotationen, und der Compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm spricht mit JavaScript über Flags, Ports und Custom Elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). Mit installiertem <code>pg</code> und <code>@types/pg</code> wird das hier abgelehnt:"
+      "tr": "Ein Modul importiert ein Paket über seinen Namen, und die <code>.d.ts</code> des Pakets typisiert jede Verwendung. Es gibt vorher kein Binding zu schreiben, während du bei ReScript, Gleam, PureScript, Melange, Dart und Kotlin/JS jeweils die JavaScript-Seite selbst deklarierst. Mit installiertem <code>pg</code> und <code>@types/pg</code> wird das hier abgelehnt:"
     },
     {
       "id": "h-8232e95b",
       "kind": "html",
       "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, and the error is mapped back onto the Glyph line. Glyph's own checker does not read <code>.d.ts</code> files, so <code>glyph check --no-tsc</code>, the editor and the MCP tools pass this program, as the second run shows. React's hooks are the one exception: the checker types them from a table it holds. A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "tr": "Der Code ist <code>TS2322</code>, weil <code>tsc</code> die Werte einer Bibliothek prüft, und der Fehler wird auf die Glyph-Zeile zurückübertragen. Glyphs eigener Checker liest keine <code>.d.ts</code>-Dateien, also lassen <code>glyph check --no-tsc</code>, der Editor und die MCP-Tools dieses Programm durch, wie der zweite Lauf zeigt. Die Hooks von React sind die einzige Ausnahme: Der Checker typisiert sie aus einer Tabelle, die er mitführt. Ein Typ, der aus einer <code>.d.ts</code> importiert wird, hat außerdem keine Laufzeitprüfung.",
-      "was_en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "was_tr": "Der Code ist <code>TS2322</code>, weil <code>tsc</code> die Werte einer Bibliothek prüft, zurückübertragen auf die Glyph-Zeile. Glyphs eigener Checker sieht sie nicht, also übersehen <code>glyph check --no-tsc</code>, der Editor und die MCP-Tools diesen Fehler (G257). Ein Typ, der aus einer <code>.d.ts</code> importiert wird, hat außerdem keine Laufzeitprüfung."
+      "tr": "Der Code ist <code>TS2322</code>, weil <code>tsc</code> die Werte einer Bibliothek prüft, und der Fehler wird auf die Glyph-Zeile zurückübertragen. Glyphs eigener Checker liest keine <code>.d.ts</code>-Dateien, also lassen <code>glyph check --no-tsc</code>, der Editor und die MCP-Tools dieses Programm durch, wie der zweite Lauf zeigt. Die Hooks von React sind die einzige Ausnahme: Der Checker typisiert sie aus einer Tabelle, die er mitführt. Ein Typ, der aus einer <code>.d.ts</code> importiert wird, hat außerdem keine Laufzeitprüfung."
     },
     {
       "id": "h-7d263a14",
@@ -894,17 +862,13 @@
       "id": "h-a66c86c4",
       "kind": "html",
       "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. Elm and Gleam have you write a decoder for each shape, and ReScript's typed <code>JSON.parse</code> binding checks nothing.",
-      "tr": "Jeder Record und jede Union bringt eine Laufzeitprüfung mit, die aus ihrer Deklaration erzeugt wird, also gibt <code>json.parse&lt;User&gt;</code> <code>Err</code> zurück, wenn die Daten nicht passen. Bei Elm und Gleam schreibst du für jede Form einen Decoder, und das typisierte <code>JSON.parse</code>-Binding von ReScript prüft nichts.",
-      "was_en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
-      "was_tr": "Jeder Record und jede Union bringt eine Laufzeitprüfung mit, die aus ihrer Deklaration erzeugt wird, also gibt <code>json.parse&lt;User&gt;</code> <code>Err</code> zurück, wenn die Daten nicht passen. In Elm schreibst du für jede Form einen Decoder, und sein Guide merkt an, dass \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)."
+      "tr": "Jeder Record und jede Union bringt eine Laufzeitprüfung mit, die aus ihrer Deklaration erzeugt wird, also gibt <code>json.parse&lt;User&gt;</code> <code>Err</code> zurück, wenn die Daten nicht passen. Bei Elm und Gleam schreibst du für jede Form einen Decoder, und das typisierte <code>JSON.parse</code>-Binding von ReScript prüft nichts."
     },
     {
       "id": "h-e00a98a5",
       "kind": "html",
       "en": "The JSON has no <code>email</code>, so the program prints <code>refused</code> and exits 1.",
-      "tr": "Das JSON hat kein <code>email</code>, also gibt das Programm <code>refused</code> aus und endet mit 1.",
-      "was_en": "main.glyph: prints \"refused\", because the JSON has no email",
-      "was_tr": "main.glyph: gibt \"refused\" aus, weil das JSON keine E-Mail enthält"
+      "tr": "Das JSON hat kein <code>email</code>, also gibt das Programm <code>refused</code> aus und endet mit 1."
     },
     {
       "id": "h-0b211920",
@@ -916,17 +880,13 @@
       "id": "h-681c6181",
       "kind": "html",
       "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. Here is a union with one <code>match</code> that ends in <code>else</code> and one that names every variant:",
-      "tr": "Vor einer Änderung kann ein Agent fragen, welche Stellen eine Änderung erreicht, über MCP (<code>glyph_impact</code>) oder mit <code>glyph query impact</code>. Hier ist eine Union mit einem <code>match</code>, das mit <code>else</code> endet, und einem, das jede Variante nennt:",
-      "was_en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
-      "was_tr": "Vor einer Änderung kann ein Agent fragen, welche Stellen eine Änderung erreicht, über MCP (<code>glyph_impact</code>) oder mit <code>glyph query impact</code>. Bei einer Union <code>Plan = Free | Pro | Team</code> mit einem erschöpfenden <code>match</code> und einem, das mit <code>else</code> endet, antwortet die Frage nach einer neuen Variante pro Stelle:"
+      "tr": "Vor einer Änderung kann ein Agent fragen, welche Stellen eine Änderung erreicht, über MCP (<code>glyph_impact</code>) oder mit <code>glyph query impact</code>. Hier ist eine Union mit einem <code>match</code>, das mit <code>else</code> endet, und einem, das jede Variante nennt:"
     },
     {
       "id": "h-6929c137",
       "kind": "html",
       "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. The <a href=\"/answers/impact/\">impact answer</a> walks through the rest of the output, and <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "tr": "Die zweite Stelle würde nach der Änderung nicht mehr kompilieren, und das würde dir jeder dieser Compiler ebenfalls sagen, sobald die Änderung gemacht ist. Die erste würde weiter kompilieren und den neuen Fall an ihr <code>else</code> schicken, und genau die nennt die Abfrage. Die <a href=\"/answers/impact/\">Antwort zu Impact-Abfragen</a> geht den Rest der Ausgabe durch, und <a href=\"/agents/\">Für Entwickler von Agenten</a> listet die anderen Tools.",
-      "was_en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "was_tr": "Die zweite Stelle würde nach der Änderung nicht mehr kompilieren, und das würde dir jeder dieser Compiler ebenfalls sagen, sobald die Änderung gemacht ist. Die erste würde weiter kompilieren und den neuen Fall an ihr <code>else</code> schicken, und genau die nennt die Abfrage. <a href=\"/agents/\">Für Entwickler von Agenten</a> listet die anderen Tools."
+      "tr": "Die zweite Stelle würde nach der Änderung nicht mehr kompilieren, und das würde dir jeder dieser Compiler ebenfalls sagen, sobald die Änderung gemacht ist. Die erste würde weiter kompilieren und den neuen Fall an ihr <code>else</code> schicken, und genau die nennt die Abfrage. Die <a href=\"/answers/impact/\">Antwort zu Impact-Abfragen</a> geht den Rest der Ausgabe durch, und <a href=\"/agents/\">Für Entwickler von Agenten</a> listet die anderen Tools."
     },
     {
       "id": "h-738097d0",
@@ -938,9 +898,7 @@
       "id": "h-c9ba1227",
       "kind": "html",
       "en": "It has not compared error messages, compile speed, bundle size or runtime performance, and it has not built the same program in each language. It has not tried calling any of these languages from Glyph or the other way round. The \"Best fit\" column is a reading of each project's own documentation, not a measurement, and an option's place in the list is not a ranking.",
-      "tr": "Sie hat weder Fehlermeldungen noch Kompiliergeschwindigkeit, Bundle-Größe oder Laufzeit-Performance verglichen, und sie hat nicht dasselbe Programm in jeder Sprache gebaut. Sie hat nicht versucht, eine dieser Sprachen aus Glyph aufzurufen oder umgekehrt. Die Spalte \"Am besten geeignet für\" ist eine Lesart der eigenen Dokumentation jedes Projekts, keine Messung, und der Platz einer Option in der Liste ist keine Rangfolge.",
-      "was_en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
-      "was_tr": "Sie hat weder Fehlermeldungen noch Kompiliergeschwindigkeit oder Laufzeit-Performance verglichen, und sie hat nicht versucht, eine der drei aus Glyph aufzurufen oder umgekehrt. Die Zitate beschreiben jedes Projekt in seinen eigenen Worten; wie gut jedes ihnen gerecht wird, musst du selbst prüfen, genau wie bei Glyphs eigenen Aussagen auf <a href=\"/evidence/\">der Seite mit den Belegen</a>."
+      "tr": "Sie hat weder Fehlermeldungen noch Kompiliergeschwindigkeit, Bundle-Größe oder Laufzeit-Performance verglichen, und sie hat nicht dasselbe Programm in jeder Sprache gebaut. Sie hat nicht versucht, eine dieser Sprachen aus Glyph aufzurufen oder umgekehrt. Die Spalte \"Am besten geeignet für\" ist eine Lesart der eigenen Dokumentation jedes Projekts, keine Messung, und der Platz einer Option in der Liste ist keine Rangfolge."
     },
     {
       "id": "h-7fb92c99",

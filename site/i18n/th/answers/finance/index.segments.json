@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "th",
-  "source_hash": "45366e05e0275432",
+  "source_hash": "7033a6e5e0552838",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "ไว้ใจมันกับเรื่องเงิน และกับ input ที่ควบคุมไม่ได้ได้ไหม?"
     },
     {
-      "id": "h-6e636418",
+      "id": "h-a94fdee2",
       "kind": "html",
-      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "ได้ ใน Glyph เงินเป็นค่า<strong>แม่นยำ</strong> เงื่อนไขอย่างห้ามติดลบเป็น<strong>ชนิดที่ขอบเขตบังคับ</strong> และอินพุตที่ไม่น่าเชื่อถือ<strong>ไปไม่ถึงปลายทาง SQL หรือ shell</strong> ถ้าไม่ผ่านการ sanitize ถ้าทำผิด แต่ละข้อจะเป็น error ตอนคอมไพล์หรือตอน parse ไม่ใช่ธรรมเนียมที่ใครต้องจำไว้ห่างไปสามฟังก์ชัน"
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile or parse error if you get it wrong.",
+      "tr": "",
+      "was_en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "was_tr": "ได้ ใน Glyph เงินเป็นค่า<strong>แม่นยำ</strong> เงื่อนไขอย่างห้ามติดลบเป็น<strong>ชนิดที่ขอบเขตบังคับ</strong> และอินพุตที่ไม่น่าเชื่อถือ<strong>ไปไม่ถึงปลายทาง SQL หรือ shell</strong> ถ้าไม่ผ่านการ sanitize ถ้าทำผิด แต่ละข้อจะเป็น error ตอนคอมไพล์หรือตอน parse ไม่ใช่ธรรมเนียมที่ใครต้องจำไว้ห่างไปสามฟังก์ชัน"
     },
     {
       "id": "h-73ae9568",
@@ -293,10 +295,12 @@
       "tr": "รายละเอียด"
     },
     {
-      "id": "h-312bf81b",
+      "id": "h-3d0ef1de",
       "kind": "html",
-      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
-      "tr": "taint เป็นวินัยที่คุณเลือกใช้โดยให้ type ของ sink เป็น <code>Trusted</code> ไม่ใช่การวิเคราะห์ flow อัตโนมัติ: คอมไพเลอร์บังคับใช้ขอบเขตที่คุณประกาศ มันไม่ได้อนุมาน taint ทั่วทั้งโปรแกรมให้คุณ"
+      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.",
+      "tr": "",
+      "was_en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
+      "was_tr": "taint เป็นวินัยที่คุณเลือกใช้โดยให้ type ของ sink เป็น <code>Trusted</code> ไม่ใช่การวิเคราะห์ flow อัตโนมัติ: คอมไพเลอร์บังคับใช้ขอบเขตที่คุณประกาศ มันไม่ได้อนุมาน taint ทั่วทั้งโปรแกรมให้คุณ"
     }
   ]
 }

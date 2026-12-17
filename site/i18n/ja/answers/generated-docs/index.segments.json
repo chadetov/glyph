@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "8d2bd6fa2a007b46",
+  "source_hash": "5b41de10ed41c906",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-ca6074b0",
+      "id": "h-a932e6a3",
       "kind": "html",
-      "en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
-      "tr": "これは修辞的な質問ではありません。以前の正直な答えは「手書きで、しかも古い」だったからです。"
+      "en": "Until recently, the answer was \"written by hand, and yes.\"",
+      "tr": "",
+      "was_en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
+      "was_tr": "これは修辞的な質問ではありません。以前の正直な答えは「手書きで、しかも古い」だったからです。"
     },
     {
       "id": "h-af97880e",
@@ -227,10 +229,12 @@
       "tr": "詳細 <span class=\"hint\">エクスポートの分かれ方</span>"
     },
     {
-      "id": "h-75da957e",
+      "id": "h-9756011c",
       "kind": "html",
-      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "エクスポートは必ず 3 つに分かれ、2 つになることはありません。155 個はすべての位置がモデル化されたシグネチャ、58 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられて残りの位置の数を示す行が付きます。154 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
+      "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "",
+      "was_en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "was_tr": "エクスポートは必ず 3 つに分かれ、2 つになることはありません。155 個はすべての位置がモデル化されたシグネチャ、58 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられて残りの位置の数を示す行が付きます。154 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +243,12 @@
       "tr": "経緯 <span class=\"hint\"><code>duplicate_numbers</code> がある理由</span>"
     },
     {
-      "id": "h-b6f58abf",
+      "id": "h-6aa53742",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "<code>duplicate_numbers</code> があるのは、生成器が仕様書自身の一覧を読むからです。初めて動かしたとき、どちらも D43 と番号が付いた 2 つの異なる設計判断を見つけ、<code>\"duplicate_numbers\": [43]</code> と出力しました。重複を勝手にまとめるのではなく衝突として報告したので、誰かが気づけたのです。コンパイラには D 番号をキーにしている箇所がないので、影響を受けたプログラムはありませんでした。影響を受けたのは、引用をたどる読者です。これは修正済みです。D43 は <code>mut</code>-across-<code>await</code> の規則で、<code>never</code> は D47 なので、一覧は空で返ります。現在の設計判断は D1 から D100 までの 80 個です。"
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "",
+      "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "was_tr": "<code>duplicate_numbers</code> があるのは、生成器が仕様書自身の一覧を読むからです。初めて動かしたとき、どちらも D43 と番号が付いた 2 つの異なる設計判断を見つけ、<code>\"duplicate_numbers\": [43]</code> と出力しました。重複を勝手にまとめるのではなく衝突として報告したので、誰かが気づけたのです。コンパイラには D 番号をキーにしている箇所がないので、影響を受けたプログラムはありませんでした。影響を受けたのは、引用をたどる読者です。これは修正済みです。D43 は <code>mut</code>-across-<code>await</code> の規則で、<code>never</code> は D47 なので、一覧は空で返ります。現在の設計判断は D1 から D100 までの 80 個です。"
     },
     {
       "id": "h-8539cac7",
@@ -257,10 +263,12 @@
       "tr": "コンパイラのネガティブコーパスは、失敗しなければならないプログラムと、それぞれが出すべきコードの集まりです。以前は <code>cargo test</code> からしか見えませんでした。"
     },
     {
-      "id": "h-5743f0ef",
+      "id": "h-777c0f0b",
       "kind": "html",
-      "en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
-      "tr": "ある規則が何を拒否するかを学ぼうとするエージェントこそ、このコーパスが想定する読者です。そこで今は問い合わせに答えるようになり、各ケースは問い合わせた時点でコンパイルされるので、横に並ぶ診断はこのコンパイラが出したものです。"
+      "en": "An agent learning what a rule refuses is the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "tr": "",
+      "was_en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "was_tr": "ある規則が何を拒否するかを学ぼうとするエージェントこそ、このコーパスが想定する読者です。そこで今は問い合わせに答えるようになり、各ケースは問い合わせた時点でコンパイルされるので、横に並ぶ診断はこのコンパイラが出したものです。"
     },
     {
       "id": "h-eb5a2b6c",
@@ -275,10 +283,12 @@
       "tr": "詳細 <span class=\"hint\">カバー範囲と、<code>catches/</code> のコーパス</span>"
     },
     {
-      "id": "h-b6a24747",
+      "id": "h-18862628",
       "kind": "html",
-      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "コードを指定しないと、0.1.229 では 97 個のコードのうち 65 個にわたる 172 件のケースが一覧され、ケースのない 32 個のコードも名前が示されます。返ってきたものからカバー範囲を推測させることはしません。もう 1 つのコーパス <code>catches/</code> は、<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を対にしたもので、該当するものがあれば同じ回答に含まれます。どちらもディレクトリそのものから埋め込まれるので、どちらかにケースを追加すれば、別の箇所を忘れずに編集しなくても回答に反映されます。"
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "",
+      "was_en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "was_tr": "コードを指定しないと、0.1.229 では 97 個のコードのうち 65 個にわたる 172 件のケースが一覧され、ケースのない 32 個のコードも名前が示されます。返ってきたものからカバー範囲を推測させることはしません。もう 1 つのコーパス <code>catches/</code> は、<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を対にしたもので、該当するものがあれば同じ回答に含まれます。どちらもディレクトリそのものから埋め込まれるので、どちらかにケースを追加すれば、別の箇所を忘れずに編集しなくても回答に反映されます。"
     },
     {
       "id": "h-94746f75",
@@ -323,10 +333,12 @@
       "tr": "詳細 <span class=\"hint\">文書をコンパイルして見つかった 2 つのこと</span>"
     },
     {
-      "id": "h-10fd6248",
+      "id": "h-2a88b066",
       "kind": "html",
-      "en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
-      "tr": "文書をコンパイルしたことで、読むだけでは決して見つからなかった問題が 2 つ見つかりました。インラインの三連バッククォートがコードブロックの開始として読まれ、250 行が 1 つのスニペットと数えられて、その中は何も検査されていませんでした。また、stdlib リファレンスにあるサーバーの実例が <code>http.serve</code> を呼んでいましたが、<code>std/http</code> はそれをエクスポートしていません。正しい関数は <code>listen</code> です。"
+      "en": "Compiling the documents found two things that reading them had missed. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "tr": "",
+      "was_en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "was_tr": "文書をコンパイルしたことで、読むだけでは決して見つからなかった問題が 2 つ見つかりました。インラインの三連バッククォートがコードブロックの開始として読まれ、250 行が 1 つのスニペットと数えられて、その中は何も検査されていませんでした。また、stdlib リファレンスにあるサーバーの実例が <code>http.serve</code> を呼んでいましたが、<code>std/http</code> はそれをエクスポートしていません。正しい関数は <code>listen</code> です。"
     },
     {
       "id": "h-f2abc397",
@@ -341,10 +353,12 @@
       "tr": "11 個の MCP ツールは以前、マニュアル全文を <code>tools/list</code> の応答に載せていて、すべてのセッションが接続時にそのコストを払っていました。45,509 バイトの応答のうち 31,446 バイトが説明でした。今は同じ 11 個のツールで、20,386 バイトの応答のうち 8,627 バイトです。"
     },
     {
-      "id": "h-06024752",
+      "id": "h-068d0059",
       "kind": "html",
-      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
-      "tr": "削除したものはありません。以前の文章はツール名をキーにしてそのまま保持され、<code>glyph llms --json</code> の中で公開されています。呼び出す瞬間に必要な契約は説明に入っていて、残りはすべてのセッションの最初の応答ではなく、コマンド 1 つで取得できます。"
+      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away.",
+      "tr": "",
+      "was_en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
+      "was_tr": "削除したものはありません。以前の文章はツール名をキーにしてそのまま保持され、<code>glyph llms --json</code> の中で公開されています。呼び出す瞬間に必要な契約は説明に入っていて、残りはすべてのセッションの最初の応答ではなく、コマンド 1 つで取得できます。"
     },
     {
       "id": "h-af7632b1",
@@ -461,10 +475,12 @@
       "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。97 個のコードのうち 57 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。"
     },
     {
-      "id": "h-fe97a2fc",
+      "id": "h-21220580",
       "kind": "html",
-      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答は例をでっち上げずにそのコードの名前を示します。"
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.",
+      "tr": "",
+      "was_en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "was_tr": "0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答は例をでっち上げずにそのコードの名前を示します。"
     },
     {
       "id": "h-51020527",
@@ -485,10 +501,12 @@
       "tr": "シグネチャを持つ 175 個のうち 46 個には、まだパラメータの型の位置に <code>?</code> が残っています。"
     },
     {
-      "id": "h-438793a7",
+      "id": "h-8ba5c2ac",
       "kind": "html",
-      "en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
-      "tr": "また、この文書は取得するスナップショットであってサービスではありません。検索の仕組みも埋め込みもなく、チャットのインターフェースもありません。"
+      "en": "The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.",
+      "tr": "",
+      "was_en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
+      "was_tr": "また、この文書は取得するスナップショットであってサービスではありません。検索の仕組みも埋め込みもなく、チャットのインターフェースもありません。"
     }
   ]
 }

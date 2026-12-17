@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "th",
-  "source_hash": "017db33e53c56cd0",
+  "source_hash": "d846f59b9719e011",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "สี่เสาหลัก และบันทึก decision สำหรับทุกกฎ"
     },
     {
-      "id": "h-00bba438",
+      "id": "h-8b631699",
       "kind": "html",
-      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
-      "tr": "ทุกกฎใน Glyph ถูกทดสอบกับคุณสมบัติสี่ข้อ และแต่ละกฎเป็น decision ที่มีหมายเลขในสเปกพร้อมเสาหลักที่มันรับใช้ เสาหลักเป็นคุณสมบัติของภาษา ไม่ใช่ของการตั้งค่าโปรเจกต์ เอเจนต์ที่เปิด codebase ของ Glyph ที่ไม่คุ้นเคยจึงพึ่งพามันได้โดยไม่ต้องไปหาก่อนว่าโปรเจกต์เลือกตั้งค่าอะไรไว้"
+      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language. An agent opening an unfamiliar Glyph codebase can rely on them without first checking which settings the project chose.",
+      "tr": "",
+      "was_en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
+      "was_tr": "ทุกกฎใน Glyph ถูกทดสอบกับคุณสมบัติสี่ข้อ และแต่ละกฎเป็น decision ที่มีหมายเลขในสเปกพร้อมเสาหลักที่มันรับใช้ เสาหลักเป็นคุณสมบัติของภาษา ไม่ใช่ของการตั้งค่าโปรเจกต์ เอเจนต์ที่เปิด codebase ของ Glyph ที่ไม่คุ้นเคยจึงพึ่งพามันได้โดยไม่ต้องไปหาก่อนว่าโปรเจกต์เลือกตั้งค่าอะไรไว้"
     },
     {
       "id": "h-9336e2ad",
@@ -113,10 +115,12 @@
       "tr": "ตรวจสอบได้"
     },
     {
-      "id": "h-833bdc5b",
+      "id": "h-e9c4e3c5",
       "kind": "html",
-      "en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
-      "tr": "ไม่มี <code>any</code> และไม่มี <code>as</code> ให้เขียน <code>match</code> ต้องครอบคลุมทุก case และ type ที่เป็น record และ union จะ generate validator แบบเข้มสำหรับตอนรัน ค่าที่ขอบเขตจึงถูกตรวจ ไม่ใช่ถูกสันนิษฐาน เป็นชั้นที่เข้มอยู่บน <code>tsc</code> ซึ่งปิดไม่ได้ ข้อผิดพลาดหลายอย่างที่ <code>tsc --strict</code> ยอมรับคอมไพล์ไม่ผ่านที่นี่ ส่วนที่ยังผ่านได้อยู่แสดงไว้ใน<a href=\"/catches/#not-yet\">สิ่งที่ยังจับไม่ได้</a>"
+      "en": "No <code>any</code> and no <code>as</code>. A <code>match</code> must cover every case. Record and union types generate strict runtime validators, so a value is checked when it crosses a boundary. The checks run on top of <code>tsc</code> and can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "tr": "",
+      "was_en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "was_tr": "ไม่มี <code>any</code> และไม่มี <code>as</code> ให้เขียน <code>match</code> ต้องครอบคลุมทุก case และ type ที่เป็น record และ union จะ generate validator แบบเข้มสำหรับตอนรัน ค่าที่ขอบเขตจึงถูกตรวจ ไม่ใช่ถูกสันนิษฐาน เป็นชั้นที่เข้มอยู่บน <code>tsc</code> ซึ่งปิดไม่ได้ ข้อผิดพลาดหลายอย่างที่ <code>tsc --strict</code> ยอมรับคอมไพล์ไม่ผ่านที่นี่ ส่วนที่ยังผ่านได้อยู่แสดงไว้ใน<a href=\"/catches/#not-yet\">สิ่งที่ยังจับไม่ได้</a>"
     },
     {
       "id": "h-340b6574",
@@ -149,10 +153,12 @@
       "tr": "นามธรรม"
     },
     {
-      "id": "h-f3e218e0",
+      "id": "h-68df5c3d",
       "kind": "html",
-      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
-      "tr": "เขียนตามที่ตั้งใจ: pattern matching แทนบันได switch, <code>Result</code> แทน exception ที่ throw, record ที่มีชื่อแทน tuple จาก core เล็กๆ ที่แต่ละส่วนตั้งฉากกัน ไม่ใช่ชั้นที่พอกพูนกันมาแบบ TypeScript"
+      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples. The core is small and orthogonal.",
+      "tr": "",
+      "was_en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
+      "was_tr": "เขียนตามที่ตั้งใจ: pattern matching แทนบันได switch, <code>Result</code> แทน exception ที่ throw, record ที่มีชื่อแทน tuple จาก core เล็กๆ ที่แต่ละส่วนตั้งฉากกัน ไม่ใช่ชั้นที่พอกพูนกันมาแบบ TypeScript"
     },
     {
       "id": "h-80299b6d",
@@ -167,10 +173,12 @@
       "tr": "diff ที่คงที่"
     },
     {
-      "id": "h-0a940571",
+      "id": "h-d6feda48",
       "kind": "html",
-      "en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
-      "tr": "การแก้หนึ่งบรรทัดคือ diff หนึ่งบรรทัด มี layout มาตรฐานแบบเดียว: list อยู่ในบรรทัดเดียวเมื่อพอดี และหนึ่ง element ต่อบรรทัดเมื่อไม่พอดี ไม่มีการจัดกลุ่มใหม่ มี trailing comma ไม่มี barrel file และไม่มีตัวเลือก โค้ดเดียวกันจึงพิมพ์ออกมาเหมือนกันในทุกโปรเจกต์ คนรีวิวอ่านการเปลี่ยนแปลง ไม่ใช่ความวุ่นวายรอบๆ"
+      "en": "A one-line change is a one-line diff. There is one canonical layout: a list stays inline while it fits and goes one element per line when it doesn't. Trailing commas are required, and there are no barrel files and no formatter options. The same code prints the same way in every project.",
+      "tr": "",
+      "was_en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
+      "was_tr": "การแก้หนึ่งบรรทัดคือ diff หนึ่งบรรทัด มี layout มาตรฐานแบบเดียว: list อยู่ในบรรทัดเดียวเมื่อพอดี และหนึ่ง element ต่อบรรทัดเมื่อไม่พอดี ไม่มีการจัดกลุ่มใหม่ มี trailing comma ไม่มี barrel file และไม่มีตัวเลือก โค้ดเดียวกันจึงพิมพ์ออกมาเหมือนกันในทุกโปรเจกต์ คนรีวิวอ่านการเปลี่ยนแปลง ไม่ใช่ความวุ่นวายรอบๆ"
     },
     {
       "id": "h-8bfd62a3",
@@ -197,10 +205,12 @@
       "tr": "สิ่งที่ตั้งใจตัดออกไป"
     },
     {
-      "id": "h-256e589c",
+      "id": "h-65b01649",
       "kind": "html",
-      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
-      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">แถลงการณ์</a> ระบุจุดยืนไว้ ฉบับย่อคือข้อจำกัดแต่ละข้อต้องพิสูจน์ว่าคุ้มค่ากับเสาหลักข้อใดข้อหนึ่ง Glyph ไม่มี <code>if</code>/<code>else</code> (<code>match</code> เป็นเงื่อนไขแบบเดียว) ไม่มี class ไม่มี overload หรือ decorator ไม่มี cast ไม่มี <code>any</code> ไม่มี import แบบ relative และไม่มีตัวเลือกของ formatter และมันปรับแต่งไม่ได้ด้วย: formatter เดียว การ resolve module แบบเดียว ความเข้มระดับเดียว ข้อจำกัดที่น่ารำคาญจะได้เอกสาร ไม่ใช่กฎที่หลวมลง"
+      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance: each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. When a restriction is annoying, the answer is documentation and the rule stays.",
+      "tr": "",
+      "was_en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
+      "was_tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">แถลงการณ์</a> ระบุจุดยืนไว้ ฉบับย่อคือข้อจำกัดแต่ละข้อต้องพิสูจน์ว่าคุ้มค่ากับเสาหลักข้อใดข้อหนึ่ง Glyph ไม่มี <code>if</code>/<code>else</code> (<code>match</code> เป็นเงื่อนไขแบบเดียว) ไม่มี class ไม่มี overload หรือ decorator ไม่มี cast ไม่มี <code>any</code> ไม่มี import แบบ relative และไม่มีตัวเลือกของ formatter และมันปรับแต่งไม่ได้ด้วย: formatter เดียว การ resolve module แบบเดียว ความเข้มระดับเดียว ข้อจำกัดที่น่ารำคาญจะได้เอกสาร ไม่ใช่กฎที่หลวมลง"
     },
     {
       "id": "h-3f7ad4a6",
@@ -254,17 +264,13 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "เปรียบเทียบทางเลือกแทน TypeScript",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm?"
+      "tr": "เปรียบเทียบทางเลือกแทน TypeScript"
     },
     {
       "id": "h-c78bfdd6",
       "kind": "html",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
-      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart และ Kotlin/JS เทียบกันแบบเคียงข้าง แต่ละตัวเหนือกว่าตรงไหน และ Glyph อยู่ตรงไหน",
-      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "was_tr": "สามภาษาที่มี type รุ่นเก่ากว่าที่คอมไพล์เป็น JavaScript แต่ละตัวเหนือกว่าตรงไหน และ Glyph ทำอะไรต่างออกไป"
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart และ Kotlin/JS เทียบกันแบบเคียงข้าง แต่ละตัวเหนือกว่าตรงไหน และ Glyph อยู่ตรงไหน"
     },
     {
       "id": "h-49ee7f98",
@@ -279,10 +285,12 @@
       "tr": "การมองเห็นของ module, interface, defer, standard library และขอบเขตที่ยังมีอยู่"
     },
     {
-      "id": "h-c0af297f",
+      "id": "h-f927078b",
       "kind": "html",
-      "en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
-      "tr": "สมมติฐานเบื้องหลังทั้งหมดนี้ ซึ่งยังไม่ใช่ผลลัพธ์: เอเจนต์ที่ได้งานเดียวกันจะเขียนโค้ดที่ถูกต้องได้สม่ำเสมอกว่าใน Glyph มากกว่าใน TypeScript และคนรีวิวใช้เวลายืนยันน้อยกว่า งานศึกษานั้นยังไม่ได้ทำ เว็บนี้จึงไม่ใส่ตัวเลขให้มัน <a href=\"/benchmarks/\">Benchmark</a> บอกว่าตอนนี้วัดอะไรไปแล้วบ้าง"
+      "en": "The hypothesis behind all of it: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "tr": "",
+      "was_en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "was_tr": "สมมติฐานเบื้องหลังทั้งหมดนี้ ซึ่งยังไม่ใช่ผลลัพธ์: เอเจนต์ที่ได้งานเดียวกันจะเขียนโค้ดที่ถูกต้องได้สม่ำเสมอกว่าใน Glyph มากกว่าใน TypeScript และคนรีวิวใช้เวลายืนยันน้อยกว่า งานศึกษานั้นยังไม่ได้ทำ เว็บนี้จึงไม่ใส่ตัวเลขให้มัน <a href=\"/benchmarks/\">Benchmark</a> บอกว่าตอนนี้วัดอะไรไปแล้วบ้าง"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "ru",
-  "source_hash": "dd93c7cb3ad4c85c",
+  "source_hash": "17e6d8e4dba8de56",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "Половина на Glyph длиннее, в основном потому, что каждая ветка это отдельный элемент. <code>&lt;match&gt;</code> должен покрыть все значения: уберите здесь <code>&lt;case else&gt;</code>, и сборка остановится с <code>E0218</code>. Для union он должен покрыть каждый вариант (<code>E0200</code>), и именно там лишние строки окупаются: <a href=\"/answers/react/\">Работает ли это с React?</a> показывает пример с хуками и Context."
     },
     {
-      "id": "h-708040f1",
+      "id": "h-a649a79e",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "Поддержке редакторов и отладке посвящены отдельные ответы: <a href=\"/answers/tooling/\">ответ об инструментах</a> описывает языковой сервер и расширение для VS Code, а <a href=\"/answers/debugging/\">ответ об отладке</a> описывает source map обратно к файлу <code>.glyph</code>. Во время разработки <code>glyph build --watch</code> пересобирает TypeScript при каждом сохранении файла <code>.glyph</code>. Dev-сервер Vite, который импортирует этот вывод, после каждой пересборки перезагружает всю страницу, а не подменяет компонент на лету, поэтому состояние компонента сбрасывается; ваши собственные файлы <code>.tsx</code> сохраняют hot reload Vite. Пишите вывод за пределами каталога сборки Vite (по умолчанию <code>dist/</code>), потому что его dev-сервер этот каталог не отслеживает."
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild, so component state resets. Your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "",
+      "was_en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "was_tr": "Поддержке редакторов и отладке посвящены отдельные ответы: <a href=\"/answers/tooling/\">ответ об инструментах</a> описывает языковой сервер и расширение для VS Code, а <a href=\"/answers/debugging/\">ответ об отладке</a> описывает source map обратно к файлу <code>.glyph</code>. Во время разработки <code>glyph build --watch</code> пересобирает TypeScript при каждом сохранении файла <code>.glyph</code>. Dev-сервер Vite, который импортирует этот вывод, после каждой пересборки перезагружает всю страницу, а не подменяет компонент на лету, поэтому состояние компонента сбрасывается; ваши собственные файлы <code>.tsx</code> сохраняют hot reload Vite. Пишите вывод за пределами каталога сборки Vite (по умолчанию <code>dist/</code>), потому что его dev-сервер этот каталог не отслеживает."
     },
     {
       "id": "h-40accee4",
@@ -179,16 +181,20 @@
       "tr": "Glyph"
     },
     {
-      "id": "h-63d595e5",
+      "id": "h-72f64657",
       "kind": "html",
-      "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
-      "tr": "Причина в решении D3 из спецификации: одна конструкция для ветвления по значению, поэтому есть одна форма, которую нужно читать, писать и искать. Значение, полученное из ветвления, всегда получается из <code>match</code>, тип результата которого вычисляет собственная проверка Glyph, а не <code>tsc</code>. Для union та же конструкция обязана покрыть все варианты (<code>E0200</code>). Для булева значения выигрыш небольшой, ведь <code>false =&gt; {}</code> говорит не больше, чем отсутствие <code>else</code>."
+      "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, and Glyph's own checker works out its result type. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
+      "tr": "",
+      "was_en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
+      "was_tr": "Причина в решении D3 из спецификации: одна конструкция для ветвления по значению, поэтому есть одна форма, которую нужно читать, писать и искать. Значение, полученное из ветвления, всегда получается из <code>match</code>, тип результата которого вычисляет собственная проверка Glyph, а не <code>tsc</code>. Для union та же конструкция обязана покрыть все варианты (<code>E0200</code>). Для булева значения выигрыш небольшой, ведь <code>false =&gt; {}</code> говорит не больше, чем отсутствие <code>else</code>."
     },
     {
-      "id": "h-7765a037",
+      "id": "h-6ea0e173",
       "kind": "html",
-      "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
-      "tr": "У этого есть цена. Тернарный оператор в одну строку превращается в <code>match</code> на четыре строки, ранний возврат по условию становится <code>match</code> с пустой веткой, и это первое, что кажется странным читателю с опытом TypeScript. Спецификация записывает многословность как принятую цену. Если всё же написать <code>if</code>, будет ошибка <code>E0006</code>, подсказка к которой показывает форму с <code>match</code>; тернарный оператор даёт <code>E0013</code> с той же подсказкой."
+      "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>. An early return on a condition is a <code>match</code> with an empty arm. It is also the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
+      "tr": "",
+      "was_en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
+      "was_tr": "У этого есть цена. Тернарный оператор в одну строку превращается в <code>match</code> на четыре строки, ранний возврат по условию становится <code>match</code> с пустой веткой, и это первое, что кажется странным читателю с опытом TypeScript. Спецификация записывает многословность как принятую цену. Если всё же написать <code>if</code>, будет ошибка <code>E0006</code>, подсказка к которой показывает форму с <code>match</code>; тернарный оператор даёт <code>E0013</code> с той же подсказкой."
     },
     {
       "id": "h-5a5cbe2a",

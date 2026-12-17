@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "es",
-  "source_hash": "19fd0ee4816d88ea",
+  "source_hash": "feb12f373173940d",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,12 @@
       "tr": "Antes de editar: ¿qué va a romper?"
     },
     {
-      "id": "h-ada15b5d",
+      "id": "h-f1b30310",
       "kind": "html",
-      "en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case for real gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
-      "tr": "<code>examples/apps/csvql</code> es un motor de consultas CSV de once archivos con una unión de cuatro casos, <code>Value</code>. Al preguntarle qué pasa si se añade un quinto caso, <code>glyph_impact</code> lista 10 sitios con <code>match</code> en 4 archivos: 8 <code>WILL_FAIL</code> y 2 <code>ABSORBS</code>, donde un brazo comodín se tragará el caso nuevo y seguirá compilando. Añadir el caso de verdad da exactamente 8 errores <code>E0200</code>, en esos 8 sitios. Los 2 sitios que lo absorben no dicen nada, y por eso la respuesta los nombra."
+      "en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
+      "tr": "",
+      "was_en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case for real gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
+      "was_tr": "<code>examples/apps/csvql</code> es un motor de consultas CSV de once archivos con una unión de cuatro casos, <code>Value</code>. Al preguntarle qué pasa si se añade un quinto caso, <code>glyph_impact</code> lista 10 sitios con <code>match</code> en 4 archivos: 8 <code>WILL_FAIL</code> y 2 <code>ABSORBS</code>, donde un brazo comodín se tragará el caso nuevo y seguirá compilando. Añadir el caso de verdad da exactamente 8 errores <code>E0200</code>, en esos 8 sitios. Los 2 sitios que lo absorben no dicen nada, y por eso la respuesta los nombra."
     },
     {
       "id": "h-1b4a94d5",
@@ -245,10 +247,12 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">¿Qué llamadores se ven afectados?</a>"
     },
     {
-      "id": "h-f64005d5",
+      "id": "h-22ae69a6",
       "kind": "html",
-      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "tr": "<code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code> en lugar de buscarse, así que una lista vacía ahí significa que se leyeron todos los archivos."
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
+      "tr": "",
+      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "was_tr": "<code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code> en lugar de buscarse, así que una lista vacía ahí significa que se leyeron todos los archivos."
     },
     {
       "id": "h-2237499e",

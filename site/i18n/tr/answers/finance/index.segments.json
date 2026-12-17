@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "tr",
-  "source_hash": "45366e05e0275432",
+  "source_hash": "7033a6e5e0552838",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "Ona parayla ve kontrol etmediğim girdilerle güvenebilir miyim?"
     },
     {
-      "id": "h-6e636418",
+      "id": "h-a94fdee2",
       "kind": "html",
-      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "Evet. Glyph'te para <strong>kesindir</strong>, negatif olmamak gibi bir değişmez <strong>sınırın zorladığı bir tiptir</strong> ve güvenilmeyen girdi temizlenmeden <strong>bir SQL ya da shell hedefine ulaşamaz</strong>. Bunların her biri yanlış yaparsanız bir derleme ya da parse hatasıdır, üç fonksiyon ötede birinin hatırlaması gereken bir gelenek değil."
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile or parse error if you get it wrong.",
+      "tr": "",
+      "was_en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "was_tr": "Evet. Glyph'te para <strong>kesindir</strong>, negatif olmamak gibi bir değişmez <strong>sınırın zorladığı bir tiptir</strong> ve güvenilmeyen girdi temizlenmeden <strong>bir SQL ya da shell hedefine ulaşamaz</strong>. Bunların her biri yanlış yaparsanız bir derleme ya da parse hatasıdır, üç fonksiyon ötede birinin hatırlaması gereken bir gelenek değil."
     },
     {
       "id": "h-73ae9568",
@@ -293,10 +295,12 @@
       "tr": "Ayrıntılar"
     },
     {
-      "id": "h-312bf81b",
+      "id": "h-3d0ef1de",
       "kind": "html",
-      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
-      "tr": "Taint, bir hedefi <code>Trusted</code> olarak tipleyerek isteğe bağlı olarak benimsediğiniz bir disiplindir, otomatik bir akış analizi değil: derleyici sizin tanımladığınız sınırı zorlar, taint'i tüm program boyunca sizin için çıkarmaz."
+      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.",
+      "tr": "",
+      "was_en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
+      "was_tr": "Taint, bir hedefi <code>Trusted</code> olarak tipleyerek isteğe bağlı olarak benimsediğiniz bir disiplindir, otomatik bir akış analizi değil: derleyici sizin tanımladığınız sınırı zorlar, taint'i tüm program boyunca sizin için çıkarmaz."
     }
   ]
 }

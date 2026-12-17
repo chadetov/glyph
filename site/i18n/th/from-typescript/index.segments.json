@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "th",
-  "source_hash": "dd93c7cb3ad4c85c",
+  "source_hash": "17e6d8e4dba8de56",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "ฝั่ง Glyph ยาวกว่า ส่วนใหญ่เพราะแต่ละ branch เป็นอิลิเมนต์ของตัวเอง <code>&lt;match&gt;</code> ต้องครอบคลุมทุกค่า: ถ้าเอา <code>&lt;case else&gt;</code> ตรงนี้ออก build จะหยุดด้วย <code>E0218</code> ถ้าเป็น union มันต้องครอบคลุมทุก variant (<code>E0200</code>) และตรงนั้นแหละที่บรรทัดที่เพิ่มขึ้นคุ้มค่า <a href=\"/answers/react/\">ใช้กับ React ได้ไหม?</a> มีตัวอย่างพร้อม hooks และ Context"
     },
     {
-      "id": "h-708040f1",
+      "id": "h-a649a79e",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "การรองรับในเอดิเตอร์และการดีบักมีคำตอบแยกไว้แล้ว: <a href=\"/answers/tooling/\">คำตอบเรื่องเครื่องมือ</a> อธิบาย language server และส่วนขยาย VS Code ส่วน <a href=\"/answers/debugging/\">คำตอบเรื่องการดีบัก</a> อธิบาย source map ที่ชี้กลับไปยังไฟล์ <code>.glyph</code> ระหว่างพัฒนา <code>glyph build --watch</code> จะ build TypeScript ใหม่ทุกครั้งที่คุณบันทึกไฟล์ <code>.glyph</code> dev server ของ Vite ที่ import ผลลัพธ์นั้นจะโหลดทั้งหน้าใหม่หลัง build แต่ละครั้งแทนการสลับคอมโพเนนต์แบบ hot ดังนั้น state ของคอมโพเนนต์จะถูกรีเซ็ต ส่วนไฟล์ <code>.tsx</code> ของคุณเองยังได้ hot reload ของ Vite ตามเดิม ให้เขียนผลลัพธ์ไว้นอกไดเรกทอรี build ของ Vite (ค่าเริ่มต้นคือ <code>dist/</code>) เพราะ dev server ไม่เฝ้าดูไดเรกทอรีนั้น"
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild, so component state resets. Your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "",
+      "was_en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "was_tr": "การรองรับในเอดิเตอร์และการดีบักมีคำตอบแยกไว้แล้ว: <a href=\"/answers/tooling/\">คำตอบเรื่องเครื่องมือ</a> อธิบาย language server และส่วนขยาย VS Code ส่วน <a href=\"/answers/debugging/\">คำตอบเรื่องการดีบัก</a> อธิบาย source map ที่ชี้กลับไปยังไฟล์ <code>.glyph</code> ระหว่างพัฒนา <code>glyph build --watch</code> จะ build TypeScript ใหม่ทุกครั้งที่คุณบันทึกไฟล์ <code>.glyph</code> dev server ของ Vite ที่ import ผลลัพธ์นั้นจะโหลดทั้งหน้าใหม่หลัง build แต่ละครั้งแทนการสลับคอมโพเนนต์แบบ hot ดังนั้น state ของคอมโพเนนต์จะถูกรีเซ็ต ส่วนไฟล์ <code>.tsx</code> ของคุณเองยังได้ hot reload ของ Vite ตามเดิม ให้เขียนผลลัพธ์ไว้นอกไดเรกทอรี build ของ Vite (ค่าเริ่มต้นคือ <code>dist/</code>) เพราะ dev server ไม่เฝ้าดูไดเรกทอรีนั้น"
     },
     {
       "id": "h-40accee4",
@@ -179,16 +181,20 @@
       "tr": "Glyph"
     },
     {
-      "id": "h-63d595e5",
+      "id": "h-72f64657",
       "kind": "html",
-      "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
-      "tr": "เหตุผลคือ decision D3 ในสเปก: มี construct เดียวสำหรับแตก branch ตามค่า จึงมีรูปแบบเดียวให้อ่าน เขียน และค้นหา ค่าที่ออกมาจาก branch จะออกมาจาก <code>match</code> เสมอ ซึ่งตัวตรวจของ Glyph เองหา result type ให้ แทนที่จะโยนให้ <code>tsc</code> สำหรับ union construct เดียวกันนี้ต้องครอบคลุมทุก case (<code>E0200</code>) สำหรับ boolean ได้ประโยชน์ไม่มาก เพราะ <code>false =&gt; {}</code> ก็ไม่ได้บอกอะไรมากกว่าการไม่เขียน <code>else</code>"
+      "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, and Glyph's own checker works out its result type. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
+      "tr": "",
+      "was_en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
+      "was_tr": "เหตุผลคือ decision D3 ในสเปก: มี construct เดียวสำหรับแตก branch ตามค่า จึงมีรูปแบบเดียวให้อ่าน เขียน และค้นหา ค่าที่ออกมาจาก branch จะออกมาจาก <code>match</code> เสมอ ซึ่งตัวตรวจของ Glyph เองหา result type ให้ แทนที่จะโยนให้ <code>tsc</code> สำหรับ union construct เดียวกันนี้ต้องครอบคลุมทุก case (<code>E0200</code>) สำหรับ boolean ได้ประโยชน์ไม่มาก เพราะ <code>false =&gt; {}</code> ก็ไม่ได้บอกอะไรมากกว่าการไม่เขียน <code>else</code>"
     },
     {
-      "id": "h-7765a037",
+      "id": "h-6ea0e173",
       "kind": "html",
-      "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
-      "tr": "มันมีต้นทุน ternary บรรทัดเดียวกลายเป็น <code>match</code> สี่บรรทัด การ return ก่อนเวลาตามเงื่อนไขคือ <code>match</code> ที่มี arm ว่าง และเป็นสิ่งแรกที่คนอ่าน TypeScript รู้สึกว่าแปลก สเปกบันทึกความยืดยาวนี้ไว้ว่าเป็นต้นทุนที่ยอมรับ ถ้ายังเขียน <code>if</code> จะได้ error <code>E0006</code> ซึ่งข้อความช่วยเหลือแสดงรูปแบบ <code>match</code> ให้ ส่วน ternary จะได้ <code>E0013</code> พร้อมข้อความช่วยเหลือแบบเดียวกัน"
+      "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>. An early return on a condition is a <code>match</code> with an empty arm. It is also the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
+      "tr": "",
+      "was_en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
+      "was_tr": "มันมีต้นทุน ternary บรรทัดเดียวกลายเป็น <code>match</code> สี่บรรทัด การ return ก่อนเวลาตามเงื่อนไขคือ <code>match</code> ที่มี arm ว่าง และเป็นสิ่งแรกที่คนอ่าน TypeScript รู้สึกว่าแปลก สเปกบันทึกความยืดยาวนี้ไว้ว่าเป็นต้นทุนที่ยอมรับ ถ้ายังเขียน <code>if</code> จะได้ error <code>E0006</code> ซึ่งข้อความช่วยเหลือแสดงรูปแบบ <code>match</code> ให้ ส่วน ternary จะได้ <code>E0013</code> พร้อมข้อความช่วยเหลือแบบเดียวกัน"
     },
     {
       "id": "h-5a5cbe2a",

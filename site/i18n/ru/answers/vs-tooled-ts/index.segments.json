@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/vs-tooled-ts/index.html",
   "locale": "ru",
-  "source_hash": "559287c196f5e0cc",
+  "source_hash": "5df5217f208f18e3",
   "segments": [
     {
       "id": "title",
@@ -167,10 +167,12 @@
       "tr": "Подробнее <span class=\"hint\">что агент может написать в обход eslint</span>"
     },
     {
-      "id": "h-c40024ce",
+      "id": "h-c6656970",
       "kind": "html",
-      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "Конфигурация eslint защищает только тот код, который агент пропускает <em>через</em> неё, а агент может написать <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> или просто забыть <code>.exhaustive()</code>, и это всё равно скомпилируется и будет смёржено."
+      "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "tr": "",
+      "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
+      "was_tr": "Конфигурация eslint защищает только тот код, который агент пропускает <em>через</em> неё, а агент может написать <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> или просто забыть <code>.exhaustive()</code>, и это всё равно скомпилируется и будет смёржено."
     },
     {
       "id": "h-351a8ad8",
@@ -191,10 +193,12 @@
       "tr": "<b>zod: сначала схема</b>zod переворачивает источник истины: вы пишете <em>схему</em>, выводите из неё тип, а потом вручную синхронизируете тип, схему и любой сериализатор."
     },
     {
-      "id": "h-c2556156",
+      "id": "h-5e82ff31",
       "kind": "html",
-      "en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "<b>Откуда берётся расхождение</b>Именно при поддержании этого соответствия агент и вносит расхождение: переименовывает поле в типе, но не в схеме, и оба продолжают компилироваться."
+      "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "tr": "",
+      "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
+      "was_tr": "<b>Откуда берётся расхождение</b>Именно при поддержании этого соответствия агент и вносит расхождение: переименовывает поле в типе, но не в схеме, и оба продолжают компилироваться."
     },
     {
       "id": "h-e7c43b4b",
@@ -290,17 +294,13 @@
       "id": "h-e1b345ac",
       "kind": "html",
       "en": "Details <span class=\"hint\">Other TypeScript alternatives</span>",
-      "tr": "Подробнее <span class=\"hint\">Другие альтернативы TypeScript</span>",
-      "was_en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
-      "was_tr": "Подробнее <span class=\"hint\">ReScript, Gleam или Elm</span>"
+      "tr": "Подробнее <span class=\"hint\">Другие альтернативы TypeScript</span>"
     },
     {
       "id": "h-78417318",
       "kind": "html",
       "en": "If you are open to leaving TypeScript altogether, the <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.",
-      "tr": "Если вы готовы уйти с TypeScript совсем, страница <a href=\"/design/vs-rescript-gleam-elm/\">Сравнение альтернатив TypeScript</a> ставит рядом Flow, ReScript, Elm, Dart и остальные, а Glyph там одна из строк.",
-      "was_en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
-      "was_tr": "Если вы готовы уйти с TypeScript на более старый типизированный язык, компилирующийся в JavaScript, страница <a href=\"/design/vs-rescript-gleam-elm/\">Почему не ReScript, Gleam или Elm?</a> сравнивает Glyph с ними."
+      "tr": "Если вы готовы уйти с TypeScript совсем, страница <a href=\"/design/vs-rescript-gleam-elm/\">Сравнение альтернатив TypeScript</a> ставит рядом Flow, ReScript, Elm, Dart и остальные, а Glyph там одна из строк."
     },
     {
       "id": "h-b55f380c",

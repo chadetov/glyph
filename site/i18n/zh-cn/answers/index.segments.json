@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/index.html",
   "locale": "zh-cn",
-  "source_hash": "1265c3636f4c1daf",
+  "source_hash": "167c9cf0dc71e92d",
   "segments": [
     {
       "id": "title",
@@ -329,10 +329,12 @@
       "tr": "能处理二进制数据吗，还是一切都是字符串？"
     },
     {
-      "id": "h-56281a97",
+      "id": "h-85cd3844",
       "kind": "html",
-      "en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.",
-      "tr": "<code>std/bytes</code> 是字节序列，编解码器会拒绝格式错误的输入而不是跳过，HMAC 使用真正的密钥。"
+      "en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.",
+      "tr": "",
+      "was_en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.",
+      "was_tr": "<code>std/bytes</code> 是字节序列，编解码器会拒绝格式错误的输入而不是跳过，HMAC 使用真正的密钥。"
     },
     {
       "id": "h-966247fe",
@@ -437,10 +439,12 @@
       "tr": "为什么 Glyph 能发现 tsc 能发现的问题，而且更早？"
     },
     {
-      "id": "h-81b11c93",
+      "id": "h-34cb0f4b",
       "kind": "html",
-      "en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.",
-      "tr": "<code>await</code> 上下文、没有值的 <code>match</code> 分支、缺少的 <code>mut</code>，都针对你的源码报告，而不是针对生成的 TypeScript。"
+      "en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source.",
+      "tr": "",
+      "was_en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.",
+      "was_tr": "<code>await</code> 上下文、没有值的 <code>match</code> 分支、缺少的 <code>mut</code>，都针对你的源码报告，而不是针对生成的 TypeScript。"
     },
     {
       "id": "h-f32168df",

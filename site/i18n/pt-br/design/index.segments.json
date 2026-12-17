@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "pt-br",
-  "source_hash": "017db33e53c56cd0",
+  "source_hash": "d846f59b9719e011",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "Quatro pilares, e um registro de decisão para cada regra"
     },
     {
-      "id": "h-00bba438",
+      "id": "h-8b631699",
       "kind": "html",
-      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
-      "tr": "Toda regra do Glyph é testada contra quatro propriedades, e cada regra é uma decisão numerada na especificação, com o pilar a que serve. Os pilares são propriedades da linguagem, não da configuração de um projeto, então um agente que abre uma base de código Glyph desconhecida pode contar com eles sem antes descobrir quais configurações ela escolheu."
+      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language. An agent opening an unfamiliar Glyph codebase can rely on them without first checking which settings the project chose.",
+      "tr": "",
+      "was_en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
+      "was_tr": "Toda regra do Glyph é testada contra quatro propriedades, e cada regra é uma decisão numerada na especificação, com o pilar a que serve. Os pilares são propriedades da linguagem, não da configuração de um projeto, então um agente que abre uma base de código Glyph desconhecida pode contar com eles sem antes descobrir quais configurações ela escolheu."
     },
     {
       "id": "h-9336e2ad",
@@ -113,10 +115,12 @@
       "tr": "Verificabilidade"
     },
     {
-      "id": "h-833bdc5b",
+      "id": "h-e9c4e3c5",
       "kind": "html",
-      "en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
-      "tr": "Não existe <code>any</code> nem <code>as</code> que você possa escrever; <code>match</code> precisa cobrir todos os casos; e seus tipos record e union geram validadores estritos em tempo de execução, então um valor de fronteira é verificado, não presumido. Uma camada estrita sobre o <code>tsc</code> que não pode ser desligada. Muitos erros que o <code>tsc --strict</code> aceita não compilam aqui; os que ainda compilam estão listados em <a href=\"/catches/#not-yet\">ainda não detectados</a>."
+      "en": "No <code>any</code> and no <code>as</code>. A <code>match</code> must cover every case. Record and union types generate strict runtime validators, so a value is checked when it crosses a boundary. The checks run on top of <code>tsc</code> and can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "tr": "",
+      "was_en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "was_tr": "Não existe <code>any</code> nem <code>as</code> que você possa escrever; <code>match</code> precisa cobrir todos os casos; e seus tipos record e union geram validadores estritos em tempo de execução, então um valor de fronteira é verificado, não presumido. Uma camada estrita sobre o <code>tsc</code> que não pode ser desligada. Muitos erros que o <code>tsc --strict</code> aceita não compilam aqui; os que ainda compilam estão listados em <a href=\"/catches/#not-yet\">ainda não detectados</a>."
     },
     {
       "id": "h-340b6574",
@@ -149,10 +153,12 @@
       "tr": "Abstração"
     },
     {
-      "id": "h-f3e218e0",
+      "id": "h-68df5c3d",
       "kind": "html",
-      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
-      "tr": "Diga o que você quer dizer: pattern matching em vez de escadas de switch, <code>Result</code> em vez de exceções lançadas, records nomeados em vez de tuplas, a partir de um núcleo pequeno e ortogonal em vez das camadas acumuladas do TypeScript."
+      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples. The core is small and orthogonal.",
+      "tr": "",
+      "was_en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
+      "was_tr": "Diga o que você quer dizer: pattern matching em vez de escadas de switch, <code>Result</code> em vez de exceções lançadas, records nomeados em vez de tuplas, a partir de um núcleo pequeno e ortogonal em vez das camadas acumuladas do TypeScript."
     },
     {
       "id": "h-80299b6d",
@@ -167,10 +173,12 @@
       "tr": "Estabilidade dos diffs"
     },
     {
-      "id": "h-0a940571",
+      "id": "h-d6feda48",
       "kind": "html",
-      "en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
-      "tr": "Uma mudança de uma linha é um diff de uma linha. Um layout canônico: uma lista fica numa linha enquanto couber e com um elemento por linha quando não couber, nunca reagrupada, com vírgulas finais, sem barrel files e sem opções, então o mesmo código é impresso do mesmo jeito em todo projeto. Quem revisa lê a mudança, não o ruído."
+      "en": "A one-line change is a one-line diff. There is one canonical layout: a list stays inline while it fits and goes one element per line when it doesn't. Trailing commas are required, and there are no barrel files and no formatter options. The same code prints the same way in every project.",
+      "tr": "",
+      "was_en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
+      "was_tr": "Uma mudança de uma linha é um diff de uma linha. Um layout canônico: uma lista fica numa linha enquanto couber e com um elemento por linha quando não couber, nunca reagrupada, com vírgulas finais, sem barrel files e sem opções, então o mesmo código é impresso do mesmo jeito em todo projeto. Quem revisa lê a mudança, não o ruído."
     },
     {
       "id": "h-8bfd62a3",
@@ -197,10 +205,12 @@
       "tr": "O que fica de fora de propósito"
     },
     {
-      "id": "h-256e589c",
+      "id": "h-65b01649",
       "kind": "html",
-      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
-      "tr": "O <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> expõe a posição, e a versão curta é que cada restrição justifica seu lugar diante de um pilar. O Glyph não tem <code>if</code>/<code>else</code> (<code>match</code> é a única condicional), nem classes, nem overloads ou decorators, nem casts, nem <code>any</code>, nem imports relativos, nem opções de formatação. Também não é configurável: um formatador, uma resolução de módulos, um nível de rigor. Restrições incômodas ganham documentação, não uma regra mais frouxa."
+      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance: each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. When a restriction is annoying, the answer is documentation and the rule stays.",
+      "tr": "",
+      "was_en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
+      "was_tr": "O <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> expõe a posição, e a versão curta é que cada restrição justifica seu lugar diante de um pilar. O Glyph não tem <code>if</code>/<code>else</code> (<code>match</code> é a única condicional), nem classes, nem overloads ou decorators, nem casts, nem <code>any</code>, nem imports relativos, nem opções de formatação. Também não é configurável: um formatador, uma resolução de módulos, um nível de rigor. Restrições incômodas ganham documentação, não uma regra mais frouxa."
     },
     {
       "id": "h-3f7ad4a6",
@@ -254,17 +264,13 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "Alternativas ao TypeScript comparadas",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "Por que não ReScript, Gleam ou Elm?"
+      "tr": "Alternativas ao TypeScript comparadas"
     },
     {
       "id": "h-c78bfdd6",
       "kind": "html",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
-      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart e Kotlin/JS lado a lado, onde cada um está na frente e onde o Glyph se encaixa.",
-      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "was_tr": "Três linguagens tipadas mais antigas que compilam para JavaScript, onde cada uma está à frente e o que o Glyph faz de diferente."
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart e Kotlin/JS lado a lado, onde cada um está na frente e onde o Glyph se encaixa."
     },
     {
       "id": "h-49ee7f98",
@@ -279,10 +285,12 @@
       "tr": "Visibilidade de módulos, interfaces, defer, a biblioteca padrão e os limites que ainda existem."
     },
     {
-      "id": "h-c0af297f",
+      "id": "h-f927078b",
       "kind": "html",
-      "en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
-      "tr": "A hipótese por trás de tudo isso, que ainda não é um resultado: um agente com a mesma tarefa produz código correto com mais confiabilidade em Glyph do que em TypeScript, e quem revisa gasta menos tempo para confirmar. Esse estudo ainda não foi feito, então este site não coloca número nisso. <a href=\"/benchmarks/\">Benchmarks</a> diz o que já foi medido."
+      "en": "The hypothesis behind all of it: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "tr": "",
+      "was_en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "was_tr": "A hipótese por trás de tudo isso, que ainda não é um resultado: um agente com a mesma tarefa produz código correto com mais confiabilidade em Glyph do que em TypeScript, e quem revisa gasta menos tempo para confirmar. Esse estudo ainda não foi feito, então este site não coloca número nisso. <a href=\"/benchmarks/\">Benchmarks</a> diz o que já foi medido."
     }
   ]
 }

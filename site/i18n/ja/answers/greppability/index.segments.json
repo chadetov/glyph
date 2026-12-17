@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/greppability/index.html",
   "locale": "ja",
-  "source_hash": "c0dd84348884a9a8",
+  "source_hash": "24e1db1c499927d5",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "1 回の検索 = 1 つの完全な答え"
     },
     {
-      "id": "h-4ae95bd1",
+      "id": "h-8bb18bc5",
       "kind": "html",
-      "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
-      "tr": "オブジェクトリテラルの省略記法も、コンポーネントを宣言する 2 つ目の方法も、曖昧さを解消しなければならないオーバーロードされた構文もありません。書き方が少ないのは本当に制約ですが、それが狙いです。それがあるからこそ、エージェントの検索も、あなたの検索も信頼できます。"
+      "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
+      "tr": "",
+      "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
+      "was_tr": "オブジェクトリテラルの省略記法も、コンポーネントを宣言する 2 つ目の方法も、曖昧さを解消しなければならないオーバーロードされた構文もありません。書き方が少ないのは本当に制約ですが、それが狙いです。それがあるからこそ、エージェントの検索も、あなたの検索も信頼できます。"
     },
     {
       "id": "h-127e49f1",

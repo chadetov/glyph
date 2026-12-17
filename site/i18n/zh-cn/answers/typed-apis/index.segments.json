@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "zh-cn",
-  "source_hash": "46f9f9ea5d8ba7bb",
+  "source_hash": "64d129a6fd44091b",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "No. In Glyph a type is its own runtime validator, so request and response bodies are checked with no validator to write, and the types can come from an OpenAPI spec or a .d.ts.",
+      "en": "No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.",
       "tr": "不用。在 Glyph 中，类型本身就是它的运行时校验器，所以请求体和响应体无需编写校验器就会被检查，而且类型可以来自 OpenAPI 规范或 .d.ts 文件。"
     },
     {
@@ -191,16 +191,20 @@
       "tr": "链接到本节"
     },
     {
-      "id": "h-3ee97857",
+      "id": "h-893f49e0",
       "kind": "html",
-      "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
-      "tr": "在大多数 TypeScript 技术栈中，每个负载都要描述<em>两次</em>：一次是给编译器看的 <code>type</code>，另一次是手写的校验器，确保这个值在运行时真的是这个形状。"
+      "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator that checks the value has that shape at runtime.",
+      "tr": "",
+      "was_en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
+      "was_tr": "在大多数 TypeScript 技术栈中，每个负载都要描述<em>两次</em>：一次是给编译器看的 <code>type</code>，另一次是手写的校验器，确保这个值在运行时真的是这个形状。"
     },
     {
-      "id": "h-4f479c04",
+      "id": "h-9100d031",
       "kind": "html",
-      "en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "tr": "两者会逐渐偏离，而偏离之处正是坏数据溜进来的地方。Glyph 把它们合并成一个声明：类型<em>产生</em>校验器，所以两者不可能不一致。"
+      "en": "The two drift, and the drift is where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
+      "tr": "",
+      "was_en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
+      "was_tr": "两者会逐渐偏离，而偏离之处正是坏数据溜进来的地方。Glyph 把它们合并成一个声明：类型<em>产生</em>校验器，所以两者不可能不一致。"
     },
     {
       "id": "h-90eb7554",
@@ -257,10 +261,12 @@
       "tr": "详情 <span class=\"hint\">类型如何传递，以及泛型的例外</span>"
     },
     {
-      "id": "h-546a2fe9",
+      "id": "h-74b7ebd7",
       "kind": "html",
-      "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "tr": "<code>T.parse</code> 的类型是 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>，而各分支类型一致的 <code>match</code> 会带着这个类型，所以 <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> 在函数的剩余部分给你一个 <code>NewTask</code>，字段名由 Glyph 检查，而不是由 <code>tsc</code> 在生成的 TypeScript 上检查。这在 0.1.45 中落地；在此之前，值一离开 <code>match</code> 就没有类型了。泛型类型的 <code>parse</code> 仍然做不到，因为它的描述符需要为每个类型参数传入一个运行时检查器。"
+      "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
+      "tr": "",
+      "was_en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
+      "was_tr": "<code>T.parse</code> 的类型是 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>，而各分支类型一致的 <code>match</code> 会带着这个类型，所以 <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> 在函数的剩余部分给你一个 <code>NewTask</code>，字段名由 Glyph 检查，而不是由 <code>tsc</code> 在生成的 TypeScript 上检查。这在 0.1.45 中落地；在此之前，值一离开 <code>match</code> 就没有类型了。泛型类型的 <code>parse</code> 仍然做不到，因为它的描述符需要为每个类型参数传入一个运行时检查器。"
     },
     {
       "id": "h-fcc2b50a",
@@ -329,10 +335,12 @@
       "tr": "有时你需要 <code>zod</code> 风格的组合子：把较小的校验器组合成一个校验器。TypeScript 中的陷阱是，组合子的<em>输出类型</em>和你传给它的<em>形状</em>会逐渐偏离。你写好形状，再在第二个类型参数里重复一遍，而没有任何东西检查两者是否一致。"
     },
     {
-      "id": "h-83a7d8e0",
+      "id": "h-508bc4bb",
       "kind": "html",
-      "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "tr": "无论组合子以什么方式返回，推导出的类型都成立。<code>infer_output</code> 需要在函数边界处做一次类型断言，因为函数体构造的值无法被类型系统证明带有由形状推导出的类型，这个类型断言由编译器替你写。在 0.1.91 及之前，它只附加在普通的 <code>return &lt;value&gt;</code> 上。如果在 <code>return</code> 和值之间放一个 <code>match</code>，或者让函数体以 <code>r?</code> 结尾，同一个函数就无法编译了：针对生成的 TypeScript 报出 <code>TS2322</code>，而对应的 Glyph 编译器早已接受。从 0.1.92 起，类型断言跟随的是 return 本身而不是它的写法，所以 <code>return match strict { ... }</code> 和同一函数体用单个 <code>return</code> 写出来的版本类型检查结果相同。"
+      "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return in any spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
+      "tr": "",
+      "was_en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
+      "was_tr": "无论组合子以什么方式返回，推导出的类型都成立。<code>infer_output</code> 需要在函数边界处做一次类型断言，因为函数体构造的值无法被类型系统证明带有由形状推导出的类型，这个类型断言由编译器替你写。在 0.1.91 及之前，它只附加在普通的 <code>return &lt;value&gt;</code> 上。如果在 <code>return</code> 和值之间放一个 <code>match</code>，或者让函数体以 <code>r?</code> 结尾，同一个函数就无法编译了：针对生成的 TypeScript 报出 <code>TS2322</code>，而对应的 Glyph 编译器早已接受。从 0.1.92 起，类型断言跟随的是 return 本身而不是它的写法，所以 <code>return match strict { ... }</code> 和同一函数体用单个 <code>return</code> 写出来的版本类型检查结果相同。"
     },
     {
       "id": "h-78df86c8",
@@ -503,10 +511,12 @@
       "tr": "全部返回 None"
     },
     {
-      "id": "h-1f74fd41",
+      "id": "h-509d7e99",
       "kind": "html",
-      "en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "tr": "最后一个最让人意外，而它正是重点所在。按照 ECMAScript 语法，没有 <code>Z</code> 也没有 <code>+HH:MM</code> 偏移的日期时间是本地时间，所以接受它就意味着同一个字符串会因运行程序的机器不同而指向不同的日历日。"
+      "en": "The last one surprises people. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
+      "tr": "",
+      "was_en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
+      "was_tr": "最后一个最让人意外，而它正是重点所在。按照 ECMAScript 语法，没有 <code>Z</code> 也没有 <code>+HH:MM</code> 偏移的日期时间是本地时间，所以接受它就意味着同一个字符串会因运行程序的机器不同而指向不同的日历日。"
     },
     {
       "id": "h-77b099e1",
@@ -521,10 +531,12 @@
       "tr": "这比 JavaScript 的 <code>Date.parse</code> 要严格。后者接受自由格式的文本（<code>\"January 5 2026\"</code>），按进程碰巧所在的时区读取没有补零的日期，比如 <code>\"2026-1-3\"</code>，并且把不可能存在的日期向后滚动后当作成功：<code>\"2026-02-31\"</code> 变成 3 月 3 日，你拿到一个数字，没有任何迹象表明发生了什么。"
     },
     {
-      "id": "h-b163f00e",
+      "id": "h-db172dea",
       "kind": "html",
-      "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
-      "tr": "Glyph 的日历访问函数（<code>time.year</code>、<code>time.month</code>、<code>time.day</code>）使用 UTC，并且明确说明这一点，而一个悄悄引入宿主时区的校验器会让它们给出错误结果。所以这样的字符串会被拒绝，由你来决定它的含义。"
+      "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected, and you decide what it meant.",
+      "tr": "",
+      "was_en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
+      "was_tr": "Glyph 的日历访问函数（<code>time.year</code>、<code>time.month</code>、<code>time.day</code>）使用 UTC，并且明确说明这一点，而一个悄悄引入宿主时区的校验器会让它们给出错误结果。所以这样的字符串会被拒绝，由你来决定它的含义。"
     },
     {
       "id": "h-43b29fed",
@@ -575,10 +587,12 @@
       "tr": "连类型都不用自己写"
     },
     {
-      "id": "h-6d14409c",
+      "id": "h-534aeaa7",
       "kind": "html",
-      "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
-      "tr": "如果形状已经存在于 OpenAPI 规范或 TypeScript 声明文件中，就从中生成 Glyph 类型：真实的、提交到仓库的、可以 grep 的 <code>type</code> 声明，每个都带有描述符，而不是推断出来的虚影："
+      "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: committed, greppable <code>type</code> declarations, each with its descriptor:",
+      "tr": "",
+      "was_en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
+      "was_tr": "如果形状已经存在于 OpenAPI 规范或 TypeScript 声明文件中，就从中生成 Glyph 类型：真实的、提交到仓库的、可以 grep 的 <code>type</code> 声明，每个都带有描述符，而不是推断出来的虚影："
     },
     {
       "id": "h-9b46e0d2",
@@ -695,28 +709,36 @@
       "tr": "把 <code>glyph gen dts</code> 指向一个 <code>.d.ts</code> 文件，或者像上面那样按名字指向一个已安装的 npm 包：它会从 <code>node_modules</code> 中解析出该包自己的声明入口，并写出供你导入的、提交到仓库的类型。"
     },
     {
-      "id": "h-7d241438",
+      "id": "h-ab5a9ca6",
       "kind": "html",
-      "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "tr": "目前能生成的内容：<code>gen dts</code> 读取包导出的 <code>interface</code> 和 <code>type</code> 声明，包括 <code>declare namespace</code> 树中的声明（裸的交叉引用会通过作用域解析），以及 <code>index</code> 汇总文件重新导出的同级文件中的声明（会遍历入口 <code>.d.ts</code> 及其通过相对路径导入的每个 <code>.d.ts</code>）。泛型保持一等地位：<code>interface Page&lt;T&gt;</code> 生成为 <code>type Page&lt;T&gt;</code>，并得到一个按类型参数校验每一项的描述符，而不只是检查是否存在。带别名的重新导出和 <code>export * as</code> 重新导出通过每个文件的绑定映射解析。唯一无法保证安全的情况，即一个类型名在两个可达文件中冲突，它会<em>标记并附上说明</em>，而不是悄悄绑定到错误的形状。对于生成器处理不到的内容，就手写你在边界上用到的形状，或者使用 <code>extern_ts</code> 逃生口。"
+      "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em>. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
+      "tr": "",
+      "was_en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
+      "was_tr": "目前能生成的内容：<code>gen dts</code> 读取包导出的 <code>interface</code> 和 <code>type</code> 声明，包括 <code>declare namespace</code> 树中的声明（裸的交叉引用会通过作用域解析），以及 <code>index</code> 汇总文件重新导出的同级文件中的声明（会遍历入口 <code>.d.ts</code> 及其通过相对路径导入的每个 <code>.d.ts</code>）。泛型保持一等地位：<code>interface Page&lt;T&gt;</code> 生成为 <code>type Page&lt;T&gt;</code>，并得到一个按类型参数校验每一项的描述符，而不只是检查是否存在。带别名的重新导出和 <code>export * as</code> 重新导出通过每个文件的绑定映射解析。唯一无法保证安全的情况，即一个类型名在两个可达文件中冲突，它会<em>标记并附上说明</em>，而不是悄悄绑定到错误的形状。对于生成器处理不到的内容，就手写你在边界上用到的形状，或者使用 <code>extern_ts</code> 逃生口。"
     },
     {
-      "id": "h-9c95f2a9",
+      "id": "h-e798d408",
       "kind": "html",
-      "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "tr": "重新生成是幂等的，所以规范的改动会是一个干净、可审查的 diff。生成过程<strong>忠实于线上格式</strong>：字符串枚举生成为字符串字面量联合类型（<code>\"free\" | \"pro\"</code>），所以 <code>parse</code> 检查的是取值是否在其中，而不只是检查它是否为字符串，对它的 <code>match</code> 不需要 <code>else</code> 就是穷尽的。<code>integer</code> 字段变成 <code>int</code>，所以线上的 <code>3.5</code> 会让 <code>parse</code> 失败，而普通的 number 则会通过。如果某个结构没有完全对应的 Glyph 形式（比如无判别字段的联合类型），它会收窄并<em>打印一条说明</em>，而不是生成一个会拒绝真实数据的校验器。生成的记录还带有 <code>@open</code>，所以 <code>parse</code> 能容忍 API 以后新增的字段，同时仍然校验它声明的每个字段；设置了 <code>additionalProperties: false</code> 的 schema 保持严格。Glyph 中的记录默认是严格的，而这和手写记录使用的是同一个可以 grep 的声明处标记，所以记录的含义没有任何变化。"
+      "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em>, so the validator still accepts valid data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
+      "tr": "",
+      "was_en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
+      "was_tr": "重新生成是幂等的，所以规范的改动会是一个干净、可审查的 diff。生成过程<strong>忠实于线上格式</strong>：字符串枚举生成为字符串字面量联合类型（<code>\"free\" | \"pro\"</code>），所以 <code>parse</code> 检查的是取值是否在其中，而不只是检查它是否为字符串，对它的 <code>match</code> 不需要 <code>else</code> 就是穷尽的。<code>integer</code> 字段变成 <code>int</code>，所以线上的 <code>3.5</code> 会让 <code>parse</code> 失败，而普通的 number 则会通过。如果某个结构没有完全对应的 Glyph 形式（比如无判别字段的联合类型），它会收窄并<em>打印一条说明</em>，而不是生成一个会拒绝真实数据的校验器。生成的记录还带有 <code>@open</code>，所以 <code>parse</code> 能容忍 API 以后新增的字段，同时仍然校验它声明的每个字段；设置了 <code>additionalProperties: false</code> 的 schema 保持严格。Glyph 中的记录默认是严格的，而这和手写记录使用的是同一个可以 grep 的声明处标记，所以记录的含义没有任何变化。"
     },
     {
-      "id": "h-209f2afc",
+      "id": "h-bea50ab0",
       "kind": "html",
-      "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "tr": "泛型类型同样会被校验。<code>Paginated&lt;T&gt;</code> 得到的描述符，其 <code>parse</code> 接受类型参数：<code>Paginated.parse&lt;User&gt;(body)</code> 会把 <code>items</code> 的每一项<em>按 <code>User</code></em> 检查，而不只是检查是否存在，<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> 也以同样方式收窄。这一点跨模块边界同样成立：在一个文件中定义 <code>Paginated&lt;T&gt;</code>，在另一个文件中 <code>import</code> 它，那里的 <code>Paginated.parse&lt;User&gt;(body)</code> 和 <code>is Paginated&lt;User&gt;</code> 仍然会把每个元素按 <code>User</code> 检查。编译器在调用处根据类型参数构造逐元素检查，所以泛型类型位于哪个文件，不影响校验的内容。"
+      "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
+      "tr": "",
+      "was_en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
+      "was_tr": "泛型类型同样会被校验。<code>Paginated&lt;T&gt;</code> 得到的描述符，其 <code>parse</code> 接受类型参数：<code>Paginated.parse&lt;User&gt;(body)</code> 会把 <code>items</code> 的每一项<em>按 <code>User</code></em> 检查，而不只是检查是否存在，<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> 也以同样方式收窄。这一点跨模块边界同样成立：在一个文件中定义 <code>Paginated&lt;T&gt;</code>，在另一个文件中 <code>import</code> 它，那里的 <code>Paginated.parse&lt;User&gt;(body)</code> 和 <code>is Paginated&lt;User&gt;</code> 仍然会把每个元素按 <code>User</code> 检查。编译器在调用处根据类型参数构造逐元素检查，所以泛型类型位于哪个文件，不影响校验的内容。"
     },
     {
-      "id": "h-d242942f",
+      "id": "h-983d8936",
       "kind": "html",
-      "en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
-      "tr": "它的边界：描述符覆盖了大多数负载所由构成的形状：对象、基本类型、数组、引用、可选和可空字段，以及现在在具体实例化下的泛型类型。不是由 Glyph 生成的类型（你只是导入的外部包或 <code>.d.ts</code>）会被类型检查，但在你把它生成出来之前没有描述符，而现在这只需要对已安装的包运行一条命令（<code>glyph gen dts &lt;package&gt;</code>，针对它导出的顶层 interface 和类型别名）。这个边界是有意的：一个不是 Glyph 生成的类型无法承诺运行时校验，所以你按包逐个选择加入，结果被提交到仓库且可以 grep，而不是每次构建时凭空变出来。"
+      "en": "Descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate. A type Glyph didn't emit can't promise runtime validation, so you opt in per package and commit the result.",
+      "tr": "",
+      "was_en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
+      "was_tr": "它的边界：描述符覆盖了大多数负载所由构成的形状：对象、基本类型、数组、引用、可选和可空字段，以及现在在具体实例化下的泛型类型。不是由 Glyph 生成的类型（你只是导入的外部包或 <code>.d.ts</code>）会被类型检查，但在你把它生成出来之前没有描述符，而现在这只需要对已安装的包运行一条命令（<code>glyph gen dts &lt;package&gt;</code>，针对它导出的顶层 interface 和类型别名）。这个边界是有意的：一个不是 Glyph 生成的类型无法承诺运行时校验，所以你按包逐个选择加入，结果被提交到仓库且可以 grep，而不是每次构建时凭空变出来。"
     },
     {
       "id": "h-babaa99b",
@@ -725,10 +747,12 @@
       "tr": "数据库也是边界"
     },
     {
-      "id": "h-d85b8f86",
+      "id": "h-8b5289f5",
       "kind": "html",
-      "en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "tr": "从数据库读出的一行，和请求体一样不可信。你在请求体上用的 <code>.parse</code> 同样可以校验一行数据。"
+      "en": "A row read out of a database is untrusted in the same way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
+      "tr": "",
+      "was_en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
+      "was_tr": "从数据库读出的一行，和请求体一样不可信。你在请求体上用的 <code>.parse</code> 同样可以校验一行数据。"
     },
     {
       "id": "h-92b13790",
@@ -743,16 +767,20 @@
       "tr": "详情 <span class=\"hint\">std/sqlite，以及值为 0 或 1 的布尔</span>"
     },
     {
-      "id": "h-92b9397f",
+      "id": "h-82de5e70",
       "kind": "html",
-      "en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "tr": "从数据库读出的一行，和请求体一样不可信：数据库 schema 和你的代码对这一行的理解可能不一致，而类型断言（<code>row as Task</code>）会把这种不一致掩盖掉。<code>std/sqlite</code> 是基于 Node 内置 SQLite 的数据库模块，它正是按这个思路设计的。查询返回 <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>，所以不先校验就没有办法把一行当作 <code>Task</code> 使用。"
+      "en": "A row read out of a database is untrusted in the same way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
+      "tr": "",
+      "was_en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
+      "was_tr": "从数据库读出的一行，和请求体一样不可信：数据库 schema 和你的代码对这一行的理解可能不一致，而类型断言（<code>row as Task</code>）会把这种不一致掩盖掉。<code>std/sqlite</code> 是基于 Node 内置 SQLite 的数据库模块，它正是按这个思路设计的。查询返回 <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>，所以不先校验就没有办法把一行当作 <code>Task</code> 使用。"
     },
     {
-      "id": "h-d6878367",
+      "id": "h-8d2ae1fb",
       "kind": "html",
-      "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
-      "tr": "这能抓住一个人们经常上线的 bug。SQLite 没有布尔类型，所以 <code>done</code> 列返回的是整数 <code>0</code> 或 <code>1</code>。把这一行断言成带 <code>bool</code> 字段的记录，<code>task.done === true</code> 就悄无声息地永远不成立。在 Glyph 中，存储形状和领域形状是两个不同的类型，两者之间的映射是你能直接看到的一行代码："
+      "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you can read:",
+      "tr": "",
+      "was_en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
+      "was_tr": "这能抓住一个人们经常上线的 bug。SQLite 没有布尔类型，所以 <code>done</code> 列返回的是整数 <code>0</code> 或 <code>1</code>。把这一行断言成带 <code>bool</code> 字段的记录，<code>task.done === true</code> 就悄无声息地永远不成立。在 Glyph 中，存储形状和领域形状是两个不同的类型，两者之间的映射是你能直接看到的一行代码："
     },
     {
       "id": "h-bdebab37",
@@ -959,10 +987,12 @@
       "tr": "时间戳和时长都是 <code>number</code>"
     },
     {
-      "id": "h-e32f0f0c",
+      "id": "h-dbaace93",
       "kind": "html",
-      "en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
-      "tr": "在日期方面，严格性就是这个功能的全部，并且只到解析为止：<code>parse_iso</code> 返回纪元毫秒数，所以时间戳和时长都是 <code>number</code>，没有什么能阻止你把两者相加。独立的日期类型是以后的决定，而且不是一个小决定。"
+      "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
+      "tr": "",
+      "was_en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
+      "was_tr": "在日期方面，严格性就是这个功能的全部，并且只到解析为止：<code>parse_iso</code> 返回纪元毫秒数，所以时间戳和时长都是 <code>number</code>，没有什么能阻止你把两者相加。独立的日期类型是以后的决定，而且不是一个小决定。"
     }
   ]
 }

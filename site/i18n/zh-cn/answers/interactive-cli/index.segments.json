@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "zh-cn",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b>末尾的 <code>\\r</code> 会被去掉，所以 CRLF 文件和 LF 文件得到相同的行，你不用在 Windows 输入上调试一个看不见的字符。"
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>没有结尾换行</b>没有以换行结尾的输入，仍会在返回 <code>None</code> 之前把最后一行交还一次，所以没有结尾换行的文件的最后一行不会被悄悄丢掉。"
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>没有结尾换行</b>没有以换行结尾的输入，仍会在返回 <code>None</code> 之前把最后一行交还一次，所以没有结尾换行的文件的最后一行不会被悄悄丢掉。"
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "先 <code>read_line</code>，再 <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code> 读取的是同一个缓冲区，所以两者可以组合：先用 <code>read_line</code> 读标题行，再用 <code>read_to_string</code> 读正文，得到的是剩下的内容，而不是第二份副本，也不是空字符串。如果先调用它，它仍然返回整个 stdin。"
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code> 读取的是同一个缓冲区，所以两者可以组合：先用 <code>read_line</code> 读标题行，再用 <code>read_to_string</code> 读正文，得到的是剩下的内容，而不是第二份副本，也不是空字符串。如果先调用它，它仍然返回整个 stdin。"
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "先读一行标题，再读正文"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "通过管道传入 200,000 行，计数大约需要 20ms，所以逐行读取不需要牺牲吞吐量。"
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "通过管道传入 200,000 行，计数大约需要 20ms，所以逐行读取不需要牺牲吞吐量。"
     },
     {
       "id": "h-b55f380c",

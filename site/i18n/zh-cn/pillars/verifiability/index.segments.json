@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/verifiability/index.html",
   "locale": "zh-cn",
-  "source_hash": "27017c2e0eebfe6d",
+  "source_hash": "212aefe8bd086651",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "可验证性"
     },
     {
-      "id": "h-d495bf0b",
+      "id": "h-6a9f95ab",
       "kind": "html",
-      "en": "Glyph closes the holes an agent falls through: there's <strong>no <code>any</code> and no <code>as</code> you can write</strong>, <code>match</code> is <strong>provably exhaustive</strong>, and the types you declare get <strong>strict runtime validators</strong>, all enforced as a strict layer on top of <code>tsc</code>. It doesn't verify everything itself, and it's honest below about exactly where the guarantee stops.",
-      "tr": "Glyph 堵上了智能体会掉进去的漏洞：<strong>没有可以写的 <code>any</code> 和 <code>as</code></strong>，<code>match</code> <strong>可证明是穷尽的</strong>，你声明的类型会得到<strong>严格的运行时校验器</strong>，这些都作为 <code>tsc</code> 之上的一层严格检查来强制执行。它并不自己验证一切，下文会明确说明保证在哪里止步。"
+      "en": "Glyph closes the holes an agent falls through. There's no <code>any</code> and no <code>as</code> you can write, <code>match</code> is provably exhaustive, and the types you declare get strict runtime validators. All of it runs as a strict layer on top of <code>tsc</code>. Glyph doesn't verify everything itself, and the sections below say where the guarantee stops.",
+      "tr": "",
+      "was_en": "Glyph closes the holes an agent falls through: there's <strong>no <code>any</code> and no <code>as</code> you can write</strong>, <code>match</code> is <strong>provably exhaustive</strong>, and the types you declare get <strong>strict runtime validators</strong>, all enforced as a strict layer on top of <code>tsc</code>. It doesn't verify everything itself, and it's honest below about exactly where the guarantee stops.",
+      "was_tr": "Glyph 堵上了智能体会掉进去的漏洞：<strong>没有可以写的 <code>any</code> 和 <code>as</code></strong>，<code>match</code> <strong>可证明是穷尽的</strong>，你声明的类型会得到<strong>严格的运行时校验器</strong>，这些都作为 <code>tsc</code> 之上的一层严格检查来强制执行。它并不自己验证一切，下文会明确说明保证在哪里止步。"
     },
     {
       "id": "h-efbb175b",
@@ -149,10 +151,12 @@
       "tr": "链接到本节"
     },
     {
-      "id": "h-51680a37",
+      "id": "h-e14b1f8d",
       "kind": "html",
-      "en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you actually get from a network call, a JSON parse, or a form field could be any shape at all.",
-      "tr": "在 TypeScript 中，类型是一个编译时的承诺，代码运行之前就蒸发了。<code>User</code> 标注会被擦除得一干二净；你从网络调用、JSON 解析或表单字段实际拿到的对象，可能是任何结构。"
+      "en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you get from a network call, a JSON parse, or a form field could be any shape at all.",
+      "tr": "",
+      "was_en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you actually get from a network call, a JSON parse, or a form field could be any shape at all.",
+      "was_tr": "在 TypeScript 中，类型是一个编译时的承诺，代码运行之前就蒸发了。<code>User</code> 标注会被擦除得一干二净；你从网络调用、JSON 解析或表单字段实际拿到的对象，可能是任何结构。"
     },
     {
       "id": "h-e2e3672a",
@@ -161,10 +165,12 @@
       "tr": "更糟的是，语言还给了你三种合法的方式就此向检查器撒谎：<code>any</code>、<code>as</code> 类型断言，以及非空断言 <code>!</code>。赶进度的智能体三种都会用，而 <code>tsc --strict</code> 一直是绿的，bug 就这样上线了。"
     },
     {
-      "id": "h-3e057639",
+      "id": "h-51bf06ff",
       "kind": "html",
-      "en": "Glyph's first job is to close those holes. Not with more annotations, but by removing the escape hatches and making every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
-      "tr": "Glyph 的首要任务就是堵上这些漏洞。不是靠更多的标注，而是去掉逃生口，让每个类型把它的证明一直带到运行时。下面逐条说明这意味着什么。"
+      "en": "Glyph's first job is to close those holes. It removes the escape hatches and makes every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
+      "tr": "",
+      "was_en": "Glyph's first job is to close those holes. Not with more annotations, but by removing the escape hatches and making every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
+      "was_tr": "Glyph 的首要任务就是堵上这些漏洞。不是靠更多的标注，而是去掉逃生口，让每个类型把它的证明一直带到运行时。下面逐条说明这意味着什么。"
     },
     {
       "id": "h-ca35841b",
@@ -227,16 +233,20 @@
       "tr": "详情 <span class=\"hint\">描述符检查什么</span>"
     },
     {
-      "id": "h-c49f1369",
+      "id": "h-db125471",
       "kind": "html",
-      "en": "The record's shape is actually inspected at runtime, not assumed, so an <code>is User</code> check is a real check, not an erased no-op.",
-      "tr": "记录的结构在运行时会被真正检查，而不是假定，所以 <code>is User</code> 检查是真正的检查，而不是被擦除的空操作。"
+      "en": "The record's shape is inspected at runtime, so an <code>is User</code> check runs when the program does.",
+      "tr": "",
+      "was_en": "The record's shape is actually inspected at runtime, not assumed, so an <code>is User</code> check is a real check, not an erased no-op.",
+      "was_tr": "记录的结构在运行时会被真正检查，而不是假定，所以 <code>is User</code> 检查是真正的检查，而不是被擦除的空操作。"
     },
     {
-      "id": "h-7ec41b58",
+      "id": "h-b1043173",
       "kind": "html",
-      "en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can actually reject bad data.",
-      "tr": "边界（请求体、配置文件、第三方响应）只有通过一个真正能拒绝错误数据的检查，才会获得类型。"
+      "en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can reject bad data.",
+      "tr": "",
+      "was_en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can actually reject bad data.",
+      "was_tr": "边界（请求体、配置文件、第三方响应）只有通过一个真正能拒绝错误数据的检查，才会获得类型。"
     },
     {
       "id": "h-c1597e84",
@@ -245,10 +255,12 @@
       "tr": "它在哪里止步：记录的描述符默认是严格的。它确认声明的字段，并拒绝带有未声明键的值（在类型上加 <code>@open</code> 可以允许额外的键）。记录类型都有描述符，包括泛型记录，所以 <code>Paginated&lt;User&gt;</code> 会把每个元素当作 <code>User</code> 来检查；标签联合的描述符先检查标签，再检查该变体的负载字段。"
     },
     {
-      "id": "h-9ae0aa14",
+      "id": "h-ae27173f",
       "kind": "html",
-      "en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so instead of implying a guarantee it can't make.",
-      "tr": "仍然没有描述符的是泛型标签联合（<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> 没有 <code>Box.parse</code>），以及只是引用的 <code>.d.ts</code> 中导入的类型。如果某个检查只能证明结构的一部分，编译器会直接说明，而不是暗示一个它做不到的保证。"
+      "en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so.",
+      "tr": "",
+      "was_en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so instead of implying a guarantee it can't make.",
+      "was_tr": "仍然没有描述符的是泛型标签联合（<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> 没有 <code>Box.parse</code>），以及只是引用的 <code>.d.ts</code> 中导入的类型。如果某个检查只能证明结构的一部分，编译器会直接说明，而不是暗示一个它做不到的保证。"
     },
     {
       "id": "h-7f6e1258",
@@ -275,10 +287,12 @@
       "tr": "详情 <span class=\"hint\">对数字与字符串的 match</span>"
     },
     {
-      "id": "h-2121973b",
+      "id": "h-38e8126f",
       "kind": "html",
-      "en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. And it isn't only unions: matching a <code>number</code> or <code>string</code> on literal values requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
-      "tr": "新情况不会像遗漏的 <code>switch</code> 分支那样悄悄落到 <code>undefined</code>。而且不只是联合类型：对 <code>number</code> 或 <code>string</code> 按字面值匹配时必须有 <code>else</code>（<code>E0218</code>），因为这些取值范围是无界的，一组字面值永远不可能完整。"
+      "en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. Matching a <code>number</code> or <code>string</code> on literal values also requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
+      "tr": "",
+      "was_en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. And it isn't only unions: matching a <code>number</code> or <code>string</code> on literal values requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
+      "was_tr": "新情况不会像遗漏的 <code>switch</code> 分支那样悄悄落到 <code>undefined</code>。而且不只是联合类型：对 <code>number</code> 或 <code>string</code> 按字面值匹配时必须有 <code>else</code>（<code>E0218</code>），因为这些取值范围是无界的，一组字面值永远不可能完整。"
     },
     {
       "id": "h-85b49cf2",
@@ -293,10 +307,12 @@
       "tr": "可能失败的函数返回 <code>Result&lt;T, E&gt;</code>。你用 <code>match</code> 处理它，或者用 <code>?</code> 运算符向上传递，而且错误类型必须对得上（没有隐式转换来掩盖不匹配）。"
     },
     {
-      "id": "h-51e3ca2c",
+      "id": "h-a8935aab",
       "kind": "html",
-      "en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "tr": "如果完全忽略一个 <code>Result</code>（只为了副作用调用它，丢掉返回值），Glyph 会给出警告（<code>E0217</code>），因为被丢弃的错误就是被吞掉的失败。你只能用 <code>let _ = ...</code> 有意地让它安静，绝不会是无意的。"
+      "en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>.",
+      "tr": "",
+      "was_en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>, never by accident.",
+      "was_tr": "如果完全忽略一个 <code>Result</code>（只为了副作用调用它，丢掉返回值），Glyph 会给出警告（<code>E0217</code>），因为被丢弃的错误就是被吞掉的失败。你只能用 <code>let _ = ...</code> 有意地让它安静，绝不会是无意的。"
     },
     {
       "id": "h-bc93cc11",
@@ -305,22 +321,28 @@
       "tr": "<span class=\"ex-label\">05</span> 连 PII 也在类型层面处理"
     },
     {
-      "id": "h-559df4dc",
+      "id": "h-e468a7df",
       "kind": "html",
-      "en": "The same \"make it the compiler's job, not a convention\" instinct reaches all the way to sensitive data. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "同样是“交给编译器，而不是靠约定”的思路，一直延伸到敏感数据。在类型上加 <code>@redact</code>，它的描述符就会多一个屏蔽这些字段的 <code>redact()</code>，所以随手写的 <code>json.stringify(User.redact(u))</code> 不会泄露它们。"
+      "en": "Sensitive data gets the same treatment. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "tr": "",
+      "was_en": "The same \"make it the compiler's job, not a convention\" instinct reaches all the way to sensitive data. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
+      "was_tr": "同样是“交给编译器，而不是靠约定”的思路，一直延伸到敏感数据。在类型上加 <code>@redact</code>，它的描述符就会多一个屏蔽这些字段的 <code>redact()</code>，所以随手写的 <code>json.stringify(User.redact(u))</code> 不会泄露它们。"
     },
     {
-      "id": "h-e0c731d9",
+      "id": "h-6d68b860",
       "kind": "html",
-      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently protects nothing.",
-      "tr": "如果写了类型中不存在的字段，就是编译错误（<code>E0219</code>），而不是一个悄悄什么都没保护的屏蔽。"
+      "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
+      "tr": "",
+      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently protects nothing.",
+      "was_tr": "如果写了类型中不存在的字段，就是编译错误（<code>E0219</code>），而不是一个悄悄什么都没保护的屏蔽。"
     },
     {
-      "id": "h-725757af",
+      "id": "h-bad6bf8f",
       "kind": "html",
-      "en": "Five different failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
-      "tr": "五种不同的失败方式（未检查的输入、漏掉的情况、丢掉的错误、泄露的机密、未校验的键），每一种的修复都是同一个形状：<strong>编译器拒绝假装。</strong>"
+      "en": "Five failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
+      "tr": "",
+      "was_en": "Five different failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
+      "was_tr": "五种不同的失败方式（未检查的输入、漏掉的情况、丢掉的错误、泄露的机密、未校验的键），每一种的修复都是同一个形状：<strong>编译器拒绝假装。</strong>"
     },
     {
       "id": "h-ee1644b5",
@@ -329,10 +351,12 @@
       "tr": "如何强制执行，以及保证在哪里止步"
     },
     {
-      "id": "h-c91b558b",
+      "id": "h-1e807482",
       "kind": "html",
-      "en": "Being precise, because the difference matters: Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
-      "tr": "这里要说得准确，因为区别很重要：Glyph 是<strong>建立在 <code>tsc</code> 之上、强制执行的严格方言</strong>，而不是一个独立的验证器。"
+      "en": "Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
+      "tr": "",
+      "was_en": "Being precise, because the difference matters: Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
+      "was_tr": "这里要说得准确，因为区别很重要：Glyph 是<strong>建立在 <code>tsc</code> 之上、强制执行的严格方言</strong>，而不是一个独立的验证器。"
     },
     {
       "id": "h-540f13a2",
@@ -347,10 +371,12 @@
       "tr": "<b>通过 tsc 强制执行</b>其余的类型兼容性，它通过生成 TypeScript 并运行 <code>tsc --strict</code> 来强制执行，不通过就让构建失败。"
     },
     {
-      "id": "h-afd82d3a",
+      "id": "h-f6ee0f6c",
       "kind": "html",
-      "en": "The wedge is that these checks are the <em>language</em>, not opt-in lint the agent can disable, not that Glyph re-implements a type checker.",
-      "tr": "切入点在于这些检查就是<em>语言本身</em>，而不是智能体可以关掉的可选 lint，并不在于 Glyph 重新实现了一个类型检查器。"
+      "en": "The wedge is that these checks belong to the <em>language</em>, so an agent can't disable them the way it can switch off a lint rule.",
+      "tr": "",
+      "was_en": "The wedge is that these checks are the <em>language</em>, not opt-in lint the agent can disable, not that Glyph re-implements a type checker.",
+      "was_tr": "切入点在于这些检查就是<em>语言本身</em>，而不是智能体可以关掉的可选 lint，并不在于 Glyph 重新实现了一个类型检查器。"
     },
     {
       "id": "h-d0732969",
@@ -359,22 +385,28 @@
       "tr": "历史 <span class=\"hint\">0.1.10 中堵上的边界，泛型的深度校验</span>"
     },
     {
-      "id": "h-c25c2286",
+      "id": "h-d5e73339",
       "kind": "html",
-      "en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every honest generic emits with no cast at all. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
-      "tr": "这里早先的两个边界在 0.1.10 中已经堵上。代码生成器过去会在<em>每个</em>泛型函数中插入一个由 Glyph 而不是 <code>tsc</code> 检查的返回值类型断言；现在只有在校验器组合子组装一个由结构推导出的类型（<code>infer_output&lt;Shape&gt;</code>）的值时才会插入，所有正常的泛型生成的代码都完全没有类型断言。另外，校验器的输出类型不再被无条件信任：<code>infer_output</code> 根据你传入的结构推导它，<code>tsc</code> 会拿你的标注去对照：如果结构缺少你所声称类型中的某个字段，现在就无法编译。"
+      "en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every other generic emits with no cast. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
+      "tr": "",
+      "was_en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every honest generic emits with no cast at all. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
+      "was_tr": "这里早先的两个边界在 0.1.10 中已经堵上。代码生成器过去会在<em>每个</em>泛型函数中插入一个由 Glyph 而不是 <code>tsc</code> 检查的返回值类型断言；现在只有在校验器组合子组装一个由结构推导出的类型（<code>infer_output&lt;Shape&gt;</code>）的值时才会插入，所有正常的泛型生成的代码都完全没有类型断言。另外，校验器的输出类型不再被无条件信任：<code>infer_output</code> 根据你传入的结构推导它，<code>tsc</code> 会拿你的标注去对照：如果结构缺少你所声称类型中的某个字段，现在就无法编译。"
     },
     {
-      "id": "h-84808e67",
+      "id": "h-5fc343ac",
       "kind": "html",
-      "en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>, not just for presence.",
-      "tr": "泛型类型现在也会深度校验：<code>Paginated&lt;User&gt;</code> 的描述符会<em>把每个元素当作 <code>User</code></em> 来检查，而不只是检查是否存在。"
+      "en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>.",
+      "tr": "",
+      "was_en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>, not just for presence.",
+      "was_tr": "泛型类型现在也会深度校验：<code>Paginated&lt;User&gt;</code> 的描述符会<em>把每个元素当作 <code>User</code></em> 来检查，而不只是检查是否存在。"
     },
     {
-      "id": "h-20559d87",
+      "id": "h-de45c35f",
       "kind": "html",
-      "en": "One edge remains, named plainly: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. That boundary is deliberate (a type Glyph didn't emit can't promise runtime validation) and materializing it closes it.",
-      "tr": "还剩一个边界，直接说明：从外部 <code>.d.ts</code> <em>导入</em>、你只是引用的类型，在你用 <code>glyph gen dts</code> 把它具体化之前没有描述符，所以这种类型的字段只检查是否存在，不检查结构。这个边界是有意的（Glyph 没有生成的类型无法承诺运行时校验），把它具体化就能堵上。"
+      "en": "One edge remains: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. The boundary is deliberate, because a type Glyph didn't emit can't promise runtime validation. Materializing the type closes it.",
+      "tr": "",
+      "was_en": "One edge remains, named plainly: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. That boundary is deliberate (a type Glyph didn't emit can't promise runtime validation) and materializing it closes it.",
+      "was_tr": "还剩一个边界，直接说明：从外部 <code>.d.ts</code> <em>导入</em>、你只是引用的类型，在你用 <code>glyph gen dts</code> 把它具体化之前没有描述符，所以这种类型的字段只检查是否存在，不检查结构。这个边界是有意的（Glyph 没有生成的类型无法承诺运行时校验），把它具体化就能堵上。"
     },
     {
       "id": "h-71727b66",
@@ -383,16 +415,20 @@
       "tr": "基准测试：即将进行"
     },
     {
-      "id": "h-d5addd8d",
+      "id": "h-011d8f68",
       "kind": "html",
-      "en": "This claim is empirical, so we intend to measure it: take a corpus of real agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one actually catches.",
-      "tr": "这个说法是经验性的，所以我们打算测量它：取一批真实的、由智能体编写的改动，分别用 <code>tsc --strict</code> 和 Glyph 检查，统计各自真正发现了什么。"
+      "en": "This claim is empirical, so we intend to measure it: take a corpus of agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one catches.",
+      "tr": "",
+      "was_en": "This claim is empirical, so we intend to measure it: take a corpus of real agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one actually catches.",
+      "was_tr": "这个说法是经验性的，所以我们打算测量它：取一批真实的、由智能体编写的改动，分别用 <code>tsc --strict</code> 和 Glyph 检查，统计各自真正发现了什么。"
     },
     {
-      "id": "h-3d020067",
+      "id": "h-ba756215",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so there are no numbers to report. The chart below is a placeholder, and it fills in with real data the moment there is real usage.",
-      "tr": "Glyph 还没有在实际项目中使用，所以没有数字可以报告。下面的图表是占位，一旦有了真实使用，就会填入真实数据。"
+      "en": "Glyph isn't in production use yet, so there are no numbers to report. The chart below is a placeholder until there is usage to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so there are no numbers to report. The chart below is a placeholder, and it fills in with real data the moment there is real usage.",
+      "was_tr": "Glyph 还没有在实际项目中使用，所以没有数字可以报告。下面的图表是占位，一旦有了真实使用，就会填入真实数据。"
     },
     {
       "id": "h-53997b9b",
@@ -425,16 +461,20 @@
       "tr": "tsc --strict"
     },
     {
-      "id": "h-179d799d",
+      "id": "h-f87cccb3",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs real Glyph usage to draw from. We'll publish the numbers (whatever they are) here as soon as they exist.",
-      "tr": "<span class=\"h\">尚未测量</span> 方法已经确定；语料需要来自真实的 Glyph 使用。数字一旦出来（无论结果如何），我们就会在这里公布。"
+      "en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs Glyph usage to draw from. We'll publish the numbers here, whatever they are.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs real Glyph usage to draw from. We'll publish the numbers (whatever they are) here as soon as they exist.",
+      "was_tr": "<span class=\"h\">尚未测量</span> 方法已经确定；语料需要来自真实的 Glyph 使用。数字一旦出来（无论结果如何），我们就会在这里公布。"
     },
     {
-      "id": "h-487c6fec",
+      "id": "h-4a77dd51",
       "kind": "html",
-      "en": "None of this is bought with ceremony. There are no proof annotations, no contracts, no verifier to satisfy. The code above is just ordinary Glyph. Verifiability isn't a feature you turn on; it's what's left once the ways to lie are gone.",
-      "tr": "这一切都不靠繁琐的仪式换来。没有证明标注，没有契约，没有需要满足的验证器。上面的代码就是普通的 Glyph。可验证性不是一个需要打开的特性；它是撒谎的途径都被去掉之后剩下的东西。"
+      "en": "None of this needs ceremony. The code above is ordinary Glyph, with no proof annotations and no contracts. Verifiability is what's left once the ways to lie are gone.",
+      "tr": "",
+      "was_en": "None of this is bought with ceremony. There are no proof annotations, no contracts, no verifier to satisfy. The code above is just ordinary Glyph. Verifiability isn't a feature you turn on; it's what's left once the ways to lie are gone.",
+      "was_tr": "这一切都不靠繁琐的仪式换来。没有证明标注，没有契约，没有需要满足的验证器。上面的代码就是普通的 Glyph。可验证性不是一个需要打开的特性；它是撒谎的途径都被去掉之后剩下的东西。"
     },
     {
       "id": "h-ea1f5d16",
@@ -449,10 +489,12 @@
       "tr": "在程序内部，它们很接近。<code>strict</code>、<code>noUncheckedIndexedAccess</code> 和一条禁止显式 <code>any</code> 的规则，能拦住智能体原本会溜过去的大部分问题。它们在边界处止步。"
     },
     {
-      "id": "h-62c1627b",
+      "id": "h-75bb5adc",
       "kind": "html",
-      "en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused rather than trusted.",
-      "tr": "<b>在边界处</b><code>JSON.parse(body) as User</code> 在任何设置下都能编译，而通常的修补办法 zod schema，是 <code>User</code> 的第二份描述，必须手动与第一份保持同步。在 Glyph 中，类型本身就是校验器：<code>json.parse&lt;User&gt;(body)</code> 直接对照 <code>User</code> 检查，而 Glyph 无法在运行时检查的类型会被拒绝，而不是被信任。"
+      "en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused.",
+      "tr": "",
+      "was_en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused rather than trusted.",
+      "was_tr": "<b>在边界处</b><code>JSON.parse(body) as User</code> 在任何设置下都能编译，而通常的修补办法 zod schema，是 <code>User</code> 的第二份描述，必须手动与第一份保持同步。在 Glyph 中，类型本身就是校验器：<code>json.parse&lt;User&gt;(body)</code> 直接对照 <code>User</code> 检查，而 Glyph 无法在运行时检查的类型会被拒绝，而不是被信任。"
     },
     {
       "id": "h-4e201e12",

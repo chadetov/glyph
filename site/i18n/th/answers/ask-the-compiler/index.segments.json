@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "th",
-  "source_hash": "25e38f233452ee36",
+  "source_hash": "7d2dc97e2da99cb3",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,12 @@
       "tr": "ตัดบางส่วน: คำตอบยังมี <code>generics</code>, <code>parameters</code>, <code>returns</code>, <code>members</code>, <code>literals</code>, <code>owner</code>, <code>async</code> และ <code>examples</code> ทุกตัวมาเป็นคู่"
     },
     {
-      "id": "h-2bc1e4c0",
+      "id": "h-b07b400a",
       "kind": "html",
-      "en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.",
-      "tr": "key จะเป็น null ก็ต่อเมื่อมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล เอเจนต์จึงไม่ต้องเดาว่าคำตอบที่หายไปหมายถึงสัญลักษณ์ไม่มีสิ่งนั้น หรือเครื่องมือไม่ได้ดู"
+      "en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent can tell whether a missing answer means the symbol has none or the tool didn't look.",
+      "tr": "",
+      "was_en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.",
+      "was_tr": "key จะเป็น null ก็ต่อเมื่อมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล เอเจนต์จึงไม่ต้องเดาว่าคำตอบที่หายไปหมายถึงสัญลักษณ์ไม่มีสิ่งนั้น หรือเครื่องมือไม่ได้ดู"
     },
     {
       "id": "h-9d019d94",
@@ -245,10 +247,12 @@
       "tr": "แต่ละฝั่งเป็น <code>module::name</code> หรือการเขียน type ของ Glyph อ่านในขอบเขตของไฟล์ที่คุณระบุ และคำตัดสินบอกว่าเกิดอะไรขึ้นในสามแบบ"
     },
     {
-      "id": "h-85acbfea",
+      "id": "h-286712db",
       "kind": "html",
-      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "tr": "คำที่ใช้คือ <code>COMPATIBLE</code> ไม่ใช่ <code>SAFE</code> และความต่างควรได้หนึ่งประโยค <code>SAFE</code> เป็นคำของ <code>glyph_impact</code> และหมายถึงจุดหนึ่งยังถูกต้องหลังการแก้หนึ่งครั้ง คำตอบนี้เกี่ยวกับ type สองตัวโดยไม่มีจุดและไม่มีการแก้ในคำถาม คำตัดสินที่สามคือ <code>UNDETERMINED</code> ซึ่งใช้เมื่อไม่มีกฎไหนครอบคลุมการจับคู่นั้น ฟังก์ชันที่คืน <code>void</code> ในที่ที่ประกาศว่าต้องคืนค่าจะกลับมาแบบนั้น เพราะความสัมพันธ์ข้ามการคืน <code>void</code> ไป ความเงียบของมันตรงนั้นไม่ใช่การยอมรับ และเครื่องมือจะไม่รายงานว่าเป็นการยอมรับ นอกนั้น ตั้งแต่ 0.1.185 type ของฟังก์ชันสองตัวจะถูกเทียบครบทั้งหมด: ตามชนิด จำนวนพารามิเตอร์ ทีละพารามิเตอร์ และค่าที่คืน"
+      "en": "The verdict is called <code>COMPATIBLE</code> because <code>SAFE</code> already means something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "tr": "",
+      "was_en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "was_tr": "คำที่ใช้คือ <code>COMPATIBLE</code> ไม่ใช่ <code>SAFE</code> และความต่างควรได้หนึ่งประโยค <code>SAFE</code> เป็นคำของ <code>glyph_impact</code> และหมายถึงจุดหนึ่งยังถูกต้องหลังการแก้หนึ่งครั้ง คำตอบนี้เกี่ยวกับ type สองตัวโดยไม่มีจุดและไม่มีการแก้ในคำถาม คำตัดสินที่สามคือ <code>UNDETERMINED</code> ซึ่งใช้เมื่อไม่มีกฎไหนครอบคลุมการจับคู่นั้น ฟังก์ชันที่คืน <code>void</code> ในที่ที่ประกาศว่าต้องคืนค่าจะกลับมาแบบนั้น เพราะความสัมพันธ์ข้ามการคืน <code>void</code> ไป ความเงียบของมันตรงนั้นไม่ใช่การยอมรับ และเครื่องมือจะไม่รายงานว่าเป็นการยอมรับ นอกนั้น ตั้งแต่ 0.1.185 type ของฟังก์ชันสองตัวจะถูกเทียบครบทั้งหมด: ตามชนิด จำนวนพารามิเตอร์ ทีละพารามิเตอร์ และค่าที่คืน"
     },
     {
       "id": "h-b23684df",
@@ -305,10 +309,12 @@
       "tr": "อีกทิศทาง: สิ่งนี้พึ่งพาอะไร และ module นั้นให้อะไรฉันบ้าง"
     },
     {
-      "id": "h-101d2e6c",
+      "id": "h-64705b9f",
       "kind": "html",
-      "en": "An agent about to write an import can ask what is on the other side instead of opening the file.",
-      "tr": "เอเจนต์ที่กำลังจะเขียน import ถามได้ว่ามีอะไรอยู่อีกฝั่งแทนที่จะเปิดไฟล์"
+      "en": "An agent about to write an import can ask the compiler what is on the other side.",
+      "tr": "",
+      "was_en": "An agent about to write an import can ask what is on the other side instead of opening the file.",
+      "was_tr": "เอเจนต์ที่กำลังจะเขียน import ถามได้ว่ามีอะไรอยู่อีกฝั่งแทนที่จะเปิดไฟล์"
     },
     {
       "id": "h-7e43a45c",
@@ -323,10 +329,12 @@
       "tr": "<b>glyph_dependencies</b><code>glyph_dependencies</code> คือตารางเดียวกันอ่านจากอีกฝั่ง: declaration หนึ่งพึ่งพาอะไร ทุก declaration ที่ซอร์สของมันอ้างถึง แยกเป็น <code>CALLS</code>, <code>REFERENCES</code> และ <code>FIELD_ACCESS</code> แต่ละเส้นมีทั้งสองปลายและตำแหน่งที่อยู่"
     },
     {
-      "id": "h-1649710e",
+      "id": "h-21a605c3",
       "kind": "html",
-      "en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "tr": "<b>glyph_exports</b><code>glyph_exports</code> ตอบว่า module หนึ่งเปิดอะไรให้ผู้ import เห็น จากคิวรี export ของคอมไพเลอร์เอง ไม่ใช่จากการสแกน: ทุก declaration ที่เป็น <code>pub</code> และทุก variant ที่ union แบบ <code>pub</code> ยกขึ้นมา แต่ละตัวเป็นรายการพร้อมตัวตน ชนิด และ signature"
+      "en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
+      "tr": "",
+      "was_en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
+      "was_tr": "<b>glyph_exports</b><code>glyph_exports</code> ตอบว่า module หนึ่งเปิดอะไรให้ผู้ import เห็น จากคิวรี export ของคอมไพเลอร์เอง ไม่ใช่จากการสแกน: ทุก declaration ที่เป็น <code>pub</code> และทุก variant ที่ union แบบ <code>pub</code> ยกขึ้นมา แต่ละตัวเป็นรายการพร้อมตัวตน ชนิด และ signature"
     },
     {
       "id": "h-fccb5493",
@@ -413,10 +421,12 @@
       "tr": "รายละเอียด"
     },
     {
-      "id": "h-c6a79276",
+      "id": "h-5d3545dc",
       "kind": "html",
-      "en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
-      "tr": "ตัวตนไปถึง stdlib: <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้ และเป็น module ที่ emitter เขียน import มาจาก <code>glyph query symbol --entity std/result::Result</code> จึงตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code>, <code>glyph query exports --module std/result</code> แสดงรายการ API และ <code>E0200</code> บนมันมีตัวตนนั้นใน <code>cause</code> ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น แทนที่จะหายไป"
+      "en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason.",
+      "tr": "",
+      "was_en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
+      "was_tr": "ตัวตนไปถึง stdlib: <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้ และเป็น module ที่ emitter เขียน import มาจาก <code>glyph query symbol --entity std/result::Result</code> จึงตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code>, <code>glyph query exports --module std/result</code> แสดงรายการ API และ <code>E0200</code> บนมันมีตัวตนนั้นใน <code>cause</code> ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น แทนที่จะหายไป"
     },
     {
       "id": "h-a239fdbd",
@@ -473,10 +483,12 @@
       "tr": "ไม่มีเครื่องมือไหนที่นี่เขียน: ไม่มี rename ไม่มีการแก้ที่นำไปใช้"
     },
     {
-      "id": "h-24e42267",
+      "id": "h-aec29761",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
-      "tr": "<code>glyph_signatures</code> ไม่เปรียบเทียบ method ในตัว เช่น <code>s.trim()</code> แต่นับจำนวนไว้แทน"
+      "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
+      "tr": "",
+      "was_en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
+      "was_tr": "<code>glyph_signatures</code> ไม่เปรียบเทียบ method ในตัว เช่น <code>s.trim()</code> แต่นับจำนวนไว้แทน"
     },
     {
       "id": "h-59d7723c",
@@ -485,10 +497,12 @@
       "tr": "ฝั่งเขียนคือ <code>glyph fix</code> และมันซ่อมสามอย่าง"
     },
     {
-      "id": "h-33bb06a4",
+      "id": "h-0aeadba9",
       "kind": "html",
-      "en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "tr": "ฝั่งเขียนคือ <code>glyph fix</code> บน command line และมันซ่อมสามอย่าง ไม่ใช่อะไรก็ได้ที่คุณขอ: import ที่ไม่ได้ใช้, หัวของ arm ที่ตัวตรวจมีคำแนะนำเดียวพอดี และชื่อ field ที่ห่างหนึ่งตัวอักษรจาก field ที่ประกาศไว้ตัวเดียวพอดี"
+      "en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
+      "tr": "",
+      "was_en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
+      "was_tr": "ฝั่งเขียนคือ <code>glyph fix</code> บน command line และมันซ่อมสามอย่าง ไม่ใช่อะไรก็ได้ที่คุณขอ: import ที่ไม่ได้ใช้, หัวของ arm ที่ตัวตรวจมีคำแนะนำเดียวพอดี และชื่อ field ที่ห่างหนึ่งตัวอักษรจาก field ที่ประกาศไว้ตัวเดียวพอดี"
     },
     {
       "id": "h-54ebfe52",
@@ -509,10 +523,12 @@
       "tr": "<code>glyph_diagnostics</code> ข้ามสามการตรวจที่ <code>glyph check</code> ทำ และระบุไว้ใน <code>not_run</code>"
     },
     {
-      "id": "h-66a285a5",
+      "id": "h-c3919b94",
       "kind": "html",
-      "en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.",
-      "tr": "<code>glyph_diagnostics</code> ข้ามสามการตรวจที่ <code>glyph check</code> ทำ: <code>tsc</code>, การตรวจ <code>E0104</code> สำหรับ import ที่อ้างถึง module ที่ไม่มี ซึ่งต้องใช้มุมมอง <code>node_modules</code> ของ build และ <code>E0400</code> สำหรับ <code>@example</code> ที่ fail ซึ่งต้องรันโปรเจกต์ที่ emit ออกมา มันระบุทั้งสามไว้ใน <code>not_run</code> แทนที่จะตอบราวกับว่าได้ทำแล้ว"
+      "en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code>.",
+      "tr": "",
+      "was_en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.",
+      "was_tr": "<code>glyph_diagnostics</code> ข้ามสามการตรวจที่ <code>glyph check</code> ทำ: <code>tsc</code>, การตรวจ <code>E0104</code> สำหรับ import ที่อ้างถึง module ที่ไม่มี ซึ่งต้องใช้มุมมอง <code>node_modules</code> ของ build และ <code>E0400</code> สำหรับ <code>@example</code> ที่ fail ซึ่งต้องรันโปรเจกต์ที่ emit ออกมา มันระบุทั้งสามไว้ใน <code>not_run</code> แทนที่จะตอบราวกับว่าได้ทำแล้ว"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/embedding/index.html",
   "locale": "ko",
-  "source_hash": "44473fdf285d315a",
+  "source_hash": "47eb9672f768670f",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "대부분의 팀은 애플리케이션을 다시 작성할 수 없고, 애플리케이션 대부분은 Glyph가 필요하지 않습니다. 필요한 부분은 도메인 핵심입니다. 다음 달에 AI 에이전트가 편집할 규칙이고, 아무도 조용히 틀리기를 원하지 않는 부분입니다."
     },
     {
-      "id": "h-a693ed56",
+      "id": "h-88d1005f",
       "kind": "html",
-      "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "이 핵심을 Glyph로 두면 망라적인 <code>match</code>, 캐스트 없음, 검증되는 경계를 정확히 효과가 있는 곳에서 얻고, React 컴포넌트, 스타일, 인프라는 평범한 TypeScript로 남습니다."
+      "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
+      "tr": "",
+      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
+      "was_tr": "이 핵심을 Glyph로 두면 망라적인 <code>match</code>, 캐스트 없음, 검증되는 경계를 정확히 효과가 있는 곳에서 얻고, React 컴포넌트, 스타일, 인프라는 평범한 TypeScript로 남습니다."
     },
     {
       "id": "h-50f65031",
@@ -119,10 +121,12 @@
       "tr": "<b><code>pub</code> 내보내기</b>앱이 import하는 것에는 <code>pub</code>를 붙이세요. 붙이지 않은 선언은 그 모듈 안에서만 보입니다."
     },
     {
-      "id": "h-cdeb6b7e",
+      "id": "h-5c680baa",
       "kind": "html",
-      "en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "가정이 아닙니다. 외부 엔지니어가 <a href=\"https://github.com/yildizadem/glyph-kanban\">이 방식으로 React 칸반 보드를 만들었고</a>, RBAC 매트릭스, 분석 공식, 상태 전이를 직접 작성한 React UI 아래의 Glyph 모듈 네 개에 담았습니다."
+      "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
+      "tr": "",
+      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
+      "was_tr": "가정이 아닙니다. 외부 엔지니어가 <a href=\"https://github.com/yildizadem/glyph-kanban\">이 방식으로 React 칸반 보드를 만들었고</a>, RBAC 매트릭스, 분석 공식, 상태 전이를 직접 작성한 React UI 아래의 Glyph 모듈 네 개에 담았습니다."
     },
     {
       "id": "h-b55f380c",

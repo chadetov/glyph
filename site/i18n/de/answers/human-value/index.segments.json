@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/human-value/index.html",
   "locale": "de",
-  "source_hash": "d28638ec12366db5",
+  "source_hash": "88572f2680dab470",
   "segments": [
     {
       "id": "title",
@@ -113,10 +113,12 @@
       "tr": "Streich das Wort \"Agent\" und lies die Liste: kein <code>any</code>, erschöpfendes <code>match</code>, Fehler als Werte, Typen, die zur Laufzeit geprüft werden, eine Deklarationsform pro Name, ein kanonisches Format mit stabilen Diffs."
     },
     {
-      "id": "h-307d3d43",
+      "id": "h-a70077cf",
       "kind": "html",
-      "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
-      "tr": "Wer Rust, Elm oder OCaml geschrieben hat, erkennt darin die Dinge, die eine Codebasis angenehm wartbar machen. Das waren gute Ideen, lange bevor KI Code geschrieben hat. Glyph bringt sie in eine Sprache in der Form von TypeScript, die du Datei für Datei einführen kannst."
+      "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph brings them to a TypeScript-shaped language you can adopt one file at a time.",
+      "tr": "",
+      "was_en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
+      "was_tr": "Wer Rust, Elm oder OCaml geschrieben hat, erkennt darin die Dinge, die eine Codebasis angenehm wartbar machen. Das waren gute Ideen, lange bevor KI Code geschrieben hat. Glyph bringt sie in eine Sprache in der Form von TypeScript, die du Datei für Datei einführen kannst."
     },
     {
       "id": "h-bad10559",
@@ -131,10 +133,12 @@
       "tr": "<b>Weniger Alarme um 3 Uhr nachts.</b>Daten an der Systemgrenze werden konstruktionsbedingt validiert (<code>User.parse</code>), und ein fehlender Fall ist ein Compile-Fehler, kein <code>undefined</code>, das in Produktion auftaucht."
     },
     {
-      "id": "h-579891e9",
+      "id": "h-e1c8dbc2",
       "kind": "html",
-      "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
-      "tr": "<b>Schnelleres Review.</b>Eine einzeilige Änderung ist ein einzeiliger Diff, also liest ein Reviewer die Änderung und nicht das Umformatierungsrauschen drumherum."
+      "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads only the change.",
+      "tr": "",
+      "was_en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
+      "was_tr": "<b>Schnelleres Review.</b>Eine einzeilige Änderung ist ein einzeiliger Diff, also liest ein Reviewer die Änderung und nicht das Umformatierungsrauschen drumherum."
     },
     {
       "id": "h-10c51631",
@@ -173,10 +177,12 @@
       "tr": "Der Wert einer <em>nicht optionalen</em> Strenge wächst, wenn eine Maschine den Code schreibt. Aber die Grundlage (die Vorteile oben) gibt es, ob du einen Agenten verwendest oder nicht."
     },
     {
-      "id": "h-f388e69f",
+      "id": "h-0a538673",
       "kind": "html",
-      "en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
-      "tr": "Sieh es als strengeres TypeScript, das zufällig hervorragend für Agenten ist, nicht als Agenten-Tool, das sich nur rechtfertigen lässt, wenn du einen verwendest."
+      "en": "Think of it as a stricter TypeScript that happens to suit agents.",
+      "tr": "",
+      "was_en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
+      "was_tr": "Sieh es als strengeres TypeScript, das zufällig hervorragend für Agenten ist, nicht als Agenten-Tool, das sich nur rechtfertigen lässt, wenn du einen verwendest."
     },
     {
       "id": "h-b55f380c",
@@ -197,10 +203,12 @@
       "tr": "Wenn du etwas Neues anfängst oder dein Team schon die Disziplin der ML-Sprachfamilie schätzt, wirken die Vorteile sofort."
     },
     {
-      "id": "h-8dd4f5ff",
+      "id": "h-eb14dd6c",
       "kind": "html",
-      "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
-      "tr": "Wenn du allein an einem ausgereiften TS-Stack mit gutem Tooling arbeitest, ist es knapper: Glyph ist eine frühe Vorschau, und das sind echte Kosten, die du abwägen musst."
+      "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a cost to weigh.",
+      "tr": "",
+      "was_en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
+      "was_tr": "Wenn du allein an einem ausgereiften TS-Stack mit gutem Tooling arbeitest, ist es knapper: Glyph ist eine frühe Vorschau, und das sind echte Kosten, die du abwägen musst."
     },
     {
       "id": "h-e15e4388",

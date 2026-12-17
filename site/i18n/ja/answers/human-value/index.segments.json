@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/human-value/index.html",
   "locale": "ja",
-  "source_hash": "d28638ec12366db5",
+  "source_hash": "88572f2680dab470",
   "segments": [
     {
       "id": "title",
@@ -113,10 +113,12 @@
       "tr": "「エージェント」という言葉を抜いてリストを読んでみてください。<code>any</code> がない、網羅的な <code>match</code>、値としてのエラー、実行時に検査される型、名前ごとに宣言の形が 1 つ、差分が安定する正規のフォーマット。"
     },
     {
-      "id": "h-307d3d43",
+      "id": "h-a70077cf",
       "kind": "html",
-      "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
-      "tr": "Rust、Elm、OCaml を書いたことがある人なら、どれもコードベースを保守しやすくするものだとわかるはずです。AI がコードを書くずっと前から良いとされてきた考え方です。Glyph はそれを、1 ファイルずつ導入できる TypeScript 風の言語に持ち込んでいるだけです。"
+      "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph brings them to a TypeScript-shaped language you can adopt one file at a time.",
+      "tr": "",
+      "was_en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
+      "was_tr": "Rust、Elm、OCaml を書いたことがある人なら、どれもコードベースを保守しやすくするものだとわかるはずです。AI がコードを書くずっと前から良いとされてきた考え方です。Glyph はそれを、1 ファイルずつ導入できる TypeScript 風の言語に持ち込んでいるだけです。"
     },
     {
       "id": "h-bad10559",
@@ -131,10 +133,12 @@
       "tr": "<b>深夜の呼び出しが減ります。</b>境界のデータは構造上必ず検証され（<code>User.parse</code>）、ケースの漏れは本番で表面化する <code>undefined</code> ではなく、コンパイルエラーになります。"
     },
     {
-      "id": "h-579891e9",
+      "id": "h-e1c8dbc2",
       "kind": "html",
-      "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
-      "tr": "<b>レビューが速くなります。</b>1 行の変更は 1 行の差分になるので、レビュアーは周りの整形の揺れではなく、変更そのものを読めます。"
+      "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads only the change.",
+      "tr": "",
+      "was_en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
+      "was_tr": "<b>レビューが速くなります。</b>1 行の変更は 1 行の差分になるので、レビュアーは周りの整形の揺れではなく、変更そのものを読めます。"
     },
     {
       "id": "h-10c51631",
@@ -173,10 +177,12 @@
       "tr": "厳しさを<em>オプションにしない</em>ことの価値は、機械がコードを書くときに何倍にもなります。とはいえ、最低限の利点（上に挙げたもの）は、エージェントを使っても使わなくても得られます。"
     },
     {
-      "id": "h-f388e69f",
+      "id": "h-0a538673",
       "kind": "html",
-      "en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
-      "tr": "使うならエージェントが必要なツールではなく、結果としてエージェントにも向いている、より厳しい TypeScript だと考えてください。"
+      "en": "Think of it as a stricter TypeScript that happens to suit agents.",
+      "tr": "",
+      "was_en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
+      "was_tr": "使うならエージェントが必要なツールではなく、結果としてエージェントにも向いている、より厳しい TypeScript だと考えてください。"
     },
     {
       "id": "h-b55f380c",
@@ -197,10 +203,12 @@
       "tr": "新しく何かを始める場合や、チームがすでに ML 系言語の規律を重視している場合は、利点がすぐに効いてきます。"
     },
     {
-      "id": "h-8dd4f5ff",
+      "id": "h-eb14dd6c",
       "kind": "html",
-      "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
-      "tr": "成熟し、ツールも整った TS スタックで 1 人で開発している場合は、判断が微妙になります。Glyph はアーリープレビューであり、それは考慮すべき実際のコストです。"
+      "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a cost to weigh.",
+      "tr": "",
+      "was_en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
+      "was_tr": "成熟し、ツールも整った TS スタックで 1 人で開発している場合は、判断が微妙になります。Glyph はアーリープレビューであり、それは考慮すべき実際のコストです。"
     },
     {
       "id": "h-e15e4388",

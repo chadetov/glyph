@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "th",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b><code>\\r</code> ท้ายบรรทัดถูกตัดออก ไฟล์ CRLF กับไฟล์ LF จึงให้บรรทัดเหมือนกัน และคุณไม่ต้องมาดีบักอักขระที่มองไม่เห็นจาก input บน Windows"
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>ไม่มีขึ้นบรรทัดใหม่ปิดท้าย</b>input ที่จบโดยไม่มีขึ้นบรรทัดใหม่ตัวสุดท้ายยังคืนบรรทัดสุดท้ายนั้นหนึ่งครั้งก่อน <code>None</code> แถวสุดท้ายของไฟล์ที่ไม่มีขึ้นบรรทัดใหม่ปิดท้ายจึงไม่หายไปเงียบๆ"
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>ไม่มีขึ้นบรรทัดใหม่ปิดท้าย</b>input ที่จบโดยไม่มีขึ้นบรรทัดใหม่ตัวสุดท้ายยังคืนบรรทัดสุดท้ายนั้นหนึ่งครั้งก่อน <code>None</code> แถวสุดท้ายของไฟล์ที่ไม่มีขึ้นบรรทัดใหม่ปิดท้ายจึงไม่หายไปเงียบๆ"
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "<code>read_line</code> แล้วตามด้วย <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code> ดึงจาก buffer เดียวกัน ทั้งสองจึงใช้ร่วมกันได้: <code>read_line</code> สำหรับบรรทัด header แล้ว <code>read_to_string</code> สำหรับ body จะได้ส่วนที่เหลือ ไม่ใช่สำเนาที่สอง และไม่ใช่ string ว่าง ถ้าเรียกมันก่อน ก็ยังคืน stdin ทั้งหมด"
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code> ดึงจาก buffer เดียวกัน ทั้งสองจึงใช้ร่วมกันได้: <code>read_line</code> สำหรับบรรทัด header แล้ว <code>read_to_string</code> สำหรับ body จะได้ส่วนที่เหลือ ไม่ใช่สำเนาที่สอง และไม่ใช่ string ว่าง ถ้าเรียกมันก่อน ก็ยังคืน stdin ทั้งหมด"
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "บรรทัด header แล้วตามด้วย body"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "การนับ 200,000 บรรทัดที่ pipe เข้ามาใช้เวลาประมาณ 20ms การอ่านทีละบรรทัดจึงไม่ได้แลกกับ throughput"
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "การนับ 200,000 บรรทัดที่ pipe เข้ามาใช้เวลาประมาณ 20ms การอ่านทีละบรรทัดจึงไม่ได้แลกกับ throughput"
     },
     {
       "id": "h-b55f380c",

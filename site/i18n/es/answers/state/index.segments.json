@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/state/index.html",
   "locale": "es",
-  "source_hash": "7601b7514d2c9de8",
+  "source_hash": "01fba61f7f49edd3",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,12 @@
       "tr": "Por qué un store, y no una variable global mutable"
     },
     {
-      "id": "h-97cea261",
+      "id": "h-200562eb",
       "kind": "html",
-      "en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is exactly what makes state hard to reason about and hard to <em>find</em>.",
-      "tr": "Es una decisión de diseño deliberada. Glyph restringe <code>mut</code> a las asignaciones locales y hace que los bindings de módulo sean <code>const</code>, porque un conjunto disperso de globales modificables es justo lo que hace que el estado sea difícil de razonar y difícil de <em>encontrar</em>."
+      "en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is what makes state hard to reason about and hard to <em>find</em>.",
+      "tr": "",
+      "was_en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is exactly what makes state hard to reason about and hard to <em>find</em>.",
+      "was_tr": "Es una decisión de diseño deliberada. Glyph restringe <code>mut</code> a las asignaciones locales y hace que los bindings de módulo sean <code>const</code>, porque un conjunto disperso de globales modificables es justo lo que hace que el estado sea difícil de razonar y difícil de <em>encontrar</em>."
     },
     {
       "id": "h-b6672ed5",
@@ -101,10 +103,12 @@
       "tr": "<b>El binding nunca se mueve</b>Un store no necesita relajar ninguna de las dos reglas: el binding <code>const s</code> es inmutable, y el valor que contiene solo cambia mediante <code>set</code>/<code>update</code>."
     },
     {
-      "id": "h-6f754fc2",
+      "id": "h-882cd20a",
       "kind": "html",
-      "en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library, not new syntax</strong> (no linear types, no weakened mutation rules), and the mutation lives in exactly one audited place instead of spread across your program.",
-      "tr": "<b>Una biblioteca, no sintaxis</b>Así que el estado compartido llega como una <strong>biblioteca, no como sintaxis nueva</strong> (sin tipos lineales, sin reglas de mutación más laxas), y la mutación vive en un único sitio auditado en lugar de repartida por todo el programa."
+      "en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library</strong>, and the mutation lives in one audited place.",
+      "tr": "",
+      "was_en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library, not new syntax</strong> (no linear types, no weakened mutation rules), and the mutation lives in exactly one audited place instead of spread across your program.",
+      "was_tr": "<b>Una biblioteca, no sintaxis</b>Así que el estado compartido llega como una <strong>biblioteca, no como sintaxis nueva</strong> (sin tipos lineales, sin reglas de mutación más laxas), y la mutación vive en un único sitio auditado en lugar de repartida por todo el programa."
     },
     {
       "id": "h-90f9eefd",

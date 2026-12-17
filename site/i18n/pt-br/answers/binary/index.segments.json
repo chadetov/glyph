@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/binary/index.html",
   "locale": "pt-br",
-  "source_hash": "9c826f87f489e8d4",
+  "source_hash": "383dbad00e1a5e0f",
   "segments": [
     {
       "id": "title",
@@ -125,10 +125,12 @@
       "tr": "Link para esta seção"
     },
     {
-      "id": "h-8cd4edfd",
+      "id": "h-2fda6cbb",
       "kind": "html",
-      "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
-      "tr": "Até a 0.1.78, toda fronteira da biblioteca padrão era string na entrada e string na saída, então não dava para ler um PNG nem dar a um HMAC uma chave de verdade. Duas aplicações escritas de forma independente, um leitor de PNG e um autenticador, pararam nisso na mesma semana. Nenhuma das duas conseguia contornar o problema dentro da linguagem."
+      "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a raw key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
+      "tr": "",
+      "was_en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
+      "was_tr": "Até a 0.1.78, toda fronteira da biblioteca padrão era string na entrada e string na saída, então não dava para ler um PNG nem dar a um HMAC uma chave de verdade. Duas aplicações escritas de forma independente, um leitor de PNG e um autenticador, pararam nisso na mesma semana. Nenhuma das duas conseguia contornar o problema dentro da linguagem."
     },
     {
       "id": "h-f1a8dd29",
@@ -191,16 +193,20 @@
       "tr": "Detalhes <span class=\"hint\">o que cada codec recusa</span>"
     },
     {
-      "id": "h-ce7398d8",
+      "id": "h-dd3cd3ca",
       "kind": "html",
-      "en": "Every codec is written out rather than delegated to <code>Buffer</code>, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position rather than a verdict. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
-      "tr": "Cada codec é escrito por extenso em vez de delegado ao <code>Buffer</code>, então hex, base64, base64url e base32 recusam um caractere fora do alfabeto, um grupo final curto demais para codificar um byte inteiro e um caractere final que carrega bits além do fim dos dados. O <code>to_text</code> percorre os bytes para achar o primeiro que não pode fazer parte de uma sequência UTF-8 válida, então você recebe uma posição em vez de um veredito. O <code>from_array</code> rejeita qualquer coisa fora de 0..255 pelo mesmo motivo: um <code>&amp; 0xff</code> silencioso transforma 256 em 0 e um erro de digitação em dado."
+      "en": "Every codec is written out by hand, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
+      "tr": "",
+      "was_en": "Every codec is written out rather than delegated to <code>Buffer</code>, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position rather than a verdict. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
+      "was_tr": "Cada codec é escrito por extenso em vez de delegado ao <code>Buffer</code>, então hex, base64, base64url e base32 recusam um caractere fora do alfabeto, um grupo final curto demais para codificar um byte inteiro e um caractere final que carrega bits além do fim dos dados. O <code>to_text</code> percorre os bytes para achar o primeiro que não pode fazer parte de uma sequência UTF-8 válida, então você recebe uma posição em vez de um veredito. O <code>from_array</code> rejeita qualquer coisa fora de 0..255 pelo mesmo motivo: um <code>&amp; 0xff</code> silencioso transforma 256 em 0 e um erro de digitação em dado."
     },
     {
-      "id": "h-5b1335e7",
+      "id": "h-c4453b23",
       "kind": "html",
-      "en": "Writing the codecs out bought something that was not the motive. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
-      "tr": "Escrever os codecs por extenso trouxe algo que não era o objetivo. O módulo não usa nenhuma API do host, só <code>Uint8Array</code>, <code>TextEncoder</code> e <code>TextDecoder</code>, então um bundle que só usa <code>std/bytes</code> continua rodando num Web Worker."
+      "en": "Writing the codecs out had a side benefit. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
+      "tr": "",
+      "was_en": "Writing the codecs out bought something that was not the motive. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
+      "was_tr": "Escrever os codecs por extenso trouxe algo que não era o objetivo. O módulo não usa nenhuma API do host, só <code>Uint8Array</code>, <code>TextEncoder</code> e <code>TextDecoder</code>, então um bundle que só usa <code>std/bytes</code> continua rodando num Web Worker."
     },
     {
       "id": "h-12c85de2",
@@ -305,10 +311,12 @@
       "tr": "E as seis funções mais antigas de string para string do <code>std/encoding</code> continuam silenciosas diante de entrada malformada, então use os codecs do <code>std/bytes</code> para tudo o que precisa estar certo."
     },
     {
-      "id": "h-6b5c5d79",
+      "id": "h-888e6e84",
       "kind": "html",
-      "en": "The codecs are written in TypeScript rather than delegating to node's <code>Buffer</code>, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.",
-      "tr": "Os codecs são escritos em TypeScript em vez de delegar ao <code>Buffer</code> do Node, e é isso que permite rodá-los num Web Worker; eles são entre 1x e 35x mais lentos que os da plataforma num megabyte."
+      "en": "The codecs are written in TypeScript without node's <code>Buffer</code>, which lets them run in a Web Worker. They are between 1x and 35x slower than the platform's on a megabyte.",
+      "tr": "",
+      "was_en": "The codecs are written in TypeScript rather than delegating to node's <code>Buffer</code>, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.",
+      "was_tr": "Os codecs são escritos em TypeScript em vez de delegar ao <code>Buffer</code> do Node, e é isso que permite rodá-los num Web Worker; eles são entre 1x e 35x mais lentos que os da plataforma num megabyte."
     },
     {
       "id": "h-64fe601c",

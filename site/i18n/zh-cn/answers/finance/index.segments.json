@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "zh-cn",
-  "source_hash": "45366e05e0275432",
+  "source_hash": "7033a6e5e0552838",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "涉及金额、以及我无法控制的输入时，能信任它吗？"
     },
     {
-      "id": "h-6e636418",
+      "id": "h-a94fdee2",
       "kind": "html",
-      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "可以。在 Glyph 里，金额是<strong>精确的</strong>，像非负这样的不变量是<strong>由边界强制执行的类型</strong>，不可信的输入在未经清洗前<strong>无法到达 SQL 或 shell 接收点</strong>。写错了，每一项都是编译或解析错误，而不是某人得在三个函数之外记住的约定。"
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile or parse error if you get it wrong.",
+      "tr": "",
+      "was_en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "was_tr": "可以。在 Glyph 里，金额是<strong>精确的</strong>，像非负这样的不变量是<strong>由边界强制执行的类型</strong>，不可信的输入在未经清洗前<strong>无法到达 SQL 或 shell 接收点</strong>。写错了，每一项都是编译或解析错误，而不是某人得在三个函数之外记住的约定。"
     },
     {
       "id": "h-73ae9568",
@@ -293,10 +295,12 @@
       "tr": "详情"
     },
     {
-      "id": "h-312bf81b",
+      "id": "h-3d0ef1de",
       "kind": "html",
-      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
-      "tr": "污点检查是一种你通过把汇点类型声明为 <code>Trusted</code> 而主动采用的约束，而不是自动的数据流分析：编译器强制执行你声明的边界，但不会替你在整个程序中推断污点。"
+      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.",
+      "tr": "",
+      "was_en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
+      "was_tr": "污点检查是一种你通过把汇点类型声明为 <code>Trusted</code> 而主动采用的约束，而不是自动的数据流分析：编译器强制执行你声明的边界，但不会替你在整个程序中推断污点。"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "catches/index.html",
   "locale": "zh-cn",
-  "source_hash": "307ca95d5b6fa9af",
+  "source_hash": "017e3f887ee92d3a",
   "segments": [
     {
       "id": "title",
@@ -47,10 +47,12 @@
       "tr": "{{catches:trap-count}} 个在 Glyph 中不存在的 JavaScript 陷阱"
     },
     {
-      "id": "h-b2b3836d",
+      "id": "h-fd007f07",
       "kind": "html",
-      "en": "Older traps that agents still hit now and then. Glyph refuses each program, but not by spotting the mistake: the feature behind it is not in the language, and the replacement is named.",
-      "tr": "一些老陷阱，智能体仍然时不时会踩到。Glyph 会拒绝每个这样的程序，但不是因为发现了错误：导致错误的特性根本不在语言里，并且会给出替代写法。"
+      "en": "Older traps that agents still hit now and then. Glyph refuses each program because the feature behind it is not in the language. The error names the replacement.",
+      "tr": "",
+      "was_en": "Older traps that agents still hit now and then. Glyph refuses each program, but not by spotting the mistake: the feature behind it is not in the language, and the replacement is named.",
+      "was_tr": "一些老陷阱，智能体仍然时不时会踩到。Glyph 会拒绝每个这样的程序，但不是因为发现了错误：导致错误的特性根本不在语言里，并且会给出替代写法。"
     },
     {
       "id": "h-2db8dfc2",
@@ -59,16 +61,20 @@
       "tr": "Glyph 还发现不了的问题"
     },
     {
-      "id": "h-e0a2f441",
+      "id": "h-4879c2fc",
       "kind": "html",
-      "en": "{{catches:gap-cases}} holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as in TypeScript. Every one has a reproduction in <code>catches/</code> and an open gap number, and the gate fails when a fix lands so the entry cannot outlive the hole.",
-      "tr": "{{catches:gap-cases}} 个 Glyph 尚未堵上的漏洞。这些程序今天在 Glyph 中都能编译，并且和在 TypeScript 中一样出错。每个都在 <code>catches/</code> 中有复现，并有一个未关闭的 gap 编号；修复落地时检查会失败，所以条目不会比漏洞活得更久。"
+      "en": "{{catches:gap-cases}} holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as in TypeScript. Every one has a reproduction in <code>catches/</code> and an open gap number. When a fix lands, the gate fails until the entry moves.",
+      "tr": "",
+      "was_en": "{{catches:gap-cases}} holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as in TypeScript. Every one has a reproduction in <code>catches/</code> and an open gap number, and the gate fails when a fix lands so the entry cannot outlive the hole.",
+      "was_tr": "{{catches:gap-cases}} 个 Glyph 尚未堵上的漏洞。这些程序今天在 Glyph 中都能编译，并且和在 TypeScript 中一样出错。每个都在 <code>catches/</code> 中有复现，并有一个未关闭的 gap 编号；修复落地时检查会失败，所以条目不会比漏洞活得更久。"
     },
     {
-      "id": "h-e0eee93e",
+      "id": "h-fb852684",
       "kind": "html",
-      "en": "Logic errors are the largest class in every study of agent-written code, and no type checker sees them: a wrong formula, or a task that was misread, compiles in Glyph as it does in TypeScript.",
-      "tr": "在每一项关于智能体所写代码的研究中，逻辑错误都是最大的一类，而任何类型检查器都看不到它们：写错的公式、理解错的任务，在 Glyph 中和在 TypeScript 中一样能编译。"
+      "en": "Logic errors are the largest class in every study of agent-written code, and no type checker sees them. A wrong formula or a misread task compiles in Glyph as it does in TypeScript.",
+      "tr": "",
+      "was_en": "Logic errors are the largest class in every study of agent-written code, and no type checker sees them: a wrong formula, or a task that was misread, compiles in Glyph as it does in TypeScript.",
+      "was_tr": "在每一项关于智能体所写代码的研究中，逻辑错误都是最大的一类，而任何类型检查器都看不到它们：写错的公式、理解错的任务，在 Glyph 中和在 TypeScript 中一样能编译。"
     },
     {
       "id": "h-2343e2b3",

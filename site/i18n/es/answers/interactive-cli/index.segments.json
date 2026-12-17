@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "es",
-  "source_hash": "e3726eb5da2a3849",
+  "source_hash": "2a928e4ad9ab03bb",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "<b>CRLF</b>Se elimina el <code>\\r</code> final, así que un archivo CRLF y uno LF te dan las mismas líneas y no acabas depurando un carácter invisible en una entrada de Windows."
     },
     {
-      "id": "h-61bc0f0f",
+      "id": "h-073102aa",
       "kind": "html",
-      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "tr": "<b>Sin salto de línea final</b>Una entrada que termina sin salto de línea final sigue devolviendo esa última línea una vez antes de <code>None</code>, así que la última fila de un archivo sin salto de línea final no se pierde sin avisar."
+      "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
+      "tr": "",
+      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
+      "was_tr": "<b>Sin salto de línea final</b>Una entrada que termina sin salto de línea final sigue devolviendo esa última línea una vez antes de <code>None</code>, así que la última fila de un archivo sin salto de línea final no se pierde sin avisar."
     },
     {
       "id": "h-19f6ad49",
@@ -161,10 +163,12 @@
       "tr": "<code>read_line</code>, y luego <code>read_to_string</code>"
     },
     {
-      "id": "h-e058bf0b",
+      "id": "h-88b61078",
       "kind": "html",
-      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "tr": "<code>read_to_string</code> vacía el mismo buffer, así que los dos se combinan: <code>read_line</code> para una cabecera y luego <code>read_to_string</code> para el cuerpo te da el resto, no una segunda copia ni un string vacío. Si se llama primero, sigue devolviendo todo stdin."
+      "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
+      "tr": "",
+      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
+      "was_tr": "<code>read_to_string</code> vacía el mismo buffer, así que los dos se combinan: <code>read_line</code> para una cabecera y luego <code>read_to_string</code> para el cuerpo te da el resto, no una segunda copia ni un string vacío. Si se llama primero, sigue devolviendo todo stdin."
     },
     {
       "id": "h-dbb27136",
@@ -173,10 +177,12 @@
       "tr": "Una línea de cabecera, luego el cuerpo"
     },
     {
-      "id": "h-e4472dc4",
+      "id": "h-20d0db76",
       "kind": "html",
-      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "tr": "200,000 líneas por un pipe se cuentan en unos 20ms, así que leer línea a línea no sacrifica rendimiento."
+      "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
+      "tr": "",
+      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
+      "was_tr": "200,000 líneas por un pipe se cuentan en unos 20ms, así que leer línea a línea no sacrifica rendimiento."
     },
     {
       "id": "h-b55f380c",

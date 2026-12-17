@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "de",
-  "source_hash": "8d2bd6fa2a007b46",
+  "source_hash": "5b41de10ed41c906",
   "segments": [
     {
       "id": "title",
@@ -137,10 +137,12 @@
       "tr": "Link zu diesem Abschnitt"
     },
     {
-      "id": "h-ca6074b0",
+      "id": "h-a932e6a3",
       "kind": "html",
-      "en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
-      "tr": "Die Frage ist nicht rhetorisch, denn die ehrliche Antwort lautete früher \"von Hand geschrieben, und ja\"."
+      "en": "Until recently, the answer was \"written by hand, and yes.\"",
+      "tr": "",
+      "was_en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
+      "was_tr": "Die Frage ist nicht rhetorisch, denn die ehrliche Antwort lautete früher \"von Hand geschrieben, und ja\"."
     },
     {
       "id": "h-af97880e",
@@ -227,10 +229,12 @@
       "tr": "Details <span class=\"hint\">wie sich die Exports aufteilen</span>"
     },
     {
-      "id": "h-75da957e",
+      "id": "h-9756011c",
       "kind": "html",
-      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Die Exports teilen sich in drei Gruppen und nie in zwei: 155 Signaturen sind an jeder Position modelliert, 58 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 154 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht."
+      "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "",
+      "was_en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "was_tr": "Die Exports teilen sich in drei Gruppen und nie in zwei: 155 Signaturen sind an jeder Position modelliert, 58 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 154 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht."
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +243,12 @@
       "tr": "Geschichte <span class=\"hint\">warum es <code>duplicate_numbers</code> gibt</span>"
     },
     {
-      "id": "h-b6f58abf",
+      "id": "h-6aa53742",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "<code>duplicate_numbers</code> gibt es, weil der Generator die eigene Liste der Spezifikation liest, und beim ersten Lauf fand er zwei verschiedene Entscheidungen, beide als D43 nummeriert, und gab <code>\"duplicate_numbers\": [43]</code> aus. Er meldet eine Kollision, statt sie zu bereinigen, und nur so hat es überhaupt jemand bemerkt. Nichts im Compiler hängt an einer D-Nummer, also war kein Programm betroffen; ein Leser, der einem Verweis folgte, schon. Das ist behoben: D43 ist die Regel zu <code>mut</code> über <code>await</code> hinweg und <code>never</code> ist D47, also kommt die Liste leer zurück. Heute gibt es 80 Entscheidungen, D1 bis D100."
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "",
+      "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "was_tr": "<code>duplicate_numbers</code> gibt es, weil der Generator die eigene Liste der Spezifikation liest, und beim ersten Lauf fand er zwei verschiedene Entscheidungen, beide als D43 nummeriert, und gab <code>\"duplicate_numbers\": [43]</code> aus. Er meldet eine Kollision, statt sie zu bereinigen, und nur so hat es überhaupt jemand bemerkt. Nichts im Compiler hängt an einer D-Nummer, also war kein Programm betroffen; ein Leser, der einem Verweis folgte, schon. Das ist behoben: D43 ist die Regel zu <code>mut</code> über <code>await</code> hinweg und <code>never</code> ist D47, also kommt die Liste leer zurück. Heute gibt es 80 Entscheidungen, D1 bis D100."
     },
     {
       "id": "h-8539cac7",
@@ -257,10 +263,12 @@
       "tr": "Der Negativ-Korpus des Compilers ist eine Menge von Programmen, die fehlschlagen müssen, mit dem Code, den jedes auslösen muss. Früher war er nur für <code>cargo test</code> sichtbar."
     },
     {
-      "id": "h-5743f0ef",
+      "id": "h-777c0f0b",
       "kind": "html",
-      "en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
-      "tr": "Ein Agent, der lernt, was eine Regel ablehnt, ist genau der Leser, für den er geschrieben wurde, also antwortet er jetzt, und jeder Fall wird kompiliert, wenn du fragst, damit die Diagnose daneben die dieses Compilers ist."
+      "en": "An agent learning what a rule refuses is the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "tr": "",
+      "was_en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
+      "was_tr": "Ein Agent, der lernt, was eine Regel ablehnt, ist genau der Leser, für den er geschrieben wurde, also antwortet er jetzt, und jeder Fall wird kompiliert, wenn du fragst, damit die Diagnose daneben die dieses Compilers ist."
     },
     {
       "id": "h-eb5a2b6c",
@@ -275,10 +283,12 @@
       "tr": "Details <span class=\"hint\">Abdeckung und der Korpus <code>catches/</code></span>"
     },
     {
-      "id": "h-b6a24747",
+      "id": "h-18862628",
       "kind": "html",
-      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "Ohne Code listet es in 0.1.229 172 Fälle über 65 der 97 Codes und nennt die 32, die keinen haben, statt dich die Abdeckung aus dem ableiten zu lassen, was zurückkam. Ein zweiter Korpus, <code>catches/</code>, paart ein Programm, das <code>tsc --strict</code> akzeptiert, mit dem Glyph, das es ablehnt, und wo es solche gibt, kommen sie in derselben Antwort zurück. Beide sind direkt aus den Verzeichnissen eingebettet, also ist ein Fall, der zu einem davon hinzukommt, in der Antwort, ohne dass man an eine zweite Änderung denken muss."
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "",
+      "was_en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "was_tr": "Ohne Code listet es in 0.1.229 172 Fälle über 65 der 97 Codes und nennt die 32, die keinen haben, statt dich die Abdeckung aus dem ableiten zu lassen, was zurückkam. Ein zweiter Korpus, <code>catches/</code>, paart ein Programm, das <code>tsc --strict</code> akzeptiert, mit dem Glyph, das es ablehnt, und wo es solche gibt, kommen sie in derselben Antwort zurück. Beide sind direkt aus den Verzeichnissen eingebettet, also ist ein Fall, der zu einem davon hinzukommt, in der Antwort, ohne dass man an eine zweite Änderung denken muss."
     },
     {
       "id": "h-94746f75",
@@ -323,10 +333,12 @@
       "tr": "Details <span class=\"hint\">zwei Dinge, die das Kompilieren der Dokumente gefunden hat</span>"
     },
     {
-      "id": "h-10fd6248",
+      "id": "h-2a88b066",
       "kind": "html",
-      "en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
-      "tr": "Das Kompilieren der Dokumente fand zwei Dinge, die beim Lesen nie aufgefallen wären. Ein inline geschriebenes dreifaches Backtick war als Beginn eines Codeblocks gelesen worden, also zählten 250 Zeilen als ein einziger Schnipsel, und nichts darin wurde geprüft. Und ein durchgearbeiteter Server in der Stdlib-Referenz rief <code>http.serve</code> auf, das <code>std/http</code> nicht exportiert. Die Funktion heißt <code>listen</code>."
+      "en": "Compiling the documents found two things that reading them had missed. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "tr": "",
+      "was_en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
+      "was_tr": "Das Kompilieren der Dokumente fand zwei Dinge, die beim Lesen nie aufgefallen wären. Ein inline geschriebenes dreifaches Backtick war als Beginn eines Codeblocks gelesen worden, also zählten 250 Zeilen als ein einziger Schnipsel, und nichts darin wurde geprüft. Und ein durchgearbeiteter Server in der Stdlib-Referenz rief <code>http.serve</code> auf, das <code>std/http</code> nicht exportiert. Die Funktion heißt <code>listen</code>."
     },
     {
       "id": "h-f2abc397",
@@ -341,10 +353,12 @@
       "tr": "Die elf MCP-Tools trugen früher ihr ganzes Handbuch in der Antwort auf <code>tools/list</code>, die jede Session beim Verbinden bezahlt: 31.446 Bytes Beschreibung in einer Antwort von 45.509 Bytes. Dieselben elf Tools tragen jetzt 8.627 in einer Antwort von 20.386 Bytes."
     },
     {
-      "id": "h-06024752",
+      "id": "h-068d0059",
       "kind": "html",
-      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
-      "tr": "Nichts wurde gelöscht. Der bisherige Text wird wörtlich aufbewahrt, nach Toolnamen geordnet, und in <code>glyph llms --json</code> veröffentlicht, also steht der Vertrag, den du im Moment des Aufrufs brauchst, in der Beschreibung, und der Rest ist einen Befehl entfernt statt in der ersten Antwort jeder Session."
+      "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away.",
+      "tr": "",
+      "was_en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
+      "was_tr": "Nichts wurde gelöscht. Der bisherige Text wird wörtlich aufbewahrt, nach Toolnamen geordnet, und in <code>glyph llms --json</code> veröffentlicht, also steht der Vertrag, den du im Moment des Aufrufs brauchst, in der Beschreibung, und der Rest ist einen Befehl entfernt statt in der ersten Antwort jeder Session."
     },
     {
       "id": "h-af7632b1",
@@ -461,10 +475,12 @@
       "tr": "In diesem Dokument erscheinen zwei Zählungen der fehlerhaften Programme, und sie zählen verschiedene Dinge: 57 der 97 Codes haben ein Gegenbeispiel aus <code>tests/negative/</code>, und <code>glyph llms --negative</code> listet in 0.1.229 172 Fälle über 65 Codes, weil es auch die Ablehnungen in <code>catches/</code> liest."
     },
     {
-      "id": "h-fe97a2fc",
+      "id": "h-21220580",
       "kind": "html",
-      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "In 0.1.229 haben 32 Codes in keinem der beiden Korpora ein fehlerhaftes Programm, und die Antwort nennt sie, statt eins zu erfinden."
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.",
+      "tr": "",
+      "was_en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "was_tr": "In 0.1.229 haben 32 Codes in keinem der beiden Korpora ein fehlerhaftes Programm, und die Antwort nennt sie, statt eins zu erfinden."
     },
     {
       "id": "h-51020527",
@@ -485,10 +501,12 @@
       "tr": "Von den 175, die eine haben, tragen 46 noch ein <code>?</code>, wo ein Parametertyp hingehört."
     },
     {
-      "id": "h-438793a7",
+      "id": "h-8ba5c2ac",
       "kind": "html",
-      "en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
-      "tr": "Und das Dokument ist ein Schnappschuss, den du abrufst, kein Dienst: Es gibt keine Retrieval-Schicht, keine Embeddings und keine Chat-Oberfläche darüber."
+      "en": "The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.",
+      "tr": "",
+      "was_en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
+      "was_tr": "Und das Dokument ist ein Schnappschuss, den du abrufst, kein Dienst: Es gibt keine Retrieval-Schicht, keine Embeddings und keine Chat-Oberfläche darüber."
     }
   ]
 }

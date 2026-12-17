@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/upgrades/index.html",
   "locale": "ru",
-  "source_hash": "de023b1d5a6b401b",
+  "source_hash": "910f5d02b4dc0011",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,12 @@
       "tr": "Поэтому <code>glyph init</code> не пишет <code>^</code>. На версии <code>0.x</code> caret всё равно пропускает патчи, и в этом ловушка: <code>^0.1.9</code> тихо принимает любой более поздний 0.1.x."
     },
     {
-      "id": "h-9b0cc8ae",
+      "id": "h-958da8f0",
       "kind": "html",
-      "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
-      "tr": "Закоммитьте рядом <code>package-lock.json</code>, и свежий клон будет собираться тем набором инструментов, который вы тестировали, а не тем, что вышло с тех пор."
+      "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
+      "tr": "",
+      "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
+      "was_tr": "Закоммитьте рядом <code>package-lock.json</code>, и свежий клон будет собираться тем набором инструментов, который вы тестировали, а не тем, что вышло с тех пор."
     },
     {
       "id": "h-ff0a175d",
@@ -209,10 +211,12 @@
       "tr": "Как обновиться"
     },
     {
-      "id": "h-af615b1b",
+      "id": "h-b5f61e25",
       "kind": "html",
-      "en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "Команда переписывает одну строку и запускает <code>npm install</code>. Ваш исходный код она не трогает и не делает вид, что обновление завершено: собрать проект после этого и есть суть, потому что только что взятый выпуск вправе иметь мнения, с которыми ваш код ещё не встречался."
+      "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
+      "tr": "",
+      "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
+      "was_tr": "Команда переписывает одну строку и запускает <code>npm install</code>. Ваш исходный код она не трогает и не делает вид, что обновление завершено: собрать проект после этого и есть суть, потому что только что взятый выпуск вправе иметь мнения, с которыми ваш код ещё не встречался."
     },
     {
       "id": "h-3b711bf0",
@@ -245,10 +249,12 @@
       "tr": "<code>upgrade</code> переносит фиксацию в <code>package.json</code>. <code>glyph --update</code> это вторая половина."
     },
     {
-      "id": "h-e7c180e3",
+      "id": "h-0dc811ec",
       "kind": "html",
-      "en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "Теперь это правило, а не совпадение: флаги действуют на инструмент, как <code>--version</code>, <code>--help</code> и <code>--explain</code>, а подкоманды действуют на ваш код."
+      "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
+      "tr": "",
+      "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
+      "was_tr": "Теперь это правило, а не совпадение: флаги действуют на инструмент, как <code>--version</code>, <code>--help</code> и <code>--explain</code>, а подкоманды действуют на ваш код."
     },
     {
       "id": "h-a371bfac",
@@ -281,10 +287,12 @@
       "tr": "<b>Только установка, которую он может распознать</b>Он обновляет только установку, которую может распознать. Для компилятора, запущенного через <code>npx</code>, собранного из исходников Glyph или лежащего по пути, который он не узнаёт, команда только печатается, и ничего не перезаписывается, потому что заменить наугад бинарник из Homebrew или чей-то <code>cargo build</code> значит оставить <code>PATH</code> указывать на то, что никто не выбирал."
     },
     {
-      "id": "h-3004f6d0",
+      "id": "h-2c0383b3",
       "kind": "html",
-      "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
-      "tr": "<b>Без заявлений об успехе</b>Он также не утверждает, что обновление прошло: npm может завершиться с кодом ноль, пропустив <code>optionalDependency</code>, которую не смог скачать, и именно так однажды вышел выпуск Glyph без бинарника для платформы, поэтому последняя строка называет проверкой <code>glyph --version</code>, а не заявляет об успехе."
+      "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
+      "tr": "",
+      "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
+      "was_tr": "<b>Без заявлений об успехе</b>Он также не утверждает, что обновление прошло: npm может завершиться с кодом ноль, пропустив <code>optionalDependency</code>, которую не смог скачать, и именно так однажды вышел выпуск Glyph без бинарника для платформы, поэтому последняя строка называет проверкой <code>glyph --version</code>, а не заявляет об успехе."
     },
     {
       "id": "h-b55f380c",
@@ -317,10 +325,12 @@
       "tr": "<code>glyph upgrade</code> переносит фиксацию, устанавливает версию и понимает caret из более старого проекта, так что существующие проекты тоже можно перевести на точную фиксацию."
     },
     {
-      "id": "h-c71d1b04",
+      "id": "h-3fb574a0",
       "kind": "html",
-      "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
-      "tr": "<code>glyph --update</code> обновляет сам компилятор при глобальной установке через npm, а при любом другом способе установки сообщает, что делать, а не угадывает."
+      "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
+      "tr": "",
+      "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
+      "was_tr": "<code>glyph --update</code> обновляет сам компилятор при глобальной установке через npm, а при любом другом способе установки сообщает, что делать, а не угадывает."
     },
     {
       "id": "h-5db269e9",
@@ -347,10 +357,12 @@
       "tr": "А обновление сразу через несколько выпусков делается тем же одним шагом, что и через один, без сводки о том, что накопилось между ними."
     },
     {
-      "id": "h-4b5f7417",
+      "id": "h-5b953c63",
       "kind": "html",
-      "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
-      "tr": "<code>glyph --update</code> вызывает npm и читает его код выхода, поэтому может сказать, что npm закончил, но не что бинарник в <code>PATH</code> имеет запрошенную версию; поэтому он отсылает к <code>glyph --version</code>, а не говорит, что всё получилось."
+      "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
+      "tr": "",
+      "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
+      "was_tr": "<code>glyph --update</code> вызывает npm и читает его код выхода, поэтому может сказать, что npm закончил, но не что бинарник в <code>PATH</code> имеет запрошенную версию; поэтому он отсылает к <code>glyph --version</code>, а не говорит, что всё получилось."
     }
   ]
 }

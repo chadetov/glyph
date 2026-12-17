@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "ru",
-  "source_hash": "45366e05e0275432",
+  "source_hash": "7033a6e5e0552838",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,12 @@
       "tr": "Можно ли доверить ему деньги и ввод, который я не контролирую?"
     },
     {
-      "id": "h-6e636418",
+      "id": "h-a94fdee2",
       "kind": "html",
-      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора, а не соглашением, которое кто-то должен помнить через три функции."
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile or parse error if you get it wrong.",
+      "tr": "",
+      "was_en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "was_tr": "Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора, а не соглашением, которое кто-то должен помнить через три функции."
     },
     {
       "id": "h-73ae9568",
@@ -293,10 +295,12 @@
       "tr": "Подробнее"
     },
     {
-      "id": "h-312bf81b",
+      "id": "h-3d0ef1de",
       "kind": "html",
-      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
-      "tr": "Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>, а не автоматический анализ потоков: компилятор обеспечивает объявленную вами границу и не выводит taint по всей программе за вас."
+      "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.",
+      "tr": "",
+      "was_en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
+      "was_tr": "Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>, а не автоматический анализ потоков: компилятор обеспечивает объявленную вами границу и не выводит taint по всей программе за вас."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "tr",
-  "source_hash": "70d5051a79f9a8b6",
+  "source_hash": "85e7284a81c3934f",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "Bu bölüme bağlantı"
     },
     {
-      "id": "h-ff6f4a0b",
+      "id": "h-48234111",
       "kind": "html",
-      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
-      "tr": "Editörünüzün anlamadığı bir dilde kod düzenlemek geri adım gibi hissettirir ve başlarda bu haklı bir şikâyetti. Artık değil: editörünüz size modern kolaylıkları sunar ve hatalar yalnızca reddetmek için değil, öğretmek için yazılmıştır."
+      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
+      "tr": "",
+      "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
+      "was_tr": "Editörünüzün anlamadığı bir dilde kod düzenlemek geri adım gibi hissettirir ve başlarda bu haklı bir şikâyetti. Artık değil: editörünüz size modern kolaylıkları sunar ve hatalar yalnızca reddetmek için değil, öğretmek için yazılmıştır."
     },
     {
       "id": "h-0fcb8516",
@@ -197,10 +199,12 @@
       "tr": "Yeniden adlandırma eksiksizdir: modül seviyesindeki bir tanımı yeniden adlandırmak, workspace genelinde tanımını, her referansını ve onu import eden her modülün <code>import</code> bağlamasını düzenler ve herhangi bir şeye dokunmadan önce yeni adı kontrol eder (anahtar kelime değil, geçerli bir tanımlayıcı olmalı)."
     },
     {
-      "id": "h-81aa15e1",
+      "id": "h-566728ca",
       "kind": "html",
-      "en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
-      "tr": "Bilinmesi gereken iki sınır var: dosyalar arası indeks önbelleğe alınmak yerine her istekte yeniden oluşturulur (normal bir proje için sorun değil, ileride hızlandırmaya değer) ve şu anda parse edilemeyen bir dosya atlanır, yani yeniden adlandırma kendisi bozuk olan bir dosyanın içindeki referanslara ulaşmaz."
+      "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
+      "tr": "",
+      "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
+      "was_tr": "Bilinmesi gereken iki sınır var: dosyalar arası indeks önbelleğe alınmak yerine her istekte yeniden oluşturulur (normal bir proje için sorun değil, ileride hızlandırmaya değer) ve şu anda parse edilemeyen bir dosya atlanır, yani yeniden adlandırma kendisi bozuk olan bir dosyanın içindeki referanslara ulaşmaz."
     },
     {
       "id": "h-40429184",
@@ -209,10 +213,12 @@
       "tr": "Hata mesajları"
     },
     {
-      "id": "h-f4269bfb",
+      "id": "h-d7122f79",
       "kind": "html",
-      "en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "Mesajları tam olarak ajanların ve yeni başlayanların en çok takıldığı yerlerde sıkılaştırdık: <code>if</code> yazmak artık genel bir &ldquo;beklenmeyen token&rdquo; yerine sizi <code>match</code>'e yönlendirir; yanlış argüman sayısı, kapsamı eksik bir <code>match</code> ya da yanlış yazılmış bir variant'ın her biri kendi kodlu, düzeltilebilir hatasını alır."
+      "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "tr": "",
+      "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "was_tr": "Mesajları tam olarak ajanların ve yeni başlayanların en çok takıldığı yerlerde sıkılaştırdık: <code>if</code> yazmak artık genel bir &ldquo;beklenmeyen token&rdquo; yerine sizi <code>match</code>'e yönlendirir; yanlış argüman sayısı, kapsamı eksik bir <code>match</code> ya da yanlış yazılmış bir variant'ın her biri kendi kodlu, düzeltilebilir hatasını alır."
     },
     {
       "id": "h-399b9dab",
@@ -239,10 +245,12 @@
       "tr": "Her build, her <code>.ts</code> dosyasının yanında standart bir v3 source map üretir (Glyph kaynağı gömülü olarak); böylece bir debugger ya da map'leri zincirleyen bir bundler, <code>.glyph</code> satır numaralarınıza geri adımlar."
     },
     {
-      "id": "h-7391441b",
+      "id": "h-c70409c8",
       "kind": "html",
-      "en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "Henüz kapsamadığı bir şey var: <code>glyph run</code>'ın kendi çökme stack'i hâlâ <code>.ts</code> satırlarını yazdırır, çünkü <code>tsx</code> map'i kendi dönüşümü boyunca zincirlemez. O stack'i yeniden eşlemek sıradaki iş."
+      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "tr": "",
+      "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "was_tr": "Henüz kapsamadığı bir şey var: <code>glyph run</code>'ın kendi çökme stack'i hâlâ <code>.ts</code> satırlarını yazdırır, çünkü <code>tsx</code> map'i kendi dönüşümü boyunca zincirlemez. O stack'i yeniden eşlemek sıradaki iş."
     },
     {
       "id": "h-9ee5583f",
@@ -251,10 +259,12 @@
       "tr": "Çalıştırmadan &ldquo;bu derleniyor mu?&rdquo; diye sormak"
     },
     {
-      "id": "h-0084ac49",
+      "id": "h-3f38b725",
       "kind": "html",
-      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
-      "tr": "<code>glyph check path.glyph</code> tek bir dosyanın ya da bütün bir dizinin tip kontrolünü yapar ve çıkar. Ağacınıza hiçbir şey yazmaz; bunu <code>glyph run</code> garanti edemezdi, <code>glyph build</code> ise hiç yapmazdı (dizin olmayan her şeyi reddediyordu)."
+      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
+      "tr": "",
+      "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
+      "was_tr": "<code>glyph check path.glyph</code> tek bir dosyanın ya da bütün bir dizinin tip kontrolünü yapar ve çıkar. Ağacınıza hiçbir şey yazmaz; bunu <code>glyph run</code> garanti edemezdi, <code>glyph build</code> ise hiç yapmazdı (dizin olmayan her şeyi reddediyordu)."
     },
     {
       "id": "h-2b44d12c",
@@ -287,10 +297,12 @@
       "tr": "Bir build'in çalıştırdığı pipeline'ın aynısını, üretilen TypeScript üzerinde <code>tsc --strict</code> dahil, çıkarken sildiği geçici bir dizine çalıştırır. Hızlı yanıt istediğinizde <code>--no-tsc</code> Glyph aşamalarından sonra durur; <code>--json</code> bir ajana <code>glyph build --json</code>'un verdiği diagnostic yapısının aynısını verir. Bir dosya kendi dizininin bağlamında kontrol edilir, yani bozuk bir kardeş dosya da kontrolü başarısız kılar. <code>@example</code> ve <code>@doc @run</code> testleriniz de burada çalışır, <code>glyph build</code>'in kullandığı kontrolün aynısı; böylece bir check, build'in başarısız olacağı bir ağacı temiz olarak bildiremez. Hiçbir şey çalıştırmayan bir yanıt istediğinizde <code>--no-test</code> bunları atlar."
     },
     {
-      "id": "h-ee530faa",
+      "id": "h-306703ec",
       "kind": "html",
-      "en": "The transcript doesn't lie to you either",
-      "tr": "Çıktı da size yalan söylemez"
+      "en": "The transcript matches the result",
+      "tr": "",
+      "was_en": "The transcript doesn't lie to you either",
+      "was_tr": "Çıktı da size yalan söylemez"
     },
     {
       "id": "h-2dd69876",
@@ -329,10 +341,12 @@
       "tr": "Döngüdeki ajan için de"
     },
     {
-      "id": "h-39af60f1",
+      "id": "h-c791437a",
       "kind": "html",
-      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
-      "tr": "<code>glyph build --json</code> her diagnostic'i yapılandırılmış JSON olarak üretir: kararlı bir kod, önem derecesi, mesaj, dosya ve 1 tabanlı satır/sütun aralığı, artı help ve note; Glyph kaynağınıza eşlenmiş <code>tsc</code> hataları dahil. Bir ajan terminal metnini kazımak yerine bunları doğrudan okur ve uygular."
+      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
+      "tr": "",
+      "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
+      "was_tr": "<code>glyph build --json</code> her diagnostic'i yapılandırılmış JSON olarak üretir: kararlı bir kod, önem derecesi, mesaj, dosya ve 1 tabanlı satır/sütun aralığı, artı help ve note; Glyph kaynağınıza eşlenmiş <code>tsc</code> hataları dahil. Bir ajan terminal metnini kazımak yerine bunları doğrudan okur ve uygular."
     },
     {
       "id": "h-327a87a9",
@@ -347,10 +361,12 @@
       "tr": "Etkileşimli ajanlar için toplu diagnostic'lerden fazlası var: <a href=\"/mcp/\"><code>glyph mcp</code></a>, stdio üzerinden bir Model Context Protocol sunucusu çalıştırır (aynı binary, editörün kullandığı analizin aynısı) ve dil sunucusunun sorgularını MCP araçları olarak sunar. Bir ajan tam bir build çalıştırmadan ya da her dosyayı okumadan bir dosyanın diagnostic'lerini, bir konumdaki tipi, bir ismin nerede tanımlandığını (import'ları takip ederek), bir sembolün tüm projedeki her referansını ya da bir sembol araması isteyebilir."
     },
     {
-      "id": "h-70b14055",
+      "id": "h-304432b5",
       "kind": "html",
-      "en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
-      "tr": "Aynı saf analiz katmanının üzerinde ince bir adaptördür, ikinci bir gerçekleştirim değildir; bu yüzden derleyicinin ve editörün gördüğünden sapamaz."
+      "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
+      "tr": "",
+      "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
+      "was_tr": "Aynı saf analiz katmanının üzerinde ince bir adaptördür, ikinci bir gerçekleştirim değildir; bu yüzden derleyicinin ve editörün gördüğünden sapamaz."
     },
     {
       "id": "h-6bb01c84",
@@ -365,10 +381,12 @@
       "tr": "Glyph'in build'i başarısız kılmadan ölü yükü işaretleyen bir uyarı seviyesi var: <em>kullanılmayan import</em> (<code>E0106</code>), <em>kullanılmayan</em> <code>let</code> (<code>E0107</code>, <code>_</code> ile başlayan isimler hariç) ve bir <code>return</code>/<code>break</code>/<code>continue</code> sonrasındaki <em>erişilemeyen kod</em> (<code>E0108</code>)."
     },
     {
-      "id": "h-50a086a5",
+      "id": "h-52c22967",
       "kind": "html",
-      "en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "Bunlar bir modülü dürüst tutar: ölü bir import, okuyucuyu kodun aslında sahip olmadığı bir bağımlılığı aramaya iten türden bir aranabilirlik gürültüsüdür. Uyarılar aynı işlenmiş çıktıda ve <code>--json</code> çıktısında, önem derecesiyle işaretlenmiş olarak görünür ve TypeScript yine de üretilir."
+      "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "tr": "",
+      "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "was_tr": "Bunlar bir modülü dürüst tutar: ölü bir import, okuyucuyu kodun aslında sahip olmadığı bir bağımlılığı aramaya iten türden bir aranabilirlik gürültüsüdür. Uyarılar aynı işlenmiş çıktıda ve <code>--json</code> çıktısında, önem derecesiyle işaretlenmiş olarak görünür ve TypeScript yine de üretilir."
     },
     {
       "id": "h-b55f380c",
@@ -437,16 +455,20 @@
       "tr": "Yolda olanlar"
     },
     {
-      "id": "h-c337dcaa",
+      "id": "h-5e5b598d",
       "kind": "html",
-      "en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
-      "tr": "Dosyalar arası indeksi her istekte yeniden oluşturmak yerine önbelleğe almak (büyük ağaçlarda hız kazancı)."
+      "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
+      "tr": "",
+      "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
+      "was_tr": "Dosyalar arası indeksi her istekte yeniden oluşturmak yerine önbelleğe almak (büyük ağaçlarda hız kazancı)."
     },
     {
-      "id": "h-fd729464",
+      "id": "h-7b5f904b",
       "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
-      "tr": "<code>glyph run</code>'ın kendi çökme stack'ini yeniden eşlemek; <code>tsx</code> üretilen map'i kendi dönüşümü boyunca zincirlemediği için o stack hâlâ <code>.glyph</code> dosyanız yerine üretilen <code>.ts</code> dosyasını gösteriyor."
+      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
+      "tr": "",
+      "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
+      "was_tr": "<code>glyph run</code>'ın kendi çökme stack'ini yeniden eşlemek; <code>tsx</code> üretilen map'i kendi dönüşümü boyunca zincirlemediği için o stack hâlâ <code>.glyph</code> dosyanız yerine üretilen <code>.ts</code> dosyasını gösteriyor."
     }
   ]
 }

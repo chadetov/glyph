@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/diff-stability/index.html",
   "locale": "ja",
-  "source_hash": "efcaa38e3c37f640",
+  "source_hash": "b5f4f5d0c17d7618",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "Glyph's third pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. The diff shows the change, not churn.",
+      "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
       "tr": "Glyph の第 3 の柱：唯一の正規フォーマット、末尾カンマ、詰め直されないリスト、バレルファイルなし、冪等なコード生成。差分には変更そのものが表れ、無関係な書き換えは出ません。"
     },
     {
@@ -53,10 +53,12 @@
       "tr": "差分の安定性"
     },
     {
-      "id": "h-eb5041b5",
+      "id": "h-e8f138b1",
       "kind": "html",
-      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
-      "tr": "1 行の変更は <strong>1 行の差分</strong>になります。唯一の正規フォーマット、末尾カンマ、そして全体が 1 行に収まるか、1 行に 1 要素ずつ並ぶかのどちらかで、決して詰め直されないリスト。そのためレビューには、周りの書き換えではなく、実際に行われた変更が表れます。"
+      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line. A review shows the change that was made.",
+      "tr": "",
+      "was_en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
+      "was_tr": "1 行の変更は <strong>1 行の差分</strong>になります。唯一の正規フォーマット、末尾カンマ、そして全体が 1 行に収まるか、1 行に 1 要素ずつ並ぶかのどちらかで、決して詰め直されないリスト。そのためレビューには、周りの書き換えではなく、実際に行われた変更が表れます。"
     },
     {
       "id": "h-79570668",
@@ -149,10 +151,12 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-d0dd6080",
+      "id": "h-83cd8a66",
       "kind": "html",
-      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
-      "tr": "変更について私たちが信頼しているもの（レビュー、blame、revert、bisect）のほとんどは差分の上に成り立っています。だから差分の S/N 比がそのまま価値になります。"
+      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.",
+      "tr": "",
+      "was_en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
+      "was_tr": "変更について私たちが信頼しているもの（レビュー、blame、revert、bisect）のほとんどは差分の上に成り立っています。だから差分の S/N 比がそのまま価値になります。"
     },
     {
       "id": "h-f342f678",
@@ -167,10 +171,12 @@
       "tr": "多くのコードベースではそれがひどいものです。フォーマッタが折り返した行を組み直し、インポートの並べ替えツールがブロックを入れ替え、リネームがすべての呼び出し箇所の空白に触れ、<em>重要な</em> 1 行が関係のない 50 行に埋もれます。"
     },
     {
-      "id": "h-e3147d32",
+      "id": "h-a5b4b5d2",
       "kind": "html",
-      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
-      "tr": "エージェントはこれを大幅に悪化させます。小さなタスクを与えられても、モデルは 1 つのことを変えるために関数全体やファイル全体を平気で書き直します。ピンポイントで編集するより作り直すほうが楽だからです。レビューする人は、書き直されたものを元のものと比べて、本当の変更が意図したものだけであることを<em>祈る</em>しかありません。"
+      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only change is the intended one.",
+      "tr": "",
+      "was_en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
+      "was_tr": "エージェントはこれを大幅に悪化させます。小さなタスクを与えられても、モデルは 1 つのことを変えるために関数全体やファイル全体を平気で書き直します。ピンポイントで編集するより作り直すほうが楽だからです。レビューする人は、書き直されたものを元のものと比べて、本当の変更が意図したものだけであることを<em>祈る</em>しかありません。"
     },
     {
       "id": "h-408937d1",
@@ -197,10 +203,12 @@
       "tr": "詳細 <span class=\"hint\">詰め直しなし、合法な形は 1 つ</span>"
     },
     {
-      "id": "h-138c6b00",
+      "id": "h-3cd28535",
       "kind": "html",
-      "en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "tr": "フォーマッタは行を埋めるために要素を詰め直すことがないので、リストが一部だけ 1 行目に、一部だけ次の行にあることはなく、フィールドの追加は 1 行の追加になります。合法な形がちょうど 1 つしかないので、議論することも、ツールが横から「直す」こともありません。"
+      "en": "A list that breaks puts each element on its own line, so adding a field adds a single line. With exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "tr": "",
+      "was_en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "was_tr": "フォーマッタは行を埋めるために要素を詰め直すことがないので、リストが一部だけ 1 行目に、一部だけ次の行にあることはなく、フィールドの追加は 1 行の追加になります。合法な形がちょうど 1 つしかないので、議論することも、ツールが横から「直す」こともありません。"
     },
     {
       "id": "h-d74094e1",
@@ -221,16 +229,20 @@
       "tr": "<span class=\"ex-label\">02</span> 順序が安定しているので、履歴が読める"
     },
     {
-      "id": "h-71cbcedc",
+      "id": "h-325d59f2",
       "kind": "html",
-      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
-      "tr": "1 行に 1 要素なので、要素の並べ替え、挿入、削除はその要素の行にしか触れず、隣の行には触れません。"
+      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines.",
+      "tr": "",
+      "was_en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
+      "was_tr": "1 行に 1 要素なので、要素の並べ替え、挿入、削除はその要素の行にしか触れず、隣の行には触れません。"
     },
     {
-      "id": "h-59fb6fdf",
+      "id": "h-af5f652c",
       "kind": "html",
-      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
-      "tr": "<code>git blame</code> は意味を保ちます。各行の最後のコミットは、たまたま同じ行を詰め直したフォーマットのコミットではなく、<em>その</em>要素を実際に変更したコミットです。"
+      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that changed <em>that</em> element.",
+      "tr": "",
+      "was_en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
+      "was_tr": "<code>git blame</code> は意味を保ちます。各行の最後のコミットは、たまたま同じ行を詰め直したフォーマットのコミットではなく、<em>その</em>要素を実際に変更したコミットです。"
     },
     {
       "id": "h-bfb2f0bd",
@@ -251,10 +263,12 @@
       "tr": "<span class=\"ex-label\">04</span> 生成は冪等で、塊ではない"
     },
     {
-      "id": "h-6837705f",
+      "id": "h-745d836f",
       "kind": "html",
-      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
-      "tr": "同じ規律は生成コードにも及びます。<code>glyph gen</code> と <code>glyph regen</code> は出力を正規フォーマッタで出力し直すので、仕様の変更後に再生成すると、機械が書いたファイルを丸ごと置き換えるのではなく、数行が変わるだけの、実際にレビューできる<em>最小限の</em>差分になります。"
+      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed lines you can review.",
+      "tr": "",
+      "was_en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
+      "was_tr": "同じ規律は生成コードにも及びます。<code>glyph gen</code> と <code>glyph regen</code> は出力を正規フォーマッタで出力し直すので、仕様の変更後に再生成すると、機械が書いたファイルを丸ごと置き換えるのではなく、数行が変わるだけの、実際にレビューできる<em>最小限の</em>差分になります。"
     },
     {
       "id": "h-e4efdc9c",
@@ -305,10 +319,12 @@
       "tr": "このリストのうち 1 つはまだできていません。<code>glyph fmt</code> はインポートを並べ替えないので、2 つのエージェントが別々の場所にインポートを追加すると、インポートのブロックが異なるものになります（G358）。"
     },
     {
-      "id": "h-7c4f3343",
+      "id": "h-48cfd756",
       "kind": "html",
-      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
-      "tr": "差分の安定性があるから、「エージェントが何かを変えた」が「エージェントが<strong>まさにこれ</strong>を変えた」になります。ノイズがゼロなら、レビューは速く、信頼は安く済みます。"
+      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\"",
+      "tr": "",
+      "was_en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
+      "was_tr": "差分の安定性があるから、「エージェントが何かを変えた」が「エージェントが<strong>まさにこれ</strong>を変えた」になります。ノイズがゼロなら、レビューは速く、信頼は安く済みます。"
     },
     {
       "id": "h-71727b66",
@@ -323,10 +339,12 @@
       "tr": "これを表す数値は、論理的な変更 1 つあたりの差分の大きさです。意図した編集を 1 つしたときに何行が動くかを、Glyph と、一般的なフォーマッタにかけた同等の TypeScript の変更とで比べます。"
     },
     {
-      "id": "h-4f7ab29f",
+      "id": "h-4d0bfe9f",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
-      "tr": "Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダで、もとにできる実際の履歴ができたら実測値で埋まります。"
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is repository history to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
+      "was_tr": "Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダで、もとにできる実際の履歴ができたら実測値で埋まります。"
     },
     {
       "id": "h-2f2e8c1d",
@@ -359,16 +377,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-2dc4c6f7",
+      "id": "h-bf0692e4",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
-      "tr": "<span class=\"h\">まだ測定していません</span> 実際の Glyph のリポジトリの履歴から差分の大きさを集計し、結果がどうであれここに公開します。"
+      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from the history of a Glyph repository in production use and publish them here, whatever they show.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
+      "was_tr": "<span class=\"h\">まだ測定していません</span> 実際の Glyph のリポジトリの履歴から差分の大きさを集計し、結果がどうであれここに公開します。"
     },
     {
-      "id": "h-920a5cb1",
+      "id": "h-b4948ed3",
       "kind": "html",
-      "en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
-      "tr": "代わりに少し自由がなくなります（好きなように行を手で詰めることはできません）が、その見返りに読みやすさが大きく得られます。これは仕上げの柱すべてに共通する取引です。どうでもよかった選択肢を手放して、大事な信号を守ります。"
+      "en": "It costs a little freedom, since you can't hand-pack a line the way you like, and it keeps every diff legible.",
+      "tr": "",
+      "was_en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
+      "was_tr": "代わりに少し自由がなくなります（好きなように行を手で詰めることはできません）が、その見返りに読みやすさが大きく得られます。これは仕上げの柱すべてに共通する取引です。どうでもよかった選択肢を手放して、大事な信号を守ります。"
     },
     {
       "id": "h-210dba6c",

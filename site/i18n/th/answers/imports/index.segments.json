@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/imports/index.html",
   "locale": "th",
-  "source_hash": "23b2b45b7b2aff03",
+  "source_hash": "7902e729238df5d2",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "ไม่มีใครเขียน codebase ใหม่ทั้งหมดเพื่อลองภาษา เพราะ output ของ Glyph <em>คือ</em> TypeScript ไฟล์ <code>.glyph</code> จึงวางลงในมุมหนึ่งของโปรเจกต์ TS/React/Node ที่มีอยู่ได้ import แพ็กเกจเดียวกัน และ export กลับไปให้ <code>.ts</code> รอบๆ"
     },
     {
-      "id": "h-8f945607",
+      "id": "h-94c67be5",
       "kind": "html",
-      "en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
-      "tr": "เส้นทางแบบค่อยเป็นค่อยไปนี้คือเหตุผลทั้งหมดที่เลือก TypeScript เป็นเป้าหมายแทนที่จะสร้าง runtime ใหม่"
+      "en": "That gradual path is why Glyph targets TypeScript.",
+      "tr": "",
+      "was_en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
+      "was_tr": "เส้นทางแบบค่อยเป็นค่อยไปนี้คือเหตุผลทั้งหมดที่เลือก TypeScript เป็นเป้าหมายแทนที่จะสร้าง runtime ใหม่"
     },
     {
       "id": "h-17e331ce",
@@ -167,10 +169,12 @@
       "tr": "ถ้าแพ็กเกจติดตั้งแล้วและมี type มาด้วย (หรือมี <code>@types/...</code>) ก็แค่นั้น ไม่มี stub ไม่มีไฟล์ adapter"
     },
     {
-      "id": "h-5785d33d",
+      "id": "h-e0e82e6b",
       "kind": "html",
-      "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
-      "tr": "<code>glyph build</code> หา <code>node_modules</code> ของโปรเจกต์และชี้ type-checker ไปที่นั่น type จริงของแพ็กเกจจึงตรวจโค้ดของคุณ และการเรียกที่ผิดเป็น error จริง"
+      "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's own types check your code and a wrong call is an error.",
+      "tr": "",
+      "was_en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
+      "was_tr": "<code>glyph build</code> หา <code>node_modules</code> ของโปรเจกต์และชี้ type-checker ไปที่นั่น type จริงของแพ็กเกจจึงตรวจโค้ดของคุณ และการเรียกที่ผิดเป็น error จริง"
     },
     {
       "id": "h-d3a4379a",
@@ -185,10 +189,12 @@
       "tr": "การเรียกที่ zod ไม่ได้นิยามไว้"
     },
     {
-      "id": "h-d053ec00",
+      "id": "h-a9304539",
       "kind": "html",
-      "en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "tr": "<code>glyph run</code> รันโปรแกรมเดียวกันกับ zod ที่ติดตั้งไว้ จึงไม่ใช่แค่การตรวจ type: รายการ config เดียวที่ resolve แพ็กเกจให้ type-checker ก็ resolve ให้ runtime ด้วย"
+      "en": "<code>glyph run</code> executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.",
+      "tr": "",
+      "was_en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
+      "was_tr": "<code>glyph run</code> รันโปรแกรมเดียวกันกับ zod ที่ติดตั้งไว้ จึงไม่ใช่แค่การตรวจ type: รายการ config เดียวที่ resolve แพ็กเกจให้ type-checker ก็ resolve ให้ runtime ด้วย"
     },
     {
       "id": "h-6c15d6d3",
@@ -209,10 +215,12 @@
       "tr": "import แบบ subpath (<code>pkg/sub</code>) resolve ผ่าน map <code>exports</code> ของแพ็กเกจด้วย type ของ subpath จึงถูกตรวจ"
     },
     {
-      "id": "h-1007fe54",
+      "id": "h-23a59810",
       "kind": "html",
-      "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "tr": "และเมื่อคุณต้องการรูปร่างของไลบรารีเป็น type ของ Glyph เต็มตัวที่<em>ถูก validate</em> แทนที่จะเป็น import แค่ type <code>glyph gen dts</code> จะเปลี่ยน <code>.d.ts</code> เป็น type จริงที่มี descriptor ดู<a href=\"/answers/typed-apis/\">ต้องเขียน validator ด้วยมือให้ทุก API ไหม?</a>"
+      "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
+      "tr": "",
+      "was_en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
+      "was_tr": "และเมื่อคุณต้องการรูปร่างของไลบรารีเป็น type ของ Glyph เต็มตัวที่<em>ถูก validate</em> แทนที่จะเป็น import แค่ type <code>glyph gen dts</code> จะเปลี่ยน <code>.d.ts</code> เป็น type จริงที่มี descriptor ดู<a href=\"/answers/typed-apis/\">ต้องเขียน validator ด้วยมือให้ทุก API ไหม?</a>"
     },
     {
       "id": "h-2db57ff2",
@@ -233,10 +241,12 @@
       "tr": "ไลบรารีจึงไม่มีวันบังคับให้คุณเขียนไฟล์ adapter เอง"
     },
     {
-      "id": "h-a6d90976",
+      "id": "h-6a07a3f6",
       "kind": "html",
-      "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
-      "tr": "สำหรับ idiom ของ TypeScript ที่หายากซึ่ง Glyph ยังเขียนไม่ได้ <code>extern_ts(\"...\")</code> คือทางออกฉุกเฉินที่มีขอบเขตและ grep หาได้: <code>tsc</code> ตรวจมัน แต่ต้องเข้าใจให้ถูก มันคือขอบเขตของความไว้ใจ ไม่ใช่ขอบเขตที่ validate ตอนรัน (Glyph มองไม่เห็นข้างใน ค่าที่ได้กลับมาเป็น <code>unknown</code> ให้ narrow ต่อ)"
+      "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but nothing validates it at run time. A value comes back <code>unknown</code> for you to narrow.",
+      "tr": "",
+      "was_en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
+      "was_tr": "สำหรับ idiom ของ TypeScript ที่หายากซึ่ง Glyph ยังเขียนไม่ได้ <code>extern_ts(\"...\")</code> คือทางออกฉุกเฉินที่มีขอบเขตและ grep หาได้: <code>tsc</code> ตรวจมัน แต่ต้องเข้าใจให้ถูก มันคือขอบเขตของความไว้ใจ ไม่ใช่ขอบเขตที่ validate ตอนรัน (Glyph มองไม่เห็นข้างใน ค่าที่ได้กลับมาเป็น <code>unknown</code> ให้ narrow ต่อ)"
     },
     {
       "id": "h-c137232f",
@@ -245,10 +255,12 @@
       "tr": "รายละเอียด <span class=\"hint\"><code>z.infer&lt;typeof s&gt;</code> resolve อย่างไร</span>"
     },
     {
-      "id": "h-12585308",
+      "id": "h-7b71e2db",
       "kind": "html",
-      "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> ใช้ได้โดยตรง: <code>typeof user_schema</code> เป็น type query บน reference ของค่าจริง (พิมพ์ผิดจะเป็น error ชื่อที่ resolve ไม่ได้) และ <code>z.infer&lt;...&gt;</code> เป็น member-generic type ธรรมดา มันถูก emit ตรงตัวและ <code>tsc</code> ลดรูปมัน <code>u.name</code> จึงเป็น <code>string</code> validation มาจาก <code>parse</code> ของ schema เอง ซึ่งเป็นวิธีที่ zod ทำงานอยู่แล้ว"
+      "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
+      "tr": "",
+      "was_en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
+      "was_tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> ใช้ได้โดยตรง: <code>typeof user_schema</code> เป็น type query บน reference ของค่าจริง (พิมพ์ผิดจะเป็น error ชื่อที่ resolve ไม่ได้) และ <code>z.infer&lt;...&gt;</code> เป็น member-generic type ธรรมดา มันถูก emit ตรงตัวและ <code>tsc</code> ลดรูปมัน <code>u.name</code> จึงเป็น <code>string</code> validation มาจาก <code>parse</code> ของ schema เอง ซึ่งเป็นวิธีที่ zod ทำงานอยู่แล้ว"
     },
     {
       "id": "h-933fdf8a",
@@ -257,10 +269,12 @@
       "tr": "เมื่อต้องการ TypeScript ที่เขียนเองทั้งไฟล์"
     },
     {
-      "id": "h-d52bfb88",
+      "id": "h-447b12c8",
       "kind": "html",
-      "en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "tr": "บางครั้งทางออกฉุกเฉินไม่ใช่ type หรือ expression แต่เป็นโค้ด runtime จริง: loop ของ node stream, <code>new Promise</code>, worker thread วาง <code>.ts</code> ไว้ใต้ <code>&lt;src&gt;/extern/</code> แล้วเรียกถึงด้วย <code>import extern/&lt;name&gt;</code>"
+      "en": "Sometimes the escape hatch has to be runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
+      "tr": "",
+      "was_en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
+      "was_tr": "บางครั้งทางออกฉุกเฉินไม่ใช่ type หรือ expression แต่เป็นโค้ด runtime จริง: loop ของ node stream, <code>new Promise</code>, worker thread วาง <code>.ts</code> ไว้ใต้ <code>&lt;src&gt;/extern/</code> แล้วเรียกถึงด้วย <code>import extern/&lt;name&gt;</code>"
     },
     {
       "id": "h-fa79d5b6",
@@ -293,10 +307,12 @@
       "tr": "เฝ้าดู subprocess โดยไม่ต้องติดตั้งอะไร"
     },
     {
-      "id": "h-5d5cd557",
+      "id": "h-bbb82ec3",
       "kind": "html",
-      "en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
-      "tr": "declaration ของ node ที่มาด้วยมีครึ่งที่เป็น async ของ <code>child_process</code> ไม่ใช่แค่แบบ blocking เครื่องมือที่รายงาน output ของคำสั่งที่ใช้เวลานานระหว่างที่มันรันจึงเป็น Glyph แทนที่จะเป็น extern:"
+      "en": "The bundled node declarations carry the async half of <code>child_process</code> too, so a tool that reports a long command's output while it runs can be written in Glyph:",
+      "tr": "",
+      "was_en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
+      "was_tr": "declaration ของ node ที่มาด้วยมีครึ่งที่เป็น async ของ <code>child_process</code> ไม่ใช่แค่แบบ blocking เครื่องมือที่รายงาน output ของคำสั่งที่ใช้เวลานานระหว่างที่มันรันจึงเป็น Glyph แทนที่จะเป็น extern:"
     },
     {
       "id": "h-dd6cd86b",
@@ -305,10 +321,12 @@
       "tr": "<code>io.print</code> ไม่ใช่ <code>io.println</code>: chunk คือชิ้นหนึ่งของ stream ไม่ใช่บรรทัด และบรรทัดหนึ่งอาจมาข้ามสอง chunk"
     },
     {
-      "id": "h-a7ca9a52",
+      "id": "h-f708dc63",
       "kind": "html",
-      "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
-      "tr": "overload ทำตาม <code>@types/node</code> pipe จึงกลับมาเป็นค่าที่ไม่ใช่ null จาก <code>spawn(command, args)</code> ธรรมดา และเป็น nullable เมื่อคุณส่ง <code>stdio</code> การอ่าน <code>child.stdout</code> หลัง <code>stdio: \"inherit\"</code> เป็น <code>TS18047</code> ที่นี่ และเป็น <code>TS18047</code> กับ typing จริง แทนที่จะเป็นสองเรื่องที่ต่างกันเกี่ยวกับค่าเดียวกัน:"
+      "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings:",
+      "tr": "",
+      "was_en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
+      "was_tr": "overload ทำตาม <code>@types/node</code> pipe จึงกลับมาเป็นค่าที่ไม่ใช่ null จาก <code>spawn(command, args)</code> ธรรมดา และเป็น nullable เมื่อคุณส่ง <code>stdio</code> การอ่าน <code>child.stdout</code> หลัง <code>stdio: \"inherit\"</code> เป็น <code>TS18047</code> ที่นี่ และเป็น <code>TS18047</code> กับ typing จริง แทนที่จะเป็นสองเรื่องที่ต่างกันเกี่ยวกับค่าเดียวกัน:"
     },
     {
       "id": "h-9dde8adf",
@@ -335,16 +353,20 @@
       "tr": "รายละเอียด <span class=\"hint\">อะไรทำให้ build ใหม่</span>"
     },
     {
-      "id": "h-c636c43d",
+      "id": "h-54aa3e70",
       "kind": "html",
-      "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
-      "tr": "แก้ เปลี่ยนชื่อ เพิ่ม หรือลบสักไฟล์ การรันครั้งถัดไปจะ build ใหม่และรัน <code>tsc</code> ใหม่ shim ที่เป็น symlink จะถูกตามไป <code>.ts</code> ที่เก็บไว้นอก source tree จึงถูก hash ตามเนื้อหาจริง"
+      "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by its contents.",
+      "tr": "",
+      "was_en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
+      "was_tr": "แก้ เปลี่ยนชื่อ เพิ่ม หรือลบสักไฟล์ การรันครั้งถัดไปจะ build ใหม่และรัน <code>tsc</code> ใหม่ shim ที่เป็น symlink จะถูกตามไป <code>.ts</code> ที่เก็บไว้นอก source tree จึงถูก hash ตามเนื้อหาจริง"
     },
     {
-      "id": "h-f9bad1f5",
+      "id": "h-4bdbca91",
       "kind": "html",
-      "en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "tr": "นั่นคือสิ่งที่ทำให้ shim เป็นเจ้าของ type ได้ แทนที่ทั้งสองไฟล์จะประกาศสำเนาของตัวเอง export รูปร่างจาก shim แล้ว import มันใน module ของ Glyph คอมไพเลอร์จะยึดทั้งสองให้ตรงกันทุกครั้งที่รัน:"
+      "en": "That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
+      "tr": "",
+      "was_en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
+      "was_tr": "นั่นคือสิ่งที่ทำให้ shim เป็นเจ้าของ type ได้ แทนที่ทั้งสองไฟล์จะประกาศสำเนาของตัวเอง export รูปร่างจาก shim แล้ว import มันใน module ของ Glyph คอมไพเลอร์จะยึดทั้งสองให้ตรงกันทุกครั้งที่รัน:"
     },
     {
       "id": "h-5523ccd7",
@@ -371,10 +393,12 @@
       "tr": "client แบบ class: ตัวที่ใช้กับฐานข้อมูลและ messaging"
     },
     {
-      "id": "h-42055f0b",
+      "id": "h-9416aa93",
       "kind": "html",
-      "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
-      "tr": "client ของฐานข้อมูลและ messaging ส่วนใหญ่เป็นแบบ class: คุณเขียน <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code> Glyph มี <code>new</code> สำหรับเรื่องนี้โดยเฉพาะ"
+      "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.",
+      "tr": "",
+      "was_en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
+      "was_tr": "client ของฐานข้อมูลและ messaging ส่วนใหญ่เป็นแบบ class: คุณเขียน <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code> Glyph มี <code>new</code> สำหรับเรื่องนี้โดยเฉพาะ"
     },
     {
       "id": "h-89f59f10",
@@ -389,10 +413,12 @@
       "tr": "client แบบ factory ไม่ต้องใช้ <code>new</code>"
     },
     {
-      "id": "h-e340cea4",
+      "id": "h-b2c1ba9e",
       "kind": "html",
-      "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
-      "tr": "มัน emit <code>new</code> ของ TypeScript ตรงตัว และ <code>tsc</code> ตรวจมันกับ constructor จริงของแพ็กเกจ argument ที่ผิดจึงเป็น error จริง และ callee ที่ไม่ได้นิยามถูกจับด้วยชื่อ"
+      "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.",
+      "tr": "",
+      "was_en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
+      "was_tr": "มัน emit <code>new</code> ของ TypeScript ตรงตัว และ <code>tsc</code> ตรวจมันกับ constructor จริงของแพ็กเกจ argument ที่ผิดจึงเป็น error จริง และ callee ที่ไม่ได้นิยามถูกจับด้วยชื่อ"
     },
     {
       "id": "h-bdcee871",

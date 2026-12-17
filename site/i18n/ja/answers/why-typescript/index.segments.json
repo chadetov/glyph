@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/why-typescript/index.html",
   "locale": "ja",
-  "source_hash": "7160ea202e9affb9",
+  "source_hash": "f2fa50a429d86901",
   "segments": [
     {
       "id": "title",
@@ -83,12 +83,12 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-a19db282",
+      "id": "h-fd9411ef",
       "kind": "html",
-      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
-      "tr": "新しい言語が使われるかどうかは、ゼロから出荷までをどう進めるかで決まります。TypeScript にコンパイルされるので、今のコードベース、バンドラ、テストランナー、デプロイ環境から離れる必要がありません。代わりに JavaScript にコンパイルされる言語を検討しているなら、<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript の代替言語の比較</a>でそれらを並べて比較しています。",
-      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
-      "was_tr": "新しい言語が使われるかどうかは、ゼロから出荷までをどう進めるかで決まります。TypeScript にコンパイルされるので、今のコードベース、バンドラ、テストランナー、デプロイ環境から離れる必要がありません。"
+      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you keep your codebase, bundler, test runner and deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
+      "tr": "",
+      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
+      "was_tr": "新しい言語が使われるかどうかは、ゼロから出荷までをどう進めるかで決まります。TypeScript にコンパイルされるので、今のコードベース、バンドラ、テストランナー、デプロイ環境から離れる必要がありません。代わりに JavaScript にコンパイルされる言語を検討しているなら、<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript の代替言語の比較</a>でそれらを並べて比較しています。"
     },
     {
       "id": "h-4eb97fa1",
@@ -103,10 +103,12 @@
       "tr": "Go について認めるべき点"
     },
     {
-      "id": "h-dca0c488",
+      "id": "h-a9881d39",
       "kind": "html",
-      "en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's exactly why Glyph keeps a deliberately small core with one way to do each thing.",
-      "tr": "キーワードが少なく安定しているので、エージェントが間違える余地が少ないことです。これには同意します。Glyph が意図的に小さなコアを保ち、1 つのことに 1 つのやり方しか用意していないのもそのためです。"
+      "en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's why Glyph keeps a small core with one way to do each thing.",
+      "tr": "",
+      "was_en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's exactly why Glyph keeps a deliberately small core with one way to do each thing.",
+      "was_tr": "キーワードが少なく安定しているので、エージェントが間違える余地が少ないことです。これには同意します。Glyph が意図的に小さなコアを保ち、1 つのことに 1 つのやり方しか用意していないのもそのためです。"
     },
     {
       "id": "h-bbac4976",
@@ -151,10 +153,12 @@
       "tr": "測定中 <span class=\"count\">1</span>"
     },
     {
-      "id": "h-5cb4379c",
+      "id": "h-91e03c15",
       "kind": "html",
-      "en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a number, not an assertion.",
-      "tr": "言語横断のベンチマーク（Glyph、TS、Go、Python、Rust）はコーパスの成長とともに拡大します。そのため「表面積が小さい」という主張は、主張のままではなく数値として扱われます。"
+      "en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a measured number.",
+      "tr": "",
+      "was_en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a number, not an assertion.",
+      "was_tr": "言語横断のベンチマーク（Glyph、TS、Go、Python、Rust）はコーパスの成長とともに拡大します。そのため「表面積が小さい」という主張は、主張のままではなく数値として扱われます。"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/early-errors/index.html",
   "locale": "ru",
-  "source_hash": "711a41075e3cd266",
+  "source_hash": "09fd244e6f04802e",
   "segments": [
     {
       "id": "title",
@@ -251,10 +251,12 @@
       "tr": "До этого сгенерированный <code>switch</code> проваливался мимо своих case, и <code>text</code> содержал <code>undefined</code>, хотя его тип говорил <code>string</code>. <code>tsc</code> ловит одни формы этой ошибки и пропускает другие."
     },
     {
-      "id": "h-65c7f5f3",
+      "id": "h-0c9d8007",
       "kind": "html",
-      "en": "Glyph now decides it wherever the position is decidable: a <code>let</code>, a <code>mut</code>, a <code>return</code>, or the tail of a function that declares a return type. A statement <code>match</code> keeps <code>X =&gt; {}</code> as the deliberate no-op it is.",
-      "tr": "Теперь Glyph решает это везде, где позиция позволяет: в <code>let</code>, в <code>mut</code>, в <code>return</code> или в последнем выражении функции, объявляющей тип возврата. В <code>match</code> на уровне инструкции <code>X =&gt; {}</code> остаётся намеренным no-op, которым он и является."
+      "en": "Glyph now decides it wherever the position is decidable: a <code>let</code>, a <code>mut</code>, a <code>return</code>, or the tail of a function that declares a return type. A statement <code>match</code> keeps <code>X =&gt; {}</code> as the deliberate no-op it is. Since 0.1.225 the body itself is held to the same rule: a function, a lambda or a component that declares a value and can run off its end, such as <code>fn f(ys: Array&lt;number&gt;) -&gt; number { mut ys.push(4) }</code>, is <code>E0266</code>. Before that only <code>tsc</code> refused it, as <code>TS2355</code>, so the editor and the agent tools let it through.",
+      "tr": "",
+      "was_en": "Glyph now decides it wherever the position is decidable: a <code>let</code>, a <code>mut</code>, a <code>return</code>, or the tail of a function that declares a return type. A statement <code>match</code> keeps <code>X =&gt; {}</code> as the deliberate no-op it is.",
+      "was_tr": "Теперь Glyph решает это везде, где позиция позволяет: в <code>let</code>, в <code>mut</code>, в <code>return</code> или в последнем выражении функции, объявляющей тип возврата. В <code>match</code> на уровне инструкции <code>X =&gt; {}</code> остаётся намеренным no-op, которым он и является."
     },
     {
       "id": "h-aa3735ed",
@@ -299,10 +301,12 @@
       "tr": "Третья касается правила, которое нарушают в первый же день. Glyph помечает каждое изменение, поэтому переприсваивание привязки пишется <code>mut x = e</code>, а её введение <code>let x = e</code>."
     },
     {
-      "id": "h-fad2aaa0",
+      "id": "h-189e82fb",
       "kind": "html",
-      "en": "A bare <code>x = e</code> used to report \"unexpected token: Equals\", which names a character rather than the rule. It is <code>E0008</code> now, and <code>glyph --explain E0008</code> spells out why the mark exists: every place a value changes starts with <code>mut</code>, so <code>grep \"mut total\"</code> finds all of them.",
-      "tr": "Голое <code>x = e</code> раньше давало «unexpected token: Equals», что называет символ, а не правило. Теперь это <code>E0008</code>, и <code>glyph --explain E0008</code> объясняет, зачем нужна пометка: каждое место, где меняется значение, начинается с <code>mut</code>, так что <code>grep \"mut total\"</code> находит их все."
+      "en": "A bare <code>x = e</code> used to report \"unexpected token: Equals\". It is <code>E0008</code> now, and <code>glyph --explain E0008</code> spells out why the mark exists: every place a value changes starts with <code>mut</code>, so <code>grep \"mut total\"</code> finds all of them.",
+      "tr": "",
+      "was_en": "A bare <code>x = e</code> used to report \"unexpected token: Equals\", which names a character rather than the rule. It is <code>E0008</code> now, and <code>glyph --explain E0008</code> spells out why the mark exists: every place a value changes starts with <code>mut</code>, so <code>grep \"mut total\"</code> finds all of them.",
+      "was_tr": "Голое <code>x = e</code> раньше давало «unexpected token: Equals», что называет символ, а не правило. Теперь это <code>E0008</code>, и <code>glyph --explain E0008</code> объясняет, зачем нужна пометка: каждое место, где меняется значение, начинается с <code>mut</code>, так что <code>grep \"mut total\"</code> находит их все."
     },
     {
       "id": "h-9e9b83ac",
@@ -311,10 +315,12 @@
       "tr": "Подробнее <span class=\"hint\">оператор <code>?</code>, E0302 и E0303</span>"
     },
     {
-      "id": "h-ebed40e0",
+      "id": "h-7611670f",
       "kind": "html",
-      "en": "The <code>?</code> operator gets the same treatment from the other direction. <code>?</code> expands to a binding plus an early <code>return</code> placed before the statement it sits in, so it needs a statement to expand into. It works in a <code>let</code>, a <code>return</code>, an argument, and now in a <code>match</code> arm body. Where it can't work, the message says which position it is and how to bind out of it (<code>E0302</code> and <code>E0303</code>) instead of claiming the operator isn't implemented.",
-      "tr": "Оператор <code>?</code> получает то же обращение с другой стороны. <code>?</code> раскрывается в привязку плюс ранний <code>return</code>, поставленный перед инструкцией, в которой он находится, поэтому ему нужна инструкция, в которую можно раскрыться. Он работает в <code>let</code>, в <code>return</code>, в аргументе, а теперь и в теле ветки <code>match</code>. Там, где он работать не может, сообщение говорит, что это за позиция и как вынести значение в привязку (<code>E0302</code> и <code>E0303</code>), вместо того чтобы утверждать, что оператор не реализован."
+      "en": "The <code>?</code> operator gets the same treatment from the other direction. <code>?</code> expands to a binding plus an early <code>return</code> placed before the statement it sits in, so it needs a statement to expand into. It works in a <code>let</code>, a <code>return</code>, an argument, and now in a <code>match</code> arm body. Where it can't work, the message says which position it is and how to bind out of it (<code>E0302</code> and <code>E0303</code>).",
+      "tr": "",
+      "was_en": "The <code>?</code> operator gets the same treatment from the other direction. <code>?</code> expands to a binding plus an early <code>return</code> placed before the statement it sits in, so it needs a statement to expand into. It works in a <code>let</code>, a <code>return</code>, an argument, and now in a <code>match</code> arm body. Where it can't work, the message says which position it is and how to bind out of it (<code>E0302</code> and <code>E0303</code>) instead of claiming the operator isn't implemented.",
+      "was_tr": "Оператор <code>?</code> получает то же обращение с другой стороны. <code>?</code> раскрывается в привязку плюс ранний <code>return</code>, поставленный перед инструкцией, в которой он находится, поэтому ему нужна инструкция, в которую можно раскрыться. Он работает в <code>let</code>, в <code>return</code>, в аргументе, а теперь и в теле ветки <code>match</code>. Там, где он работать не может, сообщение говорит, что это за позиция и как вынести значение в привязку (<code>E0302</code> и <code>E0303</code>), вместо того чтобы утверждать, что оператор не реализован."
     },
     {
       "id": "h-fd562d12",
@@ -323,10 +329,12 @@
       "tr": "Случай хуже: когда tsc тоже доволен"
     },
     {
-      "id": "h-66eed0c1",
+      "id": "h-6c3b9e0d",
       "kind": "html",
-      "en": "A <code>tsc</code> error in the wrong place is annoying. A clean build on a program that means something else is the real problem, and Glyph had one.",
-      "tr": "Ошибка <code>tsc</code> не в том месте раздражает. Чистая сборка программы, которая означает что-то другое, это настоящая проблема, и в Glyph такая была."
+      "en": "A <code>tsc</code> error in the wrong place is annoying. A clean build on a program that means something else is worse, and Glyph had one.",
+      "tr": "",
+      "was_en": "A <code>tsc</code> error in the wrong place is annoying. A clean build on a program that means something else is the real problem, and Glyph had one.",
+      "was_tr": "Ошибка <code>tsc</code> не в том месте раздражает. Чистая сборка программы, которая означает что-то другое, это настоящая проблема, и в Glyph такая была."
     },
     {
       "id": "h-c0b26b8d",
@@ -353,28 +361,36 @@
       "tr": "<code>type Key = string | number</code> это тот же дефект с более дружелюбным лицом. В Glyph <code>A | B</code> объявляет размеченное объединение, члены которого это <em>конструкторы</em> вариантов, поэтому эта строка объявляет варианты с именами <code>string</code> и <code>number</code>. Она компилировалась, проходила <code>tsc --strict</code> и генерировала <code>export const number</code>, который перекрывал пространство имён <code>number</code> из прелюдии. Ничего не падало, пока не упал более поздний вызов <code>number.to_string</code>."
     },
     {
-      "id": "h-31b46547",
+      "id": "h-e487464a",
       "kind": "html",
-      "en": "The span is the declaration, which is where the rename goes. The guarded list is derived from the emitter rather than from a general list of JavaScript globals, and a test greps the emitter and fails when a new global reference appears without a matching entry. That test is the point: <code>Number</code> was harmless until <code>int</code> shipped and started emitting <code>Number.isInteger</code>, which is how this reached a release in the first place. <code>Date</code>, <code>Math</code>, and <code>JSON</code> stay free, because nothing Glyph emits mentions them.",
-      "tr": "Ошибка указывает на объявление, потому что переименовывать нужно именно там. Защищаемый список берётся из эмиттера, а не из общего списка глобальных объектов JavaScript, и тест проходит grep по эмиттеру и падает, когда появляется новая ссылка на глобальный объект без соответствующей записи. В этом тесте весь смысл: <code>Number</code> был безобиден, пока не вышел <code>int</code> и не начал генерировать <code>Number.isInteger</code>, и именно так этот дефект вообще попал в выпуск. <code>Date</code>, <code>Math</code> и <code>JSON</code> остаются свободными, потому что ничто из генерируемого Glyph их не упоминает."
+      "en": "The span is the declaration, which is where the rename goes. The guarded list is derived from the emitter, and a test greps the emitter and fails when a new global reference appears without a matching entry. That test is the point: <code>Number</code> was harmless until <code>int</code> shipped and started emitting <code>Number.isInteger</code>, which is how this reached a release in the first place. <code>Date</code>, <code>Math</code>, and <code>JSON</code> stay free, because nothing Glyph emits mentions them.",
+      "tr": "",
+      "was_en": "The span is the declaration, which is where the rename goes. The guarded list is derived from the emitter rather than from a general list of JavaScript globals, and a test greps the emitter and fails when a new global reference appears without a matching entry. That test is the point: <code>Number</code> was harmless until <code>int</code> shipped and started emitting <code>Number.isInteger</code>, which is how this reached a release in the first place. <code>Date</code>, <code>Math</code>, and <code>JSON</code> stay free, because nothing Glyph emits mentions them.",
+      "was_tr": "Ошибка указывает на объявление, потому что переименовывать нужно именно там. Защищаемый список берётся из эмиттера, а не из общего списка глобальных объектов JavaScript, и тест проходит grep по эмиттеру и падает, когда появляется новая ссылка на глобальный объект без соответствующей записи. В этом тесте весь смысл: <code>Number</code> был безобиден, пока не вышел <code>int</code> и не начал генерировать <code>Number.isInteger</code>, и именно так этот дефект вообще попал в выпуск. <code>Date</code>, <code>Math</code> и <code>JSON</code> остаются свободными, потому что ничто из генерируемого Glyph их не упоминает."
     },
     {
-      "id": "h-cb06c784",
+      "id": "h-a7eea4d1",
       "kind": "html",
-      "en": "The primitive-union case gets its own code, <code>E0111</code>, because rejecting it without explaining it teaches nothing. It says what the line actually parsed as, points at named variants, and names <code>extern_ts(\"string | number\")</code> for the boundary where you want the raw TypeScript union. Every name Glyph will not let you use is tabulated in <code>docs/reference/reserved-words.md</code>: the 32 keywords, the 33 TypeScript reserved words behind <code>E0109</code>, and the shadow list, each with the reason the name is taken.",
-      "tr": "Для union из примитивов есть отдельный код, <code>E0111</code>, потому что отказ без объяснения ничему не учит. Он говорит, как на самом деле разобралась строка, указывает на именованные варианты и называет <code>extern_ts(\"string | number\")</code> для границы, где вам нужен настоящий union из TypeScript. Каждое имя, которое Glyph не даст использовать, перечислено в <code>docs/reference/reserved-words.md</code>: 32 ключевых слова, 33 зарезервированных слова TypeScript, стоящих за <code>E0109</code>, и список перекрываемых имён, у каждого указано, почему имя занято."
+      "en": "The primitive-union case gets its own code, <code>E0111</code>, because rejecting it without explaining it teaches nothing. It says what the line parsed as, points at named variants, and names <code>extern_ts(\"string | number\")</code> for the boundary where you want the raw TypeScript union. Every name Glyph will not let you use is tabulated in <code>docs/reference/reserved-words.md</code>: the 32 keywords, the 33 TypeScript reserved words behind <code>E0109</code>, and the shadow list, each with the reason the name is taken.",
+      "tr": "",
+      "was_en": "The primitive-union case gets its own code, <code>E0111</code>, because rejecting it without explaining it teaches nothing. It says what the line actually parsed as, points at named variants, and names <code>extern_ts(\"string | number\")</code> for the boundary where you want the raw TypeScript union. Every name Glyph will not let you use is tabulated in <code>docs/reference/reserved-words.md</code>: the 32 keywords, the 33 TypeScript reserved words behind <code>E0109</code>, and the shadow list, each with the reason the name is taken.",
+      "was_tr": "Для union из примитивов есть отдельный код, <code>E0111</code>, потому что отказ без объяснения ничему не учит. Он говорит, как на самом деле разобралась строка, указывает на именованные варианты и называет <code>extern_ts(\"string | number\")</code> для границы, где вам нужен настоящий union из TypeScript. Каждое имя, которое Glyph не даст использовать, перечислено в <code>docs/reference/reserved-words.md</code>: 32 ключевых слова, 33 зарезервированных слова TypeScript, стоящих за <code>E0109</code>, и список перекрываемых имён, у каждого указано, почему имя занято."
     },
     {
-      "id": "h-26cb1870",
+      "id": "h-e270907b",
       "kind": "html",
-      "en": "Worth being clear about what this does not do. You still cannot name a type or a variant <code>Error</code>, and the spreadsheet that turned this up ships a variant called <code>Cellerr</code> because of it. The program it wanted to be is still not writable; what changed is that the compiler now says so at the declaration instead of letting the build go green and mean something else.",
-      "tr": "Важно ясно сказать, чего это не делает. Назвать тип или вариант <code>Error</code> по-прежнему нельзя, и электронная таблица, на которой это обнаружилось, из-за этого содержит вариант <code>Cellerr</code>. Программу, которой она хотела быть, по-прежнему нельзя написать; изменилось то, что компилятор теперь говорит об этом на объявлении, а не даёт сборке позеленеть и означать что-то другое."
+      "en": "You still cannot name a type or a variant <code>Error</code>, and the spreadsheet that turned this up ships a variant called <code>Cellerr</code> because of it. The program it wanted to be is still not writable. The compiler now says so at the declaration.",
+      "tr": "",
+      "was_en": "Worth being clear about what this does not do. You still cannot name a type or a variant <code>Error</code>, and the spreadsheet that turned this up ships a variant called <code>Cellerr</code> because of it. The program it wanted to be is still not writable; what changed is that the compiler now says so at the declaration instead of letting the build go green and mean something else.",
+      "was_tr": "Важно ясно сказать, чего это не делает. Назвать тип или вариант <code>Error</code> по-прежнему нельзя, и электронная таблица, на которой это обнаружилось, из-за этого содержит вариант <code>Cellerr</code>. Программу, которой она хотела быть, по-прежнему нельзя написать; изменилось то, что компилятор теперь говорит об этом на объявлении, а не даёт сборке позеленеть и означать что-то другое."
     },
     {
-      "id": "h-087673d9",
+      "id": "h-ec5b6f77",
       "kind": "html",
-      "en": "Details <span class=\"hint\">why the name is not simply made usable</span>",
-      "tr": "Подробнее <span class=\"hint\">почему имя просто не сделать доступным</span>"
+      "en": "Details <span class=\"hint\">why the name is not made usable</span>",
+      "tr": "",
+      "was_en": "Details <span class=\"hint\">why the name is not simply made usable</span>",
+      "was_tr": "Подробнее <span class=\"hint\">почему имя просто не сделать доступным</span>"
     },
     {
       "id": "h-3da3e72d",
@@ -419,10 +435,12 @@
       "tr": "<code>parse</code> каждого дескриптора возвращает <code>Result&lt;T, Issue[]&gt;</code>, поэтому сгенерированный модуль пишет <code>Issue</code> независимо от того, писали ли его вы. Объявите в своём модуле <code>type Issue = { path: Array&lt;string&gt;, message: string }</code>, и победит ваш тип, сгенерированные объекты <code>Issue</code> несут поле <code>code</code>, о котором ваш тип ничего не знает, и сборка падает с ошибкой <code>tsc</code> о сгенерированном коде, указывающей куда-то в другое место."
     },
     {
-      "id": "h-5a49991d",
+      "id": "h-14561ee8",
       "kind": "html",
-      "en": "<code>Record</code> joined the list at the same time, filed with the JavaScript globals rather than the prelude names because it is a TypeScript built-in and claiming otherwise would make the message wrong about where the name comes from. The drift test that greps the emitter now covers ambient types too, and it had to learn to see <code>Issue[]</code> in a type position, which is the reason this reached a release. <code>Schema</code>, <code>Component</code> and <code>Option</code> stay legal on the same rule that keeps <code>Date</code> free: the emitter writes them only because you wrote them in an annotation, so declaring one shadows nothing.",
-      "tr": "<code>Record</code> попал в список одновременно с ним, причём среди глобальных объектов JavaScript, а не среди имён прелюдии, потому что это встроенный тип TypeScript, и иначе сообщение неверно говорило бы, откуда взялось имя. Тест на расхождение, который проходит grep по эмиттеру, теперь покрывает и встроенные типы, и ему пришлось научиться видеть <code>Issue[]</code> в позиции типа: именно поэтому дефект дошёл до выпуска. <code>Schema</code>, <code>Component</code> и <code>Option</code> остаются допустимыми по тому же правилу, по которому свободен <code>Date</code>: эмиттер пишет их только потому, что вы написали их в аннотации, так что объявление такого имени ничего не перекрывает."
+      "en": "<code>Record</code> joined the list at the same time, filed with the JavaScript globals because it is a TypeScript built-in, so the message says where the name comes from. The drift test that greps the emitter now covers ambient types too, and it had to learn to see <code>Issue[]</code> in a type position, which is the reason this reached a release. <code>Schema</code>, <code>Component</code> and <code>Option</code> stay legal on the same rule that keeps <code>Date</code> free: the emitter writes them only because you wrote them in an annotation, so declaring one shadows nothing.",
+      "tr": "",
+      "was_en": "<code>Record</code> joined the list at the same time, filed with the JavaScript globals rather than the prelude names because it is a TypeScript built-in and claiming otherwise would make the message wrong about where the name comes from. The drift test that greps the emitter now covers ambient types too, and it had to learn to see <code>Issue[]</code> in a type position, which is the reason this reached a release. <code>Schema</code>, <code>Component</code> and <code>Option</code> stay legal on the same rule that keeps <code>Date</code> free: the emitter writes them only because you wrote them in an annotation, so declaring one shadows nothing.",
+      "was_tr": "<code>Record</code> попал в список одновременно с ним, причём среди глобальных объектов JavaScript, а не среди имён прелюдии, потому что это встроенный тип TypeScript, и иначе сообщение неверно говорило бы, откуда взялось имя. Тест на расхождение, который проходит grep по эмиттеру, теперь покрывает и встроенные типы, и ему пришлось научиться видеть <code>Issue[]</code> в позиции типа: именно поэтому дефект дошёл до выпуска. <code>Schema</code>, <code>Component</code> и <code>Option</code> остаются допустимыми по тому же правилу, по которому свободен <code>Date</code>: эмиттер пишет их только потому, что вы написали их в аннотации, так что объявление такого имени ничего не перекрывает."
     },
     {
       "id": "h-486a5e61",
@@ -455,16 +473,20 @@
       "tr": "Соберите охватывающее дерево, и <code>import catalog</code> ничего не находит, а до сих пор об этом ничего не сообщалось. Тип вырождался в unknown, <code>match</code> по нему терял варианты, которые сопоставлял, и вы получали <code>E0218</code>, неполный match, на <code>match</code>, который покрывал все случаи. Сделав то, что просило сообщение, вы добавили бы мёртвую ветку <code>else</code> в правильный код."
     },
     {
-      "id": "h-a61f2874",
+      "id": "h-69bf59b9",
       "kind": "html",
-      "en": "The risk in a check like this is that it fires on things that are fine, and an import checker that cries wolf on every npm package is worse than the silence it replaced. So the build first collects the module names it can resolve without a <code>.glyph</code> file: every <code>declare module \"X\"</code> under <code>&lt;root&gt;/.types/</code> and in the bundled Node shim, plus every package in the project's <code>node_modules</code>. A name on that list is never reported, even when a local file happens to share its basename. When a project has no <code>node_modules</code> at all, the compiler cannot tell an uninstalled dependency from a typo, so it reports only what it can prove: an import that some <code>.glyph</code> file under the root answers to.",
-      "tr": "Риск такой проверки в том, что она срабатывает на нормальном коде, а проверка импортов, которая поднимает ложную тревогу на каждом пакете из npm, хуже молчания, которое она заменила. Поэтому сборка сначала собирает имена модулей, которые можно разрешить без файла <code>.glyph</code>: каждый <code>declare module \"X\"</code> в <code>&lt;root&gt;/.types/</code> и во встроенной прослойке Node, плюс каждый пакет в <code>node_modules</code> проекта. Об имени из этого списка никогда не сообщается, даже если у локального файла случайно такое же базовое имя. Когда у проекта вообще нет <code>node_modules</code>, компилятор не может отличить неустановленную зависимость от опечатки, поэтому сообщает только то, что может доказать: импорт, которому соответствует какой-то файл <code>.glyph</code> под корнем."
+      "en": "The risk in a check like this is that it fires on things that are fine, and an import checker that cries wolf on every npm package is worse than the silence it replaced. So the build first collects the module names it can resolve without a <code>.glyph</code> file: every <code>declare module \"X\"</code> under <code>&lt;root&gt;/.types/</code> and in the bundled Node shim, plus every package in the project's <code>node_modules</code>. The build skips every name on that list, even when a local file happens to share its basename. When a project has no <code>node_modules</code> at all, the compiler cannot tell an uninstalled dependency from a typo, so it reports only what it can prove: an import that some <code>.glyph</code> file under the root answers to.",
+      "tr": "",
+      "was_en": "The risk in a check like this is that it fires on things that are fine, and an import checker that cries wolf on every npm package is worse than the silence it replaced. So the build first collects the module names it can resolve without a <code>.glyph</code> file: every <code>declare module \"X\"</code> under <code>&lt;root&gt;/.types/</code> and in the bundled Node shim, plus every package in the project's <code>node_modules</code>. A name on that list is never reported, even when a local file happens to share its basename. When a project has no <code>node_modules</code> at all, the compiler cannot tell an uninstalled dependency from a typo, so it reports only what it can prove: an import that some <code>.glyph</code> file under the root answers to.",
+      "was_tr": "Риск такой проверки в том, что она срабатывает на нормальном коде, а проверка импортов, которая поднимает ложную тревогу на каждом пакете из npm, хуже молчания, которое она заменила. Поэтому сборка сначала собирает имена модулей, которые можно разрешить без файла <code>.glyph</code>: каждый <code>declare module \"X\"</code> в <code>&lt;root&gt;/.types/</code> и во встроенной прослойке Node, плюс каждый пакет в <code>node_modules</code> проекта. Об имени из этого списка никогда не сообщается, даже если у локального файла случайно такое же базовое имя. Когда у проекта вообще нет <code>node_modules</code>, компилятор не может отличить неустановленную зависимость от опечатки, поэтому сообщает только то, что может доказать: импорт, которому соответствует какой-то файл <code>.glyph</code> под корнем."
     },
     {
-      "id": "h-ea8659da",
+      "id": "h-98326499",
       "kind": "html",
-      "en": "Resolution itself did not change. The same programs build and the same programs fail. What changed is that the failure now names the import instead of accusing a <code>match</code> two files away, which is the whole of it: a compiler that reports the wrong cause costs you the hour spent chasing it, and then the benefit of the doubt on every message after.",
-      "tr": "Само разрешение не изменилось. Те же программы собираются, те же падают. Изменилось то, что ошибка теперь называет импорт, а не обвиняет <code>match</code> через два файла, и в этом всё дело: компилятор, который называет неверную причину, стоит вам часа на её поиски, а потом и доверия к каждому следующему сообщению."
+      "en": "Resolution itself did not change. The same programs build and the same programs fail. The failure now names the import. A compiler that reports the wrong cause costs you the hour spent chasing it, and then the benefit of the doubt on every message after.",
+      "tr": "",
+      "was_en": "Resolution itself did not change. The same programs build and the same programs fail. What changed is that the failure now names the import instead of accusing a <code>match</code> two files away, which is the whole of it: a compiler that reports the wrong cause costs you the hour spent chasing it, and then the benefit of the doubt on every message after.",
+      "was_tr": "Само разрешение не изменилось. Те же программы собираются, те же падают. Изменилось то, что ошибка теперь называет импорт, а не обвиняет <code>match</code> через два файла, и в этом всё дело: компилятор, который называет неверную причину, стоит вам часа на её поиски, а потом и доверия к каждому следующему сообщению."
     },
     {
       "id": "h-807dc28e",
@@ -497,16 +519,20 @@
       "tr": "Агент, писавший красно-чёрное дерево, потянулся к позиционному конструктору, который есть в каждом языке семейства ML, и парсер остановился на первой запятой с &ldquo;expected <code>)</code>&rdquo; и советом &ldquo;add the expected token&rdquo;. Если поставить там <code>)</code>, получится другая программа, а не работающая. Вариант в Glyph несёт одно содержимое, а содержимое с несколькими полями это запись. Ни одной из этих фраз в выводе не было."
     },
     {
-      "id": "h-3db49ffc",
+      "id": "h-8db7d599",
       "kind": "html",
-      "en": "To say that, the parser had to read the whole list before refusing it, which is also what lets it count. The span underlines all six fields rather than the separator it happened to die on, and the suggested record is built from the variant name and the six types in the file, so the fix names your program rather than an example of someone else&rsquo;s. Field names are the one thing the compiler cannot supply, so it leaves them as holes.",
-      "tr": "Чтобы сказать это, парсеру пришлось прочитать весь список, прежде чем отказать, и это же позволяет ему считать. Подчёркнуты все шесть полей, а не разделитель, на котором он случайно остановился, а предлагаемая запись построена из имени варианта и шести типов из файла, так что исправление называет вашу программу, а не чей-то пример. Имена полей это единственное, что компилятор подставить не может, поэтому он оставляет на их месте пропуски."
+      "en": "To say that, the parser had to read the whole list before refusing it, which is also what lets it count. The span underlines all six fields. The suggested record is built from the variant name and the six types in the file, so the fix names your program. Field names are the one thing the compiler cannot supply, so it leaves them as holes.",
+      "tr": "",
+      "was_en": "To say that, the parser had to read the whole list before refusing it, which is also what lets it count. The span underlines all six fields rather than the separator it happened to die on, and the suggested record is built from the variant name and the six types in the file, so the fix names your program rather than an example of someone else&rsquo;s. Field names are the one thing the compiler cannot supply, so it leaves them as holes.",
+      "was_tr": "Чтобы сказать это, парсеру пришлось прочитать весь список, прежде чем отказать, и это же позволяет ему считать. Подчёркнуты все шесть полей, а не разделитель, на котором он случайно остановился, а предлагаемая запись построена из имени варианта и шести типов из файла, так что исправление называет вашу программу, а не чей-то пример. Имена полей это единственное, что компилятор подставить не может, поэтому он оставляет на их месте пропуски."
     },
     {
-      "id": "h-a7125287",
+      "id": "h-ad235567",
       "kind": "html",
-      "en": "The rule behind the message is a choice, not a gap. <code>Node(Black, l, x, b, h, r)</code> is the argument swap that type-checks, and position four tells a reader nothing. The record spelling names every field, a match arm names only the fields it uses, and both of those are things <code>grep</code> can find.",
-      "tr": "Правило за этим сообщением это выбор, а не пробел. <code>Node(Black, l, x, b, h, r)</code> это перестановка аргументов, которая проходит проверку типов, а четвёртая позиция ничего не говорит читателю. Запись называет каждое поле, ветка match называет только те поля, которые использует, и и то и другое можно найти через <code>grep</code>."
+      "en": "The rule behind the message is deliberate. <code>Node(Black, l, x, b, h, r)</code> is the argument swap that type-checks, and position four tells a reader nothing. The record spelling names every field, a match arm names only the fields it uses, and both of those are things <code>grep</code> can find.",
+      "tr": "",
+      "was_en": "The rule behind the message is a choice, not a gap. <code>Node(Black, l, x, b, h, r)</code> is the argument swap that type-checks, and position four tells a reader nothing. The record spelling names every field, a match arm names only the fields it uses, and both of those are things <code>grep</code> can find.",
+      "was_tr": "Правило за этим сообщением это выбор, а не пробел. <code>Node(Black, l, x, b, h, r)</code> это перестановка аргументов, которая проходит проверку типов, а четвёртая позиция ничего не говорит читателю. Запись называет каждое поле, ветка match называет только те поля, которые использует, и и то и другое можно найти через <code>grep</code>."
     },
     {
       "id": "h-958f58ae",
@@ -545,10 +571,12 @@
       "tr": "Раньше на такую строку компилятор говорил <code>E0108</code>, недостижимый код, при сборке, которая завершалась с кодом 0, потому что имя разрешалось в тип, а фигурные скобки разбирались как блок после <code>return</code>. Имя типа, записанное как значение, это <code>E0228</code>, а сообщение берётся из объявления, так что для записи перечисляются её поля, для размеченного объединения его варианты с формой содержимого, а для union строковых литералов его литералы. <code>Order.parse(raw)</code> и <code>Order.is(v)</code> остаются допустимыми, потому что получатель собственного дескриптора типа это единственная позиция выражения, где имени типа место."
     },
     {
-      "id": "h-30e89967",
+      "id": "h-e717a24c",
       "kind": "html",
-      "en": "That fixed the case where the name was a type and left the parse alone, so <code>return h() { k: 2 }</code> still returned <code>h()</code> and dropped the braces with a warning. Since 0.1.146 a <code>{</code> on the line where a statement ended is <code>E0013</code> at parse, whatever the name before it is, and its help gives the same rewrite. Since 0.1.149 the rule covers every statement, not only one opening with a brace: <code>let s = \"a\" \"b\"</code> used to bind <code>\"a\"</code> and drop <code>\"b\"</code>, and <code>return x as User</code> was three statements, since Glyph has no cast.",
-      "tr": "Это исправило случай, когда имя было типом, но разбор остался прежним, так что <code>return h() { k: 2 }</code> по-прежнему возвращал <code>h()</code> и выбрасывал фигурные скобки с предупреждением. Начиная с 0.1.146 <code>{</code> на строке, где закончилась инструкция, это <code>E0013</code> при разборе, каким бы ни было имя перед ней, и подсказка предлагает ту же переделку. Начиная с 0.1.149 правило покрывает любую инструкцию, а не только ту, что начинается с фигурной скобки: <code>let s = \"a\" \"b\"</code> раньше связывал <code>\"a\"</code> и выбрасывал <code>\"b\"</code>, а <code>return x as User</code> был тремя инструкциями, потому что в Glyph нет приведения типов."
+      "en": "That fixed the case where the name was a type and left the parse alone, so <code>return h() { k: 2 }</code> still returned <code>h()</code> and dropped the braces with a warning. Since 0.1.146 a <code>{</code> on the line where a statement ended is <code>E0013</code> at parse, whatever the name before it is, and its help gives the same rewrite. Since 0.1.149 the rule covers every statement: <code>let s = \"a\" \"b\"</code> used to bind <code>\"a\"</code> and drop <code>\"b\"</code>, and <code>return x as User</code> was three statements, since Glyph has no cast.",
+      "tr": "",
+      "was_en": "That fixed the case where the name was a type and left the parse alone, so <code>return h() { k: 2 }</code> still returned <code>h()</code> and dropped the braces with a warning. Since 0.1.146 a <code>{</code> on the line where a statement ended is <code>E0013</code> at parse, whatever the name before it is, and its help gives the same rewrite. Since 0.1.149 the rule covers every statement, not only one opening with a brace: <code>let s = \"a\" \"b\"</code> used to bind <code>\"a\"</code> and drop <code>\"b\"</code>, and <code>return x as User</code> was three statements, since Glyph has no cast.",
+      "was_tr": "Это исправило случай, когда имя было типом, но разбор остался прежним, так что <code>return h() { k: 2 }</code> по-прежнему возвращал <code>h()</code> и выбрасывал фигурные скобки с предупреждением. Начиная с 0.1.146 <code>{</code> на строке, где закончилась инструкция, это <code>E0013</code> при разборе, каким бы ни было имя перед ней, и подсказка предлагает ту же переделку. Начиная с 0.1.149 правило покрывает любую инструкцию, а не только ту, что начинается с фигурной скобки: <code>let s = \"a\" \"b\"</code> раньше связывал <code>\"a\"</code> и выбрасывал <code>\"b\"</code>, а <code>return x as User</code> был тремя инструкциями, потому что в Glyph нет приведения типов."
     },
     {
       "id": "h-9da1097f",
@@ -587,10 +615,12 @@
       "tr": "Случаю с <code>Nullable</code> на этой странице место больше, чем остальным, потому что его <code>tsc</code> поймать не может: сгенерированный <code>const v: number | null = 3</code> сужается обратно до <code>number</code> до проверки вызова, так что граничный тип, который существует, чтобы сделать <code>null</code> видимым, молча проходил там, где объявлен <code>int</code>, и поймать это могла только проверка Glyph."
     },
     {
-      "id": "h-4d3a0a1d",
+      "id": "h-0a20de37",
       "kind": "html",
-      "en": "The same containers against a declared record or union came next. Since 0.1.130 <code>let user: User = json.parse(body)</code> is <code>E0204</code>, expected <code>User</code>, found <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>. Before, only <code>tsc</code> said so, which meant <code>glyph check --no-tsc</code>, the editor and the playground showed a clean file on the one line a boundary exists to get right.",
-      "tr": "Следующими стали те же контейнеры против объявленной записи или union. Начиная с 0.1.130 <code>let user: User = json.parse(body)</code> даёт <code>E0204</code>, ожидался <code>User</code>, найден <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>. Раньше об этом говорил только <code>tsc</code>, а значит <code>glyph check --no-tsc</code>, редактор и песочница показывали чистый файл ровно на той строке, ради правильности которой и существует граница."
+      "en": "The same containers against a declared record or union came next. Since 0.1.130 <code>let user: User = json.parse(body)</code> is <code>E0204</code>, expected <code>User</code>, found <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>. Before, only <code>tsc</code> said so, which meant <code>glyph check --no-tsc</code>, the editor and the <a href=\"/playground/\">playground</a> showed a clean file on the one line a boundary exists to get right.",
+      "tr": "",
+      "was_en": "The same containers against a declared record or union came next. Since 0.1.130 <code>let user: User = json.parse(body)</code> is <code>E0204</code>, expected <code>User</code>, found <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>. Before, only <code>tsc</code> said so, which meant <code>glyph check --no-tsc</code>, the editor and the playground showed a clean file on the one line a boundary exists to get right.",
+      "was_tr": "Следующими стали те же контейнеры против объявленной записи или union. Начиная с 0.1.130 <code>let user: User = json.parse(body)</code> даёт <code>E0204</code>, ожидался <code>User</code>, найден <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>. Раньше об этом говорил только <code>tsc</code>, а значит <code>glyph check --no-tsc</code>, редактор и песочница показывали чистый файл ровно на той строке, ради правильности которой и существует граница."
     },
     {
       "id": "h-774e76f8",
@@ -653,10 +683,12 @@
       "tr": "<code>r?.label</code> на <code>Result</code> читается как «пробросить ошибку, потом прочитать поле». Но это опциональная цепочка, а <code>Result</code> никогда не равен null, так что она читает поле самого объекта <code>Result</code> и ничего не пробрасывает."
     },
     {
-      "id": "h-5887ba3d",
+      "id": "h-1dac21a5",
       "kind": "html",
-      "en": "An agent wrote exactly that while building a CSV query tool. It is <code>E0236</code> now, on an <code>Option</code> as well, and the help says to bind with <code>?</code> first.",
-      "tr": "Агент написал ровно это, когда делал инструмент для запросов к CSV. Теперь это <code>E0236</code>, и на <code>Option</code> тоже, а подсказка говорит сначала связать значение через <code>?</code>."
+      "en": "An agent wrote exactly that while building a CSV query tool. It is <code>E0236</code> now, on an <code>Option</code> as well, and the help says to bind with <code>?</code> first. Since 0.1.162 the same code covers <code>??</code>: <code>u ?? 0</code> on an <code>Option</code> never uses the <code>0</code>, because an <code>Option</code> is never null, and it printed <code>[object Object]</code> with <code>tsc</code> passing. The help writes <code>match u { Some(n) =&gt; n, None =&gt; 0 }</code>, and <code>glyph fix</code> applies it when the default is the payload's type.",
+      "tr": "",
+      "was_en": "An agent wrote exactly that while building a CSV query tool. It is <code>E0236</code> now, on an <code>Option</code> as well, and the help says to bind with <code>?</code> first.",
+      "was_tr": "Агент написал ровно это, когда делал инструмент для запросов к CSV. Теперь это <code>E0236</code>, и на <code>Option</code> тоже, а подсказка говорит сначала связать значение через <code>?</code>."
     },
     {
       "id": "h-1e362246",
@@ -671,16 +703,20 @@
       "tr": "<code>json.parse(body)</code> без аргумента типа это непроверенное чтение, <code>Result&lt;unknown, ...&gt;</code>. Если написать его там, где объявлен <code>Result&lt;User, ...&gt;</code>, <code>tsc</code> раньше выводил <code>User</code> из объявления, и программа падала на первом чтении поля."
     },
     {
-      "id": "h-119aab05",
+      "id": "h-380e9375",
       "kind": "html",
-      "en": "The emitter now writes the <code>unknown</code> out, so <code>glyph check</code> refuses it through <code>tsc</code>.",
-      "tr": "Теперь эмиттер явно пишет <code>unknown</code>, так что <code>glyph check</code> отклоняет это через <code>tsc</code>."
+      "en": "The emitter writes the <code>unknown</code> out, so <code>tsc</code> refuses it, and since 0.1.176 Glyph's own checker refuses it too: an <code>unknown</code> stands only where <code>unknown</code> is declared, at any depth. <code>--no-tsc</code> and the editor report <code>Result&lt;unknown, ...&gt;</code> written where <code>Result&lt;User, ...&gt;</code> is declared as <code>E0204</code>, and the help points at <code>json.parse&lt;T&gt;</code>, <code>T.parse</code> or an <code>is</code> pattern. Reading from the unchecked value is refused too, since 0.1.222: <code>data.usr.name</code> on <code>json.parse(text)</code>'s <code>Ok</code> is <code>E0265</code>, and so is a member read, an index or a call on any value declared <code>unknown</code>, where before only the <code>tsc</code> step of a full build said <code>TS18046</code>. A value Glyph has no type for, such as a member of an npm package or an <code>extern_ts</code> type, is not <code>unknown</code> and is left to <code>tsc</code>.",
+      "tr": "",
+      "was_en": "The emitter now writes the <code>unknown</code> out, so <code>glyph check</code> refuses it through <code>tsc</code>.",
+      "was_tr": "Теперь эмиттер явно пишет <code>unknown</code>, так что <code>glyph check</code> отклоняет это через <code>tsc</code>."
     },
     {
-      "id": "h-885e0e32",
+      "id": "h-ea18a60d",
       "kind": "html",
-      "en": "Glyph's own checker does not yet catch an <code>unknown</code> landing inside a declared type, so <code>--no-tsc</code> and the editor still miss <code>Result&lt;unknown, ...&gt;</code> written where <code>Result&lt;User, ...&gt;</code> is declared. (A bare <code>let user: User = json.parse(body)</code> is <code>E0204</code> from Glyph's own checker, because the outer type is already wrong.) Refusing <code>unknown</code> at every depth is planned as G325, on the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">release roadmap</a>.",
-      "tr": "Собственная проверка Glyph пока не ловит <code>unknown</code>, попадающий внутрь объявленного типа, так что <code>--no-tsc</code> и редактор всё ещё пропускают <code>Result&lt;unknown, ...&gt;</code>, записанный там, где объявлен <code>Result&lt;User, ...&gt;</code>. (Голый <code>let user: User = json.parse(body)</code> даёт <code>E0204</code> от собственной проверки Glyph, потому что внешний тип уже неверен.) Отклонение <code>unknown</code> на любой глубине запланировано как G325 в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">плане релизов</a>."
+      "en": "<code>Some(u)</code> written where <code>Option&lt;User&gt;</code> is declared still gets past Glyph's checker, because the payload of <code>Some</code> is compared only when it is written out. <code>tsc</code> refuses it. That is G436, on the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">release roadmap</a>.",
+      "tr": "",
+      "was_en": "Glyph's own checker does not yet catch an <code>unknown</code> landing inside a declared type, so <code>--no-tsc</code> and the editor still miss <code>Result&lt;unknown, ...&gt;</code> written where <code>Result&lt;User, ...&gt;</code> is declared. (A bare <code>let user: User = json.parse(body)</code> is <code>E0204</code> from Glyph's own checker, because the outer type is already wrong.) Refusing <code>unknown</code> at every depth is planned as G325, on the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">release roadmap</a>.",
+      "was_tr": "Собственная проверка Glyph пока не ловит <code>unknown</code>, попадающий внутрь объявленного типа, так что <code>--no-tsc</code> и редактор всё ещё пропускают <code>Result&lt;unknown, ...&gt;</code>, записанный там, где объявлен <code>Result&lt;User, ...&gt;</code>. (Голый <code>let user: User = json.parse(body)</code> даёт <code>E0204</code> от собственной проверки Glyph, потому что внешний тип уже неверен.) Отклонение <code>unknown</code> на любой глубине запланировано как G325 в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">плане релизов</a>."
     },
     {
       "id": "h-41090fb8",
@@ -713,10 +749,12 @@
       "tr": "Подробнее <span class=\"hint\">как сравнивается union</span>"
     },
     {
-      "id": "h-d0bde6bb",
+      "id": "h-c4d9d9a4",
       "kind": "html",
-      "en": "That is the four <code>tsc</code> reported, at the same four statements, without running <code>tsc</code>. The rule reads the union as what it is at run time, a <code>string</code>, and asks the checker the corresponding <code>string</code> question in each direction, so it inherits the rules that already refuse a record or a container against a <code>string</code> rather than restating them one shape at a time. Two literal sets are compared by set, so a narrower union goes where a wider one is declared; an alias chain is followed on both sides; an imported union is decided like a local one; and <code>Nullable&lt;Mode&gt;</code> is descended with the union intact.",
-      "tr": "Это те же четыре ошибки, что сообщал <code>tsc</code>, на тех же четырёх инструкциях, без запуска <code>tsc</code>. Правило читает union как то, чем он является во время выполнения, то есть <code>string</code>, и задаёт проверке соответствующий вопрос о <code>string</code> в каждую сторону, так что наследует правила, которые уже отклоняют запись или контейнер против <code>string</code>, а не переписывает их для каждой формы. Два множества литералов сравниваются как множества, так что более узкий union можно передать туда, где объявлен более широкий; цепочка псевдонимов прослеживается с обеих сторон; импортированный union решается так же, как локальный; а внутрь <code>Nullable&lt;Mode&gt;</code> проверка спускается, сохраняя union."
+      "en": "That is the four <code>tsc</code> reported, at the same four statements, without running <code>tsc</code>. The rule reads the union as what it is at run time, a <code>string</code>, and asks the checker the corresponding <code>string</code> question in each direction, so it inherits the rules that already refuse a record or a container against a <code>string</code>. Two literal sets are compared by set, so a narrower union goes where a wider one is declared; an alias chain is followed on both sides; an imported union is decided like a local one; and <code>Nullable&lt;Mode&gt;</code> is descended with the union intact.",
+      "tr": "",
+      "was_en": "That is the four <code>tsc</code> reported, at the same four statements, without running <code>tsc</code>. The rule reads the union as what it is at run time, a <code>string</code>, and asks the checker the corresponding <code>string</code> question in each direction, so it inherits the rules that already refuse a record or a container against a <code>string</code> rather than restating them one shape at a time. Two literal sets are compared by set, so a narrower union goes where a wider one is declared; an alias chain is followed on both sides; an imported union is decided like a local one; and <code>Nullable&lt;Mode&gt;</code> is descended with the union intact.",
+      "was_tr": "Это те же четыре ошибки, что сообщал <code>tsc</code>, на тех же четырёх инструкциях, без запуска <code>tsc</code>. Правило читает union как то, чем он является во время выполнения, то есть <code>string</code>, и задаёт проверке соответствующий вопрос о <code>string</code> в каждую сторону, так что наследует правила, которые уже отклоняют запись или контейнер против <code>string</code>, а не переписывает их для каждой формы. Два множества литералов сравниваются как множества, так что более узкий union можно передать туда, где объявлен более широкий; цепочка псевдонимов прослеживается с обеих сторон; импортированный union решается так же, как локальный; а внутрь <code>Nullable&lt;Mode&gt;</code> проверка спускается, сохраняя union."
     },
     {
       "id": "h-fb0d1284",
@@ -743,10 +781,12 @@
       "tr": "История <span class=\"hint\">от чего отказался 0.1.122</span>"
     },
     {
-      "id": "h-3d0aa059",
+      "id": "h-f16074bc",
       "kind": "html",
-      "en": "That made two programs indistinguishable: <code>return [\"read\", \"write\"]</code> where an <code>Array&lt;Mode&gt;</code> is declared, which <code>tsc</code> compiles, and <code>return xs</code> for an <code>xs: Array&lt;string&gt;</code>, which it refuses. 0.1.122 declined the pairing rather than get it wrong, and that bought the right program by giving up the wrong one: <code>{ mode: \"nope\" }</code> against a <code>{ mode: Mode }</code> drew nothing.",
-      "tr": "Из-за этого две программы были неразличимы: <code>return [\"read\", \"write\"]</code> там, где объявлен <code>Array&lt;Mode&gt;</code>, что <code>tsc</code> компилирует, и <code>return xs</code> для <code>xs: Array&lt;string&gt;</code>, что он отклоняет. 0.1.122 отказался решать такую пару, чтобы не решить её неправильно, и купил этим правильную программу ценой пропуска неправильной: <code>{ mode: \"nope\" }</code> против <code>{ mode: Mode }</code> ничего не вызывал."
+      "en": "That made two programs indistinguishable: <code>return [\"read\", \"write\"]</code> where an <code>Array&lt;Mode&gt;</code> is declared, which <code>tsc</code> compiles, and <code>return xs</code> for an <code>xs: Array&lt;string&gt;</code>, which it refuses. 0.1.122 declined to decide the pairing. That kept the right program compiling and let a wrong one through: <code>{ mode: \"nope\" }</code> against a <code>{ mode: Mode }</code> drew nothing.",
+      "tr": "",
+      "was_en": "That made two programs indistinguishable: <code>return [\"read\", \"write\"]</code> where an <code>Array&lt;Mode&gt;</code> is declared, which <code>tsc</code> compiles, and <code>return xs</code> for an <code>xs: Array&lt;string&gt;</code>, which it refuses. 0.1.122 declined the pairing rather than get it wrong, and that bought the right program by giving up the wrong one: <code>{ mode: \"nope\" }</code> against a <code>{ mode: Mode }</code> drew nothing.",
+      "was_tr": "Из-за этого две программы были неразличимы: <code>return [\"read\", \"write\"]</code> там, где объявлен <code>Array&lt;Mode&gt;</code>, что <code>tsc</code> компилирует, и <code>return xs</code> для <code>xs: Array&lt;string&gt;</code>, что он отклоняет. 0.1.122 отказался решать такую пару, чтобы не решить её неправильно, и купил этим правильную программу ценой пропуска неправильной: <code>{ mode: \"nope\" }</code> против <code>{ mode: Mode }</code> ничего не вызывал."
     },
     {
       "id": "h-c0066fa2",
@@ -767,10 +807,12 @@
       "tr": "Подробнее <span class=\"hint\">где литерал расширяется, и ключи <code>Record</code> начиная с 0.1.153</span>"
     },
     {
-      "id": "h-1582f0d1",
+      "id": "h-683bfe59",
       "kind": "html",
-      "en": "The literal widens back to <code>string</code> where TypeScript widens it: at a <code>let</code> with no annotation, whose emitted TypeScript <code>let</code> widens the same way, and at the element binding of a <code>for</code> over a written array. So <code>let l = \"read\"</code> followed by <code>takes_mode(l)</code> is refused here and <code>TS2345</code> there. A <code>const</code> emits a TypeScript <code>const</code> and keeps its literal, so <code>takes_mode(CM)</code> compiles under both. A literal type that arrived through a name is not widened, which is TypeScript's own freshness rule. Every row of that was settled by running <code>tsc --strict</code> on the equivalent TypeScript rather than reasoned about.",
-      "tr": "Литерал расширяется обратно до <code>string</code> там же, где его расширяет TypeScript: в <code>let</code> без аннотации, сгенерированный <code>let</code> которого в TypeScript расширяется так же, и в привязке элемента <code>for</code> по записанному массиву. Так что <code>let l = \"read\"</code>, а затем <code>takes_mode(l)</code> отклоняется здесь и даёт <code>TS2345</code> там. <code>const</code> генерирует <code>const</code> в TypeScript и сохраняет свой литерал, так что <code>takes_mode(CM)</code> компилируется в обоих. Литеральный тип, пришедший через имя, не расширяется: это собственное правило свежести TypeScript. Каждая строка этого была выяснена запуском <code>tsc --strict</code> на эквивалентном TypeScript, а не рассуждением."
+      "en": "The literal widens back to <code>string</code> where TypeScript widens it: at a <code>let</code> with no annotation, whose emitted TypeScript <code>let</code> widens the same way, and at the element binding of a <code>for</code> over a written array. So <code>let l = \"read\"</code> followed by <code>takes_mode(l)</code> is refused here and <code>TS2345</code> there. A <code>const</code> emits a TypeScript <code>const</code> and keeps its literal, so <code>takes_mode(CM)</code> compiles under both. A literal type that arrived through a name is not widened, which is TypeScript's own freshness rule. Every row of that was settled by running <code>tsc --strict</code> on the equivalent TypeScript.",
+      "tr": "",
+      "was_en": "The literal widens back to <code>string</code> where TypeScript widens it: at a <code>let</code> with no annotation, whose emitted TypeScript <code>let</code> widens the same way, and at the element binding of a <code>for</code> over a written array. So <code>let l = \"read\"</code> followed by <code>takes_mode(l)</code> is refused here and <code>TS2345</code> there. A <code>const</code> emits a TypeScript <code>const</code> and keeps its literal, so <code>takes_mode(CM)</code> compiles under both. A literal type that arrived through a name is not widened, which is TypeScript's own freshness rule. Every row of that was settled by running <code>tsc --strict</code> on the equivalent TypeScript rather than reasoned about.",
+      "was_tr": "Литерал расширяется обратно до <code>string</code> там же, где его расширяет TypeScript: в <code>let</code> без аннотации, сгенерированный <code>let</code> которого в TypeScript расширяется так же, и в привязке элемента <code>for</code> по записанному массиву. Так что <code>let l = \"read\"</code>, а затем <code>takes_mode(l)</code> отклоняется здесь и даёт <code>TS2345</code> там. <code>const</code> генерирует <code>const</code> в TypeScript и сохраняет свой литерал, так что <code>takes_mode(CM)</code> компилируется в обоих. Литеральный тип, пришедший через имя, не расширяется: это собственное правило свежести TypeScript. Каждая строка этого была выяснена запуском <code>tsc --strict</code> на эквивалентном TypeScript, а не рассуждением."
     },
     {
       "id": "h-46e3c3df",
@@ -863,10 +905,12 @@
       "tr": "Это плохо для <code>glyph check</code> и ещё хуже для <code>glyph lsp</code> и <code>glyph mcp</code>, которые читают каждый файл под корнем: один патологический файл ронял сервер для всего рабочего пространства. Теперь это <code>E0011</code>, которое выдаётся на токене, открывшем бы 65-й уровень."
     },
     {
-      "id": "h-7b505e9c",
+      "id": "h-cc63cfa2",
       "kind": "html",
-      "en": "The limit is 64 and it was measured rather than picked.",
-      "tr": "Предел равен 64, и он измерен, а не выбран наугад."
+      "en": "The limit is 64, and it was measured.",
+      "tr": "",
+      "was_en": "The limit is 64 and it was measured rather than picked.",
+      "was_tr": "Предел равен 64, и он измерен, а не выбран наугад."
     },
     {
       "id": "h-f9c461cc",
@@ -875,10 +919,12 @@
       "tr": "Подробнее <span class=\"hint\">как измеряли 64</span>"
     },
     {
-      "id": "h-e45041ca",
+      "id": "h-47a86354",
       "kind": "html",
-      "en": "One level of the costliest construct, a nested array literal, costs 7,792 bytes of stack in the release build and 8,810 in the debug one, found by binary-searching the smallest thread stack a given depth will parse in. The thinnest stack the parser runs on is a spawned thread's 2 MiB, which is what the language server's workers get, and 64 levels spend under a third of it in the costlier build. The deepest nesting across the 343 <code>.glyph</code> files in this repository is 16. The limit covers expressions, types, patterns, blocks and JSX children alike, and a thousand sibling arrays still parse, because depth is per-construct nesting and not a budget spent over the file.",
-      "tr": "Один уровень самой затратной конструкции, вложенного литерала массива, стоит 7,792 байта стека в release-сборке и 8,810 в debug, что выяснили двоичным поиском наименьшего стека потока, на котором разбирается заданная глубина. Самый тонкий стек, на котором работает парсер, это 2 MiB порождённого потока, столько получают воркеры языкового сервера, и 64 уровня тратят меньше трети этого в более затратной сборке. Самая глубокая вложенность среди 343 файлов <code>.glyph</code> в этом репозитории равна 16. Предел одинаково покрывает выражения, типы, паттерны, блоки и дочерние элементы JSX, а тысяча соседних массивов по-прежнему разбирается, потому что глубина это вложенность конструкций, а не бюджет, расходуемый по всему файлу."
+      "en": "One level of the costliest construct, a nested array literal, costs 7,792 bytes of stack in the release build and 8,810 in the debug one, found by binary-searching the smallest thread stack a given depth will parse in. The thinnest stack the parser runs on is a spawned thread's 2 MiB, which is what the language server's workers get, and 64 levels spend under a third of it in the costlier build. The deepest nesting across the 343 <code>.glyph</code> files in this repository is 16. The limit covers expressions, types, patterns, blocks and JSX children alike, and a thousand sibling arrays still parse, because depth is nesting, counted per construct.",
+      "tr": "",
+      "was_en": "One level of the costliest construct, a nested array literal, costs 7,792 bytes of stack in the release build and 8,810 in the debug one, found by binary-searching the smallest thread stack a given depth will parse in. The thinnest stack the parser runs on is a spawned thread's 2 MiB, which is what the language server's workers get, and 64 levels spend under a third of it in the costlier build. The deepest nesting across the 343 <code>.glyph</code> files in this repository is 16. The limit covers expressions, types, patterns, blocks and JSX children alike, and a thousand sibling arrays still parse, because depth is per-construct nesting and not a budget spent over the file.",
+      "was_tr": "Один уровень самой затратной конструкции, вложенного литерала массива, стоит 7,792 байта стека в release-сборке и 8,810 в debug, что выяснили двоичным поиском наименьшего стека потока, на котором разбирается заданная глубина. Самый тонкий стек, на котором работает парсер, это 2 MiB порождённого потока, столько получают воркеры языкового сервера, и 64 уровня тратят меньше трети этого в более затратной сборке. Самая глубокая вложенность среди 343 файлов <code>.glyph</code> в этом репозитории равна 16. Предел одинаково покрывает выражения, типы, паттерны, блоки и дочерние элементы JSX, а тысяча соседних массивов по-прежнему разбирается, потому что глубина это вложенность конструкций, а не бюджет, расходуемый по всему файлу."
     },
     {
       "id": "h-e9d87086",
@@ -941,16 +987,20 @@
       "tr": "Каждая сторона определяется своим типом и не зависит от соседней, так что сравнение двух привязок покрыто так же, как сравнение с литералом."
     },
     {
-      "id": "h-0bd7cc54",
+      "id": "h-19cb602a",
       "kind": "html",
-      "en": "The checks you want still fire. <code>m == \"nope\"</code> where <code>m</code> is a <code>Mode</code> is still rejected, and now the message names <code>Mode</code> instead of the single member <code>m</code> happened to be holding. Doing this at the assignment instead would have been less code and would have thrown that away: a cast to <code>Mode</code> is accepted where the annotated assignment is not, and the membership check is the part Glyph leaves to <code>tsc</code> on purpose.",
-      "tr": "Нужные проверки по-прежнему срабатывают. <code>m == \"nope\"</code>, где <code>m</code> это <code>Mode</code>, по-прежнему отклоняется, и теперь сообщение называет <code>Mode</code>, а не тот единственный член, который <code>m</code> случайно содержал. Сделать это в месте присваивания было бы меньше кода, и это бы всё испортило: приведение к <code>Mode</code> принимается там, где присваивание с аннотацией нет, а проверку принадлежности Glyph намеренно оставляет <code>tsc</code>."
+      "en": "The checks you want still fire. <code>m == \"nope\"</code> where <code>m</code> is a <code>Mode</code> is still rejected, and the message now names <code>Mode</code>. Doing this at the assignment instead would have been less code and would have thrown that away: a cast to <code>Mode</code> is accepted where the annotated assignment is not, and the membership check is the part Glyph leaves to <code>tsc</code> on purpose.",
+      "tr": "",
+      "was_en": "The checks you want still fire. <code>m == \"nope\"</code> where <code>m</code> is a <code>Mode</code> is still rejected, and now the message names <code>Mode</code> instead of the single member <code>m</code> happened to be holding. Doing this at the assignment instead would have been less code and would have thrown that away: a cast to <code>Mode</code> is accepted where the annotated assignment is not, and the membership check is the part Glyph leaves to <code>tsc</code> on purpose.",
+      "was_tr": "Нужные проверки по-прежнему срабатывают. <code>m == \"nope\"</code>, где <code>m</code> это <code>Mode</code>, по-прежнему отклоняется, и теперь сообщение называет <code>Mode</code>, а не тот единственный член, который <code>m</code> случайно содержал. Сделать это в месте присваивания было бы меньше кода, и это бы всё испортило: приведение к <code>Mode</code> принимается там, где присваивание с аннотацией нет, а проверку принадлежности Glyph намеренно оставляет <code>tsc</code>."
     },
     {
-      "id": "h-c761fe10",
+      "id": "h-00379e13",
       "kind": "html",
-      "en": "What it costs is small and worth naming. A cast can narrow as well as confirm, so a value Glyph types as <code>bool</code> whose TypeScript type came out <code>unknown</code> now passes where the <code>switch</code> used to complain. The two types still have to be comparable, so a model that has drifted far enough to matter, <code>string</code> against <code>bool</code>, reports <code>TS2352</code> rather than nothing.",
-      "tr": "Цена небольшая, но её стоит назвать. Приведение может как подтверждать тип, так и сужать его, поэтому значение, которое Glyph типизирует как <code>bool</code>, а его тип в TypeScript получился <code>unknown</code>, теперь проходит там, где раньше жаловался <code>switch</code>. Два типа всё ещё должны быть сравнимы, так что модель, разошедшаяся достаточно сильно, чтобы это имело значение (<code>string</code> против <code>bool</code>), даёт <code>TS2352</code>, а не тишину."
+      "en": "It has one small cost. A cast can narrow as well as confirm, so a value Glyph types as <code>bool</code> whose TypeScript type came out <code>unknown</code> now passes where the <code>switch</code> used to complain. The two types still have to be comparable, so a model that has drifted far enough to matter, <code>string</code> against <code>bool</code>, still reports <code>TS2352</code>.",
+      "tr": "",
+      "was_en": "What it costs is small and worth naming. A cast can narrow as well as confirm, so a value Glyph types as <code>bool</code> whose TypeScript type came out <code>unknown</code> now passes where the <code>switch</code> used to complain. The two types still have to be comparable, so a model that has drifted far enough to matter, <code>string</code> against <code>bool</code>, reports <code>TS2352</code> rather than nothing.",
+      "was_tr": "Цена небольшая, но её стоит назвать. Приведение может как подтверждать тип, так и сужать его, поэтому значение, которое Glyph типизирует как <code>bool</code>, а его тип в TypeScript получился <code>unknown</code>, теперь проходит там, где раньше жаловался <code>switch</code>. Два типа всё ещё должны быть сравнимы, так что модель, разошедшаяся достаточно сильно, чтобы это имело значение (<code>string</code> против <code>bool</code>), даёт <code>TS2352</code>, а не тишину."
     },
     {
       "id": "h-e551f1c7",
@@ -995,10 +1045,12 @@
       "tr": "Первый вариант записи проверялся по списку экспортов модуля при разрешении имён. Второй не проверялся вообще, поэтому доходил до <code>tsc</code>, который видел обращение к свойству объекта и отвечал в этих терминах."
     },
     {
-      "id": "h-c8c0f51d",
+      "id": "h-1bba9be0",
       "kind": "html",
-      "en": "Switching it on immediately found something nobody was looking for: a test fixture had been calling <code>fs.write</code>, where the function is <code>write_text</code>. It had passed for months because that fixture runs with type-checking off, and nothing else in the compiler looked at namespace members. The export list is now the authority for both spellings, so a separate check keeps it in step with what the runtime actually exports. That check was written, then deliberately broken to confirm it failed, which is how we found its first version had been silently checking nothing.",
-      "tr": "Включение проверки сразу нашло то, что никто не искал: тестовая фикстура вызывала <code>fs.write</code>, хотя функция называется <code>write_text</code>. Это месяцами проходило, потому что фикстура запускается с выключенной проверкой типов, а больше ничто в компиляторе не смотрело на члены пространств имён. Теперь список экспортов это авторитет для обоих вариантов записи, так что отдельная проверка следит, чтобы он совпадал с тем, что runtime на самом деле экспортирует. Эту проверку написали, а затем намеренно сломали, чтобы убедиться, что она падает, и так обнаружили, что её первая версия молча ничего не проверяла."
+      "en": "Switching it on immediately found something nobody was looking for: a test fixture had been calling <code>fs.write</code>, where the function is <code>write_text</code>. It had passed for months because that fixture runs with type-checking off, and nothing else in the compiler looked at namespace members. The export list is now the authority for both spellings, so a separate check keeps it in step with what the runtime exports. We broke that check on purpose to confirm it failed, and found that its first version had been checking nothing.",
+      "tr": "",
+      "was_en": "Switching it on immediately found something nobody was looking for: a test fixture had been calling <code>fs.write</code>, where the function is <code>write_text</code>. It had passed for months because that fixture runs with type-checking off, and nothing else in the compiler looked at namespace members. The export list is now the authority for both spellings, so a separate check keeps it in step with what the runtime actually exports. That check was written, then deliberately broken to confirm it failed, which is how we found its first version had been silently checking nothing.",
+      "was_tr": "Включение проверки сразу нашло то, что никто не искал: тестовая фикстура вызывала <code>fs.write</code>, хотя функция называется <code>write_text</code>. Это месяцами проходило, потому что фикстура запускается с выключенной проверкой типов, а больше ничто в компиляторе не смотрело на члены пространств имён. Теперь список экспортов это авторитет для обоих вариантов записи, так что отдельная проверка следит, чтобы он совпадал с тем, что runtime на самом деле экспортирует. Эту проверку написали, а затем намеренно сломали, чтобы убедиться, что она падает, и так обнаружили, что её первая версия молча ничего не проверяла."
     },
     {
       "id": "h-b55f380c",
@@ -1181,10 +1233,12 @@
       "tr": "Путаница <code>fn</code> и <code>async fn</code> вне вызова отклоняется с общим сообщением"
     },
     {
-      "id": "h-a80f8a50",
+      "id": "h-acbcad06",
       "kind": "html",
-      "en": "At a call, the wrong kind of function gets a help you can paste: a sync <code>tick</code> given to <code>task.detach</code> is told to pass <code>async fn() -&gt; void { tick() }</code> or declare <code>async fn tick()</code>. An <code>async fn</code> bound to a <code>fn(...) -&gt; void</code> in a <code>let</code>, returned, or stored in a field is refused too, but the message only says <code>expected `function`, found `async function`</code> and leaves the fix to you.",
-      "tr": "В вызове функция не того вида получает подсказку, которую можно вставить: синхронному <code>tick</code>, переданному в <code>task.detach</code>, предлагают передать <code>async fn() -&gt; void { tick() }</code> или объявить <code>async fn tick()</code>. <code>async fn</code>, привязанная к <code>fn(...) -&gt; void</code> в <code>let</code>, возвращённая или сохранённая в поле, тоже отклоняется, но сообщение говорит лишь <code>expected `function`, found `async function`</code> и оставляет исправление вам."
+      "en": "At a call, the wrong kind of function gets a help you can paste: a sync <code>tick</code> given to <code>task.detach</code> is told to pass <code>async fn() -&gt; void { tick() }</code> or declare <code>async fn tick()</code>. An <code>async fn</code> bound to a <code>fn(...) -&gt; void</code> in a <code>let</code>, returned, or stored in a field is refused too. The message prints both signatures and says which side is async (<code>expected `fn(string) -&gt; void`, found `async fn(string) -&gt; void`: the function is `async` and the slot is not, so the slot gets a pending value</code>) and leaves the fix to you.",
+      "tr": "",
+      "was_en": "At a call, the wrong kind of function gets a help you can paste: a sync <code>tick</code> given to <code>task.detach</code> is told to pass <code>async fn() -&gt; void { tick() }</code> or declare <code>async fn tick()</code>. An <code>async fn</code> bound to a <code>fn(...) -&gt; void</code> in a <code>let</code>, returned, or stored in a field is refused too, but the message only says <code>expected `function`, found `async function`</code> and leaves the fix to you.",
+      "was_tr": "В вызове функция не того вида получает подсказку, которую можно вставить: синхронному <code>tick</code>, переданному в <code>task.detach</code>, предлагают передать <code>async fn() -&gt; void { tick() }</code> или объявить <code>async fn tick()</code>. <code>async fn</code>, привязанная к <code>fn(...) -&gt; void</code> в <code>let</code>, возвращённая или сохранённая в поле, тоже отклоняется, но сообщение говорит лишь <code>expected `function`, found `async function`</code> и оставляет исправление вам."
     },
     {
       "id": "h-3873e42e",
@@ -1205,16 +1259,20 @@
       "tr": "<code>E0223</code> может оценить завершающий <code>match</code>, только когда функция объявляет тип возврата, так что ветка внутри лямбды без аннотации всё ещё доходит до <code>tsc</code>."
     },
     {
-      "id": "h-a5ab31d7",
+      "id": "h-f30d2c98",
       "kind": "html",
-      "en": "<code>E0110</code> tells you to rename rather than letting you keep the name",
-      "tr": "<code>E0110</code> велит переименовать, а не позволяет сохранить имя"
+      "en": "<code>E0110</code> tells you to rename; you cannot keep the name",
+      "tr": "",
+      "was_en": "<code>E0110</code> tells you to rename rather than letting you keep the name",
+      "was_tr": "<code>E0110</code> велит переименовать, а не позволяет сохранить имя"
     },
     {
-      "id": "h-af660347",
+      "id": "h-716dbdc8",
       "kind": "html",
-      "en": "On the shadow side, two things are only half done. <code>E0110</code> tells you to rename rather than letting you keep the name, so <code>Error</code>, <code>Number</code>, <code>Object</code>, <code>Array</code> and <code>Promise</code> are still off limits for a type or a variant.",
-      "tr": "Со стороны перекрываемых имён две вещи сделаны наполовину. <code>E0110</code> велит переименовать, а не позволяет сохранить имя, так что <code>Error</code>, <code>Number</code>, <code>Object</code>, <code>Array</code> и <code>Promise</code> по-прежнему недоступны для типа или варианта."
+      "en": "On the shadow side, two things are only half done. <code>E0110</code> tells you to rename, so <code>Error</code>, <code>Number</code>, <code>Object</code>, <code>Array</code> and <code>Promise</code> are still off limits for a type or a variant.",
+      "tr": "",
+      "was_en": "On the shadow side, two things are only half done. <code>E0110</code> tells you to rename rather than letting you keep the name, so <code>Error</code>, <code>Number</code>, <code>Object</code>, <code>Array</code> and <code>Promise</code> are still off limits for a type or a variant.",
+      "was_tr": "Со стороны перекрываемых имён две вещи сделаны наполовину. <code>E0110</code> велит переименовать, а не позволяет сохранить имя, так что <code>Error</code>, <code>Number</code>, <code>Object</code>, <code>Array</code> и <code>Promise</code> по-прежнему недоступны для типа или варианта."
     },
     {
       "id": "h-02eb5136",
@@ -1253,10 +1311,12 @@
       "tr": "Закрепление типа в месте чтения следует за псевдонимом типа только внутри генерируемого модуля"
     },
     {
-      "id": "h-8102cb84",
+      "id": "h-42a9d00a",
       "kind": "html",
-      "en": "Separately, the read-site pin that keeps a <code>bool</code> or string-literal-union binding matchable follows a type alias only inside the module being emitted, so <code>pub type Ready = bool</code> in one module and <code>let r: catalog.Ready = false</code> in another still reaches <code>tsc</code> as <code>TS2678</code>. String-literal unions are covered across modules in all three import spellings, and since 0.1.123 the diagnostic names the declaration (expected <code>Mode</code>) under every spelling instead of printing its literal set under one of them.",
-      "tr": "Отдельно: закрепление типа в месте чтения, которое сохраняет возможность сопоставления для привязки <code>bool</code> или union строковых литералов, следует за псевдонимом типа только внутри генерируемого модуля, так что <code>pub type Ready = bool</code> в одном модуле и <code>let r: catalog.Ready = false</code> в другом всё ещё доходят до <code>tsc</code> как <code>TS2678</code>. Union строковых литералов покрыты между модулями во всех трёх вариантах записи импорта, и начиная с 0.1.123 диагностика при любой записи называет объявление (ожидался <code>Mode</code>), а не печатает множество литералов в одной из них."
+      "en": "Separately, the read-site pin that keeps a <code>bool</code> or string-literal-union binding matchable follows a type alias only inside the module being emitted, so <code>pub type Ready = bool</code> in one module and <code>let r: catalog.Ready = false</code> in another still reaches <code>tsc</code> as <code>TS2678</code>. String-literal unions are covered across modules in all three import spellings, and since 0.1.123 the diagnostic names the declaration (expected <code>Mode</code>) under every spelling.",
+      "tr": "",
+      "was_en": "Separately, the read-site pin that keeps a <code>bool</code> or string-literal-union binding matchable follows a type alias only inside the module being emitted, so <code>pub type Ready = bool</code> in one module and <code>let r: catalog.Ready = false</code> in another still reaches <code>tsc</code> as <code>TS2678</code>. String-literal unions are covered across modules in all three import spellings, and since 0.1.123 the diagnostic names the declaration (expected <code>Mode</code>) under every spelling instead of printing its literal set under one of them.",
+      "was_tr": "Отдельно: закрепление типа в месте чтения, которое сохраняет возможность сопоставления для привязки <code>bool</code> или union строковых литералов, следует за псевдонимом типа только внутри генерируемого модуля, так что <code>pub type Ready = bool</code> в одном модуле и <code>let r: catalog.Ready = false</code> в другом всё ещё доходят до <code>tsc</code> как <code>TS2678</code>. Union строковых литералов покрыты между модулями во всех трёх вариантах записи импорта, и начиная с 0.1.123 диагностика при любой записи называет объявление (ожидался <code>Mode</code>), а не печатает множество литералов в одной из них."
     }
   ]
 }

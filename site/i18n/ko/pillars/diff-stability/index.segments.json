@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "pillars/diff-stability/index.html",
   "locale": "ko",
-  "source_hash": "efcaa38e3c37f640",
+  "source_hash": "b5f4f5d0c17d7618",
   "segments": [
     {
       "id": "title",
@@ -13,7 +13,7 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "Glyph's third pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. The diff shows the change, not churn.",
+      "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
       "tr": "Glyph의 세 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff는 불필요한 변동이 아니라 변경을 보여 줍니다."
     },
     {
@@ -53,10 +53,12 @@
       "tr": "diff 안정성"
     },
     {
-      "id": "h-eb5041b5",
+      "id": "h-e8f138b1",
       "kind": "html",
-      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
-      "tr": "한 줄을 바꾸면 <strong>diff도 한 줄</strong>입니다. 정해진 포맷 하나, 후행 쉼표, 그리고 전부 한 줄이거나 전부 요소마다 한 줄인 목록이 있고, 다시 묶이지 않으므로, 리뷰는 주변의 변동이 아니라 실제로 한 변경을 보여 줍니다."
+      "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line. A review shows the change that was made.",
+      "tr": "",
+      "was_en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
+      "was_tr": "한 줄을 바꾸면 <strong>diff도 한 줄</strong>입니다. 정해진 포맷 하나, 후행 쉼표, 그리고 전부 한 줄이거나 전부 요소마다 한 줄인 목록이 있고, 다시 묶이지 않으므로, 리뷰는 주변의 변동이 아니라 실제로 한 변경을 보여 줍니다."
     },
     {
       "id": "h-79570668",
@@ -149,10 +151,12 @@
       "tr": "이 섹션으로 연결되는 링크"
     },
     {
-      "id": "h-d0dd6080",
+      "id": "h-83cd8a66",
       "kind": "html",
-      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
-      "tr": "변경에 대해 믿는 거의 모든 것(리뷰, blame, revert, bisect)은 diff 위에 서 있습니다. 그래서 diff의 신호 대 잡음 비가 진짜 화폐입니다."
+      "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.",
+      "tr": "",
+      "was_en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
+      "was_tr": "변경에 대해 믿는 거의 모든 것(리뷰, blame, revert, bisect)은 diff 위에 서 있습니다. 그래서 diff의 신호 대 잡음 비가 진짜 화폐입니다."
     },
     {
       "id": "h-f342f678",
@@ -167,10 +171,12 @@
       "tr": "대부분의 코드베이스에서 이 비율은 형편없습니다. 포매터가 줄바꿈된 줄을 다시 흘리고, import 정렬기가 블록을 뒤섞고, 이름 바꾸기가 모든 호출 지점의 공백을 건드려서, <em>중요한</em> 한 줄이 중요하지 않은 쉰 줄에 묻힙니다."
     },
     {
-      "id": "h-e3147d32",
+      "id": "h-a5b4b5d2",
       "kind": "html",
-      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
-      "tr": "에이전트는 이를 훨씬 악화시킵니다. 작은 작업을 받아도 모델은 한 가지를 바꾸려고 함수 전체나 파일 전체를 기꺼이 다시 씁니다. 정밀하게 편집하는 것보다 다시 생성하는 편이 쉽기 때문입니다. 리뷰어는 다시 쓴 코드를 원본과 비교하며 의도한 변경만 있기를 <em>바랄</em> 수밖에 없습니다."
+      "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only change is the intended one.",
+      "tr": "",
+      "was_en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
+      "was_tr": "에이전트는 이를 훨씬 악화시킵니다. 작은 작업을 받아도 모델은 한 가지를 바꾸려고 함수 전체나 파일 전체를 기꺼이 다시 씁니다. 정밀하게 편집하는 것보다 다시 생성하는 편이 쉽기 때문입니다. 리뷰어는 다시 쓴 코드를 원본과 비교하며 의도한 변경만 있기를 <em>바랄</em> 수밖에 없습니다."
     },
     {
       "id": "h-408937d1",
@@ -197,10 +203,12 @@
       "tr": "자세히 <span class=\"hint\">다시 묶지 않음, 허용되는 모양 하나</span>"
     },
     {
-      "id": "h-138c6b00",
+      "id": "h-3cd28535",
       "kind": "html",
-      "en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "tr": "포매터는 줄을 채우려고 요소를 다시 묶지 않으므로, 목록이 일부는 한 행에, 일부는 다음 행에 있는 일이 없고, 필드를 추가하면 한 줄이 추가됩니다. 허용되는 모양이 정확히 하나이므로 논쟁할 것도, 도구가 따로 \"고칠\" 것도 없습니다."
+      "en": "A list that breaks puts each element on its own line, so adding a field adds a single line. With exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "tr": "",
+      "was_en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
+      "was_tr": "포매터는 줄을 채우려고 요소를 다시 묶지 않으므로, 목록이 일부는 한 행에, 일부는 다음 행에 있는 일이 없고, 필드를 추가하면 한 줄이 추가됩니다. 허용되는 모양이 정확히 하나이므로 논쟁할 것도, 도구가 따로 \"고칠\" 것도 없습니다."
     },
     {
       "id": "h-d74094e1",
@@ -221,16 +229,20 @@
       "tr": "<span class=\"ex-label\">02</span> 순서가 안정적이므로 이력을 읽을 수 있습니다"
     },
     {
-      "id": "h-71cbcedc",
+      "id": "h-325d59f2",
       "kind": "html",
-      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
-      "tr": "요소마다 한 줄이므로 항목을 재정렬하거나, 삽입하거나, 제거해도 그 항목의 줄만 건드리고 이웃 줄은 건드리지 않습니다."
+      "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines.",
+      "tr": "",
+      "was_en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
+      "was_tr": "요소마다 한 줄이므로 항목을 재정렬하거나, 삽입하거나, 제거해도 그 항목의 줄만 건드리고 이웃 줄은 건드리지 않습니다."
     },
     {
-      "id": "h-59fb6fdf",
+      "id": "h-af5f652c",
       "kind": "html",
-      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
-      "tr": "<code>git blame</code>도 의미를 유지합니다. 각 줄을 마지막으로 건드린 커밋은 우연히 그 행을 다시 묶은 포맷 작업이 아니라 <em>그</em> 요소를 실제로 바꾼 커밋입니다."
+      "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that changed <em>that</em> element.",
+      "tr": "",
+      "was_en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
+      "was_tr": "<code>git blame</code>도 의미를 유지합니다. 각 줄을 마지막으로 건드린 커밋은 우연히 그 행을 다시 묶은 포맷 작업이 아니라 <em>그</em> 요소를 실제로 바꾼 커밋입니다."
     },
     {
       "id": "h-bfb2f0bd",
@@ -251,10 +263,12 @@
       "tr": "<span class=\"ex-label\">04</span> 생성은 덩어리가 아니라 멱등입니다"
     },
     {
-      "id": "h-6837705f",
+      "id": "h-745d836f",
       "kind": "html",
-      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
-      "tr": "같은 원칙이 생성된 코드에도 적용됩니다. <code>glyph gen</code>과 <code>glyph regen</code>은 출력을 정해진 포매터로 다시 출력하므로, 명세가 바뀐 뒤 다시 생성하면 기계가 쓴 파일을 통째로 교체하는 대신 실제로 리뷰할 수 있는 <em>최소한의</em> diff, 즉 몇 줄의 변경이 나옵니다."
+      "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed lines you can review.",
+      "tr": "",
+      "was_en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
+      "was_tr": "같은 원칙이 생성된 코드에도 적용됩니다. <code>glyph gen</code>과 <code>glyph regen</code>은 출력을 정해진 포매터로 다시 출력하므로, 명세가 바뀐 뒤 다시 생성하면 기계가 쓴 파일을 통째로 교체하는 대신 실제로 리뷰할 수 있는 <em>최소한의</em> diff, 즉 몇 줄의 변경이 나옵니다."
     },
     {
       "id": "h-e4efdc9c",
@@ -305,10 +319,12 @@
       "tr": "목록 중 아직 되지 않은 것이 하나 있습니다. <code>glyph fmt</code>는 import를 정렬하지 않으므로, 서로 다른 곳에 import를 추가하는 두 에이전트는 여전히 서로 다른 import 블록을 만듭니다(G358)."
     },
     {
-      "id": "h-7c4f3343",
+      "id": "h-48cfd756",
       "kind": "html",
-      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
-      "tr": "diff 안정성은 \"에이전트가 뭔가를 바꿨다\"를 \"에이전트가 <strong>정확히 이것을</strong> 바꿨다\"로 바꿉니다. 잡음이 0이면 리뷰는 빠르고 신뢰는 값싸집니다."
+      "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\"",
+      "tr": "",
+      "was_en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
+      "was_tr": "diff 안정성은 \"에이전트가 뭔가를 바꿨다\"를 \"에이전트가 <strong>정확히 이것을</strong> 바꿨다\"로 바꿉니다. 잡음이 0이면 리뷰는 빠르고 신뢰는 값싸집니다."
     },
     {
       "id": "h-71727b66",
@@ -323,10 +339,12 @@
       "tr": "이를 나타내는 숫자는 논리적 변경 하나당 diff 크기입니다. 의도한 편집 하나를 할 때 Glyph에서 몇 줄이 움직이는지를, 일반적인 포매터를 거친 같은 TypeScript 변경과 비교합니다."
     },
     {
-      "id": "h-4f7ab29f",
+      "id": "h-4d0bfe9f",
       "kind": "html",
-      "en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
-      "tr": "Glyph는 아직 실제 환경에서 쓰이지 않으므로 아래 차트는 자리 표시이며, 참고할 실제 이력이 생기면 실제 측정값으로 채워집니다."
+      "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is repository history to measure.",
+      "tr": "",
+      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
+      "was_tr": "Glyph는 아직 실제 환경에서 쓰이지 않으므로 아래 차트는 자리 표시이며, 참고할 실제 이력이 생기면 실제 측정값으로 채워집니다."
     },
     {
       "id": "h-2f2e8c1d",
@@ -359,16 +377,20 @@
       "tr": "TypeScript"
     },
     {
-      "id": "h-2dc4c6f7",
+      "id": "h-bf0692e4",
       "kind": "html",
-      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
-      "tr": "<span class=\"h\">아직 측정하지 않음</span> 실제 Glyph 저장소의 이력에서 diff 크기를 뽑아, 결과가 어떻든 여기에 공개하겠습니다."
+      "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from the history of a Glyph repository in production use and publish them here, whatever they show.",
+      "tr": "",
+      "was_en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
+      "was_tr": "<span class=\"h\">아직 측정하지 않음</span> 실제 Glyph 저장소의 이력에서 diff 크기를 뽑아, 결과가 어떻든 여기에 공개하겠습니다."
     },
     {
-      "id": "h-920a5cb1",
+      "id": "h-b4948ed3",
       "kind": "html",
-      "en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
-      "tr": "약간의 자유(줄을 원하는 대로 직접 묶을 수 없음)를 내주고 그 대가로 많은 가독성을 얻습니다. 모든 마무리 기둥이 하는 거래가 이것입니다. 중요하지 않은 선택을 포기하고 중요한 신호를 지킵니다."
+      "en": "It costs a little freedom, since you can't hand-pack a line the way you like, and it keeps every diff legible.",
+      "tr": "",
+      "was_en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
+      "was_tr": "약간의 자유(줄을 원하는 대로 직접 묶을 수 없음)를 내주고 그 대가로 많은 가독성을 얻습니다. 모든 마무리 기둥이 하는 거래가 이것입니다. 중요하지 않은 선택을 포기하고 중요한 신호를 지킵니다."
     },
     {
       "id": "h-210dba6c",

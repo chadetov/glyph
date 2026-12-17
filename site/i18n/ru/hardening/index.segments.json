@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "hardening/index.html",
   "locale": "ru",
-  "source_hash": "fff86bb3cc3ec145",
+  "source_hash": "463c37cbca8527ce",
   "segments": [
     {
       "id": "title",
@@ -29,10 +29,12 @@
       "tr": "Агенты пытаются его сломать, <span class=\"accent\">а мы сохраняем то, что они находят</span>."
     },
     {
-      "id": "h-e264bea0",
+      "id": "h-099e8e64",
       "kind": "html",
-      "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "Язык, который обещает, что агенты не сломают ваш код незаметно, нужно проверять именно на это. Мы запускаем ИИ-агентов, которые играют роль скептичных инженеров (раздражённый React-разработчик, бэкендер-спорщик, противник с упором на безопасность), просим их писать приложения и ломать гарантии, а затем исправляем найденное или заводим как открытый gap. Вот этот цикл и то, что он нашёл."
+      "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
+      "tr": "",
+      "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
+      "was_tr": "Язык, который обещает, что агенты не сломают ваш код незаметно, нужно проверять именно на это. Мы запускаем ИИ-агентов, которые играют роль скептичных инженеров (раздражённый React-разработчик, бэкендер-спорщик, противник с упором на безопасность), просим их писать приложения и ломать гарантии, а затем исправляем найденное или заводим как открытый gap. Вот этот цикл и то, что он нашёл."
     },
     {
       "id": "h-26b9b9ba",
@@ -41,16 +43,20 @@
       "tr": "Случаи, которые проходят <code>tsc --strict</code> и не компилируются в Glyph"
     },
     {
-      "id": "h-c31e98f1",
+      "id": "h-bb77f1b6",
       "kind": "html",
-      "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "Каждый случай это два файла: <code>.ts</code>, который без ошибок проходит проверку типов под <code>tsc --strict</code>, и та же программа на Glyph, которая не компилируется. Проверка при сборке, <code>scripts/check_catches.py</code>, перезапускает каждый из них и падает, если какая-то половина перестаёт вести себя как ожидается, так что гарантия, которая тихо исчезает, роняет сборку. В таблице перечислены {{catches:refused}} из {{catches:count}} случаев в TypeScript со <a href=\"/catches/\">страницы случаев</a>, которые отклоняются таким образом; остальные есть на той странице: их Glyph проверяет при поступлении данных, о них предупреждает или останавливает их при выполнении. {{catches:breakdown}}"
+      "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
+      "tr": "",
+      "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
+      "was_tr": "Каждый случай это два файла: <code>.ts</code>, который без ошибок проходит проверку типов под <code>tsc --strict</code>, и та же программа на Glyph, которая не компилируется. Проверка при сборке, <code>scripts/check_catches.py</code>, перезапускает каждый из них и падает, если какая-то половина перестаёт вести себя как ожидается, так что гарантия, которая тихо исчезает, роняет сборку. В таблице перечислены {{catches:refused}} из {{catches:count}} случаев в TypeScript со <a href=\"/catches/\">страницы случаев</a>, которые отклоняются таким образом; остальные есть на той странице: их Glyph проверяет при поступлении данных, о них предупреждает или останавливает их при выполнении. {{catches:breakdown}}"
     },
     {
-      "id": "h-e8999e82",
+      "id": "h-83a4ad78",
       "kind": "html",
-      "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
-      "tr": "Случаи, которые, как оказалось, ловит и TypeScript, или чьи две половины не были одной и той же программой, удалены, а не смягчены; <code>catches/README.md</code> перечисляет каждый из них и причину."
+      "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
+      "tr": "",
+      "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
+      "was_tr": "Случаи, которые, как оказалось, ловит и TypeScript, или чьи две половины не были одной и той же программой, удалены, а не смягчены; <code>catches/README.md</code> перечисляет каждый из них и причину."
     },
     {
       "id": "h-c3a6a081",
@@ -329,10 +335,12 @@
       "tr": "Трение при первом знакомстве, устранено"
     },
     {
-      "id": "h-639f4987",
+      "id": "h-3dd554df",
       "kind": "html",
-      "en": "The small things that made a bad first impression, none of which served any purpose.",
-      "tr": "Мелочи, которые производили плохое первое впечатление и не служили никакой цели."
+      "en": "Small things that made a bad first impression.",
+      "tr": "",
+      "was_en": "The small things that made a bad first impression, none of which served any purpose.",
+      "was_tr": "Мелочи, которые производили плохое первое впечатление и не служили никакой цели."
     },
     {
       "id": "h-914bb39e",
@@ -389,10 +397,12 @@
       "tr": "Всё ещё открыто: официально"
     },
     {
-      "id": "h-6a151a97",
+      "id": "h-7db96984",
       "kind": "html",
-      "en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
-      "tr": "Проверка на прочность означает и то, что мы называем несделанное. Это известно и отслеживается, а не спрятано."
+      "en": "These are known, and each one is tracked.",
+      "tr": "",
+      "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
+      "was_tr": "Проверка на прочность означает и то, что мы называем несделанное. Это известно и отслеживается, а не спрятано."
     },
     {
       "id": "h-e750b9a3",

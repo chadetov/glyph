@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "teams/index.html",
   "locale": "tr",
-  "source_hash": "e091eea38f6b5238",
+  "source_hash": "dcba9b8e0d14be0e",
   "segments": [
     {
       "id": "title",
@@ -233,10 +233,12 @@
       "tr": "Sürüm temposu ve Breaking işareti"
     },
     {
-      "id": "h-f1666e03",
+      "id": "h-486be969",
       "kind": "html",
-      "en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.",
-      "tr": "<a href=\"/versions/\">Sürümler sayfasında</a> 0.1.0'dan {{releases:latest}}'e kadar her sürüm için bir girdi var, toplam {{releases:count}} tane; bunların {{releases:month-count}} tanesi {{releases:month-start}} ile {{releases:latest-date}} arasında çıktı. Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir; doğruluk düzeltmelerinin çoğu bu şekilde gelir. {{releases:breaking}} girdi bu işareti taşıyor. İşaret, diff okunarak değil, etkilenen en küçük program iki sürümde de çalıştırılarak konur; 0.1.99'dan önceki sürümler bu şekilde test edilmedi, yani işaretsiz eski bir sürüm güvenli değil, test edilmemiş demektir."
+      "en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.",
+      "tr": "",
+      "was_en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.",
+      "was_tr": "<a href=\"/versions/\">Sürümler sayfasında</a> 0.1.0'dan {{releases:latest}}'e kadar her sürüm için bir girdi var, toplam {{releases:count}} tane; bunların {{releases:month-count}} tanesi {{releases:month-start}} ile {{releases:latest-date}} arasında çıktı. Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir; doğruluk düzeltmelerinin çoğu bu şekilde gelir. {{releases:breaking}} girdi bu işareti taşıyor. İşaret, diff okunarak değil, etkilenen en küçük program iki sürümde de çalıştırılarak konur; 0.1.99'dan önceki sürümler bu şekilde test edilmedi, yani işaretsiz eski bir sürüm güvenli değil, test edilmemiş demektir."
     },
     {
       "id": "h-5ee8f8ce",
@@ -257,10 +259,12 @@
       "tr": "Durum"
     },
     {
-      "id": "h-3a6d82eb",
+      "id": "h-06c3ae5e",
       "kind": "html",
-      "en": "Glyph is pre-1.0. Before 1.0, syntax, the standard library and the shape of the emitted TypeScript may change, and a release may reject code that compiled before. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> says what may change and what is held stable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> says plainly that the project is maintained primarily by one person today. <a href=\"/maintainers/\">Who maintains Glyph</a> covers what happens if that person steps away, how decisions are made and how to report a security issue.",
-      "tr": "Glyph 1.0 öncesinde. 1.0'dan önce sözdizimi, standart kütüphane ve üretilen TypeScript'in yapısı değişebilir ve bir sürüm daha önce derlenen kodu reddedebilir. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> neyin değişebileceğini ve neyin sabit tutulduğunu söyler. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, projenin bugün ağırlıklı olarak tek bir kişi tarafından geliştirildiğini açıkça belirtir. <a href=\"/maintainers/\">Glyph’in bakımını kim yapıyor</a> sayfası, bu kişi bırakırsa ne olacağını, kararların nasıl alındığını ve bir güvenlik sorununun nasıl bildirileceğini anlatır."
+      "en": "Glyph is pre-1.0. Before 1.0, syntax, the standard library and the shape of the emitted TypeScript may change, and a release may reject code that compiled before. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> says what may change and what is held stable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> says that the project is maintained primarily by one person today. <a href=\"/maintainers/\">Who maintains Glyph</a> covers what happens if that person steps away, how decisions are made and how to report a security issue.",
+      "tr": "",
+      "was_en": "Glyph is pre-1.0. Before 1.0, syntax, the standard library and the shape of the emitted TypeScript may change, and a release may reject code that compiled before. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> says what may change and what is held stable. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> says plainly that the project is maintained primarily by one person today. <a href=\"/maintainers/\">Who maintains Glyph</a> covers what happens if that person steps away, how decisions are made and how to report a security issue.",
+      "was_tr": "Glyph 1.0 öncesinde. 1.0'dan önce sözdizimi, standart kütüphane ve üretilen TypeScript'in yapısı değişebilir ve bir sürüm daha önce derlenen kodu reddedebilir. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> neyin değişebileceğini ve neyin sabit tutulduğunu söyler. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, projenin bugün ağırlıklı olarak tek bir kişi tarafından geliştirildiğini açıkça belirtir. <a href=\"/maintainers/\">Glyph’in bakımını kim yapıyor</a> sayfası, bu kişi bırakırsa ne olacağını, kararların nasıl alındığını ve bir güvenlik sorununun nasıl bildirileceğini anlatır."
     },
     {
       "id": "h-731f8c8c",

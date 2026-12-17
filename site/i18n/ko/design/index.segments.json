@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "ko",
-  "source_hash": "017db33e53c56cd0",
+  "source_hash": "d846f59b9719e011",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "네 가지 기둥, 그리고 모든 규칙에 대한 결정 기록"
     },
     {
-      "id": "h-00bba438",
+      "id": "h-8b631699",
       "kind": "html",
-      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
-      "tr": "Glyph의 모든 규칙은 네 가지 속성에 비추어 검증하며, 각 규칙은 명세에 번호가 붙은 결정으로, 그것이 지키는 기둥과 함께 기록되어 있습니다. 기둥은 프로젝트 설정이 아니라 언어의 속성이므로, 낯선 Glyph 코드베이스를 연 에이전트는 어떤 설정을 골랐는지 먼저 알아보지 않고도 이에 기댈 수 있습니다."
+      "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language. An agent opening an unfamiliar Glyph codebase can rely on them without first checking which settings the project chose.",
+      "tr": "",
+      "was_en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
+      "was_tr": "Glyph의 모든 규칙은 네 가지 속성에 비추어 검증하며, 각 규칙은 명세에 번호가 붙은 결정으로, 그것이 지키는 기둥과 함께 기록되어 있습니다. 기둥은 프로젝트 설정이 아니라 언어의 속성이므로, 낯선 Glyph 코드베이스를 연 에이전트는 어떤 설정을 골랐는지 먼저 알아보지 않고도 이에 기댈 수 있습니다."
     },
     {
       "id": "h-9336e2ad",
@@ -113,10 +115,12 @@
       "tr": "검증 가능성"
     },
     {
-      "id": "h-833bdc5b",
+      "id": "h-e9c4e3c5",
       "kind": "html",
-      "en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
-      "tr": "작성할 수 있는 <code>any</code>도 <code>as</code>도 없습니다. <code>match</code>는 모든 case를 다뤄야 합니다. 레코드 타입과 유니언 타입은 엄격한 런타임 검증기를 생성하므로, 경계에서 들어오는 값은 가정하지 않고 검사합니다. 끌 수 없는, <code>tsc</code> 위의 엄격한 계층입니다. <code>tsc --strict</code>가 받아들이는 실수 중 많은 것이 여기서는 컴파일되지 않습니다. 여전히 컴파일되는 것은 <a href=\"/catches/#not-yet\">아직 잡아내지 못하는 것</a>에 나와 있습니다."
+      "en": "No <code>any</code> and no <code>as</code>. A <code>match</code> must cover every case. Record and union types generate strict runtime validators, so a value is checked when it crosses a boundary. The checks run on top of <code>tsc</code> and can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "tr": "",
+      "was_en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
+      "was_tr": "작성할 수 있는 <code>any</code>도 <code>as</code>도 없습니다. <code>match</code>는 모든 case를 다뤄야 합니다. 레코드 타입과 유니언 타입은 엄격한 런타임 검증기를 생성하므로, 경계에서 들어오는 값은 가정하지 않고 검사합니다. 끌 수 없는, <code>tsc</code> 위의 엄격한 계층입니다. <code>tsc --strict</code>가 받아들이는 실수 중 많은 것이 여기서는 컴파일되지 않습니다. 여전히 컴파일되는 것은 <a href=\"/catches/#not-yet\">아직 잡아내지 못하는 것</a>에 나와 있습니다."
     },
     {
       "id": "h-340b6574",
@@ -149,10 +153,12 @@
       "tr": "추상화"
     },
     {
-      "id": "h-f3e218e0",
+      "id": "h-68df5c3d",
       "kind": "html",
-      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
-      "tr": "의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드를 씁니다. TypeScript처럼 덧붙여 쌓인 계층이 아니라, 작고 직교하는 핵심에서 출발합니다."
+      "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples. The core is small and orthogonal.",
+      "tr": "",
+      "was_en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
+      "was_tr": "의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드를 씁니다. TypeScript처럼 덧붙여 쌓인 계층이 아니라, 작고 직교하는 핵심에서 출발합니다."
     },
     {
       "id": "h-80299b6d",
@@ -167,10 +173,12 @@
       "tr": "diff 안정성"
     },
     {
-      "id": "h-0a940571",
+      "id": "h-d6feda48",
       "kind": "html",
-      "en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
-      "tr": "한 줄을 바꾸면 diff도 한 줄입니다. 정해진 레이아웃은 하나입니다. 목록은 들어가면 한 줄에, 들어가지 않으면 요소마다 한 줄에 쓰고, 다시 묶지 않으며, 후행 쉼표를 쓰고, barrel 파일도 옵션도 없습니다. 그래서 같은 코드는 어느 프로젝트에서나 같은 모양으로 출력됩니다. 리뷰어는 불필요한 변동이 아니라 변경 자체를 읽습니다."
+      "en": "A one-line change is a one-line diff. There is one canonical layout: a list stays inline while it fits and goes one element per line when it doesn't. Trailing commas are required, and there are no barrel files and no formatter options. The same code prints the same way in every project.",
+      "tr": "",
+      "was_en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
+      "was_tr": "한 줄을 바꾸면 diff도 한 줄입니다. 정해진 레이아웃은 하나입니다. 목록은 들어가면 한 줄에, 들어가지 않으면 요소마다 한 줄에 쓰고, 다시 묶지 않으며, 후행 쉼표를 쓰고, barrel 파일도 옵션도 없습니다. 그래서 같은 코드는 어느 프로젝트에서나 같은 모양으로 출력됩니다. 리뷰어는 불필요한 변동이 아니라 변경 자체를 읽습니다."
     },
     {
       "id": "h-8bfd62a3",
@@ -197,10 +205,12 @@
       "tr": "일부러 넣지 않은 것"
     },
     {
-      "id": "h-256e589c",
+      "id": "h-65b01649",
       "kind": "html",
-      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
-      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">매니페스토</a>에 입장이 적혀 있으며, 짧게 말하면 각 제약은 기둥에 비추어 자리를 얻어야 합니다. Glyph에는 <code>if</code>/<code>else</code>(<code>match</code>가 유일한 조건문입니다), 클래스, 오버로드, 데코레이터, 캐스트, <code>any</code>, 상대 경로 import, 포매터 옵션이 없습니다. 설정할 수도 없습니다. 포매터 하나, 모듈 해석 방식 하나, 엄격도 하나입니다. 불편한 제약에는 규칙을 느슨하게 하는 대신 문서를 더합니다."
+      "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance: each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. When a restriction is annoying, the answer is documentation and the rule stays.",
+      "tr": "",
+      "was_en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
+      "was_tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">매니페스토</a>에 입장이 적혀 있으며, 짧게 말하면 각 제약은 기둥에 비추어 자리를 얻어야 합니다. Glyph에는 <code>if</code>/<code>else</code>(<code>match</code>가 유일한 조건문입니다), 클래스, 오버로드, 데코레이터, 캐스트, <code>any</code>, 상대 경로 import, 포매터 옵션이 없습니다. 설정할 수도 없습니다. 포매터 하나, 모듈 해석 방식 하나, 엄격도 하나입니다. 불편한 제약에는 규칙을 느슨하게 하는 대신 문서를 더합니다."
     },
     {
       "id": "h-3f7ad4a6",
@@ -254,17 +264,13 @@
       "id": "h-2045757d",
       "kind": "html",
       "en": "TypeScript alternatives compared",
-      "tr": "TypeScript 대안 비교",
-      "was_en": "Why not ReScript, Gleam or Elm?",
-      "was_tr": "왜 ReScript, Gleam, Elm이 아닌가요?"
+      "tr": "TypeScript 대안 비교"
     },
     {
       "id": "h-c78bfdd6",
       "kind": "html",
       "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
-      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 놓고, 각각이 앞서는 부분과 Glyph가 들어맞는 자리를 봅니다.",
-      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "was_tr": "JavaScript로 컴파일되는 더 오래된 세 가지 타입 언어, 각각이 앞서는 부분, 그리고 Glyph가 다르게 하는 것."
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 놓고, 각각이 앞서는 부분과 Glyph가 들어맞는 자리를 봅니다."
     },
     {
       "id": "h-49ee7f98",
@@ -279,10 +285,12 @@
       "tr": "모듈 가시성, 인터페이스, defer, 표준 라이브러리, 그리고 아직 남은 한계."
     },
     {
-      "id": "h-c0af297f",
+      "id": "h-f927078b",
       "kind": "html",
-      "en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
-      "tr": "이 모든 것의 바탕에 있는 가설이며, 아직 결과는 아닙니다. 같은 작업을 받은 에이전트가 TypeScript보다 Glyph에서 더 안정적으로 올바른 코드를 만들고, 리뷰어가 이를 확인하는 데 드는 시간도 줄어든다는 것입니다. 이 연구는 아직 진행하지 않았으므로 이 사이트는 여기에 숫자를 붙이지 않습니다. 지금까지 무엇을 측정했는지는 <a href=\"/benchmarks/\">벤치마크</a>에 있습니다."
+      "en": "The hypothesis behind all of it: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "tr": "",
+      "was_en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
+      "was_tr": "이 모든 것의 바탕에 있는 가설이며, 아직 결과는 아닙니다. 같은 작업을 받은 에이전트가 TypeScript보다 Glyph에서 더 안정적으로 올바른 코드를 만들고, 리뷰어가 이를 확인하는 데 드는 시간도 줄어든다는 것입니다. 이 연구는 아직 진행하지 않았으므로 이 사이트는 여기에 숫자를 붙이지 않습니다. 지금까지 무엇을 측정했는지는 <a href=\"/benchmarks/\">벤치마크</a>에 있습니다."
     }
   ]
 }

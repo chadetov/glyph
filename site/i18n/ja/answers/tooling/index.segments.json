@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "ja",
-  "source_hash": "70d5051a79f9a8b6",
+  "source_hash": "85e7284a81c3934f",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,12 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-ff6f4a0b",
+      "id": "h-48234111",
       "kind": "html",
-      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
-      "tr": "エディタが理解しない言語を編集するのは後退に感じられますし、初期のころはそれはもっともな不満でした。今はそうではありません。エディタでは今どきの便利な機能が使え、エラーは拒否するだけでなく、教えるように書かれています。"
+      "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
+      "tr": "",
+      "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
+      "was_tr": "エディタが理解しない言語を編集するのは後退に感じられますし、初期のころはそれはもっともな不満でした。今はそうではありません。エディタでは今どきの便利な機能が使え、エラーは拒否するだけでなく、教えるように書かれています。"
     },
     {
       "id": "h-0fcb8516",
@@ -197,10 +199,12 @@
       "tr": "リネームは完全に動きます。モジュールレベルの宣言をリネームすると、その定義、すべての参照、そしてワークスペース全体で import している各モジュールの <code>import</code> 束縛が書き換わります。何かを変更する前に、新しい名前（キーワードではない正しい識別子か）も検査します。"
     },
     {
-      "id": "h-81aa15e1",
+      "id": "h-566728ca",
       "kind": "html",
-      "en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
-      "tr": "知っておくべき制限が 2 つあります。ファイルをまたぐインデックスはキャッシュされず、リクエストごとに再構築されます（通常のプロジェクトなら問題なく、将来高速化する価値があります）。また、現時点でパースできないファイルはスキップされるので、それ自体が壊れているファイル内の参照にはリネームが届きません。"
+      "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
+      "tr": "",
+      "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
+      "was_tr": "知っておくべき制限が 2 つあります。ファイルをまたぐインデックスはキャッシュされず、リクエストごとに再構築されます（通常のプロジェクトなら問題なく、将来高速化する価値があります）。また、現時点でパースできないファイルはスキップされるので、それ自体が壊れているファイル内の参照にはリネームが届きません。"
     },
     {
       "id": "h-40429184",
@@ -209,10 +213,12 @@
       "tr": "エラーメッセージ"
     },
     {
-      "id": "h-f4269bfb",
+      "id": "h-d7122f79",
       "kind": "html",
-      "en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "エラーメッセージは、エージェントや初心者が最もつまずくところを重点的に改善しました。<code>if</code> と書くと、汎用的な &ldquo;unexpected token&rdquo; ではなく <code>match</code> を使うよう案内します。引数の数の誤り、網羅的でない <code>match</code>、バリアントの書き間違いには、それぞれ専用のコード付きの、直せるエラーがあります。"
+      "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "tr": "",
+      "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
+      "was_tr": "エラーメッセージは、エージェントや初心者が最もつまずくところを重点的に改善しました。<code>if</code> と書くと、汎用的な &ldquo;unexpected token&rdquo; ではなく <code>match</code> を使うよう案内します。引数の数の誤り、網羅的でない <code>match</code>、バリアントの書き間違いには、それぞれ専用のコード付きの、直せるエラーがあります。"
     },
     {
       "id": "h-399b9dab",
@@ -239,10 +245,12 @@
       "tr": "どのビルドでも、各 <code>.ts</code> の横に標準の v3 ソースマップ（Glyph のソースを埋め込んだもの）を出力するので、マップを連鎖させるデバッガやバンドラなら <code>.glyph</code> の行番号に戻れます。"
     },
     {
-      "id": "h-7391441b",
+      "id": "h-c70409c8",
       "kind": "html",
-      "en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "まだ対応していないことが 1 つあります。<code>glyph run</code> 自身のクラッシュ時のスタックは、まだ <code>.ts</code> の行を表示します。<code>tsx</code> が変換の際にマップを連鎖させないためです。このスタックの対応付けは次の作業です。"
+      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "tr": "",
+      "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
+      "was_tr": "まだ対応していないことが 1 つあります。<code>glyph run</code> 自身のクラッシュ時のスタックは、まだ <code>.ts</code> の行を表示します。<code>tsx</code> が変換の際にマップを連鎖させないためです。このスタックの対応付けは次の作業です。"
     },
     {
       "id": "h-9ee5583f",
@@ -251,10 +259,12 @@
       "tr": "実行せずに「これはコンパイルできるか」を聞く"
     },
     {
-      "id": "h-0084ac49",
+      "id": "h-3f38b725",
       "kind": "html",
-      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
-      "tr": "<code>glyph check path.glyph</code> は 1 つのファイル、またはディレクトリ全体を型検査して終了します。ツリーには何も書き込みません。これは <code>glyph run</code> には約束できないことで、<code>glyph build</code> はそもそも行いませんでした（ディレクトリ以外は拒否していました）。"
+      "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
+      "tr": "",
+      "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
+      "was_tr": "<code>glyph check path.glyph</code> は 1 つのファイル、またはディレクトリ全体を型検査して終了します。ツリーには何も書き込みません。これは <code>glyph run</code> には約束できないことで、<code>glyph build</code> はそもそも行いませんでした（ディレクトリ以外は拒否していました）。"
     },
     {
       "id": "h-2b44d12c",
@@ -287,10 +297,12 @@
       "tr": "ビルドと同じパイプラインを、出力した TypeScript に対する <code>tsc --strict</code> も含めて実行し、終了時に削除する一時ディレクトリで行います。速く答えがほしいときは <code>--no-tsc</code> で Glyph の段階のあとに止められます。<code>--json</code> は、<code>glyph build --json</code> と同じ形の診断をエージェントに渡します。ファイルはそのディレクトリの文脈で検査されるので、隣のファイルが壊れていれば検査も失敗します。<code>@example</code> と <code>@doc @run</code> のテストもここで、<code>glyph build</code> と同じゲートとして実行されます。そのため、ビルドなら失敗するツリーを check がクリーンと報告することはありません。何も実行しない答えがほしいときは <code>--no-test</code> でテストを省けます。"
     },
     {
-      "id": "h-ee530faa",
+      "id": "h-306703ec",
       "kind": "html",
-      "en": "The transcript doesn't lie to you either",
-      "tr": "出力も嘘をつかない"
+      "en": "The transcript matches the result",
+      "tr": "",
+      "was_en": "The transcript doesn't lie to you either",
+      "was_tr": "出力も嘘をつかない"
     },
     {
       "id": "h-2dd69876",
@@ -329,10 +341,12 @@
       "tr": "ループの中にいるエージェントのために"
     },
     {
-      "id": "h-39af60f1",
+      "id": "h-c791437a",
       "kind": "html",
-      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
-      "tr": "<code>glyph build --json</code> はすべての診断を構造化された JSON で出力します。安定したコード、重大度、メッセージ、ファイル、1 始まりの行と列の範囲、さらに help と note です。Glyph のソースに対応付けた <code>tsc</code> のエラーも含みます。エージェントはターミナルのテキストを切り出すのではなく、これを直接読んで対応できます。"
+      "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
+      "tr": "",
+      "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
+      "was_tr": "<code>glyph build --json</code> はすべての診断を構造化された JSON で出力します。安定したコード、重大度、メッセージ、ファイル、1 始まりの行と列の範囲、さらに help と note です。Glyph のソースに対応付けた <code>tsc</code> のエラーも含みます。エージェントはターミナルのテキストを切り出すのではなく、これを直接読んで対応できます。"
     },
     {
       "id": "h-327a87a9",
@@ -347,10 +361,12 @@
       "tr": "対話的なエージェント向けには、バッチの診断以外にもあります。<a href=\"/mcp/\"><code>glyph mcp</code></a> は stdio 上で Model Context Protocol サーバーを実行し（同じバイナリで、エディタと同じ解析を使います）、言語サーバーのクエリを MCP ツールとして公開します。エージェントは、フルビルドを実行したりすべてのファイルを読んだりせずに、ファイルの診断、ある位置の型、名前が定義されている場所（import をたどります）、プロジェクト全体でのシンボルへのすべての参照、シンボル検索を問い合わせられます。"
     },
     {
-      "id": "h-70b14055",
+      "id": "h-304432b5",
       "kind": "html",
-      "en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
-      "tr": "同じ純粋な解析レイヤーの上の薄いアダプターで、別の実装ではないので、コンパイラやエディタが見ているものからずれることはありません。"
+      "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
+      "tr": "",
+      "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
+      "was_tr": "同じ純粋な解析レイヤーの上の薄いアダプターで、別の実装ではないので、コンパイラやエディタが見ているものからずれることはありません。"
     },
     {
       "id": "h-6bb01c84",
@@ -365,10 +381,12 @@
       "tr": "Glyph には、ビルドを失敗させずに無駄を指摘する警告のレベルがあります。<em>未使用の import</em>（<code>E0106</code>）、<em>未使用の</em> <code>let</code>（<code>E0107</code>。<code>_</code> で始まる名前は除外）、そして <code>return</code>/<code>break</code>/<code>continue</code> のあとの<em>到達不能なコード</em>（<code>E0108</code>）です。"
     },
     {
-      "id": "h-50a086a5",
+      "id": "h-52c22967",
       "kind": "html",
-      "en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "これらはモジュールを正直に保ちます。使われていない import は、コードが実際には持っていない依存関係を読み手に探させる、まさに grep しやすさを損なうノイズです。警告は同じ表示と <code>--json</code> の出力に重大度付きで現れ、TypeScript も出力されます。"
+      "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "tr": "",
+      "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
+      "was_tr": "これらはモジュールを正直に保ちます。使われていない import は、コードが実際には持っていない依存関係を読み手に探させる、まさに grep しやすさを損なうノイズです。警告は同じ表示と <code>--json</code> の出力に重大度付きで現れ、TypeScript も出力されます。"
     },
     {
       "id": "h-b55f380c",
@@ -437,16 +455,20 @@
       "tr": "予定"
     },
     {
-      "id": "h-c337dcaa",
+      "id": "h-5e5b598d",
       "kind": "html",
-      "en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
-      "tr": "ファイルをまたぐインデックスをリクエストごとに再構築せずキャッシュすること（大きなツリーで速くなります）。"
+      "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
+      "tr": "",
+      "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
+      "was_tr": "ファイルをまたぐインデックスをリクエストごとに再構築せずキャッシュすること（大きなツリーで速くなります）。"
     },
     {
-      "id": "h-fd729464",
+      "id": "h-7b5f904b",
       "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
-      "tr": "<code>glyph run</code> 自身のクラッシュ時のスタックの対応付け。<code>tsx</code> は出力されたマップを変換の際に連鎖させないので、そのスタックはまだ <code>.glyph</code> ではなく出力された <code>.ts</code> を示します。"
+      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
+      "tr": "",
+      "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
+      "was_tr": "<code>glyph run</code> 自身のクラッシュ時のスタックの対応付け。<code>tsx</code> は出力されたマップを変換の際に連鎖させないので、そのスタックはまだ <code>.glyph</code> ではなく出力された <code>.ts</code> を示します。"
     }
   ]
 }

@@ -636,8 +636,9 @@ Glyph: E0204, "expected `string`, found `int`". `tsc`: TS2322.
 
 An integer literal inside an object or array literal is a `number` wherever
 its type is inferred, as `tsc` widens it: inside a literal a generic call takes,
-and as a literal-bound call read inside a literal by an unannotated `let` or a
-lambda's inferred return. A bound that admits a primitive keeps it, and a
+and as a literal-bound call read inside a literal by an unannotated `let`, a
+lambda's inferred return or an unannotated `const`, through each arm of a
+`match` the value ends in (record 256). A bound that admits a primitive keeps it, and a
 declared `int` inside a literal keeps its type (D31, record 255). A string
 literal on those paths is still kept (G744, G753).
 
@@ -650,13 +651,22 @@ fn id<T>(x: T) -> T {
   return x
 }
 
-pub fn widened() -> number {
+const L = [id(1), id(2)]
+
+pub fn widened(c: bool) -> number {
   let r = id({ n: 2, })
   mut r.n = 0.5
   let e = array.reverse([1, 2])
   mut e.push(1.5)
   let ys = [id(1), id(2)]
   mut ys.push(1.5)
+  let l = L
+  mut l.push(1.5)
+  let o = match c {
+    true => { n: id(2), },
+    false => { n: id(3), },
+  }
+  mut o.n = 0.5
   return r.n
 }
 ```

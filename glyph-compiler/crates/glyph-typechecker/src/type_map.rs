@@ -60,6 +60,11 @@ pub struct TypeMap {
     /// (D92, D98, record 254), which is what each read of the name is checked
     /// against and what an inlay hint shows.
     let_bindings: HashMap<(u32, u32), Ty>,
+    /// The generic calls whose result took a literal from a written one
+    /// (G658): `id(3)`, never `id(a)`. Read by the widening of an integer
+    /// literal inside an object or array literal (D31, records 255 and 256),
+    /// which the `const` rule applies from a finished map.
+    literal_bound_calls: std::collections::HashSet<(u32, u32)>,
 }
 
 impl TypeMap {
@@ -126,6 +131,16 @@ impl TypeMap {
 
     /// The return the callable whose body is at `span` declares, when it
     /// writes one (or is a component).
+    /// Record that the call at `span` took a literal from a written one.
+    pub fn insert_literal_bound_call(&mut self, span: Span) {
+        self.literal_bound_calls.insert((span.start, span.end));
+    }
+
+    /// Whether the call at `span` took a literal from a written one.
+    pub fn is_literal_bound_call(&self, span: Span) -> bool {
+        self.literal_bound_calls.contains(&(span.start, span.end))
+    }
+
     /// Record the type an unannotated `let` at `span` binds its name to.
     pub fn insert_let_binding(&mut self, span: Span, ty: Ty) {
         self.let_bindings.insert((span.start, span.end), ty);

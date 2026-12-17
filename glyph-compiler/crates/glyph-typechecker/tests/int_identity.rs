@@ -451,3 +451,95 @@ fn a_declared_int_and_a_primitive_bound_keep_int_inside_a_literal() {
     assert_eq!(d[0].0, "E0204");
     assert!(d[0].2.contains("found `Record<int, number>`"), "{d:?}");
 }
+
+/// D31 as amended by record 256: an integer literal inside an object or array
+/// literal is a `number` at an unannotated `const` too, and through each arm
+/// of a `match` the value ends in, at a `let` and a lambda's tail. Each is
+/// accepted on 0.1.231 and by `tsc --strict`.
+const AT_CONST_AND_MATCH: &[(&str, &str)] = &[
+    (
+        "a literal-bound call in a record literal at a const",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         const K = { n: id(2), }\n\
+         pub fn f() -> number {\n  let k = K\n  mut k.n = 0.5\n  return K.n\n}\n",
+    ),
+    (
+        "literal-bound calls in an array literal at a const",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         const L = [id(1), id(2)]\n\
+         pub fn f() -> number {\n  let l = L\n  mut l.push(1.5)\n  return 1\n}\n",
+    ),
+    (
+        "record literals in the arms of a match at a let",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         pub fn f(c: bool) -> number {\n\
+         \x20 let o = match c {\n    true => { n: id(2), },\n    false => { n: id(3), },\n  }\n\
+         \x20 mut o.n = 0.5\n  return o.n\n}\n",
+    ),
+    (
+        "array literals in the arms of a match a lambda returns",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         pub fn f(c: bool) -> number {\n\
+         \x20 let mk = fn(b: bool) {\n    match b {\n      true => [id(1)],\n      false => [id(2)],\n    }\n  }\n\
+         \x20 let zs = mk(c)\n  mut zs.push(1.5)\n  return 1\n}\n",
+    ),
+];
+
+fn at_const_and_match_is_accepted(i: usize) {
+    let (what, src) = AT_CONST_AND_MATCH[i];
+    assert_eq!(diags(src), vec![], "{what}:\n{src}");
+}
+
+#[test]
+fn a_literal_bound_call_in_a_record_literal_is_a_number_at_a_const() {
+    at_const_and_match_is_accepted(0);
+    // The use of `K` reads the `const`'s type, `{ n: number }`.
+    let src = AT_CONST_AND_MATCH[0].1;
+    let (tm, _) = check(src);
+    let start = src.rfind("K.n").unwrap() as u32;
+    let found: Vec<Ty> = tm
+        .iter()
+        .filter(|(span, _)| span.start == start && span.end == start + 1)
+        .map(|(_, ty)| ty.clone())
+        .collect();
+    let [Ty::Record { fields }] = found.as_slice() else {
+        panic!("a record at `K`: {found:?}");
+    };
+    assert_eq!(fields[0].ty, NUMBER);
+}
+
+#[test]
+fn literal_bound_calls_in_an_array_literal_are_numbers_at_a_const() {
+    at_const_and_match_is_accepted(1);
+}
+
+#[test]
+fn record_literals_in_match_arms_are_numbers_at_a_let() {
+    at_const_and_match_is_accepted(2);
+}
+
+#[test]
+fn array_literals_in_match_arms_are_numbers_at_a_lambda_tail() {
+    at_const_and_match_is_accepted(3);
+}
+
+/// The controls of record 256: a declared `int` inside the literal keeps its
+/// type at a `const` and through a `match` arm.
+#[test]
+fn a_declared_int_keeps_int_at_a_const_and_through_a_match() {
+    let at_const = "module m\nfn one() -> int {\n  return 1\n}\n\
+                    const I: int = one()\n\
+                    const K = { n: I, }\n\
+                    pub fn f() -> number {\n  let k = K\n  mut k.n = 0.5\n  return k.n\n}\n";
+    let d = diags(at_const);
+    assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0204", 9)], "{d:?}");
+
+    let through_match = "module m\nfn one() -> int {\n  return 1\n}\n\
+                         const I: int = one()\n\
+                         pub fn f(c: bool) -> number {\n\
+                         \x20 let o = match c {\n    true => { n: I, },\n    false => { n: I, },\n  }\n\
+                         \x20 mut o.n = 0.5\n  return o.n\n}\n";
+    let d = diags(through_match);
+    assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0204"], "{d:?}");
+    assert!(d[0].2.contains("expected `int`, found `number`"), "{d:?}");
+}

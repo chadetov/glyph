@@ -7122,8 +7122,10 @@ fn signature_type_cell(
 ) -> (Verdict, String) {
     use ArgKind as A;
     use ParamKind as P;
-    let will_fail = |why: String| (Verdict::WillFail, why);
-    let undetermined = |why: String| (Verdict::Undetermined, why);
+    // The cells write "a `{arg_ty}`"; an `int` (record 254) takes "an".
+    let article = |why: String| why.replace("a `int`", "an `int`");
+    let will_fail = |why: String| (Verdict::WillFail, article(why));
+    let undetermined = |why: String| (Verdict::Undetermined, article(why));
     match (arg, param) {
         (A::Unknown, _) => undetermined(
             "the checker holds no type for this argument, so it is compared against \
@@ -17568,7 +17570,7 @@ pub fn f() -> number {
         assert_eq!(entry["verdict"], "WILL_FAIL", "{entry}");
         assert_eq!(entry["diagnostic"], "E0211", "{entry}");
         let because = entry["because"].as_str().unwrap_or_default();
-        assert!(because.contains("`number`") && because.contains("`s: Sheet`"), "{entry}");
+        assert!(because.contains("`int`") && because.contains("`s: Sheet`"), "{entry}");
         assert!(because.contains("record"), "the shape the rule read is unnamed: {entry}");
     }
 

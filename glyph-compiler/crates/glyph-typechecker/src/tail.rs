@@ -141,9 +141,9 @@ mod tests {
         assert_eq!(
             found,
             vec![
+                "type mismatch: expected `string`, found `int`".to_string(),
                 "type mismatch: expected `string`, found `number`".to_string(),
-                "type mismatch: expected `string`, found `number`".to_string(),
-                "type mismatch: expected `string`, found `number`".to_string(),
+                "type mismatch: expected `string`, found `int`".to_string(),
                 "type mismatch: expected `string`, found `number`".to_string(),
             ]
         );
@@ -232,9 +232,9 @@ mod tests {
                 .filter(|(c, m)| *c == code && m.contains(&format!("found `{found}`")))
                 .count()
         };
-        assert_eq!(want("E0204", "number"), 3, "{at:?}");
+        assert_eq!(want("E0204", "int"), 3, "{at:?}");
         assert_eq!(want("E0204", "void"), 1, "{at:?}");
-        assert_eq!(want("E0211", "number"), 1, "{at:?}");
+        assert_eq!(want("E0211", "int"), 1, "{at:?}");
     }
 
     /// G470's reproductions: a `match` whose arms disagree is compared arm by
@@ -270,7 +270,7 @@ mod tests {
         let decided = "module x\npub fn r() -> never {\n  return 5\n}\npub fn t() -> never {\n  5\n}\n";
         assert_eq!(
             mismatches(decided),
-            vec!["type mismatch: expected `never`, found `number`".to_string(); 2]
+            vec!["type mismatch: expected `never`, found `int`".to_string(); 2]
         );
     }
 

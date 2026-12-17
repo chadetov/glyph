@@ -61,7 +61,7 @@ fn a_second_array_of_another_element_type_is_refused() {
                pub fn f() -> Array<number> {\n\
                \x20 return array.concat([1, 2], [\"a\"])\n\
                }\n";
-    assert_eq!(diags(src), vec![("E0211", 4, mismatch("number", "string"))]);
+    assert_eq!(diags(src), vec![("E0211", 4, mismatch("int", "string"))]);
 }
 
 /// Both orders of a declared pair are refused (TS2345 each).
@@ -151,7 +151,7 @@ fn the_method_refuses_what_is_neither_an_element_nor_an_array_of_them() {
         vec![
             ("E0211", 3, mismatch("number", "string")),
             ("E0211", 4, mismatch("number", "string")),
-            ("E0211", 5, mismatch("number", "Array<number>")),
+            ("E0211", 5, mismatch("number", "Array<int>")),
             ("E0211", 6, mismatch("number", "string")),
             ("E0211", 7, mismatch("number", "unknown")),
         ]

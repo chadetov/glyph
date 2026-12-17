@@ -124,7 +124,7 @@ fn every_b01_line_tsc_refuses_is_a_glyph_refusal() {
         (
             "  mut seen.add(5)",
             "E0211",
-            "argument type mismatch: expected `string`, found `number`",
+            "argument type mismatch: expected `string`, found `int`",
         ),
         // TS2339: Property 'nope' does not exist on type 'Set<string>'.
         (
@@ -370,9 +370,9 @@ fn a_modeled_stdlib_type_is_never_a_scalar_in_either_direction() {
         refusals(src),
         vec![
             pair("E0204", "type mismatch: expected `number`, found `decimal.Decimal`"),
-            pair("E0204", "type mismatch: expected `decimal.Decimal`, found `number`"),
+            pair("E0204", "type mismatch: expected `decimal.Decimal`, found `int`"),
             pair("E0211", "argument type mismatch: expected `number`, found `url.Url`"),
-            pair("E0211", "argument type mismatch: expected `url.Url`, found `number`"),
+            pair("E0211", "argument type mismatch: expected `url.Url`, found `int`"),
             pair("E0211", "argument type mismatch: expected `number`, found `decimal.Decimal`"),
         ],
         "{src}"

@@ -17214,7 +17214,7 @@ fn g225_a_namespace_import_of_std_string_does_not_hide_a_string_mismatch() {
     let (code, stderr) = check_no_tsc(&root);
     assert_eq!(code, 1, "stderr:\n{stderr}");
     assert!(
-        stderr.contains("[E0204]") && stderr.contains("expected `string`, found `number`"),
+        stderr.contains("[E0204]") && stderr.contains("expected `string`, found `int`"),
         "stderr:\n{stderr}"
     );
     assert_eq!(stderr.matches("[E0204]").count(), 1, "stderr:\n{stderr}");
@@ -17281,7 +17281,7 @@ fn g240_an_imported_components_props_record_decides_the_same_attribute() {
     let (code, stderr) = check_no_tsc(&root);
     assert_eq!(code, 1, "stderr:\n{stderr}");
     assert!(
-        stderr.contains("[E0211]") && stderr.contains("expected `Variant`, found `number`"),
+        stderr.contains("[E0211]") && stderr.contains("expected `Variant`, found `int`"),
         "stderr:\n{stderr}"
     );
     assert!(

@@ -164,3 +164,70 @@ fn a_record_refused_for_its_key_shows_the_key_it_has() {
         "{d:?}"
     );
 }
+
+/// Record 254, rows 6b, 8a and 9a: a literal in D13's integer form is an
+/// `int`, `-3` included; one with a fraction or an exponent is a `number`.
+#[test]
+fn an_integer_form_literal_is_an_int() {
+    let src = "module m\n\
+               fn keep_n(x: number) -> number {\n  return x\n}\n\
+               pub fn f() -> number {\n\
+               \x20 return keep_n(3) + keep_n(-3) + keep_n(1_000) + keep_n(3.0) + keep_n(1e3) + keep_n(-0.5)\n\
+               }\n";
+    assert_eq!(ty_at(src, "keep_n(3)").clone(), NUMBER);
+    let start = src.find("keep_n(3)").unwrap() + 7;
+    assert_eq!(ty_at(&src[..], &src[start..start + 1]), INT);
+    assert_eq!(ty_at(src, "-3"), INT);
+    assert_eq!(ty_at(src, "1_000"), INT);
+    assert_eq!(ty_at(src, "3.0"), NUMBER);
+    assert_eq!(ty_at(src, "1e3"), NUMBER);
+    assert_eq!(ty_at(src, "-0.5"), NUMBER);
+}
+
+/// Record 254, rows 8a and 8b: the literal widens to `number` where a written
+/// string widens to `string` (an unannotated `let`, a generic binding read
+/// into one, a lambda's inferred return), and is kept by a `const`.
+#[test]
+fn an_int_literal_widens_where_a_string_literal_does() {
+    let src = "module m\n\
+               fn id<T>(x: T) -> T {\n  return x\n}\n\
+               fn ap<T>(f: fn() -> T) -> T {\n  return f()\n}\n\
+               const N = 3\n\
+               pub fn f() -> string {\n\
+               \x20 let i = 0\n\
+               \x20 mut i = 0.5\n\
+               \x20 let a: string = i\n\
+               \x20 let b: string = id(-3)\n\
+               \x20 let j = id(3)\n\
+               \x20 let c: string = j\n\
+               \x20 let k = ap(fn() { 3 })\n\
+               \x20 let d: string = k\n\
+               \x20 let e: string = N\n\
+               \x20 let n = N\n\
+               \x20 let g: string = n\n\
+               \x20 return a\n\
+               }\n";
+    let d = diags(src);
+    let at = |line: usize| d.iter().find(|(_, l, _)| *l == line).map(|(c, _, m)| (*c, m.clone()));
+    assert!(d.iter().all(|(_, l, _)| *l != 11), "mut i = 0.5 is accepted: {d:?}");
+    for (line, found) in [(12, "number"), (13, "int"), (15, "number"), (17, "number"), (18, "int"), (20, "number")] {
+        let (code, m) = at(line).unwrap_or_else(|| panic!("nothing at line {line}: {d:?}"));
+        assert_eq!(code, "E0204", "{m}");
+        assert!(m.ends_with(&format!("found `{found}`")), "line {line}: {m}");
+    }
+}
+
+/// Record 254, row 8d: `pair(a, 3)` is an `int`; with a `number` it is a
+/// `number` in either order.
+#[test]
+fn a_literal_joins_with_int_and_number_candidates() {
+    let src = "module m\n\
+               fn pair<T>(a: T, b: T) -> T {\n  return a\n}\n\
+               pub fn f(a: int, n: number) -> number {\n\
+               \x20 let s: string = pair(a, 3)\n\
+               \x20 let z = pair(3, n)\n\
+               \x20 return z\n\
+               }\n";
+    assert_eq!(ty_at(src, "pair(a, 3)"), INT);
+    assert_eq!(ty_at(src, "pair(3, n)"), NUMBER);
+}

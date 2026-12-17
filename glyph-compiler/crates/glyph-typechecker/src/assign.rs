@@ -1787,12 +1787,18 @@ pub fn unannotated_const_ty(
 /// type that reached the value through a name is not fresh and is kept, which
 /// is TypeScript's rule too.
 pub fn const_binding_ty(value: &Expr, initializer: Ty, tm: &TypeMap) -> Ty {
-    let keeps_literal = match value {
+    // A written number is kept the same way (record 254): `const N = 3` is
+    // an `int`, as `tsc` keeps the literal `3`.
+    let scalar = |e: &Expr| match e {
         Expr::String { .. } => true,
+        Expr::Number { .. } | Expr::Unary { .. } => produces_fresh_literal(e),
+        _ => false,
+    };
+    let keeps_literal = match value {
         Expr::Match { arms, .. } => arms
             .iter()
-            .all(|a| matches!(&a.body, MatchArmBody::Expr(Expr::String { .. }))),
-        _ => false,
+            .all(|a| matches!(&a.body, MatchArmBody::Expr(e) if scalar(e))),
+        e => scalar(e),
     };
     if keeps_literal {
         initializer
@@ -3007,10 +3013,13 @@ impl Assigner<'_> {
             return undecided(false, disjoint);
         };
         let written = !values.is_empty()
-            && matches!(ty, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
+            && matches!(ty, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) | Ty::Prim(Primitive::Int))
             && values.iter().all(|v| self.is_written_literal_source(v));
         let ty = match &ty {
             Ty::StringLiteralUnion(one) if one.len() == 1 && written && !keeps => Ty::Prim(Primitive::String),
+            // A written `int` literal widens to `number` the same way (record
+            // 254): `fn() { 3 }` returns `number`.
+            Ty::Prim(Primitive::Int) if written && !keeps => Ty::Prim(Primitive::Number),
             _ => ty,
         };
         LambdaReturn {
@@ -3101,12 +3110,14 @@ impl Assigner<'_> {
         }
         let bound_keeps = self.instantiated_bound(&key, at).is_some_and(|(_, bound)| {
             let bound = self.canonicalize_aliases(&bound);
-            matches!(bound, Ty::Prim(Primitive::String)) || self.string_literal_union_values(&bound).is_some()
+            matches!(bound, Ty::Prim(Primitive::String | Primitive::Number | Primitive::Int))
+                || self.string_literal_union_values(&bound).is_some()
         });
         let result = from_result.get(&key).filter(|t| !t.is_unknown()).cloned();
-        let result_keeps = result
-            .as_ref()
-            .is_some_and(|t| self.string_literal_union_values(&self.canonicalize_aliases(t)).is_some());
+        let result_keeps = result.as_ref().is_some_and(|t| {
+            let t = self.canonicalize_aliases(t);
+            matches!(t, Ty::Prim(Primitive::Int)) || self.string_literal_union_values(&t).is_some()
+        });
         self.lambda_return_contexts.insert(
             span.start,
             ReturnContext {
@@ -3723,8 +3734,11 @@ impl Assigner<'_> {
         match e {
             // `1n` is a `bigint` (D38), which TypeScript keeps apart from a
             // `number`; the lexer accepts the suffix on an integer only.
+            // A literal in D13's integer form (digits, `_` separators, no
+            // fraction, no exponent) is an `int` (D31, record 254); one with a
+            // fraction or an exponent is a `number`.
             Expr::Number { span, raw } => {
-                let p = if raw.ends_with('n') { Primitive::BigInt } else { Primitive::Number };
+                let p = if raw.ends_with('n') { Primitive::BigInt } else { number_literal_primitive(raw) };
                 self.tm.insert(*span, Ty::Prim(p))
             }
             // A written string literal is typed as the one-literal union it
@@ -3777,6 +3791,13 @@ impl Assigner<'_> {
                 // `bigint` (D38). Every other unary result stays untyped.
                 let ty = match op {
                     glyph_ast::UnaryOp::Not => Ty::Prim(Primitive::Bool),
+                    // `-3` is a literal: D13's grammar has the sign. It is
+                    // an `int` in integer form and a `number` otherwise, as
+                    // the literal it negates (record 254, row 6b). `-n` on
+                    // anything else stays untyped until arithmetic is (G723).
+                    glyph_ast::UnaryOp::Neg if negated_literal(child).is_some() => {
+                        Ty::Prim(negated_literal(child).unwrap_or(Primitive::Number))
+                    }
                     glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot
                         if self.numeric_prim(&self.read_through_bound(self.tm.get(child.span())))
                             == Some(Primitive::BigInt) =>
@@ -12400,14 +12421,15 @@ impl Assigner<'_> {
     /// "c")`) is read the same way: `tsc` widens its loose literal, and
     /// `string` takes in the named member with it (G658).
     fn widen_unannotated_const(&self, value: &Expr, ty: Ty) -> Ty {
-        if !matches!(
-            self.canonicalize_aliases(&ty),
-            Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_)
-        ) {
-            return ty;
-        }
+        let widened = match self.canonicalize_aliases(&ty) {
+            Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => Ty::Prim(Primitive::String),
+            // `const N = 3` then `let n = N` is a `number` (record 254), as
+            // `tsc` widens the `3` the `const` keeps.
+            Ty::Prim(Primitive::Int) => Ty::Prim(Primitive::Number),
+            _ => return ty,
+        };
         match self.const_annotated(value) {
-            Some(false) => Ty::Prim(Primitive::String),
+            Some(false) => widened,
             _ => ty,
         }
     }
@@ -12467,6 +12489,11 @@ impl Assigner<'_> {
             {
                 Ty::Prim(Primitive::String)
             }
+            Expr::Call { span, .. }
+                if self.written_literal_calls.contains_key(span) && matches!(ty, Ty::Prim(Primitive::Int)) =>
+            {
+                Ty::Prim(Primitive::Number)
+            }
             _ => ty,
         }
     }
@@ -12497,6 +12524,27 @@ impl Assigner<'_> {
             return false;
         };
         let key = (owner.clone(), name.clone());
+        // An `int` the call bound from a written literal, and from no `int`
+        // reached through a name (record 254): `id(3)` and `pair(3, 4)`,
+        // never `id(a)` or `pair(a, 3)` with `a: int`.
+        if matches!(returned, Ty::Prim(Primitive::Int)) {
+            if !keys.contains(&key) || self.bound_admits_primitive(&key, subst) {
+                return false;
+            }
+            let (mut written, mut named) = (false, false);
+            for (i, own) in bound_by.get(&key).map(Vec::as_slice).unwrap_or_default() {
+                let Some(arg) = args.get(*i) else { continue };
+                if !matches!(own, Ty::Prim(Primitive::Int)) {
+                    continue;
+                }
+                if self.carries_written_int(arg) {
+                    written = true;
+                } else {
+                    named = true;
+                }
+            }
+            return written && !named;
+        }
         if !keys.contains(&key)
             || !matches!(returned, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
             || self.bound_admits_primitive(&key, subst)
@@ -12512,6 +12560,18 @@ impl Assigner<'_> {
             named.extend(n);
         }
         written.iter().any(|v| !named.contains(v))
+    }
+
+    /// Whether `arg`, which bound a type parameter with an `int`, took it from
+    /// a written literal: the literal itself, a call or lambda that did, or an
+    /// unannotated `const` holding one.
+    fn carries_written_int(&self, arg: &Expr) -> bool {
+        produces_fresh_literal(arg)
+            || match arg {
+                Expr::Call { span, .. } => self.written_literal_calls.contains_key(span),
+                Expr::Lambda { span, .. } => self.written_literal_lambdas.contains(span),
+                _ => self.const_annotated(arg) == Some(false),
+            }
     }
 
     /// The literals `own`, what `arg` bound a type parameter with, holds,
@@ -15574,9 +15634,31 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
         }
     }
     if produces_fresh_literal(value) {
-        widen_literals(&ty)
+        // Every `int` in a wholly written value came from a written literal,
+        // and widens with the strings (record 254).
+        widen_int(&widen_literals(&ty))
     } else {
         ty
+    }
+}
+
+/// The primitive a written number literal has (record 254): `int` in D13's
+/// integer form, digits with `_` separators and nothing else, and `number`
+/// with a fraction or an exponent.
+fn number_literal_primitive(raw: &str) -> Primitive {
+    if !raw.is_empty() && raw.bytes().all(|b| b.is_ascii_digit() || b == b'_') {
+        Primitive::Int
+    } else {
+        Primitive::Number
+    }
+}
+
+/// The primitive of `-<literal>`, when `operand` is a written number literal
+/// that is not a `bigint`.
+fn negated_literal(operand: &Expr) -> Option<Primitive> {
+    match operand {
+        Expr::Number { raw, .. } if !raw.ends_with('n') => Some(number_literal_primitive(raw)),
+        _ => None,
     }
 }
 
@@ -15591,6 +15673,10 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
 fn produces_fresh_literal(e: &Expr) -> bool {
     match e {
         Expr::String { .. } => true,
+        // A written number, `-3` included (record 254). Its type is `int` or
+        // `number`; a `bigint` literal has no literal type to widen.
+        Expr::Number { raw, .. } => !raw.ends_with('n'),
+        Expr::Unary { op: glyph_ast::UnaryOp::Neg, operand, .. } => negated_literal(operand).is_some(),
         // A spread excluded for the same reason it stops the record being
         // synthesized at all: its fields are not written here, so nothing can
         // be said about them (G232).
@@ -18598,7 +18684,7 @@ mod tests {
             );
             let (m, _, tm) = type_map_of(&src);
             assert!(
-                matches!(tm.get(first_let_value_span_anywhere(&m)), Ty::Prim(Primitive::Number)),
+                matches!(tm.get(first_let_value_span_anywhere(&m)), Ty::Prim(Primitive::Int)),
                 "{arms}: got {:?}",
                 tm.get(first_let_value_span_anywhere(&m))
             );
@@ -18609,7 +18695,7 @@ mod tests {
                 .collect();
             assert_eq!(
                 errs,
-                vec!["type mismatch: expected `string`, found `number`".to_string()],
+                vec!["type mismatch: expected `string`, found `int`".to_string()],
                 "{arms}"
             );
         }
@@ -18635,7 +18721,7 @@ mod tests {
             .filter(|e| e.code() == "E0204")
             .map(|e| e.to_string())
             .collect();
-        assert_eq!(errs, vec!["type mismatch: expected `string`, found `number`".to_string()]);
+        assert_eq!(errs, vec!["type mismatch: expected `string`, found `int`".to_string()]);
     }
 
     #[test]
@@ -18673,7 +18759,7 @@ mod tests {
         let (m, _, tm) = type_map_of("module x\nfn main() { let x = 42 }\n");
         assert!(matches!(
             tm.get(first_let_value_span(&m)),
-            Ty::Prim(Primitive::Number)
+            Ty::Prim(Primitive::Int)
         ));
     }
 
@@ -20993,7 +21079,7 @@ fn get(b: Box) -> number {
         let payload_body = match_arm_body_expr_span(&m, 1, 0);
         assert!(matches!(tm.get(payload_body), Ty::Prim(Primitive::Number)));
         let catch_all_body = match_arm_body_expr_span(&m, 1, 1);
-        assert!(matches!(tm.get(catch_all_body), Ty::Prim(Primitive::Number)));
+        assert!(matches!(tm.get(catch_all_body), Ty::Prim(Primitive::Int)));
     }
 
     // ----- day-18: object-pattern payload destructuring -----
@@ -21227,15 +21313,15 @@ fn run(r: Result<number, E>) -> number {
 
     #[test]
     fn generic_identity_call_instantiates_return() {
-        // `id(5)` infers `T = number` from the argument, so the call types
-        // as `number` rather than the uninstantiated `Ty::Param`.
+        // `id(5)` infers `T = int` from the argument, so the call types
+        // as `int` rather than the uninstantiated `Ty::Param`.
         let (m, _, tm) = type_map_of(
             "module x\nfn id<T>(x: T) -> T { return x }\nfn main() { let n = id(5) }\n",
         );
         let call = nth_decl_first_let_span(&m, 1);
         assert!(
-            matches!(tm.get(call), Ty::Prim(Primitive::Number)),
-            "id(5) should instantiate T = number; got {:?}",
+            matches!(tm.get(call), Ty::Prim(Primitive::Int)),
+            "id(5) should instantiate T = int; got {:?}",
             tm.get(call)
         );
     }
@@ -21322,7 +21408,7 @@ fn run(r: Result<number, E>) -> number {
         assert!(matches!(
             errs.as_slice(),
             [TypeError::TypeMismatch { expected, found, .. }]
-                if expected == "string" && found == "number"
+                if expected == "string" && found == "int"
         ), "errs: {errs:?}");
     }
 
@@ -21340,7 +21426,7 @@ fn run(r: Result<number, E>) -> number {
         match &errs[0] {
             TypeError::TypeMismatch { expected, found, .. } => {
                 assert_eq!(expected, "string");
-                assert_eq!(found, "number");
+                assert_eq!(found, "int");
             }
             other => panic!("expected TypeMismatch, got {other:?}"),
         }
@@ -21388,7 +21474,7 @@ fn run(r: Result<number, E>) -> number {
             matches!(
                 errs.as_slice(),
                 [TypeError::TypeMismatch { expected, found, .. }]
-                    if expected == "U" && found == "number"
+                    if expected == "U" && found == "int"
             ),
             "errs: {errs:?}"
         );
@@ -21672,7 +21758,7 @@ fn outer() -> string {
     fn a_bigint_beside_a_number_literal_is_helped_to_a_bigint_literal() {
         let errs = errors_of("module x\nfn f(x: bigint) -> bigint { return x + 1 }\n");
         let [e] = errs.as_slice() else { panic!("{errs:?}") };
-        assert_eq!(e.to_string(), "`x + 1` applies `+` to a `bigint` and a `number`, which JavaScript refuses to mix: it throws a TypeError");
+        assert_eq!(e.to_string(), "`x + 1` applies `+` to a `bigint` and an `int`, which JavaScript refuses to mix: it throws a TypeError");
         assert_eq!(e.help().as_deref(), Some("Write the literal as a `bigint`, `1n`, so both operands are `bigint`s."));
     }
 
@@ -22441,7 +22527,7 @@ fn main() -> number {
             errs.iter().any(|e| matches!(
                 e,
                 TypeError::ArgumentTypeMismatch { expected, found, .. }
-                    if expected == "Point" && found == "number"
+                    if expected == "Point" && found == "int"
             )),
             "errs: {errs:?}"
         );
@@ -22874,7 +22960,7 @@ fn main() -> Point {
 }
 "#;
         let errs = lib_errors_of(src);
-        assert!(has_argument_mismatch(&errs, "Point", "number"), "errs: {errs:?}");
+        assert!(has_argument_mismatch(&errs, "Point", "int"), "errs: {errs:?}");
     }
 
     #[test]
@@ -27575,7 +27661,7 @@ fn f(a: Answer) -> number {
         };
         assert_eq!(fields.len(), 2, "{fields:?}");
         assert_eq!(fields[0].name.as_ref(), "x");
-        assert_eq!(fields[0].ty, Ty::Prim(Primitive::Number));
+        assert_eq!(fields[0].ty, Ty::Prim(Primitive::Int));
         assert!(!fields[0].optional, "a written key is not optional");
         assert_eq!(fields[1].name.as_ref(), "s");
     }
@@ -27827,7 +27913,7 @@ fn f(a: Answer) -> number {
              \x20 return <Button variant={{42}} label=\"go\" />\n\
              }}\n"
         ));
-        assert_eq!(mismatch_found(&errs), vec!["number"], "errs: {errs:?}");
+        assert_eq!(mismatch_found(&errs), vec!["int"], "errs: {errs:?}");
     }
 
     /// An attribute the props record does not declare is the field diagnostic,
@@ -27924,7 +28010,7 @@ fn f(a: Answer) -> number {
     fn a_lone_child_is_checked_against_the_children_type() {
         let errs = jsx_errors("<Label>{5}</Label>");
         assert!(
-            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, found, .. }] if expected == "string" && found == "number"),
+            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, found, .. }] if expected == "string" && found == "int"),
             "{errs:?}"
         );
         assert_eq!(errs[0].code(), "E0211");
@@ -28198,7 +28284,7 @@ fn f(a: Answer) -> number {
             ),
             (
                 "module m\nfn f() -> number {\n  let o = { a: 5, ...{ a: 1 } }\n  return 1\n}\n",
-                "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `{ a: number }` has a required `a`",
+                "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `{ a: int }` has a required `a`",
             ),
             (
                 "module m\ninterface HasA {\n  a: number\n}\nfn f<T: HasA>(t: T) -> number {\n  let o = { a: 5, ...t }\n  return 1\n}\n",
@@ -30150,7 +30236,7 @@ fn f(a: Answer) -> number {
         assert_eq!(
             msgs,
             [
-                "argument type mismatch: expected `HasName`, found `number`: `number` has no member `name`, which `HasName` requires",
+                "argument type mismatch: expected `HasName`, found `int`: `int` has no member `name`, which `HasName` requires",
                 "type mismatch: expected `string`, found `HasName`: `HasName` is an interface, so its value is an object, never a `string`",
                 "type mismatch: expected `ShowsNum`, found `bool`: `bool` has a member `toString`, and it does not match the `toString` `ShowsNum` declares",
                 "type mismatch: expected `Array<string>`, found `T`: `T` is bounded by `HasName`, an interface, so its value is an object, never an `Array<string>`",
@@ -30991,9 +31077,9 @@ pub fn ok(r: R, v: Array<string>, m: Record<string, string>) -> number {
             (8, "number", "string"),
             (10, "number", "string"),
             (11, "number", "string"),
-            (12, "string", "number"),
-            (13, "string", "number"),
-            (14, "string", "number"),
+            (12, "string", "int"),
+            (13, "string", "int"),
+            (14, "string", "int"),
             (15, "Mode", "\"exec\""),
             (17, "Mode", "\"exec\""),
         ]
@@ -31065,7 +31151,7 @@ pub fn a(u: unknown) -> number {
   return 0
 }
 "#;
-        assert_eq!(mut_refusals(src), vec![(6, "string".to_string(), "number".to_string())]);
+        assert_eq!(mut_refusals(src), vec![(6, "string".to_string(), "int".to_string())]);
     }
 
     /// A bare variant records the union, so writing another variant is legal.
@@ -31248,9 +31334,9 @@ pub fn f() -> number {
         let got: Vec<(usize, String, String)> = mut_refusals(src);
         let want: Vec<(usize, String, String)> = vec![
             (4, "number", "string"),
-            (5, "string", "number"),
+            (5, "string", "int"),
             (9, "number", "string"),
-            (10, "string", "number"),
+            (10, "string", "int"),
         ]
         .into_iter()
         .map(|(l, e, f)| (l, e.to_string(), f.to_string()))
@@ -31764,7 +31850,7 @@ pub fn f() -> number {
             vec![
                 "argument type mismatch: expected `HasLabel`, found `{}`: missing field `label`",
                 "type `HasLabel` has no field `other`",
-                "argument type mismatch: expected `string`, found `number`",
+                "argument type mismatch: expected `string`, found `int`",
             ]
         );
     }
@@ -31808,7 +31894,7 @@ pub fn f() -> number {
         let diags = bound_diags(src);
         assert_eq!(
             diags,
-            vec![(7, "E0211", "argument type mismatch: expected `Named`, found `number`".to_string())]
+            vec![(7, "E0211", "argument type mismatch: expected `Named`, found `int`".to_string())]
         );
     }
 
@@ -31827,8 +31913,8 @@ pub fn f() -> number {
         assert_eq!(
             diags,
             vec![
-                (15, "E0211", "argument type mismatch: expected `HasName`, found `number`".to_string()),
-                (18, "E0211", "argument type mismatch: expected `HasName`, found `number`".to_string()),
+                (15, "E0211", "argument type mismatch: expected `HasName`, found `int`".to_string()),
+                (18, "E0211", "argument type mismatch: expected `HasName`, found `int`".to_string()),
             ]
         );
     }
@@ -31940,7 +32026,7 @@ pub fn f() -> number {
             vec![
                 (11, "E0204", "type mismatch: expected `Mode`, found `Mode | \"c\"`".to_string()),
                 (12, "E0204", "type mismatch: expected `\"a\"`, found `\"c\" | Mode`".to_string()),
-                (13, "E0211", "argument type mismatch: expected `Mode`, found `number`".to_string()),
+                (13, "E0211", "argument type mismatch: expected `Mode`, found `int`".to_string()),
             ],
             "{:?}",
             join_diags(&src)

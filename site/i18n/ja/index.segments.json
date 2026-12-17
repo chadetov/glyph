@@ -284,9 +284,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "",
-      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "was_tr": "<code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、そしてフィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは検索されずに <code>unindexed</code> に挙がるので、そこが空ならすべてのファイルが読まれたということです。"
+      "tr": "<code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、フィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは <code>unindexed</code> に挙がります。そこが空なら、すべてのファイルが読まれています。"
     },
     {
       "id": "h-2237499e",

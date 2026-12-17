@@ -182,9 +182,7 @@
       "id": "h-b07b400a",
       "kind": "html",
       "en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent can tell whether a missing answer means the symbol has none or the tool didn't look.",
-      "tr": "",
-      "was_en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.",
-      "was_tr": "キーが null になるのは、その理由を述べる <code>&lt;key&gt;_absent</code> の文が横にあるときだけです。そのため、答えがないことが「シンボルにそれがない」のか「ツールが調べなかった」のかを、エージェントが推測する必要はありません。"
+      "tr": "キーが null になるのは、その理由を述べる <code>&lt;key&gt;_absent</code> の文が横にあるときだけです。そのため、答えがないのは「シンボルにそれがない」からか「ツールが調べなかった」からかを、エージェントは見分けられます。"
     },
     {
       "id": "h-9d019d94",
@@ -250,9 +248,7 @@
       "id": "h-286712db",
       "kind": "html",
       "en": "The verdict is called <code>COMPATIBLE</code> because <code>SAFE</code> already means something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "tr": "",
-      "was_en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "was_tr": "語は <code>SAFE</code> ではなく <code>COMPATIBLE</code> です。この違いは一言説明しておく価値があります。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある特定の箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集も含まれません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。値を返す関数が宣言されている場所に <code>void</code> を返す関数を置くとこの判定になります。関係が <code>void</code> の戻り値を飛ばすからです。そこで何も言わないことは受け入れたことを意味せず、ツールもそれを受け入れとして報告しません。それ以外では、0.1.185 から 2 つの関数型は種類、引数の数、各引数、戻り値まですべて比較されます。"
+      "tr": "判定の名前が <code>COMPATIBLE</code> なのは、<code>SAFE</code> がすでに別の意味を持つからです。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集もありません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。値を返す関数が宣言されている場所に <code>void</code> を返す関数を置くと、この判定になります。関係が <code>void</code> の戻り値を飛ばすからです。それ以外では、0.1.185 から 2 つの関数型を完全に比較します。種類、引数の数、各引数、戻り値の順です。"
     },
     {
       "id": "h-b23684df",
@@ -312,9 +308,7 @@
       "id": "h-64705b9f",
       "kind": "html",
       "en": "An agent about to write an import can ask the compiler what is on the other side.",
-      "tr": "",
-      "was_en": "An agent about to write an import can ask what is on the other side instead of opening the file.",
-      "was_tr": "import を書こうとしているエージェントは、ファイルを開かずに向こう側に何があるかを聞けます。"
+      "tr": "import を書こうとしているエージェントは、向こう側に何があるかをコンパイラに聞けます。"
     },
     {
       "id": "h-7e43a45c",
@@ -332,9 +326,7 @@
       "id": "h-21a605c3",
       "kind": "html",
       "en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "tr": "",
-      "was_en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "was_tr": "<b>glyph_exports</b><code>glyph_exports</code> は、モジュールが import する側に何を公開しているかに答えます。スキャンではなくコンパイラ自身の export クエリから求め、すべての <code>pub</code> 宣言と、<code>pub</code> なユニオンが引き上げるすべてのバリアントを、識別子、種類、シグネチャ付きのエントリとして返します。"
+      "tr": "<b>glyph_exports</b><code>glyph_exports</code> は、モジュールが import する側に何を公開しているかに答えます。答えはコンパイラ自身の export クエリから求めます。すべての <code>pub</code> 宣言と、<code>pub</code> なユニオンが引き上げるすべてのバリアントを、識別子、種類、シグネチャ付きのエントリとして返します。"
     },
     {
       "id": "h-fccb5493",
@@ -424,9 +416,7 @@
       "id": "h-5d3545dc",
       "kind": "html",
       "en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason.",
-      "tr": "",
-      "was_en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
-      "was_tr": "識別子は stdlib にも届きます。prelude の <code>Result</code> は <code>std/result::Result</code> で、これはリゾルバがそれを登録するモジュールであり、エミッタが import を書き出すモジュールでもあります。そのため <code>glyph query symbol --entity std/result::Result</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>glyph query exports --module std/result</code> は公開されているものを一覧し、それに関する <code>E0200</code> は <code>cause</code> にその識別子を持ちます。背後に Glyph のソースはないので、<code>path</code> と <code>range</code> は欠けているのではなく、その理由付きで null になります。"
+      "tr": "識別子は stdlib にも届きます。prelude の <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールから import を書き出します。そのため <code>glyph query symbol --entity std/result::Result</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>glyph query exports --module std/result</code> は公開されているものを一覧し、それに関する <code>E0200</code> は <code>cause</code> にその識別子を持ちます。背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由付きで null になります。"
     },
     {
       "id": "h-a239fdbd",
@@ -486,9 +476,7 @@
       "id": "h-aec29761",
       "kind": "html",
       "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "",
-      "was_en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
-      "was_tr": "<code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを比較せず、代わりにその数を数えます。"
+      "tr": "<code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを数えますが、比較はしません。"
     },
     {
       "id": "h-59d7723c",
@@ -500,9 +488,7 @@
       "id": "h-0aeadba9",
       "kind": "html",
       "en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "tr": "",
-      "was_en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "was_tr": "書き込み側はコマンドラインの <code>glyph fix</code> で、頼んだことを何でも直すわけではなく、3 つのことだけを修復します。未使用の import、チェッカーが候補をちょうど 1 つだけ持っているアームの先頭、そして宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。"
+      "tr": "書き込み側はコマンドラインの <code>glyph fix</code> で、3 つのことを修復します。未使用の import、チェッカーが候補をちょうど 1 つ持っているアームの先頭、宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。"
     },
     {
       "id": "h-54ebfe52",
@@ -526,9 +512,7 @@
       "id": "h-c3919b94",
       "kind": "html",
       "en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code>.",
-      "tr": "",
-      "was_en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.",
-      "was_tr": "<code>glyph_diagnostics</code> は、<code>glyph check</code> が行う検査のうち 3 つを省きます。<code>tsc</code>、どのモジュールも指していない import に対する <code>E0104</code> の検査（ビルドから見た <code>node_modules</code> が必要です）、そして失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトを実行する必要があります）です。これらを実行したかのように答えるのではなく、3 つとも <code>not_run</code> に挙げます。"
+      "tr": "<code>glyph_diagnostics</code> は、<code>glyph check</code> が行う検査のうち 3 つを省きます。<code>tsc</code>、どのモジュールも指していない import に対する <code>E0104</code> の検査（ビルドから見た <code>node_modules</code> が必要です）、失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトの実行が必要です）です。3 つとも <code>not_run</code> に挙げます。"
     }
   ]
 }

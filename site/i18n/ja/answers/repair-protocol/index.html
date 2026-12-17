@@ -1,7 +1,7 @@
 ---
 title: コンパイラはエージェントに直し方を教えてくれるか？ · Glyph
 description: 各診断には、型、問題のシンボル、正しい代替案が含まれます。コンパイラが自力で決められる修正は glyph fix が書き込みます。
-source_hash: 37346a8df9ab464e
+source_hash: 3198dfa6c2e0c222
 prev: /answers/ask-the-compiler/ | &larr; 前へ | エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？
 next: /answers/generated-docs/ | 次へ &rarr; | エージェントが読むドキュメントは生成されたものですか。それとも手書きで、内容が古くなっていますか。
 ---
@@ -88,7 +88,7 @@ next: /answers/generated-docs/ | 次へ &rarr; | エージェントが読むド�
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>constraints</code></b><code>constraints</code> は修正ではありません。それぞれはコンパイラがすでに強制していることで、診断を満たす編集がその背後にある保証を壊さないように書き出されています。</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b><code>symbols</code></b><code>symbols</code> は、診断が名前を挙げたすべてのシンボルに対する <code>glyph_symbol</code> の答えなので、エージェントの次の編集に 2 回目の呼び出しは要りません。</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>キーは常にすべてそろっています。コンパイラが持っていない情報は、キーの欠落ではなく明示的な <code>null</code> として届くので、「ない」ことの表し方はどのコードでも、CLI と MCP のどちらでも 1 つだけです。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>キーは常にすべてそろっています。コンパイラが持っていない情報は明示的な <code>null</code> として届くので、「ない」ことの表し方はどのコードでも、CLI と MCP のどちらでも 1 つだけです。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">つながるアドレス、else の制約、symbols_absent</span></summary><div class="body">
         <p>
           どちらも他のツールが受け取るアドレスなので、何も導き直さずに答えをつなげられます。
@@ -126,7 +126,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           そこでこのルールは修正を見送り、ケースの名前を挙げます。アームを書くのに必要なものは、すべて上の <code>--agent</code> の答えにあります。<code>missing_variants</code> と、<code>symbols</code> の下にある各バリアントの <code>construct</code> の書き方です。アームを書くのはあなたかエージェントです。コンパイラが振る舞いを推論できない他のコードと同じです。
         </p>
         <p>
-          <code>glyph fix</code> が書くものは、推測なしで書かれます。答えを決められないルールはすべて、見送ったことと理由を、適用した内容と同じ出力に表示します。タイポから 1 文字違いのフィールドが 2 つあれば、それは 1 つではなく 2 つであり、どちらかを選ぶのではなくそう伝えます。
+          <code>glyph fix</code> が書くものは、推測なしで書かれます。答えを決められないルールはすべて、見送ったことと理由を、適用した内容と同じ出力に表示します。タイポから 1 文字違いのフィールドが 2 つあれば、そう伝えてどちらも選びません。
         </p>
       </div></details>
 
@@ -134,7 +134,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <p class="ak-lede">
         <code>glyph --explain &lt;CODE&gt; --json</code> は、詳しい説明、1 行の <code>help</code>、ドキュメントの URL、そしてコンパイラのネガティブコーパスにある誤ったプログラムと、それに対してこのコンパイラが出す診断の組を返します。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>診断は保存されたものではなく問い合わせのたびにコンパイルされるので、コンパイラが実際に言う内容からずれることはありません。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>診断は問い合わせのたびにコンパイルされるので、今日のコンパイラが言う内容と一致します。</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -162,10 +162,10 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
   }
 }</pre>
       </div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>コーパスが扱っていないコードには、作り話の例ではなく、<code>counter_example: null</code> と、コーパスにそのケースがないことを述べる文が返ります。コーパスは扱っている範囲を主張し、それ以外については何も主張しません。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>コーパスが扱っていないコードには、<code>counter_example: null</code> と、コーパスにそのケースがないことを述べる文が返ります。コーパスは扱っている範囲を主張し、それ以外については何も主張しません。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">glyph llms --negative で得られるコーパス全体</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> が渡すのはコードごとに 1 ケースです。コーパス全体も読めます。<code>glyph llms --negative E0200</code> はそのコードを出す誤ったプログラムをすべて、問い合わせのたびにコンパイルして表示します。<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を組にした 2 つ目のコーパスがあれば、それも並べて返します。コードを指定しなければ、70 個のコードのうち 46 個にわたる 102 ケースを一覧し、ケースのない 24 個の名前を挙げます。カバー率は返ってきたものから推測するのではなく、明記されます。これを含め、コンパイラが自分自身について公開する内容は<a href="/answers/generated-docs/">専用のページ</a>にあります。
+          <code>glyph --explain</code> が渡すのはコードごとに 1 ケースです。コーパス全体も読めます。<code>glyph llms --negative E0200</code> はそのコードを出す誤ったプログラムをすべて、問い合わせのたびにコンパイルして表示します。<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を組にした 2 つ目のコーパスがあれば、それも並べて返します。コードを指定しなければ、70 個のコードのうち 46 個にわたる 102 ケースを一覧し、ケースのない 24 個の名前を挙げます。これを含め、コンパイラが自分自身について公開する内容は<a href="/answers/generated-docs/">専用のページ</a>にあります。
         </p>
       </div></details>
 
@@ -176,7 +176,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">すべての診断は <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>、<code>related</code>、<code>module</code>、<code>file</code>、<code>explain</code> を持ち、コンパイラがその情報を持たない場合はそれぞれ明示的な <code>null</code> になる</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>すべての診断は <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>（<code>alternatives_kind</code> が、それが <code>fields</code>、<code>members</code>、<code>variants</code>、<code>literals</code>、<code>exports</code> のどれを並べたものかを示し、エラーが発生した場所で設定されます）、<code>related</code>、<code>module</code>、<code>file</code>、<code>explain</code> を持ちます。これらは導き直したものではなく、コンパイラが発生させたエラーから埋められ、コンパイラがその情報を持たない場合はそれぞれ明示的な <code>null</code> になります。</p>
+                <p>すべての診断は <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>（<code>alternatives_kind</code> が、それが <code>fields</code>、<code>members</code>、<code>variants</code>、<code>literals</code>、<code>exports</code> のどれを並べたものかを示し、エラーが発生した場所で設定されます）、<code>related</code>、<code>module</code>、<code>file</code>、<code>explain</code> を持ちます。これらはコンパイラが発生させたエラーから埋められ、コンパイラがその情報を持たない場合はそれぞれ明示的な <code>null</code> になります。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code> は解決ルートからの相対パスで、レポートはそのルートを <code>project_root</code> に記すので、そのまま開けます。</span></span></li>
@@ -189,9 +189,9 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 限界</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0211</code> の <code>cause</code> は <code>null</code> です。呼び出しの引数で問題となるシンボルはパラメータで、<code>module::fn.param</code> は識別子の語彙で表せないため、この null は抜け漏れではなく意図的なものです。</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0211</code> の <code>cause</code> は <code>null</code> です。呼び出しの引数で問題となるシンボルはパラメータで、<code>module::fn.param</code> は識別子の語彙で表せないため、この null は意図的なものです。</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">反例の <code>corrected</code> は常に <code>null</code> です。ネガティブコーパスはケースに修正済みのプログラムを組み合わせておらず、70 個のコードのうち 24 個にはケースがまったくないからです。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> が書くのは 3 つのルールだけで、網羅的でない <code>match</code> のアームは書きません。それはケースとそのパターンを診断に載せたうえで、あなたかエージェントに任されます。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> が書くのは 3 つのルールです。網羅的でない <code>match</code> のアームは書きません。それはケースとそのパターンを診断に載せたうえで、あなたかエージェントに任されます。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">見送るものは、すべてはっきりと見送ったと伝えます。</span></span></li>
           </ul>
         </section>

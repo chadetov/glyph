@@ -1,7 +1,7 @@
 ---
 title: TypeScript が通してしまい、Glyph が検出するもの · Glyph
 description: AI エージェントが書く、tsc --strict を通過してしまうコード。それぞれを Glyph で書いた同じプログラムと並べ、実際のコンパイラ出力とともに示します。ビルドのゲートがすべてのケースを再実行します。
-source_hash: 307ca95d5b6fa9af
+source_hash: 017e3f887ee92d3a
 ---
       <header class="page-hero">
         <p class="eyebrow">TypeScript が通してしまうケース</p>
@@ -22,7 +22,7 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="traps">
         <h2 class="group-head">Glyph には存在しない JavaScript の落とし穴 {{catches:trap-count}} 件</h2>
         <p class="group-sub">
-          昔からある落とし穴ですが、エージェントは今でもときどきはまります。Glyph はどのプログラムも拒否しますが、ミスを見つけるからではありません。その原因となる機能が言語になく、代わりに使うものが示されるからです。
+          昔からある落とし穴ですが、エージェントは今でもときどきはまります。Glyph がどのプログラムも拒否するのは、その原因となる機能が言語にないからです。エラーは代わりに使うものを示します。
         </p>
 {{catches:traps}}
       </section>
@@ -30,7 +30,7 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Glyph がまだ検出できないもの</h2>
         <p class="group-sub">
-          Glyph がまだ塞いでいない穴 {{catches:gap-cases}} 件。どれも現在の Glyph でコンパイルが通り、TypeScript と同じ誤った動作をします。それぞれに <code>catches/</code> の再現コードと未解決の gap 番号があり、修正が入るとゲートが失敗するので、穴が塞がった後に項目が残ることはありません。
+          Glyph がまだ塞いでいない穴 {{catches:gap-cases}} 件。どれも現在の Glyph でコンパイルが通り、TypeScript と同じ誤った動作をします。それぞれに <code>catches/</code> の再現コードと未解決の gap 番号があります。修正が入ると、項目を移すまでゲートが失敗します。
         </p>
 {{catches:gaps}}
         <p class="group-sub c-after">

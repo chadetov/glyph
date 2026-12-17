@@ -1,7 +1,7 @@
 ---
 title: サーバーは書けるのか、それともプロセスはすぐ終了するのか · Glyph
 description: Glyph のプログラムは、長時間動き続けるサーバーにできます。main は準備をして return し、ソケットやタイマーが待機中の間はプロセスが生き続けます。Node とまったく同じです。
-source_hash: cad880b98c823710
+source_hash: d7f8ba667b559935
 prev: /answers/interactive-cli/ | &larr; 前へ | 人が入力するプログラムは書けるか
 next: /answers/binary/ | 次へ &rarr; | バイナリデータは扱えるのか、それとも何でも文字列なのか
 ---
@@ -58,13 +58,13 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint">0.1.63 より前の失敗の仕方</span></summary><div class="body">
         <p>
-          0.1.63 までは、<code>main</code> が戻った瞬間にランナーがプロセスを終了させていたので、サーバーはポートを開いた同じティックで死んでいました。これは最悪の失敗の仕方、つまり何も言わずに失敗していました。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。
+          0.1.63 までは、<code>main</code> が戻った瞬間にランナーがプロセスを終了させていました。そのためサーバーはポートを開いた同じティックで死んでいました。これは何も言わずに失敗するという、最悪の失敗の仕方です。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="after-main-returns"><code>main</code> が return した後<a class="ak-anchor" href="#after-main-returns" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        知っておくべきことが 2 つあります。<code>return 0</code> は最初のクライアントが接続するより前に実行されます。これはプロセスが最終的に終了するときのコードであって、いつ終了するかを表すものではありません。
+        <code>return 0</code> は最初のクライアントが接続するより前に実行されます。これはプロセスが最終的に終了するときのコードであって、いつ終了するかを表すものではありません。
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>また、<code>main</code> が return した<em>後</em>に失敗した処理は、自分で終了コードを設定しなければなりません。<code>main</code> の戻り値はもう使われてしまっているからです。<code>error</code> ハンドラはそのためにあります。これがないと、ポートをバインドできなかったサーバーはイベントループを空にして終了コード 0 で終わり、成功を報告してしまいます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">net の import の型</span></summary><div class="body">
@@ -73,7 +73,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="a-real-one">実際のアプリ<a class="ak-anchor" href="#a-real-one" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="a-real-one">チャットサーバー<a class="ak-anchor" href="#a-real-one" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/chat</code> は、複数の TCP クライアントを同時に保持するチャットサーバーです。ネットワークに触れない部分は分離され、テスト可能になっています。行の再組み立て、ルーティング、ルームエンジンは <code>@example</code> で検査される純粋関数で、ソケットとやり取りするのは 1 つのファイルだけです。
       </p>
@@ -91,7 +91,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
 
       <h3 class="ak-h3" id="framing">行の組み立て直し<a class="ak-anchor" href="#framing" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        TCP が届けるのはメッセージではなくバイトなので、チャンクの末尾はたいてい行の途中で切れています。この再組み立ては純粋関数で、扱いにくいケースはソケット越しに起こすのではなく、例として書き留めてあります：
+        TCP が届けるのはメッセージではなくバイトなので、チャンクの末尾はたいてい行の途中で切れています。この再組み立ては純粋関数で、扱いにくいケースは例として書き留めてあります：
       </p>
       <div class="code">
         <span class="cap">examples/apps/chat/framing.glyph</span>
@@ -109,7 +109,7 @@ pub fn feed(buffered: string, chunk: string) -&gt; Framed {</pre>
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>真似する価値があるのは、ロジックの置き場所です。<code>RECONNECT</code>、ハートビートの欠落、拒否されたトークンにどう対処するかの判断は、セッションと 1 つのイベントから、新しいセッションとアクションのリストを返す純粋関数です。それらのアクションを実際のソケットで実行するのは 1 つのモジュールです。</p></div>
       <p class="ak-lede">
-        だからこそ、正しく書くのが難しい再接続ロジックを、ネットワークケーブルを抜くのではなく <code>@example</code> で検査できます：
+        だから、正しく書くのが難しい再接続ロジックを <code>@example</code> で検査できます：
       </p>
       <div class="code">
         <span class="cap">examples/apps/discord/session.glyph</span>
@@ -133,7 +133,7 @@ pub fn disconnected(current: Session, code: int, reason: string) -&gt; Step {</p
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">計算するだけのプログラムは従来どおり <code>main</code> が return した瞬間に同じコードで終了するので、短いプログラムの挙動は何も変わっていません。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>net</code> のような Node の組み込みモジュールは普通に import でき、セットアップ中の throw は引き続き終了させる</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>net</code> のような Node の組み込みモジュールは普通に import でき、セットアップ中に throw したプログラムは引き続き終了します。ただし今は、診断がパイプされた stderr に届いてから終了するので、終了によって途中で切れることはありません。</p>
+                <p><code>net</code> のような Node の組み込みモジュールは普通に import できます。セットアップ中に throw したプログラムは引き続き終了し、今は診断がパイプされた stderr に届いてから終了します。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/timers</code> は処理をスケジュールし（<code>after</code>、<code>every</code>、<code>cancel</code>、<code>unref</code>）、<code>std/websocket</code> は接続を開くので、どちらも手書きの宣言は不要です。</span></span></li>

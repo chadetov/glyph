@@ -1,7 +1,7 @@
 ---
 title: Web ページを配信できるのか、それとも JSON API だけなのか · Glyph
 description: std/http は JSON だけでなく、HTML ページ、リダイレクト、独自のレスポンスヘッダ、フォームの POST も扱えます。レスポンスヘッダは型検査の対象としてモデル化されています。
-source_hash: 2b27bbc04709f35e
+source_hash: 2da5c9f5f1f193a3
 prev: /answers/finance/ | &larr; 前へ | お金や、自分で制御できない入力を任せられるか
 next: /answers/interactive-cli/ | 次へ &rarr; | 人が入力するプログラムは書けるか
 ---
@@ -80,11 +80,11 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <h2 class="ak-h" id="every-response-carries-headers">どのレスポンスもヘッダを持つ<a class="ak-anchor" href="#every-response-carries-headers" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> は必須の <code>headers: Record&lt;string, string&gt;</code> を持ちます。省略可能ではなく必須です。どのコンストラクタもこれを埋めるので、<code>resp.headers</code> を読むときに存在チェックは要らず、このチャネルを忘れることもありません。
+        <code>Response</code> は必須の <code>headers: Record&lt;string, string&gt;</code> を持ちます。どのコンストラクタもこれを埋めるので、<code>resp.headers</code> を読むときに存在チェックは要りません。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>変更ではなく新しいレスポンス</b><code>with_header(resp, "cache-control", "no-store")</code> はレスポンスを変更するのではなく新しいレスポンスを返します。Glyph にはレコードのフィールドを変更する手段がないからです。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Glyph の中で検査される</b>型検査は 3 つのコンストラクタがどれも <code>Response</code> を返すことを知っているので、宣言した戻り値の型が <code>Result&lt;Response, string&gt;</code> のハンドラは、生成された出力に対する <code>tsc</code> ではなく Glyph の中で検査されます。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Glyph の中で検査される</b>型検査は 3 つのコンストラクタがどれも <code>Response</code> を返すことを知っています。そのため、宣言した戻り値の型が <code>Result&lt;Response, string&gt;</code> のハンドラは Glyph の中で検査されます。</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">手で書くと間違えがちな 2 つの細部<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -101,7 +101,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>、<code>redirect</code>、<code>with_header</code>、<code>json</code>、<code>text</code>、<code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">レスポンスヘッダは実際に送信され、コンテンツタイプは自分で設定しなかったときだけ推論される</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">受信側では、リクエストヘッダ、クエリパラメータ、パスのセグメント、生のボディを扱える</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">クライアントは受け取ったレスポンスヘッダを報告します。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">クライアントは <code>std/fetch</code> で、node でもブラウザのページでも読み込めます。どのリクエストにも期限があり、受け取ったレスポンスヘッダを返します。<code>std/http</code> は、すでにそれを使って書かれたプログラムのために同じクライアントの名前を残しています。</span></span></li>
           </ul>
         </section>
 
@@ -113,7 +113,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
                 <p>上のコードが示している穴はパーセントエンコーディングです。<code>form</code> はフォームのボディをデコードしますが、URL を組み立てるための <code>encode_component</code> がないので、短縮サービスは自前で書いています。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">クライアント側には、タイムアウト、リダイレクトのポリシー、<code>head</code>、リダイレクト後の最終的な URL もありません。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ブラウザで <code>std/fetch</code> からデータを読むサンプルアプリはまだありません。それを行う React のリファレンスアプリはリポジトリにありません。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">静的ファイルのサーバーやテンプレートエンジンはなく、どちらも予定はありません。</span></span></li>
           </ul>
         </section>

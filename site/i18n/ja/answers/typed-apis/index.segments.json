@@ -194,17 +194,13 @@
       "id": "h-893f49e0",
       "kind": "html",
       "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator that checks the value has that shape at runtime.",
-      "tr": "",
-      "was_en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
-      "was_tr": "ほとんどの TypeScript のスタックでは、すべてのペイロードを<em>2 回</em>記述します。1 回はコンパイラのための <code>type</code> として、もう 1 回は、実行時に値が本当にその形であるようにするための手書きのバリデータとしてです。"
+      "tr": "ほとんどの TypeScript のスタックでは、すべてのペイロードを<em>2 回</em>記述します。1 回はコンパイラのための <code>type</code> として、もう 1 回は、実行時に値がその形であることを確かめる手書きのバリデータとしてです。"
     },
     {
       "id": "h-9100d031",
       "kind": "html",
       "en": "The two drift, and the drift is where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "tr": "",
-      "was_en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "was_tr": "この 2 つはずれていき、そのずれこそが不正なデータが入り込む場所です。Glyph はこれを 1 つの宣言にまとめます。型がバリデータを<em>生み出す</em>ので、両者が食い違うことはありません。"
+      "tr": "この 2 つはずれていき、そのずれから不正なデータが入り込みます。Glyph はこれを 1 つの宣言にまとめます。型がバリデータを<em>生み出す</em>ので、両者が食い違うことはありません。"
     },
     {
       "id": "h-90eb7554",
@@ -264,9 +260,7 @@
       "id": "h-74b7ebd7",
       "kind": "html",
       "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "tr": "",
-      "was_en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "was_tr": "<code>T.parse</code> の型は <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> で、アームの型が一致する <code>match</code> はその型を持ちます。そのため <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> と書けば、関数の残りの部分で <code>NewTask</code> が得られ、フィールド名は生成された TypeScript に対する <code>tsc</code> ではなく Glyph が検査します。これは 0.1.45 で入りました。それ以前は、値は <code>match</code> を出ると型を失っていました。今もそうならないのはジェネリック型の <code>parse</code> だけです。そのディスクリプタは型パラメータごとに実行時のチェッカーを受け取るからです。"
+      "tr": "<code>T.parse</code> の型は <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> で、アームの型が一致する <code>match</code> はその型を持ちます。そのため <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> と書けば、関数の残りの部分で <code>NewTask</code> が得られ、フィールド名は Glyph が検査します。これは 0.1.45 で入りました。それ以前は、値は <code>match</code> を出ると型を失っていました。今も型を失うのはジェネリック型の <code>parse</code> だけです。そのディスクリプタは型パラメータごとに実行時のチェッカーを受け取るからです。"
     },
     {
       "id": "h-fcc2b50a",
@@ -338,9 +332,7 @@
       "id": "h-508bc4bb",
       "kind": "html",
       "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return in any spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "tr": "",
-      "was_en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "was_tr": "導出された型は、コンビネータがどう返しても成り立ちます。<code>infer_output</code> には関数の境界で 1 つのキャストが必要です。本体が作る値が、形から導出された型を持つことを型システムが証明できないためで、そのキャストはコンパイラが書きます。0.1.91 までは、それは単純な <code>return &lt;value&gt;</code> に付けられていました。<code>return</code> と値の間に <code>match</code> を挟んだり、本体を <code>r?</code> で終えたりすると、同じ関数がコンパイルできなくなりました。コンパイラがすでに受け入れた Glyph に対して、生成された TypeScript で <code>TS2322</code> が出たのです。0.1.92 からは、キャストは書き方ではなく return そのものに追従するので、<code>return match strict { ... }</code> も、同じ本体を単一の <code>return</code> で書いたものと同じように型検査を通ります。"
+      "tr": "導出された型は、コンビネータがどう返しても成り立ちます。<code>infer_output</code> には関数の境界で 1 つのキャストが必要です。本体が作る値が、形から導出された型を持つことを型システムが証明できないためで、そのキャストはコンパイラが書きます。0.1.91 までは、それは単純な <code>return &lt;value&gt;</code> に付けられていました。<code>return</code> と値の間に <code>match</code> を挟んだり、本体を <code>r?</code> で終えたりすると、同じ関数がコンパイルできなくなりました。コンパイラがすでに受け入れた Glyph に対して、生成された TypeScript で <code>TS2322</code> が出たのです。0.1.92 からは、キャストはどの書き方でも return に追従します。<code>return match strict { ... }</code> も、同じ本体を単一の <code>return</code> で書いたものと同じように型検査を通ります。"
     },
     {
       "id": "h-78df86c8",
@@ -514,9 +506,7 @@
       "id": "h-509d7e99",
       "kind": "html",
       "en": "The last one surprises people. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "tr": "",
-      "was_en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "was_tr": "最後のものは意外に思われがちですが、これこそが要点です。<code>Z</code> も <code>+HH:MM</code> のオフセットもない日時は、ECMAScript の文法ではローカル時刻です。それを受け入れると、同じ文字列が、プログラムを実行したマシンによって違う日付を指すことになります。"
+      "tr": "最後のものは意外に思われがちです。<code>Z</code> も <code>+HH:MM</code> のオフセットもない日時は、ECMAScript の文法ではローカル時刻です。それを受け入れると、同じ文字列が、プログラムを実行したマシンによって違う日付を指すことになります。"
     },
     {
       "id": "h-77b099e1",
@@ -534,9 +524,7 @@
       "id": "h-db172dea",
       "kind": "html",
       "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected, and you decide what it meant.",
-      "tr": "",
-      "was_en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
-      "was_tr": "Glyph のカレンダーのアクセサ（<code>time.year</code>、<code>time.month</code>、<code>time.day</code>）は UTC で、そのことを明示しています。ホストのタイムゾーンを黙って持ち込むバリデータがあれば、これらは嘘をつくことになります。そこで文字列は拒否され、それが何を意味していたかはあなたが決めます。"
+      "tr": "Glyph のカレンダーのアクセサ（<code>time.year</code>、<code>time.month</code>、<code>time.day</code>）は UTC で、そのことを明示しています。ホストのタイムゾーンを黙って持ち込むバリデータがあれば、これらは嘘をつくことになります。そこで文字列は拒否され、それが何を意味していたかはあなたが決めます。"
     },
     {
       "id": "h-43b29fed",
@@ -590,9 +578,7 @@
       "id": "h-534aeaa7",
       "kind": "html",
       "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: committed, greppable <code>type</code> declarations, each with its descriptor:",
-      "tr": "",
-      "was_en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
-      "was_tr": "形がすでに OpenAPI の仕様や TypeScript の宣言ファイルにあるなら、そこから Glyph の型を生成します。推論された実体のないものではなく、コミットされ、grep できる実際の <code>type</code> 宣言で、それぞれにディスクリプタが付きます。"
+      "tr": "形がすでに OpenAPI の仕様や TypeScript の宣言ファイルにあるなら、そこから Glyph の型を生成します。コミットされ、grep できる <code>type</code> 宣言で、それぞれにディスクリプタが付きます。"
     },
     {
       "id": "h-9b46e0d2",
@@ -712,33 +698,25 @@
       "id": "h-ab5a9ca6",
       "kind": "html",
       "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em>. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "tr": "",
-      "was_en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "was_tr": "現在生成されるもの：<code>gen dts</code> は、パッケージが export する <code>interface</code> と <code>type</code> の宣言を読みます。<code>declare namespace</code> の木の中にあるもの（修飾なしの相互参照はスコープを通じて解決されます）や、<code>index</code> のバレルが再 export している隣のファイルにあるもの（エントリの <code>.d.ts</code> と、相対パスで import されるすべての <code>.d.ts</code> をたどります）も含みます。ジェネリックはそのまま第一級として保たれます。<code>interface Page&lt;T&gt;</code> は <code>type Page&lt;T&gt;</code> として生成され、各要素を存在だけでなく型引数の型として検証するディスクリプタが付きます。別名付きの再 export や <code>export * as</code> による再 export は、ファイルごとの束縛マップを通じて解決されます。安全にできない唯一のケース、つまり到達可能な 2 つのファイルで型名が衝突する場合は、間違った形を黙って束縛するのではなく<em>注記で警告</em>します。生成器が届かないものについては、境界をまたぐ形を手書きするか、<code>extern_ts</code> の抜け道を使ってください。"
+      "tr": "現在生成されるもの：<code>gen dts</code> は、パッケージが export する <code>interface</code> と <code>type</code> の宣言を読みます。<code>declare namespace</code> の木の中にあるもの（修飾なしの相互参照はスコープを通じて解決されます）や、<code>index</code> のバレルが再 export している隣のファイルにあるもの（エントリの <code>.d.ts</code> と、相対パスで import されるすべての <code>.d.ts</code> をたどります）も含みます。ジェネリックはそのまま第一級として保たれます。<code>interface Page&lt;T&gt;</code> は <code>type Page&lt;T&gt;</code> として生成され、各要素を型引数の型として検証するディスクリプタが付きます。別名付きの再 export や <code>export * as</code> による再 export は、ファイルごとの束縛マップを通じて解決されます。安全にできない唯一のケース、つまり到達可能な 2 つのファイルで型名が衝突する場合は、<em>注記で警告</em>します。生成器が届かないものについては、境界をまたぐ形を手書きするか、<code>extern_ts</code> の抜け道を使ってください。"
     },
     {
       "id": "h-e798d408",
       "kind": "html",
       "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em>, so the validator still accepts valid data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "tr": "",
-      "was_en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "was_tr": "再生成は冪等なので、仕様の変更はきれいでレビューしやすい差分になります。生成は<strong>ワイヤに忠実</strong>です。文字列の enum は文字列リテラルユニオン（<code>\"free\" | \"pro\"</code>）として生成されるので、<code>parse</code> は値が文字列であることだけでなくメンバーかどうかを検査し、それに対する <code>match</code> は <code>else</code> なしで網羅的になります。<code>integer</code> のフィールドは <code>int</code> になるので、普通の number なら通るワイヤ上の <code>3.5</code> は <code>parse</code> で失敗します。Glyph に正確な対応形がない構文（判別子のないユニオン）は、実際のデータを拒否してしまうバリデータを出力するのではなく、絞り込んで<em>注記を出力</em>します。生成されたレコードには <code>@open</code> も付くので、<code>parse</code> は宣言されたすべてのフィールドを検証しつつ、API があとから追加したフィールドを許容します。<code>additionalProperties: false</code> を指定したスキーマは厳格なままです。Glyph のレコードはデフォルトで厳格で、これは手書きのレコードでも使う、grep できる宣言側のマーカーと同じものです。レコードの意味は何も変わりません。"
+      "tr": "再生成は冪等なので、仕様の変更はきれいでレビューしやすい差分になります。生成は<strong>ワイヤに忠実</strong>です。文字列の enum は文字列リテラルユニオン（<code>\"free\" | \"pro\"</code>）として生成されるので、<code>parse</code> はメンバーかどうかを検査し、それに対する <code>match</code> は <code>else</code> なしで網羅的になります。<code>integer</code> のフィールドは <code>int</code> になるので、普通の number なら通るワイヤ上の <code>3.5</code> は <code>parse</code> で失敗します。Glyph に正確な対応形がない構文（判別子のないユニオン）は、絞り込んで<em>注記を出力</em>します。そのためバリデータは正しいデータを受け付けます。生成されたレコードには <code>@open</code> も付くので、<code>parse</code> は宣言されたすべてのフィールドを検証しつつ、API があとから追加したフィールドを許容します。<code>additionalProperties: false</code> を指定したスキーマは厳格なままです。Glyph のレコードはデフォルトで厳格で、これは手書きのレコードでも使う、grep できる宣言側のマーカーと同じものです。レコードの意味は何も変わりません。"
     },
     {
       "id": "h-bea50ab0",
       "kind": "html",
       "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "tr": "",
-      "was_en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "was_tr": "ジェネリック型も検証されます。<code>Paginated&lt;T&gt;</code> には、型引数を受け取る <code>parse</code> を持つディスクリプタが付きます。<code>Paginated.parse&lt;User&gt;(body)</code> は <code>items</code> の各エントリを、存在だけでなく<em><code>User</code> として</em>検査し、<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> も同じように絞り込みます。これはモジュールの境界をまたいでも成り立ちます。<code>Paginated&lt;T&gt;</code> をあるファイルで定義し、別のファイルに <code>import</code> しても、そこでの <code>Paginated.parse&lt;User&gt;(body)</code> と <code>is Paginated&lt;User&gt;</code> は各要素を <code>User</code> として検査します。コンパイラは呼び出し箇所の型引数から要素ごとの検査を組み立てるので、ジェネリック型がどのファイルにあっても検証内容は変わりません。"
+      "tr": "ジェネリック型も検証されます。<code>Paginated&lt;T&gt;</code> には、型引数を受け取る <code>parse</code> を持つディスクリプタが付きます。<code>Paginated.parse&lt;User&gt;(body)</code> は <code>items</code> の各エントリを<em><code>User</code> として</em>検査し、<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> も同じように絞り込みます。これはモジュールの境界をまたいでも成り立ちます。<code>Paginated&lt;T&gt;</code> をあるファイルで定義し、別のファイルに <code>import</code> しても、そこでの <code>Paginated.parse&lt;User&gt;(body)</code> と <code>is Paginated&lt;User&gt;</code> は各要素を <code>User</code> として検査します。コンパイラは呼び出し箇所の型引数から要素ごとの検査を組み立てるので、ジェネリック型がどのファイルにあっても検証内容は変わりません。"
     },
     {
       "id": "h-983d8936",
       "kind": "html",
       "en": "Descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate. A type Glyph didn't emit can't promise runtime validation, so you opt in per package and commit the result.",
-      "tr": "",
-      "was_en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
-      "was_tr": "できないこと：ディスクリプタが対応するのは、ほとんどのペイロードを構成する形です。オブジェクト、プリミティブ、配列、参照、省略可能なフィールドと null 許容のフィールド、そして特定のインスタンス化をしたジェネリック型です。Glyph が生成していない型（import するだけの外部パッケージや <code>.d.ts</code>）は型検査されますが、生成するまではディスクリプタを持ちません。生成は今ではインストール済みのパッケージに対する 1 つのコマンド（<code>glyph gen dts &lt;package&gt;</code>。パッケージが export するトップレベルのインターフェースと型エイリアスが対象）で済みます。この境界は意図的なものです。Glyph が出力していない型は実行時の検証を約束できないので、パッケージごとにオプトインし、その結果はビルドのたびに作り出されるのではなく、コミットされて grep できます。"
+      "tr": "ディスクリプタが対応するのは、ほとんどのペイロードを構成する形です。オブジェクト、プリミティブ、配列、参照、省略可能なフィールドと null 許容のフィールド、そして特定のインスタンス化をしたジェネリック型です。Glyph が生成していない型（import するだけの外部パッケージや <code>.d.ts</code>）は型検査されますが、生成するまではディスクリプタを持ちません。生成は今ではインストール済みのパッケージに対する 1 つのコマンド（<code>glyph gen dts &lt;package&gt;</code>。パッケージが export するトップレベルのインターフェースと型エイリアスが対象）で済みます。この境界は意図的なものです。Glyph が出力していない型は実行時の検証を約束できないので、パッケージごとにオプトインし、その結果をコミットします。"
     },
     {
       "id": "h-babaa99b",
@@ -750,9 +728,7 @@
       "id": "h-8b5289f5",
       "kind": "html",
       "en": "A row read out of a database is untrusted in the same way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "tr": "",
-      "was_en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "was_tr": "データベースから読んだ行は、リクエストボディとまったく同じ意味で信頼できません。リクエストボディに使うのと同じ <code>.parse</code> で行を検証します。"
+      "tr": "データベースから読んだ行は、リクエストボディと同じ意味で信頼できません。リクエストボディに使うのと同じ <code>.parse</code> で行を検証します。"
     },
     {
       "id": "h-92b13790",
@@ -770,17 +746,13 @@
       "id": "h-82de5e70",
       "kind": "html",
       "en": "A row read out of a database is untrusted in the same way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "tr": "",
-      "was_en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "was_tr": "データベースから読んだ行は、リクエストボディとまったく同じ意味で信頼できません。データベースのスキーマとコードが想定する行の形は食い違うことがあり、キャスト（<code>row as Task</code>）はそれを覆い隠します。Node 組み込みの SQLite の上に作られた DB モジュール <code>std/sqlite</code> は、この点を徹底しています。クエリは <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> を返すので、まず検証しない限り行を <code>Task</code> として扱う方法はありません。"
+      "tr": "データベースから読んだ行は、リクエストボディと同じ意味で信頼できません。データベースのスキーマとコードが想定する行の形は食い違うことがあり、キャスト（<code>row as Task</code>）はそれを覆い隠します。Node 組み込みの SQLite の上に作られた DB モジュール <code>std/sqlite</code> は、この点を徹底しています。クエリは <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> を返すので、まず検証しない限り行を <code>Task</code> として扱う方法はありません。"
     },
     {
       "id": "h-8d2ae1fb",
       "kind": "html",
       "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you can read:",
-      "tr": "",
-      "was_en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
-      "was_tr": "これは本番に出がちなバグを検出します。SQLite には真偽値の型がないので、<code>done</code> 列は整数の <code>0</code> か <code>1</code> として返ってきます。行を <code>bool</code> のフィールドを持つレコードにキャストすると、<code>task.done === true</code> は黙って決して true になりません。Glyph では保存用の形とドメインの形は別の型で、その間の対応付けは目に見える 1 行です。"
+      "tr": "これはよく本番に出てしまうバグを検出します。SQLite には真偽値の型がないので、<code>done</code> 列は整数の <code>0</code> か <code>1</code> として返ってきます。行を <code>bool</code> のフィールドを持つレコードにキャストすると、<code>task.done === true</code> は黙って決して true になりません。Glyph では保存用の形とドメインの形は別の型で、その間の対応付けは読める 1 行です。"
     },
     {
       "id": "h-bdebab37",
@@ -990,9 +962,7 @@
       "id": "h-dbaace93",
       "kind": "html",
       "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
-      "tr": "",
-      "was_en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
-      "was_tr": "日付については、厳格さこそが機能のすべてで、それはパースの段階で終わります。<code>parse_iso</code> はエポックからのミリ秒を返すので、タイムスタンプと期間はどちらも <code>number</code> で、一方をもう一方に足すのを止めるものはありません。専用の日付型を入れるかどうかは今後の判断で、小さな判断ではありません。"
+      "tr": "日付については、厳格さはパースの段階で終わります。<code>parse_iso</code> はエポックからのミリ秒を返すので、タイムスタンプと期間はどちらも <code>number</code> で、一方をもう一方に足すのを止めるものはありません。専用の日付型はより大きな判断で、今後に残しています。"
     }
   ]
 }

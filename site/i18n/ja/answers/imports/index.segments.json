@@ -152,9 +152,7 @@
       "id": "h-94c67be5",
       "kind": "html",
       "en": "That gradual path is why Glyph targets TypeScript.",
-      "tr": "",
-      "was_en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
-      "was_tr": "新しいランタイムを出すのではなく TypeScript をターゲットにする理由は、この段階的な導入経路にあります。"
+      "tr": "Glyph が TypeScript をターゲットにする理由は、この段階的な導入経路にあります。"
     },
     {
       "id": "h-17e331ce",
@@ -172,9 +170,7 @@
       "id": "h-e0e82e6b",
       "kind": "html",
       "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's own types check your code and a wrong call is an error.",
-      "tr": "",
-      "was_en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
-      "was_tr": "<code>glyph build</code> がプロジェクトの <code>node_modules</code> を見つけて型チェッカーに渡すので、パッケージの本物の型があなたのコードを検査し、誤った呼び出しはちゃんとエラーになります。"
+      "tr": "<code>glyph build</code> がプロジェクトの <code>node_modules</code> を見つけて型チェッカーに渡します。そのためパッケージ自身の型があなたのコードを検査し、誤った呼び出しはエラーになります。"
     },
     {
       "id": "h-d3a4379a",
@@ -192,9 +188,7 @@
       "id": "h-a9304539",
       "kind": "html",
       "en": "<code>glyph run</code> executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "tr": "",
-      "was_en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "was_tr": "<code>glyph run</code> は同じプログラムをインストール済みの zod に対して実行するので、型チェックだけで終わりません。型チェッカーのためにパッケージを解決する設定項目 1 つが、ランタイムのための解決も兼ねています。"
+      "tr": "<code>glyph run</code> は同じプログラムをインストール済みの zod に対して実行します。型チェッカーのためにパッケージを解決する設定項目 1 つが、ランタイムのための解決も兼ねています。"
     },
     {
       "id": "h-6c15d6d3",
@@ -218,9 +212,7 @@
       "id": "h-23a59810",
       "kind": "html",
       "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "tr": "",
-      "was_en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "was_tr": "また、型だけの import ではなく、ライブラリの形を Glyph のファーストクラスの<em>検証される</em>型として扱いたい場合は、<code>glyph gen dts</code> が <code>.d.ts</code> から記述子付きの本物の型を生成します。<a href=\"/answers/typed-apis/\">API ごとにバリデータを手書きする必要があるか</a>を参照してください。"
+      "tr": "ライブラリの形を Glyph のファーストクラスの<em>検証される</em>型として扱いたい場合は、<code>glyph gen dts</code> が <code>.d.ts</code> から記述子付きの型を生成します。<a href=\"/answers/typed-apis/\">API ごとにバリデータを手書きする必要があるか</a>を参照してください。"
     },
     {
       "id": "h-2db57ff2",
@@ -244,9 +236,7 @@
       "id": "h-6a07a3f6",
       "kind": "html",
       "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but nothing validates it at run time. A value comes back <code>unknown</code> for you to narrow.",
-      "tr": "",
-      "was_en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
-      "was_tr": "Glyph がまだ書けないまれな TypeScript のイディオムには、範囲が限定され grep で見つけられる抜け道として <code>extern_ts(\"...\")</code> があります。<code>tsc</code> は検査しますが、正確に言えば、これは信頼の境界であって実行時に検証される境界ではありません（Glyph からは中身が見えず、値は <code>unknown</code> で返るので絞り込みが必要です）。"
+      "tr": "Glyph がまだ書けないまれな TypeScript のイディオムには、範囲が限定され grep で見つけられる抜け道として <code>extern_ts(\"...\")</code> があります。<code>tsc</code> は検査しますが、実行時には何も検証しません。値は <code>unknown</code> で返るので、自分で絞り込みます。"
     },
     {
       "id": "h-c137232f",
@@ -258,9 +248,7 @@
       "id": "h-7b71e2db",
       "kind": "html",
       "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "tr": "",
-      "was_en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "was_tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> はそのまま動きます。<code>typeof user_schema</code> は実在する値の参照に対する型クエリで（タイプミスは未解決の名前のエラーになります）、<code>z.infer&lt;...&gt;</code> は普通のメンバージェネリック型です。そのまま出力されて <code>tsc</code> が簡約するので、<code>u.name</code> は <code>string</code> になります。検証はスキーマ自身の <code>parse</code> が行い、これは zod 本来の動き方です。"
+      "tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> はそのまま動きます。<code>typeof user_schema</code> は値の参照に対する型クエリで（タイプミスは未解決の名前のエラーになります）、<code>z.infer&lt;...&gt;</code> は普通のメンバージェネリック型です。そのまま出力されて <code>tsc</code> が簡約するので、<code>u.name</code> は <code>string</code> になります。検証はスキーマ自身の <code>parse</code> が行い、これは zod 本来の動き方です。"
     },
     {
       "id": "h-933fdf8a",
@@ -272,9 +260,7 @@
       "id": "h-447b12c8",
       "kind": "html",
       "en": "Sometimes the escape hatch has to be runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "tr": "",
-      "was_en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "was_tr": "抜け道として必要なのが型や式ではなく、実際のランタイムコードのこともあります。node のストリームのループ、<code>new Promise</code>、ワーカースレッドなどです。その <code>.ts</code> を <code>&lt;src&gt;/extern/</code> の下に置き、<code>import extern/&lt;name&gt;</code> で参照します。"
+      "tr": "抜け道がランタイムコードでなければならないこともあります。node のストリームのループ、<code>new Promise</code>、ワーカースレッドなどです。その <code>.ts</code> を <code>&lt;src&gt;/extern/</code> の下に置き、<code>import extern/&lt;name&gt;</code> で参照します。"
     },
     {
       "id": "h-fa79d5b6",
@@ -310,9 +296,7 @@
       "id": "h-bbb82ec3",
       "kind": "html",
       "en": "The bundled node declarations carry the async half of <code>child_process</code> too, so a tool that reports a long command's output while it runs can be written in Glyph:",
-      "tr": "",
-      "was_en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
-      "was_tr": "同梱の node 宣言には、ブロッキングな方だけでなく <code>child_process</code> の非同期な方も含まれています。そのため、長いコマンドの出力を実行中に表示するツールは、extern ではなく Glyph で書けます。"
+      "tr": "同梱の node 宣言には <code>child_process</code> の非同期な方も含まれています。そのため、長いコマンドの出力を実行中に表示するツールを Glyph で書けます。"
     },
     {
       "id": "h-dd6cd86b",
@@ -324,9 +308,7 @@
       "id": "h-f708dc63",
       "kind": "html",
       "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings:",
-      "tr": "",
-      "was_en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
-      "was_tr": "オーバーロードは <code>@types/node</code> に従うので、単純な <code>spawn(command, args)</code> ではパイプが非 null で返り、<code>stdio</code> を渡すと null になりうる型になります。<code>stdio: \"inherit\"</code> の後で <code>child.stdout</code> を読むと、ここでは <code>TS18047</code>、本物の型定義でも <code>TS18047</code> になります。同じ値について 2 つの異なる説明が出ることはありません。"
+      "tr": "オーバーロードは <code>@types/node</code> に従います。そのため、単純な <code>spawn(command, args)</code> ではパイプが非 null で返り、<code>stdio</code> を渡すと null になりうる型になります。<code>stdio: \"inherit\"</code> の後で <code>child.stdout</code> を読むと、ここでは <code>TS18047</code>、本物の型定義でも <code>TS18047</code> になります。"
     },
     {
       "id": "h-9dde8adf",
@@ -356,17 +338,13 @@
       "id": "h-54aa3e70",
       "kind": "html",
       "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by its contents.",
-      "tr": "",
-      "was_en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
-      "was_tr": "1 つ編集しても、名前を変えても、追加しても、削除しても、次の実行で再ビルドされ <code>tsc</code> が再実行されます。シンボリックリンクのシムはたどられるので、ソースツリーの外に置いた <code>.ts</code> も実際の内容でハッシュされます。"
+      "tr": "1 つ編集しても、名前を変えても、追加しても、削除しても、次の実行で再ビルドされ <code>tsc</code> が再実行されます。シンボリックリンクのシムはたどられるので、ソースツリーの外に置いた <code>.ts</code> もその内容でハッシュされます。"
     },
     {
       "id": "h-4bdbca91",
       "kind": "html",
       "en": "That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "tr": "",
-      "was_en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "was_tr": "これがあるので、両方のファイルがそれぞれ型のコピーを宣言するのではなく、シムが型を持てます。シムから形を export し、Glyph モジュールでそれを import すれば、コンパイラが実行のたびに両者を一致させます。"
+      "tr": "これがあるので、両方のファイルが共有する型をシムが持てます。シムから形を export し、Glyph モジュールでそれを import すれば、コンパイラが実行のたびに両者を一致させます。"
     },
     {
       "id": "h-5523ccd7",
@@ -396,9 +374,7 @@
       "id": "h-9416aa93",
       "kind": "html",
       "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.",
-      "tr": "",
-      "was_en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
-      "was_tr": "データベースやメッセージングのクライアントの多くはクラスベースです。<code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code> のように書きます。Glyph の <code>new</code> はまさにこのためにあります。"
+      "tr": "データベースやメッセージングのクライアントの多くはクラスベースです。<code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code> のように書きます。Glyph にはこのための <code>new</code> があります。"
     },
     {
       "id": "h-89f59f10",
@@ -416,9 +392,7 @@
       "id": "h-b2c1ba9e",
       "kind": "html",
       "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.",
-      "tr": "",
-      "was_en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
-      "was_tr": "TypeScript の <code>new</code> をそのまま出力し、<code>tsc</code> がパッケージの本物のコンストラクタに対して検査するので、誤った引数はちゃんとエラーになり、未定義の呼び出し先は名前で検出されます。"
+      "tr": "TypeScript の <code>new</code> をそのまま出力し、<code>tsc</code> がパッケージ自身のコンストラクタに対して検査します。そのため誤った引数はエラーになり、未定義の呼び出し先は名前で検出されます。"
     },
     {
       "id": "h-bdcee871",

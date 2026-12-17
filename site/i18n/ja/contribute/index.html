@@ -1,7 +1,7 @@
 ---
 title: コントリビュート · コンパイラの作りと貢献の方法 · Glyph
 description: Glyph のコンパイラの作り（Rust のワークスペース：字句解析、構文解析、名前解決、型検査、出力）、ビルドとテストの方法、Issue とプルリクエストの扱い。
-source_hash: 98fd22506cb2f943
+source_hash: 885b9073547cb1d3
 next_steps: |
   次に読むもの
   ここから始める | https://github.com/chadetov/glyph | github | リポジトリ | ソースコード、Issue、ディスカッション、リリース。 | GitHub で開く
@@ -43,7 +43,7 @@ next_steps: |
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>：レイアウトは 1 通りだけ、コメントを保持し、冪等</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">言語サーバーと MCP サーバー。1 つの解析層を共有する</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does"><code>glyph</code> バイナリとすべてのサブコマンド</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">WebAssembly 版のコンパイラ。Playground を動かしている</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">WebAssembly 版のコンパイラ。<a href="/playground/">Playground</a> を動かしている</td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">スタブ。テストは代わりに出力器と <code>tsx</code> を通して実行する</td></tr>
           </tbody>
         </table>
@@ -56,7 +56,7 @@ next_steps: |
 
         <h2 class="block-label">ビルドとテスト</h2>
         <p>
-          Rust 1.95 が <code>rust-toolchain.toml</code> で固定されています。一部のテストは <code>tsc</code> と <code>tsx</code> を呼び出すので、これらもインストールしてください。CI は警告をエラーとして clippy を実行しますが、<code>cargo build</code> も <code>cargo test</code> も clippy を実行しないので、push する前にスクリプトを実行してください。
+          Rust 1.95 が <code>rust-toolchain.toml</code> で固定されています。一部のテストは <code>tsc</code> と <code>tsx</code> を呼び出すので、これらもインストールしてください。CI は警告をエラーとして clippy を実行します。<code>cargo build</code> と <code>cargo test</code> は clippy を実行しないので、push する前にスクリプトを実行してください。
         </p>
       </div>
 
@@ -79,7 +79,7 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
 
         <h2 class="block-label">予定されていること、壊れていること</h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> はリリースのロードマップで、リリース済みの各バージョンで何をしたか、次のリリースが何のためのものかが書かれています。<a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> は穴の台帳で、実際のアプリを作る中で見つかった制約がすべて、番号（<code>G</code> と数字）と状態の印付きで並んでいます。再現コードのある未解決の穴は、始めるのにちょうどよい場所です。
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> はリリースのロードマップで、リリース済みの各バージョンで何をしたか、次のリリースが何のためのものかが書かれています。<a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> は穴の台帳で、アプリを作る中で見つかった制約がすべて、番号（<code>G</code> と数字）と状態の印付きで並んでいます。再現コードのある未解決の穴は、始めるのにちょうどよい場所です。
         </p>
 
         <h2 class="block-label">Issue とプルリクエスト</h2>

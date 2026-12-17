@@ -32,9 +32,7 @@
       "id": "h-099e8e64",
       "kind": "html",
       "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "",
-      "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "was_tr": "エージェントが気づかれずに壊すことはできないと言う言語は、その主張に対してテストされなければなりません。私たちは、懐疑的なエンジニア（不満を抱えた React 開発者、へそ曲がりのバックエンド開発者、安全性を突く攻撃者）を演じる AI エージェントを動かし、アプリを作らせて保証を壊そうとさせます。そして見つかったものを修正するか、未解決の穴として記録します。そのループと、そこで見つかったものを紹介します。"
+      "tr": "エージェントが気づかれずに壊すことはできないと言う言語は、その主張に対してテストされなければなりません。私たちは、懐疑的なエンジニアを演じる AI エージェントを動かしています。不満を抱えた React 開発者、へそ曲がりのバックエンド開発者、安全性を突く攻撃者です。彼らはアプリを作り、保証を壊そうとします。見つかったものは修正するか、未解決の穴として記録します。そのループと、そこで見つかったものを紹介します。"
     },
     {
       "id": "h-26b9b9ba",
@@ -46,17 +44,13 @@
       "id": "h-bb77f1b6",
       "kind": "html",
       "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "",
-      "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "was_tr": "各ケースは 2 つのファイルです。<code>tsc --strict</code> で問題なく型検査を通る <code>.ts</code> と、コンパイルできない同じ内容の Glyph のプログラムです。ビルドのゲートである <code>scripts/check_catches.py</code> がすべてを再実行し、どちらかが期待どおりに動かなくなると失敗するので、保証が気づかないうちに消えればビルドも止まります。表には、<a href=\"/catches/\">検出できるもののページ</a>にある TypeScript のケース {{catches:count}} 件のうち、このように拒否される {{catches:refused}} 件を載せています。残りは、Glyph がデータの到着時に検査するもの、警告するもの、実行時に止めるもので、そのページに載っています。{{catches:breakdown}}"
+      "tr": "各ケースは 2 つのファイルです。<code>tsc --strict</code> で問題なく型検査を通る <code>.ts</code> と、コンパイルできない同じ内容の Glyph のプログラムです。ビルドのゲートである <code>scripts/check_catches.py</code> がすべてを再実行し、どちらかが期待どおりに動かなくなると失敗します。保証が気づかないうちに消えれば、ビルドも止まります。表には、<a href=\"/catches/\">検出できるもののページ</a>にある TypeScript のケース {{catches:count}} 件のうち、このように拒否される {{catches:refused}} 件を載せています。残りはそのページにあります。Glyph がデータの到着時に検査するもの、警告するもの、実行時に止めるものです。{{catches:breakdown}}"
     },
     {
       "id": "h-83a4ad78",
       "kind": "html",
       "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
-      "tr": "",
-      "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
-      "was_tr": "TypeScript でも検出できると判明したケースや、2 つのファイルが同じプログラムになっていなかったケースは、手加減して残すのではなく削除しました。<code>catches/README.md</code> にそれぞれとその理由を載せています。"
+      "tr": "TypeScript でも検出できると判明したケースや、2 つのファイルが同じプログラムになっていなかったケースは削除しました。<code>catches/README.md</code> にそれぞれとその理由を載せています。"
     },
     {
       "id": "h-c3a6a081",
@@ -338,9 +332,7 @@
       "id": "h-3dd554df",
       "kind": "html",
       "en": "Small things that made a bad first impression.",
-      "tr": "",
-      "was_en": "The small things that made a bad first impression, none of which served any purpose.",
-      "was_tr": "第一印象を悪くしていた小さなことで、どれも何の役にも立っていなかったものです。"
+      "tr": "第一印象を悪くしていた小さなこと。"
     },
     {
       "id": "h-914bb39e",
@@ -400,9 +392,7 @@
       "id": "h-7db96984",
       "kind": "html",
       "en": "These are known, and each one is tracked.",
-      "tr": "",
-      "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
-      "was_tr": "堅牢化とは、終わっていないものを明らかにすることでもあります。これらは隠さずに把握し、追跡しています。"
+      "tr": "これらは把握済みで、どれも追跡しています。"
     },
     {
       "id": "h-e750b9a3",

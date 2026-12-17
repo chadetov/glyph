@@ -1,7 +1,7 @@
 ---
 title: Q&A · エンジニアが Glyph について聞くこと · Glyph
 description: エンジニアが Glyph について聞くことへの具体的な回答です。気づかない破損を何が防ぐか、React と npm、ツールを揃えた TypeScript ではなぜ駄目か、本番でのデバッグについて。
-source_hash: 1265c3636f4c1daf
+source_hash: 167c9cf0dc71e92d
 ---
       <header class="page-hero">
         <p class="eyebrow">Q&A</p>
@@ -56,7 +56,7 @@ source_hash: 1265c3636f4c1daf
           <a class="a-card" href="/answers/web-serving/"><span class="n">18</span><span class="q">Web ページを配信できるのか、それとも JSON API だけなのか</span><p>HTML、リダイレクト、レスポンスヘッダー、フォームの POST を、サーバーを手書きせずに扱えます。</p></a>
           <a class="a-card" href="/answers/interactive-cli/"><span class="n">19</span><span class="q">人が入力するプログラムは書けるか</span><p><code>io.read_line</code> は stdin が閉じるのを待たずに、1 行届くたびに応答します。だから REPL やゲームループが動きます。</p></a>
           <a class="a-card" href="/answers/long-running/"><span class="n">20</span><span class="q">サーバーは書けるのか、それともプロセスはすぐ終了するのか</span><p><code>main</code> は準備をして return します。ソケットやタイマーが残っている間はプロセスが動き続けます。Node と同じルールです。</p></a>
-          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">バイナリデータは扱えるのか、それとも何でも文字列なのか</span><p><code>std/bytes</code> はオクテットの列です。コーデックは不正な入力を読み飛ばさずに拒否し、HMAC は本物の鍵を受け取ります。</p></a>
+          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">バイナリデータは扱えるのか、それとも何でも文字列なのか</span><p><code>std/bytes</code> はオクテットの列です。コーデックは不正な入力を読み飛ばさずに拒否し、HMAC は生の鍵を受け取ります。</p></a>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ source_hash: 1265c3636f4c1daf
         <p class="ans-group-sub">何かがおかしいときに見えるもの。エディタからオンコール対応まで。</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/tooling/"><span class="n">27</span><span class="q">エディタ、デバッグ、エラーの使い勝手はどうですか？</span><p>どの LSP 対応エディタでも使える言語サーバーと、修正方法を示す安定したコード付きのエラーがあります。</p></a>
-          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">tsc が検出するものを、なぜ Glyph はより早く検出するのか</span><p><code>await</code> の文脈、値のない <code>match</code> のアーム、<code>mut</code> の付け忘れを、出力された TypeScript ではなくソースコードに対して報告します。</p></a>
+          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">tsc が検出するものを、なぜ Glyph はより早く検出するのか</span><p><code>await</code> の文脈、値のない <code>match</code> のアーム、<code>mut</code> の付け忘れを、ソースコードに対して報告します。</p></a>
           <a class="a-card" href="/answers/parse-errors/"><span class="n">29</span><span class="q">パースが失敗したとき、その理由はわかるのか</span><p>どのフィールドか、どのルールに違反したか、違反した <code>where</code> 述語、そして分岐に使える <code>code</code> がわかります。</p></a>
           <a class="a-card" href="/answers/debugging/"><span class="n">30</span><span class="q">深夜 3 時に本番で壊れたとき、オンコール担当には何が見えるのか</span><p>自分のものとして読める TS、<code>.glyph</code> に戻るソースマップ、そして <code>build</code> と同じ内容を報告する <code>run</code> です。</p></a>
         </div>

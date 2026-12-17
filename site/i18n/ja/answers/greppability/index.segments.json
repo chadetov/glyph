@@ -152,9 +152,7 @@
       "id": "h-8bb18bc5",
       "kind": "html",
       "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
-      "tr": "",
-      "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
-      "was_tr": "オブジェクトリテラルの省略記法も、コンポーネントを宣言する 2 つ目の方法も、曖昧さを解消しなければならないオーバーロードされた構文もありません。書き方が少ないのは本当に制約ですが、それが狙いです。それがあるからこそ、エージェントの検索も、あなたの検索も信頼できます。"
+      "tr": "オブジェクトリテラルの省略記法も、コンポーネントを宣言する 2 つ目の方法も、曖昧さを解消しなければならないオーバーロードされた構文もありません。書き方が少ないのは制約です。それがあるから、エージェントの検索も、あなたの検索も信頼できます。"
     },
     {
       "id": "h-127e49f1",

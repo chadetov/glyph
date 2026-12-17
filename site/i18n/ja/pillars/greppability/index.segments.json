@@ -56,9 +56,7 @@
       "id": "h-d02b992b",
       "kind": "html",
       "en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition without an index or a language server.",
-      "tr": "",
-      "was_en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition, always, with no index, no language server, and no luck required.",
-      "was_tr": "<strong>1 つの名前、1 つの場所。</strong>すべてのシンボルは、宣言された場所でちょうど 1 つの構文上の形を持ちます。そのため、インデックスも言語サーバーも運も必要なく、普通の <code>grep</code> で必ず定義が見つかります。"
+      "tr": "<strong>1 つの名前、1 つの場所。</strong>すべてのシンボルは、宣言された場所でちょうど 1 つの構文上の形を持ちます。そのため、インデックスも言語サーバーもなしに、普通の <code>grep</code> で定義が見つかります。"
     },
     {
       "id": "h-e3252323",
@@ -154,9 +152,7 @@
       "id": "h-ce8a008e",
       "kind": "html",
       "en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything lives.",
-      "tr": "",
-      "was_en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything actually lives.",
-      "was_tr": "この言語には、1 つのシンボルを多くの場所に散らばらせる方法がいくつもあります。オーバーロードは関数を複数のシグネチャに分け、デコレータは関数を別の何かで包み、<code>namespace</code> と <code>interface</code> のマージは型を複数のファイルに散らし、<code>declare module</code> は自分のものではないコードを拡張し、バレルファイルの <code>index.ts</code> はすべてを再エクスポートするので、インポート元のパスに実体があるとは限りません。"
+      "tr": "この言語には、1 つのシンボルを多くの場所に散らばらせる方法がいくつもあります。オーバーロードは関数を複数のシグネチャに分けます。デコレータは関数を別の何かで包みます。<code>namespace</code> と <code>interface</code> のマージは型を複数のファイルに散らします。<code>declare module</code> は自分のものではないコードを拡張します。バレルファイルの <code>index.ts</code> はすべてを再エクスポートするので、インポート元のパスに実体はありません。"
     },
     {
       "id": "h-58f30961",
@@ -168,9 +164,7 @@
       "id": "h-b5393079",
       "kind": "html",
       "en": "Glyph removes them, so search in Glyph is reliable.",
-      "tr": "",
-      "was_en": "Glyph removes them. The result is a language where search is a reliable primitive, not a heuristic.",
-      "was_tr": "Glyph はこれらを取り除きます。その結果、検索が経験則ではなく信頼できる基本操作になる言語になります。"
+      "tr": "Glyph はこれらを取り除くので、Glyph での検索は信頼できます。"
     },
     {
       "id": "h-e0bad820",
@@ -218,9 +212,7 @@
       "id": "h-5afb7456",
       "kind": "html",
       "en": "So an import names the module the symbol lives in: the path <em>is</em> the address.",
-      "tr": "",
-      "was_en": "So an import names the module the symbol actually lives in: the path <em>is</em> the address.",
-      "was_tr": "そのためインポートは、シンボルが実際にあるモジュールを指します。パスが<em>そのまま</em>アドレスです。"
+      "tr": "そのためインポートは、シンボルがあるモジュールを指します。パスが<em>そのまま</em>アドレスです。"
     },
     {
       "id": "h-6c9d2ede",
@@ -250,25 +242,19 @@
       "id": "h-42629f63",
       "kind": "html",
       "en": "Greppability covers <em>effects</em> as well as definitions. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "tr": "",
-      "was_en": "Greppability isn't only about finding definitions, it's about finding <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "was_tr": "grep しやすさは定義を見つけることだけではなく、<em>作用</em>を見つけることでもあります。共有状態は <code>std/store</code> に置かれ、それへの変更はすべて文字どおりの <code>.set(</code> か <code>.update(</code> の呼び出しです。"
+      "tr": "grep しやすさは定義だけでなく<em>作用</em>にも及びます。共有状態は <code>std/store</code> に置かれ、それへの変更はすべて文字どおりの <code>.set(</code> か <code>.update(</code> の呼び出しです。"
     },
     {
       "id": "h-4d7f59ac",
       "kind": "html",
       "en": "So one search enumerates the entire write-surface of a piece of state.",
-      "tr": "",
-      "was_en": "So one search enumerates the entire write-surface of a piece of state, instead of hunting for assignments scattered through the file.",
-      "was_tr": "そのため、ファイル中に散らばった代入を探し回る代わりに、1 回の検索でその状態に書き込む箇所をすべて列挙できます。"
+      "tr": "そのため、1 回の検索でその状態に書き込む箇所をすべて列挙できます。"
     },
     {
       "id": "h-bc878410",
       "kind": "html",
       "en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer.",
-      "tr": "",
-      "was_en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer, not a lead.",
-      "was_tr": "コードベースが grep しやすいのは、<strong>テキストがその構造について真実を語っているとき</strong>です。ここでの制約（名前ごとに 1 つの形、再エクスポートなし、マージなし）はすべて、検索が手がかりではなく答えを返すためにあります。"
+      "tr": "コードベースが grep しやすいのは、<strong>テキストがその構造について真実を語っているとき</strong>です。ここでの制約（名前ごとに 1 つの形、再エクスポートなし、マージなし）はすべて、検索が答えを返すためにあります。"
     },
     {
       "id": "h-71727b66",
@@ -280,17 +266,13 @@
       "id": "h-070e1cdf",
       "kind": "html",
       "en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were looking for, and how many steps does it take an agent to reach a definition?",
-      "tr": "",
-      "was_en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were actually looking for, and how many steps does it take an agent to reach a definition?",
-      "was_tr": "この主張を測れる形にすると、精度になります。あるシンボルについて、普通の grep のヒットのうち本当に探していたものの割合はどれくらいか、エージェントが定義にたどり着くまでに何ステップかかるか、です。"
+      "tr": "この主張を測れる形にすると、精度になります。あるシンボルについて、普通の grep のヒットのうち探していたものの割合はどれくらいか、エージェントが定義にたどり着くまでに何ステップかかるか、です。"
     },
     {
       "id": "h-ca24877a",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a Glyph codebase to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder, it fills in with real numbers once there's a real codebase to measure.",
-      "was_tr": "Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダです。測定できる実際のコードベースができたら、実際の数値で埋まります。"
+      "tr": "Glyph はまだ実運用で使われていません。測定できる Glyph のコードベースができるまで、下のグラフはプレースホルダです。"
     },
     {
       "id": "h-22a29cf4",
@@ -326,17 +308,13 @@
       "id": "h-3d23e2d3",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish grep precision and steps-to-definition here once a Glyph codebase in production use exists, whatever the numbers turn out to be.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as one exists, and publish the numbers here whatever they turn out to be.",
-      "was_tr": "<span class=\"h\">まだ測定していません</span> 実際の Glyph のコードベースができ次第、grep の精度と定義までのステップ数を報告し、結果がどうであれ数値をここに公開します。"
+      "tr": "<span class=\"h\">まだ測定していません</span> 実運用されている Glyph のコードベースができ次第、grep の精度と定義までのステップ数をここに公開します。数値がどうであれ公開します。"
     },
     {
       "id": "h-2b022bd6",
       "kind": "html",
       "en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate the repo by reading it.",
-      "tr": "",
-      "was_en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate by reading, the way the repo actually is.",
-      "was_tr": "この効果は、規模と自律性が増すほど大きくなります。人間はコードベースの隠れ場所を覚えていきますが、何も知らずに始めるエージェントはそうではありません。grep しやすさがあるから、ツール（や新しいチームメンバー）は、リポジトリの実際の姿のとおりに読んで移動できます。"
+      "tr": "この効果は、規模と自律性が増すほど大きくなります。人間はコードベースの隠れ場所を覚えていきますが、何も知らずに始めるエージェントはそうではありません。grep しやすさがあるから、ツール（や新しいチームメンバー）はリポジトリを読んで移動できます。"
     },
     {
       "id": "h-1ee9e785",

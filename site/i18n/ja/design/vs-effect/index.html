@@ -1,7 +1,7 @@
 ---
 title: Glyph と Effect · ライブラリと言語の比較 · Glyph
 description: Effect は型付きのエラーと大きなエコシステムを持つ TypeScript のライブラリで、Glyph は TypeScript にコンパイルされる言語です。それぞれが優れている点を、コードとともに示します。
-source_hash: f62ac4a8fc9859e6
+source_hash: 031a8860edb75775
 next_steps: |
   次に読むもの
   おすすめ | /catches/ | catches | Glyph が拒否するもの | 各ケースを <code>tsc --strict</code> と Glyph の両方で検証しています。 | 検出できるものを見る
@@ -113,7 +113,7 @@ pub fn quiet() -&gt; number {
       <div class="detail">
         <h2 class="block-label">ライブラリにはできず、Glyph にできること</h2>
         <p>
-          何を書けるかを決めるのは言語です。Glyph には <code>any</code> も、キャストも、非 null アサーションも、エラーを黙らせるコメントもなく、ユニオンに対する <code>match</code> はすべてのケースを扱わなければなりません。レコードとユニオンは宣言から生成された実行時の検査を持つので、<code>json.parse&lt;User&gt;(body)</code> は検証を行います。Effect の Schema も 1 つの記述から型を導出するので（<a href="https://effect.website/docs/schema/introduction/">その紹介ページ</a>の <code>Schema.Schema.Type&lt;typeof Person&gt;</code>）、そこでも型とバリデータがずれることはありません。違うのは、TypeScript にはコードベースにそれを使わせる仕組みが何もないことです。コンパイラはまた、変更が何を壊すかといったプログラムについての質問に、<a href="/agents/">MCP やコマンドラインを通じて</a>エージェントのために答えます。
+          何を書けるかを決めるのは言語です。Glyph には <code>any</code> も、キャストも、非 null アサーションも、エラーを黙らせるコメントもありません。ユニオンに対する <code>match</code> はすべてのケースを扱わなければなりません。レコードとユニオンは宣言から生成された実行時の検査を持つので、<code>json.parse&lt;User&gt;(body)</code> は検証を行います。Effect の Schema も 1 つの記述から型を導出するので（<a href="https://effect.website/docs/schema/introduction/">その紹介ページ</a>の <code>Schema.Schema.Type&lt;typeof Person&gt;</code>）、そこでも型とバリデータは揃ったままです。違うのは、TypeScript にはコードベースにそれを使わせる仕組みが何もないことです。コンパイラはまた、変更が何を壊すかといったプログラムについての質問に、<a href="/agents/">MCP やコマンドラインを通じて</a>エージェントのために答えます。
         </p>
         <p>
           このページでは Glyph のモジュールの中から Effect を使うことは試していないので、両者を組み合わせることについては何も主張しません。

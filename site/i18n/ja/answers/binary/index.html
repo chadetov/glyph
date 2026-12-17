@@ -1,7 +1,7 @@
 ---
 title: バイナリデータは扱えるのか、それとも何でも文字列なのか · Glyph
 description: std/bytes は Glyph に不変のバイト列を提供します。不正な入力を拒否する hex、base64、base32 のコーデックに加え、バイト列でのファイル I/O と HMAC もあります。
-source_hash: 9c826f87f489e8d4
+source_hash: 383dbad00e1a5e0f
 prev: /answers/long-running/ | &larr; 前へ | サーバーは書けるのか、それともプロセスはすぐ終了するのか
 next: /answers/impact/ | 次へ &rarr; | 変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？
 ---
@@ -61,7 +61,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">なぜ重要か<a class="ak-anchor" href="#why-it-matters" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        0.1.78 までは、標準ライブラリの境界はすべて文字列を受け取って文字列を返していたので、PNG は読めず、HMAC に本当の鍵を渡すこともできませんでした。別々に書かれた 2 つのアプリケーション、PNG リーダーと認証システムが、同じ週にそこで止まりました。どちらも言語の中では回避できませんでした。
+        0.1.78 までは、標準ライブラリの境界はすべて文字列を受け取って文字列を返していました。そのため PNG は読めず、HMAC に生の鍵を渡すこともできませんでした。別々に書かれた 2 つのアプリケーション、PNG リーダーと認証システムが、同じ週にそこで止まりました。どちらも言語の中では回避できませんでした。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>テキストとして読んだファイル</b>PNG の先頭バイトは <code>0x89</code> で、これ単体では有効な UTF-8 ではありません。このファイルをテキストとして読むと、デコーダが解釈できないバイトはすべて U+FFFD になります。プログラムが目にする前にファイルは壊れていて、エラーを報告するものは何もありません。</li>
@@ -107,11 +107,11 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
 
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">各コーデックが拒否するもの</span></summary><div class="body">
         <p>
-          どのコーデックも <code>Buffer</code> に任せずに自前で書いてあります。そのため hex、base64、base64url、base32 はどれも、アルファベット外の文字、1 バイトをエンコードするには短すぎる末尾のグループ、データの終わりを越えるビットを持つ最後の文字を拒否します。<code>to_text</code> は走査して、有効な UTF-8 シーケンスの一部になりえない最初のバイトを見つけるので、判定だけでなく位置がわかります。<code>from_array</code> も同じ理由で 0..255 の範囲外を拒否します。黙って <code>&amp; 0xff</code> をかけると、256 が 0 になり、タイポがデータになってしまうからです。
+          どのコーデックも自前で書いてあります。そのため hex、base64、base64url、base32 はどれも、アルファベット外の文字、1 バイトをエンコードするには短すぎる末尾のグループ、データの終わりを越えるビットを持つ最後の文字を拒否します。<code>to_text</code> は走査して、有効な UTF-8 シーケンスの一部になりえない最初のバイトを見つけるので、位置がわかります。<code>from_array</code> も同じ理由で 0..255 の範囲外を拒否します。黙って <code>&amp; 0xff</code> をかけると、256 が 0 になり、タイポがデータになります。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        コーデックを自前で書いたことで、狙っていなかった利点も得られました。このモジュールはホスト API を一切使わず、使うのは <code>Uint8Array</code>、<code>TextEncoder</code>、<code>TextDecoder</code> だけです。そのため <code>std/bytes</code> だけを使うバンドルは Web Worker でも動きます。
+        コーデックを自前で書いたことには副次的な利点がありました。このモジュールはホスト API を一切使わず、使うのは <code>Uint8Array</code>、<code>TextEncoder</code>、<code>TextDecoder</code> だけです。そのため <code>std/bytes</code> だけを使うバンドルは Web Worker でも動きます。
       </p></div>
 
       <h2 class="ak-h" id="which-hmac-you-pick-changes-the-answer">どの HMAC を選ぶかで答えが変わる<a class="ak-anchor" href="#which-hmac-you-pick-changes-the-answer" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -148,7 +148,7 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">16 進リテラルはまだパースできないので、10 進で書いた 256 要素の CRC32 テーブルは読みにくくなります。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/websocket</code> はまだバイナリフレームを UTF-8 テキストとしてデコードします。必要だった型はもう存在するので、フレームが次の対応対象です。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">また <code>std/encoding</code> にある古い文字列から文字列への関数 6 つは、不正な入力に対して今も黙ったままなので、正しくなければならない処理には <code>std/bytes</code> のコーデックを使ってください。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">コーデックは node の <code>Buffer</code> に任せずに TypeScript で書かれています。それが Web Worker で動く理由ですが、1 メガバイトのデータではプラットフォームのものより 1 倍から 35 倍遅くなります。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">コーデックは node の <code>Buffer</code> を使わずに TypeScript で書かれているので、Web Worker で動きます。1 メガバイトのデータでは、プラットフォームのものより 1 倍から 35 倍遅くなります。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">鍵やトークンのエンコードなら、どちらを使っても測れるほどのコストはかかりません。数十メガバイトを扱うなら、パフォーマンスガイドに表があります。</span></span></li>
           </ul>
         </section>

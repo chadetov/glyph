@@ -80,9 +80,7 @@
       "id": "h-ea85aa7b",
       "kind": "html",
       "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "",
-      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "was_tr": "<span>同じ編集、3 つの箇所、3 つの判定。それぞれの <code>because</code> はカテゴリのラベルではなく、コンパイラが実際に出す文です。</span>"
+      "tr": "<span>同じ編集、3 つの箇所、3 つの判定。それぞれの <code>because</code> は、コンパイラが出す文です。</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -220,9 +218,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "",
-      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "was_tr": "変更の指定は必須です。判定は編集についての事実だからです。編集を指定しなければ、すべての箇所が結果ではなく単なる参照として返ってきてしまいます。答えには、エンティティ、変更、そして <code>impact</code> のリストが含まれます。箇所ごとに 1 エントリで、それぞれに所属する宣言、<code>relation</code>、<code>verdict</code>、<code>because</code>、そして該当するものがちょうど 1 つあればコンパイラが出す診断コードが入ります。"
+      "tr": "変更の指定は必須です。判定は編集についての事実だからです。編集を指定しなければ、すべての箇所が単なる参照として返ってきます。答えには、エンティティ、変更、<code>impact</code> のリストが含まれます。箇所ごとに 1 エントリで、それぞれに所属する宣言、<code>relation</code>、<code>verdict</code>、<code>because</code>、そして該当するものがちょうど 1 つあればコンパイラが出す診断コードが入ります。"
     },
     {
       "id": "h-ef9faf49",
@@ -288,9 +284,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "",
-      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "was_tr": "インデックスされない使い方もあり、答えはそれを黙って省かずに名前を挙げます。テストの中のフィールド読み出しや <code>match</code> がその 1 つです（G547）。フィールドのインデックスはチェッカーがプログラムに対して書き出すもので、チェッカーはテストを型付けしません。それでも名前を変えたフィールドは、ビルドがテストを実行したときに失敗させます。レコードのフィールドに入れた関数、引数として渡した関数、インターフェースのメソッド経由の呼び出しも同様で、npm のコードからのコールバックもそうです。その経路でしか変更に届かないテストはリストに出ません。"
+      "tr": "インデックスされない使い方もあり、答えはその名前を挙げます。テストの中のフィールド読み出しや <code>match</code> がその 1 つです（G547）。フィールドのインデックスはチェッカーがプログラムに対して書き出すもので、チェッカーはテストを型付けしません。名前を変えたフィールドは、ビルドがテストを実行したときに今もテストを失敗させます。レコードのフィールドに入れた関数、引数として渡した関数、インターフェースのメソッド経由の呼び出しも同様で、npm のコードからのコールバックもそうです。その経路でしか変更に届かないテストはリストに出ません。"
     },
     {
       "id": "h-ed0c982f",
@@ -308,9 +302,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "",
-      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "was_tr": "<b>ビルドで確かめる</b>実際にバリアントを追加すると、コンパイラはちょうど 8 件の <code>E0200</code> を、予測どおりの 8 か所で報告し、<code>ABSORBS</code> の 2 か所については前後どちらでも何も言いません。"
+      "tr": "<b>ビルドで確かめる</b>バリアントを追加すると、コンパイラはちょうど 8 件の <code>E0200</code> を、予測どおりの 8 か所で報告します。<code>ABSORBS</code> の 2 か所については前後どちらでも何も言いません。"
     },
     {
       "id": "h-44f82082",
@@ -406,17 +398,13 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "was_tr": "深さ 2 を求めると、代わりに正確な質問を示す <code>next_query</code> 付きで答えが返る"
+      "tr": "深さ 2 を求めると、次の質問を示す <code>next_query</code> 付きで答えが返る"
     },
     {
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "was_tr": "深さ 2 を求めると、代わりに正確な質問を示す <code>next_query</code> 付きで答えが返ります。2 ホップ目に必要なのは誰かが 1 つ目の箇所に施す修正であり、その修正はまだ存在しないからです。"
+      "tr": "深さ 2 を求めると、次の質問を示す <code>next_query</code> 付きで答えが返ります。2 ホップ目に必要なのは誰かが 1 つ目の箇所に施す修正であり、その修正はまだ存在しないからです。"
     },
     {
       "id": "h-636febd9",
@@ -446,9 +434,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "",
-      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "was_tr": "注意すべきは <code>ABSORBS</code> です。その箇所はコンパイルが通り続けるのに、誤りであることは証明されています。ビルドが成功しても、それは決して見えません。"
+      "tr": "注意すべきは <code>ABSORBS</code> です。その箇所はコンパイルが通り続けますが、誤りであることは証明されています。成功したビルドはそれを隠します。"
     }
   ]
 }

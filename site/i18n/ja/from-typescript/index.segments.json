@@ -146,9 +146,7 @@
       "id": "h-a649a79e",
       "kind": "html",
       "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild, so component state resets. Your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "",
-      "was_en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "was_tr": "エディタ対応とデバッグにはそれぞれ回答があります。<a href=\"/answers/tooling/\">ツールの回答</a> は言語サーバーと VS Code 拡張を、<a href=\"/answers/debugging/\">デバッグの回答</a> は <code>.glyph</code> ファイルに戻るソースマップを扱っています。開発中は、<code>glyph build --watch</code> が <code>.glyph</code> ファイルを保存するたびに TypeScript を再ビルドします。その出力を import する Vite の開発サーバーは、再ビルドのたびにコンポーネントを差し替えるのではなくページ全体を再読み込みするので、コンポーネントの state はリセットされます。自分で書いた <code>.tsx</code> ファイルには Vite のホットリロードがそのまま効きます。出力先は Vite のビルドディレクトリ (デフォルトは <code>dist/</code>) の外にしてください。開発サーバーはそのディレクトリを監視しません。"
+      "tr": "エディタ対応とデバッグにはそれぞれ回答があります。<a href=\"/answers/tooling/\">ツールの回答</a> は言語サーバーと VS Code 拡張を、<a href=\"/answers/debugging/\">デバッグの回答</a> は <code>.glyph</code> ファイルに戻るソースマップを扱っています。開発中は、<code>glyph build --watch</code> が <code>.glyph</code> ファイルを保存するたびに TypeScript を再ビルドします。その出力を import する Vite の開発サーバーは、再ビルドのたびにページ全体を再読み込みするので、コンポーネントの state はリセットされます。自分で書いた <code>.tsx</code> ファイルには Vite のホットリロードがそのまま効きます。出力先は Vite のビルドディレクトリ (デフォルトは <code>dist/</code>) の外にしてください。開発サーバーはそのディレクトリを監視しません。"
     },
     {
       "id": "h-40accee4",
@@ -184,17 +182,13 @@
       "id": "h-72f64657",
       "kind": "html",
       "en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, and Glyph's own checker works out its result type. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
-      "tr": "",
-      "was_en": "The reason is decision D3 in the spec: one construct for branching on a value, so there is one shape to read, write and search for. A value that comes out of a branch always comes out of a <code>match</code>, whose result type Glyph's own checker works out instead of handing it to <code>tsc</code>. For a union, the same construct is the one that must cover every case (<code>E0200</code>). For a boolean that buys little, since <code>false =&gt; {}</code> says no more than leaving out an <code>else</code>.",
-      "was_tr": "理由は仕様の決定 D3 です。値で分岐する構文を 1 つにすれば、読むのも書くのも検索するのも 1 つの形で済みます。分岐から出てくる値は必ず <code>match</code> から出てきて、その結果の型は <code>tsc</code> に任せずに Glyph 自身の型検査器が求めます。ユニオンに対しては、同じ構文がすべてのケースを扱わなければならないものになります（<code>E0200</code>）。真偽値の場合、得られるものはあまりありません。<code>false =&gt; {}</code> は <code>else</code> を省くのと同じことしか言っていないからです。"
+      "tr": "理由は仕様の決定 D3 です。値で分岐する構文を 1 つにすれば、読むのも書くのも検索するのも 1 つの形で済みます。分岐から出てくる値は必ず <code>match</code> から出てきて、その結果の型は Glyph 自身の型検査器が求めます。ユニオンに対しては、同じ構文がすべてのケースを扱わなければならないものになります（<code>E0200</code>）。真偽値の場合、得られるものはあまりありません。<code>false =&gt; {}</code> は <code>else</code> を省くのと同じことしか言っていないからです。"
     },
     {
       "id": "h-6ea0e173",
       "kind": "html",
       "en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>. An early return on a condition is a <code>match</code> with an empty arm. It is also the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
-      "tr": "",
-      "was_en": "It costs you something. A one-line ternary becomes a four-line <code>match</code>, an early return on a condition is a <code>match</code> with an empty arm, and it is the first thing that looks wrong to a TypeScript reader. The spec records the verbosity as an accepted cost. Writing <code>if</code> anyway is error <code>E0006</code>, whose help shows the <code>match</code> form; a ternary is <code>E0013</code> with the same help.",
-      "was_tr": "代償はあります。1 行の三項演算子は 4 行の <code>match</code> になり、条件による早期 return は空のアームを持つ <code>match</code> になります。そして TypeScript に慣れた人が最初に違和感を覚えるのがここです。仕様では、この冗長さを受け入れたコストとして記録しています。それでも <code>if</code> と書くとエラー <code>E0006</code> になり、そのヘルプが <code>match</code> の形を示します。三項演算子は同じヘルプ付きの <code>E0013</code> です。"
+      "tr": "代償はあります。1 行の三項演算子は 4 行の <code>match</code> になります。条件による早期 return は空のアームを持つ <code>match</code> になります。TypeScript に慣れた人が最初に違和感を覚えるのもここです。仕様では、この冗長さを受け入れたコストとして記録しています。それでも <code>if</code> と書くとエラー <code>E0006</code> になり、そのヘルプが <code>match</code> の形を示します。三項演算子は同じヘルプ付きの <code>E0013</code> です。"
     },
     {
       "id": "h-5a5cbe2a",

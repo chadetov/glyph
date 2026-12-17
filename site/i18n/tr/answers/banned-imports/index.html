@@ -1,0 +1,109 @@
+---
+title: Bir ajanın ham kütüphaneyi import etmesini engelleyebilir miyim? · Glyph
+description: package.json'da bir import yolunu yasaklayın, yerine kullanılacak modülü yazın. Import etmek sarmalayıcınızı gösteren bir derleme hatasıdır, extern_ts dahil.
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; Önceki | Ajanımın okuduğu dokümantasyon üretiliyor mu, yoksa elle yazılmış ve güncelliğini yitirmiş mi?
+next: /answers/tooling/ | Sonraki &rarr; | Editör, debug ve hata deneyimi nasıl?
+---
+      <p class="q-eyebrow">26 &middot; Korunan kütüphaneler</p>
+      <h1 class="q-title">Bir sarmalayıcımız varken bir ajanın ham kütüphaneyi içe aktarmasını engelleyebilir miyim?</h1>
+
+      <p class="short-answer">
+        Evet. Import yolunu, yerine kullanılacak modülle birlikte <code>package.json</code> içinde <code>glyph.banned_imports</code> altına yazın. Glyph başka her yerdeki bir import'unu <code>E0115</code> hatasıyla reddeder. Hatanın yardım metni sarmalayıcınızın adını verir. Kontrol <code>glyph check</code>, <code>glyph build</code>, editör ve MCP sunucusunda çalışır.
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Kural projenin kendi manifest'inde durur ve hata yerine ne yazılacağını söyler.</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">Neden önemli<a class="ak-anchor" href="#why-it-matters" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Çoğu kod tabanında tek bir şekilde kullanılması gereken birkaç kütüphane vardır. HTTP istemcisi, yeniden deneyen ve auth ekleyen bir sarmalayıcıdan geçer. Veritabanı sürücüsü sorgu katmanından geçer. Ham dosya erişimi, testler onu değiştirebilsin diye bir depolama modülünden geçer.
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bir insan bunu ilk code review'unda öğrenir. Bir ajan öğrenmez. Binlerce projenin <code>axios</code>'u doğrudan çağırdığını görmüştür, bu yüzden onu yazar. Sonuç derlenir, testleri geçer ve yeniden deneme mantığını atlar. Bir yasak bu geleneği bir derleme hatasına çevirir. Ajan onu diğer hatalarla aynı döngüde okur.</p></div>
+
+      <h2 class="ak-h" id="what-you-write">Ne yazıyorsunuz<a class="ak-anchor" href="#what-you-write" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Her girdi yasaklı bir import yolunu yerine geçecek modüle eşler. İsteğe bağlı bir gerekçe ve onu hâlâ kullanabilecek modüllerin isteğe bağlı bir listesi eklenebilir.
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Bir anahtar altındakileri de kapsar</b><code>axios</code>, <code>axios/lib/core</code>'u da yasaklar ve <code>axios-retry</code>'ı yasaklamaz. Bir anahtar bir npm paketi, bir <code>std/</code> modülü ya da kendi modüllerinizden biri olabilir.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Sarmalayıcı onu kullanabilir</b><code>use</code>'un adını verdiği modül yasaklı yolu her zaman import edebilir. <code>allow_in</code> başkalarını ekler. <code>/</code> ile biten bir girdi bir dizini kapsar.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Yardım metni ne yapılacağını söyler</b>Yerine geçecek modülün adını ve onun export ettiklerini listeleyen sorguyu verir. <code>allow_in</code>'den bahsetmez, çünkü ajana yasağı nasıl kaldıracağını söylemek yasağı boşa çıkarır.</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">Escape hatch de kapsanıyor<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>extern_ts</code> bir modülün ham TypeScript'e geçmesini sağlar. Bu da onu bir yasağı aşmanın bariz yolu yapar. Bir <code>extern_ts</code> gövdesinde tırnak içinde yazılan aynı specifier da <code>E0115</code>'tir:
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>Paket kurulu da değilse tek hata <code>E0115</code>'tir. Alışılmış "unresolved import" hatası ajana paketi kurmasını söylerdi. Bu yanlış bir tavsiye olurdu.</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">Yazım hataları açıkça başarısız olur<a class="ak-anchor" href="#typos-fail-loudly" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>glyph</code> anahtarı kapalı bir şemadır. Bilinmeyen bir anahtar ya da alan <code>E0116</code> hatasıdır. Hata <code>package.json</code> içinde, anahtarın kendisinde, JSON yoluyla birlikte bildirilir. Böylece <code>banned_import</code> ya da <code>alow_in</code> bir kuralı kimse fark etmeden kapatamaz.
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p>Hiçbir modülün adını vermeyen bir <code>use</code>, kendisi yasaklı olan bir <code>use</code> ve var olmayan bir modülün adını veren bir <code>allow_in</code> girdisi de <code>E0116</code>'dır. Tam referans <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">yapılandırma kılavuzunda</a>.</p>
+
+      <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün yayında</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph check</code>, <code>glyph build</code>, dil sunucusu ve MCP <code>glyph_diagnostics</code> aracında <code>E0115</code> ve <code>E0116</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Editör ve MCP sunucusu <code>package.json</code> değiştiğinde onu yeniden okur. Yeniden başlatma gerekmez.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Kendi işaretçisi olan iç içe bir proje kendi anahtarına tabidir. Yasaklar miras alınmaz.</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Nerede duruyor</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ham TypeScript içinde hesaplanan bir specifier (<code>extern_ts("require(name)")</code>) görülmez. Bunları gözden geçirmenin yolu <code>grep extern_ts</code>'tir.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Hibrit bir projedeki elle yazılmış <code>.ts</code> dosyaları ve paketin kendisini import eden npm kodu, Glyph'in derlediği şeyin dışındadır.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Parse edilemeyen bir <code>package.json</code> bir proje işaretçisi değildir, bu yüzden yasakları uygulanmaz. Bunu bir hata yapmak kayıt altında.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Henüz hiçbir sorgu bir projenin yasaklarını listelemiyor. Bir ajan <code>package.json</code>'ı okur ya da onlarla <code>E0115</code> olarak karşılaşır. Bir sorgu fiili kayıt altında.</span></span></li>
+          </ul>
+        </section>
+      </div>

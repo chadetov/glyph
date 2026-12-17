@@ -1,0 +1,302 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "maintainers/index.html",
+  "locale": "tr",
+  "source_hash": "6eae48f8bb3362f6",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Who maintains Glyph: governance and security · Glyph",
+      "tr": "Glyph'i kim sürdürüyor: yönetişim ve güvenlik · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Who maintains Glyph, what happens if the lead steps away, how decisions are made, how to report a security issue, and how releases and deprecations work.",
+      "tr": "Glyph'i kim sürdürüyor, lider ayrılırsa ne olur, kararlar nasıl verilir, güvenlik sorunu nasıl bildirilir, sürümler ve kullanımdan kaldırmalar nasıl işler."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Buradan sonra nereye"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Önerilen"
+    },
+    {
+      "id": "ns./teams/.title",
+      "kind": "ns.title",
+      "en": "For teams",
+      "tr": "Ekipler için"
+    },
+    {
+      "id": "ns./teams/.desc",
+      "kind": "ns.desc",
+      "en": "What the compiler guarantees, what adopting it costs, and how you get out.",
+      "tr": "Derleyicinin neyi garanti ettiği, benimsemenin maliyeti ve nasıl çıkarsınız."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Read it",
+      "tr": "Okuyun"
+    },
+    {
+      "id": "ns./contribute/.title",
+      "kind": "ns.title",
+      "en": "Contribute",
+      "tr": "Katkıda bulunun"
+    },
+    {
+      "id": "ns./contribute/.desc",
+      "kind": "ns.desc",
+      "en": "How the compiler is built, and how issues and pull requests work.",
+      "tr": "Derleyici nasıl yapıldı, issue'lar ve pull request'ler nasıl işliyor."
+    },
+    {
+      "id": "ns./versions/.title",
+      "kind": "ns.title",
+      "en": "Release notes",
+      "tr": "Sürüm notları"
+    },
+    {
+      "id": "ns./versions/.desc",
+      "kind": "ns.desc",
+      "en": "Every release, with the Breaking ones marked.",
+      "tr": "Her sürüm, Breaking olanlar işaretli."
+    },
+    {
+      "id": "h-01ff0f89",
+      "kind": "html",
+      "en": "Who maintains it",
+      "tr": "Kim sürdürüyor"
+    },
+    {
+      "id": "h-c6dc0740",
+      "kind": "html",
+      "en": "Who maintains Glyph, and what happens if they stop",
+      "tr": "Glyph'i kim sürdürüyor ve bırakırlarsa ne olur"
+    },
+    {
+      "id": "h-cceb46a8",
+      "kind": "html",
+      "en": "One person maintains Glyph today: the project lead, who handles the language design, the compiler and the releases. If the project stopped, the TypeScript your builds emitted would keep compiling with <code>tsc</code> and no Glyph dependency, and the MIT or Apache-2.0 licence lets anyone fork it.",
+      "tr": "Glyph'i bugün tek bir kişi sürdürüyor: dil tasarımını, derleyiciyi ve sürümleri üstlenen proje lideri. Proje durursa, build'lerinizin emit ettiği TypeScript <code>tsc</code> ile ve Glyph bağımlılığı olmadan derlenmeye devam eder. MIT ya da Apache-2.0 lisansı herkesin onu fork etmesine izin verir."
+    },
+    {
+      "id": "h-57a69bb3",
+      "kind": "html",
+      "en": "Maintainer",
+      "tr": "Maintainer"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "Alan"
+    },
+    {
+      "id": "h-f911e414",
+      "kind": "html",
+      "en": "GitHub",
+      "tr": "GitHub"
+    },
+    {
+      "id": "h-45532041",
+      "kind": "html",
+      "en": "Project lead",
+      "tr": "Proje lideri"
+    },
+    {
+      "id": "h-afa4258b",
+      "kind": "html",
+      "en": "Language design, compiler, releases",
+      "tr": "Dil tasarımı, derleyici, sürümler"
+    },
+    {
+      "id": "h-7ec4768c",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov\">@chadetov</a>",
+      "tr": "<a href=\"https://github.com/chadetov\">@chadetov</a>"
+    },
+    {
+      "id": "h-cb90af29",
+      "kind": "html",
+      "en": "That table is <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, and this page says what it and the other project documents commit to. Maintainers review and merge pull requests, triage issues, shepherd RFCs, cut releases and uphold the <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Code of Conduct</a>.",
+      "tr": "O tablo <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>'dir. Bu sayfa onun ve diğer proje belgelerinin neyi taahhüt ettiğini söyler. Maintainer'lar pull request'leri inceler ve birleştirir, issue'ları önceliklendirir, RFC'leri yürütür, sürüm çıkarır ve <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Davranış Kuralları</a>'nı uygular."
+    },
+    {
+      "id": "h-07b012fa",
+      "kind": "html",
+      "en": "The bus factor",
+      "tr": "Bus factor"
+    },
+    {
+      "id": "h-c4a9d658",
+      "kind": "html",
+      "en": "The bus factor is one. Growing the maintainer list is a stated goal, but it has not happened yet. Three things limit what a stalled project would cost you:",
+      "tr": "Bus factor bir. Maintainer listesini büyütmek belirtilmiş bir hedef, ama henüz gerçekleşmedi. Duran bir projenin size maliyetini üç şey sınırlar:"
+    },
+    {
+      "id": "h-4228b514",
+      "kind": "html",
+      "en": "The output is yours. <code>glyph build</code> writes plain TypeScript that passes <code>tsc --strict</code>, and you commit it. Without Glyph, your code keeps building with <code>tsc</code>.",
+      "tr": "Çıktı sizindir. <code>glyph build</code>, <code>tsc --strict</code>'ten geçen düz TypeScript yazar ve onu siz commit edersiniz. Glyph olmadan kodunuz <code>tsc</code> ile derlenmeye devam eder."
+    },
+    {
+      "id": "h-d4fc547b",
+      "kind": "html",
+      "en": "The licence is MIT or Apache-2.0, at your option, so anyone can fork the compiler and continue it.",
+      "tr": "Lisans, tercihinize göre MIT ya da Apache-2.0'dır. Bu yüzden herkes derleyiciyi fork edip devam ettirebilir."
+    },
+    {
+      "id": "h-bf5a78c0",
+      "kind": "html",
+      "en": "<code>glyph init</code> pins the compiler to an exact version, and published npm versions are never yanked, so a build you have today keeps the compiler it was tested with.",
+      "tr": "<code>glyph init</code> derleyiciyi tam bir sürüme sabitler ve yayımlanmış npm sürümleri asla geri çekilmez. Böylece bugün sahip olduğunuz bir build, test edildiği derleyiciyi korur."
+    },
+    {
+      "id": "h-755ccd79",
+      "kind": "html",
+      "en": "If the lead steps away",
+      "tr": "Proje lideri ayrılırsa"
+    },
+    {
+      "id": "h-f665ce30",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> treats the repository, the <code>glyphlang.io</code> domain and the npm org as project assets rather than personal ones. Today one maintainer holds access to all three, and adding a second maintainer with access is the first step of the succession plan. Once there is more than one maintainer, the others choose a new lead by majority vote if the lead becomes unavailable. Until then, continuity rests on the emitted TypeScript, the licence, and the fact that published npm versions are never removed.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a>, depoyu, <code>glyphlang.io</code> alan adını ve npm org'unu kişisel değil proje varlıkları olarak ele alır. Bugün üçüne de tek bir maintainer erişiyor. Erişimi olan ikinci bir maintainer eklemek, halefiyet planının ilk adımıdır. Birden fazla maintainer olduğunda, lider ulaşılamaz hâle gelirse diğerleri çoğunluk oyuyla yeni bir lider seçer. O zamana kadar süreklilik emit edilen TypeScript'e, lisansa ve yayımlanmış npm sürümlerinin asla kaldırılmamasına dayanır."
+    },
+    {
+      "id": "h-4b96a19f",
+      "kind": "html",
+      "en": "Maintainers are added by invitation from the existing ones, on a record of good contributions and reviews and agreement with the project's direction. There is no quota. If you have been contributing and want to help maintain it, open a thread in <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>.",
+      "tr": "Maintainer'lar mevcut maintainer'ların davetiyle eklenir. Bunun için iyi katkı ve inceleme geçmişi ve projenin yönüyle uyum gerekir. Kota yoktur. Katkıda bulunuyorsanız ve sürdürmeye yardım etmek istiyorsanız <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>'ta bir konu açın."
+    },
+    {
+      "id": "h-8ce529e1",
+      "kind": "html",
+      "en": "How decisions are made",
+      "tr": "Kararlar nasıl verilir"
+    },
+    {
+      "id": "h-1a0bfee0",
+      "kind": "html",
+      "en": "The model is a project lead with the final say on language design and direction, and review, triage and merging shared among the maintainers. The stated intent is to move toward a steering council as the contributor base grows.",
+      "tr": "Model şu: dil tasarımı ve yön konusunda son sözü söyleyen bir proje lideri var. İnceleme, önceliklendirme ve birleştirme maintainer'lar arasında paylaşılır. Belirtilen niyet, katkıda bulunanlar çoğaldıkça bir yönlendirme kuruluna geçmek."
+    },
+    {
+      "id": "h-24283d00",
+      "kind": "html",
+      "en": "Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request review. Three CI checks must pass before anything merges: version consistency, the test suite with the examples type-checked, and the site's links, HTML and sub-nav. Reviews are not required. GitHub does not let authors approve their own pull requests, so with one maintainer a required review would block every merge or need an admin bypass. That is the first setting to revisit when a second maintainer arrives.",
+      "tr": "Bug düzeltmeleri, dokümantasyon, diagnostic'ler, örnekler ve araçlar sıradan pull request incelemesinden geçer. Bir şey birleştirilmeden önce üç CI kontrolü geçmelidir: sürüm tutarlılığı, örneklerin tip kontrolüyle birlikte test suite'i ve sitenin bağlantıları, HTML'i ve alt menüsü. İnceleme zorunlu değildir. GitHub yazarların kendi pull request'lerini onaylamasına izin vermez. Bu yüzden tek maintainer'la zorunlu bir inceleme her birleştirmeyi engeller ya da bir admin bypass'ı gerektirirdi. İkinci bir maintainer geldiğinde yeniden ele alınacak ilk ayar bu."
+    },
+    {
+      "id": "h-35269639",
+      "kind": "html",
+      "en": "A change to the language's syntax or semantics goes through the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC process</a>: a written proposal, public discussion, and a maintainer decision recorded on the RFC. The <a href=\"/design/\">four pillars</a> are the criteria, and \"the constraint is the point\" is a valid reason to decline. A proposal that reopens the abandoned, annotation-heavy direction starts from a presumption of no.",
+      "tr": "Dilin sözdizimine ya da semantiğine yapılan bir değişiklik <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC sürecinden</a> geçer: yazılı bir öneri, açık tartışma ve RFC'ye kaydedilen bir maintainer kararı. Ölçütler <a href=\"/design/\">dört temel ilkedir</a> ve \"kısıt işin özüdür\" geçerli bir ret nedenidir. Terk edilmiş, annotation ağırlıklı yönü yeniden açan bir öneri \"hayır\" varsayımıyla başlar."
+    },
+    {
+      "id": "h-8116a2ff",
+      "kind": "html",
+      "en": "When maintainers disagree, the proposal stays open for at least a week so every objection is answered in writing. If there is still no consensus, the lead decides and records the reasoning on the issue or RFC. A contested language change defaults to not shipping, because reversing a released syntax decision is expensive.",
+      "tr": "Maintainer'lar anlaşamadığında, her itiraz yazılı olarak yanıtlansın diye öneri en az bir hafta açık kalır. Hâlâ uzlaşma yoksa lider karar verir ve gerekçesini issue'ya ya da RFC'ye kaydeder. Tartışmalı bir dil değişikliği varsayılan olarak yayımlanmaz, çünkü yayımlanmış bir sözdizimi kararını geri almak pahalıdır."
+    },
+    {
+      "id": "h-eab62bcf",
+      "kind": "html",
+      "en": "A change to the governance document is itself an RFC, and its history is in the repository.",
+      "tr": "Yönetişim belgesindeki bir değişiklik de bir RFC'dir ve geçmişi depodadır."
+    },
+    {
+      "id": "h-eeb107fe",
+      "kind": "html",
+      "en": "Reporting a security issue",
+      "tr": "Bir güvenlik sorununu bildirmek"
+    },
+    {
+      "id": "h-d1c8dbf5",
+      "kind": "html",
+      "en": "Report it privately, through a <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a> on the repository, or by email to <code>security@glyphlang.io</code> with a description, the affected version and a reproducer if you have one. Please don't open a public issue until it has been triaged and a fix is available.",
+      "tr": "Onu gizli olarak bildirin: depoda bir <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">gizli güvenlik bildirimi</a> açın ya da <code>security@glyphlang.io</code> adresine e-posta gönderin. Bir açıklama, etkilenen sürüm ve varsa bir reprodüksiyon ekleyin. Önceliklendirilip bir düzeltme çıkana kadar lütfen herkese açık bir issue açmayın."
+    },
+    {
+      "id": "h-b3e57a84",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promises an acknowledgement within a few days and an assessment of severity and affected versions. A fix is released as promptly as the severity warrants and named in the <a href=\"/versions/\">release notes</a>. You get credit in the advisory unless you would rather stay anonymous.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> birkaç gün içinde bir alındı bildirimi ve ciddiyet ile etkilenen sürümler hakkında bir değerlendirme sözü verir. Düzeltme, ciddiyetin gerektirdiği hızla yayımlanır ve <a href=\"/versions/\">sürüm notlarında</a> adı geçer. Anonim kalmayı tercih etmezseniz bildirimde adınız anılır."
+    },
+    {
+      "id": "h-85d00af1",
+      "kind": "html",
+      "en": "In scope: the compiler and CLI (<code>@glyphlang/glyph</code> and its platform packages), the bundled standard-library runtime, <code>glyph gen</code>, and any way Glyph could emit unsafe TypeScript or run untrusted input during a build. Out of scope: vulnerabilities in npm packages you install yourself, which go upstream, and issues that need an already compromised developer machine. Published npm packages carry provenance attestations, and CI fails when the Cargo version and the npm package versions disagree.",
+      "tr": "Kapsam içinde: derleyici ve CLI (<code>@glyphlang/glyph</code> ve platform paketleri), paketlenmiş standart kütüphane runtime'ı, <code>glyph gen</code> ve Glyph'in güvensiz TypeScript emit edebileceği ya da bir build sırasında güvenilmeyen girdi çalıştırabileceği her yol. Kapsam dışında: kendiniz kurduğunuz npm paketlerindeki açıklar (bunlar upstream'e gider) ve zaten ele geçirilmiş bir geliştirici makinesi gerektiren sorunlar. Yayımlanmış npm paketleri provenance attestation taşır ve Cargo sürümü ile npm paket sürümleri uyuşmadığında CI başarısız olur."
+    },
+    {
+      "id": "h-c5371647",
+      "kind": "html",
+      "en": "Release cadence",
+      "tr": "Sürüm sıklığı"
+    },
+    {
+      "id": "h-e9c92a45",
+      "kind": "html",
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "Sürümler iş tamamlandıkça çıkarılır ve 0.1.x hattı hızlı ilerler. Bir minor artış (0.2.0, 0.3.0) ulaşılan bir kilometre taşını işaretler. Her sürüm, yayımlama workflow'unu tetikleyen bir <code>v*</code> git tag'idir. Böylece npm sürümü ile tag'lenmiş kaynak her zaman eşleşir. Bir sürüm, önceki sürümün kabul ettiği bir programı reddettiğinde Breaking olarak işaretlenir. Bunun pratikte ne anlama geldiğini <a href=\"/teams/\">ekipler sayfası</a> söyler, <a href=\"/versions/\">sürüm notları</a> her sürümü listeler."
+    },
+    {
+      "id": "h-5acfe848",
+      "kind": "html",
+      "en": "Deprecation policy",
+      "tr": "Kullanımdan kaldırma politikası"
+    },
+    {
+      "id": "h-cc9b4fee",
+      "kind": "html",
+      "en": "When a construct or a standard-library name is going away:",
+      "tr": "Bir yapı ya da bir standart kütüphane adı kaldırılacağında:"
+    },
+    {
+      "id": "h-0bfea5d7",
+      "kind": "html",
+      "en": "A release marks it deprecated with a warning that names the replacement, and the release notes say so.",
+      "tr": "Bir sürüm onu, yerine geçecek olanın adını veren bir uyarıyla kullanımdan kaldırılmış olarak işaretler ve sürüm notları bunu belirtir."
+    },
+    {
+      "id": "h-ea2e969b",
+      "kind": "html",
+      "en": "It keeps working for at least one more 0.1.x release after the warning first appears, so you can upgrade first and fix the warning afterwards.",
+      "tr": "Uyarı ilk göründükten sonra en az bir 0.1.x sürümü daha çalışmaya devam eder. Böylece önce yükseltip uyarıyı sonra düzeltebilirsiniz."
+    },
+    {
+      "id": "h-0b4e37e5",
+      "kind": "html",
+      "en": "Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the rewrite.",
+      "tr": "Geçiş mekanik olduğunda yeniden yazmayı <code>glyph fmt</code> ya da bir codemod yapar."
+    },
+    {
+      "id": "h-7623b119",
+      "kind": "html",
+      "en": "The policy covers names being removed. It does not cover new diagnostics: before 1.0 a release may reject code that compiled before, with no deprecation window, because catching a latent bug is usually the point of the change. After 1.0 the windows lengthen, and a breaking language change needs a major version. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> has the full pre-1.0 policy.",
+      "tr": "Politika kaldırılan adları kapsar. Yeni diagnostic'leri kapsamaz: 1.0'dan önce bir sürüm, önceden derlenen kodu kullanımdan kaldırma süresi olmadan reddedebilir, çünkü gizli bir bug'ı yakalamak genelde değişikliğin amacıdır. 1.0'dan sonra bu süreler uzar ve breaking bir dil değişikliği major bir sürüm gerektirir. 1.0 öncesi politikanın tamamı <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a>'de."
+    },
+    {
+      "id": "h-0932a559",
+      "kind": "html",
+      "en": "Who uses it",
+      "tr": "Kimler kullanıyor"
+    },
+    {
+      "id": "h-7d41a031",
+      "kind": "html",
+      "en": "No company or production deployment is documented, and there are no case studies yet. Two applications by authors with no connection to the project have been read and recorded in the repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, a tic-tac-toe game whose engine, HTTP server and terminal client are Glyph, and <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, a React Kanban board whose domain core is 292 lines of Glyph imported by hand-written TSX under Vite. What each one found is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap log</a>.",
+      "tr": "Belgelenmiş bir şirket ya da production kullanımı yok ve henüz vaka çalışması da yok. Projeyle bağlantısı olmayan yazarların iki uygulaması okundu ve depoya kaydedildi: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, motoru, HTTP sunucusu ve terminal istemcisi Glyph olan bir tic-tac-toe oyunu. <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, domain çekirdeği Vite altında elle yazılmış TSX tarafından import edilen 292 satır Glyph olan bir React Kanban panosu. Her birinin bulduğu <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap kaydında</a>."
+    }
+  ]
+}

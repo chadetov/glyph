@@ -1,0 +1,116 @@
+---
+title: Glyph'i kim sürdürüyor: yönetişim ve güvenlik · Glyph
+description: Glyph'i kim sürdürüyor, lider ayrılırsa ne olur, kararlar nasıl verilir, güvenlik sorunu nasıl bildirilir, sürümler ve kullanımdan kaldırmalar nasıl işler.
+source_hash: 6eae48f8bb3362f6
+next_steps: |
+  Buradan sonra nereye
+  Önerilen | /teams/ | teams | Ekipler için | Derleyicinin neyi garanti ettiği, benimsemenin maliyeti ve nasıl çıkarsınız. | Okuyun
+  /contribute/ | contribute | Katkıda bulunun | Derleyici nasıl yapıldı, issue'lar ve pull request'ler nasıl işliyor.
+  /versions/ | versions | Sürüm notları | Her sürüm, Breaking olanlar işaretli.
+---
+      <p class="q-eyebrow">Kim sürdürüyor</p>
+      <h1 class="q-title">Glyph'i kim sürdürüyor ve bırakırlarsa ne olur</h1>
+
+      <p class="short-answer">
+        Glyph'i bugün tek bir kişi sürdürüyor: dil tasarımını, derleyiciyi ve sürümleri üstlenen proje lideri. Proje durursa, build'lerinizin emit ettiği TypeScript <code>tsc</code> ile ve Glyph bağımlılığı olmadan derlenmeye devam eder. MIT ya da Apache-2.0 lisansı herkesin onu fork etmesine izin verir.
+      </p>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Maintainer</th><th>Alan</th><th>GitHub</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Maintainer">Proje lideri</td><td data-label="Area">Dil tasarımı, derleyici, sürümler</td><td data-label="GitHub"><a href="https://github.com/chadetov">@chadetov</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          O tablo <a href="https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md">MAINTAINERS.md</a>'dir. Bu sayfa onun ve diğer proje belgelerinin neyi taahhüt ettiğini söyler. Maintainer'lar pull request'leri inceler ve birleştirir, issue'ları önceliklendirir, RFC'leri yürütür, sürüm çıkarır ve <a href="https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md">Davranış Kuralları</a>'nı uygular.
+        </p>
+
+        <h2 class="block-label">Bus factor</h2>
+        <p>
+          Bus factor bir. Maintainer listesini büyütmek belirtilmiş bir hedef, ama henüz gerçekleşmedi. Duran bir projenin size maliyetini üç şey sınırlar:
+        </p>
+        <ul>
+          <li>
+            Çıktı sizindir. <code>glyph build</code>, <code>tsc --strict</code>'ten geçen düz TypeScript yazar ve onu siz commit edersiniz. Glyph olmadan kodunuz <code>tsc</code> ile derlenmeye devam eder.
+          </li>
+          <li>
+            Lisans, tercihinize göre MIT ya da Apache-2.0'dır. Bu yüzden herkes derleyiciyi fork edip devam ettirebilir.
+          </li>
+          <li>
+            <code>glyph init</code> derleyiciyi tam bir sürüme sabitler ve yayımlanmış npm sürümleri asla geri çekilmez. Böylece bugün sahip olduğunuz bir build, test edildiği derleyiciyi korur.
+          </li>
+        </ul>
+
+        <h2 class="block-label">Proje lideri ayrılırsa</h2>
+        <p>
+          <a href="https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md">GOVERNANCE.md</a>, depoyu, <code>glyphlang.io</code> alan adını ve npm org'unu kişisel değil proje varlıkları olarak ele alır. Bugün üçüne de tek bir maintainer erişiyor. Erişimi olan ikinci bir maintainer eklemek, halefiyet planının ilk adımıdır. Birden fazla maintainer olduğunda, lider ulaşılamaz hâle gelirse diğerleri çoğunluk oyuyla yeni bir lider seçer. O zamana kadar süreklilik emit edilen TypeScript'e, lisansa ve yayımlanmış npm sürümlerinin asla kaldırılmamasına dayanır.
+        </p>
+        <p>
+          Maintainer'lar mevcut maintainer'ların davetiyle eklenir. Bunun için iyi katkı ve inceleme geçmişi ve projenin yönüyle uyum gerekir. Kota yoktur. Katkıda bulunuyorsanız ve sürdürmeye yardım etmek istiyorsanız <a href="https://github.com/chadetov/glyph/discussions">Discussions</a>'ta bir konu açın.
+        </p>
+
+        <h2 class="block-label">Kararlar nasıl verilir</h2>
+        <p>
+          Model şu: dil tasarımı ve yön konusunda son sözü söyleyen bir proje lideri var. İnceleme, önceliklendirme ve birleştirme maintainer'lar arasında paylaşılır. Belirtilen niyet, katkıda bulunanlar çoğaldıkça bir yönlendirme kuruluna geçmek.
+        </p>
+        <ul>
+          <li>
+            Bug düzeltmeleri, dokümantasyon, diagnostic'ler, örnekler ve araçlar sıradan pull request incelemesinden geçer. Bir şey birleştirilmeden önce üç CI kontrolü geçmelidir: sürüm tutarlılığı, örneklerin tip kontrolüyle birlikte test suite'i ve sitenin bağlantıları, HTML'i ve alt menüsü. İnceleme zorunlu değildir. GitHub yazarların kendi pull request'lerini onaylamasına izin vermez. Bu yüzden tek maintainer'la zorunlu bir inceleme her birleştirmeyi engeller ya da bir admin bypass'ı gerektirirdi. İkinci bir maintainer geldiğinde yeniden ele alınacak ilk ayar bu.
+          </li>
+          <li>
+            Dilin sözdizimine ya da semantiğine yapılan bir değişiklik <a href="https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md">RFC sürecinden</a> geçer: yazılı bir öneri, açık tartışma ve RFC'ye kaydedilen bir maintainer kararı. Ölçütler <a href="/design/">dört temel ilkedir</a> ve "kısıt işin özüdür" geçerli bir ret nedenidir. Terk edilmiş, annotation ağırlıklı yönü yeniden açan bir öneri "hayır" varsayımıyla başlar.
+          </li>
+          <li>
+            Maintainer'lar anlaşamadığında, her itiraz yazılı olarak yanıtlansın diye öneri en az bir hafta açık kalır. Hâlâ uzlaşma yoksa lider karar verir ve gerekçesini issue'ya ya da RFC'ye kaydeder. Tartışmalı bir dil değişikliği varsayılan olarak yayımlanmaz, çünkü yayımlanmış bir sözdizimi kararını geri almak pahalıdır.
+          </li>
+          <li>
+            Yönetişim belgesindeki bir değişiklik de bir RFC'dir ve geçmişi depodadır.
+          </li>
+        </ul>
+
+        <h2 class="block-label">Bir güvenlik sorununu bildirmek</h2>
+        <p>
+          Onu gizli olarak bildirin: depoda bir <a href="https://github.com/chadetov/glyph/security/advisories/new">gizli güvenlik bildirimi</a> açın ya da <code>security@glyphlang.io</code> adresine e-posta gönderin. Bir açıklama, etkilenen sürüm ve varsa bir reprodüksiyon ekleyin. Önceliklendirilip bir düzeltme çıkana kadar lütfen herkese açık bir issue açmayın.
+        </p>
+        <p>
+          <a href="https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md">SECURITY.md</a> birkaç gün içinde bir alındı bildirimi ve ciddiyet ile etkilenen sürümler hakkında bir değerlendirme sözü verir. Düzeltme, ciddiyetin gerektirdiği hızla yayımlanır ve <a href="/versions/">sürüm notlarında</a> adı geçer. Anonim kalmayı tercih etmezseniz bildirimde adınız anılır.
+        </p>
+        <p>
+          Kapsam içinde: derleyici ve CLI (<code>@glyphlang/glyph</code> ve platform paketleri), paketlenmiş standart kütüphane runtime'ı, <code>glyph gen</code> ve Glyph'in güvensiz TypeScript emit edebileceği ya da bir build sırasında güvenilmeyen girdi çalıştırabileceği her yol. Kapsam dışında: kendiniz kurduğunuz npm paketlerindeki açıklar (bunlar upstream'e gider) ve zaten ele geçirilmiş bir geliştirici makinesi gerektiren sorunlar. Yayımlanmış npm paketleri provenance attestation taşır ve Cargo sürümü ile npm paket sürümleri uyuşmadığında CI başarısız olur.
+        </p>
+
+        <h2 class="block-label">Sürüm sıklığı</h2>
+        <p>
+          Sürümler iş tamamlandıkça çıkarılır ve 0.1.x hattı hızlı ilerler. Bir minor artış (0.2.0, 0.3.0) ulaşılan bir kilometre taşını işaretler. Her sürüm, yayımlama workflow'unu tetikleyen bir <code>v*</code> git tag'idir. Böylece npm sürümü ile tag'lenmiş kaynak her zaman eşleşir. Bir sürüm, önceki sürümün kabul ettiği bir programı reddettiğinde Breaking olarak işaretlenir. Bunun pratikte ne anlama geldiğini <a href="/teams/">ekipler sayfası</a> söyler, <a href="/versions/">sürüm notları</a> her sürümü listeler.
+        </p>
+
+        <h2 class="block-label">Kullanımdan kaldırma politikası</h2>
+        <p>
+          Bir yapı ya da bir standart kütüphane adı kaldırılacağında:
+        </p>
+        <ol>
+          <li>
+            Bir sürüm onu, yerine geçecek olanın adını veren bir uyarıyla kullanımdan kaldırılmış olarak işaretler ve sürüm notları bunu belirtir.
+          </li>
+          <li>
+            Uyarı ilk göründükten sonra en az bir 0.1.x sürümü daha çalışmaya devam eder. Böylece önce yükseltip uyarıyı sonra düzeltebilirsiniz.
+          </li>
+          <li>
+            Geçiş mekanik olduğunda yeniden yazmayı <code>glyph fmt</code> ya da bir codemod yapar.
+          </li>
+        </ol>
+        <p>
+          Politika kaldırılan adları kapsar. Yeni diagnostic'leri kapsamaz: 1.0'dan önce bir sürüm, önceden derlenen kodu kullanımdan kaldırma süresi olmadan reddedebilir, çünkü gizli bir bug'ı yakalamak genelde değişikliğin amacıdır. 1.0'dan sonra bu süreler uzar ve breaking bir dil değişikliği major bir sürüm gerektirir. 1.0 öncesi politikanın tamamı <a href="https://github.com/chadetov/glyph/blob/main/docs/stability.md">docs/stability.md</a>'de.
+        </p>
+
+        <h2 class="block-label">Kimler kullanıyor</h2>
+        <p>
+          Belgelenmiş bir şirket ya da production kullanımı yok ve henüz vaka çalışması da yok. Projeyle bağlantısı olmayan yazarların iki uygulaması okundu ve depoya kaydedildi: <a href="https://github.com/canpolatoral/glyph-hello">glyph-hello</a>, motoru, HTTP sunucusu ve terminal istemcisi Glyph olan bir tic-tac-toe oyunu. <a href="https://github.com/yildizadem/glyph-kanban">glyph-kanban</a>, domain çekirdeği Vite altında elle yazılmış TSX tarafından import edilen 292 satır Glyph olan bir React Kanban panosu. Her birinin bulduğu <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">gap kaydında</a>.
+        </p>
+      </div>

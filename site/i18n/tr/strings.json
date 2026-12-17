@@ -128,8 +128,6 @@
     "The design": "Tasarım",
     "The four pillars and what was left out on purpose": "Dört temel ilke ve bilerek dışarıda bırakılanlar",
     "Glyph vs Effect": "Glyph ve Effect",
-    "Why not ReScript, Gleam or Elm?": "Neden ReScript, Gleam ya da Elm değil?",
-    "Three typed languages that compile to JavaScript": "JavaScript'e derlenen üç tipli dil",
     "A language and a library, compared": "Bir dil ile bir kütüphanenin karşılaştırması",
     "Glyph vs tooled TypeScript": "Glyph ve araçlarla donatılmış TypeScript",
     "What strict tsc, zod and eslint still let through": "Strict tsc, zod ve eslint'in hâlâ gözden kaçırdıkları",
@@ -142,7 +140,6 @@
     "Questions engineers ask, with worked examples": "Mühendislerin sorduğu sorular, çalışan örneklerle",
     "Contribute": "Katkıda bulun",
     "How the compiler is built and how to help": "Derleyici nasıl yapıldı ve nasıl yardım edebilirsiniz",
-    "Reference": "Referans",
     "Language reference": "Dil referansı",
     "The full spec, on GitHub": "Spesifikasyonun tamamı, GitHub'da",
     "llms.txt for agents": "Ajanlar için llms.txt",
@@ -168,7 +165,11 @@
     "Ask the compiler": "Derleyiciye sorun",
     "Look up a symbol, a type or a change before editing": "Düzenlemeden önce bir sembolü, tipi ya da değişikliği sorgulayın",
     "The four pillars": "Dört temel ilke",
-    "Verifiability, greppability, abstraction, diff stability": "Doğrulanabilirlik, aranabilirlik, soyutlama, kararlı diff"
+    "Verifiability, greppability, abstraction, diff stability": "Doğrulanabilirlik, aranabilirlik, soyutlama, kararlı diff",
+    "Diary": "Günlük",
+    "How each decision was made, and what it cost": "Her karar nasıl verildi ve bedeli ne oldu",
+    "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart ve diğerleri, yan yana",
+    "TypeScript alternatives compared": "TypeScript alternatiflerinin karşılaştırması"
   },
   "subnav": {
     "/answers/ai-authoring/": "Yapay zekâ ile yazılan kod",
@@ -209,6 +210,7 @@
     "/answers/vs-tooled-ts/": "Neden araçlı TS değil",
     "/answers/human-value/": "Yapay zekâ olmadan",
     "Working with an agent": "Bir ajanla çalışmak",
-    "/answers/imports/": "Kütüphaneleriniz"
+    "/answers/imports/": "Kütüphaneleriniz",
+    "/answers/banned-imports/": "Korunan kütüphaneler"
   }
 }

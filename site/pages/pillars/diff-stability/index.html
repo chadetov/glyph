@@ -1,6 +1,6 @@
 ---
 title: Diff stability · one-line change, one-line diff · Glyph
-description: Glyph's third pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. The diff shows the change, not churn.
+description: Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.
 layout: article
 article_class: answer-page pillar-page ak
 nav: design
@@ -15,8 +15,8 @@ head: |
 
       <p class="short-answer">
         A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing
-        commas, and a list that is either entirely inline or entirely one element per line, never
-        repacked, so a review shows the change that was made, not the churn around it.
+        commas, and a list that is either entirely inline or entirely one element per line. A
+        review shows the change that was made.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -57,8 +57,7 @@ head: |
       <h2 class="ak-h" id="review-is-reading-diffs">Review is reading diffs<a class="ak-anchor" href="#review-is-reading-diffs" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Almost everything we trust about a change (the review, the blame, the revert, the
-        bisect) is built on the diff. So the diff's signal-to-noise ratio is the real
-        currency.
+        bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">where the noise comes from</span></summary><div class="body">
         <p>
@@ -70,7 +69,7 @@ head: |
           Agents make this sharply worse. Given a small task, a model will happily rewrite a whole
           function, or a whole file, to change one thing, because regenerating is easier
           for it than editing surgically. The reviewer is left to diff a rewrite against the original
-          and <em>hope</em> the only real change is the intended one.
+          and <em>hope</em> the only change is the intended one.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph is built so that the layout
@@ -85,10 +84,9 @@ head: |
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">no repacking, one legal shape</span></summary><div class="body">
         <p>
-          The formatter never repacks your elements to fill a line, so a list is
-          never partly on one row and partly on the next, and adding a field is a single added line.
-          Because there's exactly one legal shape, there's nothing to argue about and nothing for a
-          tool to "fix" on the side.
+          A list that breaks puts each element on its own line, so adding a field adds a single
+          line. With exactly one legal shape, there's nothing to argue about and nothing for a tool
+          to "fix" on the side.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>The width threshold is what this costs. Rename a binding so a call crosses 100 columns and
@@ -103,11 +101,10 @@ head: |
       <h2 class="ak-h" id="order-is-stable-so-history-is-legible"><span class="ex-label">02</span> Order is stable, so history is legible<a class="ak-anchor" href="#order-is-stable-so-history-is-legible" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         One element per line means reordering, inserting, or removing an item touches only that
-        item's lines, never its neighbours.
+        item's lines.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> stays meaningful:
-        each line's last-touched commit is the commit that actually changed <em>that</em> element,
-        not the formatting pass that happened to repack the row it shared.</p></div>
+        each line's last-touched commit is the commit that changed <em>that</em> element.</p></div>
 
       <h2 class="ak-h" id="no-barrel-files-no-import-churn"><span class="ex-label">03</span> No barrel files: no import churn<a class="ak-anchor" href="#no-barrel-files-no-import-churn" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -122,8 +119,8 @@ head: |
       <p class="ak-lede">
         The same discipline extends to generated code. <code>glyph gen</code> and
         <code>glyph regen</code> reprint their output through the canonical formatter, so
-        regenerating after a spec change produces a <em>minimal</em> diff you can actually review,
-        a couple of changed lines, not a wholesale replacement of a machine-written file.
+        regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed
+        lines you can review.
       </p>
       <div class="code">
         <span class="cap">a field added to the spec &rarr; the regenerated diff</span>
@@ -164,8 +161,7 @@ head: |
         agents adding an import in different places still produce different import blocks (G358).</p></div>
       <p class="pull-quote">
         Diff stability is what turns "the agent changed something" into "the agent changed
-        <strong>exactly this</strong>." When the noise floor is zero, review is fast and trust is
-        cheap.
+        <strong>exactly this</strong>."
       </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">The benchmark: coming<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -174,8 +170,8 @@ head: |
         make one intended edit, in Glyph versus an equivalent TypeScript change run through a typical
         formatter.
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph isn't in real-world use yet, so the chart below is a placeholder that fills
-        in with real measurements once there's real history to draw from.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph isn't in production use yet, so the chart below is a placeholder until there
+        is repository history to measure.</p></div>
 
       <div class="chart">
         <span class="label">Diff lines per one-field change &middot; lower is better</span>
@@ -190,15 +186,14 @@ head: |
         </div>
         <div class="pending-note">
           <span class="h">Not measured yet</span>
-          We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever
-          they show.
+          We'll draw diff-size numbers from the history of a Glyph repository in production use and
+          publish them here, whatever they show.
         </div>
       </div>
 
       <p class="ak-lede">
-        It costs a little freedom (you don't get to hand-pack a line the way you like)
-        and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a
-        choice that didn't matter to keep a signal that does.
+        It costs a little freedom, since you can't hand-pack a line the way you like, and it
+        keeps every diff legible.
       </p>
 
       <p class="ak-lede">

@@ -15,8 +15,8 @@ head: |
 
       <p class="short-answer">
         <strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the
-        spot it's declared, so a plain <code>grep</code> finds the definition, always, with no
-        index, no language server, and no luck required.
+        spot it's declared, so a plain <code>grep</code> finds the definition without an index or
+        a language server.
       </p>
 
       <figure class="ak-hero">
@@ -64,7 +64,7 @@ head: |
           wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter
           a type across files, <code>declare module</code> augments code you don't own, and barrel
           <code>index.ts</code> files re-export everything so the path you import from isn't where
-          anything actually lives.
+          anything lives.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
@@ -73,8 +73,7 @@ head: |
           about where the code is.
       </p></div>
       <p class="ak-lede">
-          Glyph removes them. The result is a language where search is a
-          reliable primitive, not a heuristic.
+          Glyph removes them, so search in Glyph is reliable.
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> One declaration, one form<a class="ak-anchor" href="#one-declaration-one-form" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -105,7 +104,7 @@ head: |
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>So an import names
-          the module the symbol actually lives in: the path <em>is</em> the address.</p></div>
+          the module the symbol lives in: the path <em>is</em> the address.</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> No hidden ways to attach behavior<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -119,8 +118,7 @@ head: |
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> Even mutation is greppable<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Greppability isn't only about finding definitions, it's about finding
-          <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a
+          Greppability covers <em>effects</em> as well as definitions. Shared state lives in a <code>std/store</code>, and every change to it is a
           literal <code>.set(</code> or <code>.update(</code> call.
       </p>
       <div class="code term">
@@ -131,23 +129,22 @@ head: |
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>So one search enumerates the entire
-          write-surface of a piece of state, instead of hunting for assignments scattered through the
-          file.</p></div>
+          write-surface of a piece of state.</p></div>
 
         <p class="pull-quote">
           A codebase is greppable when its <strong>text tells the truth about its structure.</strong>
           Every restriction here (one form per name, no re-exports, no merging) is there
-          so that a search returns the answer, not a lead.
+          so that a search returns the answer.
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">The benchmark: coming<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           The measurable version of this claim is precision: for a given symbol, what fraction of a
-          plain grep's hits are the thing you were actually looking for, and how many steps does it
+          plain grep's hits are the thing you were looking for, and how many steps does it
           take an agent to reach a definition?
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph isn't in real-world use yet, so the chart below is
-          a placeholder, it fills in with real numbers once there's a real codebase to measure.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph isn't in production use yet, so the chart below is
+          a placeholder until there is a Glyph codebase to measure.</p></div>
       <div class="chart">
         <span class="label">Grep precision for a definition &middot; higher is better</span>
         <h3>TypeScript vs Glyph</h3>
@@ -161,14 +158,14 @@ head: |
         </div>
         <div class="pending-note">
           <span class="h">Not measured yet</span>
-          We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as
-          one exists, and publish the numbers here whatever they turn out to be.
+          We'll publish grep precision and steps-to-definition here once a Glyph codebase in
+          production use exists, whatever the numbers turn out to be.
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           The payoff compounds with scale and with autonomy. A human learns a codebase's hiding
           places; an agent starting cold does not. Greppability is what lets a tool (or a new
-          teammate) navigate by reading, the way the repo actually is.
+          teammate) navigate the repo by reading it.
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">"A lint rule can ban overloads and decorators"<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

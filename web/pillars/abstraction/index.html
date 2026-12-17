@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Abstraction · a small, orthogonal core · Glyph</title>
-    <meta name="description" content="Glyph's fourth pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional." />
+    <meta name="description" content="Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional." />
     <link rel="canonical" href="https://glyphlang.io/pillars/abstraction/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/pillars/abstraction/" />
     <meta property="og:title" content="Abstraction · a small, orthogonal core" />
-    <meta property="og:description" content="Glyph&#x27;s fourth pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional." />
+    <meta property="og:description" content="Glyph&#x27;s third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Abstraction","item":"https://glyphlang.io/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pillars/abstraction/#article","headline":"Abstraction · a small, orthogonal core","description":"Glyph's fourth pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.","url":"https://glyphlang.io/pillars/abstraction/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pillars/abstraction/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Abstraction","item":"https://glyphlang.io/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pillars/abstraction/#article","headline":"Abstraction · a small, orthogonal core","description":"Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.","url":"https://glyphlang.io/pillars/abstraction/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pillars/abstraction/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/abstraction/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/abstraction/" />
@@ -439,7 +439,7 @@
       <p class="short-answer">
         Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of
         switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of
-        tuples. One good way per concept, not TypeScript's accreted layers.
+        tuples. One good way per concept.
       </p>
 
       <figure class="ak-hero">
@@ -542,9 +542,8 @@
       <h2 class="ak-h" id="result-over-exceptions"><span class="ex-label">03</span> <code>Result</code> over exceptions<a class="ak-anchor" href="#result-over-exceptions" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           Failure is a value, not a hidden control-flow jump. A function that can fail says so in its
-          return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the
-          <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code>
-          and hoping the right thing throws the right class.
+          return type (<code>Result&lt;T, E&gt;</code>), and you compose failures with the
+          <code>?</code> operator.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>The error path is as visible as the happy
           path.</p></div>
@@ -593,13 +592,11 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 5.5A5 5 0 103 9"/><path d="M12.8 2.5v3.2H9.6"/></svg></span><b>Iteration</b>Iteration is <code>for x in xs</code>.</li>
       </ul>
       <p class="ak-lede">
-          Each is a single,
-          named, purpose-built primitive, not a pattern you re-derive from a grab-bag of
-          general parts and get subtly wrong.
+          Each is a single named primitive built for that job.
       </p>
 
         <p class="pull-quote">
-          Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept
+          Abstraction here means <strong>fewer, sharper tools</strong>. Every concept
           has an obvious form, and the obvious form is the one you're meant to use.
         </p>
 
@@ -609,8 +606,8 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
           understand a program, and how much code it takes to express a common task cleanly.
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph
-          isn't in real-world use yet, so the chart below is a placeholder that fills in with real
-          measurements once there's a body of real programs to compare.</p></div>
+          isn't in production use yet, so the chart below is a placeholder until there is a body
+          of Glyph programs to compare.</p></div>
       <div class="chart">
         <span class="label">Distinct concepts to read a typical module &middot; lower is better</span>
         <h3>TypeScript vs Glyph</h3>
@@ -624,15 +621,14 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
         </div>
         <div class="pending-note">
           <span class="h">Not measured yet</span>
-          We'll publish concept-count and lines-to-express-X comparisons from real programs here as
+          We'll publish concept-count and lines-to-express-X comparisons from Glyph programs here as
           soon as there are enough to measure.
         </div>
       </div>
 
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           A smaller core is easier for a person to learn once and easier for a model to get right every
-          time. That's the whole polish layer in one sentence: take away the choices that only added
-          risk, and what's left is a language that says what it means.
+          time. The polish layer takes away the choices that only added risk.
       </p></div>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/pillars/greppability/">

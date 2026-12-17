@@ -140,8 +140,8 @@ pub fn quiet() -&gt; number {
           from the declaration, so <code>json.parse&lt;User&gt;(body)</code> validates. Effect's
           Schema also derives a type from one description
           (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> in
-          <a href="https://effect.website/docs/schema/introduction/">its introduction</a>), so the type and the validator don't
-          drift there either; what differs is that nothing in TypeScript makes a codebase use it.
+          <a href="https://effect.website/docs/schema/introduction/">its introduction</a>), so the type and the validator stay
+          in step there too. The difference is that nothing in TypeScript makes a codebase use it.
           The compiler also answers questions about a program for an agent, such as what a change
           will break, <a href="/agents/">over MCP or the command line</a>.
         </p>

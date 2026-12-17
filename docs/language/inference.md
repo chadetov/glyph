@@ -453,8 +453,11 @@ Glyph: exit 0, and the call is `Nullable<?>`. `tsc`: accepts. Before
 decided callback parameter, `fn(x: Mode)` or `fn(x: Rec)`, keeps that
 refusal, as `tsc` does.
 
-A `typeof` callback parameter reads as undecided to Glyph too, though `tsc`
-types it. So this call is judged by `tsc` alone:
+A `typeof` or `extern_ts` callback parameter reads as undecided to Glyph
+too, whatever the `extern_ts` body says (`extern_ts("any[]")` included),
+though `tsc` types it. So this call is judged by `tsc` alone, and so is
+`g(true, fn(x: LooseArr) { })` under `T: Mode` with `type LooseArr =
+extern_ts("any[]")` (record 252):
 
 ```glyph expect-error TS2345
 module main
@@ -930,6 +933,53 @@ pub fn grow() -> Array<string> {
 
 Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`:
 accepts.
+
+G724, the false-refusal half. A `Box<T>` field gives no candidate, but it is
+still judged against the binding the other slots decide, whether those slots
+are `T` or `Nullable<T>`. `tsc` binds `unknown` from the field and accepts.
+
+```glyph expect-error E0211
+module main
+
+type Mode = "a" | "b"
+type Box<T> = { v: T, }
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn g<T>(p0: Box<T>, p1: Nullable<T>) -> T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -> unknown {
+  let x: unknown = g({ v: u, }, jn(m, "c"))
+  return x
+}
+```
+
+Glyph: E0211, "expected `Mode | "c"`, found `unknown`". `tsc`: accepts. The
+type argument `tsc` infers is the repair:
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+type Box<T> = { v: T, }
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn g<T>(p0: Box<T>, p1: Nullable<T>) -> T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -> unknown {
+  let x: unknown = g<unknown>({ v: u, }, jn(m, "c"))
+  return x
+}
+```
 
 - G748. A generic application other than `Array` and `Record`
   (`Box<number>`, `Result<number, string>`) is refused where a `Nullable` of

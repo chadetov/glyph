@@ -19450,6 +19450,17 @@ and is the owner's to confirm.
   one E0211 under `check --no-tsc`; 0.1.230 draws E0211 twice and an E0204,
   and `tsc --strict` accepts the program written as TypeScript.*
 
+  Decided by record 252: accept the binding, as `tsc` does. E0227 stays a
+  rule about written types; `fn g<T>(p0: T) -> Nullable<T>` already forms
+  `Nullable<Option<string>>` by inference and is accepted on 0.1.230 and
+  0.1.231, and neither of E0227's reasons reaches an inferred binding. The
+  refusal is G748's mechanism (even `g<Option<string>>(o, o)` is refused
+  base against base), so it is built with G748, not in 0.1.231. That
+  release adds to D45 that E0227 judges a written `Nullable<Option<..>>` or
+  `Nullable<Nullable<..>>` and not a binding the checker infers, and its
+  builder probes `json.parse`, `is` and a record field reached through an
+  inferred `Nullable<Option<..>>` before it ships.
+
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first
   item, that begins on the line where another ended is E0013 (G379). The
@@ -19834,6 +19845,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both; `tsc` 6.0.3 accepts the first and third and refuses the second. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<"a">`/`Nullable<"c">`, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 "`string[]` is not assignable to `"c"[]`", hover `Array<"c">`) reproduce them with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
+  *Reproduced through a `Nullable<T>` slot on 0.1.231 (record 252): seed 1
+  programs 8804, 8859, 9034 and 29682 are refused by 0.1.231 exactly as
+  0.1.230 refuses the same programs with the slot written `T`, and `tsc`
+  accepts each.*
+
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
   (`glyph-cli/tests/integration.rs`) runs `glyph run` on a program whose
@@ -20016,6 +20032,15 @@ and is the owner's to confirm.
   the message prints `record` for it.
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 0, 20 and 34 pass `check --no-tsc` with hover `T` on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  *Reproduced through a `Nullable<T>` slot on 0.1.231 (record 252): since
+  G680 a `Nullable<T>` slot binds as a `T` slot does, so the field is judged
+  against that binding and refused where `tsc` binds `unknown` from it. CI
+  seed programs 3136 and 3982, and seed 1 programs 4021, 10402, 10572,
+  15072, 22885, 23170, 27851, 34587, 35943 and 49932, are refused by
+  0.1.231 with the code, line and message 0.1.230 gives for the same program
+  with the slot written `T`; `tsc` accepts each. `g<unknown>(..)` is the
+  repair.*
 
 - **G725. [FIXED] The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`

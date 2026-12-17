@@ -1,7 +1,7 @@
 ---
 title: Glyph: tipli, TypeScript'e derlenir, yapay zekâ ajanları için
 description: Glyph, TypeScript'e derlenen statik tipli bir dil: bir yapay zekâ ajanının yazdığı kod tahmin yürütmeden okunabilsin, denetlenebilsin ve değiştirilebilsin diye.
-source_hash: 8067686638e78b9c
+source_hash: 0945ecae6a06f71a
 head: |
   <meta name="keywords" content="glyph, glyph language, programlama dili, typescript, transpiler, yapay zekâ ajanları, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -161,7 +161,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
           <li>
             <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Hangi çağıranlar etkileniyor?</a></h3>
             <p class="fq-a">
-              <code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya aranmak yerine <code>unindexed</code> altında listelenir, yani orada boş bir liste her dosyanın okunduğu anlamına gelir.
+              <code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya <code>unindexed</code> altında listelenir. Orada boş bir liste, her dosyanın okunduğu anlamına gelir.
             </p>
             <div class="code">
               <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

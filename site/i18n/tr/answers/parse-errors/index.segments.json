@@ -170,9 +170,7 @@
       "id": "h-e34a1cae",
       "kind": "html",
       "en": "That happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "tr": "",
-      "was_en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "was_tr": "Glyph'te bir kimlik doğrulama API'si geliştirirken tam olarak bu oldu. Hiç <code>password</code> anahtarı olmayan bir kayıt isteği <code>weak_password</code> olarak döndü, çünkü eksik olmak ve çok kısa olmak aynı string'i üretiyordu."
+      "tr": "Glyph'te bir kimlik doğrulama API'si geliştirirken bu oldu. Hiç <code>password</code> anahtarı olmayan bir kayıt isteği <code>weak_password</code> olarak döndü, çünkü eksik olmak ve çok kısa olmak aynı string'i üretiyordu."
     },
     {
       "id": "h-f15fe14d",
@@ -364,9 +362,7 @@
       "id": "h-dc71c4f5",
       "kind": "html",
       "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is.",
-      "tr": "",
-      "was_en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
-      "was_tr": "Kendi <code>Issue</code> tipini tanımlayan bir modül, eskiden üretilen dosyanın içinde prelude'dakini gölgeliyor ve o modüldeki her tanımlayıcıyı bozuyordu; 0.1.60'tan beri bu tanım, tipi adlandıran satırda <code>E0110</code> hatasıdır; böylece üretilmiş kod hakkında bir <code>tsc</code> hatası okumak yerine sorunun nerede olduğunu öğrenirsiniz."
+      "tr": "Kendi <code>Issue</code> tipini tanımlayan bir modül, eskiden üretilen dosyanın içinde prelude'dakini gölgeliyor ve o modüldeki her tanımlayıcıyı bozuyordu. 0.1.60'tan beri bu tanım, tipi adlandıran satırda <code>E0110</code> hatasıdır, böylece sorunun nerede olduğunu öğrenirsiniz."
     }
   ]
 }

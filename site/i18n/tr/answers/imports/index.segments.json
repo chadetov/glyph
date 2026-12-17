@@ -152,9 +152,7 @@
       "id": "h-94c67be5",
       "kind": "html",
       "en": "That gradual path is why Glyph targets TypeScript.",
-      "tr": "",
-      "was_en": "That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.",
-      "was_tr": "Yeni bir runtime çıkarmak yerine TypeScript'i hedeflemenin tek nedeni bu kademeli yol."
+      "tr": "Glyph'in TypeScript'i hedeflemesinin nedeni bu kademeli yol."
     },
     {
       "id": "h-17e331ce",
@@ -172,9 +170,7 @@
       "id": "h-e0e82e6b",
       "kind": "html",
       "en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's own types check your code and a wrong call is an error.",
-      "tr": "",
-      "was_en": "<code>glyph build</code> finds your project's <code>node_modules</code> and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.",
-      "was_tr": "<code>glyph build</code> projenizin <code>node_modules</code> dizinini bulur ve tip denetleyicisini ona yöneltir; böylece paketin gerçek tipleri kodunuzu kontrol eder ve yanlış bir çağrı gerçek bir hatadır."
+      "tr": "<code>glyph build</code> projenizin <code>node_modules</code> dizinini bulur ve tip denetleyicisini ona yöneltir. Böylece paketin kendi tipleri kodunuzu kontrol eder ve yanlış bir çağrı bir hatadır."
     },
     {
       "id": "h-d3a4379a",
@@ -192,9 +188,7 @@
       "id": "h-a9304539",
       "kind": "html",
       "en": "<code>glyph run</code> executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "tr": "",
-      "was_en": "<code>glyph run</code> executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.",
-      "was_tr": "<code>glyph run</code> aynı programı kurulu zod'a karşı çalıştırır, yani bu yalnızca bir tip kontrolü değil: paketi tip denetleyicisi için çözen tek yapılandırma girdisi onu runtime için de çözer."
+      "tr": "<code>glyph run</code> aynı programı kurulu zod'a karşı çalıştırır. Paketi tip denetleyicisi için çözen tek yapılandırma girdisi onu runtime için de çözer."
     },
     {
       "id": "h-6c15d6d3",
@@ -218,9 +212,7 @@
       "id": "h-23a59810",
       "kind": "html",
       "en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "tr": "",
-      "was_en": "And when you want a library's shape as a first-class, <em>validated</em> Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a <code>.d.ts</code> into real descriptor-bearing types: see <a href=\"/answers/typed-apis/\">do I have to hand-write a validator for every API?</a>",
-      "was_tr": "Bir kütüphanenin şeklini yalnızca tip import'u olarak değil, birinci sınıf, <em>doğrulanan</em> bir Glyph tipi olarak istediğinizde <code>glyph gen dts</code> bir <code>.d.ts</code> dosyasını descriptor taşıyan gerçek tiplere dönüştürür: bkz. <a href=\"/answers/typed-apis/\">her API için elle validator yazmam gerekiyor mu?</a>"
+      "tr": "Bir kütüphanenin şeklini birinci sınıf, <em>doğrulanan</em> bir Glyph tipi olarak istediğinizde <code>glyph gen dts</code> bir <code>.d.ts</code> dosyasını descriptor taşıyan tiplere dönüştürür: bkz. <a href=\"/answers/typed-apis/\">her API için elle validator yazmam gerekiyor mu?</a>"
     },
     {
       "id": "h-2db57ff2",
@@ -244,9 +236,7 @@
       "id": "h-6a07a3f6",
       "kind": "html",
       "en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but nothing validates it at run time. A value comes back <code>unknown</code> for you to narrow.",
-      "tr": "",
-      "was_en": "For the rare TypeScript idiom Glyph still can't spell, <code>extern_ts(\"...\")</code> is the scoped, greppable escape hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).",
-      "was_tr": "Glyph'in hâlâ yazamadığı nadir TypeScript kalıpları için <code>extern_ts(\"...\")</code> kapsamı sınırlı, grep'lenebilir kaçış kapısıdır: <code>tsc</code> onu kontrol eder, ama net olalım, bu çalışma zamanında doğrulanan değil, güvene dayalı bir sınırdır (Glyph için opaktır, değer daraltılmak üzere <code>unknown</code> olarak geri gelir)."
+      "tr": "Glyph'in hâlâ yazamadığı nadir TypeScript kalıpları için <code>extern_ts(\"...\")</code> kapsamı sınırlı, grep'lenebilir kaçış kapısıdır: <code>tsc</code> onu kontrol eder, ama çalışma zamanında hiçbir şey onu doğrulamaz. Değer, daraltmanız için <code>unknown</code> olarak geri gelir."
     },
     {
       "id": "h-c137232f",
@@ -258,9 +248,7 @@
       "id": "h-7b71e2db",
       "kind": "html",
       "en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "tr": "",
-      "was_en": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> works directly: <code>typeof user_schema</code> is a type query over a real value reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so <code>u.name</code> is a <code>string</code>; validation comes from the schema's own <code>parse</code>, which is how zod already works.",
-      "was_tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> doğrudan çalışır: <code>typeof user_schema</code> gerçek bir değer referansı üzerinde bir tip sorgusudur (bir yazım hatası çözülemeyen isim hatası olur) ve <code>z.infer&lt;...&gt;</code> sıradan bir üye-generic tiptir. Olduğu gibi üretilir ve <code>tsc</code> onu indirger, böylece <code>u.name</code> bir <code>string</code> olur; doğrulama, zod'un zaten çalıştığı şekilde şemanın kendi <code>parse</code>'ından gelir."
+      "tr": "<code>type User = z.infer&lt;typeof user_schema&gt;</code> doğrudan çalışır: <code>typeof user_schema</code> bir değer referansı üzerinde bir tip sorgusudur (bir yazım hatası çözülemeyen isim hatası olur) ve <code>z.infer&lt;...&gt;</code> sıradan bir üye-generic tiptir. Olduğu gibi üretilir ve <code>tsc</code> onu indirger, böylece <code>u.name</code> bir <code>string</code> olur. Doğrulama, zod'un zaten çalıştığı şekilde şemanın kendi <code>parse</code>'ından gelir."
     },
     {
       "id": "h-933fdf8a",
@@ -272,9 +260,7 @@
       "id": "h-447b12c8",
       "kind": "html",
       "en": "Sometimes the escape hatch has to be runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "tr": "",
-      "was_en": "Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code> under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.",
-      "was_tr": "Bazen kaçış kapısı bir tip ya da ifade değil, gerçek runtime kodudur: bir node-stream döngüsü, bir <code>new Promise</code>, bir worker thread. <code>.ts</code> dosyasını <code>&lt;src&gt;/extern/</code> altına koyun ve ona <code>import extern/&lt;name&gt;</code> ile ulaşın."
+      "tr": "Bazen kaçış kapısının runtime kodu olması gerekir: bir node-stream döngüsü, bir <code>new Promise</code>, bir worker thread. <code>.ts</code> dosyasını <code>&lt;src&gt;/extern/</code> altına koyun ve ona <code>import extern/&lt;name&gt;</code> ile ulaşın."
     },
     {
       "id": "h-fa79d5b6",
@@ -310,9 +296,7 @@
       "id": "h-bbb82ec3",
       "kind": "html",
       "en": "The bundled node declarations carry the async half of <code>child_process</code> too, so a tool that reports a long command's output while it runs can be written in Glyph:",
-      "tr": "",
-      "was_en": "The bundled node declarations carry the async half of <code>child_process</code>, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:",
-      "was_tr": "Paketle gelen node tanımları <code>child_process</code>'in yalnızca bloklayan yarısını değil async yarısını da taşır; böylece uzun bir komutun çıktısını o çalışırken raporlayan bir araç extern değil Glyph olur:"
+      "tr": "Paketle gelen node tanımları <code>child_process</code>'in async yarısını da taşır. Böylece uzun bir komutun çıktısını o çalışırken raporlayan bir araç Glyph ile yazılabilir:"
     },
     {
       "id": "h-dd6cd86b",
@@ -324,9 +308,7 @@
       "id": "h-f708dc63",
       "kind": "html",
       "en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings:",
-      "tr": "",
-      "was_en": "The overloads follow <code>@types/node</code>, so the pipes come back non-null from a plain <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading <code>child.stdout</code> after <code>stdio: \"inherit\"</code> is <code>TS18047</code> here and <code>TS18047</code> with the real typings, rather than two different stories about the same value:",
-      "was_tr": "Overload'lar <code>@types/node</code>'u izler; böylece pipe'lar düz bir <code>spawn(command, args)</code>'tan non-null, <code>stdio</code> verdiğiniz anda nullable olarak gelir. <code>stdio: \"inherit\"</code>'ten sonra <code>child.stdout</code>'u okumak burada <code>TS18047</code>, gerçek tiplerle de <code>TS18047</code>'dir; aynı değer hakkında iki farklı hikâye yoktur:"
+      "tr": "Overload'lar <code>@types/node</code>'u izler. Böylece pipe'lar düz bir <code>spawn(command, args)</code>'tan non-null, <code>stdio</code> verdiğiniz anda nullable olarak gelir. <code>stdio: \"inherit\"</code>'ten sonra <code>child.stdout</code>'u okumak burada <code>TS18047</code>, gerçek tiplerle de <code>TS18047</code>'dir:"
     },
     {
       "id": "h-9dde8adf",
@@ -356,17 +338,13 @@
       "id": "h-54aa3e70",
       "kind": "html",
       "en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by its contents.",
-      "tr": "",
-      "was_en": "Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept outside the source tree is hashed by what it actually contains.",
-      "was_tr": "Birini düzenleyin, yeniden adlandırın, ekleyin ya da silin; bir sonraki çalıştırma yeniden build alır ve <code>tsc</code>'yi yeniden çalıştırır. Sembolik bağlantılı bir shim takip edilir, böylece kaynak ağacının dışında tutulan bir <code>.ts</code> gerçekte içerdiğine göre hash'lenir."
+      "tr": "Birini düzenleyin, yeniden adlandırın, ekleyin ya da silin; bir sonraki çalıştırma yeniden build alır ve <code>tsc</code>'yi yeniden çalıştırır. Sembolik bağlantılı bir shim takip edilir, böylece kaynak ağacının dışında tutulan bir <code>.ts</code> içeriğine göre hash'lenir."
     },
     {
       "id": "h-4bdbca91",
       "kind": "html",
       "en": "That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "tr": "",
-      "was_en": "That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:",
-      "was_tr": "Bu, iki dosyanın da kendi kopyasını tanımlaması yerine bir tipin sahibinin shim olmasını mümkün kılar. Şekli shim'den export edin, Glyph modülünde import edin; derleyici her çalıştırmada ikisini birbirine bağlı tutar:"
+      "tr": "Bu, iki dosyanın paylaştığı bir tipin sahibinin shim olmasını mümkün kılar. Şekli shim'den export edin, Glyph modülünde import edin; derleyici her çalıştırmada ikisini birbirine bağlı tutar:"
     },
     {
       "id": "h-5523ccd7",
@@ -396,9 +374,7 @@
       "id": "h-9416aa93",
       "kind": "html",
       "en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.",
-      "tr": "",
-      "was_en": "Most database and messaging clients are class-based: you write <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.",
-      "was_tr": "Çoğu veritabanı ve mesajlaşma istemcisi sınıf tabanlıdır: <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code> yazarsınız. Glyph'te tam olarak bunun için <code>new</code> var."
+      "tr": "Çoğu veritabanı ve mesajlaşma istemcisi sınıf tabanlıdır: <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code> yazarsınız. Glyph'te bunun için <code>new</code> var."
     },
     {
       "id": "h-89f59f10",
@@ -416,9 +392,7 @@
       "id": "h-b2c1ba9e",
       "kind": "html",
       "en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.",
-      "tr": "",
-      "was_en": "It emits a verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.",
-      "was_tr": "Olduğu gibi bir TypeScript <code>new</code>'i üretir ve <code>tsc</code> onu paketin gerçek constructor'ına karşı kontrol eder; böylece yanlış bir argüman gerçek bir hatadır ve tanımsız bir çağrılan adıyla yakalanır."
+      "tr": "Olduğu gibi bir TypeScript <code>new</code>'i üretir ve <code>tsc</code> onu paketin kendi constructor'ına karşı kontrol eder. Böylece yanlış bir argüman bir hatadır ve tanımsız bir çağrılan adıyla yakalanır."
     },
     {
       "id": "h-bdcee871",

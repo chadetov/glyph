@@ -1,7 +1,7 @@
 ---
 title: Bir parse başarısız olduğunda nedenini öğrenebiliyor muyum? · Glyph
 description: Başarısız bir parse alanı adıyla belirtir, değerin hangi kuralı ihlal ettiğini söyler, ihlal ettiği where koşulunu aynen aktarır ve sorunu üzerinde dallanabileceğiniz bir kodla etiketler.
-source_hash: 1386cb6b958a72af
+source_hash: ae40d0adf93c29b0
 prev: /answers/early-errors/ | &larr; Önceki | Glyph neden tsc'nin yakaladıklarını daha erken yakalıyor?
 next: /answers/debugging/ | Sonraki &rarr; | Gece 3'te production'da bozulduğunda nöbetçi ne görüyor?
 ---
@@ -72,7 +72,7 @@ type        []            expected Signup (an object), got an array</pre>
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">bunun nerede ortaya çıktığı</span></summary><div class="body">
         <p>
-          Glyph'te bir kimlik doğrulama API'si geliştirirken tam olarak bu oldu. Hiç <code>password</code> anahtarı olmayan bir kayıt isteği <code>weak_password</code> olarak döndü, çünkü eksik olmak ve çok kısa olmak aynı string'i üretiyordu.
+          Glyph'te bir kimlik doğrulama API'si geliştirirken bu oldu. Hiç <code>password</code> anahtarı olmayan bir kayıt isteği <code>weak_password</code> olarak döndü, çünkü eksik olmak ve çok kısa olmak aynı string'i üretiyordu.
         </p>
       </div></details>
 
@@ -138,7 +138,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir modülün kendi <code>Issue</code> tipi, onu adlandıran satırda reddedilir</span><span class="chip code">E0110</span><span class="chip since">0.1.60'tan beri</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Kendi <code>Issue</code> tipini tanımlayan bir modül, eskiden üretilen dosyanın içinde prelude'dakini gölgeliyor ve o modüldeki her tanımlayıcıyı bozuyordu; 0.1.60'tan beri bu tanım, tipi adlandıran satırda <code>E0110</code> hatasıdır; böylece üretilmiş kod hakkında bir <code>tsc</code> hatası okumak yerine sorunun nerede olduğunu öğrenirsiniz.</p>
+                <p>Kendi <code>Issue</code> tipini tanımlayan bir modül, eskiden üretilen dosyanın içinde prelude'dakini gölgeliyor ve o modüldeki her tanımlayıcıyı bozuyordu. 0.1.60'tan beri bu tanım, tipi adlandıran satırda <code>E0110</code> hatasıdır, böylece sorunun nerede olduğunu öğrenirsiniz.</p>
               </div></details>
             </li>
           </ul>

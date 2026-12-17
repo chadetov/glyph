@@ -92,9 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "",
-      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "was_tr": "Yanıt yapısal: Glyph yabancı değil. TypeScript'e benziyor, yani model onun çoğunu zaten biliyor; farklar az, sayılabilir ve her biri sessizce geçmek yerine derleme sırasında <em>hemen</em> başarısız oluyor."
+      "tr": "Yanıt yapısal: Glyph yabancı değil. TypeScript'e benziyor, yani model onun çoğunu zaten biliyor. Farklar az ve sayılabilir. Her biri derleme sırasında <em>hemen</em> başarısız olur."
     },
     {
       "id": "h-2f7de78a",
@@ -106,9 +104,7 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "",
-      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "was_tr": "Hata Glyph yapısını adıyla belirtir ve biçimini gösterir; düzeltme tek bir düzenleme uzağındadır: kaynak kodu karıştırmak da tahmin yürütmek de gerekmez. Eksik eğitim verisini telafi eden bu sıkı döngüdür."
+      "tr": "Hata Glyph yapısını adıyla belirtir ve biçimini gösterir, yani düzeltme tek bir düzenleme uzağındadır. Eksik eğitim verisini telafi eden bu sıkı döngüdür."
     },
     {
       "id": "h-28c79279",

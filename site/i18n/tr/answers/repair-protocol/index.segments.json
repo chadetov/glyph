@@ -206,9 +206,7 @@
       "id": "h-f58f5303",
       "kind": "html",
       "en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "tr": "",
-      "was_en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, never as a missing key, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "was_tr": "Her anahtar her zaman mevcuttur. Derleyicinin sahip olmadığı bir bilgi, eksik bir anahtar olarak değil, açık bir <code>null</code> olarak gelir; böylece yokluğun her kodda ve hem CLI hem MCP yüzeyinde tek bir yazılışı vardır."
+      "tr": "Her anahtar her zaman mevcuttur. Derleyicinin sahip olmadığı bir bilgi açık bir <code>null</code> olarak gelir. Böylece yokluğun her kodda ve hem CLI hem MCP yüzeyinde tek bir yazılışı vardır."
     },
     {
       "id": "h-fc85bbcb",
@@ -286,9 +284,7 @@
       "id": "h-e6b64256",
       "kind": "html",
       "en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. When two fields are a character away from a typo, it says so and picks neither.",
-      "tr": "",
-      "was_en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. Two fields a character away from a typo are two, not one, and it says so rather than picking.",
-      "was_tr": "<code>glyph fix</code> yazdığını tahmin etmeden yazar ve bir yanıtı karara bağlayamayan her kural, reddi ve gerekçesini uyguladıklarıyla aynı çıktıda yazdırır. Bir yazım hatasından bir karakter uzaktaki iki alan bir değil iki alandır ve seçim yapmak yerine bunu söyler."
+      "tr": "<code>glyph fix</code> yazdığını tahmin etmeden yazar. Bir yanıtı karara bağlayamayan her kural, reddi ve gerekçesini uyguladıklarıyla aynı çıktıda yazdırır. İki alan bir yazım hatasından bir karakter uzaktaysa bunu söyler ve hiçbirini seçmez."
     },
     {
       "id": "h-e426e014",
@@ -306,9 +302,7 @@
       "id": "h-2642317e",
       "kind": "html",
       "en": "The diagnostic is compiled when you ask, so it matches what the compiler says today.",
-      "tr": "",
-      "was_en": "The diagnostic is compiled when you ask, not stored, so it cannot drift from what the compiler actually says.",
-      "was_tr": "Diagnostic saklanmaz, siz sorduğunuzda derlenir; bu yüzden derleyicinin gerçekte söylediğinden sapamaz."
+      "tr": "Diagnostic siz sorduğunuzda derlenir, bu yüzden derleyicinin bugün söylediğiyle eşleşir."
     },
     {
       "id": "h-da4c5d63",
@@ -320,9 +314,7 @@
       "id": "h-82dc4383",
       "kind": "html",
       "en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.",
-      "tr": "",
-      "was_en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it, rather than a made-up example. The corpus claims what it covers and nothing about the rest.",
-      "was_tr": "Derlemin kapsamadığı bir kod, uydurulmuş bir örnek yerine <code>counter_example: null</code> ve derlemde onun için bir durum olmadığını söyleyen bir cümleyle döner. Derlem kapsadığı şeyler hakkında iddiada bulunur, gerisi hakkında hiçbir şey söylemez."
+      "tr": "Derlemin kapsamadığı bir kod, <code>counter_example: null</code> ve derlemde onun için bir durum olmadığını söyleyen bir cümleyle döner. Derlem kapsadığı şeyler hakkında iddiada bulunur, gerisi hakkında hiçbir şey söylemez."
     },
     {
       "id": "h-05573974",
@@ -334,9 +326,7 @@
       "id": "h-feb82068",
       "kind": "html",
       "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "",
-      "was_en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none, so coverage is stated rather than inferred from what came back. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "was_tr": "<code>glyph --explain</code> kod başına bir durum verir. Derlemin tamamı da okunabilir: <code>glyph llms --negative E0200</code> o kodu tetikleyen her yanlış programı, her birini siz sorduğunuzda derleyerek yazdırır; ikinci bir derlemin <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirdiği yerde o da yanında gelir. Kod verilmezse 70 kodun 46'sı üzerinde 102 durum listeler ve hiç durumu olmayan 24 kodu adıyla söyler; böylece kapsam, dönenlerden çıkarılmak yerine açıkça belirtilir. Bu ve derleyicinin kendisi hakkında yayımladığı geri kalan her şey <a href=\"/answers/generated-docs/\">ayrı bir sayfada</a>."
+      "tr": "<code>glyph --explain</code> kod başına bir durum verir. Derlemin tamamı da okunabilir: <code>glyph llms --negative E0200</code> o kodu tetikleyen her yanlış programı, her birini siz sorduğunuzda derleyerek yazdırır. İkinci bir derlemin <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirdiği yerde o da yanında gelir. Kod verilmezse 70 kodun 46'sı üzerinde 102 durum listeler ve hiç durumu olmayan 24 kodu adıyla söyler. Bu ve derleyicinin kendisi hakkında yayımladığı geri kalan her şey <a href=\"/answers/generated-docs/\">ayrı bir sayfada</a>."
     },
     {
       "id": "h-b55f380c",
@@ -366,9 +356,7 @@
       "id": "h-00caf291",
       "kind": "html",
       "en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "tr": "",
-      "was_en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised rather than re-derived, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "was_tr": "Her diagnostic <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (<code>alternatives_kind</code> ile listenin <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> ya da <code>exports</code> olup olmadığı belirtilir ve hatanın üretildiği yerde ayarlanır), <code>related</code>, <code>module</code>, <code>file</code> ve <code>explain</code> taşır; bunlar yeniden türetilmek yerine derleyicinin ürettiği hatadan doldurulur ve derleyici böyle bir bilgiye sahip değilse her biri açık bir <code>null</code> olur."
+      "tr": "Her diagnostic <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (<code>alternatives_kind</code> ile listenin <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> ya da <code>exports</code> olup olmadığı belirtilir ve hatanın üretildiği yerde ayarlanır), <code>related</code>, <code>module</code>, <code>file</code> ve <code>explain</code> taşır. Bunlar derleyicinin ürettiği hatadan doldurulur. Derleyici böyle bir bilgiye sahip değilse her biri açık bir <code>null</code> olur."
     },
     {
       "id": "h-0e417299",
@@ -404,9 +392,7 @@
       "id": "h-a4153350",
       "kind": "html",
       "en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate.",
-      "tr": "",
-      "was_en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate rather than an omission.",
-      "was_tr": "<code>E0211</code>'de <code>cause</code> <code>null</code>'dır: bir çağrı argümanındaki hatalı sembol bir parametredir ve <code>module::fn.param</code> kimlik sözlüğünün yazabildiği bir şey değildir; yani bu null bir eksiklik değil, bilinçli bir tercihtir."
+      "tr": "<code>E0211</code>'de <code>cause</code> <code>null</code>'dır: bir çağrı argümanındaki hatalı sembol bir parametredir ve <code>module::fn.param</code> kimlik sözlüğünün yazabildiği bir şey değildir. Yani bu null bilinçlidir."
     },
     {
       "id": "h-672cdb61",
@@ -418,9 +404,7 @@
       "id": "h-8d6af36d",
       "kind": "html",
       "en": "<code>glyph fix</code> writes three rules. It writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "tr": "",
-      "was_en": "<code>glyph fix</code> writes three rules and nothing else, and it writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "was_tr": "<code>glyph fix</code> üç kural yazar, başka hiçbir şey yazmaz ve kapsamı eksik bir <code>match</code> için arm yazmaz: bunlar, durumlar ve pattern'leri diagnostic'te olacak şekilde size ya da ajanınıza bırakılır."
+      "tr": "<code>glyph fix</code> üç kural yazar. Kapsamı eksik bir <code>match</code> için arm yazmaz: bunlar, durumlar ve pattern'leri diagnostic'te olacak şekilde size ya da ajanınıza bırakılır."
     },
     {
       "id": "h-d0d18970",

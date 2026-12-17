@@ -1,7 +1,7 @@
 ---
 title: API spesifikasyonumdan tipli bir istemci üretebilir miyim? · Glyph
 description: Evet. glyph gen openapi bir spesifikasyonu tipli bir HTTP istemcisine ya da router'lı sunucu taslaklarına dönüştürür; gen zod da zod şemalarından çalışır. Çıktı düz Glyph'tir.
-source_hash: 1458da457ddd2481
+source_hash: d4ab33a8e86f5352
 prev: /answers/typed-apis/ | &larr; Önceki | Her API için elle validator yazmam gerekiyor mu?
 next: /answers/react/ | Sonraki &rarr; | React ile çalışıyor mu: component'ler, hook'lar ve Context?
 ---
@@ -9,7 +9,7 @@ next: /answers/react/ | Sonraki &rarr; | React ile çalışıyor mu: component'l
       <h1 class="q-title">API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?</h1>
 
       <p class="short-answer">
-        Evet. <code>glyph gen openapi</code>'yi bir OpenAPI spesifikasyonuna yönlendirin: <code>--client</code>, her işlem için bir fonksiyon olacak şekilde tipli bir HTTP istemcisi üretir; <code>--handlers</code> ise sunucu taslakları ve çalışan bir <code>route</code> dağıtıcısı üretir. Doğruluk kaynağınız bir <code>zod</code> şemasıysa, <code>glyph gen zod</code> aynısını yapar. Her şey, gizli bir kod üretim adımı olarak değil, sahibi olduğunuz ve düzenlediğiniz <strong>commit edilmiş, grep'lenebilen Glyph</strong> olarak çıkar.
+        Evet. <code>glyph gen openapi</code>'yi bir OpenAPI spesifikasyonuna yönlendirin: <code>--client</code>, her işlem için bir fonksiyon olacak şekilde tipli bir HTTP istemcisi üretir. <code>--handlers</code> ise sunucu taslakları ve çalışan bir <code>route</code> dağıtıcısı üretir. Doğruluk kaynağınız bir <code>zod</code> şemasıysa, <code>glyph gen zod</code> aynısını yapar. Her şey, sahibi olduğunuz ve düzenlediğiniz <strong>commit edilmiş, grep'lenebilen Glyph</strong> olarak çıkar.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -71,7 +71,7 @@ async fn getTask(base: string, id: number)
         Elle yazılmış API istemcileri ve DTO'ları spesifikasyondan sapar ve bu sapma kimsenin sevmediği bir bug sınıfıdır.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Glyph <em>gerçek</em> kod (tipli fonksiyonlar, çalışma zamanı tanımlayıcıları olan gerçek <code>type</code> tanımları) ürettiği için doğruluk kaynağı spesifikasyon olarak kalır ve yeniden üretim bir kara kutu değil, idempotent ve incelenebilir bir diff'tir.
+        Glyph <em>sıradan</em> kod üretir: tipli fonksiyonlar ve çalışma zamanı tanımlayıcıları olan <code>type</code> tanımları. Doğruluk kaynağı spesifikasyon olarak kalır. Yeniden üretim idempotent ve incelenebilir bir diff'tir.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router"><code>--handlers</code> router'ı<a class="ak-anchor" href="#the-handlers-router" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -115,7 +115,7 @@ async fn getTask(base: string, id: number)
 
       <h2 class="ak-h" id="what-it-maps">Neyi eşlediği<a class="ak-anchor" href="#what-it-maps" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Polimorfik bir <strong>discriminated union</strong> (bir OpenAPI <code>discriminator</code>'ı), gerçek bir Glyph tagged union'ı artı discriminator özelliğini okuyup doğru variant'a doğrulayan, üretilmiş bir <code>parse_&lt;Name&gt;</code> olarak çıkar.
+        Polimorfik bir <strong>discriminated union</strong> (bir OpenAPI <code>discriminator</code>'ı), bir Glyph tagged union'ı artı discriminator özelliğini okuyup doğru variant'a doğrulayan, üretilmiş bir <code>parse_&lt;Name&gt;</code> olarak çıkar.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">neden bir dağıtıcı üretildiği</span></summary><div class="body">
         <p>
@@ -125,11 +125,11 @@ async fn getTask(base: string, id: number)
 
       <h3 class="ak-h3" id="where-it-falls-short">Yetersiz kaldığı yerler<a class="ak-anchor" href="#where-it-falls-short" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Üretim wire formatına sadıktır, bu yüzden yaygın %80'i eşler: nesneler, ilkel tipler, diziler, referanslar, isteğe bağlı ve nullable alanlar (ayrı tutulur: nullable bir alan <code>Nullable&lt;T&gt;</code> olur, şemanın zorunlu tutmadığı bir alan ise <code>null</code> kabul etmeyen <code>?</code> alır) ve discriminated union'lar. Tam olarak temsil edemediği şeyleri (bir string enum, discriminator'ı <em>olmayan</em> bir union), gerçek veriyi reddedecek bir validator yerine yazdırılan bir notla daraltır. Daha zengin enum'lar sırada.
+        Üretim wire formatına sadıktır, bu yüzden yaygın %80'i eşler: nesneler, ilkel tipler, diziler, referanslar, isteğe bağlı ve nullable alanlar (ayrı tutulur: nullable bir alan <code>Nullable&lt;T&gt;</code> olur, şemanın zorunlu tutmadığı bir alan ise <code>null</code> kabul etmeyen <code>?</code> alır) ve discriminated union'lar. Tam olarak temsil edemediği şeyleri (bir string enum, discriminator'ı <em>olmayan</em> bir union) yazdırılan bir notla daraltır. Böylece validator geçerli veriyi yine kabul eder. Daha zengin enum'lar sırada.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">üreticilerin kurulu olmasını istediği şeyler</span></summary><div class="body">
         <p>
-          Araçların da gerçek bağımlılıkları var: <code>gen dts</code>/<code>gen zod</code>, Node artı <code>typescript</code>/<code>zod</code> gerektirir. <code>gen dts</code> herhangi bir TypeScript ile (5, 6 ya da 7.x native port) çalışır, önce projenizden çözümlenir ve eksikse tam olarak neyi kurmanız gerektiğini söylerler.
+          Üreticilerin bağımlılıkları var: <code>gen dts</code>/<code>gen zod</code>, Node artı <code>typescript</code>/<code>zod</code> gerektirir. <code>gen dts</code> herhangi bir TypeScript ile (5, 6 ya da 7.x native port) çalışır ve önce projenizden çözümlenir. Eksikse neyi kurmanız gerektiğini söylerler.
         </p>
       </div></details>
 
@@ -146,8 +146,8 @@ async fn getTask(base: string, id: number)
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün yayında</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (tipler, <code>--client</code>, gerçek bir router ile <code>--handlers</code>), <code>glyph gen dts</code>, <code>glyph gen zod</code> ve hepsini kaynaktan yenilemek için <code>glyph regen</code>: her komut commit edilen, tanımlayıcı taşıyan, idempotent şekilde yeniden üretilen Glyph üretir.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Tek bir Glyph adı altında yazılacak iki tip, derlenemeyecek bir dosya üretmek yerine üreticiyi durdurur: çakışan her kaynağı adıyla belirtir, hiçbir şey yazmaz ve <code>--rename Source=GlyphName</code> bunu çözer.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (tipler, <code>--client</code>, çalışan bir router ile <code>--handlers</code>), <code>glyph gen dts</code>, <code>glyph gen zod</code> ve hepsini kaynaktan yenilemek için <code>glyph regen</code>. Her komut commit edilen, tanımlayıcı taşıyan, idempotent şekilde yeniden üretilen Glyph üretir.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Tek bir Glyph adı altında yazılacak iki tip üreticiyi durdurur: çakışan her kaynağı adıyla belirtir ve hiçbir şey yazmaz. <code>--rename Source=GlyphName</code> bunu çözer.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bu seçim üretilen başlığa kaydedilir, böylece <code>glyph regen</code> onu yeniden uygular.</span></span></li>
           </ul>
         </section>

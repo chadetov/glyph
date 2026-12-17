@@ -1,7 +1,7 @@
 ---
 title: TypeScript'ten geliyorsanız · Glyph'te neler değişiyor · Glyph
 description: Glyph neredeyse TypeScript gibi okunur ve ona derlenir. Değişenler: birkaç sözdizimi farkı, any, as ya da ! yok, grep'lenebilen tek bir kaçış yolu ve npm'in nasıl çalıştığı.
-source_hash: dd93c7cb3ad4c85c
+source_hash: 17e6d8e4dba8de56
 next_steps: |
   Buradan sonra nereye
   Önerilen | /catches/ | catches | TypeScript'in neleri geçirdiğini görün | Her vaka <code>tsc --strict</code> altında ve Glyph altında, hatasıyla birlikte çalıştırıldı. | Yakaladıklarını görün
@@ -122,7 +122,7 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           Glyph yarısı daha uzun, çoğunlukla her dal ayrı bir öğe olduğu için. Bir <code>&lt;match&gt;</code> her değeri kapsamak zorundadır: buradan <code>&lt;case else&gt;</code> öğesini çıkarırsanız build <code>E0218</code> ile durur. Bir union üzerinde her varyantı kapsamak zorundadır (<code>E0200</code>); fazladan satırlar asıl orada işe yarar: <a href="/answers/react/">React ile çalışıyor mu?</a> hook'lar ve Context ile bir örnek gösteriyor.
         </p>
         <p>
-          Editör desteği ve hata ayıklamanın kendi cevapları var: <a href="/answers/tooling/">araçlar cevabı</a> dil sunucusunu ve VS Code eklentisini, <a href="/answers/debugging/">hata ayıklama cevabı</a> ise <code>.glyph</code> dosyasına geri dönen source map'leri anlatıyor. Geliştirme döngüsünde <code>glyph build --watch</code>, bir <code>.glyph</code> dosyasını her kaydettiğinizde TypeScript'i yeniden derler. Bu çıktıyı import eden bir Vite dev sunucusu her yeniden derlemeden sonra bileşeni sıcak değiştirmek yerine sayfanın tamamını yeniden yükler, bu yüzden bileşenin state'i sıfırlanır; kendi <code>.tsx</code> dosyalarınız Vite'ın hot reload'unu korur. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışına yazın, çünkü dev sunucusu o dizini izlemez.
+          Editör desteği ve hata ayıklamanın kendi cevapları var: <a href="/answers/tooling/">araçlar cevabı</a> dil sunucusunu ve VS Code eklentisini, <a href="/answers/debugging/">hata ayıklama cevabı</a> ise <code>.glyph</code> dosyasına geri dönen source map'leri anlatıyor. Geliştirme döngüsünde <code>glyph build --watch</code>, bir <code>.glyph</code> dosyasını her kaydettiğinizde TypeScript'i yeniden derler. Bu çıktıyı import eden bir Vite dev sunucusu her yeniden derlemeden sonra sayfanın tamamını yeniden yükler, bu yüzden bileşenin state'i sıfırlanır. Kendi <code>.tsx</code> dosyalarınız Vite'ın hot reload'unu korur. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışına yazın, çünkü dev sunucusu o dizini izlemez.
         </p>
       </div>
 
@@ -166,10 +166,10 @@ match verbose {
 
       <div class="detail">
         <p>
-          Nedeni spesifikasyondaki D3 kararı: bir değer üzerinde dallanmak için tek bir yapı, böylece okunacak, yazılacak ve aranacak tek bir biçim olur. Bir daldan çıkan değer her zaman bir <code>match</code>'ten çıkar ve onun sonuç tipini <code>tsc</code>'ye bırakmak yerine Glyph'in kendi checker'ı hesaplar. Bir union için her durumu kapsamak zorunda olan yapı da aynısıdır (<code>E0200</code>). Bir boolean için bunun getirisi azdır, çünkü <code>false =&gt; {}</code>, bir <code>else</code>'i yazmamaktan fazlasını söylemez.
+          Nedeni spesifikasyondaki D3 kararı: bir değer üzerinde dallanmak için tek bir yapı, böylece okunacak, yazılacak ve aranacak tek bir biçim olur. Bir daldan çıkan değer her zaman bir <code>match</code>'ten çıkar ve onun sonuç tipini Glyph'in kendi checker'ı hesaplar. Bir union için her durumu kapsamak zorunda olan yapı da aynısıdır (<code>E0200</code>). Bir boolean için bunun getirisi azdır, çünkü <code>false =&gt; {}</code>, bir <code>else</code>'i yazmamaktan fazlasını söylemez.
         </p>
         <p>
-          Bunun bir bedeli var. Tek satırlık bir ternary dört satırlık bir <code>match</code> olur, bir koşula bağlı erken dönüş boş arm'lı bir <code>match</code> olur ve bir TypeScript okuyucusuna ilk tuhaf gelen şey budur. Spesifikasyon bu uzunluğu kabul edilmiş bir bedel olarak kaydeder. Yine de <code>if</code> yazmak <code>E0006</code> hatasıdır ve yardım metni <code>match</code> biçimini gösterir; ternary ise aynı yardımla <code>E0013</code>'tür.
+          Bunun bir bedeli var. Tek satırlık bir ternary dört satırlık bir <code>match</code> olur. Bir koşula bağlı erken dönüş, boş arm'lı bir <code>match</code>'tir. Bir TypeScript okuyucusuna ilk tuhaf gelen şey de budur. Spesifikasyon bu uzunluğu kabul edilmiş bir bedel olarak kaydeder. Yine de <code>if</code> yazmak <code>E0006</code> hatasıdır ve yardım metni <code>match</code> biçimini gösterir. Ternary ise aynı yardımla <code>E0013</code>'tür.
         </p>
 
         <h2 class="block-label">Zaten ödediğiniz bedel</h2>

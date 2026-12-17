@@ -1,7 +1,7 @@
 ---
 title: Derleyici bir değişikliğin neyi bozacağını söyleyebilir mi? · Glyph
 description: glyph_impact, değiştirmek üzere olduğunuz tanımı ve düzenlemeyi alır; dosyaya dokunmadan önce her yer için bir hüküm ve bir gerekçeyle yanıt verir.
-source_hash: b77426a8e3ddebfd
+source_hash: 17d1b41f1bc09994
 prev: /answers/binary/ | &larr; Önceki | Binary veriyle çalışabilir miyim, yoksa her şey string mi?
 next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?
 ---
@@ -76,7 +76,7 @@ next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce d
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Aynı düzenleme, üç yer, üç hüküm ve her birindeki <code>because</code>, bir kategori etiketi değil, derleyicinin ürettiği cümlenin ta kendisidir.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Aynı düzenleme, üç yer, üç hüküm. Her birindeki <code>because</code>, derleyicinin ürettiği cümledir.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">bunun yansıttığı derleyici testi</span></summary><div class="body">
           <p>
             Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. <code>NOT_INDEXED</code> olan değer okuması 0.1.185'ten beri checker'dan E0204 alır; checker bir fonksiyon değerini saklandığı tiple karşılaştırır, impact ise değeri henüz oraya kadar izlemez.
@@ -118,7 +118,7 @@ next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce d
       </table>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">değişikliğin neden zorunlu olduğu ve her kaydın ne tuttuğu</span></summary><div class="body">
         <p>
-          Değişiklik zorunludur, çünkü bir hüküm bir düzenleme hakkında bir olgudur; hiçbir düzenleme belirtilmezse her yer bir sonuç olarak değil, çıplak bir referans olarak dönerdi. Yanıt varlığı, değişikliği ve bir <code>impact</code> listesini belirtir: her yer için bir kayıt; her birinde içinde bulunduğu tanım, bir <code>relation</code>, bir <code>verdict</code>, bir <code>because</code> ve tam olarak bir tane olduğunda derleyicinin üreteceği diagnostic kodu.
+          Değişiklik zorunludur, çünkü bir hüküm bir düzenleme hakkında bir olgudur. Hiçbir düzenleme belirtilmezse her yer çıplak bir referans olarak dönerdi. Yanıt varlığı, değişikliği ve bir <code>impact</code> listesini belirtir: her yer için bir kayıt. Her birinde içinde bulunduğu tanım, bir <code>relation</code>, bir <code>verdict</code>, bir <code>because</code> ve tam olarak bir tane olduğunda derleyicinin üreteceği diagnostic kodu bulunur.
         </p>
       </div></details>
 
@@ -240,7 +240,7 @@ complete: true</pre>
         Zincirdeki her halka derleyicinin çözdüğü bir çağrıysa <code>reach</code> <code>CALLED</code> olur; zincir, fonksiyonun bir değer olarak verildiği bir yerden geçiyorsa <code>UNDETERMINED</code> olur, yukarıdaki yürüyüşte <code>indirect</code>'in yaptığı gibi. <code>uncovered</code>, bir fonksiyonun döndürdüğü şeyi değiştirmeden önce okunacak listedir: burada <code>build</code> ve onun üstündeki bütün çağıranlardır, hiçbir test onlara ulaşmaz.
       </p>
       <p class="ak-lede">
-        Bazı kullanımlar indekslenmez ve yanıt bunları sessizce dışarıda bırakmak yerine adlarıyla verir. Bir testin içindeki alan okuması ya da <code>match</code> bunlardan biridir (G547): alan indeksi checker tarafından program üzerinden yazılır ve checker testlerin tiplerini çıkarmaz. Adı değiştirilen bir alan, build testi çalıştırdığında testi yine düşürür. Bir record alanında saklanan, parametre olarak geçirilen ya da bir interface metodu üzerinden ulaşılan bir fonksiyonla yapılan çağrı da bunlardan biridir, npm kodundan gelen bir callback de öyle. Değişikliğe yalnızca bu yoldan ulaşan bir test listelenmez.
+        Bazı kullanımlar indekslenmez ve yanıt bunları adlarıyla verir. Bir testin içindeki alan okuması ya da <code>match</code> bunlardan biridir (G547): alan indeksi checker tarafından program üzerinden yazılır ve checker testlerin tiplerini çıkarmaz. Adı değiştirilen bir alan, build testi çalıştırdığında testi yine düşürür. Bir record alanında saklanan, parametre olarak geçirilen ya da bir interface metodu üzerinden ulaşılan bir fonksiyonla yapılan çağrı da bunlardan biridir. npm kodundan gelen bir callback de öyle. Değişikliğe yalnızca bu yoldan ulaşan bir test listelenmez.
       </p>
       <div class="code">
         <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
@@ -255,7 +255,7 @@ gate is what reports it (G547)."</pre>
         Bu depodaki on bir dosyalı bir CSV sorgu motoru olan <code>examples/apps/csvql</code>'in bugün dört variant'lı tek bir tagged union'ı var: <code>Value</code>. <code>glyph_impact</code>'e beşinci bir variant (<code>Blob</code>) eklemenin ne yapacağını sormak, 4 dosyada 10 match yeri bulur: 8'i derlemede başarısız olacak, 2'si ise yeni variant'ı sessizce kabul edecek bir catch-all arm'ı içeriyor.
       </p>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Build ile doğrulandı</b>Variant gerçekten eklendiğinde derleyici tam olarak 8 <code>E0200</code> hatası bildirir, tam olarak tahmin edilen 8 yerde, ve 2 <code>ABSORBS</code> yerinde önce de sonra da hiçbir şey söylemez.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Build ile doğrulandı</b>Variant eklendiğinde derleyici tam olarak 8 <code>E0200</code> hatası bildirir, tam olarak tahmin edilen 8 yerde. 2 <code>ABSORBS</code> yerinde önce de sonra da hiçbir şey söylemez.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg></span><b>Bunun yerine bir metin araması</b>Aynı uygulamada catch-all arm'lar için bir metin araması, yani araç olmadan yapacağınız şey, aynı 2 gerçek yeri 20 sonuç arasına gömülü olarak bulur (precision 0.10) ve başarısız olan 8 yer hakkında hiçbir şey söylemez, çünkü bir <code>match</code>'in hangi tipi incelediğine dair hiçbir fikri yoktur.</li>
       </ul>
 
@@ -289,9 +289,9 @@ gate is what reports it (G547)."</pre>
                 <p>Derinlik bir adımda kesin, ötesinde boştur: Glyph bir tanımın tipini asla gövdesinden çıkarmaz, bu yüzden çağrılan bir fonksiyonun tipi çağıranın imzasına ulaşamaz ve X'teki bir değişiklik yalnızca X'i adlandıran ifadeleri geçersiz kılabilir.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Derinlik 2 isterseniz yanıt, bunun yerine tam soruyu adlandıran bir <code>next_query</code> ile döner</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Derinlik 2 isterseniz yanıt, bir sonraki soruyu adlandıran bir <code>next_query</code> ile döner</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Derinlik 2 isterseniz yanıt, bunun yerine tam soruyu adlandıran bir <code>next_query</code> ile döner, çünkü ikinci bir adımın ihtiyaç duyduğu şey birinin ilk yere yapacağı onarımdır ve o onarım henüz yoktur.</p>
+                <p>Derinlik 2 isterseniz yanıt, bir sonraki soruyu adlandıran bir <code>next_query</code> ile döner. İkinci bir adımın ihtiyaç duyduğu şey birinin ilk yere yapacağı onarımdır ve o onarım henüz yoktur.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır</span></span>
@@ -301,7 +301,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code>, bir record alanında saklanan bir fonksiyon, fonksiyon tipli bir parametre ya da bir interface metodu üzerinden yapılan çağrıyı ve npm kodundan gelen bir callback'i göremez. Her arama bunları <code>not_indexed</code> altında adlandırır ve yalnızca bu yolla ulaşılan bir çağıran listeye girmez.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Düzenleyicideki yeniden adlandırma henüz testlere ulaşmıyor, bu yüzden bir <code>@example</code> eski adla kalıyor (G546). Bir test içindeki alan erişimi ya da <code>match</code> listelenmez; bu aramalar durumu <code>not_indexed</code> altında adlandırır (G547).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dikkat edilmesi gereken <code>ABSORBS</code>'tur: yer derlenmeye devam eder ve yine de yanlış olduğu kanıtlanır; yeşil bir build bunu size asla göstermez.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dikkat edilmesi gereken <code>ABSORBS</code>'tur: yer derlenmeye devam eder ama yine de yanlış olduğu kanıtlanır. Yeşil bir build bunu gizler.</span></span></li>
           </ul>
         </section>
       </div>

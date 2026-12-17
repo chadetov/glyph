@@ -170,9 +170,7 @@
       "id": "h-57e426e9",
       "kind": "html",
       "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Every constructor fills it in, so reading <code>resp.headers</code> needs no absence check.",
-      "tr": "",
-      "was_en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
-      "was_tr": "<code>Response</code> zorunlu bir <code>headers: Record&lt;string, string&gt;</code> taşır. İsteğe bağlı değil, zorunlu: her constructor onu doldurur, böylece <code>resp.headers</code>'ı okumak hiçbir zaman bir yokluk kontrolü gerektirmez ve bu kanal unutulamaz."
+      "tr": "<code>Response</code> zorunlu bir <code>headers: Record&lt;string, string&gt;</code> taşır. Her constructor onu doldurur, böylece <code>resp.headers</code>'ı okumak bir yokluk kontrolü gerektirmez."
     },
     {
       "id": "h-c203e854",
@@ -184,9 +182,7 @@
       "id": "h-a0acc4dd",
       "kind": "html",
       "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph.",
-      "tr": "",
-      "was_en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
-      "was_tr": "<b>Glyph'te kontrol edilir</b>Tip denetleyicisi üç constructor'ın da bir <code>Response</code> döndürdüğünü bilir; bu yüzden tanımlı dönüş tipi <code>Result&lt;Response, string&gt;</code> olan bir handler, üretilen çıktı üzerinde <code>tsc</code> tarafından değil, Glyph'te kontrol edilir."
+      "tr": "<b>Glyph'te kontrol edilir</b>Tip denetleyicisi üç constructor'ın da bir <code>Response</code> döndürdüğünü bilir. Bu yüzden tanımlı dönüş tipi <code>Result&lt;Response, string&gt;</code> olan bir handler Glyph'te kontrol edilir."
     },
     {
       "id": "h-0c451afb",
@@ -240,9 +236,7 @@
       "id": "h-6e39a08b",
       "kind": "html",
       "en": "The client is <code>std/fetch</code>, which loads in a browser page as well as under node, with a deadline on every request and the response headers it received. <code>std/http</code> keeps the same client names for programs already written against it.",
-      "tr": "",
-      "was_en": "The client reports the response headers it received.",
-      "was_tr": "İstemci aldığı yanıt header'larını bildirir."
+      "tr": "İstemci <code>std/fetch</code>'tir. Node altında olduğu gibi bir tarayıcı sayfasında da yüklenir, her istekte bir süre sınırı vardır ve aldığı yanıt header'larını bildirir. <code>std/http</code>, ona karşı zaten yazılmış programlar için aynı istemci isimlerini korur."
     },
     {
       "id": "h-b63a305d",
@@ -272,9 +266,7 @@
       "id": "h-60741e90",
       "kind": "html",
       "en": "No example app reads its data through <code>std/fetch</code> in a browser yet. The React reference app that will is not in the repository.",
-      "tr": "",
-      "was_en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
-      "was_tr": "İstemci tarafında da eksik olanlar: bir timeout, bir yönlendirme politikası, <code>head</code> ve bir yönlendirmenin vardığı son URL."
+      "tr": "Henüz hiçbir örnek uygulama verisini bir tarayıcıda <code>std/fetch</code> üzerinden okumuyor. Bunu yapacak React referans uygulaması repoda değil."
     },
     {
       "id": "h-bb1590b8",

@@ -1,7 +1,7 @@
 ---
 title: Buradan başlayın · 10 dakikada ilk Glyph programınız · Glyph
 description: npx ile bir Glyph projesi oluşturun, çalıştırın, bilerek bozun, derleyici hatasını okuyun ve düzeltin. On dakika, global olarak hiçbir şey kurulmadan.
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; Ana sayfa | Ajanlarınızın siz fark etmeden bozamayacağı TypeScript
 next: /answers/verifiability/ | Sonraki &rarr; | Bir ajanın kodumu sessizce bozmasını ne engelliyor?
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; Neler oluşturduğuna bakın</h2>
-        <p><code>glyph init</code>, çalıştırılabilir bir başlangıç projesi oluşturur: <code>src/main.glyph</code>; tipli bir npm paketinin orada hiçbir şeye ihtiyaç duymadığını ve dizinin tip içermeyen paketler için olduğunu açıklayan <code>src/.types/README.md</code>; bir <code>package.json</code>; bir <code>.gitignore</code>; ve kodlama ajanlarının kendiliğinden okuduğu iki dosya: dilin tam referansı için <code>glyph llms</code>'i gösteren <code>AGENTS.md</code> ve bir ajanın tipleri ve referansları aramak yerine derleyiciye sorabilmesi için <code>glyph mcp</code>'yi kaydeden <code>.mcp.json</code>. Zaten var olan bir projede bu ikisini <code>glyph agents</code> yazar. <code>package.json</code>, derleyiciyi, <code>typescript</code>'i ve <code>tsx</code>'i <code>devDependencies</code> içinde sabitler; böylece projeyi klonlayan herkes, global bir kurulum olmadan <code>npm install</code> ile build edebilir.</p>
+        <p><code>glyph init</code>, çalıştırılabilir bir başlangıç projesi oluşturur: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, bir <code>package.json</code>, bir <code>.gitignore</code>, bir <code>.vscode/extensions.json</code> ve kodlama ajanlarının kendiliğinden okuduğu iki dosya. <code>src/.types/</code> dizini tip içermeyen bir npm paketi içindir. README, tipli bir paketin orada hiçbir şeye ihtiyaç duymadığını açıklar. <code>.vscode/extensions.json</code>, klasörü açtığınızda VS Code'un Glyph eklentisini önermesini sağlar. <code>AGENTS.md</code>, dilin tam referansı için <code>glyph llms</code>'i gösterir. <code>.mcp.json</code> ise <code>glyph mcp</code>'yi kaydeder, böylece bir ajan tipleri ve referansları derleyiciye sorabilir. Zaten var olan bir projede bu ikisini <code>glyph agents</code> yazar. <code>package.json</code>, derleyiciyi, <code>typescript</code>'i ve <code>tsx</code>'i <code>devDependencies</code> içinde sabitler. Böylece projeyi klonlayan herkes, global bir kurulum olmadan <code>npm install</code> ile build edebilir.</p>
         <p><code>src/main.glyph</code>'i açın. Bir hello-world:</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          Temel döngü bu: yazın, çalıştırın; bir şey yanlışsa derleyici, kodunuz yayına çıkmadan önce, sonra değil, tam olarak neyin yanlış olduğunu ve nasıl düzeltileceğini söyler.
+          Temel döngü bu: yazın ve çalıştırın. Bir şey yanlışsa derleyici, kodunuz yayına çıkmadan önce neyin yanlış olduğunu ve nasıl düzeltileceğini söyler.
         </p>
       </div>

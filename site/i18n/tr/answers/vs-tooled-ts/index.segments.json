@@ -170,9 +170,7 @@
       "id": "h-c6656970",
       "kind": "html",
       "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "",
-      "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "was_tr": "eslint yapılandırmanız yalnızca ajanın onun <em>içinden</em> geçirdiği kodu korur; ajan <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> yazabilir ya da sadece <code>.exhaustive()</code>'i unutabilir ve kod yine derlenir ve merge edilir."
+      "tr": "eslint yapılandırmanız yalnızca ajanın onun <em>içinden</em> geçirdiği kodu korur. Ajan <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> yazabilir ya da <code>.exhaustive()</code>'i unutabilir; kod yine derlenir ve merge edilir."
     },
     {
       "id": "h-351a8ad8",
@@ -196,9 +194,7 @@
       "id": "h-5e82ff31",
       "kind": "html",
       "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "",
-      "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "was_tr": "<b>Sapmanın girdiği yer</b>Bunları hizalı tutmak, bir ajanın tam da sapma yarattığı yerdir: tipte bir alanı yeniden adlandırır ama şemada adlandırmaz ve ikisi de derlenmeye devam eder."
+      "tr": "<b>Sapmanın girdiği yer</b>Bunları hizalı tutmak, bir ajanın sapma yarattığı yerdir: tipte bir alanı yeniden adlandırır ama şemada adlandırmaz ve ikisi de derlenmeye devam eder."
     },
     {
       "id": "h-e7c43b4b",

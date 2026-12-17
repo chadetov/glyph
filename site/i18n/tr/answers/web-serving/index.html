@@ -1,7 +1,7 @@
 ---
 title: Bir web sayfası sunabilir miyim, yoksa yalnızca JSON API mi? · Glyph
 description: std/http yalnızca JSON değil; HTML sayfaları, yönlendirmeler, özel yanıt header'ları ve form gönderimleri de sunar ve yanıt header'ları tip denetleyicisinde modellenmiştir.
-source_hash: 2b27bbc04709f35e
+source_hash: 2da5c9f5f1f193a3
 prev: /answers/finance/ | &larr; Önceki | Ona parayla ve kontrol etmediğim girdilerle güvenebilir miyim?
 next: /answers/interactive-cli/ | Sonraki &rarr; | Birinin içine yazı yazdığı bir program yazabilir miyim?
 ---
@@ -80,11 +80,11 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <h2 class="ak-h" id="every-response-carries-headers">Her yanıt header taşır<a class="ak-anchor" href="#every-response-carries-headers" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> zorunlu bir <code>headers: Record&lt;string, string&gt;</code> taşır. İsteğe bağlı değil, zorunlu: her constructor onu doldurur, böylece <code>resp.headers</code>'ı okumak hiçbir zaman bir yokluk kontrolü gerektirmez ve bu kanal unutulamaz.
+        <code>Response</code> zorunlu bir <code>headers: Record&lt;string, string&gt;</code> taşır. Her constructor onu doldurur, böylece <code>resp.headers</code>'ı okumak bir yokluk kontrolü gerektirmez.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Değiştirme değil, yeni bir yanıt</b><code>with_header(resp, "cache-control", "no-store")</code> bir yanıtı değiştirmek yerine yeni bir yanıt döndürür, çünkü Glyph'te record alanı değiştirme yoktur.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Glyph'te kontrol edilir</b>Tip denetleyicisi üç constructor'ın da bir <code>Response</code> döndürdüğünü bilir; bu yüzden tanımlı dönüş tipi <code>Result&lt;Response, string&gt;</code> olan bir handler, üretilen çıktı üzerinde <code>tsc</code> tarafından değil, Glyph'te kontrol edilir.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Glyph'te kontrol edilir</b>Tip denetleyicisi üç constructor'ın da bir <code>Response</code> döndürdüğünü bilir. Bu yüzden tanımlı dönüş tipi <code>Result&lt;Response, string&gt;</code> olan bir handler Glyph'te kontrol edilir.</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">Elle yapsaydınız yanlış yapacağınız iki ayrıntı<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -101,7 +101,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>, <code>redirect</code>, <code>with_header</code>, <code>json</code>, <code>text</code> ve <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">İçerik tipi yalnızca siz ayarlamadığınızda çıkarılan, hatta gönderilen yanıt header'ları</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Gelen tarafta istek header'ları, query parametreleri, path segmentleri ve ham gövde</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">İstemci aldığı yanıt header'larını bildirir.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">İstemci <code>std/fetch</code>'tir. Node altında olduğu gibi bir tarayıcı sayfasında da yüklenir, her istekte bir süre sınırı vardır ve aldığı yanıt header'larını bildirir. <code>std/http</code>, ona karşı zaten yazılmış programlar için aynı istemci isimlerini korur.</span></span></li>
           </ul>
         </section>
 
@@ -113,7 +113,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
                 <p>Yukarıdaki kod parçasının gösterdiği eksik, yüzde kodlamasıdır: <code>form</code> bir form gövdesini çözer, ama bir URL oluşturmak için <code>encode_component</code> yoktur, bu yüzden kısaltıcı kendi fonksiyonunu yazar.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İstemci tarafında da eksik olanlar: bir timeout, bir yönlendirme politikası, <code>head</code> ve bir yönlendirmenin vardığı son URL.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Henüz hiçbir örnek uygulama verisini bir tarayıcıda <code>std/fetch</code> üzerinden okumuyor. Bunu yapacak React referans uygulaması repoda değil.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Statik dosya sunucusu ve şablon motoru yok ve ikisi için de bir plan yok.</span></span></li>
           </ul>
         </section>

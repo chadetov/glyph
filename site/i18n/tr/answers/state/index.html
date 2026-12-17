@@ -1,7 +1,7 @@
 ---
 title: Değiştirilebilir durumu fonksiyonlar arasında nasıl paylaşırım? · Glyph
 description: Glyph'te değiştirilebilir global değişken yoktur. Paylaşılan durum bir std/store'da yaşar: get, set ve update'i tek yazma yolları olan, modül düzeyinde bir const; hepsi tek bir aramayla bulunur.
-source_hash: 7601b7514d2c9de8
+source_hash: 01fba61f7f49edd3
 prev: /answers/react-not-yet/ | &larr; Önceki | Glyph React için henüz neyi yapmıyor?
 next: /answers/language/ | Sonraki &rarr; | Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?
 ---
@@ -60,11 +60,11 @@ src/tasks.glyph:16:  tasks.update(fn(cur...
 
       <h2 class="ak-h" id="why-a-store-and-not-a-mutable-global">Neden değiştirilebilir bir global değil de bir store<a class="ak-anchor" href="#why-a-store-and-not-a-mutable-global" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bu bilinçli bir tasarım tercihi. Glyph, <code>mut</code>'u yerel atamalarla sınırlı ve modül bağlamalarını <code>const</code> tutar, çünkü dağınık bir yazılabilir global kümesi, durumu anlamayı ve <em>bulmayı</em> zorlaştıran şeyin ta kendisidir.
+        Bu bilinçli bir tasarım tercihi. Glyph, <code>mut</code>'u yerel atamalarla sınırlı ve modül bağlamalarını <code>const</code> tutar, çünkü dağınık bir yazılabilir global kümesi durumu anlamayı ve <em>bulmayı</em> zorlaştırır.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Bağlama hiç yer değiştirmez</b>Bir store bu kuralların hiçbirinin gevşetilmesini gerektirmez: <code>const s</code> bağlaması değiştirilemez ve içindeki değer yalnızca <code>set</code>/<code>update</code> üzerinden değişir.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Sözdizimi değil, kütüphane</b>Böylece paylaşılan durum <strong>yeni bir sözdizimi olarak değil, bir kütüphane olarak</strong> gelir (linear tipler yok, gevşetilmiş değiştirme kuralları yok) ve değiştirme işlemi programınıza dağılmak yerine denetlenmiş tek bir yerde yaşar.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Sözdizimi değil, kütüphane</b>Böylece paylaşılan durum bir <strong>kütüphane</strong> olarak gelir ve değiştirme işlemi denetlenmiş tek bir yerde yaşar.</li>
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
         TypeScript ile ortak bir pürüz: boş bir koleksiyon eleman tipini çıkaramaz, bu yüzden onu açık bir tip argümanıyla başlatın: <code>create&lt;Array&lt;Task&gt;&gt;([])</code>. Skaler bir store (<code>create(0)</code>) tipini sorunsuz çıkarır.

@@ -1,7 +1,7 @@
 ---
 title: Aranabilirlik · tek isim, tek yer · Glyph
 description: Glyph'in ikinci temel ilkesi: her sembolün tanımında tek bir biçimi vardır. Overload, decorator, namespace birleştirme ya da barrel re-export yok, bu yüzden grep onu bulur.
-source_hash: 9c3cf289350d83ef
+source_hash: a1e5810755729a98
 prev: /pillars/verifiability/ | &larr; Önceki ilke | Doğrulanabilirlik: çalışma zamanında da doğru
 next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlık bir değişiklik tek satırlık bir diff'tir
 ---
@@ -9,7 +9,7 @@ next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlı
       <h1 class="q-title">Aranabilirlik</h1>
 
       <p class="short-answer">
-        <strong>Tek isim, tek yer.</strong> Her sembolün tanımlandığı yerde tam olarak tek bir sözdizimsel biçimi vardır; bu yüzden düz bir <code>grep</code> tanımı her zaman bulur, indeks, dil sunucusu ya da şans gerekmeden.
+        <strong>Tek isim, tek yer.</strong> Her sembolün tanımlandığı yerde tam olarak tek bir sözdizimsel biçimi vardır. Bu yüzden düz bir <code>grep</code>, bir indeks ya da dil sunucusu olmadan tanımı bulur.
       </p>
 
       <figure class="ak-hero">
@@ -51,14 +51,14 @@ next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlı
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">overload'lar, decorator'lar, birleştirme, genişletme, barrel'lar</span></summary><div class="body">
         <p>
-          Dil, tek bir sembolü birçok yere dağıtmanın yarım düzine yolunu sunar: overload'lar bir fonksiyonu birkaç imzaya böler, decorator'lar onu başka bir şeyle sarar, <code>namespace</code> ve <code>interface</code> birleştirme bir tipi dosyalara dağıtır, <code>declare module</code> sahibi olmadığınız kodu genişletir ve barrel <code>index.ts</code> dosyaları her şeyi yeniden export eder; böylece import ettiğiniz yol, aslında hiçbir şeyin bulunduğu yer değildir.
+          Dil, tek bir sembolü birçok yere dağıtmanın yarım düzine yolunu sunar: overload'lar bir fonksiyonu birkaç imzaya böler, decorator'lar onu başka bir şeyle sarar, <code>namespace</code> ve <code>interface</code> birleştirme bir tipi dosyalara dağıtır, <code>declare module</code> sahibi olmadığınız kodu genişletir. Barrel <code>index.ts</code> dosyaları da her şeyi yeniden export eder, böylece import ettiğiniz yol hiçbir şeyin bulunduğu yer değildir.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           Bir insan bunu bir LSP ve alışkanlıkla idare eder. Bir <strong>ajan</strong> ise grep kullanır: depoyu metin olarak okur ve bu yapıların her biri, metnin kodun yeri hakkında yalan söylediği bir yerdir.
       </p></div>
       <p class="ak-lede">
-          Glyph bunları kaldırır. Sonuç, aramanın bir sezgisel yöntem değil, güvenilir bir temel işlem olduğu bir dildir.
+          Glyph bunları kaldırır, bu yüzden Glyph'te arama güvenilirdir.
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> Tek tanım, tek biçim<a class="ak-anchor" href="#one-declaration-one-form" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -82,7 +82,7 @@ next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlı
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bu yüzden bir import, sembolün gerçekten bulunduğu modülü adlandırır: yol, adresin <em>kendisidir</em>.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bu yüzden bir import, sembolün bulunduğu modülü adlandırır: yol, adresin <em>kendisidir</em>.</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> Davranış eklemenin gizli yolları yok<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -92,7 +92,7 @@ next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlı
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> Değişiklikler bile grep'lenebilir<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Aranabilirlik yalnızca tanımları bulmakla ilgili değildir, <em>etkileri</em> bulmakla da ilgilidir. Paylaşılan durum bir <code>std/store</code>'da yaşar ve ona yapılan her değişiklik, düz bir <code>.set(</code> ya da <code>.update(</code> çağrısıdır.
+          Aranabilirlik tanımları olduğu kadar <em>etkileri</em> de kapsar. Paylaşılan durum bir <code>std/store</code>'da yaşar ve ona yapılan her değişiklik, düz bir <code>.set(</code> ya da <code>.update(</code> çağrısıdır.
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -101,17 +101,17 @@ next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlı
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bu yüzden tek bir arama, dosyaya dağılmış atamaları kovalamak yerine bir durumun tüm yazma yüzeyini listeler.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bu yüzden tek bir arama, bir durumun tüm yazma yüzeyini listeler.</p></div>
 
         <p class="pull-quote">
-          Bir kod tabanı, <strong>metni yapısı hakkında doğruyu söylediğinde</strong> grep'lenebilirdir. Buradaki her kısıtlama (isim başına tek biçim, re-export yok, birleştirme yok), bir aramanın bir ipucu değil, yanıtın kendisini döndürmesi için vardır.
+          Bir kod tabanı, <strong>metni yapısı hakkında doğruyu söylediğinde</strong> grep'lenebilirdir. Buradaki her kısıtlama (isim başına tek biçim, re-export yok, birleştirme yok), bir aramanın yanıtı döndürmesi için vardır.
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">Benchmark: yakında<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Bu iddianın ölçülebilir hali isabettir: belirli bir sembol için düz bir grep'in eşleşmelerinin ne kadarı gerçekten aradığınız şeydir ve bir ajanın bir tanıma ulaşması kaç adım sürer?
+          Bu iddianın ölçülebilir hali isabettir: belirli bir sembol için düz bir grep'in eşleşmelerinin ne kadarı aradığınız şeydir ve bir ajanın bir tanıma ulaşması kaç adım sürer?
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph henüz gerçek dünyada kullanılmıyor, bu yüzden aşağıdaki grafik yer tutucudur; ölçülecek gerçek bir kod tabanı olduğunda gerçek rakamlarla dolacak.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph henüz production'da kullanılmıyor, bu yüzden aşağıdaki grafik, ölçülecek bir Glyph kod tabanı olana kadar bir yer tutucudur.</p></div>
       <div class="chart">
         <span class="label">Bir tanım için grep isabeti &middot; yüksek olan daha iyi</span>
         <h3>TypeScript ve Glyph</h3>
@@ -124,11 +124,11 @@ next: /pillars/abstraction/ | Sonraki ilke &rarr; | Kararlı diff: tek satırlı
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">bekleniyor</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">Henüz ölçülmedi</span> Gerçek bir Glyph kod tabanı olur olmaz ondan grep isabetini ve tanıma kadar geçen adım sayısını bildireceğiz ve rakamlar ne çıkarsa çıksın burada yayımlayacağız.
+          <span class="h">Henüz ölçülmedi</span> Production'da kullanılan bir Glyph kod tabanı olduğunda grep isabetini ve tanıma kadar geçen adım sayısını, rakamlar ne çıkarsa çıksın burada yayımlayacağız.
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          Kazanç, ölçek ve özerklikle birlikte katlanır. Bir insan bir kod tabanının saklanma yerlerini öğrenir; sıfırdan başlayan bir ajan öğrenmez. Aranabilirlik, bir aracın (ya da yeni bir ekip arkadaşının) depoda olduğu haliyle, okuyarak yolunu bulmasını sağlayan şeydir.
+          Kazanç, ölçek ve özerklikle birlikte katlanır. Bir insan bir kod tabanının saklanma yerlerini öğrenir; sıfırdan başlayan bir ajan öğrenmez. Aranabilirlik, bir aracın (ya da yeni bir ekip arkadaşının) depoyu okuyarak yolunu bulmasını sağlar.
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">"Bir lint kuralı overload'ları ve decorator'ları yasaklayabilir"<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

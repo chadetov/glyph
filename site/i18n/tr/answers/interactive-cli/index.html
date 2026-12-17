@@ -1,7 +1,7 @@
 ---
 title: Birinin içine yazı yazdığı bir program yazabilir miyim? · Glyph
 description: io.read_line, stdin'in kapanmasını beklemek yerine bir satır gelir gelmez döner; böylece bir REPL, bir oyun döngüsü ya da bir sohbet istemcisi siz yazarken yanıt verir.
-source_hash: e3726eb5da2a3849
+source_hash: 2a928e4ad9ab03bb
 prev: /answers/web-serving/ | &larr; Önceki | Bir web sayfası sunabilir miyim, yoksa yalnızca JSON API mi?
 next: /answers/long-running/ | Sonraki &rarr; | Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?
 ---
@@ -74,13 +74,13 @@ next: /answers/long-running/ | Sonraki &rarr; | Bir sunucu yazabilir miyim, yoks
       <h2 class="ak-h" id="the-parts-that-bite-in-practice">Pratikte can sıkan kısımlar<a class="ak-anchor" href="#the-parts-that-bite-in-practice" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>CRLF</b>Sondaki <code>\r</code> kaldırılır; böylece CRLF ve LF dosyaları size aynı satırları verir ve Windows girdisinde görünmez bir karakterle uğraşmazsınız.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Son satır sonu yok</b>Son satır sonu olmadan biten girdi, <code>None</code>'dan önce o son satırı bir kez döndürür; böylece sonunda satır sonu olmayan bir dosyanın son satırı sessizce kaybolmaz.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Son satır sonu yok</b>Son satır sonu olmadan biten girdi de <code>None</code>'dan önce o son satırı bir kez döndürür.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Bölünmüş UTF-8</b>Bir okuma sınırında bölünen çok baytlı UTF-8, yerine koyma karakterlerine dönüşmek yerine bekletilir ve tamamlanır.</li>
       </ul>
 
       <h3 class="ak-h3" id="one-buffer">Önce <code>read_line</code>, sonra <code>read_to_string</code><a class="ak-anchor" href="#one-buffer" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>read_to_string</code> aynı tamponu boşaltır, yani ikisi birlikte kullanılabilir: başlık için <code>read_line</code> ve ardından gövde için <code>read_to_string</code>, size ikinci bir kopya ya da boş bir string değil, geri kalanını verir. Önce çağrılırsa yine stdin'in tamamını döndürür.
+        <code>read_to_string</code> aynı tamponu boşaltır, yani ikisi birlikte kullanılabilir: başlık için <code>read_line</code> ve ardından gövde için <code>read_to_string</code> size geri kalanını verir. Önce çağrılırsa yine stdin'in tamamını döndürür.
       </p>
       <div class="code">
         <span class="cap">Bir başlık satırı, ardından gövde</span>
@@ -88,7 +88,7 @@ next: /answers/long-running/ | Sonraki &rarr; | Bir sunucu yazabilir miyim, yoks
 let body = io.read_to_string()</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Pipe ile gelen 200.000 satır yaklaşık 20ms'de sayılır; yani satır satır okumak bir verim kaybı değildir.
+        Pipe ile gelen 200.000 satır yaklaşık 20ms'de sayılır, yani satır satır okumak verimden bir şey kaybettirmez.
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

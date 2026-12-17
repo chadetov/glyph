@@ -1,7 +1,7 @@
 ---
 title: Kanıtlar · bu sitedeki her iddia nasıl kontrol ediliyor · Glyph
 description: Bu sitedeki her iddianın nasıl kontrol edildiği: catches fixture'ları ve arkalarındaki CI kontrolü, karşılaştırıldıkları TypeScript kurulumu ve birini nasıl yeniden üretebileceğiniz.
-source_hash: 22fcc8a3d8e611cf
+source_hash: 8aadc88a38a0e47d
 next_steps: |
   Kaydın geri kalanı
   Önerilen | /catches/ | catches | Yakaladıkları | Her vaka: TypeScript'i, Glyph'i, hatası ve araçlarla donatılmış TypeScript'in onu yakalayıp yakalamayacağı. | Tüm vakaları görün
@@ -19,7 +19,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">Fixture'lar</h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> altındaki her dizin <code>ts.ts</code>, <code>glyph.glyph</code> ve her birinin ne yaptığını söyleyen bir <code>case.toml</code> içerir. <code>scripts/check_catches.py</code> CI'da çalışır. Her <code>ts.ts</code>'in <code>tsc --strict</code>'ten geçmesini şart koşar, çünkü derlenmeyen bir TypeScript programı hiçbir şey kanıtlamaz; Glyph tarafını ise vakanın türüne göre kontrol eder. {{catches:breakdown}} Kontrolün baktığı türe göre:
+          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> altındaki her dizin <code>ts.ts</code>, <code>glyph.glyph</code> ve her birinin ne yaptığını söyleyen bir <code>case.toml</code> içerir. <code>scripts/check_catches.py</code> CI'da çalışır. Her <code>ts.ts</code>'in <code>tsc --strict</code>'ten geçmesini şart koşar, çünkü derlenmeyen bir TypeScript programı hiçbir şey kanıtlamaz. Glyph tarafını vakanın türüne göre kontrol eder. {{catches:breakdown}} Kontrolün baktığı türe göre:
         </p>
       </div>
 
@@ -40,12 +40,12 @@ next_steps: |
 
       <div class="detail">
         <p>
-          Artık gösterilemeyen bir vaka yumuşatılmaz, silinir; <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a>'si silinen altı vakayı ve nedenlerini listeler. Bunlardan birinin <code>tsc</code> tarafından da yakalandığı ortaya çıktı; bir diğeri yalnızca TypeScript tarafı bir değeri <code>any</code> olarak aldığı için çalışıyordu.
+          Artık gösterilemeyen bir vaka silinir. <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a>'si silinen altı vakayı ve nedenlerini listeler. Bunlardan birinin <code>tsc</code> tarafından da yakalandığı ortaya çıktı; bir diğeri yalnızca TypeScript tarafı bir değeri <code>any</code> olarak aldığı için çalışıyordu.
         </p>
 
         <h2 class="block-label">Karşılaştırıldığı TypeScript</h2>
         <p>
-          Her vaka ayrıca tamamen yapılandırılmış bir TypeScript projesinin hatayı yakalayıp yakalamayacağını da söyler; "TypeScript bunu yakalar mı" etiketi buradan gelir. "Tamamen yapılandırılmış", <code>tsc --strict</code> artı onu daha katı yapan her seçenek ve bir typescript-eslint çalıştırması demektir. Kontrol, paketleri her çalıştırmada sıfırdan kurar (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 ve en güncel <code>@types/node</code>) ve ağ yoksa atlamak yerine başarısız olur.
+          Her vaka ayrıca tamamen yapılandırılmış bir TypeScript projesinin hatayı yakalayıp yakalamayacağını da söyler; "TypeScript bunu yakalar mı" etiketi buradan gelir. "Tamamen yapılandırılmış", <code>tsc --strict</code> artı onu daha katı yapan her seçenek ve bir typescript-eslint çalıştırması demektir. Kontrol, paketleri her çalıştırmada sıfırdan kurar (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 ve en güncel <code>@types/node</code>). Ağ yoksa başarısız olur.
         </p>
       </div>
 
@@ -122,16 +122,16 @@ glyph check: 1 error(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label">Bu sitedeki kod parçaları derlenir</h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> CI'da çalışır ve sitedeki tek başına durabilen her Glyph kod parçasını (<code>module</code> ile açılan ve bir şey tanımlayan) ve dokümanlardaki ile <code>llms.txt</code>'deki parçaları derler. Başarısız olması amaçlanan bir parça, tetiklediği hatayı adıyla belirtmek ve tam olarak o hatayı tetiklemek zorundadır. React ya da bir npm paketi gerektiren parçalar o paketlerin gerçek tiplerine karşı derlenir. Parça niteliğindeki kodlar sayılır ve atlanır; sayı yazdırılır, böylece atlanan oran görünür kalır.
+          <code>scripts/check_docs_compile.py</code> CI'da çalışır ve sitedeki tek başına durabilen her Glyph kod parçasını (<code>module</code> ile açılan ve bir şey tanımlayan) derler. Dokümanlardaki ve <code>llms.txt</code>'deki parçaları da derler. Başarısız olması amaçlanan bir parça, tetiklediği hatayı adıyla belirtmek ve tam olarak o hatayı tetiklemek zorundadır. React ya da bir npm paketi gerektiren parçalar o paketlerin gerçek tiplerine karşı derlenir. Parça niteliğindeki kodlar atlanır ve script kaç tanesini atladığını yazdırır.
         </p>
 
         <h2 class="block-label">Henüz yakalamadıkları</h2>
         <p>
-          {{catches:gap-cases}} <code>gap</code> vakası, her biri gap numarasıyla, <a href="/catches/#not-yet">yakaladıkları sayfasında</a>. Glyph'te uygulama geliştirirken bulunan her gap, kayıt defterinde, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>'dedir; orada tek geçerli durum köşeli parantez içindeki işarettir (<code>[FIXED]</code>, <code>[HALF FIXED]</code> ya da açık olanlar için hiçbiri) ve <code>scripts/check_gaps.py</code>, açık bir girdi en son beş sürümden daha önce yeniden üretildiyse CI'ı başarısız kılar.
+          {{catches:gap-cases}} <code>gap</code> vakası, her biri gap numarasıyla, <a href="/catches/#not-yet">yakaladıkları sayfasında</a>. Glyph'te uygulama geliştirirken bulunan her gap kayıt defterindedir: <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Her girdideki köşeli parantezli işaret onun durumudur: <code>[FIXED]</code>, <code>[HALF FIXED]</code> ya da açık olanlar için hiçbiri. <code>scripts/check_gaps.py</code>, açık bir girdi en son beş sürümden daha önce yeniden üretildiyse CI'ı başarısız kılar.
         </p>
 
         <h2 class="block-label">Bir sürüm nasıl Breaking olarak işaretlenir</h2>
         <p>
-          Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir. Buna, etkilenen en küçük program yazılıp yayımlanmış önceki sürüm ve yeni binary altında çalıştırılarak ve çıkış kodları karşılaştırılarak karar verilir. Notların ifadesinden çıkarılmaz. 0.1.99'dan önceki sürümler hiç bu şekilde test edilmedi, yani işaretsiz bir sürüm güvenli değil, test edilmemiştir. Kayıt <a href="/versions/">sürümler sayfasında</a>.
+          Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir. Etkilenen en küçük programı iki sürüm altında da çalıştırır ve çıkış kodlarını karşılaştırırız. 0.1.99'dan önceki sürümler test edilmedi. Kayıt <a href="/versions/">sürümler sayfasında</a>.
         </p>
       </div>

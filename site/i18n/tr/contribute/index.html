@@ -1,7 +1,7 @@
 ---
 title: Katkıda bulunun · derleyici nasıl yapıldı, nasıl yardım edebilirsiniz · Glyph
 description: Glyph derleyicisinin nasıl yapıldığı (bir Rust workspace'i: lex, parse, resolve, typecheck, emit), nasıl build edilip test edildiği ve issue'ların ve pull request'lerin nasıl işlediği.
-source_hash: 98fd22506cb2f943
+source_hash: 885b9073547cb1d3
 next_steps: |
   Buradan sonra nereye
   Buradan başlayın | https://github.com/chadetov/glyph | github | Repo | Kaynak kod, issue'lar, tartışmalar ve release'ler. | GitHub'da açın
@@ -43,7 +43,7 @@ next_steps: |
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>: tek düzen, yorumları koruyan, idempotent</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">Tek bir analiz katmanını paylaşan dil sunucusu ve MCP sunucusu</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does"><code>glyph</code> binary'si ve tüm alt komutları</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">Playground'u çalıştıran, WebAssembly'deki derleyici</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does"><a href="/playground/">Playground</a>'u çalıştıran, WebAssembly'deki derleyici</td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">Bir taslak; testler bunun yerine emitter ve <code>tsx</code> üzerinden çalışır</td></tr>
           </tbody>
         </table>
@@ -56,7 +56,7 @@ next_steps: |
 
         <h2 class="block-label">Build ve test</h2>
         <p>
-          Rust 1.95, <code>rust-toolchain.toml</code> içinde sabitlenmiştir. Bazı testler <code>tsc</code> ve <code>tsx</code>'i çağırır, onları da kurun. CI, uyarıları hata sayarak clippy çalıştırır; ne <code>cargo build</code> ne de <code>cargo test</code> onu çalıştırır, bu yüzden push etmeden önce script'i çalıştırın.
+          Rust 1.95, <code>rust-toolchain.toml</code> içinde sabitlenmiştir. Bazı testler <code>tsc</code> ve <code>tsx</code>'i çağırır, onları da kurun. CI, uyarıları hata sayarak clippy çalıştırır. <code>cargo build</code> ve <code>cargo test</code> onu çalıştırmaz, bu yüzden push etmeden önce script'i çalıştırın.
         </p>
       </div>
 
@@ -79,12 +79,12 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
 
         <h2 class="block-label">Neler planlandı, neler bozuk</h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> sürüm yol haritasıdır: yayımlanan her sürümün ne yaptığı ve sonrakilerin ne için olduğu. <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> ise gap kayıt defteridir: gerçek uygulamalar geliştirirken bulunan her sınırlama, her biri numaralı (<code>G</code> artı bir sayı) ve bir durum işaretiyle. Reprodüksiyonu olan açık bir gap, başlamak için iyi bir yerdir.
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> sürüm yol haritasıdır: yayımlanan her sürümün ne yaptığı ve sonrakilerin ne için olduğu. <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> ise gap kayıt defteridir: uygulama geliştirirken bulunan her sınırlama, her biri numaralı (<code>G</code> artı bir sayı) ve bir durum işaretiyle. Reprodüksiyonu olan açık bir gap, başlamak için iyi bir yerdir.
         </p>
 
         <h2 class="block-label">Issue'lar ve pull request'ler</h2>
         <p>
-          Araç zinciri düzeltmeleri, diagnostic'ler, dokümanlar ve örnekler doğrudan bir pull request olarak gelebilir. Sözdizimi ya da semantikte bir değişiklik bir issue ile başlar, büyük olanlar <code>docs/rfcs/</code> içindeki RFC sürecinden geçer; bir kuralı "yardımcı olmak için" gevşeten bir PR büyük ihtimalle reddedilir, çünkü asıl nokta kısıtlamanın kendisidir. Bir pull request'i tek bir gap ile sınırlı tutun, genellikle bir ile üç commit; her commit'i imzalayın (<code>git commit -s</code>). <code>main</code> korumalıdır ve merge'ler yalnızca rebase ile yapılır. Kuralların tamamı <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>'de; <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> etiketli issue'lar ilk değişiklik için uygun kapsamdadır.
+          Araç zinciri düzeltmeleri, diagnostic'ler, dokümanlar ve örnekler doğrudan bir pull request olarak gelebilir. Sözdizimi ya da semantikte bir değişiklik bir issue ile başlar. Büyük olanlar <code>docs/rfcs/</code> içindeki RFC sürecinden geçer. Bir kuralı "yardımcı olmak için" gevşeten bir PR büyük ihtimalle reddedilir, çünkü asıl nokta kısıtlamanın kendisidir. Bir pull request'i tek bir gap ile sınırlı tutun, genellikle bir ile üç commit, ve her commit'i imzalayın (<code>git commit -s</code>). <code>main</code> korumalıdır ve merge'ler yalnızca rebase ile yapılır. Kuralların tamamı <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>'de. <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> etiketli issue'lar ilk değişiklik için uygun kapsamdadır.
         </p>
 
         <h2 class="block-label">Lisans</h2>

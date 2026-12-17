@@ -332,9 +332,7 @@
       "id": "h-85cd3844",
       "kind": "html",
       "en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.",
-      "tr": "",
-      "was_en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.",
-      "was_tr": "<code>std/bytes</code> bir oktet dizisidir; bozuk girdiyi atlamak yerine reddeden codec'leri ve gerçek bir anahtar alan HMAC'leri vardır."
+      "tr": "<code>std/bytes</code> bir oktet dizisidir. Codec'leri bozuk girdiyi atlamak yerine reddeder, HMAC'leri ham bir anahtar alır."
     },
     {
       "id": "h-966247fe",
@@ -442,9 +440,7 @@
       "id": "h-34cb0f4b",
       "kind": "html",
       "en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source.",
-      "tr": "",
-      "was_en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.",
-      "was_tr": "<code>await</code> bağlamı, değeri olmayan bir <code>match</code> arm'ı ve eksik bir <code>mut</code>, üretilen TypeScript'e göre değil kendi kaynak kodunuza göre bildirilir."
+      "tr": "<code>await</code> bağlamı, değeri olmayan bir <code>match</code> arm'ı ve eksik bir <code>mut</code>, kendi kaynak kodunuza göre bildirilir."
     },
     {
       "id": "h-f32168df",

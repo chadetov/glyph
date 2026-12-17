@@ -1,7 +1,7 @@
 ---
 title: ¿Puede un agente (o yo) encontrar dónde está definido cualquier cosa? · Glyph
 description: Cada construcción de Glyph tiene una sola forma que buscar, así que grep (o la búsqueda de un agente) da con la única definición, no con cincuenta casi aciertos.
-source_hash: c0dd84348884a9a8
+source_hash: 24e1db1c499927d5
 prev: /answers/diff-stability/ | &larr; Anterior | ¿Las ediciones del agente se quedarán limpias, o me reformatearán el archivo entero?
 next: /answers/why-typescript/ | Siguiente &rarr; | ¿Por qué TypeScript, y no Go o un lenguaje nuevo?
 ---
@@ -63,7 +63,7 @@ grep -rn <span class="add">"^fn "</span> src/
 grep -rn <span class="add">"owned"</span> src/</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          No hay shorthand de objetos literales, ni una segunda forma de declarar un componente, ni sintaxis sobrecargada que desambiguar. Tener menos formas de escribir algo es una restricción, y es justo lo que se busca: es lo que hace que la búsqueda de un agente, y la tuya, sean de fiar.
+          No hay shorthand de objetos literales, ni una segunda forma de declarar un componente, ni sintaxis sobrecargada que desambiguar. Tener menos formas de escribir algo es una restricción, y hace que la búsqueda de un agente, y la tuya, sean de fiar.
       </p></div>
       <p class="ak-lede">
           Las construcciones que Glyph deja fuera para que una búsqueda sea de fiar, y por qué una regla de lint no es la misma garantía, están en la <a href="/pillars/greppability/">página del pilar de buscabilidad</a>.

@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo adoptar Glyph dentro de mi app actual? · Glyph
 description: Sin reescribir: mantén la app en TypeScript, escribe el núcleo del dominio en Glyph e importa los módulos compilados como cualquier archivo local. Funciona con Vite estándar.
-source_hash: 44473fdf285d315a
+source_hash: 47eb9672f768670f
 prev: /answers/imports/ | &larr; Anterior | ¿Puedo usar mis librerías de TypeScript, JavaScript y npm?
 next: /answers/typed-apis/ | Siguiente &rarr; | ¿Tengo que escribir a mano un validador para cada API?
 ---
@@ -32,7 +32,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
       <p class="ak-lede">
           La mayoría de los equipos no pueden reescribir una aplicación, y la mayor parte de una aplicación no necesita Glyph. La parte que sí lo necesita es el núcleo del dominio: las reglas que un agente de IA editará el mes que viene y que nadie quiere que estén mal sin que se note.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Mantener ese núcleo en Glyph te da <code>match</code> exhaustivo, ningún cast y fronteras validadas justo donde compensa, mientras los componentes de React, los estilos y la infraestructura siguen siendo TypeScript normal.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Mantener ese núcleo en Glyph te da <code>match</code> exhaustivo, ningún cast y fronteras validadas donde compensa. Los componentes de React, los estilos y la infraestructura siguen siendo TypeScript normal.</p></div>
 
       <h2 class="ak-h" id="nothing-to-add-in-the-host">Nada que añadir en el proyecto anfitrión<a class="ak-anchor" href="#nothing-to-add-in-the-host" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -42,7 +42,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg></span><b>Imports relativos</b>Los imports son relativos, incluida la librería estándar empaquetada, así que no hay que añadir nada al <code>tsconfig.json</code> ni al bundler de tu proyecto: un proyecto Vite estándar compila y empaqueta la salida tal cual, y los mismos archivos pasan el <code>tsc --strict</code> del proyecto anfitrión.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Exports con <code>pub</code></b>Marca con <code>pub</code> lo que importa la app; una declaración sin él es privada de su módulo.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>No es una hipótesis: un ingeniero de fuera <a href="https://github.com/yildizadem/glyph-kanban">construyó así un tablero Kanban en React</a>, con la matriz RBAC, las fórmulas de analítica y las transiciones de estado en cuatro módulos de Glyph bajo una UI de React escrita a mano.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Un ingeniero de fuera <a href="https://github.com/yildizadem/glyph-kanban">construyó así un tablero Kanban en React</a>, con la matriz RBAC, las fórmulas de analítica y las transiciones de estado en cuatro módulos de Glyph bajo una UI de React escrita a mano.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">

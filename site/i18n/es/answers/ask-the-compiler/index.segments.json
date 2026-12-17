@@ -182,7 +182,7 @@
       "id": "h-b07b400a",
       "kind": "html",
       "en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent can tell whether a missing answer means the symbol has none or the tool didn't look.",
-      "tr": "",
+      "tr": "Una clave solo es null junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. Así un agente sabe si una respuesta que falta significa que el símbolo no tiene nada o que la herramienta no miró.",
       "was_en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.",
       "was_tr": "Una clave solo es null junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué, así que un agente nunca tiene que adivinar si una respuesta que falta significa que el símbolo no tiene nada o que la herramienta no miró."
     },
@@ -250,7 +250,7 @@
       "id": "h-286712db",
       "kind": "html",
       "en": "The verdict is called <code>COMPATIBLE</code> because <code>SAFE</code> already means something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "tr": "",
+      "tr": "El veredicto se llama <code>COMPATIBLE</code> porque <code>SAFE</code> ya significa otra cosa. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos, sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno.",
       "was_en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
       "was_tr": "La palabra es <code>COMPATIBLE</code>, no <code>SAFE</code>, y la diferencia merece una frase. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Su silencio ahí no es una aceptación, y la herramienta no lo presenta como tal. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno."
     },
@@ -312,7 +312,7 @@
       "id": "h-64705b9f",
       "kind": "html",
       "en": "An agent about to write an import can ask the compiler what is on the other side.",
-      "tr": "",
+      "tr": "Un agente a punto de escribir un import puede preguntar al compilador qué hay al otro lado.",
       "was_en": "An agent about to write an import can ask what is on the other side instead of opening the file.",
       "was_tr": "Un agente a punto de escribir un import puede preguntar qué hay al otro lado en lugar de abrir el archivo."
     },
@@ -332,7 +332,7 @@
       "id": "h-21a605c3",
       "kind": "html",
       "en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "tr": "",
+      "tr": "<b>glyph_exports</b><code>glyph_exports</code> responde qué hace visible un módulo a quien lo importa, a partir de la propia consulta de exports del compilador: cada declaración <code>pub</code> y cada variante que eleva una unión <code>pub</code>, cada una como una entrada con su identidad, su tipo de entidad y su firma.",
       "was_en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
       "was_tr": "<b>glyph_exports</b><code>glyph_exports</code> responde qué hace visible un módulo a quien lo importa, a partir de la propia consulta de exports del compilador y no de un escaneo: cada declaración <code>pub</code> y cada variante que eleva una unión <code>pub</code>, cada una como una entrada con su identidad, su tipo de entidad y su firma."
     },
@@ -424,7 +424,7 @@
       "id": "h-5d3545dc",
       "kind": "html",
       "en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason.",
-      "tr": "",
+      "tr": "La identidad llega hasta la librería estándar. El <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import. Así, <code>glyph query symbol --entity std/result::Result</code> responde con <code>Ok(T)</code> y <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista su superficie, y un <code>E0200</code> sobre él lleva esa identidad en <code>cause</code>. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null, con ese motivo.",
       "was_en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
       "was_tr": "La identidad llega hasta la librería estándar: el <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import, así que <code>glyph query symbol --entity std/result::Result</code> responde con <code>Ok(T)</code> y <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista su superficie, y un <code>E0200</code> sobre él lleva esa identidad en <code>cause</code>. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null con ese motivo en lugar de faltar."
     },
@@ -486,7 +486,7 @@
       "id": "h-aec29761",
       "kind": "html",
       "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "",
+      "tr": "<code>glyph_signatures</code> cuenta los métodos integrados como <code>s.trim()</code> sin compararlos.",
       "was_en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
       "was_tr": "<code>glyph_signatures</code> no compara métodos integrados como <code>s.trim()</code>; en su lugar los cuenta."
     },
@@ -500,7 +500,7 @@
       "id": "h-0aeadba9",
       "kind": "html",
       "en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "tr": "",
+      "tr": "La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado.",
       "was_en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
       "was_tr": "La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas y no lo que le pidas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado."
     },
@@ -526,7 +526,7 @@
       "id": "h-c3919b94",
       "kind": "html",
       "en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code>.",
-      "tr": "",
+      "tr": "<code>glyph_diagnostics</code> se salta tres comprobaciones que hace <code>glyph check</code>: <code>tsc</code>, la comprobación <code>E0104</code> de un import que no nombra ningún módulo, que necesita la vista del build sobre <code>node_modules</code>, y <code>E0400</code> para un <code>@example</code> que falla, que necesita ejecutar el proyecto generado. Nombra las tres en <code>not_run</code>.",
       "was_en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.",
       "was_tr": "<code>glyph_diagnostics</code> se salta tres comprobaciones que hace <code>glyph check</code>: <code>tsc</code>, la comprobación <code>E0104</code> de un import que no nombra ningún módulo, que necesita la vista del build sobre <code>node_modules</code>, y <code>E0400</code> para un <code>@example</code> que falla, que necesita ejecutar el proyecto generado. Nombra las tres en <code>not_run</code> en lugar de responder como si las hubiera hecho."
     }

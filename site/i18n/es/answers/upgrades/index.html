@@ -1,7 +1,7 @@
 ---
 title: ¿Una nueva versión de Glyph va a romper mi build? · Glyph
 description: Un proyecto de Glyph fija la versión exacta de su compilador, así que una versión nunca te llega por accidente. glyph doctor te dice que existe una y glyph upgrade te pasa a ella.
-source_hash: de023b1d5a6b401b
+source_hash: 910f5d02b4dc0011
 prev: /answers/ai-authoring/ | &larr; Anterior | ¿Puede una IA escribir con fiabilidad un lenguaje que apenas ha visto?
 next: /answers/imports/ | Siguiente &rarr; | ¿Puedo usar mis librerías de TypeScript, JavaScript y npm?
 ---
@@ -48,7 +48,7 @@ next: /answers/imports/ | Siguiente &rarr; | ¿Puedo usar mis librerías de Type
         Así que <code>glyph init</code> no escribe ningún <code>^</code>. En una versión <code>0.x</code> el circunflejo sigue dejando flotar el parche, y esa es la trampa: <code>^0.1.9</code> acepta sin avisar cualquier 0.1.x posterior.
       </p></div>
       <p>
-        Haz commit del <code>package-lock.json</code> a su lado y un clon nuevo compila con el toolchain que probaste, no con lo que se haya publicado después.
+        Haz commit del <code>package-lock.json</code> a su lado y un clon nuevo compila con el toolchain que probaste.
       </p>
 
       <h2 class="ak-h" id="the-other-half">La otra mitad<a class="ak-anchor" href="#the-other-half" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -88,7 +88,7 @@ All good. `glyph run` and `glyph build --check` are ready.</pre>
 
       <h2 class="ak-h" id="taking-the-upgrade">Actualizar<a class="ak-anchor" href="#taking-the-upgrade" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Reescribe una línea y ejecuta <code>npm install</code>. No toca tu código, y no finge que la actualización ha terminado: compilar después es justo lo importante, porque la versión que acabas de adoptar puede tener opiniones con las que tu código todavía no se ha encontrado.
+        Reescribe una línea y ejecuta <code>npm install</code>. No toca tu código. Compila después: la versión que acabas de adoptar puede tener opiniones con las que tu código todavía no se ha encontrado.
       </p>
 
       <div class="code term">
@@ -114,7 +114,7 @@ glyph upgrade: build before you commit; a new release may report diagnostics
         <code>upgrade</code> mueve una versión fijada en un <code>package.json</code>. <code>glyph --update</code> es la otra mitad.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        La separación ahora es una regla y no una casualidad: los flags actúan sobre la herramienta, como hacen <code>--version</code>, <code>--help</code> y <code>--explain</code>, y los subcomandos actúan sobre tu código.
+        La separación ahora es una regla: los flags actúan sobre la herramienta, como hacen <code>--version</code>, <code>--help</code> y <code>--explain</code>, y los subcomandos actúan sobre tu código.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">lo que mostraba doctor antes</span></summary><div class="body">
         <p>
@@ -141,7 +141,7 @@ npm finished. Confirm with:
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Solo una instalación que sabe identificar</b>Solo mueve una instalación que sabe identificar. A un compilador al que se llega por <code>npx</code>, compilado desde un árbol de fuentes de Glyph, o situado en una ruta que no reconoce, se le imprime el comando y no se sobrescribe nada, porque reemplazar a ciegas un binario de Homebrew o el <code>cargo build</code> de alguien deja el <code>PATH</code> apuntando a algo que nadie eligió.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>No afirma que se aplicó</b>Tampoco llega a afirmar que la actualización se aplicó: npm puede salir con cero tras saltarse una <code>optionalDependency</code> que no pudo descargar, que es como una versión de Glyph se publicó una vez sin binario para la plataforma, así que la última línea indica <code>glyph --version</code> como comprobación en lugar de afirmar que funcionó.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>No afirma que se aplicó</b>Tampoco llega a afirmar que la actualización se aplicó: npm puede salir con cero tras saltarse una <code>optionalDependency</code> que no pudo descargar, que es como una versión de Glyph se publicó una vez sin binario para la plataforma. Por eso la última línea indica <code>glyph --version</code> como comprobación.</li>
       </ul>
 
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -152,7 +152,7 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Los proyectos creados fijan la versión exacta, así que ninguna versión llega a un build por accidente.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph doctor</code> compara tu compilador con el registro y enlaza las notas de la versión, sin afectar nunca a su código de salida ni ser accesible desde <code>build</code>/<code>run</code>/<code>check</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph upgrade</code> mueve la versión fijada, la instala y lee el circunflejo de un proyecto antiguo, para que los proyectos que ya existían también puedan pasar a una versión exacta.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> mueve el propio compilador, para una instalación global de npm, e informa en lugar de adivinar para cualquier otra forma en que pudiera haber llegado ahí.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> mueve el propio compilador, para una instalación global de npm, e imprime el comando para cualquier otro tipo de instalación.</span></span></li>
           </ul>
         </section>
 
@@ -162,7 +162,7 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Las notas de versión son una sola página para toda la línea, así que <code>glyph upgrade</code> enlaza la página y no la entrada de la versión a la que te mueves.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Todavía nada te dice cuáles de los diagnósticos de la nueva versión va a disparar tu código: para saberlo hay que compilar, y por eso el comando te lo dice.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Y actualizar saltando varias versiones a la vez es el mismo paso único que con una, sin un resumen de lo que se ha acumulado entre medias.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> llama a npm y lee su código de salida, así que puede decirte que npm terminó pero no que el binario del <code>PATH</code> es la versión que pediste; por eso remite a <code>glyph --version</code> en lugar de decir que ha funcionado.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> llama a npm y lee su código de salida, así que puede decirte que npm terminó pero no que el binario del <code>PATH</code> es la versión que pediste; por eso remite a <code>glyph --version</code>.</span></span></li>
           </ul>
         </section>
       </div>

@@ -80,7 +80,7 @@
       "id": "h-ea85aa7b",
       "kind": "html",
       "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "",
+      "tr": "<span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador.</span>",
       "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
       "was_tr": "<span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador, no una etiqueta de categoría.</span>"
     },
@@ -220,7 +220,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "",
+      "tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno.",
       "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
       "was_tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia en lugar de como una consecuencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno."
     },
@@ -288,7 +288,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "",
+      "tr": "Algunos usos no se indexan, y la respuesta los nombra. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista.",
       "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
       "was_tr": "Algunos usos no se indexan, y la respuesta los nombra en lugar de dejarlos fuera en silencio. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista."
     },
@@ -308,7 +308,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "",
+      "tr": "<b>Comprobado por el build</b>Al añadir la variante, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después.",
       "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
       "was_tr": "<b>Comprobado por el build</b>Al añadir la variante de verdad, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después."
     },
@@ -406,7 +406,7 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "",
+      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta",
       "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
       "was_tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar"
     },
@@ -414,7 +414,7 @@
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "",
+      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta. Lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe.",
       "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
       "was_tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar, porque lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe."
     },
@@ -446,7 +446,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "",
+      "tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, y un build en verde lo oculta.",
       "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
       "was_tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, algo que un build en verde nunca te va a mostrar."
     }

@@ -92,7 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "",
+      "tr": "La respuesta es estructural: Glyph no es algo ajeno. Se parece a TypeScript, así que el modelo ya conoce la mayor parte. Las diferencias son pocas y se pueden enumerar, y cada una falla <em>rápido</em> al compilar.",
       "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
       "was_tr": "La respuesta es estructural: Glyph no es algo ajeno. Se parece a TypeScript, así que el modelo ya conoce la mayor parte; las diferencias son pocas, se pueden enumerar y cada una falla <em>rápido</em> al compilar en lugar de pasar sin avisar."
     },
@@ -106,7 +106,7 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "",
+      "tr": "El error nombra la construcción de Glyph y muestra la forma, así que el arreglo está a una edición. Ese ciclo corto es lo que compensa la falta de datos de entrenamiento.",
       "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
       "was_tr": "El error nombra la construcción de Glyph y muestra la forma, así que el arreglo está a una edición: sin bucear en el código fuente, sin adivinar. Ese ciclo corto es lo que compensa la falta de datos de entrenamiento."
     },

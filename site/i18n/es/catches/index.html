@@ -1,7 +1,7 @@
 ---
 title: Lo que TypeScript deja pasar y Glyph detecta · Glyph
 description: Código que escriben los agentes de IA y que pasa tsc --strict, cada caso junto al mismo programa en Glyph con la salida real del compilador. Una comprobación en el build vuelve a ejecutar cada caso.
-source_hash: 307ca95d5b6fa9af
+source_hash: 017e3f887ee92d3a
 ---
       <header class="page-hero">
         <p class="eyebrow">Casos que TypeScript deja pasar</p>
@@ -22,7 +22,7 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="traps">
         <h2 class="group-head">{{catches:trap-count}} trampas de JavaScript que no existen en Glyph</h2>
         <p class="group-sub">
-          Trampas más antiguas en las que los agentes todavía caen de vez en cuando. Glyph rechaza cada programa, pero no porque detecte el error: la característica que hay detrás no está en el lenguaje, y se indica qué usar en su lugar.
+          Trampas más antiguas en las que los agentes todavía caen de vez en cuando. Glyph rechaza cada programa porque la característica que hay detrás no está en el lenguaje. El error nombra lo que se usa en su lugar.
         </p>
 {{catches:traps}}
       </section>
@@ -30,11 +30,11 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Lo que Glyph todavía no detecta</h2>
         <p class="group-sub">
-          {{catches:gap-cases}} huecos que Glyph todavía no cierra. Cada uno compila hoy en Glyph y hace lo mismo mal que en TypeScript. Todos tienen una reproducción en <code>catches/</code> y un número de gap abierto, y la comprobación falla cuando llega un arreglo, así que la entrada no puede sobrevivir al hueco.
+          {{catches:gap-cases}} huecos que Glyph todavía no cierra. Cada uno compila hoy en Glyph y hace lo mismo mal que en TypeScript. Todos tienen una reproducción en <code>catches/</code> y un número de gap abierto. Cuando llega un arreglo, la comprobación falla hasta que la entrada se mueve.
         </p>
 {{catches:gaps}}
         <p class="group-sub c-after">
-          Los errores de lógica son la categoría más grande en todos los estudios sobre código escrito por agentes, y ningún type checker los ve: una fórmula equivocada, o una tarea mal entendida, compila en Glyph igual que en TypeScript.
+          Los errores de lógica son la categoría más grande en todos los estudios sobre código escrito por agentes, y ningún type checker los ve. Una fórmula equivocada o una tarea mal entendida compila en Glyph igual que en TypeScript.
         </p>
         <p class="group-sub">
           Glyph tiene una sola vía de escape, <code>extern_ts</code>, para el TypeScript que no puede expresar. Es una palabra clave fija, así que <code>grep extern_ts</code> lista cada sitio donde se suspenden las reglas.

@@ -1,0 +1,100 @@
+---
+title: Glyph가 React에서 아직 못 하는 것은? · Glyph
+description: Glyph가 아직 다루지 못하는 React 패턴을 gap 번호마다 한 행으로 정리하고, 그동안 쓸 수 있는 방법을 함께 적었습니다. 각 행은 해당 gap을 닫는 릴리스에서 삭제됩니다.
+source_hash: 4d55e07e71b04416
+prev: /answers/react/ | &larr; 이전 | React의 컴포넌트, hook, Context와 함께 쓸 수 있나요?
+next: /answers/state/ | 다음 &rarr; | 함수 사이에서 변경 가능한 state를 어떻게 공유하나요?
+---
+      <p class="q-eyebrow">14 &middot; React: 아직 안 되는 것</p>
+      <h1 class="q-title">Glyph가 React에서 아직 못 하는 것은?</h1>
+
+      <p class="short-answer">
+        아래 행들입니다. 그중 몇 개는 한 가지 사실에서 나옵니다. Glyph 자체 체커는 훅과 <code>createContext</code>를 <code>@types/react</code> 18과 19에 맞춰 모델링합니다. 그 밖에 React에서 오는 것은 타입을 정하지 않습니다. 그래서 그런 실수는 전체 빌드에서 <code>tsc</code>가 잡고, 에디터와 <code>check --no-tsc</code>는 잡지 못합니다. 몇몇 패턴은 다른 표기가 필요합니다. Fast Refresh는 아직 동작하지 않습니다. 두 기능은 계획에 없습니다. 모든 행에는 gap 번호가 있고, gap을 닫는 릴리스가 그 행을 삭제합니다.
+      </p>
+
+      <nav class="ak-toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#the-list">목록</a></li>
+          <li><a href="#the-spellings-that-work">동작하는 표기</a></li>
+          <li><a href="#how-the-list-is-kept">목록을 관리하는 방식</a></li>
+          <li><a href="#where-it-stands">현재 상태</a></li>
+        </ol>
+      </nav>
+
+      <h2 class="ak-h" id="the-list">목록<a class="ak-anchor" href="#the-list" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        각 행은 React 18과 <code>@types/react</code> 18을 쓰는 프로젝트에서 공개 컴파일러로 재현했습니다. 정확한 프로그램은 gap 항목에 있습니다.
+      </p>
+      <table class="ref-table">
+        <thead><tr><th>항목</th><th>현재</th><th>그동안</th><th>Gap</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What">forwardRef</td><td data-label="Today"><code>component</code>의 <code>ref</code>는 E0210이며, 이는 React 18과 같습니다. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code>는 컴파일되지만, 반환되는 컴포넌트의 props는 <code>tsc</code>만 검사합니다.</td><td data-label="Meanwhile"><code>forwardRef</code>를 쓰고, props는 전체 검사에 맡기세요.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G634</a></td></tr>
+          <tr><td data-label="What">Context와 커스텀 훅</td><td data-label="Today"><code>createContext</code>, <code>&lt;Theme.Provider&gt;</code>, <code>useContext</code>는 Glyph 체커가 타입을 정합니다. <code>@types/react</code> 18에서 context를 그 자체로 렌더링하는 <code>&lt;Theme value="dark"&gt;</code>는 19에서만 허용되는데, 이것은 <code>tsc</code>만 잡습니다. <code>Theme.Consumer</code>의 렌더 함수는 <code>tsc</code>만 검사합니다. Glyph에는 튜플 타입이 없으므로, 커스텀 훅은 반환 타입으로 <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code>를 쓸 수 없습니다.</td><td data-label="Meanwhile"><code>&lt;Theme.Provider&gt;</code>로 쓰고 <code>useContext</code>로 읽으세요. 커스텀 훅에서는 record를 반환하세요. <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G695</a>, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G694</a></td></tr>
+          <tr><td data-label="What">다른 훅</td><td data-label="Today">Glyph 체커는 <code>@types/react</code> 18과 19에서 React 훅 열세 개의 타입을 정합니다. <code>useContext</code>, <code>useId</code>, <code>useTransition</code>도 그중 하나입니다. <code>useDebugValue</code>, <code>useInsertionEffect</code>와 19의 <code>useActionState</code>, <code>useOptimistic</code>, <code>useEffectEvent</code>는 <code>tsc</code>만 타입을 검사합니다. 다만 Glyph는 이 훅들에도 훅 호출 순서 규칙(E0262)을 적용합니다. <code>Array&lt;number&gt;</code>로 선언된 곳에 훅의 쌍을 넘기면 <code>tsc</code>만 잡습니다.</td><td data-label="Meanwhile">TypeScript에서처럼 호출하세요. 전체 검사가 다룹니다. 쌍은 그대로 넘기지 말고 구조 분해하세요.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G593</a></td></tr>
+          <tr><td data-label="What">Fast Refresh</td><td data-label="Today">Vite 개발 서버 옆에서 <code>glyph build --watch</code>로 <code>.glyph</code> 파일을 저장하면 페이지가 다시 로드되고 컴포넌트 state가 사라집니다. <code>@vitejs/plugin-react</code>를 써도 마찬가지입니다. 이제 watch 모드는 바꾼 모듈만 다시 씁니다. 하지만 생성된 모듈은 React의 JSX 런타임을 import하지 않습니다. 플러그인은 <code>.ts</code> 파일을 핫스왑하기 전에 이것이 필요합니다. 그래서 그 한 번의 변경도 여전히 페이지를 다시 로드합니다.</td><td data-label="Meanwhile">저장할 때마다 전체 리로드가 일어난다고 생각하세요. <code>vite build</code>는 영향을 받지 않습니다.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G638</a> (수정 작업은 G609로 등록됨)</td></tr>
+          <tr><td data-label="What">클래스 컴포넌트</td><td data-label="Today">계획에 없습니다. Glyph에는 클래스가 없으므로 <code>class Old extends Component</code>는 E0003입니다.</td><td data-label="Meanwhile">함수 컴포넌트를 쓰세요. npm의 클래스 컴포넌트는 여전히 렌더링됩니다. <code>react-error-boundary</code>의 <code>ErrorBoundary</code>는 엘리먼트로서 전체 검사를 통과합니다. 이것으로 에러 바운더리를 다룰 수 있습니다. React는 에러 바운더리를 클래스로만 제공합니다.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G639</a></td></tr>
+          <tr><td data-label="What">서버 컴포넌트</td><td data-label="Today">1.0 이전에는 계획에 없습니다. 모듈은 <code>"use client"</code>로 시작할 수 없고(E0003), 컴포넌트는 <code>async</code>일 수 없습니다(E0002).</td><td data-label="Meanwhile">지시어가 필요한 파일은 TypeScript로 두고, 거기서 생성된 Glyph를 import하세요. 방법은 <a href="/answers/embedding/">임베딩 답변</a>에 있습니다.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G640</a></td></tr>
+        </tbody>
+      </table>
+      <p>
+        Glyph 체커가 spread의 타입을 정할 수 있으면 spread 안의 <code>key</code>는 E0211입니다. spread가 타입을 정할 수 없는 npm 값이면, 컴포넌트에서는 <code>tsc</code>가 대신 <code>key</code>를 TS2769로 거부합니다. <code>&lt;li&gt;</code> 같은 DOM 엘리먼트에서는 아무것도 거부하지 않고, React 개발 빌드가 실행 중에 경고합니다. 어느 경우든 <code>key={...}</code>는 별도의 속성으로 쓰세요.
+      </p>
+
+      <h2 class="ak-h" id="the-spellings-that-work">동작하는 표기<a class="ak-anchor" href="#the-spellings-that-work" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        한 모듈에 세 가지 표기가 있습니다. 선택적 <code>children</code>, <code>-&gt; void</code>로 표시한 이펙트, 콜백 ref입니다. 이 모듈은 React 18에 대해 <code>tsc --strict</code>와 함께 <code>glyph check</code>를 통과하며, 사이트 빌드가 실행될 때마다 다시 컴파일합니다.
+      </p>
+      <div class="code">
+        <span class="cap">app.glyph</span>
+<pre data-check="needs-react">module app
+
+import react { useEffect, ReactNode }
+import std/dom
+import std/nullable
+import std/option { Some, None }
+
+component Card(props: { title: string, children?: ReactNode }) {
+  return &lt;section&gt;
+    &lt;h2&gt;{props.title}&lt;/h2&gt;
+    {props.children}
+  &lt;/section&gt;
+}
+
+pub component SignIn() {
+  useEffect(fn() -&gt; void { dom.set_title("Sign in") }, [])
+  return &lt;Card title="Sign in"&gt;
+    &lt;input ref={fn(el) {
+      match nullable.to_option(el) {
+        Some(input) =&gt; input.focus(),
+        None =&gt; {},
+      }
+    }} /&gt;
+  &lt;/Card&gt;
+}</pre>
+      </div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>콜백의 엘리먼트는 태그에서 타입을 얻습니다. <code>Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;</code>이고, <code>tsc</code>는 이것을 <code>HTMLInputElement | null</code>로 읽습니다. 그래서 <code>focus()</code> 전에 <code>nullable.to_option</code>을 거칩니다. Glyph 체커는 엘리먼트의 멤버 타입을 정하지 않으므로, 그곳의 메서드 이름 오타는 <code>tsc</code> 오류입니다.</p></div>
+
+      <h2 class="ak-h" id="how-the-list-is-kept">목록을 관리하는 방식<a class="ak-anchor" href="#how-the-list-is-kept" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        행은 해당 gap을 닫는 pull request에서 이 페이지에서 삭제됩니다. 그래서 페이지가 문제보다 오래 남지 않습니다. 열린 행마다의 계획은 <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">릴리스 로드맵</a>에 있고, 지금 동작하는 것은 <a href="/answers/react/">React 답변</a>에 있습니다.
+      </p>
+
+      <h2 class="ak-h" id="where-it-stands">현재 상태<a class="ak-anchor" href="#where-it-stands" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">컴포넌트, JSX, 이름으로 import한 React 훅, Context, prop spread. React가 선언한 모든 것은 <code>tsc</code>가 검사합니다. <a href="/answers/react/">React 답변</a>을 보세요.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 18과 React 19 모두 빌드됩니다.</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 앞으로 할 것</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Fast Refresh를 지원하는 Vite 플러그인(G638).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">계획에 없음: 클래스 컴포넌트(G639), 1.0 이전의 서버 컴포넌트(G640).</span></span></li>
+          </ul>
+        </section>
+      </div>

@@ -1,0 +1,314 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/truthiness-and-bool-conditions/index.html",
+  "locale": "ko",
+  "source_hash": "f3dad55ccaa873fe",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why Glyph refuses requested || 3 and a stray 0 in JSX · Glyph",
+      "tr": "Glyph가 requested || 3과 JSX의 엉뚱한 0을 거부하는 이유 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.",
+      "tr": "JavaScript에서 ||와 !는 truthy 여부를 검사하므로 0이 기본값으로 바뀌고 None이 검사를 통과합니다. Glyph가 bool을 요구하는 이유와 JSX에서 그것이 뜻하는 바를 다룹니다."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "다음으로 볼 곳"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "추천"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Glyph를 설치하고 프로그램 실행하기"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "여기서 시작하기"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "일지의 다른 글"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "설계 결정마다 글 한 편, 최신순."
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.220.title",
+      "kind": "ns.title",
+      "en": "The 0.1.220 release notes",
+      "tr": "0.1.220 릴리스 노트"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.220.desc",
+      "kind": "ns.desc",
+      "en": "The rule, the migration table and the breaking-change measurement.",
+      "tr": "규칙, 마이그레이션 표, 하위 호환성을 깨는 변경의 측정."
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "일지 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-1dd181a6",
+      "kind": "html",
+      "en": "Why Glyph refuses <code>requested || 3</code> and a stray <code>0</code> in JSX",
+      "tr": "Glyph가 <code>requested || 3</code>과 JSX의 엉뚱한 <code>0</code>을 거부하는 이유"
+    },
+    {
+      "id": "h-42a9bfc7",
+      "kind": "html",
+      "en": "In JavaScript, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> take any value and test whether it is truthy. TypeScript keeps that rule. Since 0.1.220, Glyph requires a <code>bool</code> on each side, and since 0.1.224 its checker knows that a comparison gives one. This post covers the bugs that made us do it, the case in JSX where we refuse <code>&amp;&amp;</code> even with a <code>bool</code>, what it broke, and what the checker still cannot see.",
+      "tr": "JavaScript에서 <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>는 어떤 값이든 받아서 truthy인지 검사합니다. TypeScript도 이 규칙을 따릅니다. 0.1.220부터 Glyph는 양쪽에 <code>bool</code>을 요구하고, 0.1.224부터는 체커가 비교의 결과가 bool이라는 것을 압니다. 이 글은 이 변경을 하게 만든 버그들을 다룹니다. <code>bool</code>이어도 JSX에서 <code>&amp;&amp;</code>를 거부하는 경우, 이 변경이 깨뜨린 것, 체커가 아직 보지 못하는 것도 다룹니다."
+    },
+    {
+      "id": "h-742cd672",
+      "kind": "html",
+      "en": "Three bugs TypeScript accepts",
+      "tr": "TypeScript가 받아들이는 버그 세 가지"
+    },
+    {
+      "id": "h-fa1b3057",
+      "kind": "html",
+      "en": "Glyph compiles these operators to the same operators in TypeScript, and through 0.1.219 it accepted any operand TypeScript accepts. The first bug is the default that eats a zero. A caller who asks for zero items gets three:",
+      "tr": "Glyph는 이 연산자들을 TypeScript의 같은 연산자로 컴파일하며, 0.1.219까지는 TypeScript가 받아들이는 피연산자를 모두 받아들였습니다. 첫 번째 버그는 0을 삼키는 기본값입니다. 항목 0개를 요청한 호출자가 3개를 받습니다."
+    },
+    {
+      "id": "h-32470e99",
+      "kind": "html",
+      "en": "0.1.219, glyph check (exit 0)",
+      "tr": "0.1.219, glyph check (종료 코드 0)"
+    },
+    {
+      "id": "h-064af91d",
+      "kind": "html",
+      "en": "0.1.219, glyph run (exit 0)",
+      "tr": "0.1.219, glyph run (종료 코드 0)"
+    },
+    {
+      "id": "h-1012587d",
+      "kind": "html",
+      "en": "<code>tsc --strict</code> passes it, because <code>number || number</code> is a <code>number</code> and nothing about the types is wrong. The mistake is in the value: JavaScript reads <code>0</code> as false, so <code>||</code> replaces it.",
+      "tr": "<code>tsc --strict</code>는 이것을 통과시킵니다. <code>number || number</code>는 <code>number</code>이고 타입에는 잘못된 것이 없기 때문입니다. 실수는 값에 있습니다. JavaScript는 <code>0</code>을 false로 읽으므로 <code>||</code>가 그것을 바꿔 버립니다."
+    },
+    {
+      "id": "h-2f4f42c4",
+      "kind": "html",
+      "en": "The second bug is a test on an object. Glyph's <code>Option</code> is an object at run time, <code>{ tag, value }</code>, and every object is truthy, <code>None</code> included. So <code>!d</code> is false whatever <code>d</code> holds:",
+      "tr": "두 번째 버그는 객체에 대한 검사입니다. Glyph의 <code>Option</code>은 실행 시점에 객체 <code>{ tag, value }</code>이고, 모든 객체는 truthy입니다. <code>None</code>도 마찬가지입니다. 그래서 <code>!d</code>는 <code>d</code>에 무엇이 들어 있든 false입니다."
+    },
+    {
+      "id": "h-a17dfcbc",
+      "kind": "html",
+      "en": "Both lines print <code>false</code>, and under 0.1.219 the program passes <code>check</code> with <code>tsc</code> included. The third bug is the one most React developers have shipped at least once. <code>count &amp;&amp; &lt;span/&gt;</code> is <code>0</code> when the count is zero, and React renders a number:",
+      "tr": "두 줄 모두 <code>false</code>를 출력하고, 0.1.219에서 이 프로그램은 <code>tsc</code>를 포함한 <code>check</code>를 통과합니다. 세 번째 버그는 대부분의 React 개발자가 적어도 한 번은 배포해 본 것입니다. <code>count &amp;&amp; &lt;span/&gt;</code>는 count가 0이면 <code>0</code>이고, React는 숫자를 렌더링합니다."
+    },
+    {
+      "id": "h-4f40c94a",
+      "kind": "html",
+      "en": "zero.mjs, with react 18 and react-dom 18",
+      "tr": "zero.mjs, react 18과 react-dom 18 기준"
+    },
+    {
+      "id": "h-770a0bdc",
+      "kind": "html",
+      "en": "None of the three is a type error in TypeScript, and none of them can be one without changing what the operators accept. That is the change Glyph made.",
+      "tr": "셋 중 어느 것도 TypeScript에서 타입 오류가 아니며, 연산자가 받아들이는 것을 바꾸지 않고는 타입 오류가 될 수 없습니다. Glyph가 한 변경이 바로 그것입니다."
+    },
+    {
+      "id": "h-4d88e08f",
+      "kind": "html",
+      "en": "The rule",
+      "tr": "규칙"
+    },
+    {
+      "id": "h-b4cfd52a",
+      "kind": "html",
+      "en": "From 0.1.220, each operand of <code>&amp;&amp;</code> and <code>||</code>, the operand of <code>!</code>, and the <code>cond</code> of a JSX <code>&lt;if&gt;</code> must be a <code>bool</code>. Anything else is E0264. We could have refused the operand and left it there, but the person reading the error usually meant one specific test, so the help writes it out:",
+      "tr": "0.1.220부터 <code>&amp;&amp;</code>와 <code>||</code>의 각 피연산자, <code>!</code>의 피연산자, JSX <code>&lt;if&gt;</code>의 <code>cond</code>는 <code>bool</code>이어야 합니다. 그 밖의 것은 E0264입니다. 피연산자를 거부하는 데서 그칠 수도 있었습니다. 하지만 오류를 읽는 사람은 보통 특정한 검사 하나를 의도했으므로, help가 그것을 적어 줍니다."
+    },
+    {
+      "id": "h-77ecd4b4",
+      "kind": "html",
+      "en": "0.1.220, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.220, glyph check --no-tsc (종료 코드 1)"
+    },
+    {
+      "id": "h-fd5a024a",
+      "kind": "html",
+      "en": "When <code>||</code> was standing in for a default, the fix is to say the value can be absent. A <code>Nullable&lt;number&gt;</code> with <code>??</code> keeps a <code>0</code> the caller passed:",
+      "tr": "<code>||</code>가 기본값 역할을 하던 경우에는 값이 없을 수 있다고 밝히는 것이 해결책입니다. <code>Nullable&lt;number&gt;</code>와 <code>??</code>를 쓰면 호출자가 넘긴 <code>0</code>이 유지됩니다."
+    },
+    {
+      "id": "h-749f2be3",
+      "kind": "html",
+      "en": "0.1.220, glyph run (exit 0)",
+      "tr": "0.1.220, glyph run (종료 코드 0)"
+    },
+    {
+      "id": "h-d8b6d2b6",
+      "kind": "html",
+      "en": "The help depends on the operand's type. On an <code>Option</code> it says why the test could never work and writes the <code>match</code>:",
+      "tr": "help는 피연산자의 타입에 따라 달라집니다. <code>Option</code>에서는 그 검사가 왜 결코 동작할 수 없는지 설명하고 <code>match</code>를 적어 줍니다."
+    },
+    {
+      "id": "h-f5b7c5e4",
+      "kind": "html",
+      "en": "discount.glyph, rewritten",
+      "tr": "discount.glyph, 고친 버전"
+    },
+    {
+      "id": "h-5d8b2f39",
+      "kind": "html",
+      "en": "For a <code>string</code> the help writes <code>s != \"\"</code>, for a <code>bigint</code> <code>b != 0n</code>. A set of string literals that does not include <code>\"\"</code>, such as <code>\"read\" | \"write\"</code>, gets a different message: every value in it is truthy, so the test always passes, and the help asks for the comparison that was meant.",
+      "tr": "<code>string</code>이면 help는 <code>s != \"\"</code>를, <code>bigint</code>면 <code>b != 0n</code>을 적습니다. <code>\"read\" | \"write\"</code>처럼 <code>\"\"</code>를 포함하지 않는 문자열 리터럴 집합은 다른 메시지를 받습니다. 그 안의 값은 모두 truthy이므로 검사는 언제나 통과합니다. 그래서 help는 의도한 비교를 쓰라고 합니다."
+    },
+    {
+      "id": "h-ce5f6196",
+      "kind": "html",
+      "en": "Conditional rendering, and the case we refuse anyway",
+      "tr": "조건부 렌더링, 그리고 그래도 거부하는 경우"
+    },
+    {
+      "id": "h-26a0b416",
+      "kind": "html",
+      "en": "The rule covers JSX children. Here is the stray <code>0</code> from above, written in Glyph:",
+      "tr": "이 규칙은 JSX 자식에도 적용됩니다. 위의 엉뚱한 <code>0</code>을 Glyph로 쓰면 다음과 같습니다."
+    },
+    {
+      "id": "h-5d574696",
+      "kind": "html",
+      "en": "The obvious version of the rule stops there: refuse <code>{n &amp;&amp; ...}</code> when <code>n</code> is not a <code>bool</code>, and let <code>{flag &amp;&amp; ...}</code> through, since a <code>bool</code> cannot render as <code>0</code>. We turned that down. Glyph already had a way to render conditionally, the <code>&lt;if&gt;</code> element, and allowing <code>&amp;&amp;</code> for booleans would leave two spellings for the same thing. With two, a search for <code>&lt;if</code> finds only some of a component's conditional rendering. Finding every place that does a thing is one of the properties the language is built around. So a child written with <code>&amp;&amp;</code> is refused whatever its condition is:",
+      "tr": "이 규칙의 뻔한 버전은 여기서 멈춥니다. <code>n</code>이 <code>bool</code>이 아니면 <code>{n &amp;&amp; ...}</code>를 거부하고, <code>{flag &amp;&amp; ...}</code>는 통과시킵니다. <code>bool</code>은 <code>0</code>으로 렌더링될 수 없기 때문입니다. 우리는 이것을 거절했습니다. Glyph에는 이미 조건부 렌더링 방법인 <code>&lt;if&gt;</code> 엘리먼트가 있습니다. 불리언에 <code>&amp;&amp;</code>를 허용하면 같은 일에 표기가 두 개가 됩니다. 표기가 둘이면 <code>&lt;if</code>를 검색해도 컴포넌트의 조건부 렌더링 중 일부만 찾습니다. 어떤 일을 하는 곳을 모두 찾을 수 있는 것은 이 언어가 바탕으로 삼는 속성 중 하나입니다. 그래서 <code>&amp;&amp;</code>로 쓴 자식은 조건이 무엇이든 거부합니다."
+    },
+    {
+      "id": "h-47e54513",
+      "kind": "html",
+      "en": "The value is not wrong here, and the message does not say it is; it names the one spelling. Inside an attribute value, such as <code>disabled={a &amp;&amp; b}</code>, <code>&amp;&amp;</code> is an ordinary operator and only its operands are judged. The rewritten <code>Unread</code> passes both checks under 0.1.220:",
+      "tr": "여기서 값은 틀리지 않았고, 메시지도 틀렸다고 말하지 않습니다. 하나뿐인 표기를 알려 줍니다. <code>disabled={a &amp;&amp; b}</code> 같은 속성 값 안에서 <code>&amp;&amp;</code>는 평범한 연산자이며 피연산자만 판정합니다. 고친 <code>Unread</code>는 0.1.220에서 두 검사를 모두 통과합니다."
+    },
+    {
+      "id": "h-2e2c7964",
+      "kind": "html",
+      "en": "unread.glyph, rewritten",
+      "tr": "unread.glyph, 고친 버전"
+    },
+    {
+      "id": "h-daef3d90",
+      "kind": "html",
+      "en": "A comparison has to be a <code>bool</code> too",
+      "tr": "비교도 <code>bool</code>이어야 합니다"
+    },
+    {
+      "id": "h-bd403e36",
+      "kind": "html",
+      "en": "The rule in 0.1.220 had a hole it did not make worse but did not close. Glyph's checker gave no type to the result of <code>==</code>, <code>&lt;</code> and the other comparisons. As an operand of <code>&amp;&amp;</code> that was harmless, since a comparison is a boolean at run time. Anywhere else, it meant the checker had nothing to compare against, and only <code>tsc</code> noticed a misuse:",
+      "tr": "0.1.220의 규칙에는 구멍이 하나 있었습니다. 규칙이 그 구멍을 키우지는 않았지만 막지도 않았습니다. Glyph 체커는 <code>==</code>, <code>&lt;</code> 등 비교의 결과에 타입을 주지 않았습니다. <code>&amp;&amp;</code>의 피연산자로서는 무해했습니다. 비교는 실행 시점에 불리언이기 때문입니다. 다른 곳에서는 체커가 대조할 대상이 없다는 뜻이었고, 잘못된 사용은 <code>tsc</code>만 알아챘습니다."
+    },
+    {
+      "id": "h-2ac58625",
+      "kind": "html",
+      "en": "0.1.223, glyph check (exit 1)",
+      "tr": "0.1.223, glyph check (종료 코드 1)"
+    },
+    {
+      "id": "h-14ed878e",
+      "kind": "html",
+      "en": "That is from a full <code>check</code>. Under <code>check --no-tsc</code>, which is also what the editor runs, 0.1.223 printed <code>no diagnostics</code> and exited 0. 0.1.224 types every comparison and every <code>!</code> as <code>bool</code>, and the same file is refused by Glyph's own checker:",
+      "tr": "이것은 전체 <code>check</code>의 결과입니다. 에디터가 실행하는 것과 같은 <code>check --no-tsc</code>에서 0.1.223은 <code>no diagnostics</code>를 출력하고 0으로 종료했습니다. 0.1.224는 모든 비교와 모든 <code>!</code>의 타입을 <code>bool</code>로 정하고, 같은 파일을 Glyph 자체 체커가 거부합니다."
+    },
+    {
+      "id": "h-eaa31811",
+      "kind": "html",
+      "en": "0.1.224, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.224, glyph check --no-tsc (종료 코드 1)"
+    },
+    {
+      "id": "h-ea535d4a",
+      "kind": "html",
+      "en": "The second error depends on 0.1.223, which gave <code>bool</code> the members TypeScript's library declares for a JavaScript boolean, so a member it lacks is E0210 and the near miss is suggested.",
+      "tr": "두 번째 오류는 0.1.223에 기대고 있습니다. 0.1.223은 TypeScript 라이브러리가 JavaScript 불리언에 선언한 멤버를 <code>bool</code>에 주었습니다. 그래서 없는 멤버는 E0210이고, 비슷한 이름을 제안합니다."
+    },
+    {
+      "id": "h-2a9fc8f3",
+      "kind": "html",
+      "en": "The harder question was the result of <code>&amp;&amp;</code> and <code>||</code>. The simple answer is <code>bool</code>, always, and we turned it down after trying it. <code>requested || 3</code> is already two E0264s, and it is a <code>number</code> at run time. Typed as <code>bool</code>, it drew a third error as well, \"expected <code>number</code>, found <code>bool</code>\": the same mistake reported twice, the second time in terms of a type the program never had. So <code>a &amp;&amp; b</code> and <code>a || b</code> are a <code>bool</code> only when both operands are, and otherwise the result is left undecided. 0.1.224 still reports exactly the two E0264s on <code>price.glyph</code>.",
+      "tr": "더 어려운 질문은 <code>&amp;&amp;</code>와 <code>||</code>의 결과였습니다. 간단한 답은 언제나 <code>bool</code>이라는 것이고, 우리는 시도해 본 뒤 이것을 거절했습니다. <code>requested || 3</code>은 이미 E0264 두 개이고, 실행 시점에는 <code>number</code>입니다. <code>bool</code>로 타입을 정하자 세 번째 오류 \"expected <code>number</code>, found <code>bool</code>\"도 나왔습니다. 같은 실수를 두 번 보고하고, 두 번째는 프로그램에 있지도 않은 타입으로 말한 것입니다. 그래서 <code>a &amp;&amp; b</code>와 <code>a || b</code>는 두 피연산자가 모두 bool일 때만 <code>bool</code>이고, 그렇지 않으면 결과는 정하지 않습니다. 0.1.224도 <code>price.glyph</code>에서 정확히 E0264 두 개만 보고합니다."
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "치른 비용"
+    },
+    {
+      "id": "h-185dd9a8",
+      "kind": "html",
+      "en": "0.1.220 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. TypeScript accepts every program this rule refuses, so a build that was green under 0.1.219 can go red on upgrade. <code>price.glyph</code> shows it, exit 0 under both modes of 0.1.219 and exit 1 under both modes of 0.1.220. The release notes record a run over the 404 test programs the project keeps for this kind of measurement: two changed, and both are test programs for this exact bug. None of the 32 example applications changed. The migration is the help text, and the 0.1.220 notes have a table of it by operand type.",
+      "tr": "0.1.220은 <code>check --no-tsc</code>와 전체 <code>check</code> 모두에서 Breaking으로 표시되어 있습니다. 이 규칙이 거부하는 프로그램은 모두 TypeScript가 받아들이므로, 0.1.219에서 통과하던 빌드가 업그레이드 후 실패할 수 있습니다. <code>price.glyph</code>가 그 예입니다. 0.1.219의 두 모드에서 0으로, 0.1.220의 두 모드에서 1로 종료합니다. 릴리스 노트는 이런 측정을 위해 프로젝트가 유지하는 테스트 프로그램 404개를 실행한 결과를 기록합니다. 두 개가 바뀌었고, 둘 다 바로 이 버그를 위한 테스트 프로그램입니다. 예제 애플리케이션 32개는 하나도 바뀌지 않았습니다. 마이그레이션 방법은 help 텍스트이며, 0.1.220 노트에 피연산자 타입별 표가 있습니다."
+    },
+    {
+      "id": "h-a7c8b890",
+      "kind": "html",
+      "en": "0.1.224 is marked Breaking under <code>--no-tsc</code> only. Every refusal it adds is one <code>tsc</code> already made at the same expression: <code>cmp.glyph</code> exits 0 under 0.1.223's <code>check --no-tsc</code> and 1 under 0.1.224's, and exits 1 under full <code>check</code> on both. 0.1.223 is marked Breaking as well, for the <code>bool</code> members above and for a member read on an unbounded type parameter; its notes list which of those refusals are TypeScript's and which one is Glyph's own.",
+      "tr": "0.1.224는 <code>--no-tsc</code>에서만 Breaking으로 표시되어 있습니다. 이 릴리스가 추가한 거부는 모두 <code>tsc</code>가 같은 식에서 이미 하던 것입니다. <code>cmp.glyph</code>는 0.1.223의 <code>check --no-tsc</code>에서 0으로, 0.1.224에서 1로 종료하고, 전체 <code>check</code>에서는 둘 다 1로 종료합니다. 0.1.223도 Breaking으로 표시되어 있습니다. 위의 <code>bool</code> 멤버와, 제약 없는 타입 매개변수에서 멤버를 읽는 경우 때문입니다. 그 노트에는 이 거부 중 어느 것이 TypeScript의 것이고 어느 하나가 Glyph 고유의 것인지 적혀 있습니다."
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "아직 열려 있는 것"
+    },
+    {
+      "id": "h-99f96ad2",
+      "kind": "html",
+      "en": "An operand the checker cannot type is not judged. That covers a value from an npm package, which a full <code>check</code> hands to <code>tsc</code>, and the result of arithmetic, which Glyph's checker does not type yet. So the JavaScript idiom for an even number still compiles, under 0.1.229, with <code>tsc</code> or without:",
+      "tr": "체커가 타입을 정할 수 없는 피연산자는 판정하지 않습니다. 여기에는 npm 패키지에서 온 값이 포함되며, 전체 <code>check</code>는 이것을 <code>tsc</code>에 넘깁니다. 산술의 결과도 포함되며, Glyph 체커는 아직 이것의 타입을 정하지 않습니다. 그래서 짝수를 판별하는 JavaScript 관용구는 0.1.229에서 <code>tsc</code>가 있든 없든 여전히 컴파일됩니다."
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229, glyph check --no-tsc (종료 코드 0)"
+    },
+    {
+      "id": "h-0a422d6b",
+      "kind": "html",
+      "en": "For an integer it gives the right answer. But it is the shape the rule exists to spell out, as <code>n % 2 == 0</code>, and a <code>let rest = n % 2</code> followed by <code>!rest</code> passes as well. Typing arithmetic is scheduled in the release roadmap. Once the checker knows that <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any other.",
+      "tr": "정수에 대해서는 올바른 답을 냅니다. 하지만 이것은 규칙이 <code>n % 2 == 0</code>으로 명시하도록 하려는 바로 그 형태입니다. <code>let rest = n % 2</code> 다음의 <code>!rest</code>도 통과합니다. 산술의 타입을 정하는 작업은 릴리스 로드맵에 잡혀 있습니다. 체커가 <code>n % 2</code>가 <code>number</code>라는 것을 알게 되면, 피연산자 규칙이 다른 것과 똑같이 적용됩니다."
+    },
+    {
+      "id": "h-1ae2027b",
+      "kind": "html",
+      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> and <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
+      "tr": "규칙과 그 예외는 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">명세</a>의 D99이고, E0264는 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">오류 레퍼런스</a>에 있습니다. <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a>, <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a>의 릴리스 노트에 각 릴리스가 바꾼 것이 있습니다. 위의 출력은 모두 공개 패키지로 만들었습니다. <code>npx -y @glyphlang/glyph@0.1.N</code>과 <code>tsc</code> 6.0.3을 썼고, JSX 예제는 <code>@types/react</code> 18.3.32 기준으로 실행했습니다."
+    }
+  ]
+}

@@ -128,8 +128,6 @@
     "The design": "설계",
     "The four pillars and what was left out on purpose": "네 가지 원칙과 일부러 넣지 않은 것들",
     "Glyph vs Effect": "Glyph와 Effect 비교",
-    "Why not ReScript, Gleam or Elm?": "왜 ReScript, Gleam, Elm이 아닌가?",
-    "Three typed languages that compile to JavaScript": "JavaScript로 컴파일되는 세 가지 타입 언어",
     "A language and a library, compared": "언어와 라이브러리의 비교",
     "Glyph vs tooled TypeScript": "Glyph와 도구를 갖춘 TypeScript 비교",
     "What strict tsc, zod and eslint still let through": "strict tsc, zod, eslint로도 여전히 통과하는 것들",
@@ -142,7 +140,6 @@
     "Questions engineers ask, with worked examples": "엔지니어들이 묻는 질문과 예제로 보는 답",
     "Contribute": "기여하기",
     "How the compiler is built and how to help": "컴파일러의 구조와 기여하는 방법",
-    "Reference": "레퍼런스",
     "Language reference": "언어 레퍼런스",
     "The full spec, on GitHub": "GitHub에 있는 전체 명세",
     "llms.txt for agents": "에이전트를 위한 llms.txt",
@@ -168,7 +165,11 @@
     "Ask the compiler": "컴파일러에게 묻기",
     "Look up a symbol, a type or a change before editing": "편집하기 전에 심볼, 타입, 변경의 영향을 조회합니다",
     "The four pillars": "네 가지 기둥",
-    "Verifiability, greppability, abstraction, diff stability": "검증 가능성, 검색 용이성, 추상화, 안정적인 diff"
+    "Verifiability, greppability, abstraction, diff stability": "검증 가능성, 검색 용이성, 추상화, 안정적인 diff",
+    "TypeScript alternatives compared": "TypeScript 대안 비교",
+    "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart 등을 나란히 비교",
+    "Diary": "일지",
+    "How each decision was made, and what it cost": "각 결정이 내려진 과정과 치른 비용"
   },
   "subnav": {
     "/answers/verifiability/": "조용한 파손",
@@ -200,6 +201,7 @@
     "/answers/early-errors/": "더 일찍 잡기",
     "/answers/parse-errors/": "파싱 실패 이유",
     "/answers/debugging/": "디버깅과 운영",
+    "/answers/banned-imports/": "보호된 라이브러리",
     "/pillars/verifiability/": "검증 가능성",
     "/pillars/greppability/": "검색 용이성",
     "/pillars/diff-stability/": "diff 안정성",

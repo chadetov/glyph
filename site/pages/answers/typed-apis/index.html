@@ -339,8 +339,9 @@ follows the return in any spelling, so <code>return match strict { ... }</code>
         <p>
           To go from <code>number</code> keys to <code>int</code> keys, check the map with an
           <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>.
-          To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write
-          the type argument, as in <code>keyed&lt;number&gt;(3)</code>.
+          To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared,
+          declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map
+          from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.
         </p>
         <p>
           A written literal that is not whole is refused where the type is <code>int</code>.
@@ -745,7 +746,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">An <code>int</code> is still a <code>number</code> in a value position</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.</p>
+                <p><code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.</p>
               </div></details>
             </li>
           </ul>

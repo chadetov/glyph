@@ -20243,8 +20243,8 @@ and is the owner's to confirm.
   defect is the display: one expression shown with two types. Fixed in
   0.1.231: E0218 names the scrutinee's own type, the one hover shows, so the
   program above is "non-exhaustive match on `Nullable<?>`: no catch-all for
-  null and the other values", a `Loose` scrutinee says `Loose`, and only a
-  scrutinee with no type at all is named by its arms. D92 states the rule,
+  null and the other values", a `Loose` scrutinee says `Loose`, and a
+  scrutinee with no type at all is `?` (record 252). D92 states the rule,
   and the inference fuzzer's allowlist carries the row (D9, D92, record
   251), held to programs whose `tsc` type the arms do not cover.
 

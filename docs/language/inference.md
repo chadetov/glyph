@@ -1166,8 +1166,6 @@ pub fn pick(sd: Seed, s: Nullable<string>) -> number {
 
 ### Other edges of the binder
 
-- G395. An `int` candidate is a `number` to the binder, since the checker
-  erases `int` to `number`.
 - G677. Hover answers nothing for a value the binder left undecided.
 
 ### Found by the same generator, but not binder rules

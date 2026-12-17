@@ -8384,6 +8384,21 @@ impl Assigner<'_> {
         prelude_container(self.lowerer.prelude, ty)
     }
 
+    /// The argument of the `Nullable` declared in `expected`, when `found`
+    /// is an `Array` or a `Record` map (D45, G738, record 251). A value of
+    /// either is not null, so where a `Nullable<T>` is declared the question
+    /// is the pairing against `T`. Any other application, `Option` and a
+    /// `Nullable` among them, answers `None` and keeps its own rule.
+    fn array_or_map_under_nullable<'e>(&self, found: &Ty, expected: &'e Ty) -> Option<&'e Ty> {
+        let ("Nullable", [inner]) = self.prelude_container(expected)? else {
+            return None;
+        };
+        match self.prelude_container(found)? {
+            ("Array" | "Record", _) => Some(inner),
+            _ => None,
+        }
+    }
+
     /// True if `ty` is an application of the prelude `Array` type
     /// (`Array<T>` → `App(Array, [T])`).
     fn is_prelude_array(&self, ty: &Ty) -> bool {
@@ -11918,6 +11933,13 @@ impl Assigner<'_> {
     /// `judge_literal_fields` reports (D57).
     fn written_literal_refusal(&self, value: &Expr, expected: &Ty) -> Option<Refusal> {
         let canonical = self.canonicalize_aliases(expected);
+        // G738 (D45, record 251). A written array where a `Nullable` of an
+        // array is declared is judged against the `Nullable`'s argument, the
+        // pairing the relation makes, never with the array taken for the
+        // `Nullable`'s element.
+        if let (Expr::Array { .. }, Some(("Nullable", [inner]))) = (value, self.prelude_container(&canonical)) {
+            return self.written_literal_refusal(value, inner);
+        }
         match value {
             Expr::Array { elements, .. } => {
                 let (_, args) = self.prelude_container(&canonical)?;
@@ -13025,6 +13047,14 @@ impl Assigner<'_> {
                 return self.declared_type_against_map_incompatible(found, expected, args);
             }
         }
+        // G738 (D45, record 251). An array or a map where a `Nullable` of
+        // one is declared is the pairing against the `Nullable`'s argument,
+        // as D49 pairs a `Nullable<T>` against `T`. The application arm below
+        // would compare `Array` against `Nullable` as two bases and refuse
+        // `let x: Nullable<Array<string>> = xs`, which `tsc` accepts.
+        if let Some(inner) = self.array_or_map_under_nullable(found, expected) {
+            return self.assign_incompatible_at(found, inner, position);
+        }
         if let (Ty::App { base: fb, args: fa }, Ty::App { base: eb, args: ea }) = (found, expected) {
             // The base is the constructor, not an argument, so it is asked
             // under `Ordinary`. So is every argument, with one exception: the
@@ -13580,6 +13610,17 @@ impl Assigner<'_> {
                 "a primitive or an array is compared with an interface through its apparent \
                  members, read from TypeScript's library (G502), and every member the \
                  interface declares is one the value has, with a type that is accepted",
+            );
+        }
+        // G738 (D45, record 251), the accepting face of the arm in
+        // `assign_incompatible_at`: an array or a map where a `Nullable` of
+        // one is declared is accepted when it is accepted against the
+        // `Nullable`'s argument.
+        if let Some(inner) = self.array_or_map_under_nullable(found, expected) {
+            self.accepting_rule(found, inner)?;
+            return Some(
+                "an array or a map where a `Nullable<T>` is declared is compared against \
+                 `T` (D45, G738), and that pairing is itself accepted",
             );
         }
         // Mirrors `assign_incompatible`'s own application arm, which runs
@@ -32503,5 +32544,69 @@ pub fn f() -> number {
         for d in &diags[1..] {
             assert!(d.2.contains("expected `Mode`, found `string`"), "{diags:?}");
         }
+    }
+
+    // ----- Record 251: G738, G680, G745, and E0218's display -----
+
+    /// Every error a program draws, by line, code and message, sorted.
+    fn r251_diags(src: &str) -> Vec<(usize, &'static str, String)> {
+        let mut out: Vec<(usize, &'static str, String)> = errors_of(src)
+            .iter()
+            .map(|e| {
+                let line = src[..e.span().start as usize].matches('\n').count() + 1;
+                (line, e.code(), e.to_string())
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    fn r251_codes(src: &str) -> Vec<(usize, &'static str)> {
+        r251_diags(src).iter().map(|(l, c, _)| (*l, *c)).collect()
+    }
+
+    /// G738, D45 (record 251), probes P9 and P10. An array or a map where a
+    /// `Nullable` of one is declared is the pairing against the argument, at
+    /// a `let`, a parameter, a `return` and a record field, as `tsc` accepts
+    /// each. Each was E0204 or E0211 on 0.1.230.
+    #[test]
+    fn an_array_or_a_map_stands_where_a_nullable_of_it_is_declared() {
+        let src = "module x\n\
+                   type Mode = \"a\" | \"b\"\n\
+                   type Box = { v: number, }\n\
+                   type Tagged = { tags: Nullable<Array<string>>, }\n\
+                   fn take(x: Nullable<Array<string>>) -> number {\n  return 1\n}\n\
+                   pub fn a(xs: Array<string>) -> Nullable<Array<string>> {\n  let x: Nullable<Array<string>> = xs\n  return x\n}\n\
+                   pub fn b(ms: Array<Mode>) -> Nullable<Array<string>> {\n  let x: Nullable<Array<string>> = ms\n  return x\n}\n\
+                   pub fn c(m: Record<string, number>) -> Nullable<Record<string, number>> {\n  let x: Nullable<Record<string, number>> = m\n  return x\n}\n\
+                   pub fn d(xss: Array<Array<string>>) -> Nullable<Array<Array<string>>> {\n  let x: Nullable<Array<Array<string>>> = xss\n  return x\n}\n\
+                   pub fn e(bs: Array<Box>) -> Nullable<Array<Box>> {\n  let x: Nullable<Array<Box>> = bs\n  return x\n}\n\
+                   pub fn f(xs: Array<string>) -> number {\n  return take(xs)\n}\n\
+                   pub fn g(xs: Array<string>) -> Nullable<Array<string>> {\n  return xs\n}\n\
+                   pub fn h(xs: Array<string>) -> Tagged {\n  return { tags: xs, }\n}\n\
+                   pub fn i() -> number {\n  let x: Nullable<Array<string>> = [\"a\", \"c\"]\n  return take([\"a\", \"c\"])\n}\n";
+        assert_eq!(r251_diags(src), vec![], "{:?}", r251_diags(src));
+    }
+
+    /// G738's controls (C2, C3). The pairing against the argument still
+    /// refuses what `tsc` refuses: an `Array<number>` where a
+    /// `Nullable<Array<string>>` is declared, and the reverse, are E0204
+    /// (TS2322). `Nullable<Option<string>>` is still E0227, and an `Option`
+    /// keeps its own rule.
+    #[test]
+    fn a_nullable_array_still_refuses_another_element_type() {
+        let src = "module x\n\
+                   pub fn a(ns: Array<number>) -> number {\n  let x: Nullable<Array<string>> = ns\n  return 1\n}\n\
+                   pub fn b(xs: Array<string>) -> number {\n  let x: Nullable<Array<number>> = xs\n  return 1\n}\n";
+        assert_eq!(r251_codes(src), vec![(3, "E0204"), (7, "E0204")], "{:?}", r251_diags(src));
+        assert!(r251_diags(src)[0].2.contains("expected `Nullable<Array<string>>`, found `Array<number>`"));
+        let src = "module x\n\
+                   type Mode = \"a\" | \"b\"\n\
+                   pub fn a() -> number {\n  let x: Nullable<Array<Mode>> = [\"a\", \"x\"]\n  return 1\n}\n";
+        let diags = r251_diags(src);
+        assert_eq!(r251_codes(src), vec![(4, "E0204")], "{diags:?}");
+        assert!(diags[0].2.contains("expected `Mode`, found `\"x\"`"), "{diags:?}");
+        let src = "module x\npub fn a(o: Option<string>) -> number {\n  let x: Nullable<Option<string>> = o\n  return 1\n}\n";
+        assert!(r251_codes(src).contains(&(3, "E0227")), "{:?}", r251_diags(src));
     }
 }

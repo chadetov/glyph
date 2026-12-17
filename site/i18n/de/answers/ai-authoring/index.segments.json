@@ -92,9 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "",
-      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "was_tr": "Die Antwort ist strukturell: Glyph ist nicht fremd. Es sieht aus wie TypeScript, also kennt das Modell das meiste schon; die Unterschiede sind wenige, aufzählbar, und jeder schlägt beim Kompilieren <em>sofort</em> fehl, statt stillschweigend durchzugehen."
+      "tr": "Die Antwort ist strukturell: Glyph ist nicht fremd. Es sieht aus wie TypeScript, also kennt das Modell das meiste schon. Die Unterschiede sind wenige und aufzählbar, und jeder schlägt beim Kompilieren <em>sofort</em> fehl."
     },
     {
       "id": "h-2f7de78a",
@@ -106,9 +104,7 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "",
-      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "was_tr": "Der Fehler nennt das Glyph-Konstrukt und zeigt die Form, also ist der Fix eine Änderung entfernt: kein Wühlen im Quellcode, kein Raten. Diese enge Schleife gleicht die fehlenden Trainingsdaten aus."
+      "tr": "Der Fehler nennt das Glyph-Konstrukt und zeigt die Form, also ist der Fix eine Änderung entfernt. Diese enge Schleife gleicht die fehlenden Trainingsdaten aus."
     },
     {
       "id": "h-28c79279",

@@ -1,7 +1,7 @@
 ---
 title: Was TypeScript durchlässt und Glyph findet · Glyph
 description: Code von KI-Agenten, der tsc --strict besteht, jeweils neben demselben Programm in Glyph mit der echten Compiler-Ausgabe. Ein Build-Gate führt jeden Fall erneut aus.
-source_hash: 307ca95d5b6fa9af
+source_hash: 017e3f887ee92d3a
 ---
       <header class="page-hero">
         <p class="eyebrow">Fälle, die TypeScript durchlässt</p>
@@ -22,7 +22,7 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="traps">
         <h2 class="group-head">{{catches:trap-count}} JavaScript-Fallen, die es in Glyph nicht gibt</h2>
         <p class="group-sub">
-          Ältere Fallen, in die Agenten immer noch ab und zu tappen. Glyph lehnt jedes dieser Programme ab, aber nicht, weil es den Fehler erkennt: Das Feature dahinter gibt es in der Sprache nicht, und der Ersatz wird genannt.
+          Ältere Fallen, in die Agenten immer noch ab und zu tappen. Glyph lehnt jedes dieser Programme ab, weil es das Feature dahinter in der Sprache nicht gibt. Der Fehler nennt den Ersatz.
         </p>
 {{catches:traps}}
       </section>
@@ -30,11 +30,11 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Was Glyph noch nicht findet</h2>
         <p class="group-sub">
-          {{catches:gap-cases}} Lücken, die Glyph noch nicht schließt. Jede davon kompiliert heute in Glyph und macht dasselbe Falsche wie in TypeScript. Jede hat eine Reproduktion in <code>catches/</code> und eine offene Gap-Nummer, und das Gate schlägt fehl, sobald ein Fix landet, damit der Eintrag die Lücke nicht überlebt.
+          {{catches:gap-cases}} Lücken, die Glyph noch nicht schließt. Jede davon kompiliert heute in Glyph und macht dasselbe Falsche wie in TypeScript. Jede hat eine Reproduktion in <code>catches/</code> und eine offene Gap-Nummer. Sobald ein Fix landet, schlägt das Gate fehl, bis der Eintrag verschoben ist.
         </p>
 {{catches:gaps}}
         <p class="group-sub c-after">
-          Logikfehler sind in jeder Studie zu Code von Agenten die größte Klasse, und kein Typchecker sieht sie: Eine falsche Formel oder eine falsch verstandene Aufgabe kompiliert in Glyph genauso wie in TypeScript.
+          Logikfehler sind in jeder Studie zu Code von Agenten die größte Klasse, und kein Typchecker sieht sie. Eine falsche Formel oder eine falsch verstandene Aufgabe kompiliert in Glyph genauso wie in TypeScript.
         </p>
         <p class="group-sub">
           Glyph hat eine einzige Hintertür, <code>extern_ts</code>, für TypeScript, das es nicht ausdrücken kann. Es ist ein festes Schlüsselwort, also listet <code>grep extern_ts</code> jede Stelle, an der die Regeln ausgesetzt sind.

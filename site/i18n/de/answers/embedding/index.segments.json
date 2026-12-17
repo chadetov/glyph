@@ -92,9 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
-      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "was_tr": "Wenn dieser Kern in Glyph bleibt, bekommst du erschöpfendes <code>match</code>, keine Casts und validierte Systemgrenzen genau dort, wo es sich lohnt, während React-Komponenten, Styling und Infrastruktur einfaches TypeScript bleiben."
+      "tr": "Wenn dieser Kern in Glyph bleibt, bekommst du erschöpfendes <code>match</code>, keine Casts und validierte Systemgrenzen dort, wo es sich lohnt. React-Komponenten, Styling und Infrastruktur bleiben einfaches TypeScript."
     },
     {
       "id": "h-50f65031",
@@ -124,9 +122,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
-      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "was_tr": "Das ist nicht hypothetisch: Ein externer Entwickler <a href=\"https://github.com/yildizadem/glyph-kanban\">hat auf diese Weise ein React-Kanban-Board gebaut</a>, mit der RBAC-Matrix, den Analyse-Formeln und den Statusübergängen in vier Glyph-Modulen unter einer handgeschriebenen React-UI."
+      "tr": "Ein externer Entwickler <a href=\"https://github.com/yildizadem/glyph-kanban\">hat auf diese Weise ein React-Kanban-Board gebaut</a>, mit der RBAC-Matrix, den Analyse-Formeln und den Statusübergängen in vier Glyph-Modulen unter einer handgeschriebenen React-UI."
     },
     {
       "id": "h-b55f380c",

@@ -86,9 +86,7 @@
       "id": "h-fd9411ef",
       "kind": "html",
       "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you keep your codebase, bundler, test runner and deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
-      "tr": "",
-      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
-      "was_tr": "Eine neue Sprache steht und fällt damit, wie du von null bis zur Auslieferung kommst. Zu TypeScript zu kompilieren heißt, dass du nie deine Codebasis, deinen Bundler, deinen Test-Runner oder dein Deployment verlässt. Wenn du stattdessen die Sprachen abwägst, die zu JavaScript kompilieren, stellt <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript-Alternativen im Vergleich</a> sie nebeneinander."
+      "tr": "Eine neue Sprache steht und fällt damit, wie du von null bis zur Auslieferung kommst. Zu TypeScript zu kompilieren heißt, dass du deine Codebasis, deinen Bundler, deinen Test-Runner und dein Deployment behältst. Wenn du stattdessen die Sprachen abwägst, die zu JavaScript kompilieren, stellt <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript-Alternativen im Vergleich</a> sie nebeneinander."
     },
     {
       "id": "h-4eb97fa1",
@@ -106,9 +104,7 @@
       "id": "h-a9881d39",
       "kind": "html",
       "en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's why Glyph keeps a small core with one way to do each thing.",
-      "tr": "",
-      "was_en": "Its small, stable keyword surface gives an agent fewer ways to go wrong. We agree: it's exactly why Glyph keeps a deliberately small core with one way to do each thing.",
-      "was_tr": "Sein kleiner, stabiler Sprachumfang gibt einem Agenten weniger Möglichkeiten, falsch zu liegen. Da stimmen wir zu: Genau deshalb hält Glyph bewusst einen kleinen Kern mit einem Weg für jede Sache."
+      "tr": "Sein kleiner, stabiler Sprachumfang gibt einem Agenten weniger Möglichkeiten, falsch zu liegen. Da stimmen wir zu: Deshalb hält Glyph einen kleinen Kern mit einem Weg für jede Sache."
     },
     {
       "id": "h-bbac4976",
@@ -156,9 +152,7 @@
       "id": "h-91e03c15",
       "kind": "html",
       "en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a measured number.",
-      "tr": "",
-      "was_en": "The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the &ldquo;small surface&rdquo; claim stays a number, not an assertion.",
-      "was_tr": "Der sprachübergreifende Benchmark (Glyph, TS, Go, Python, Rust) wächst mit dem Korpus, damit die Aussage &ldquo;kleiner Sprachumfang&rdquo; eine Zahl bleibt und keine Behauptung."
+      "tr": "Der sprachübergreifende Benchmark (Glyph, TS, Go, Python, Rust) wächst mit dem Korpus, also bleibt die Aussage &ldquo;kleiner Sprachumfang&rdquo; eine gemessene Zahl."
     }
   ]
 }

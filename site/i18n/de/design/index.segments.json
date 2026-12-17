@@ -86,9 +86,7 @@
       "id": "h-8b631699",
       "kind": "html",
       "en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language. An agent opening an unfamiliar Glyph codebase can rely on them without first checking which settings the project chose.",
-      "tr": "",
-      "was_en": "Every rule in Glyph is tested against four properties, and each rule is a numbered decision in the spec with the pillar it serves. The pillars are properties of the language rather than of a project's configuration, so an agent opening an unfamiliar Glyph codebase can rely on them without first finding out which settings it chose.",
-      "was_tr": "Jede Regel in Glyph wird an vier Eigenschaften gemessen, und jede Regel ist eine nummerierte Entscheidung in der Spezifikation, mit der Säule, der sie dient. Die Säulen sind Eigenschaften der Sprache und nicht der Konfiguration eines Projekts, also kann sich ein Agent, der eine unbekannte Glyph-Codebasis öffnet, auf sie verlassen, ohne erst herauszufinden, welche Einstellungen sie gewählt hat."
+      "tr": "Jede Regel in Glyph wird an vier Eigenschaften gemessen, und jede Regel ist eine nummerierte Entscheidung in der Spezifikation, mit der Säule, der sie dient. Die Säulen sind Eigenschaften der Sprache. Ein Agent, der eine unbekannte Glyph-Codebasis öffnet, kann sich auf sie verlassen, ohne erst nachzusehen, welche Einstellungen das Projekt gewählt hat."
     },
     {
       "id": "h-9336e2ad",
@@ -118,9 +116,7 @@
       "id": "h-e9c4e3c5",
       "kind": "html",
       "en": "No <code>any</code> and no <code>as</code>. A <code>match</code> must cover every case. Record and union types generate strict runtime validators, so a value is checked when it crosses a boundary. The checks run on top of <code>tsc</code> and can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
-      "tr": "",
-      "was_en": "No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href=\"/catches/#not-yet\">not caught yet</a>.",
-      "was_tr": "Kein <code>any</code> und kein <code>as</code>, das du schreiben könntest; <code>match</code> muss jeden Fall abdecken; und deine Record- und Union-Typen erzeugen strikte Laufzeitvalidatoren, also wird ein Wert an der Systemgrenze geprüft statt angenommen. Eine strikte Schicht über <code>tsc</code>, die sich nicht abschalten lässt. Viele Fehler, die <code>tsc --strict</code> akzeptiert, kompilieren hier nicht; die, bei denen es noch geht, stehen unter <a href=\"/catches/#not-yet\">noch nicht erkannt</a>."
+      "tr": "Kein <code>any</code> und kein <code>as</code>. Ein <code>match</code> muss jeden Fall abdecken. Record- und Union-Typen erzeugen strikte Laufzeitvalidatoren, also wird ein Wert geprüft, wenn er eine Systemgrenze überquert. Die Prüfungen laufen über <code>tsc</code> und lassen sich nicht abschalten. Viele Fehler, die <code>tsc --strict</code> akzeptiert, kompilieren hier nicht; die, bei denen es noch geht, stehen unter <a href=\"/catches/#not-yet\">noch nicht erkannt</a>."
     },
     {
       "id": "h-340b6574",
@@ -156,9 +152,7 @@
       "id": "h-68df5c3d",
       "kind": "html",
       "en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples. The core is small and orthogonal.",
-      "tr": "",
-      "was_en": "Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.",
-      "was_tr": "Sag, was du meinst: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel, aus einem kleinen, orthogonalen Kern statt aus den angesammelten Schichten von TypeScript."
+      "tr": "Sag, was du meinst: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel. Der Kern ist klein und orthogonal."
     },
     {
       "id": "h-80299b6d",
@@ -176,9 +170,7 @@
       "id": "h-d6feda48",
       "kind": "html",
       "en": "A one-line change is a one-line diff. There is one canonical layout: a list stays inline while it fits and goes one element per line when it doesn't. Trailing commas are required, and there are no barrel files and no formatter options. The same code prints the same way in every project.",
-      "tr": "",
-      "was_en": "A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.",
-      "was_tr": "Eine einzeilige Änderung ist ein einzeiliger Diff. Ein kanonisches Layout: Eine Liste steht in einer Zeile, solange sie passt, und ein Element pro Zeile, wenn nicht, wird nie neu umbrochen, mit Trailing Commas, ohne Barrel-Dateien und ohne Optionen, sodass derselbe Code in jedem Projekt gleich formatiert wird. Reviewer lesen die Änderung, nicht das Rauschen."
+      "tr": "Eine einzeilige Änderung ist ein einzeiliger Diff. Es gibt ein kanonisches Layout: Eine Liste steht in einer Zeile, solange sie passt, und mit einem Element pro Zeile, wenn nicht. Trailing Commas sind Pflicht, und es gibt keine Barrel-Dateien und keine Formatter-Optionen. Derselbe Code wird in jedem Projekt gleich formatiert."
     },
     {
       "id": "h-8bfd62a3",
@@ -208,9 +200,7 @@
       "id": "h-65b01649",
       "kind": "html",
       "en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance: each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. When a restriction is annoying, the answer is documentation and the rule stays.",
-      "tr": "",
-      "was_en": "The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">manifesto</a> states the stance, and the short version is that each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is the only conditional), no classes, no overloads or decorators, no casts, no <code>any</code>, no relative imports and no formatter options. It is also not configurable: one formatter, one module resolution, one strictness level. Annoying restrictions get documentation, not a looser rule.",
-      "was_tr": "Das <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">Manifest</a> legt die Haltung dar, und kurz gesagt muss sich jede Einschränkung gegenüber einer Säule rechtfertigen. Glyph hat kein <code>if</code>/<code>else</code> (<code>match</code> ist die einzige Bedingung), keine Klassen, keine Overloads oder Decorators, keine Casts, kein <code>any</code>, keine relativen Imports und keine Formatter-Optionen. Es ist auch nicht konfigurierbar: ein Formatter, eine Modulauflösung, eine Strenge. Lästige Einschränkungen bekommen Dokumentation, keine gelockerte Regel."
+      "tr": "Das <a href=\"https://github.com/chadetov/glyph/blob/main/docs/manifesto.md\">Manifest</a> legt die Haltung dar: Jede Einschränkung muss sich gegenüber einer Säule rechtfertigen. Glyph hat kein <code>if</code>/<code>else</code> (<code>match</code> ist die einzige Bedingung), keine Klassen, keine Overloads oder Decorators, keine Casts, kein <code>any</code>, keine relativen Imports und keine Formatter-Optionen. Es ist auch nicht konfigurierbar: ein Formatter, eine Modulauflösung, eine Strenge. Wenn eine Einschränkung lästig ist, ist die Antwort Dokumentation, und die Regel bleibt."
     },
     {
       "id": "h-3f7ad4a6",
@@ -288,9 +278,7 @@
       "id": "h-f927078b",
       "kind": "html",
       "en": "The hypothesis behind all of it: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
-      "tr": "",
-      "was_en": "The hypothesis behind all of it, which is not a result yet: an agent given the same task produces correct code more reliably in Glyph than in TypeScript, and the reviewer spends less time confirming it. That study has not been run, so this site puts no number on it. <a href=\"/benchmarks/\">Benchmarks</a> says what is measured so far.",
-      "was_tr": "Die Hypothese hinter all dem, die noch kein Ergebnis ist: Ein Agent, der dieselbe Aufgabe bekommt, schreibt in Glyph zuverlässiger korrekten Code als in TypeScript, und der Reviewer braucht weniger Zeit, das zu bestätigen. Diese Studie wurde noch nicht durchgeführt, also nennt diese Website keine Zahl dafür. <a href=\"/benchmarks/\">Benchmarks</a> sagt, was bisher gemessen wird."
+      "tr": "Die Hypothese hinter all dem: Ein Agent, der dieselbe Aufgabe bekommt, schreibt in Glyph zuverlässiger korrekten Code als in TypeScript, und der Reviewer braucht weniger Zeit, das zu bestätigen. Diese Studie wurde noch nicht durchgeführt, also nennt diese Website keine Zahl dafür. <a href=\"/benchmarks/\">Benchmarks</a> sagt, was bisher gemessen wird."
     }
   ]
 }

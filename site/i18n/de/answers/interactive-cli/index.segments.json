@@ -146,9 +146,7 @@
       "id": "h-073102aa",
       "kind": "html",
       "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
-      "tr": "",
-      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "was_tr": "<b>Kein abschließender Zeilenumbruch</b>Eine Eingabe, die ohne abschließenden Zeilenumbruch endet, liefert diese letzte Zeile trotzdem einmal vor <code>None</code>, also geht die letzte Zeile einer Datei ohne abschließenden Zeilenumbruch nicht stillschweigend verloren."
+      "tr": "<b>Kein abschließender Zeilenumbruch</b>Eine Eingabe, die ohne abschließenden Zeilenumbruch endet, liefert diese letzte Zeile trotzdem einmal vor <code>None</code>."
     },
     {
       "id": "h-19f6ad49",
@@ -166,9 +164,7 @@
       "id": "h-88b61078",
       "kind": "html",
       "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
-      "tr": "",
-      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "was_tr": "<code>read_to_string</code> leert denselben Puffer, also lassen sich die beiden kombinieren: <code>read_line</code> für eine Kopfzeile und dann <code>read_to_string</code> für den Body liefert dir den Rest, keine zweite Kopie und keinen leeren String. Zuerst aufgerufen, gibt es weiterhin das ganze stdin zurück."
+      "tr": "<code>read_to_string</code> leert denselben Puffer, also lassen sich die beiden kombinieren: <code>read_line</code> für eine Kopfzeile und dann <code>read_to_string</code> für den Body liefert dir den Rest. Zuerst aufgerufen, gibt es weiterhin das ganze stdin zurück."
     },
     {
       "id": "h-dbb27136",
@@ -180,9 +176,7 @@
       "id": "h-20d0db76",
       "kind": "html",
       "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
-      "tr": "",
-      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "was_tr": "200.000 durchgeleitete Zeilen werden in etwa 20ms gezählt, also ist zeilenweises Lesen kein Kompromiss beim Durchsatz."
+      "tr": "200.000 durchgeleitete Zeilen werden in etwa 20ms gezählt, also kostet zeilenweises Lesen keinen Durchsatz."
     },
     {
       "id": "h-b55f380c",

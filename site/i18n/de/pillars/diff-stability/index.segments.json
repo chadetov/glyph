@@ -56,9 +56,7 @@
       "id": "h-e8f138b1",
       "kind": "html",
       "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line. A review shows the change that was made.",
-      "tr": "",
-      "was_en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
-      "was_tr": "Eine einzeilige Änderung ist ein <strong>einzeiliger Diff</strong>. Ein kanonisches Format, Trailing Commas und eine Liste, die entweder ganz in einer Zeile oder ganz mit einem Element pro Zeile steht, nie neu umbrochen, sodass ein Review die Änderung zeigt, die gemacht wurde, und nicht das Rauschen drumherum."
+      "tr": "Eine einzeilige Änderung ist ein <strong>einzeiliger Diff</strong>. Ein kanonisches Format, Trailing Commas und eine Liste, die entweder ganz in einer Zeile oder ganz mit einem Element pro Zeile steht. Ein Review zeigt die Änderung, die gemacht wurde."
     },
     {
       "id": "h-79570668",
@@ -154,9 +152,7 @@
       "id": "h-83cd8a66",
       "kind": "html",
       "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.",
-      "tr": "",
-      "was_en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
-      "was_tr": "Fast alles, worauf wir uns bei einer Änderung verlassen (das Review, blame, revert, bisect), baut auf dem Diff auf. Das Verhältnis von Signal zu Rauschen im Diff ist also die eigentliche Währung."
+      "tr": "Fast alles, worauf wir uns bei einer Änderung verlassen (das Review, blame, revert, bisect), baut auf dem Diff auf. Es zählt also das Verhältnis von Signal zu Rauschen im Diff."
     },
     {
       "id": "h-f342f678",
@@ -174,9 +170,7 @@
       "id": "h-a5b4b5d2",
       "kind": "html",
       "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only change is the intended one.",
-      "tr": "",
-      "was_en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
-      "was_tr": "Agenten machen das deutlich schlimmer. Bei einer kleinen Aufgabe schreibt ein Modell bereitwillig eine ganze Funktion oder eine ganze Datei neu, um eine Sache zu ändern, weil Neugenerieren für es leichter ist als chirurgisches Bearbeiten. Dem Reviewer bleibt, einen Rewrite mit dem Original zu vergleichen und zu <em>hoffen</em>, dass die einzige echte Änderung die beabsichtigte ist."
+      "tr": "Agenten machen das deutlich schlimmer. Bei einer kleinen Aufgabe schreibt ein Modell bereitwillig eine ganze Funktion oder eine ganze Datei neu, um eine Sache zu ändern, weil Neugenerieren für es leichter ist als chirurgisches Bearbeiten. Dem Reviewer bleibt, einen Rewrite mit dem Original zu vergleichen und zu <em>hoffen</em>, dass die einzige Änderung die beabsichtigte ist."
     },
     {
       "id": "h-408937d1",
@@ -206,9 +200,7 @@
       "id": "h-3cd28535",
       "kind": "html",
       "en": "A list that breaks puts each element on its own line, so adding a field adds a single line. With exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "tr": "",
-      "was_en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "was_tr": "Der Formatter packt deine Elemente nie neu, um eine Zeile zu füllen, also steht eine Liste nie teils in einer Zeile und teils in der nächsten, und ein neues Feld ist eine einzige hinzugefügte Zeile. Weil es genau eine zulässige Form gibt, gibt es nichts zu diskutieren und nichts, was ein Tool nebenbei \"reparieren\" könnte."
+      "tr": "Eine Liste, die umbricht, setzt jedes Element in eine eigene Zeile, also ist ein neues Feld eine einzige hinzugefügte Zeile. Weil es genau eine zulässige Form gibt, gibt es nichts zu diskutieren und nichts, was ein Tool nebenbei \"reparieren\" könnte."
     },
     {
       "id": "h-d74094e1",
@@ -232,17 +224,13 @@
       "id": "h-325d59f2",
       "kind": "html",
       "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines.",
-      "tr": "",
-      "was_en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
-      "was_tr": "Ein Element pro Zeile heißt, dass Umordnen, Einfügen oder Entfernen eines Eintrags nur die Zeilen dieses Eintrags berührt, nie die seiner Nachbarn."
+      "tr": "Ein Element pro Zeile heißt, dass Umordnen, Einfügen oder Entfernen eines Eintrags nur die Zeilen dieses Eintrags berührt."
     },
     {
       "id": "h-af5f652c",
       "kind": "html",
       "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that changed <em>that</em> element.",
-      "tr": "",
-      "was_en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
-      "was_tr": "<code>git blame</code> bleibt aussagekräftig: Der letzte Commit, der eine Zeile berührt hat, ist der Commit, der <em>dieses</em> Element tatsächlich geändert hat, nicht der Formatierungsdurchlauf, der zufällig die Zeile neu gepackt hat, die es sich mit anderen teilte."
+      "tr": "<code>git blame</code> bleibt aussagekräftig: Der letzte Commit, der eine Zeile berührt hat, ist der Commit, der <em>dieses</em> Element geändert hat."
     },
     {
       "id": "h-bfb2f0bd",
@@ -266,9 +254,7 @@
       "id": "h-745d836f",
       "kind": "html",
       "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed lines you can review.",
-      "tr": "",
-      "was_en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
-      "was_tr": "Dieselbe Disziplin gilt für generierten Code. <code>glyph gen</code> und <code>glyph regen</code> geben ihre Ausgabe über den kanonischen Formatter aus, also erzeugt das Neugenerieren nach einer Änderung der Spezifikation einen <em>minimalen</em> Diff, den du tatsächlich reviewen kannst, ein paar geänderte Zeilen statt eines vollständigen Austauschs einer maschinell geschriebenen Datei."
+      "tr": "Dieselbe Disziplin gilt für generierten Code. <code>glyph gen</code> und <code>glyph regen</code> geben ihre Ausgabe über den kanonischen Formatter aus, also erzeugt das Neugenerieren nach einer Änderung der Spezifikation einen <em>minimalen</em> Diff: ein paar geänderte Zeilen, die du reviewen kannst."
     },
     {
       "id": "h-e4efdc9c",
@@ -322,9 +308,7 @@
       "id": "h-48cfd756",
       "kind": "html",
       "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\"",
-      "tr": "",
-      "was_en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
-      "was_tr": "Stabile Diffs machen aus \"der Agent hat etwas geändert\" ein \"der Agent hat <strong>genau das</strong> geändert\". Wenn das Grundrauschen null ist, geht das Review schnell und Vertrauen ist billig."
+      "tr": "Stabile Diffs machen aus \"der Agent hat etwas geändert\" ein \"der Agent hat <strong>genau das</strong> geändert\"."
     },
     {
       "id": "h-71727b66",
@@ -342,9 +326,7 @@
       "id": "h-4d0bfe9f",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is repository history to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
-      "was_tr": "Glyph ist noch nicht im echten Einsatz, also ist das Diagramm unten ein Platzhalter, der sich mit echten Messungen füllt, sobald es eine echte Historie gibt, aus der man schöpfen kann."
+      "tr": "Glyph ist noch nicht im Produktionseinsatz, also ist das Diagramm unten ein Platzhalter, bis es eine Repository-Historie zum Messen gibt."
     },
     {
       "id": "h-2f2e8c1d",
@@ -380,17 +362,13 @@
       "id": "h-bf0692e4",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from the history of a Glyph repository in production use and publish them here, whatever they show.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
-      "was_tr": "<span class=\"h\">Noch nicht gemessen</span> Wir ziehen Zahlen zur Diff-Größe aus der Historie eines echten Glyph-Repos und veröffentlichen sie hier, egal was sie zeigen."
+      "tr": "<span class=\"h\">Noch nicht gemessen</span> Wir ziehen Zahlen zur Diff-Größe aus der Historie eines Glyph-Repositorys im Produktionseinsatz und veröffentlichen sie hier, egal was sie zeigen."
     },
     {
       "id": "h-b4948ed3",
       "kind": "html",
       "en": "It costs a little freedom, since you can't hand-pack a line the way you like, and it keeps every diff legible.",
-      "tr": "",
-      "was_en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
-      "was_tr": "Es kostet ein wenig Freiheit (du darfst eine Zeile nicht von Hand so packen, wie es dir gefällt) und bringt dafür viel Lesbarkeit. Das ist der Tausch, den jede Feinschliff-Säule macht: eine Wahl aufgeben, die keine Rolle spielte, um ein Signal zu behalten, das eine spielt."
+      "tr": "Es kostet ein wenig Freiheit, weil du eine Zeile nicht von Hand so packen kannst, wie es dir gefällt, und es hält jeden Diff lesbar."
     },
     {
       "id": "h-210dba6c",

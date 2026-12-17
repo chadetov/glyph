@@ -1,7 +1,7 @@
 ---
 title: Hier anfangen · dein erstes Glyph-Programm in 10 Minuten · Glyph
 description: Ein Glyph-Projekt mit npx anlegen, ausführen, absichtlich kaputtmachen, den Compiler-Fehler lesen und beheben. Zehn Minuten, nichts global installiert.
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; Startseite | TypeScript, das deine Agenten nicht unbemerkt kaputtmachen können
 next: /answers/verifiability/ | Weiter &rarr; | Was hindert einen Agenten daran, meinen Code unbemerkt kaputtzumachen?
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; Ansehen, was angelegt wurde</h2>
-        <p><code>glyph init</code> legt ein lauffähiges Grundgerüst an: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, das erklärt, dass ein typisiertes npm-Paket dort nichts braucht und das Verzeichnis für eines ohne eigene Typen gedacht ist, eine <code>package.json</code>, eine <code>.gitignore</code> und zwei Dateien, die Coding-Agenten von sich aus lesen: <code>AGENTS.md</code>, das auf <code>glyph llms</code> für die vollständige Sprachreferenz verweist, und <code>.mcp.json</code>, das <code>glyph mcp</code> registriert, damit ein Agent den Compiler nach Typen und Referenzen fragen kann, statt danach zu suchen. In einem bestehenden Projekt schreibt <code>glyph agents</code> diese beiden. Die <code>package.json</code> pinnt den Compiler, <code>typescript</code> und <code>tsx</code> in den <code>devDependencies</code>, sodass jeder, der das Projekt klont, es mit <code>npm install</code> ohne globale Installation bauen kann.</p>
+        <p><code>glyph init</code> legt ein lauffähiges Grundgerüst an: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, eine <code>package.json</code>, eine <code>.gitignore</code>, eine <code>.vscode/extensions.json</code> und zwei Dateien, die Coding-Agenten von sich aus lesen. Das Verzeichnis <code>src/.types/</code> ist für ein npm-Paket gedacht, das keine Typen mitbringt; die README erklärt, dass ein typisiertes Paket dort nichts braucht. Die <code>.vscode/extensions.json</code> lässt VS Code die Glyph-Erweiterung anbieten, wenn du den Ordner öffnest. <code>AGENTS.md</code> verweist auf <code>glyph llms</code> für die vollständige Sprachreferenz, und <code>.mcp.json</code> registriert <code>glyph mcp</code>, damit ein Agent den Compiler nach Typen und Referenzen fragen kann. In einem bestehenden Projekt schreibt <code>glyph agents</code> diese beiden. Die <code>package.json</code> pinnt den Compiler, <code>typescript</code> und <code>tsx</code> in den <code>devDependencies</code>, sodass jeder, der das Projekt klont, es mit <code>npm install</code> ohne globale Installation bauen kann.</p>
         <p>Öffne <code>src/main.glyph</code>. Es ist ein Hello World:</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          Das ist die Kernschleife: schreiben, ausführen, und wenn etwas falsch ist, sagt dir der Compiler genau was und wie, bevor dein Code ausgeliefert wird, nicht danach.
+          Das ist die Kernschleife: schreiben und ausführen. Wenn etwas falsch ist, sagt dir der Compiler was und wie, bevor dein Code ausgeliefert wird.
         </p>
       </div>

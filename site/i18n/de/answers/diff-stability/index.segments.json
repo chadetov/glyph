@@ -56,9 +56,7 @@
       "id": "h-221107bc",
       "kind": "html",
       "en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a change under a wall of reformatting</strong>.",
-      "tr": "",
-      "was_en": "A one-line change is a <strong>one-line diff</strong>, every time. Glyph has a single canonical layout, so an agent <strong>can't bury a real change under a wall of reformatting</strong>.",
-      "was_tr": "Eine einzeilige Änderung ist ein <strong>einzeiliger Diff</strong>, jedes Mal. Glyph hat ein einziges kanonisches Layout, also <strong>kann ein Agent eine echte Änderung nicht unter einer Wand aus Umformatierung begraben</strong>."
+      "tr": "Eine einzeilige Änderung ist ein <strong>einzeiliger Diff</strong>, jedes Mal. Glyph hat ein einziges kanonisches Layout, also <strong>kann ein Agent eine Änderung nicht unter einer Wand aus Umformatierung begraben</strong>."
     },
     {
       "id": "h-708ed18b",
@@ -154,9 +152,7 @@
       "id": "h-99656486",
       "kind": "html",
       "en": "When an agent opens a pull request, the diff <em>is</em> the review. If a one-line fix arrives as a 200-line reformat, nobody can see what changed, and a bug slips through in the noise.",
-      "tr": "",
-      "was_en": "When an agent opens a pull request, the diff <em>is</em> the review. If a genuine one-line fix arrives as a 200-line reformat, nobody can see what actually changed, and that noise is exactly where a bug slips through.",
-      "was_tr": "Wenn ein Agent einen Pull Request öffnet, <em>ist</em> der Diff das Review. Wenn ein echter einzeiliger Fix als Umformatierung über 200 Zeilen ankommt, kann niemand sehen, was sich tatsächlich geändert hat, und genau in diesem Rauschen schlüpft ein Bug durch."
+      "tr": "Wenn ein Agent einen Pull Request öffnet, <em>ist</em> der Diff das Review. Wenn ein einzeiliger Fix als Umformatierung über 200 Zeilen ankommt, kann niemand sehen, was sich geändert hat, und im Rauschen schlüpft ein Bug durch."
     },
     {
       "id": "h-eaf4f5b7",
@@ -180,9 +176,7 @@
       "id": "h-6cbea87a",
       "kind": "html",
       "en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line, so inserting, removing, or reordering an entry never disturbs its neighbors.",
-      "tr": "",
-      "was_en": "Trailing commas are <strong>required</strong>, and a list that doesn't fit on one line goes one element per line rather than being repacked, so inserting, removing, or reordering an entry never disturbs its neighbors.",
-      "was_tr": "Trailing Commas sind <strong>Pflicht</strong>, und eine Liste, die nicht in eine Zeile passt, bekommt ein Element pro Zeile, statt neu gepackt zu werden, also stört Einfügen, Entfernen oder Umordnen eines Eintrags nie seine Nachbarn."
+      "tr": "Trailing Commas sind <strong>Pflicht</strong>, und eine Liste, die nicht in eine Zeile passt, bekommt ein Element pro Zeile. Einfügen, Entfernen oder Umordnen eines Eintrags stört also nie seine Nachbarn."
     },
     {
       "id": "h-1b9fb93d",
@@ -218,9 +212,7 @@
       "id": "h-fffcf202",
       "kind": "html",
       "en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, and <code>git blame</code> points at the commit that changed a line.",
-      "tr": "",
-      "was_en": "Because the layout is fixed, two different agents editing the same file produce <strong>byte-identical</strong> formatting, no reflow churn, no &ldquo;my formatter vs. yours&rdquo; noise, and a clean <code>git blame</code> that points at the commit that actually changed a line, not the one that reformatted it.",
-      "was_tr": "Weil das Layout fest ist, erzeugen zwei verschiedene Agenten, die dieselbe Datei bearbeiten, <strong>byteidentische</strong> Formatierung, kein Umbruch-Rauschen, kein &ldquo;mein Formatter gegen deinen&rdquo;, und ein sauberes <code>git blame</code>, das auf den Commit zeigt, der eine Zeile tatsächlich geändert hat, nicht auf den, der sie umformatiert hat."
+      "tr": "Weil das Layout fest ist, erzeugen zwei verschiedene Agenten, die dieselbe Datei bearbeiten, <strong>byteidentische</strong> Formatierung, und <code>git blame</code> zeigt auf den Commit, der eine Zeile geändert hat."
     },
     {
       "id": "h-fec9196e",
@@ -232,9 +224,7 @@
       "id": "h-79766f00",
       "kind": "html",
       "en": "It used to, and that was a bug. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
-      "tr": "",
-      "was_en": "It used to, and that was a bug worth naming. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a <code>match</code>.",
-      "was_tr": "Früher ja, und das war ein Bug, den man beim Namen nennen sollte. Die Regel jetzt: Ein Kommentar wird über dem Element neu ausgegeben, über dem er geschrieben wurde, innerhalb eines Record-Rumpfs, einer Liste von Union-Varianten, eines Array- oder Objektliterals, einer Argument- oder Parameterliste und eines <code>match</code>."
+      "tr": "Früher ja, und das war ein Bug. Die Regel jetzt: Ein Kommentar wird über dem Element neu ausgegeben, über dem er geschrieben wurde, innerhalb eines Record-Rumpfs, einer Liste von Union-Varianten, eines Array- oder Objektliterals, einer Argument- oder Parameterliste und eines <code>match</code>."
     },
     {
       "id": "h-32c20cca",
@@ -288,9 +278,7 @@
       "id": "h-32a91e98",
       "kind": "html",
       "en": "It counts as a correctness bug because nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the class of failure Glyph exists to remove, in the formatter this time.",
-      "tr": "",
-      "was_en": "Why this counts as a correctness bug and not a cosmetic one: nothing failed. The build exited 0, <code>tsc</code> passed, and the mangled output was itself a fixed point, so <code>glyph fmt --check</code> in CI went green on a file whose comments now said something false. That is the same class of failure Glyph exists to remove, just in the formatter rather than the type system.",
-      "was_tr": "Warum das als Korrektheits-Bug zählt und nicht als kosmetischer: Nichts schlug fehl. Der Build endete mit 0, <code>tsc</code> bestand, und die verunstaltete Ausgabe war selbst ein Fixpunkt, also wurde <code>glyph fmt --check</code> in CI grün für eine Datei, deren Kommentare jetzt etwas Falsches sagten. Das ist dieselbe Klasse von Fehlern, die Glyph beseitigen soll, nur im Formatter statt im Typsystem."
+      "tr": "Es zählt als Korrektheits-Bug, weil nichts fehlschlug. Der Build endete mit 0, <code>tsc</code> bestand, und die verunstaltete Ausgabe war selbst ein Fixpunkt. Also wurde <code>glyph fmt --check</code> in CI grün für eine Datei, deren Kommentare jetzt etwas Falsches sagten. Das ist die Klasse von Fehlern, die Glyph beseitigen soll, diesmal im Formatter."
     },
     {
       "id": "h-1d7f4cb7",
@@ -314,9 +302,7 @@
       "id": "h-897f290e",
       "kind": "html",
       "en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass.",
-      "tr": "",
-      "was_en": "<b>The fuzzer</b>The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass instead of waiting for someone to notice.",
-      "was_tr": "<b>Der Fuzzer</b>Der Fuzzer parst jetzt die formatierte Datei und vergleicht den Baum mit dem des Originals, also scheitert ein Layout, das die Bedeutung einer Datei ändert, beim ersten Durchlauf, statt darauf zu warten, dass es jemand bemerkt."
+      "tr": "<b>Der Fuzzer</b>Der Fuzzer parst jetzt die formatierte Datei und vergleicht den Baum mit dem des Originals. Ein Layout, das die Bedeutung einer Datei ändert, scheitert also beim ersten Durchlauf."
     },
     {
       "id": "h-1fb024a7",
@@ -376,9 +362,7 @@
       "id": "h-1787802a",
       "kind": "html",
       "en": "<code>glyph fmt</code> keeps each comment where it belongs.",
-      "tr": "",
-      "was_en": "<code>glyph fmt</code> never moves a comment to somewhere it does not belong.",
-      "was_tr": "<code>glyph fmt</code> verschiebt einen Kommentar nie dorthin, wo er nicht hingehört."
+      "tr": "<code>glyph fmt</code> lässt jeden Kommentar dort, wo er hingehört."
     },
     {
       "id": "h-89c8a999",
@@ -426,9 +410,7 @@
       "id": "h-562f6631",
       "kind": "html",
       "en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, stops <code>glyph fmt</code>: it refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
-      "tr": "",
-      "was_en": "A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a <code>!</code> or <code>await</code> operand, is not moved any more: <code>glyph fmt</code> refuses the file, leaves it as it was, and names the line and where to put the comment, and <code>glyph check</code> reports the same thing as warning E0500.",
-      "was_tr": "Ein Kommentar, für den das Layout keinen Platz hat, etwa in einem Index, nach den Argumenten eines Aufrufs mitten in einer Kette oder vor einem Operanden von <code>!</code> oder <code>await</code>, wird nicht mehr verschoben: <code>glyph fmt</code> lehnt die Datei ab, lässt sie, wie sie war, und nennt die Zeile und wohin der Kommentar gehört, und <code>glyph check</code> meldet dasselbe als Warnung E0500."
+      "tr": "Ein Kommentar, für den das Layout keinen Platz hat, etwa in einem Index, nach den Argumenten eines Aufrufs mitten in einer Kette oder vor einem Operanden von <code>!</code> oder <code>await</code>, stoppt <code>glyph fmt</code>: Es lehnt die Datei ab, lässt sie, wie sie war, und nennt die Zeile und wohin der Kommentar gehört. <code>glyph check</code> meldet dasselbe als Warnung E0500."
     },
     {
       "id": "h-80d7deb5",
@@ -440,9 +422,7 @@
       "id": "h-634634b6",
       "kind": "html",
       "en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list, which is the wrong place.",
-      "tr": "",
-      "was_en": "The printer also has no rule for breaking a long method or <code>+</code> chain yet, so an overlong chain breaks the innermost argument list instead, which is the wrong place.",
-      "was_tr": "Der Printer hat auch noch keine Regel, um eine lange Methoden- oder <code>+</code>-Kette umzubrechen, also bricht eine zu lange Kette stattdessen die innerste Argumentliste um, was die falsche Stelle ist."
+      "tr": "Der Printer hat auch noch keine Regel, um eine lange Methoden- oder <code>+</code>-Kette umzubrechen. Eine zu lange Kette bricht also die innerste Argumentliste um, und das ist die falsche Stelle."
     },
     {
       "id": "h-e182e34e",

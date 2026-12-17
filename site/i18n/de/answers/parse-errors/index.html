@@ -1,7 +1,7 @@
 ---
 title: Wenn das Parsen fehlschlägt, erfahre ich warum? · Glyph
 description: Ein fehlgeschlagenes Parsen nennt das Feld, sagt, welche Regel der Wert verletzt hat, zitiert das verletzte where-Prädikat und versieht das Problem mit einem Code, auf den du verzweigen kannst.
-source_hash: 1386cb6b958a72af
+source_hash: ae40d0adf93c29b0
 prev: /answers/early-errors/ | &larr; Zurück | Warum findet Glyph, was tsc findet, nur früher?
 next: /answers/debugging/ | Weiter &rarr; | Wenn es um 3 Uhr nachts in Produktion kaputtgeht, was sieht die Rufbereitschaft?
 ---
@@ -138,7 +138,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein eigener Typ namens <code>Issue</code> in einem Modul wird an der Zeile abgelehnt, die ihn nennt</span><span class="chip code">E0110</span><span class="chip since">seit 0.1.60</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Ein Modul, das einen eigenen Typ namens <code>Issue</code> deklariert, überdeckte früher den aus dem Prelude in der erzeugten Datei und machte jeden Deskriptor in diesem Modul kaputt; seit 0.1.60 ist diese Deklaration <code>E0110</code> an der Zeile, die den Typ nennt, also erfährst du, wo das Problem liegt, statt einen <code>tsc</code>-Fehler über generierten Code zu lesen.</p>
+                <p>Ein Modul, das einen eigenen Typ namens <code>Issue</code> deklariert, überdeckte früher den aus dem Prelude in der erzeugten Datei und machte jeden Deskriptor in diesem Modul kaputt. Seit 0.1.60 ist diese Deklaration <code>E0110</code> an der Zeile, die den Typ nennt, also erfährst du, wo das Problem liegt.</p>
               </div></details>
             </li>
           </ul>

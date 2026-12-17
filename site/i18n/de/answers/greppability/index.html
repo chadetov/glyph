@@ -1,7 +1,7 @@
 ---
 title: Kann ein Agent (oder ich) finden, wo etwas definiert ist? · Glyph
 description: Jedes Konstrukt in Glyph hat eine einzige Form, nach der man sucht, also landet grep (oder die Suche eines Agenten) auf der einen Definition statt auf fünfzig Beinahe-Treffern.
-source_hash: c0dd84348884a9a8
+source_hash: 24e1db1c499927d5
 prev: /answers/diff-stability/ | &larr; Zurück | Bleiben Änderungen von Agenten sauber, oder formatieren sie meine ganze Datei um?
 next: /answers/why-typescript/ | Weiter &rarr; | Warum TypeScript und nicht Go oder eine neue Sprache?
 ---
@@ -63,7 +63,7 @@ grep -rn <span class="add">"^fn "</span> src/
 grep -rn <span class="add">"owned"</span> src/</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          Es gibt keine Kurzschreibweise für Objektliterale, keinen zweiten Weg, eine Komponente zu deklarieren, keine überladene Syntax, die man auflösen müsste. Weniger Wege, etwas zu schreiben, ist eine echte Einschränkung, und genau darum geht es: Das macht die Suche eines Agenten, und deine, vertrauenswürdig.
+          Es gibt keine Kurzschreibweise für Objektliterale, keinen zweiten Weg, eine Komponente zu deklarieren, keine überladene Syntax, die man auflösen müsste. Weniger Wege, etwas zu schreiben, ist eine Einschränkung, und sie macht die Suche eines Agenten, und deine, vertrauenswürdig.
       </p></div>
       <p class="ak-lede">
           Die Konstrukte, die Glyph weglässt, damit man einer Suche vertrauen kann, und warum eine Lint-Regel nicht dieselbe Garantie ist, stehen auf der <a href="/pillars/greppability/">Seite zur Säule Durchsuchbarkeit</a>.

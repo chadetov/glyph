@@ -1,7 +1,7 @@
 ---
 title: Kann ich Binärdaten verarbeiten, oder ist alles ein String? · Glyph
 description: std/bytes gibt Glyph eine unveränderliche Bytefolge mit Hex-, Base64- und Base32-Codecs, die fehlerhafte Eingaben ablehnen, dazu Datei-I/O und HMACs über Bytes.
-source_hash: 9c826f87f489e8d4
+source_hash: 383dbad00e1a5e0f
 prev: /answers/long-running/ | &larr; Zurück | Kann ich einen Server schreiben, oder beendet sich der Prozess einfach?
 next: /answers/impact/ | Weiter &rarr; | Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?
 ---
@@ -61,7 +61,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">Warum das wichtig ist<a class="ak-anchor" href="#why-it-matters" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bis 0.1.78 war jede Grenze der Standardbibliothek String rein, String raus, also ließ sich weder ein PNG lesen noch einem HMAC ein echter Schlüssel geben. Zwei unabhängig geschriebene Anwendungen, ein PNG-Leser und ein Authenticator, blieben in derselben Woche daran hängen. Keine von beiden ließ sich innerhalb der Sprache darum herum schreiben.
+        Bis 0.1.78 war jede Grenze der Standardbibliothek String rein, String raus. Also ließ sich weder ein PNG lesen noch einem HMAC ein roher Schlüssel geben. Zwei unabhängig geschriebene Anwendungen, ein PNG-Leser und ein Authenticator, blieben in derselben Woche daran hängen. Keine von beiden ließ sich innerhalb der Sprache darum herum schreiben.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Eine als Text gelesene Datei</b>Das erste Byte eines PNG ist <code>0x89</code>, was allein kein gültiges UTF-8 ist. Liest du diese Datei als Text, wird jedes Byte, mit dem der Decoder nichts anfangen kann, zu U+FFFD, also ist die Datei beschädigt, bevor dein Programm sie sieht, und nichts meldet einen Fehler.</li>
@@ -107,11 +107,11 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
 
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">was jeder Codec ablehnt</span></summary><div class="body">
         <p>
-          Jeder Codec ist ausgeschrieben statt an <code>Buffer</code> delegiert, also lehnen Hex, Base64, Base64url und Base32 alle ein Zeichen außerhalb ihres Alphabets ab, eine abschließende Gruppe, die zu kurz ist, um ein ganzes Byte zu kodieren, und ein letztes Zeichen, das Bits über das Ende der Daten hinaus trägt. <code>to_text</code> sucht das erste Byte, das nicht Teil einer gültigen UTF-8-Sequenz sein kann, also bekommst du eine Position statt eines Urteils. <code>from_array</code> lehnt aus demselben Grund alles außerhalb von 0..255 ab: Ein stilles <code>&amp; 0xff</code> macht aus 256 eine 0 und aus einem Tippfehler Daten.
+          Jeder Codec ist von Hand ausgeschrieben, also lehnen Hex, Base64, Base64url und Base32 alle ein Zeichen außerhalb ihres Alphabets ab, eine abschließende Gruppe, die zu kurz für ein ganzes Byte ist, und ein letztes Zeichen, das Bits über das Ende der Daten hinaus trägt. <code>to_text</code> sucht das erste Byte, das nicht Teil einer gültigen UTF-8-Sequenz sein kann, also bekommst du eine Position. <code>from_array</code> lehnt aus demselben Grund alles außerhalb von 0..255 ab: Ein stilles <code>&amp; 0xff</code> macht aus 256 eine 0 und aus einem Tippfehler Daten.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Die Codecs auszuschreiben hat etwas gebracht, das nicht das Motiv war. Das Modul greift auf überhaupt keine Host-API zurück, nur auf <code>Uint8Array</code>, <code>TextEncoder</code> und <code>TextDecoder</code>, also läuft ein Bundle, das nur <code>std/bytes</code> anfasst, auch in einem Web Worker.
+        Die Codecs auszuschreiben hatte einen Nebeneffekt. Das Modul greift auf keine Host-API zurück, nur auf <code>Uint8Array</code>, <code>TextEncoder</code> und <code>TextDecoder</code>. Ein Bundle, das nur <code>std/bytes</code> anfasst, läuft also auch in einem Web Worker.
       </p></div>
 
       <h2 class="ak-h" id="which-hmac-you-pick-changes-the-answer">Welchen HMAC du wählst, ändert das Ergebnis<a class="ak-anchor" href="#which-hmac-you-pick-changes-the-answer" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -148,7 +148,7 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Hex-Literale lassen sich weiterhin nicht parsen, was eine CRC32-Tabelle mit 256 Einträgen in Dezimalschreibweise schwer lesbar macht.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/websocket</code> dekodiert einen Binär-Frame weiterhin als UTF-8-Text; der Typ, den es brauchte, existiert jetzt, und die Frames sind als Nächstes dran.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Und die sechs älteren String-zu-String-Funktionen von <code>std/encoding</code> schweigen weiterhin bei fehlerhaften Eingaben, also nimm die Codecs aus <code>std/bytes</code> für alles, was stimmen muss.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Die Codecs sind in TypeScript geschrieben, statt an Nodes <code>Buffer</code> zu delegieren, und deshalb laufen sie in einem Web Worker, und sie sind bei einem Megabyte zwischen 1x und 35x langsamer als die der Plattform.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Die Codecs sind in TypeScript ohne Nodes <code>Buffer</code> geschrieben, deshalb laufen sie in einem Web Worker. Bei einem Megabyte sind sie zwischen 1x und 35x langsamer als die der Plattform.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Einen Schlüssel oder ein Token zu kodieren kostet so oder so nichts Messbares; der Performance-Guide hat die Tabelle, falls du Dutzende Megabyte bewegst.</span></span></li>
           </ul>
         </section>

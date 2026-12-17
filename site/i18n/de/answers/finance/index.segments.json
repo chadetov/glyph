@@ -56,9 +56,7 @@
       "id": "h-a94fdee2",
       "kind": "html",
       "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile or parse error if you get it wrong.",
-      "tr": "",
-      "was_en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "was_tr": "Ja. In Glyph ist Geld <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Grenze durchsetzt</strong>, und unvertrauenswürdige Eingaben <strong>erreichen keine SQL- oder Shell-Senke</strong>, ohne bereinigt zu sein. Jedes davon ist ein Kompilier- oder Parse-Fehler, wenn du es falsch machst, keine Konvention, an die sich jemand drei Funktionen weiter erinnern muss."
+      "tr": "Ja. In Glyph ist Geld <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Grenze durchsetzt</strong>, und unvertrauenswürdige Eingaben <strong>erreichen keine SQL- oder Shell-Senke</strong>, ohne bereinigt zu sein. Jedes davon ist ein Kompilier- oder Parse-Fehler, wenn du es falsch machst."
     },
     {
       "id": "h-73ae9568",
@@ -298,9 +296,7 @@
       "id": "h-3d0ef1de",
       "kind": "html",
       "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.",
-      "tr": "",
-      "was_en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
-      "was_tr": "Taint ist eine Disziplin, für die du dich entscheidest, indem du ein Ziel als <code>Trusted</code> typisierst, keine automatische Flussanalyse: Der Compiler setzt die Grenze durch, die du deklarierst, er leitet Taint nicht für dich über das ganze Programm ab."
+      "tr": "Taint ist eine Disziplin, für die du dich entscheidest, indem du eine Senke als <code>Trusted</code> typisierst. Der Compiler setzt die Grenze durch, die du deklarierst, und leitet Taint nicht über das Programm ab."
     }
   ]
 }

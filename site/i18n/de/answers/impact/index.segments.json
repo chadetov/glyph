@@ -80,9 +80,7 @@
       "id": "h-ea85aa7b",
       "kind": "html",
       "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "",
-      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "was_tr": "<span>Dieselbe Änderung, drei Stellen, drei Urteile, und das <code>because</code> bei jedem ist der tatsächliche Satz, den der Compiler erzeugt, kein Kategorie-Label.</span>"
+      "tr": "<span>Dieselbe Änderung, drei Stellen, drei Urteile, und das <code>because</code> bei jedem ist der Satz, den der Compiler erzeugt.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -220,9 +218,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "",
-      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "was_tr": "Die Änderung ist Pflicht, weil ein Urteil eine Aussage über eine Änderung ist; ohne benannte Änderung käme jede Stelle als bloße Referenz statt als Folge zurück. Die Antwort nennt die Entität, die Änderung und eine <code>impact</code>-Liste: ein Eintrag pro Stelle, jeder mit der Deklaration, in der er steht, einer <code>relation</code>, einem <code>verdict</code>, einem <code>because</code> und dem Diagnosecode, den der Compiler auslöst, wenn es genau einen gibt."
+      "tr": "Die Änderung ist Pflicht, weil ein Urteil eine Aussage über eine Änderung ist. Ohne benannte Änderung käme jede Stelle als bloße Referenz zurück. Die Antwort nennt die Entität, die Änderung und eine <code>impact</code>-Liste: ein Eintrag pro Stelle, jeder mit der Deklaration, in der er steht, einer <code>relation</code>, einem <code>verdict</code>, einem <code>because</code> und dem Diagnosecode, den der Compiler auslöst, wenn es genau einen gibt."
     },
     {
       "id": "h-ef9faf49",
@@ -288,9 +284,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "",
-      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "was_tr": "Manche Verwendungen werden nicht indiziert, und die Antwort nennt sie, statt sie stillschweigend wegzulassen. Ein Feldzugriff oder ein <code>match</code> in einem Test ist eine davon (G547): Der Feldindex wird vom Checker über das Programm geschrieben, und der Checker typisiert die Tests nicht. Ein umbenanntes Feld lässt den Test trotzdem scheitern, wenn der Build ihn ausführt. Ein Aufruf über eine Funktion, die in einem Record-Feld liegt, als Parameter übergeben oder über eine Interface-Methode erreicht wird, ist eine weitere, ebenso ein Callback aus npm-Code. Ein Test, der die Änderung nur auf diesem Weg erreicht, steht nicht in der Liste."
+      "tr": "Manche Verwendungen werden nicht indiziert, und die Antwort nennt sie. Ein Feldzugriff oder ein <code>match</code> in einem Test ist eine davon (G547): Der Feldindex wird vom Checker über das Programm geschrieben, und der Checker typisiert die Tests nicht. Ein umbenanntes Feld lässt den Test trotzdem scheitern, wenn der Build ihn ausführt. Ein Aufruf über eine Funktion, die in einem Record-Feld liegt, als Parameter übergeben oder über eine Interface-Methode erreicht wird, ist eine weitere, ebenso ein Callback aus npm-Code. Ein Test, der die Änderung nur auf diesem Weg erreicht, steht nicht in der Liste."
     },
     {
       "id": "h-ed0c982f",
@@ -308,9 +302,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "",
-      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "was_tr": "<b>Vom Build geprüft</b>Fügt man die Variante tatsächlich hinzu, meldet der Compiler genau 8 <code>E0200</code>-Fehler, an genau den 8 vorhergesagten Stellen, und sagt an den 2 <code>ABSORBS</code>-Stellen nichts, weder vorher noch nachher."
+      "tr": "<b>Vom Build geprüft</b>Fügt man die Variante hinzu, meldet der Compiler genau 8 <code>E0200</code>-Fehler, an genau den 8 vorhergesagten Stellen, und sagt an den 2 <code>ABSORBS</code>-Stellen nichts, weder vorher noch nachher."
     },
     {
       "id": "h-44f82082",
@@ -406,17 +398,13 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "was_tr": "Fragst du nach Tiefe 2, kommt die Antwort mit <code>next_query</code> zurück, das stattdessen die genaue Frage nennt"
+      "tr": "Fragst du nach Tiefe 2, kommt die Antwort mit <code>next_query</code> zurück, das die nächste Frage nennt"
     },
     {
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "was_tr": "Fragst du nach Tiefe 2, kommt die Antwort mit <code>next_query</code> zurück, das stattdessen die genaue Frage nennt, weil das, was ein zweiter Schritt braucht, die Reparatur ist, die jemand an der ersten Stelle vornimmt, und diese Reparatur gibt es noch nicht."
+      "tr": "Fragst du nach Tiefe 2, kommt die Antwort mit <code>next_query</code> zurück, das die nächste Frage nennt. Ein zweiter Schritt braucht nämlich die Reparatur, die jemand an der ersten Stelle vornimmt, und diese Reparatur gibt es noch nicht."
     },
     {
       "id": "h-636febd9",
@@ -446,9 +434,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "",
-      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "was_tr": "Auf <code>ABSORBS</code> solltest du achten: Die Stelle kompiliert weiter und ist trotzdem nachweislich falsch, was dir ein grüner Build nie zeigen wird."
+      "tr": "Auf <code>ABSORBS</code> solltest du achten: Die Stelle kompiliert weiter und ist trotzdem nachweislich falsch, und ein grüner Build verdeckt das."
     }
   ]
 }

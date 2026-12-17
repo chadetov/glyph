@@ -1,7 +1,7 @@
 ---
 title: Design · die vier Säulen und die Entscheidungen · Glyph
 description: Die Begründung hinter Glyph: vier Säulen, an denen jede Entscheidung gemessen wird, die nummerierten Entscheidungen in der Spezifikation und was die Sprache bewusst weglässt.
-source_hash: 017db33e53c56cd0
+source_hash: d846f59b9719e011
 next_steps: |
   Wie es weitergeht
   Empfohlen | https://github.com/chadetov/glyph/blob/main/docs/language/spec.md | spec | Die Spezifikation lesen | Jede nummerierte Entscheidung, jede endet mit der Säule, der sie dient. | Spezifikation öffnen
@@ -12,7 +12,7 @@ next_steps: |
       <h1 class="q-title">Vier Säulen und eine dokumentierte Entscheidung für jede Regel</h1>
 
       <p class="short-answer">
-        Jede Regel in Glyph wird an vier Eigenschaften gemessen, und jede Regel ist eine nummerierte Entscheidung in der Spezifikation, mit der Säule, der sie dient. Die Säulen sind Eigenschaften der Sprache und nicht der Konfiguration eines Projekts, also kann sich ein Agent, der eine unbekannte Glyph-Codebasis öffnet, auf sie verlassen, ohne erst herauszufinden, welche Einstellungen sie gewählt hat.
+        Jede Regel in Glyph wird an vier Eigenschaften gemessen, und jede Regel ist eine nummerierte Entscheidung in der Spezifikation, mit der Säule, der sie dient. Die Säulen sind Eigenschaften der Sprache. Ein Agent, der eine unbekannte Glyph-Codebasis öffnet, kann sich auf sie verlassen, ohne erst nachzusehen, welche Einstellungen das Projekt gewählt hat.
       </p>
 
       <div class="detail">
@@ -23,10 +23,10 @@ next_steps: |
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/pillars/verifiability/"><span class="n">Säule 01</span><span class="q">Überprüfbarkeit</span><p>Kein <code>any</code> und kein <code>as</code>, das du schreiben könntest; <code>match</code> muss jeden Fall abdecken; und deine Record- und Union-Typen erzeugen strikte Laufzeitvalidatoren, also wird ein Wert an der Systemgrenze geprüft statt angenommen. Eine strikte Schicht über <code>tsc</code>, die sich nicht abschalten lässt. Viele Fehler, die <code>tsc --strict</code> akzeptiert, kompilieren hier nicht; die, bei denen es noch geht, stehen unter <a href="/catches/#not-yet">noch nicht erkannt</a>.</p></a>
+        <a class="a-card" href="/pillars/verifiability/"><span class="n">Säule 01</span><span class="q">Überprüfbarkeit</span><p>Kein <code>any</code> und kein <code>as</code>. Ein <code>match</code> muss jeden Fall abdecken. Record- und Union-Typen erzeugen strikte Laufzeitvalidatoren, also wird ein Wert geprüft, wenn er eine Systemgrenze überquert. Die Prüfungen laufen über <code>tsc</code> und lassen sich nicht abschalten. Viele Fehler, die <code>tsc --strict</code> akzeptiert, kompilieren hier nicht; die, bei denen es noch geht, stehen unter <a href="/catches/#not-yet">noch nicht erkannt</a>.</p></a>
         <a class="a-card" href="/pillars/greppability/"><span class="n">Säule 02</span><span class="q">Durchsuchbarkeit</span><p>Ein Name, eine Stelle. Jedes Symbol hat an seiner Deklaration genau eine syntaktische Form, ohne Overloads, Decorators, implizites <code>this</code> oder zusammengeführte Namespaces. <code>grep "fn parseUser"</code> findet die Definition.</p></a>
-        <a class="a-card" href="/pillars/abstraction/"><span class="n">Säule 03</span><span class="q">Abstraktion</span><p>Sag, was du meinst: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel, aus einem kleinen, orthogonalen Kern statt aus den angesammelten Schichten von TypeScript.</p></a>
-        <a class="a-card" href="/pillars/diff-stability/"><span class="n">Säule 04</span><span class="q">Stabile Diffs</span><p>Eine einzeilige Änderung ist ein einzeiliger Diff. Ein kanonisches Layout: Eine Liste steht in einer Zeile, solange sie passt, und ein Element pro Zeile, wenn nicht, wird nie neu umbrochen, mit Trailing Commas, ohne Barrel-Dateien und ohne Optionen, sodass derselbe Code in jedem Projekt gleich formatiert wird. Reviewer lesen die Änderung, nicht das Rauschen.</p></a>
+        <a class="a-card" href="/pillars/abstraction/"><span class="n">Säule 03</span><span class="q">Abstraktion</span><p>Sag, was du meinst: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel. Der Kern ist klein und orthogonal.</p></a>
+        <a class="a-card" href="/pillars/diff-stability/"><span class="n">Säule 04</span><span class="q">Stabile Diffs</span><p>Eine einzeilige Änderung ist ein einzeiliger Diff. Es gibt ein kanonisches Layout: Eine Liste steht in einer Zeile, solange sie passt, und mit einem Element pro Zeile, wenn nicht. Trailing Commas sind Pflicht, und es gibt keine Barrel-Dateien und keine Formatter-Optionen. Derselbe Code wird in jedem Projekt gleich formatiert.</p></a>
       </div>
 
       <div class="detail">
@@ -52,7 +52,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label">Was es bewusst weglässt</h2>
         <p>
-          Das <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifest</a> legt die Haltung dar, und kurz gesagt muss sich jede Einschränkung gegenüber einer Säule rechtfertigen. Glyph hat kein <code>if</code>/<code>else</code> (<code>match</code> ist die einzige Bedingung), keine Klassen, keine Overloads oder Decorators, keine Casts, kein <code>any</code>, keine relativen Imports und keine Formatter-Optionen. Es ist auch nicht konfigurierbar: ein Formatter, eine Modulauflösung, eine Strenge. Lästige Einschränkungen bekommen Dokumentation, keine gelockerte Regel.
+          Das <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifest</a> legt die Haltung dar: Jede Einschränkung muss sich gegenüber einer Säule rechtfertigen. Glyph hat kein <code>if</code>/<code>else</code> (<code>match</code> ist die einzige Bedingung), keine Klassen, keine Overloads oder Decorators, keine Casts, kein <code>any</code>, keine relativen Imports und keine Formatter-Optionen. Es ist auch nicht konfigurierbar: ein Formatter, eine Modulauflösung, eine Strenge. Wenn eine Einschränkung lästig ist, ist die Antwort Dokumentation, und die Regel bleibt.
         </p>
 
         <h2 class="block-label">Vergleiche</h2>
@@ -71,6 +71,6 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          Die Hypothese hinter all dem, die noch kein Ergebnis ist: Ein Agent, der dieselbe Aufgabe bekommt, schreibt in Glyph zuverlässiger korrekten Code als in TypeScript, und der Reviewer braucht weniger Zeit, das zu bestätigen. Diese Studie wurde noch nicht durchgeführt, also nennt diese Website keine Zahl dafür. <a href="/benchmarks/">Benchmarks</a> sagt, was bisher gemessen wird.
+          Die Hypothese hinter all dem: Ein Agent, der dieselbe Aufgabe bekommt, schreibt in Glyph zuverlässiger korrekten Code als in TypeScript, und der Reviewer braucht weniger Zeit, das zu bestätigen. Diese Studie wurde noch nicht durchgeführt, also nennt diese Website keine Zahl dafür. <a href="/benchmarks/">Benchmarks</a> sagt, was bisher gemessen wird.
         </p>
       </div>

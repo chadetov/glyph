@@ -1,7 +1,7 @@
 ---
 title: Kann ich eine Webseite ausliefern oder nur eine JSON-API? · Glyph
 description: std/http liefert HTML-Seiten, Redirects, eigene Response-Header und Formular-Posts aus, nicht nur JSON, und die Response-Header sind im Typchecker modelliert.
-source_hash: 2b27bbc04709f35e
+source_hash: 2da5c9f5f1f193a3
 prev: /answers/finance/ | &larr; Zurück | Kann ich ihm Geld anvertrauen und Eingaben, die ich nicht kontrolliere?
 next: /answers/interactive-cli/ | Weiter &rarr; | Kann ich ein Programm schreiben, in das jemand etwas eintippt?
 ---
@@ -80,11 +80,11 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <h2 class="ak-h" id="every-response-carries-headers">Jede Response hat Header<a class="ak-anchor" href="#every-response-carries-headers" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> hat ein Pflichtfeld <code>headers: Record&lt;string, string&gt;</code>. Pflicht, nicht optional: Jeder Konstruktor füllt es, also braucht das Lesen von <code>resp.headers</code> nie eine Prüfung auf Fehlen, und der Kanal kann nicht vergessen werden.
+        <code>Response</code> hat ein Pflichtfeld <code>headers: Record&lt;string, string&gt;</code>. Jeder Konstruktor füllt es, also braucht das Lesen von <code>resp.headers</code> keine Prüfung auf Fehlen.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Eine neue Response, keine Mutation</b><code>with_header(resp, "cache-control", "no-store")</code> gibt eine neue Response zurück, statt eine zu verändern, weil Glyph keine Mutation von Record-Feldern hat.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>In Glyph geprüft</b>Der Typchecker weiß, dass alle drei Konstruktoren eine <code>Response</code> zurückgeben, also wird ein Handler, dessen deklarierter Rückgabetyp <code>Result&lt;Response, string&gt;</code> ist, in Glyph geprüft und nicht von <code>tsc</code> an der erzeugten Ausgabe.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>In Glyph geprüft</b>Der Typchecker weiß, dass alle drei Konstruktoren eine <code>Response</code> zurückgeben, also wird ein Handler, dessen deklarierter Rückgabetyp <code>Result&lt;Response, string&gt;</code> ist, in Glyph geprüft.</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">Zwei Details, die du von Hand sonst falsch machen würdest<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -101,7 +101,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>, <code>redirect</code>, <code>with_header</code>, <code>json</code>, <code>text</code> und <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Response-Header auf der Leitung, wobei der Content-Type nur abgeleitet wird, wenn du keinen gesetzt hast</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Request-Header, Query-Parameter, Pfadsegmente und der rohe Body auf dem Weg hinein</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Der Client meldet die Response-Header, die er empfangen hat.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Der Client ist <code>std/fetch</code>. Er lädt in einer Browserseite wie unter Node, mit einer Frist für jede Anfrage und den Response-Headern, die er empfangen hat. <code>std/http</code> behält dieselben Client-Namen für Programme, die schon dagegen geschrieben sind.</span></span></li>
           </ul>
         </section>
 
@@ -113,7 +113,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
                 <p>Prozentkodierung ist die Lücke, die der Schnipsel oben zeigt: <code>form</code> dekodiert einen Formular-Body, aber es gibt kein <code>encode_component</code> zum Bauen einer URL, also schreibt der Shortener sein eigenes.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Auf der Client-Seite fehlen außerdem: ein Timeout, eine Redirect-Policy, <code>head</code> und die endgültige URL, auf der ein Redirect gelandet ist.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Noch keine Beispiel-App liest ihre Daten im Browser über <code>std/fetch</code>. Die React-Referenz-App, die das tun wird, ist noch nicht im Repository.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Es gibt keinen Server für statische Dateien und keine Template-Engine, und für beides gibt es keinen Plan.</span></span></li>
           </ul>
         </section>

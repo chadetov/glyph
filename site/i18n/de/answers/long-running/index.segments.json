@@ -140,9 +140,7 @@
       "id": "h-3c3a80ca",
       "kind": "html",
       "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "",
-      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "was_tr": "Bis 0.1.63 beendete der Runner den Prozess in dem Moment, in dem <code>main</code> zurückkehrte, also band ein Server seinen Port und starb im selben Tick. Das scheiterte auf die schlimmste Art, nämlich still. <code>glyph run app.glyph --serve 4100</code> gab nichts aus, nicht einmal die Zeile im <code>listen</code>-Callback, und endete mit 0. Nichts im Quellcode sah falsch aus, und die Typprüfung lief durch. Ein Agent, der darauf trifft, hat keinen Fehler zu melden und keinen Grund anzunehmen, dass etwas schiefgegangen ist."
+      "tr": "Bis 0.1.63 beendete der Runner den Prozess in dem Moment, in dem <code>main</code> zurückkehrte, also band ein Server seinen Port und starb im selben Tick. Das scheiterte still, und das ist die schlimmste Art zu scheitern. <code>glyph run app.glyph --serve 4100</code> gab nichts aus, nicht einmal die Zeile im <code>listen</code>-Callback, und endete mit 0. Nichts im Quellcode sah falsch aus, und die Typprüfung lief durch. Ein Agent, der darauf trifft, hat keinen Fehler zu melden und keinen Grund anzunehmen, dass etwas schiefgegangen ist."
     },
     {
       "id": "h-80b986b7",
@@ -154,9 +152,7 @@
       "id": "h-adf63c7c",
       "kind": "html",
       "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "",
-      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "was_tr": "Zwei Dinge, die man wissen sollte. Das <code>return 0</code> läuft, bevor sich der erste Client überhaupt verbindet: Es ist der Code, mit dem der Prozess irgendwann endet, keine Aussage darüber, wann er endet."
+      "tr": "Das <code>return 0</code> läuft, bevor sich der erste Client überhaupt verbindet: Es ist der Code, mit dem der Prozess irgendwann endet, keine Aussage darüber, wann er endet."
     },
     {
       "id": "h-6cc8c511",
@@ -180,9 +176,7 @@
       "id": "h-896b814f",
       "kind": "html",
       "en": "A chat server",
-      "tr": "",
-      "was_en": "A real one",
-      "was_tr": "Ein echter"
+      "tr": "Ein Chat-Server"
     },
     {
       "id": "h-e196848d",
@@ -206,9 +200,7 @@
       "id": "h-e260de53",
       "kind": "html",
       "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
-      "tr": "",
-      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "was_tr": "TCP liefert keine Nachrichten, sondern Bytes, also ist das Ende eines Chunks meistens eine halbe Zeile. Diese Zusammensetzung ist eine reine Funktion, deren schwierige Fälle als Beispiele aufgeschrieben sind, statt sie über einen Socket zu provozieren:"
+      "tr": "TCP liefert keine Nachrichten, sondern Bytes, also ist das Ende eines Chunks meistens eine halbe Zeile. Diese Zusammensetzung ist eine reine Funktion, deren schwierige Fälle als Beispiele aufgeschrieben sind:"
     },
     {
       "id": "h-02e0830c",
@@ -232,9 +224,7 @@
       "id": "h-7d0ac1d9",
       "kind": "html",
       "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
-      "tr": "",
-      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "was_tr": "Deshalb wird die Wiederverbindungslogik, der schwer richtig zu machende Teil, von <code>@example</code> geprüft statt durch das Ziehen eines Netzwerkkabels:"
+      "tr": "Deshalb wird die Wiederverbindungslogik, der schwer richtig zu machende Teil, von <code>@example</code> geprüft:"
     },
     {
       "id": "h-6cf75bd9",
@@ -288,9 +278,7 @@
       "id": "h-a62d3eb7",
       "kind": "html",
       "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
-      "tr": "",
-      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "was_tr": "Node-Builtins wie <code>net</code> sind ganz normale Imports, und ein Programm, das beim Einrichten wirft, beendet sich weiterhin, jetzt aber erst, nachdem seine Diagnose ein umgeleitetes stderr erreicht hat, statt möglicherweise durch das Beenden abgeschnitten zu werden."
+      "tr": "Node-Builtins wie <code>net</code> sind ganz normale Imports, und ein Programm, das beim Einrichten wirft, beendet sich weiterhin, jetzt erst, nachdem seine Diagnose ein umgeleitetes stderr erreicht hat."
     },
     {
       "id": "h-1eb5debc",

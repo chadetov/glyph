@@ -170,9 +170,7 @@
       "id": "h-57e426e9",
       "kind": "html",
       "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Every constructor fills it in, so reading <code>resp.headers</code> needs no absence check.",
-      "tr": "",
-      "was_en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
-      "was_tr": "<code>Response</code> hat ein Pflichtfeld <code>headers: Record&lt;string, string&gt;</code>. Pflicht, nicht optional: Jeder Konstruktor füllt es, also braucht das Lesen von <code>resp.headers</code> nie eine Prüfung auf Fehlen, und der Kanal kann nicht vergessen werden."
+      "tr": "<code>Response</code> hat ein Pflichtfeld <code>headers: Record&lt;string, string&gt;</code>. Jeder Konstruktor füllt es, also braucht das Lesen von <code>resp.headers</code> keine Prüfung auf Fehlen."
     },
     {
       "id": "h-c203e854",
@@ -184,9 +182,7 @@
       "id": "h-a0acc4dd",
       "kind": "html",
       "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph.",
-      "tr": "",
-      "was_en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
-      "was_tr": "<b>In Glyph geprüft</b>Der Typchecker weiß, dass alle drei Konstruktoren eine <code>Response</code> zurückgeben, also wird ein Handler, dessen deklarierter Rückgabetyp <code>Result&lt;Response, string&gt;</code> ist, in Glyph geprüft und nicht von <code>tsc</code> an der erzeugten Ausgabe."
+      "tr": "<b>In Glyph geprüft</b>Der Typchecker weiß, dass alle drei Konstruktoren eine <code>Response</code> zurückgeben, also wird ein Handler, dessen deklarierter Rückgabetyp <code>Result&lt;Response, string&gt;</code> ist, in Glyph geprüft."
     },
     {
       "id": "h-0c451afb",
@@ -240,9 +236,7 @@
       "id": "h-6e39a08b",
       "kind": "html",
       "en": "The client is <code>std/fetch</code>, which loads in a browser page as well as under node, with a deadline on every request and the response headers it received. <code>std/http</code> keeps the same client names for programs already written against it.",
-      "tr": "",
-      "was_en": "The client reports the response headers it received.",
-      "was_tr": "Der Client meldet die Response-Header, die er empfangen hat."
+      "tr": "Der Client ist <code>std/fetch</code>. Er lädt in einer Browserseite wie unter Node, mit einer Frist für jede Anfrage und den Response-Headern, die er empfangen hat. <code>std/http</code> behält dieselben Client-Namen für Programme, die schon dagegen geschrieben sind."
     },
     {
       "id": "h-b63a305d",
@@ -272,9 +266,7 @@
       "id": "h-60741e90",
       "kind": "html",
       "en": "No example app reads its data through <code>std/fetch</code> in a browser yet. The React reference app that will is not in the repository.",
-      "tr": "",
-      "was_en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
-      "was_tr": "Auf der Client-Seite fehlen außerdem: ein Timeout, eine Redirect-Policy, <code>head</code> und die endgültige URL, auf der ein Redirect gelandet ist."
+      "tr": "Noch keine Beispiel-App liest ihre Daten im Browser über <code>std/fetch</code>. Die React-Referenz-App, die das tun wird, ist noch nicht im Repository."
     },
     {
       "id": "h-bb1590b8",

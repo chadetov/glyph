@@ -332,9 +332,7 @@
       "id": "h-85cd3844",
       "kind": "html",
       "en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.",
-      "tr": "",
-      "was_en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.",
-      "was_tr": "<code>std/bytes</code> ist eine Folge von Oktetten, mit Codecs, die fehlerhafte Eingaben ablehnen statt sie zu überspringen, und HMACs, die einen echten Schlüssel nehmen."
+      "tr": "<code>std/bytes</code> ist eine Folge von Oktetten, mit Codecs, die fehlerhafte Eingaben ablehnen statt sie zu überspringen, und HMACs, die einen rohen Schlüssel nehmen."
     },
     {
       "id": "h-966247fe",
@@ -442,9 +440,7 @@
       "id": "h-34cb0f4b",
       "kind": "html",
       "en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source.",
-      "tr": "",
-      "was_en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.",
-      "was_tr": "<code>await</code>-Kontext, ein <code>match</code>-Arm ohne Wert und ein fehlendes <code>mut</code>, gemeldet an deinem Quellcode statt am erzeugten TypeScript."
+      "tr": "<code>await</code>-Kontext, ein <code>match</code>-Arm ohne Wert und ein fehlendes <code>mut</code>, gemeldet an deinem Quellcode."
     },
     {
       "id": "h-f32168df",

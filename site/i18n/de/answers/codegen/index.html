@@ -1,7 +1,7 @@
 ---
 title: Kann ich aus meiner API-Spezifikation einen typisierten Client generieren? · Glyph
 description: Ja. glyph gen openapi macht aus einer Spezifikation einen typisierten HTTP-Client oder Server-Stubs mit einem Router, und gen zod arbeitet mit zod-Schemas. Die Ausgabe ist einfaches Glyph.
-source_hash: 1458da457ddd2481
+source_hash: d4ab33a8e86f5352
 prev: /answers/typed-apis/ | &larr; Zurück | Muss ich für jede API einen Validator von Hand schreiben?
 next: /answers/react/ | Weiter &rarr; | Funktioniert es mit React: Komponenten, Hooks und Context?
 ---
@@ -9,7 +9,7 @@ next: /answers/react/ | Weiter &rarr; | Funktioniert es mit React: Komponenten, 
       <h1 class="q-title">Kann ich aus meiner API-Spezifikation einen typisierten Client und Server generieren?</h1>
 
       <p class="short-answer">
-        Ja. Richte <code>glyph gen openapi</code> auf eine OpenAPI-Spezifikation: <code>--client</code> erzeugt einen typisierten HTTP-Client mit einer Funktion pro Operation; <code>--handlers</code> erzeugt Server-Stubs und einen funktionierenden <code>route</code>-Dispatcher. Wenn deine maßgebliche Quelle ein <code>zod</code>-Schema ist, macht <code>glyph gen zod</code> dasselbe. Alles kommt als <strong>committetes, durchsuchbares Glyph</strong> heraus, das dir gehört und das du bearbeitest, nie als versteckter Codegen-Schritt.
+        Ja. Richte <code>glyph gen openapi</code> auf eine OpenAPI-Spezifikation: <code>--client</code> erzeugt einen typisierten HTTP-Client mit einer Funktion pro Operation; <code>--handlers</code> erzeugt Server-Stubs und einen funktionierenden <code>route</code>-Dispatcher. Wenn deine maßgebliche Quelle ein <code>zod</code>-Schema ist, macht <code>glyph gen zod</code> dasselbe. Alles kommt als <strong>committetes, durchsuchbares Glyph</strong> heraus, das dir gehört und das du bearbeitest.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -71,7 +71,7 @@ async fn getTask(base: string, id: number)
         Handgeschriebene API-Clients und ihre DTOs laufen von der Spezifikation weg, und dieses Auseinanderlaufen ist eine Klasse von Bugs, die niemand mag.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Weil Glyph <em>echten</em> Code erzeugt (typisierte Funktionen, echte <code>type</code>-Deklarationen mit Laufzeit-Deskriptoren), bleibt die Spezifikation die maßgebliche Quelle, und das Neugenerieren ist ein idempotenter, reviewbarer Diff, keine Blackbox.
+        Glyph erzeugt <em>gewöhnlichen</em> Code: typisierte Funktionen und <code>type</code>-Deklarationen mit Laufzeit-Deskriptoren. Die Spezifikation bleibt die maßgebliche Quelle, und das Neugenerieren ist ein idempotenter, reviewbarer Diff.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router">Der Router von <code>--handlers</code><a class="ak-anchor" href="#the-handlers-router" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -115,7 +115,7 @@ async fn getTask(base: string, id: number)
 
       <h2 class="ak-h" id="what-it-maps">Was abgebildet wird<a class="ak-anchor" href="#what-it-maps" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Eine polymorphe <strong>Discriminated Union</strong> (ein OpenAPI-<code>discriminator</code>) kommt als echte Glyph-Tagged-Union heraus, plus ein generiertes <code>parse_&lt;Name&gt;</code>, das die Diskriminator-Eigenschaft liest und in die richtige Variante validiert.
+        Eine polymorphe <strong>Discriminated Union</strong> (ein OpenAPI-<code>discriminator</code>) kommt als Glyph-Tagged-Union heraus, plus ein generiertes <code>parse_&lt;Name&gt;</code>, das die Diskriminator-Eigenschaft liest und in die richtige Variante validiert.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">warum ein Dispatcher generiert wird</span></summary><div class="body">
         <p>
@@ -125,11 +125,11 @@ async fn getTask(base: string, id: number)
 
       <h3 class="ak-h3" id="where-it-falls-short">Wo es nicht reicht<a class="ak-anchor" href="#where-it-falls-short" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Die Generierung ist treu zum Wire-Format, also deckt sie die üblichen 80% ab: Objekte, Primitive, Arrays, Referenzen, optionale und nullbare Felder (getrennt gehalten: Ein nullbares Feld wird zu <code>Nullable&lt;T&gt;</code>, und ein Feld, das das Schema nicht verlangt, bekommt <code>?</code>, das kein <code>null</code> annimmt) und Discriminated Unions. Was sie nicht exakt darstellen kann (ein String-Enum, eine Union <em>ohne</em> Diskriminator), engt sie mit einer ausgegebenen Notiz ein, statt mit einem Validator, der echte Daten ablehnen würde. Reichhaltigere Enums kommen als Nächstes.
+        Die Generierung ist treu zum Wire-Format, also deckt sie die üblichen 80% ab: Objekte, Primitive, Arrays, Referenzen, optionale und nullbare Felder (getrennt gehalten: Ein nullbares Feld wird zu <code>Nullable&lt;T&gt;</code>, und ein Feld, das das Schema nicht verlangt, bekommt <code>?</code>, das kein <code>null</code> annimmt) und Discriminated Unions. Was sie nicht exakt darstellen kann (ein String-Enum, eine Union <em>ohne</em> Diskriminator), engt sie mit einer ausgegebenen Notiz ein, sodass der Validator gültige Daten weiter annimmt. Reichhaltigere Enums kommen als Nächstes.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">was die Generatoren installiert brauchen</span></summary><div class="body">
         <p>
-          Und das Tooling hat echte Abhängigkeiten: <code>gen dts</code>/<code>gen zod</code> brauchen Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> funktioniert mit jedem TypeScript (5, 6 oder dem nativen Port 7.x), zuerst aus deinem Projekt aufgelöst, und sie sagen dir genau, was du installieren musst, wenn es fehlt.
+          Die Generatoren haben Abhängigkeiten: <code>gen dts</code>/<code>gen zod</code> brauchen Node plus <code>typescript</code>/<code>zod</code>. <code>gen dts</code> funktioniert mit jedem TypeScript (5, 6 oder dem nativen Port 7.x), zuerst aus deinem Projekt aufgelöst, und sie sagen dir, was du installieren musst, wenn es fehlt.
         </p>
       </div></details>
 
@@ -146,8 +146,8 @@ async fn getTask(base: string, id: number)
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (Typen, <code>--client</code>, <code>--handlers</code> mit einem echten Router), <code>glyph gen dts</code>, <code>glyph gen zod</code> und <code>glyph regen</code>, um alles aus der Quelle aufzufrischen: Jeder Befehl erzeugt committetes, idempotent neu generiertes Glyph mit Deskriptoren.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Zwei Typen, die unter demselben Glyph-Namen geschrieben würden, stoppen den Generator, statt eine Datei zu erzeugen, die nicht kompilieren kann: Er nennt jede kollidierende Quelle, schreibt nichts, und <code>--rename Source=GlyphName</code> löst es auf.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (Typen, <code>--client</code>, <code>--handlers</code> mit einem funktionierenden Router), <code>glyph gen dts</code>, <code>glyph gen zod</code> und <code>glyph regen</code>, um alles aus der Quelle aufzufrischen: Jeder Befehl erzeugt committetes, idempotent neu generiertes Glyph mit Deskriptoren.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Zwei Typen, die unter demselben Glyph-Namen geschrieben würden, stoppen den Generator: Er nennt jede kollidierende Quelle, schreibt nichts, und <code>--rename Source=GlyphName</code> löst es auf.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Diese Wahl wird im generierten Header festgehalten, also wiederholt <code>glyph regen</code> sie.</span></span></li>
           </ul>
         </section>

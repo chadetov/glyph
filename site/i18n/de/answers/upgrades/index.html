@@ -1,7 +1,7 @@
 ---
 title: Macht ein neues Glyph-Release meinen Build kaputt? · Glyph
 description: Ein Glyph-Projekt pinnt seinen Compiler exakt, also erreicht dich ein Release nie versehentlich. glyph doctor sagt dir, dass es eins gibt, und glyph upgrade bringt dich darauf.
-source_hash: de023b1d5a6b401b
+source_hash: 910f5d02b4dc0011
 prev: /answers/ai-authoring/ | &larr; Zurück | Kann eine KI zuverlässig eine Sprache schreiben, die sie kaum gesehen hat?
 next: /answers/imports/ | Weiter &rarr; | Kann ich meine bestehenden TypeScript-, JavaScript- und npm-Bibliotheken verwenden?
 ---
@@ -48,7 +48,7 @@ next: /answers/imports/ | Weiter &rarr; | Kann ich meine bestehenden TypeScript-
         Deshalb schreibt <code>glyph init</code> kein <code>^</code>. Bei einer <code>0.x</code>-Version lässt ein Caret den Patch weiterhin schwimmen, und genau das ist die Falle: <code>^0.1.9</code> akzeptiert stillschweigend jedes spätere 0.1.x.
       </p></div>
       <p>
-        Committe die <code>package-lock.json</code> daneben, und ein frischer Klon baut mit der Toolchain, die du getestet hast, nicht mit dem, was seitdem erschienen ist.
+        Committe die <code>package-lock.json</code> daneben, und ein frischer Klon baut mit der Toolchain, die du getestet hast.
       </p>
 
       <h2 class="ak-h" id="the-other-half">Die andere Hälfte<a class="ak-anchor" href="#the-other-half" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -88,7 +88,7 @@ All good. `glyph run` and `glyph build --check` are ready.</pre>
 
       <h2 class="ak-h" id="taking-the-upgrade">Das Upgrade übernehmen<a class="ak-anchor" href="#taking-the-upgrade" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Es schreibt eine Zeile neu und führt <code>npm install</code> aus. Es fasst deinen Quellcode nicht an, und es tut nicht so, als wäre das Upgrade fertig: Danach zu bauen ist der Sinn der Sache, weil das Release, das du gerade übernommen hast, Meinungen haben darf, denen dein Code noch nicht begegnet ist.
+        Es schreibt eine Zeile neu und führt <code>npm install</code> aus. Deinen Quellcode fasst es nicht an. Bau danach: Das Release, das du gerade übernommen hast, darf Meinungen haben, denen dein Code noch nicht begegnet ist.
       </p>
 
       <div class="code term">
@@ -114,7 +114,7 @@ glyph upgrade: build before you commit; a new release may report diagnostics
         <code>upgrade</code> verschiebt einen Pin in einer <code>package.json</code>. <code>glyph --update</code> ist die andere Hälfte.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Die Aufteilung ist jetzt eine Regel und kein Zufall: Flags wirken auf das Tool, so wie <code>--version</code>, <code>--help</code> und <code>--explain</code>, und Unterbefehle wirken auf deinen Code.
+        Die Aufteilung ist jetzt eine Regel: Flags wirken auf das Tool, so wie <code>--version</code>, <code>--help</code> und <code>--explain</code>, und Unterbefehle wirken auf deinen Code.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">was doctor früher ausgegeben hat</span></summary><div class="body">
         <p>
@@ -141,7 +141,7 @@ npm finished. Confirm with:
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Nur eine Installation, die es identifizieren kann</b>Es aktualisiert nur eine Installation, die es identifizieren kann. Ein Compiler, der über <code>npx</code> erreicht wird, aus einem Glyph-Quellbaum gebaut wurde oder unter einem Pfad liegt, den es nicht erkennt, bekommt den Befehl ausgegeben, und nichts wird überschrieben, weil das Ersetzen eines Homebrew-Binarys oder eines <code>cargo build</code> von jemandem auf Verdacht einen <code>PATH</code> hinterlässt, der auf etwas zeigt, das niemand gewählt hat.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>Keine Behauptung, dass es angekommen ist</b>Es behauptet auch nicht, dass das Update angekommen ist: npm kann mit null enden, nachdem es eine <code>optionalDependency</code> übersprungen hat, die es nicht holen konnte, und so wurde einmal ein Glyph-Release ohne Plattform-Binary ausgeliefert, also nennt die letzte Zeile <code>glyph --version</code> als Prüfung, statt Erfolg zu behaupten.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>Keine Behauptung, dass es angekommen ist</b>Es behauptet auch nicht, dass das Update angekommen ist: npm kann mit null enden, nachdem es eine <code>optionalDependency</code> übersprungen hat, die es nicht holen konnte. So wurde einmal ein Glyph-Release ohne Plattform-Binary ausgeliefert. Die letzte Zeile nennt deshalb <code>glyph --version</code> als Prüfung.</li>
       </ul>
 
       <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -152,7 +152,7 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Angelegte Projekte pinnen exakt, also erreicht kein Release versehentlich einen Build.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph doctor</code> vergleicht deinen Compiler mit der Registry und verlinkt die Release Notes, ohne je seinen Exit-Code zu beeinflussen oder von <code>build</code>/<code>run</code>/<code>check</code> aus erreichbar zu sein.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph upgrade</code> verschiebt den Pin, installiert ihn und liest ein Caret aus einem älteren Projekt, damit auch bestehende Projekte auf einen exakten Pin umgestellt werden können.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> aktualisiert den Compiler selbst, für eine globale npm-Installation, und meldet für jeden anderen Weg, auf dem er dorthin gekommen sein könnte, statt zu raten.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> aktualisiert den Compiler selbst, für eine globale npm-Installation, und gibt für jede andere Art der Installation den passenden Befehl aus.</span></span></li>
           </ul>
         </section>
 
@@ -162,7 +162,7 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Die Release Notes sind eine Seite für die ganze Versionslinie, also verlinkt <code>glyph upgrade</code> die Seite statt den Eintrag für die Version, auf die du wechselst.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Noch sagt dir nichts, welche der Diagnosen des neuen Releases dein Code gleich auslösen wird: Um das herauszufinden, musst du bauen, und deshalb sagt der Befehl das.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Und ein Upgrade über mehrere Releases auf einmal ist derselbe einzelne Schritt wie über eins, ohne Zusammenfassung dessen, was sich dazwischen angesammelt hat.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> ruft npm auf und liest seinen Exit-Code, also kann es dir sagen, dass npm fertig ist, aber nicht, dass das Binary im <code>PATH</code> die Version ist, die du wolltest; deshalb verweist es auf <code>glyph --version</code>, statt zu sagen, dass es geklappt hat.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> ruft npm auf und liest seinen Exit-Code. Es kann dir also sagen, dass npm fertig ist, aber nicht, dass das Binary im <code>PATH</code> die Version ist, die du wolltest. Deshalb verweist es auf <code>glyph --version</code>.</span></span></li>
           </ul>
         </section>
       </div>

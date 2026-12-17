@@ -1,7 +1,7 @@
 ---
 title: Kann mein Agent den Compiler zuerst nach einem Symbol fragen? · Glyph
 description: glyph_symbol antwortet in einem Aufruf: die Varianten einer Union, die Felder eines Records, die Signatur einer Funktion und ob ein match darüber erschöpfend sein muss.
-source_hash: 25e38f233452ee36
+source_hash: 7d2dc97e2da99cb3
 prev: /answers/impact/ | &larr; Zurück | Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?
 next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, sagt der Compiler meinem Agenten, wie er es behebt?
 ---
@@ -73,7 +73,7 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
       <p class="ak-lede">
         Gekürzt: Die Antwort enthält außerdem <code>generics</code>, <code>parameters</code>, <code>returns</code>, <code>members</code>, <code>literals</code>, <code>owner</code>, <code>async</code> und <code>examples</code>. Jedes davon ist ein Paar.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ein Schlüssel ist nur dann null, wenn daneben ein Satz in <code>&lt;key&gt;_absent</code> sagt, warum, also muss ein Agent nie raten, ob eine fehlende Antwort heißt, dass das Symbol keine hat oder dass das Tool nicht nachgesehen hat.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ein Schlüssel ist nur dann null, wenn daneben ein Satz in <code>&lt;key&gt;_absent</code> sagt, warum. So erkennt ein Agent, ob eine fehlende Antwort heißt, dass das Symbol keine hat oder dass das Tool nicht nachgesehen hat.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">eine nicht annotierte const</span></summary><div class="body">
         <p>
           Eine nicht annotierte <code>const</code> meldet den Typ ihres Initialisierers, und das ist der Typ, gegen den jede Verwendung des Namens geprüft wird. Wenn der Checker den Initialisierer nicht typisieren kann (ein npm-Wert, ein Ergebnis von <code>extern_ts</code>), ist der Schlüssel null, und der Grund sagt das.
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
           Jede Seite ist ein <code>module::name</code> oder eine Glyph-Typschreibweise, gelesen im Scope der Datei, die du nennst, und das Urteil sagt, welche von drei Möglichkeiten eingetreten ist.
         </p>
         <p>
-          Das Wort ist <code>COMPATIBLE</code>, nicht <code>SAFE</code>, und der Unterschied ist einen Satz wert. <code>SAFE</code> ist das Wort von <code>glyph_impact</code> und heißt, dass eine bestimmte Stelle nach einer bestimmten Änderung korrekt bleibt. Diese Antwort betrifft zwei Typen, ohne Stelle und ohne Änderung in der Frage. Das dritte Urteil ist <code>UNDETERMINED</code>, gemeldet, wann immer keine Regel die Kombination abdeckt. Eine Funktion, die <code>void</code> zurückgibt, wo eine mit Rückgabewert deklariert ist, kommt so zurück, weil die Relation eine <code>void</code>-Rückgabe überspringt. Ihr Schweigen dort ist keine Zustimmung, und das Tool meldet es auch nicht als solche. Ansonsten werden zwei Funktionstypen seit 0.1.185 vollständig verglichen: nach Art, Stelligkeit, jedem Parameter und der Rückgabe.
+          Das Urteil heißt <code>COMPATIBLE</code>, weil <code>SAFE</code> schon etwas anderes bedeutet. <code>SAFE</code> ist das Wort von <code>glyph_impact</code> und heißt, dass eine bestimmte Stelle nach einer bestimmten Änderung korrekt bleibt. Diese Antwort betrifft zwei Typen, ohne Stelle und ohne Änderung in der Frage. Das dritte Urteil ist <code>UNDETERMINED</code>, gemeldet, wann immer keine Regel die Kombination abdeckt. Eine Funktion, die <code>void</code> zurückgibt, wo eine mit Rückgabewert deklariert ist, kommt so zurück, weil die Relation eine <code>void</code>-Rückgabe überspringt. Ansonsten werden zwei Funktionstypen seit 0.1.185 vollständig verglichen: nach Art, nach Stelligkeit, nach jedem Parameter und nach der Rückgabe.
         </p>
       </div></details>
 
@@ -170,12 +170,12 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">Die andere Richtung: Wovon hängt das ab, und was gibt mir dieses Modul<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Ein Agent, der gleich einen Import schreibt, kann fragen, was auf der anderen Seite ist, statt die Datei zu öffnen.
+        Ein Agent, der gleich einen Import schreibt, kann den Compiler fragen, was auf der anderen Seite ist.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code> beantwortet, wer ein Symbol verwendet.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b><code>glyph_dependencies</code> sind dieselben Tabellen vom anderen Ende gelesen: wovon eine Deklaration abhängt, jede Deklaration, die ihr eigener Quellcode nennt, aufgeteilt in <code>CALLS</code>, <code>REFERENCES</code> und <code>FIELD_ACCESS</code>, jede Kante mit beiden Enden und ihrer Position.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> beantwortet, was ein Modul für einen Importierenden sichtbar macht, aus der eigenen Export-Abfrage des Compilers statt aus einem Scan: jede <code>pub</code>-Deklaration und jede Variante, die eine <code>pub</code>-Union nach oben zieht, jeweils als Eintrag mit Identität, Art und Signatur.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> beantwortet, was ein Modul für einen Importierenden sichtbar macht, aus der eigenen Export-Abfrage des Compilers: jede <code>pub</code>-Deklaration und jede Variante, die eine <code>pub</code>-Union nach oben zieht, jeweils als Eintrag mit Identität, Art und Signatur.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">der PROVED-Bug, den der Spiegel gefunden hat</span></summary><div class="body">
         <p>
@@ -206,7 +206,7 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> antwortet nach Identität oder nach Position, und jede Information, die es nicht hat, ist null, neben dem Satz, der sagt, warum.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Die Identität reicht bis in die Stdlib: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Die Identität reicht bis in die Stdlib: Das <code>Result</code> aus dem Prelude ist <code>std/result::Result</code>, das Modul, unter dem der Resolver es registriert und aus dem der Emitter den Import schreibt, also antwortet <code>glyph query symbol --entity std/result::Result</code> mit <code>Ok(T)</code> und <code>Err(E)</code>, <code>glyph query exports --module std/result</code> listet die Schnittstelle, und ein <code>E0200</code> darüber trägt diese Identität in <code>cause</code>. Dahinter steht kein Glyph-Quellcode, also sind <code>path</code> und <code>range</code> null, mit diesem Grund, statt zu fehlen.</p>
+                <p>Die Identität reicht bis in die Stdlib: Das <code>Result</code> aus dem Prelude ist <code>std/result::Result</code>. Unter diesem Modul registriert der Resolver es, und aus diesem Modul schreibt der Emitter den Import. Also antwortet <code>glyph query symbol --entity std/result::Result</code> mit <code>Ok(T)</code> und <code>Err(E)</code>, <code>glyph query exports --module std/result</code> listet die Schnittstelle, und ein <code>E0200</code> darüber trägt diese Identität in <code>cause</code>. Dahinter steht kein Glyph-Quellcode, also sind <code>path</code> und <code>range</code> null, mit diesem Grund.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hover beantwortet vierzehn von vierzehn getesteten Positionen</span></span>
@@ -229,10 +229,10 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Wo es aufhört</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Kein Tool hier schreibt: kein Umbenennen, keine angewendete Änderung.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> vergleicht keine eingebauten Methoden wie <code>s.trim()</code>; es zählt sie stattdessen.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> zählt eingebaute Methoden wie <code>s.trim()</code>, ohne sie zu vergleichen.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Die schreibende Seite ist <code>glyph fix</code>, und es repariert drei Dinge</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Die schreibende Seite ist <code>glyph fix</code> auf der Kommandozeile, und es repariert drei Dinge, nicht beliebige, nach denen du fragst: unbenutzte Imports, einen Arm-Kopf, für den der Checker genau einen Vorschlag hat, und einen Feldnamen, der ein Zeichen von genau einem deklarierten Feld entfernt ist.</p>
+                <p>Die schreibende Seite ist <code>glyph fix</code> auf der Kommandozeile, und es repariert drei Dinge: unbenutzte Imports, einen Arm-Kopf, für den der Checker genau einen Vorschlag hat, und einen Feldnamen, der ein Zeichen von genau einem deklarierten Feld entfernt ist.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Manche Stdlib-Exporte antworten mit <code>kind: null</code></span></span>
@@ -242,7 +242,7 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code> überspringt drei Prüfungen, die <code>glyph check</code> macht, und nennt sie in <code>not_run</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>glyph_diagnostics</code> überspringt drei Prüfungen, die <code>glyph check</code> macht: <code>tsc</code>, die Prüfung <code>E0104</code> für einen Import, der kein Modul nennt, wofür die Sicht des Builds auf <code>node_modules</code> nötig ist, und <code>E0400</code> für ein fehlschlagendes <code>@example</code>, wofür das erzeugte Projekt ausgeführt werden muss. Es nennt alle drei in <code>not_run</code>, statt so zu antworten, als hätte es sie ausgeführt.</p>
+                <p><code>glyph_diagnostics</code> überspringt drei Prüfungen, die <code>glyph check</code> macht: <code>tsc</code>, die Prüfung <code>E0104</code> für einen Import, der kein Modul nennt (dafür ist die Sicht des Builds auf <code>node_modules</code> nötig), und <code>E0400</code> für ein fehlschlagendes <code>@example</code> (dafür muss das erzeugte Projekt laufen). Es nennt alle drei in <code>not_run</code>.</p>
               </div></details>
             </li>
           </ul>

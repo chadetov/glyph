@@ -1,7 +1,7 @@
 ---
 title: Ligue seu agente ao Glyph via MCP · Glyph
 description: O glyph mcp roda um servidor MCP com doze ferramentas: o que é um símbolo, o que uma mudança quebra, diagnósticos, referências e mais. Cada uma também é um verbo do glyph query.
-source_hash: 6c4f1b3964281d83
+source_hash: 0d66dc8be21c1de9
 ---
       <p class="q-eyebrow">Para agentes &middot; Model Context Protocol</p>
       <h1 class="q-title">Ligue seu agente ao compilador do Glyph</h1>
@@ -13,7 +13,7 @@ source_hash: 6c4f1b3964281d83
       <div class="detail">
         <h2 class="block-label">Por que um agente quer isso</h2>
         <p>
-          Um agente editando uma base de código costuma trabalhar às cegas. Lê arquivos, chuta tipos e só descobre se quebrou algo depois de um build. O Glyph já responde essas perguntas para um editor. O <code>glyph mcp</code> dá ao agente as mesmas respostas direto do compilador, sem raspar a saída do build nem ler todos os arquivos para descobrir quem chama o quê. Duas das ferramentas respondem perguntas que um editor nunca faz: <code>glyph_symbol</code> retorna as variantes de uma union com a sintaxe que constrói cada uma, que é o que um agente precisa antes de escrever o <code>match</code>, e <code>glyph_impact</code> responde o que uma edição quebra antes de a edição existir.
+          Um agente editando uma base de código costuma trabalhar às cegas. Lê arquivos, chuta tipos e só descobre se quebrou algo depois de um build. O Glyph já responde essas perguntas para um editor. O <code>glyph mcp</code> dá ao agente as mesmas respostas, direto do compilador. Duas das ferramentas respondem perguntas que um editor nunca faz: <code>glyph_symbol</code> retorna as variantes de uma union com a sintaxe que constrói cada uma, que é o que um agente precisa antes de escrever o <code>match</code>, e <code>glyph_impact</code> responde o que uma edição quebra antes de a edição existir.
         </p>
 
         <h2 class="block-label">Configuração</h2>
@@ -156,10 +156,10 @@ glyph_exports(module)</pre>
 
       <div class="detail">
         <p>
-          O arquivo é verificado dentro do seu projeto, então um campo errado em um record importado e um <code>match</code> sem braços sobre uma union importada são relatados aqui do jeito que o <code>glyph check</code> os relata. O que a ferramenta não conseguiu cobrir está na resposta, em vez de ficar para você supor: <code>member</code> diz se a varredura do projeto alcança o arquivo, <code>unindexed</code> nomeia arquivos do projeto cujo parse falha, e <code>not_run</code> nomeia as três verificações que o <code>glyph check</code> faz e esta não: <code>tsc</code>, <code>E0104</code> para um import que não aponta para nenhum módulo, que precisa da visão que o build tem de <code>node_modules</code>, e <code>E0400</code> para um <code>@example</code> que falha, que é decidido rodando o projeto gerado. Um teste roda as duas interfaces em seis projetos e compara o JSON chave por chave, então as duas não podem divergir.
+          O arquivo é verificado dentro do seu projeto, então um campo errado em um record importado e um <code>match</code> sem braços sobre uma union importada são relatados aqui do jeito que o <code>glyph check</code> os relata. A resposta também diz o que a ferramenta não conseguiu cobrir. <code>member</code> diz se a varredura do projeto alcança o arquivo. <code>unindexed</code> nomeia arquivos do projeto cujo parse falha. <code>not_run</code> nomeia as três verificações que o <code>glyph check</code> faz e esta não: <code>tsc</code>; <code>E0104</code> para um import que não aponta para nenhum módulo, que precisa da visão que o build tem de <code>node_modules</code>; e <code>E0400</code> para um <code>@example</code> que falha, que é decidido rodando o projeto gerado. Um teste roda as duas interfaces em seis projetos e compara o JSON chave por chave, então as duas não podem divergir.
         </p>
         <p>
-          O <code>glyph_references</code> cobre o workspace inteiro: pergunte sobre um símbolo e você recebe a declaração, todos os usos, e o binding de <code>import</code> de cada módulo que o importa, em todos os arquivos. Ele usa a mesma identidade entre arquivos que o rename do editor usa, então a resposta cobre o projeto inteiro, não só o arquivo de onde você perguntou.
+          O <code>glyph_references</code> cobre o workspace inteiro: pergunte sobre um símbolo e você recebe a declaração, todos os usos, e o binding de <code>import</code> de cada módulo que o importa, em todos os arquivos. Ele usa a mesma identidade entre arquivos que o rename do editor usa.
         </p>
 
         <h2 class="block-label">Sem cliente MCP? As mesmas perguntas na linha de comando</h2>
@@ -191,7 +191,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="detail">
         <h2 class="block-label">Quando o build já está vermelho</h2>
         <p>
-          As ferramentas respondem perguntas feitas antes de uma edição. Depois dela, o que ler é o <code>glyph check --agent</code>, que imprime os diagnósticos do <code>check --json</code> com mais duas chaves em cada um: <code>constraints</code>, os invariantes que uma edição de reparo precisa manter, e <code>symbols</code>, a resposta de <code>glyph_symbol</code> para cada símbolo que o diagnóstico cita, então a próxima edição não precisa de uma segunda chamada. Em um <code>match</code> com braços faltando, isso significa que as variantes da union, com seus payloads, chegam junto com o erro que as pediu, além da frase dizendo que um braço <code>else</code> abriria mão da garantia que o diagnóstico existe para proteger. Quando o reparo está totalmente determinado, o <code>glyph fix</code> o escreve e diz o que recusou. Há um <a href="/answers/repair-protocol/">passo a passo do ciclo inteiro</a> com saída real.
+          As ferramentas respondem perguntas feitas antes de uma edição. Depois dela, o que ler é o <code>glyph check --agent</code>, que imprime os diagnósticos do <code>check --json</code> com mais duas chaves em cada um: <code>constraints</code>, os invariantes que uma edição de reparo precisa manter, e <code>symbols</code>, a resposta de <code>glyph_symbol</code> para cada símbolo que o diagnóstico cita, então a próxima edição não precisa de uma segunda chamada. Em um <code>match</code> com braços faltando, as variantes da union e seus payloads chegam junto com o erro. Chega também uma frase dizendo que um braço <code>else</code> abriria mão da garantia que o diagnóstico protege. Quando o reparo está totalmente determinado, o <code>glyph fix</code> o escreve e diz o que recusou. Há um <a href="/answers/repair-protocol/">passo a passo do ciclo inteiro</a> com saída real.
         </p>
       </div>
 
@@ -199,11 +199,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Disponível hoje</h3>
-          <p>Um servidor <code>glyph mcp [root]</code> via stdio com doze ferramentas: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (no workspace inteiro), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>. Cada uma tem um verbo <code>glyph query</code> que imprime o mesmo JSON. As respostas vêm das consultas do próprio compilador, e todo fato que uma ferramenta não tem é null ao lado de uma frase <code>&lt;key&gt;_absent</code> dizendo por quê. O hover responde em um nome declarado em outro módulo, então uma função importada no local da chamada e um campo lido de um record importado têm, ambos, um tipo. A identidade de uma entidade chega à stdlib: o <code>Result</code> do prelude é <code>std/result::Result</code>, que é o módulo em que o resolver o registra e o módulo de onde o emissor escreve o import, então o <code>glyph_symbol</code> sobre ele responde com <code>Ok(T)</code> e <code>Err(E)</code>, e o <code>glyph_exports</code> sobre <code>std/result</code> lista a interface. Não há código Glyph por trás, então <code>path</code> e <code>range</code> são null com esse motivo, em vez de ausentes.</p>
+          <p>Um servidor <code>glyph mcp [root]</code> via stdio com doze ferramentas: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (no workspace inteiro), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>. Cada uma tem um verbo <code>glyph query</code> que imprime o mesmo JSON. As respostas vêm das consultas do próprio compilador, e todo fato que uma ferramenta não tem é null ao lado de uma frase <code>&lt;key&gt;_absent</code> dizendo por quê. O hover responde em um nome declarado em outro módulo, então uma função importada no local da chamada e um campo lido de um record importado têm, ambos, um tipo. A identidade de uma entidade chega à stdlib. O <code>Result</code> do prelude é <code>std/result::Result</code>, o módulo em que o resolver o registra e de onde o emissor o importa. O <code>glyph_symbol</code> sobre ele responde com <code>Ok(T)</code> e <code>Err(E)</code>, e o <code>glyph_exports</code> sobre <code>std/result</code> lista a interface. Não há código Glyph por trás, então <code>path</code> e <code>range</code> são null, com esse motivo informado.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">A caminho</h3>
-          <p>As ferramentas só leem: você não consegue renomear nem aplicar uma edição via MCP. O lado da escrita fica na linha de comando, como <code>glyph fix</code>. O servidor varre o projeto de novo a cada chamada em vez de manter um índice em cache, e pula qualquer arquivo cujo parse falha. A resposta de <code>tools/list</code> tem 21.815 bytes, contra 45.509 antes, e isso ainda é contexto que toda sessão paga ao conectar.</p>
+          <p>As ferramentas só leem: você não consegue renomear nem aplicar uma edição via MCP. Edições passam pelo <code>glyph fix</code> na linha de comando. O servidor varre o projeto de novo a cada chamada, e pula qualquer arquivo cujo parse falha. A resposta de <code>tools/list</code> tem 21.815 bytes, contra 45.509 antes, e isso ainda é contexto que toda sessão paga ao conectar.</p>
         </div>
       </div>
 

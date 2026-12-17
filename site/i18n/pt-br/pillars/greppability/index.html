@@ -1,7 +1,7 @@
 ---
 title: Buscabilidade · um nome, um lugar · Glyph
 description: O segundo pilar do Glyph: todo símbolo tem uma única forma na sua declaração. Sem overloads, decorators, namespace merging ou re-exports em barrel, então o grep encontra.
-source_hash: 9c3cf289350d83ef
+source_hash: a1e5810755729a98
 prev: /pillars/verifiability/ | &larr; Pilar anterior | Verificabilidade: vale em runtime
 next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: uma mudança de uma linha é um diff de uma linha
 ---
@@ -9,7 +9,7 @@ next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: um
       <h1 class="q-title">Buscabilidade</h1>
 
       <p class="short-answer">
-        <strong>Um nome, um lugar.</strong> Todo símbolo tem exatamente uma forma sintática no ponto onde é declarado, então um <code>grep</code> simples encontra a definição, sempre, sem índice, sem language server e sem depender de sorte.
+        <strong>Um nome, um lugar.</strong> Todo símbolo tem exatamente uma forma sintática no ponto onde é declarado, então um <code>grep</code> simples encontra a definição sem índice nem language server.
       </p>
 
       <figure class="ak-hero">
@@ -51,14 +51,14 @@ next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: um
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">overloads, decorators, merging, augmentation, barrels</span></summary><div class="body">
         <p>
-          A linguagem oferece meia dúzia de jeitos de espalhar um símbolo por vários lugares: overloads dividem uma função em várias assinaturas, decorators a embrulham em outra coisa, o merging de <code>namespace</code> e <code>interface</code> espalha um tipo por vários arquivos, <code>declare module</code> estende código que não é seu, e arquivos barrel <code>index.ts</code> re-exportam tudo, então o caminho de onde você importa não é onde algo de fato está.
+          A linguagem oferece meia dúzia de jeitos de espalhar um símbolo por vários lugares: overloads dividem uma função em várias assinaturas, decorators a embrulham em outra coisa, o merging de <code>namespace</code> e <code>interface</code> espalha um tipo por vários arquivos, <code>declare module</code> estende código que não é seu, e arquivos barrel <code>index.ts</code> re-exportam tudo, então o caminho de onde você importa não é onde algo está.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           Uma pessoa se vira com um LSP e memória muscular. Um <strong>agente</strong> usa grep: lê o repositório como texto, e cada uma dessas construções é um lugar onde o texto mente sobre onde o código está.
       </p></div>
       <p class="ak-lede">
-          O Glyph remove todas elas. O resultado é uma linguagem em que a busca é uma primitiva confiável, não uma heurística.
+          O Glyph remove todas elas, então a busca em Glyph é confiável.
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> Uma declaração, uma forma<a class="ak-anchor" href="#one-declaration-one-form" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -82,7 +82,7 @@ next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: um
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Então um import nomeia o módulo onde o símbolo de fato mora: o caminho <em>é</em> o endereço.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Então um import nomeia o módulo onde o símbolo mora: o caminho <em>é</em> o endereço.</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> Nenhum jeito escondido de acoplar comportamento<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -92,7 +92,7 @@ next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: um
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> Até a mutação é buscável<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Buscabilidade não é só achar definições, é achar <em>efeitos</em>. Estado compartilhado vive em um <code>std/store</code>, e toda mudança nele é uma chamada literal a <code>.set(</code> ou <code>.update(</code>.
+          A buscabilidade cobre <em>efeitos</em>, além de definições. Estado compartilhado vive em um <code>std/store</code>, e toda mudança nele é uma chamada literal a <code>.set(</code> ou <code>.update(</code>.
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -101,17 +101,17 @@ next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: um
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Então uma busca lista toda a superfície de escrita de um pedaço de estado, em vez de você caçar atribuições espalhadas pelo arquivo.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Então uma busca lista toda a superfície de escrita de um pedaço de estado.</p></div>
 
         <p class="pull-quote">
-          Um codebase é buscável quando o <strong>texto diz a verdade sobre a estrutura.</strong> Cada restrição aqui (uma forma por nome, sem re-exports, sem merging) existe para que uma busca devolva a resposta, não uma pista.
+          Um codebase é buscável quando o <strong>texto diz a verdade sobre a estrutura.</strong> Cada restrição aqui (uma forma por nome, sem re-exports, sem merging) existe para que uma busca devolva a resposta.
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">O benchmark: em breve<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           A versão mensurável dessa afirmação é a precisão: para um dado símbolo, que fração dos resultados de um grep simples é aquilo que você estava procurando, e quantos passos um agente leva para chegar a uma definição?
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>O Glyph ainda não está em uso no mundo real, então o gráfico abaixo é um placeholder; ele vai ser preenchido com números reais quando houver um codebase real para medir.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>O Glyph ainda não está em uso em produção, então o gráfico abaixo é um placeholder até que haja um codebase Glyph para medir.</p></div>
       <div class="chart">
         <span class="label">Precisão do grep para uma definição &middot; quanto maior, melhor</span>
         <h3>TypeScript vs Glyph</h3>
@@ -124,11 +124,11 @@ next: /pillars/abstraction/ | Próximo pilar &rarr; | Estabilidade dos diffs: um
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">pendente</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">Ainda não medido</span> Vamos reportar a precisão do grep e os passos até a definição em um codebase Glyph real assim que existir um, e publicar os números aqui, sejam eles quais forem.
+          <span class="h">Ainda não medido</span> Vamos publicar aqui a precisão do grep e os passos até a definição quando existir um codebase Glyph em uso em produção, sejam quais forem os números.
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          O ganho cresce com a escala e com a autonomia. Uma pessoa aprende os esconderijos de um codebase; um agente começando do zero não. A buscabilidade é o que permite a uma ferramenta (ou a alguém novo no time) navegar lendo, do jeito que o repositório realmente é.
+          O ganho cresce com a escala e com a autonomia. Uma pessoa aprende os esconderijos de um codebase; um agente começando do zero não. A buscabilidade é o que permite a uma ferramenta (ou a alguém novo no time) navegar pelo repositório lendo-o.
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">"Uma regra de lint pode proibir overloads e decorators"<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

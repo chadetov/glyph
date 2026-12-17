@@ -1,7 +1,7 @@
 ---
 title: Quando um parse falha, eu descubro o motivo? · Glyph
 description: Um parse que falha aponta o campo, diz qual regra o valor violou, cita o predicado where desrespeitado e marca o problema com um código que você pode usar para ramificar.
-source_hash: 1386cb6b958a72af
+source_hash: ae40d0adf93c29b0
 prev: /answers/early-errors/ | &larr; Anterior | Por que o Glyph detecta o que o tsc detecta, só que antes?
 next: /answers/debugging/ | Próxima &rarr; | Quando quebra em produção às 3 da manhã, o que o plantão vê?
 ---
@@ -72,7 +72,7 @@ type        []            expected Signup (an object), got an array</pre>
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">onde isso apareceu</span></summary><div class="body">
         <p>
-          Foi exatamente isso que aconteceu ao construir uma API de autenticação em Glyph. Um cadastro sem a chave <code>password</code> voltava como <code>weak_password</code>, porque ausente e curta demais produziam a mesma string.
+          Isso aconteceu ao construir uma API de autenticação em Glyph. Um cadastro sem a chave <code>password</code> voltava como <code>weak_password</code>, porque ausente e curta demais produziam a mesma string.
         </p>
       </div></details>
 
@@ -138,7 +138,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um tipo do próprio módulo chamado <code>Issue</code> é recusado na linha que o nomeia</span><span class="chip code">E0110</span><span class="chip since">desde a 0.1.60</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Um módulo que declarava seu próprio tipo chamado <code>Issue</code> sombreava o do prelude dentro do arquivo emitido e quebrava todos os descritores daquele módulo; desde a 0.1.60 essa declaração é <code>E0110</code> na linha que nomeia o tipo, então você descobre onde está o problema em vez de ler um erro do <code>tsc</code> sobre código gerado.</p>
+                <p>Um módulo que declarava seu próprio tipo chamado <code>Issue</code> sombreava o do prelude dentro do arquivo emitido e quebrava todos os descritores daquele módulo; desde a 0.1.60 essa declaração é <code>E0110</code> na linha que nomeia o tipo, então você descobre onde está o problema.</p>
               </div></details>
             </li>
           </ul>

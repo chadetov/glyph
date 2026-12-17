@@ -1,13 +1,13 @@
 ---
 title: Hardening · como o Glyph é posto à prova, e o que isso encontrou
 description: Agentes de IA fazem o papel de engenheiros céticos, constroem apps em Glyph e tentam quebrar suas garantias. O ciclo, e os bugs que ele encontrou.
-source_hash: fff86bb3cc3ec145
+source_hash: 463c37cbca8527ce
 ---
       <header class="page-hero">
         <p class="eyebrow">Como é feito o hardening do Glyph</p>
         <h1>Agentes tentam quebrá-lo, <span class="accent">e nós guardamos o que eles encontram</span>.</h1>
         <p class="lede">
-          Uma linguagem que diz que seus agentes não conseguem quebrá-la sem você perceber precisa ser testada contra isso. Rodamos agentes de IA que fazem o papel de engenheiros céticos (um dev React frustrado, um backend do contra, um adversário focado em segurança), pedimos que construam apps e tentem quebrar as garantias, e então corrigimos o que encontram ou registramos como gap em aberto. Aqui está esse ciclo, e o que ele encontrou.
+          Uma linguagem que diz que seus agentes não conseguem quebrá-la sem você perceber precisa ser testada contra isso. Rodamos agentes de IA que fazem o papel de engenheiros céticos: um dev React frustrado, um backend do contra, um adversário focado em segurança. Eles constroem apps e tentam quebrar as garantias. Nós corrigimos o que encontram ou registramos como gap em aberto. Aqui está esse ciclo, e o que ele encontrou.
         </p>
       </header>
 
@@ -15,11 +15,11 @@ source_hash: fff86bb3cc3ec145
       <section>
         <h2 class="group-head">Casos que passam no <code>tsc --strict</code> e não compilam em Glyph</h2>
         <p class="group-sub">
-          Cada um são dois arquivos: um <code>.ts</code> que passa limpo na checagem de tipos do <code>tsc --strict</code>, e o mesmo programa em Glyph, que não compila. Um gate de build, <code>scripts/check_catches.py</code>, roda cada um de novo e falha se qualquer das metades deixar de se comportar como esperado, então uma garantia que some sem aviso derruba o build junto. A tabela lista os {{catches:refused}} dos {{catches:count}} casos de TypeScript da <a href="/catches/">página do que detecta</a> que são recusados dessa forma; a página tem o resto, que o Glyph verifica quando os dados chegam, avisa ou interrompe em runtime. {{catches:breakdown}}
+          Cada um são dois arquivos: um <code>.ts</code> que passa limpo na checagem de tipos do <code>tsc --strict</code>, e o mesmo programa em Glyph, que não compila. Um gate de build, <code>scripts/check_catches.py</code>, roda cada um de novo e falha se qualquer das metades deixar de se comportar como esperado, então uma garantia que some sem aviso derruba o build junto. A tabela lista os {{catches:refused}} dos {{catches:count}} casos de TypeScript da <a href="/catches/">página do que detecta</a> que são recusados dessa forma. A página tem o resto: casos que o Glyph verifica quando os dados chegam, sobre os quais avisa, ou que interrompe em runtime. {{catches:breakdown}}
         </p>
 {{catches:refused-table}}
         <p class="group-sub" style="margin-top:24px">
-          Casos que acabaram sendo detectados pelo TypeScript também, ou cujas duas metades não eram o mesmo programa, foram apagados em vez de amenizados; <code>catches/README.md</code> lista cada um e o motivo.
+          Casos que acabaram sendo detectados pelo TypeScript também, ou cujas duas metades não eram o mesmo programa, foram apagados. <code>catches/README.md</code> lista cada um e o motivo.
         </p>
         <p class="group-sub">
           A leitura do map é recusada mesmo quando a chave está escrita certo, porque um <code>Record&lt;string, string&gt;</code> não diz nada sobre quais chaves existem. O TypeScript detecta isso com <code>noUncheckedIndexedAccess</code>, que o <code>--strict</code> não liga. O caso de union faltando também pode ser detectado em TypeScript, com o <code>switch-exhaustiveness-check</code> do typescript-eslint ou um default com <code>assertNever</code>, se o projeto adotar isso. Em Glyph nenhuma das duas checagens é opcional.
@@ -134,7 +134,7 @@ source_hash: fff86bb3cc3ec145
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">Atrito do primeiro contato, removido</h2>
-        <p class="group-sub">As pequenas coisas que causavam uma primeira impressão ruim, e que não serviam para nada.</p>
+        <p class="group-sub">Pequenas coisas que causavam uma primeira impressão ruim.</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">Corrigido</span>
@@ -162,7 +162,7 @@ source_hash: fff86bb3cc3ec145
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">Ainda em aberto: registrado</h2>
-        <p class="group-sub">Hardening também significa dizer o que não está feito. Estes são conhecidos e acompanhados, não escondidos.</p>
+        <p class="group-sub">Estes são conhecidos, e cada um é acompanhado.</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>Adiados de propósito ou aguardando uma decisão de design:</strong></p>
           <p style="margin:0;">

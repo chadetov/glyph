@@ -206,9 +206,7 @@
       "id": "h-f58f5303",
       "kind": "html",
       "en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "tr": "",
-      "was_en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, never as a missing key, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "was_tr": "Toda chave está sempre presente. Um fato que o compilador não tem chega como um <code>null</code> explícito, nunca como uma chave ausente, então a ausência tem uma única forma em todos os códigos, tanto na CLI quanto no MCP."
+      "tr": "Toda chave está sempre presente. Um fato que o compilador não tem chega como um <code>null</code> explícito, então a ausência tem uma única forma em todos os códigos, tanto na CLI quanto no MCP."
     },
     {
       "id": "h-fc85bbcb",
@@ -286,9 +284,7 @@
       "id": "h-e6b64256",
       "kind": "html",
       "en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. When two fields are a character away from a typo, it says so and picks neither.",
-      "tr": "",
-      "was_en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. Two fields a character away from a typo are two, not one, and it says so rather than picking.",
-      "was_tr": "O que o <code>glyph fix</code> escreve, ele escreve sem chutar, e cada regra que não consegue decidir uma resposta imprime a recusa e o motivo na mesma saída do que foi aplicado. Dois campos a um caractere de um erro de digitação são dois, não um, e ele diz isso em vez de escolher."
+      "tr": "O que o <code>glyph fix</code> escreve, ele escreve sem chutar, e cada regra que não consegue decidir uma resposta imprime a recusa e o motivo na mesma saída do que foi aplicado. Quando dois campos estão a um caractere de um erro de digitação, ele diz isso e não escolhe nenhum."
     },
     {
       "id": "h-e426e014",
@@ -306,9 +302,7 @@
       "id": "h-2642317e",
       "kind": "html",
       "en": "The diagnostic is compiled when you ask, so it matches what the compiler says today.",
-      "tr": "",
-      "was_en": "The diagnostic is compiled when you ask, not stored, so it cannot drift from what the compiler actually says.",
-      "was_tr": "O diagnóstico é compilado na hora em que você pede, não armazenado, então não pode divergir do que o compilador realmente diz."
+      "tr": "O diagnóstico é compilado na hora em que você pede, então corresponde ao que o compilador diz hoje."
     },
     {
       "id": "h-da4c5d63",
@@ -320,9 +314,7 @@
       "id": "h-82dc4383",
       "kind": "html",
       "en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.",
-      "tr": "",
-      "was_en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it, rather than a made-up example. The corpus claims what it covers and nothing about the rest.",
-      "was_tr": "Um código que o corpus não cobre volta com <code>counter_example: null</code> e uma frase dizendo que o corpus não tem caso para ele, em vez de um exemplo inventado. O corpus afirma o que cobre e nada sobre o resto."
+      "tr": "Um código que o corpus não cobre volta com <code>counter_example: null</code> e uma frase dizendo que o corpus não tem caso para ele. O corpus afirma o que cobre e nada sobre o resto."
     },
     {
       "id": "h-05573974",
@@ -334,9 +326,7 @@
       "id": "h-feb82068",
       "kind": "html",
       "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "",
-      "was_en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none, so coverage is stated rather than inferred from what came back. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "was_tr": "O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 102 casos em 46 dos 70 códigos e nomeia os 24 que não têm nenhum, então a cobertura é declarada, não deduzida do que voltou. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href=\"/answers/generated-docs/\">uma página própria</a>."
+      "tr": "O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 102 casos em 46 dos 70 códigos e nomeia os 24 que não têm nenhum. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href=\"/answers/generated-docs/\">uma página própria</a>."
     },
     {
       "id": "h-b55f380c",
@@ -366,9 +356,7 @@
       "id": "h-00caf291",
       "kind": "html",
       "en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "tr": "",
-      "was_en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised rather than re-derived, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "was_tr": "Todo diagnóstico traz <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (com <code>alternatives_kind</code> dizendo se lista <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> ou <code>exports</code>, definido onde o erro é gerado), <code>related</code>, <code>module</code>, <code>file</code> e <code>explain</code>, preenchidos a partir do erro que o compilador gerou em vez de recalculados, e cada um é um <code>null</code> explícito quando o compilador não tem esse fato."
+      "tr": "Todo diagnóstico traz <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (com <code>alternatives_kind</code> dizendo se lista <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> ou <code>exports</code>, definido onde o erro é gerado), <code>related</code>, <code>module</code>, <code>file</code> e <code>explain</code>, preenchidos a partir do erro que o compilador gerou, e cada um é um <code>null</code> explícito quando o compilador não tem esse fato."
     },
     {
       "id": "h-0e417299",
@@ -404,9 +392,7 @@
       "id": "h-a4153350",
       "kind": "html",
       "en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate.",
-      "tr": "",
-      "was_en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate rather than an omission.",
-      "was_tr": "<code>cause</code> no <code>E0211</code> é <code>null</code>: o símbolo culpado em um argumento de chamada é um parâmetro, e <code>module::fn.param</code> não é algo que o vocabulário de identidade consiga expressar, então o null é proposital, não um esquecimento."
+      "tr": "<code>cause</code> no <code>E0211</code> é <code>null</code>: o símbolo culpado em um argumento de chamada é um parâmetro, e <code>module::fn.param</code> não é algo que o vocabulário de identidade consiga expressar, então o null é proposital."
     },
     {
       "id": "h-672cdb61",
@@ -418,9 +404,7 @@
       "id": "h-8d6af36d",
       "kind": "html",
       "en": "<code>glyph fix</code> writes three rules. It writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "tr": "",
-      "was_en": "<code>glyph fix</code> writes three rules and nothing else, and it writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "was_tr": "O <code>glyph fix</code> escreve três regras e nada mais, e não escreve braço nenhum para um <code>match</code> não exaustivo: esses ficam para você ou seu agente, com os casos e seus padrões no diagnóstico."
+      "tr": "O <code>glyph fix</code> escreve três regras. Ele não escreve braço nenhum para um <code>match</code> não exaustivo: esses ficam para você ou seu agente, com os casos e seus padrões no diagnóstico."
     },
     {
       "id": "h-d0d18970",

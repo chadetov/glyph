@@ -56,9 +56,7 @@
       "id": "h-5185dc61",
       "kind": "html",
       "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept.",
-      "tr": "",
-      "was_en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
-      "was_tr": "Diga o que você quer dizer com um <strong>núcleo pequeno e ortogonal</strong>: pattern matching em vez de escadas de switch, <code>Result</code> em vez de exceções lançadas, records com nomes em vez de tuplas. Um jeito bom por conceito, não as camadas que o TypeScript foi acumulando."
+      "tr": "Diga o que você quer dizer com um <strong>núcleo pequeno e ortogonal</strong>: pattern matching em vez de escadas de switch, <code>Result</code> em vez de exceções lançadas, records com nomes em vez de tuplas. Um jeito bom por conceito."
     },
     {
       "id": "h-fd1d8f8e",
@@ -226,9 +224,7 @@
       "id": "h-3f369825",
       "kind": "html",
       "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>), and you compose failures with the <code>?</code> operator.",
-      "tr": "",
-      "was_en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
-      "was_tr": "Falha é um valor, não um salto escondido no fluxo de controle. Uma função que pode falhar diz isso no tipo de retorno (<code>Result&lt;T, E&gt;</code>), e você compõe falhas com o operador <code>?</code> em vez de envolver as chamadas em <code>try</code>/<code>catch</code> e torcer para que a coisa certa lance a classe certa."
+      "tr": "Falha é um valor, não um salto escondido no fluxo de controle. Uma função que pode falhar diz isso no tipo de retorno (<code>Result&lt;T, E&gt;</code>), e você compõe falhas com o operador <code>?</code>."
     },
     {
       "id": "h-f4c006e2",
@@ -306,17 +302,13 @@
       "id": "h-c840b424",
       "kind": "html",
       "en": "Each is a single named primitive built for that job.",
-      "tr": "",
-      "was_en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
-      "was_tr": "Cada um é uma primitiva única, com nome e feita para aquilo, não um padrão que você reconstrói a partir de um saco de peças genéricas e erra em algum detalhe."
+      "tr": "Cada um é uma primitiva única, com nome, feita para aquele trabalho."
     },
     {
       "id": "h-b5eeb21b",
       "kind": "html",
       "en": "Abstraction here means <strong>fewer, sharper tools</strong>. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "tr": "",
-      "was_en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "was_tr": "Abstração aqui significa <strong>menos ferramentas, e mais afiadas</strong>, não mais ferramentas. Todo conceito tem uma forma óbvia, e a forma óbvia é a que você deve usar."
+      "tr": "Abstração aqui significa <strong>menos ferramentas, e mais afiadas</strong>. Todo conceito tem uma forma óbvia, e a forma óbvia é a que você deve usar."
     },
     {
       "id": "h-71727b66",
@@ -334,9 +326,7 @@
       "id": "h-43496145",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a body of Glyph programs to compare.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
-      "was_tr": "O Glyph ainda não está em uso no mundo real, então o gráfico abaixo é um marcador de lugar que será preenchido com medições reais quando houver um conjunto de programas reais para comparar."
+      "tr": "O Glyph ainda não está em uso em produção, então o gráfico abaixo é um marcador de lugar até que haja um conjunto de programas Glyph para comparar."
     },
     {
       "id": "h-a10f7a79",
@@ -372,17 +362,13 @@
       "id": "h-f11a7b04",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from Glyph programs here as soon as there are enough to measure.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
-      "was_tr": "<span class=\"h\">Ainda não medido</span> Vamos publicar aqui comparações de contagem de conceitos e de linhas para expressar X, a partir de programas reais, assim que houver programas suficientes para medir."
+      "tr": "<span class=\"h\">Ainda não medido</span> Vamos publicar aqui comparações de contagem de conceitos e de linhas para expressar X, a partir de programas Glyph, assim que houver programas suficientes para medir."
     },
     {
       "id": "h-96c2e6f1",
       "kind": "html",
       "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. The polish layer takes away the choices that only added risk.",
-      "tr": "",
-      "was_en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
-      "was_tr": "Um núcleo menor é mais fácil para uma pessoa aprender uma vez e mais fácil para um modelo acertar toda vez. Essa é a camada de acabamento numa frase: tire as escolhas que só acrescentavam risco, e o que sobra é uma linguagem que diz o que quer dizer."
+      "tr": "Um núcleo menor é mais fácil para uma pessoa aprender uma vez e mais fácil para um modelo acertar toda vez. A camada de acabamento tira as escolhas que só acrescentavam risco."
     }
   ]
 }

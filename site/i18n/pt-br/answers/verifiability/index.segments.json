@@ -200,9 +200,7 @@
       "id": "h-4e13e489",
       "kind": "html",
       "en": "To silence it, write <code>let _ = ...</code>.",
-      "tr": "",
-      "was_en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "was_tr": "Você silencia o aviso de propósito com <code>let _ = ...</code>, nunca por acidente."
+      "tr": "Para silenciar o aviso, escreva <code>let _ = ...</code>."
     },
     {
       "id": "h-4faa036c",
@@ -244,17 +242,13 @@
       "id": "h-9237ffc2",
       "kind": "html",
       "en": "Glyph reports <code>e.mesage</code> as <code>E0210</code> itself. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number.",
-      "tr": "",
-      "was_en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
-      "was_tr": "<code>e.mesage</code> é <code>E0210</code>, e não algo que o <code>tsc</code> pega mais adiante. Os tipos de retorno também acompanham: <code>string.split(text, \",\")</code> é um <code>Array&lt;string&gt;</code>, então <code>for i, part in string.split(text, \",\")</code> liga <code>i</code> como um número, e não como a chave string que você teria com um iterando sem tipo."
+      "tr": "O próprio Glyph informa <code>e.mesage</code> como <code>E0210</code>. Os tipos de retorno também acompanham: <code>string.split(text, \",\")</code> é um <code>Array&lt;string&gt;</code>, então <code>for i, part in string.split(text, \",\")</code> liga <code>i</code> como um número."
     },
     {
       "id": "h-d26552e8",
       "kind": "html",
       "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>).",
-      "tr": "",
-      "was_en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
-      "was_tr": "A exaustividade não vale só para unions. Um <code>match</code> sobre um <code>number</code> ou <code>string</code> só com braços literais não tem como cobrir um domínio ilimitado, então o Glyph exige um <code>else</code> (<code>E0218</code>) em vez de deixar o valor não coberto cair num throw em runtime."
+      "tr": "A exaustividade não vale só para unions. Um <code>match</code> sobre um <code>number</code> ou <code>string</code> só com braços literais não tem como cobrir um domínio ilimitado, então o Glyph exige um <code>else</code> (<code>E0218</code>)."
     },
     {
       "id": "h-bf2adc90",
@@ -296,9 +290,7 @@
       "id": "h-bb686d86",
       "kind": "html",
       "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you skipped still shows up as <code>E0200</code> right next to it.",
-      "tr": "",
-      "was_en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
-      "was_tr": "A cabeça de um braço com letra maiúscula é uma <strong>referência a uma variante</strong>, não uma ligação nova, então se você escrevia <code>Loading</code> errado como <code>Loadign</code>, versões antigas do Glyph liam o erro como um catch-all que ligava qualquer valor e fazia o match parecer completo. Agora a cabeça precisa nomear uma variante real da union sobre a qual você faz o match. Quando não nomeia, o build para com <code>E0220</code> e aponta o nome real mais próximo, e a variante que você de fato pulou continua aparecendo como <code>E0200</code> logo ao lado."
+      "tr": "A cabeça de um braço com letra maiúscula é uma <strong>referência a uma variante</strong>, não uma ligação nova, então se você escrevia <code>Loading</code> errado como <code>Loadign</code>, versões antigas do Glyph liam o erro como um catch-all que ligava qualquer valor e fazia o match parecer completo. Agora a cabeça precisa nomear uma variante real da union sobre a qual você faz o match. Quando não nomeia, o build para com <code>E0220</code> e aponta o nome real mais próximo, e a variante que você pulou continua aparecendo como <code>E0200</code> logo ao lado."
     },
     {
       "id": "h-e45746f9",
@@ -340,17 +332,13 @@
       "id": "h-e7f362ed",
       "kind": "html",
       "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
-      "tr": "",
-      "was_en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
-      "was_tr": "Ele para porque agora o switch tem uma proteção. Dois braços que escreveriam o mesmo rótulo <code>case</code> são <code>E0305</code>, e não um switch cujo segundo rótulo nunca roda. É isso que torna essa categoria barulhenta em vez de silenciosa: uma tradução para TypeScript que usa a mesma tag duas vezes falha o build, em vez de escolher o braço errado em tempo de execução."
+      "tr": "Ele para porque agora o switch tem uma proteção. Dois braços que escreveriam o mesmo rótulo <code>case</code> são <code>E0305</code>. Uma tradução para TypeScript que usa a mesma tag duas vezes agora falha o build."
     },
     {
       "id": "h-fe3ffd05",
       "kind": "html",
       "en": "Every import spelling keeps the check",
-      "tr": "",
-      "was_en": "Import spelling never turns the check off",
-      "was_tr": "A forma do import nunca desliga a verificação"
+      "tr": "Toda forma de import mantém a verificação"
     },
     {
       "id": "h-cf742b0d",
@@ -392,9 +380,7 @@
       "id": "h-d166a56f",
       "kind": "html",
       "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Either form is now safe to pick. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "tr": "",
-      "was_en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "was_tr": "Foi dessa lista de import que tudo isso surgiu. Ela era escrita à mão em cada módulo de um motor de statecharts, com um comentário acima dizendo que os construtores de uma union não chegam junto com o tipo dela. O comentário estava certo sobre a sintaxe e errado sobre o motivo: a lista estava lá porque a forma mais curta desligava a verificação, e ninguém tinha percebido, porque desligar é silencioso. Qual forma você escolhe agora é uma escolha de verdade, e não uma armadilha. A forma nomeada coloca na lista de import cada variante que você trata, que é o que um <code>grep</code> por <code>Equals</code> encontra. A forma qualificada diz, em cada braço, de qual módulo a variante veio. Nenhuma das duas custa a verificação."
+      "tr": "Foi dessa lista de import que tudo isso surgiu. Ela era escrita à mão em cada módulo de um motor de statecharts, com um comentário acima dizendo que os construtores de uma union não chegam junto com o tipo dela. O comentário estava certo sobre a sintaxe e errado sobre o motivo: a lista estava lá porque a forma mais curta desligava a verificação, e ninguém tinha percebido, porque desligar é silencioso. Agora qualquer uma das formas é segura. A forma nomeada coloca na lista de import cada variante que você trata, que é o que um <code>grep</code> por <code>Equals</code> encontra. A forma qualificada diz, em cada braço, de qual módulo a variante veio. Nenhuma das duas custa a verificação."
     },
     {
       "id": "h-5d24c15d",
@@ -406,9 +392,7 @@
       "id": "h-ad7a7839",
       "kind": "html",
       "en": "Records cross too, since 0.1.58. A record keeps its field set, and a bad field is <code>E0210</code> naming the record.",
-      "tr": "",
-      "was_en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
-      "was_tr": "Records também cruzam agora, e até a 0.1.58 não cruzavam. Por isso um record mantém o seu conjunto de campos, e um campo errado é <code>E0210</code> nomeando o record, e não um erro do <code>tsc</code> sobre um formato anônimo."
+      "tr": "Records também cruzam, desde a 0.1.58. Um record mantém o seu conjunto de campos, e um campo errado é <code>E0210</code> nomeando o record."
     },
     {
       "id": "h-7282177b",
@@ -432,17 +416,13 @@
       "id": "h-5dd0def4",
       "kind": "html",
       "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "tr": "",
-      "was_en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "was_tr": "Um tipo declarado num arquivo e usado em outro chegava sem nada conhecido sobre ele, e isso custava duas verificações diferentes. Um campo digitado errado nele não gerava nenhum erro do Glyph, então <code>sheet.rowz</code> caía no <code>tsc</code> e voltava como uma mensagem de TypeScript sobre um formato que você nunca escreveu. E <code>for i, r in sheet.rows</code> não conseguia saber que <code>rows</code> era um array, então emitia <code>Object.entries(sheet.rows)</code> em vez de <code>sheet.rows.entries()</code>. Isso liga <code>i</code> à string <code>\"0\"</code>. <code>i + 1</code> então concatena em vez de somar, e uma linha que deveria ser reportada como <code>line 2</code> aparece como <code>line 11</code>."
+      "tr": "Um tipo declarado num arquivo e usado em outro chegava sem nada conhecido sobre ele, e isso custava duas verificações diferentes. Um campo digitado errado nele não gerava nenhum erro do Glyph, então <code>sheet.rowz</code> caía no <code>tsc</code> e voltava como uma mensagem de TypeScript sobre um formato que você nunca escreveu. E <code>for i, r in sheet.rows</code> não conseguia saber que <code>rows</code> era um array, então emitia <code>Object.entries(sheet.rows)</code>. Isso liga <code>i</code> à string <code>\"0\"</code>. <code>i + 1</code> então concatena em vez de somar, e uma linha que deveria ser reportada como <code>line 2</code> aparece como <code>line 11</code>."
     },
     {
       "id": "h-ed5e092e",
       "kind": "html",
       "en": "What matters is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "tr": "",
-      "was_en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "was_tr": "O que vale saber é qual metade o <code>tsc</code> pega. A aritmética sobre esse índice ele pega, embora reporte o erro contra o TypeScript gerado, numa variável que o Glyph ligou por você. O que ele não consegue pegar é cada lugar onde uma string é aceita onde se queria um número: interpolação de string, concatenação, uma chave de <code>record.get</code>. Esses compilam sem erros nos dois verificadores e imprimem o número errado. É exatamente o tipo de bug que este projeto existe para eliminar, então uma fronteira de módulo que o traz de volta não é uma fronteira que o Glyph possa deixar como está."
+      "tr": "O que importa é qual metade o <code>tsc</code> pega. A aritmética sobre esse índice ele pega, embora reporte o erro contra o TypeScript gerado, numa variável que o Glyph ligou por você. O que ele não consegue pegar é cada lugar onde uma string é aceita onde se queria um número: interpolação de string, concatenação, uma chave de <code>record.get</code>. Esses compilam sem erros nos dois verificadores e imprimem o número errado. É o tipo de bug que este projeto existe para eliminar, então uma fronteira de módulo que o traz de volta não é uma fronteira que o Glyph possa deixar como está."
     },
     {
       "id": "h-458dd926",
@@ -460,9 +440,7 @@
       "id": "h-524cbf53",
       "kind": "html",
       "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, so it waits on a language decision.",
-      "tr": "",
-      "was_en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
-      "was_tr": "Uma coisa ainda para na fronteira. Passar um <code>catalog.Sheet</code> onde se espera um <code>table.Row</code> é E0211 nomeando os dois tipos, mas a lista de membros de uma <code>interface</code> não cruza, então um record passado onde se espera uma interface importada é comparado com nada. Dar a ela o mesmo tratamento que o conjunto de campos de um record recebe mudaria sem alarde o que satisfação estrutural significa, e isso é uma decisão de linguagem, não uma correção."
+      "tr": "Uma coisa ainda para na fronteira. Passar um <code>catalog.Sheet</code> onde se espera um <code>table.Row</code> é E0211 nomeando os dois tipos, mas a lista de membros de uma <code>interface</code> não cruza, então um record passado onde se espera uma interface importada é comparado com nada. Dar a ela o mesmo tratamento que o conjunto de campos de um record recebe mudaria sem alarde o que satisfação estrutural significa, então isso espera uma decisão de linguagem."
     },
     {
       "id": "h-6834f6ea",
@@ -474,9 +452,7 @@
       "id": "h-508912ba",
       "kind": "html",
       "en": "PII masking lives on the type too. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "",
-      "was_en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "was_tr": "O mesmo instinto de \"colocar no tipo, não em convenção\" cobre dados pessoais (PII). Coloque <code>@redact fields: [ssn, dob]</code> num tipo e o compilador gera um <code>redact()</code> no descritor dele que mascara esses campos, então <code>json.stringify(User.redact(u))</code> não tem como vazá-los."
+      "tr": "A máscara de dados pessoais (PII) também fica no tipo. Coloque <code>@redact fields: [ssn, dob]</code> num tipo e o compilador gera um <code>redact()</code> no descritor dele que mascara esses campos, então <code>json.stringify(User.redact(u))</code> não tem como vazá-los."
     },
     {
       "id": "h-13194d57",
@@ -488,9 +464,7 @@
       "id": "h-6d68b860",
       "kind": "html",
       "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
-      "tr": "",
-      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
-      "was_tr": "Nomeie um campo que o tipo não tem e é um erro de compilação (<code>E0219</code>), e não uma redação que em silêncio não faz nada."
+      "tr": "Nomeie um campo que o tipo não tem e é um erro de compilação (<code>E0219</code>)."
     },
     {
       "id": "h-f83eef70",
@@ -502,9 +476,7 @@
       "id": "h-eb5400a0",
       "kind": "html",
       "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears: at a direct <code>Instant.parse</code>, as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "tr": "",
-      "was_en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "was_tr": "Um descritor só vale alguma coisa se for a verificação que o tipo declara, até o fundo. Um refinamento <code>where</code> roda o seu predicado em qualquer lugar onde o tipo aparece, e não só num <code>Instant.parse</code> direto: como campo de um record, como elemento de um <code>Array</code>, como payload de um <code>Option</code>, dentro de uma variante de union e através de <code>json.parse&lt;T&gt;</code>."
+      "tr": "Um descritor só vale alguma coisa se for a verificação que o tipo declara, até o fundo. Um refinamento <code>where</code> roda o seu predicado em qualquer lugar onde o tipo aparece: num <code>Instant.parse</code> direto, como campo de um record, como elemento de um <code>Array</code>, como payload de um <code>Option</code>, dentro de uma variante de union e através de <code>json.parse&lt;T&gt;</code>."
     },
     {
       "id": "a-9d24b993",
@@ -594,9 +566,7 @@
       "id": "h-5ee3b36b",
       "kind": "html",
       "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code>, the build fails.",
-      "tr": "",
-      "was_en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
-      "was_tr": "A saída JSON que os agentes leem reporta o mesmo veredito. <code>glyph build --json</code> traz um objeto <code>examples</code> ao lado dos diagnósticos, e um exemplo que falha deixa <code>ok</code> falso e o código de saída diferente de zero. Até a 0.1.43, os exemplos só rodavam com <code>--test</code>, e o caminho JSON retornava antes de eles rodarem, então o único canal que um agente consegue ler imprimia <code>\"ok\": true</code> num projeto cuja própria asserção era falsa. Se o <code>tsx</code> não estiver no <code>PATH</code>, o build falha em vez de reportar uma aprovação que nunca verificou."
+      "tr": "A saída JSON que os agentes leem reporta o mesmo veredito. <code>glyph build --json</code> traz um objeto <code>examples</code> ao lado dos diagnósticos, e um exemplo que falha deixa <code>ok</code> falso e o código de saída diferente de zero. Até a 0.1.43, os exemplos só rodavam com <code>--test</code>, e o caminho JSON retornava antes de eles rodarem, então o único canal que um agente consegue ler imprimia <code>\"ok\": true</code> num projeto cuja própria asserção era falsa. Se o <code>tsx</code> não estiver no <code>PATH</code>, o build falha."
     },
     {
       "id": "h-39aaaa02",
@@ -620,9 +590,7 @@
       "id": "h-0f3fecbf",
       "kind": "html",
       "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application. They are the same failure in three places: the types said one thing and the program did another.",
-      "tr": "",
-      "was_en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
-      "was_tr": "Cada um destes compilava sem erros e passava no <code>tsc --strict</code>, e cada um foi encontrado escrevendo uma aplicação, e não lendo o compilador. São a mesma falha em três lugares: os tipos diziam uma coisa e o programa fazia outra."
+      "tr": "Cada um destes compilava sem erros e passava no <code>tsc --strict</code>, e cada um foi encontrado escrevendo uma aplicação. São a mesma falha em três lugares: os tipos diziam uma coisa e o programa fazia outra."
     },
     {
       "id": "h-a616a906",
@@ -730,9 +698,7 @@
       "id": "h-ccfbd9b9",
       "kind": "html",
       "en": "It now names the variant you have not handled.",
-      "tr": "",
-      "was_en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
-      "was_tr": "Agora ele nomeia a variante que você não tratou, que é um conselho para satisfazer a verificação, e não para desligá-la."
+      "tr": "Agora ele nomeia a variante que você não tratou."
     },
     {
       "id": "h-811ca57d",
@@ -840,9 +806,7 @@
       "id": "h-f823fa0c",
       "kind": "html",
       "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence is the whole check.",
-      "tr": "",
-      "was_en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
-      "was_tr": "A correção que ele pede é a separação que você escreveria de qualquer jeito: um tipo de transporte com todos os campos verificáveis, e depois um record de domínio que você monta a partir dele. <code>unknown</code> não é pego por isso, porque não afirma nada, e a presença é de fato a verificação inteira."
+      "tr": "A correção que ele pede é a separação que você escreveria de qualquer jeito: um tipo de transporte com todos os campos verificáveis, e depois um record de domínio que você monta a partir dele. <code>unknown</code> não é pego por isso, porque não afirma nada, e a presença é a verificação inteira."
     },
     {
       "id": "h-ffa8c81e",
@@ -992,9 +956,7 @@
       "id": "h-1c0240b8",
       "kind": "html",
       "en": "A typo'd variant arm caught as a compile error, with a nearest-variant suggestion",
-      "tr": "",
-      "was_en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
-      "was_tr": "Um braço de variante digitado errado vira erro de compilação com sugestão da variante mais próxima, em vez de um catch-all silencioso"
+      "tr": "Um braço de variante digitado errado vira erro de compilação, com sugestão da variante mais próxima"
     },
     {
       "id": "h-b2819e07",
@@ -1006,9 +968,7 @@
       "id": "h-4b343aca",
       "kind": "html",
       "en": "Two arms that would answer the same tag refused as <code>E0305</code>",
-      "tr": "",
-      "was_en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
-      "was_tr": "Dois braços que responderiam à mesma tag são recusados como <code>E0305</code>, em vez de um deles vencer em silêncio"
+      "tr": "Dois braços que responderiam à mesma tag são recusados como <code>E0305</code>"
     },
     {
       "id": "h-42315da3",
@@ -1194,9 +1154,7 @@
       "id": "h-59b3625d",
       "kind": "html",
       "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code>, so the missing <code>Y</code> goes unreported. No type parameter is involved. That is the next thing to deepen.",
-      "tr": "",
-      "was_en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
-      "was_tr": "Um parâmetro de tipo costumava desligar a verificação: até a 0.1.90, um <code>match</code> sobre <code>Tree&lt;K&gt;</code> podia omitir uma variante, compilar sem erros, passar no <code>tsc --strict</code> e lançar erro em tempo de execução, enquanto o mesmo match sobre <code>Tree</code> era <code>E0200</code>. Isso está resolvido para uma union que o seu próprio módulo declara e, desde a 0.1.95, para uma que está a um import de distância. O que ainda é mais raso no caminho importado é a profundidade, e não o gate: a verificação que roda para uma union importada nunca olha dentro do payload de uma variante, então <code>B(X)</code> sobre uma union importada cujo payload também é uma union casa com todo <code>B</code>, em vez de reportar o <code>Y</code> que falta, e nenhum parâmetro de tipo está envolvido. É a próxima coisa a aprofundar."
+      "tr": "Um parâmetro de tipo costumava desligar a verificação: até a 0.1.90, um <code>match</code> sobre <code>Tree&lt;K&gt;</code> podia omitir uma variante, compilar sem erros, passar no <code>tsc --strict</code> e lançar erro em tempo de execução, enquanto o mesmo match sobre <code>Tree</code> era <code>E0200</code>. Isso está resolvido para uma union que o seu próprio módulo declara e, desde a 0.1.95, para uma que está a um import de distância. O que ainda é mais raso no caminho importado é a profundidade: a verificação que roda para uma union importada nunca olha dentro do payload de uma variante, então <code>B(X)</code> sobre uma union importada cujo payload também é uma union casa com todo <code>B</code>, e o <code>Y</code> que falta não é reportado. Nenhum parâmetro de tipo está envolvido. É a próxima coisa a aprofundar."
     },
     {
       "id": "h-8efe9560",
@@ -1280,9 +1238,7 @@
       "id": "h-deda3439",
       "kind": "html",
       "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>). Materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "tr": "",
-      "was_en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "was_tr": "Um tipo importado de outro módulo Glyph agora valida pelo seu próprio descritor, assim como um refinamento <code>where</code> na posição de campo; um tipo importado de um <code>.d.ts</code> comum não tem descritor pelo qual validar, e <code>parse</code> num record que contém um deles agora é recusado (<code>E0304</code>), em vez de reportar um sucesso que não verificou; materialize-o com <code>glyph gen dts</code> para ter um tipo que valida."
+      "tr": "Um tipo importado de outro módulo Glyph agora valida pelo seu próprio descritor, assim como um refinamento <code>where</code> na posição de campo; um tipo importado de um <code>.d.ts</code> comum não tem descritor pelo qual validar, e <code>parse</code> num record que contém um deles agora é recusado (<code>E0304</code>). Materialize-o com <code>glyph gen dts</code> para ter um tipo que valida."
     },
     {
       "id": "h-b99fb20b",
@@ -1300,9 +1256,7 @@
       "id": "h-944c38a1",
       "kind": "html",
       "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design. Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "tr": "",
-      "was_en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "was_tr": "Acesso a membros e chamadas em <code>string</code>, <code>number</code>, <code>bool</code> e <code>Array&lt;T&gt;</code> ficam por conta do <code>tsc</code> por design, e não por uma brecha; o Glyph permite membros JS crus ali, então <code>s.length</code> e <code>xs.length</code> compilam e passam no <code>tsc --strict</code>, e o que continua faltando é um diagnóstico nas quatro superfícies que nunca rodam o <code>tsc</code>: <code>glyph check --no-tsc</code>, o language server, o servidor MCP e o playground."
+      "tr": "Acesso a membros e chamadas em <code>string</code>, <code>number</code>, <code>bool</code> e <code>Array&lt;T&gt;</code> ficam por conta do <code>tsc</code> por design. O Glyph permite membros JS crus ali, então <code>s.length</code> e <code>xs.length</code> compilam e passam no <code>tsc --strict</code>, e o que continua faltando é um diagnóstico nas quatro superfícies que nunca rodam o <code>tsc</code>: <code>glyph check --no-tsc</code>, o language server, o servidor MCP e o playground."
     },
     {
       "id": "h-92f64275",
@@ -1314,9 +1268,7 @@
       "id": "h-eea9e9d4",
       "kind": "html",
       "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build. That is deliberate, and it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "tr": "",
-      "was_en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "was_tr": "O executor de exemplos chama o <code>tsx</code>, então um projeto que tem exemplos e não tem <code>tsx</code> no <code>PATH</code> falha o build em vez de pular em silêncio; isso é proposital, mas significa que um build offline precisa do <code>tsx</code> instalado ou de <code>--no-test</code>."
+      "tr": "O executor de exemplos chama o <code>tsx</code>, então um projeto que tem exemplos e não tem <code>tsx</code> no <code>PATH</code> falha o build. Isso é proposital, e significa que um build offline precisa do <code>tsx</code> instalado ou de <code>--no-test</code>."
     },
     {
       "id": "h-b5f0eada",

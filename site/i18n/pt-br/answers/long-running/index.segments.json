@@ -140,9 +140,7 @@
       "id": "h-3c3a80ca",
       "kind": "html",
       "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "",
-      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "was_tr": "Até a 0.1.63, o runner derrubava o processo no momento em que <code>main</code> retornava, então um servidor abria a porta e morria no mesmo tick. Isso falhava do pior jeito possível, que é em silêncio. <code>glyph run app.glyph --serve 4100</code> não imprimia nada, nem a linha dentro do callback de <code>listen</code>, e saía com 0. Nada no código parecia errado e a checagem de tipos passava. Um agente que esbarra nisso não tem erro para reportar nem motivo para achar que algo falhou."
+      "tr": "Até a 0.1.63, o runner derrubava o processo no momento em que <code>main</code> retornava, então um servidor abria a porta e morria no mesmo tick. Isso falhava em silêncio, que é o pior jeito de falhar. <code>glyph run app.glyph --serve 4100</code> não imprimia nada, nem a linha dentro do callback de <code>listen</code>, e saía com 0. Nada no código parecia errado e a checagem de tipos passava. Um agente que esbarra nisso não tem erro para reportar nem motivo para achar que algo falhou."
     },
     {
       "id": "h-80b986b7",
@@ -154,9 +152,7 @@
       "id": "h-adf63c7c",
       "kind": "html",
       "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "",
-      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "was_tr": "Duas coisas que vale saber. O <code>return 0</code> roda antes de o primeiro cliente se conectar: é o código com que o processo vai sair um dia, não uma afirmação sobre quando ele sai."
+      "tr": "O <code>return 0</code> roda antes de o primeiro cliente se conectar: é o código com que o processo vai sair um dia, não uma afirmação sobre quando ele sai."
     },
     {
       "id": "h-6cc8c511",
@@ -180,9 +176,7 @@
       "id": "h-896b814f",
       "kind": "html",
       "en": "A chat server",
-      "tr": "",
-      "was_en": "A real one",
-      "was_tr": "Um de verdade"
+      "tr": "Um servidor de chat"
     },
     {
       "id": "h-e196848d",
@@ -206,9 +200,7 @@
       "id": "h-e260de53",
       "kind": "html",
       "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
-      "tr": "",
-      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "was_tr": "O TCP não entrega mensagens, entrega bytes, então o final de um chunk normalmente é meia linha. Essa remontagem é uma função pura com os casos chatos escritos como exemplos em vez de provocados num socket:"
+      "tr": "O TCP não entrega mensagens, entrega bytes, então o final de um chunk normalmente é meia linha. Essa remontagem é uma função pura com os casos chatos escritos como exemplos:"
     },
     {
       "id": "h-02e0830c",
@@ -232,9 +224,7 @@
       "id": "h-7d0ac1d9",
       "kind": "html",
       "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
-      "tr": "",
-      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "was_tr": "É por isso que a lógica de reconexão, que é a parte difícil de acertar, é verificada por <code>@example</code> em vez de desconectando um cabo de rede:"
+      "tr": "É por isso que a lógica de reconexão, que é a parte difícil de acertar, é verificada por <code>@example</code>:"
     },
     {
       "id": "h-6cf75bd9",
@@ -288,9 +278,7 @@
       "id": "h-a62d3eb7",
       "kind": "html",
       "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
-      "tr": "",
-      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "was_tr": "Builtins do Node como <code>net</code> são imports comuns, e um programa que lança uma exceção durante o setup ainda termina, agora depois que o diagnóstico chegou a um stderr redirecionado em vez de possivelmente ser cortado pela saída."
+      "tr": "Builtins do Node como <code>net</code> são imports comuns, e um programa que lança uma exceção durante o setup ainda termina, agora depois que o diagnóstico chegou a um stderr redirecionado."
     },
     {
       "id": "h-1eb5debc",

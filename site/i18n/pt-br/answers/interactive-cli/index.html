@@ -1,7 +1,7 @@
 ---
 title: Posso escrever um programa em que alguém digita? · Glyph
 description: io.read_line retorna assim que uma linha chega, em vez de esperar o stdin fechar, então um REPL, um game loop ou um cliente de chat responde enquanto você digita.
-source_hash: e3726eb5da2a3849
+source_hash: 2a928e4ad9ab03bb
 prev: /answers/web-serving/ | &larr; Anterior | Posso servir uma página web, ou só uma API JSON?
 next: /answers/long-running/ | Próxima &rarr; | Posso escrever um servidor, ou o processo simplesmente termina?
 ---
@@ -74,13 +74,13 @@ next: /answers/long-running/ | Próxima &rarr; | Posso escrever um servidor, ou 
       <h2 class="ak-h" id="the-parts-that-bite-in-practice">O que pega na prática<a class="ak-anchor" href="#the-parts-that-bite-in-practice" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>CRLF</b>Um <code>\r</code> no final é removido, então um arquivo CRLF e um arquivo LF dão as mesmas linhas e você não fica depurando um caractere invisível numa entrada vinda do Windows.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Sem quebra de linha final</b>Uma entrada que termina sem quebra de linha final ainda devolve essa última linha uma vez antes do <code>None</code>, então a última linha de um arquivo sem quebra no final não some sem aviso.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Sem quebra de linha final</b>Uma entrada que termina sem quebra de linha final ainda devolve essa última linha uma vez antes do <code>None</code>.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>UTF-8 dividido</b>Um caractere UTF-8 multibyte dividido entre duas leituras fica guardado e é completado, em vez de virar caractere de substituição.</li>
       </ul>
 
       <h3 class="ak-h3" id="one-buffer"><code>read_line</code>, depois <code>read_to_string</code><a class="ak-anchor" href="#one-buffer" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>read_to_string</code> esvazia o mesmo buffer, então os dois se combinam: <code>read_line</code> para um cabeçalho e depois <code>read_to_string</code> para o corpo devolve o resto, nem uma segunda cópia nem uma string vazia. Chamado primeiro, ele continua retornando todo o stdin.
+        <code>read_to_string</code> esvazia o mesmo buffer, então os dois se combinam: <code>read_line</code> para um cabeçalho e depois <code>read_to_string</code> para o corpo devolve o resto. Chamado primeiro, ele continua retornando todo o stdin.
       </p>
       <div class="code">
         <span class="cap">Uma linha de cabeçalho, depois o corpo</span>

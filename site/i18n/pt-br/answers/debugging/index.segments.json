@@ -128,9 +128,7 @@
       "id": "h-6061ec48",
       "kind": "html",
       "en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript. There's no black box between your source and production.",
-      "tr": "",
-      "was_en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript, not a dialect. There's no black box between your source and production.",
-      "was_tr": "Então o pior caso (alguém de plantão que não conhece Glyph, às 3 da manhã) ainda está lendo TypeScript puro, não um dialeto. Não há caixa-preta entre o seu fonte e a produção."
+      "tr": "Então o pior caso (alguém de plantão que não conhece Glyph, às 3 da manhã) ainda está lendo TypeScript puro. Não há caixa-preta entre o seu fonte e a produção."
     },
     {
       "id": "h-a717c0e5",
@@ -142,9 +140,7 @@
       "id": "h-4e9b7075",
       "kind": "html",
       "en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>). The map names the <code>.glyph</code> file by its path from the map, <code>../src/main.glyph</code> for <code>dist/main.ts.map</code>.",
-      "tr": "",
-      "was_en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>).",
-      "was_tr": "Todo <code>.ts</code> emitido vem com um source map v3 padrão (<code>.ts.map</code>) ao lado, com um comentário <code>sourceMappingURL</code> e o seu fonte Glyph embutido (<code>sourcesContent</code>)."
+      "tr": "Todo <code>.ts</code> emitido vem com um source map v3 padrão (<code>.ts.map</code>) ao lado, com um comentário <code>sourceMappingURL</code> e o seu fonte Glyph embutido (<code>sourcesContent</code>). O map nomeia o arquivo <code>.glyph</code> pelo caminho a partir do map: <code>../src/main.glyph</code> para <code>dist/main.ts.map</code>."
     },
     {
       "id": "h-8723e53b",
@@ -156,9 +152,7 @@
       "id": "h-b2a4f0c7",
       "kind": "html",
       "en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line.",
-      "tr": "",
-      "was_en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line, not the generated one.",
-      "was_tr": "Qualquer coisa que consome source maps (Chrome DevTools, um debugger do Node, um rastreador de erros como o Sentry, o seu bundler) consegue encadear por ele e mostrar a linha do <code>.glyph</code>, não a gerada."
+      "tr": "Qualquer coisa que consome source maps (Chrome DevTools, um debugger do Node, um rastreador de erros como o Sentry, o seu bundler) consegue encadear por ele e mostrar a linha do <code>.glyph</code>."
     },
     {
       "id": "h-00ec273b",
@@ -218,9 +212,7 @@
       "id": "h-11a11821",
       "kind": "html",
       "en": "The run cache carries them, so a second run of unchanged sources says what the first one said, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
-      "tr": "",
-      "was_en": "The run cache carries them, so a second run of unchanged sources says what the first one said rather than falling silent, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
-      "was_tr": "O cache de execução guarda os diagnósticos, então uma segunda execução de fontes inalterados diz o que a primeira disse em vez de ficar em silêncio, e uma entrada de cache sem diagnósticos conta como miss e é reconstruída."
+      "tr": "O cache de execução guarda os diagnósticos, então uma segunda execução de fontes inalterados diz o que a primeira disse, e uma entrada de cache sem diagnósticos conta como miss e é reconstruída."
     },
     {
       "id": "h-c498308c",
@@ -244,9 +236,7 @@
       "id": "h-257fe7ac",
       "kind": "html",
       "en": "<b><code>glyph run</code> prints frames at the absolute <code>.glyph</code> path.</b><code>glyph run</code> runs Node with <code>--enable-source-maps</code>, so an uncaught throw prints <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. Node prints the absolute path it resolved, not one relative to your shell, and frames from the runtime and the run entrypoint have no <code>.glyph</code> behind them, so they print as they are.",
-      "tr": "",
-      "was_en": "<b><code>glyph run</code>'s own crash stack still shows <code>.ts</code> line numbers.</b><code>glyph run</code> executes via <code>tsx</code>, and <code>tsx</code> doesn't chain the source map through its own <code>.ts</code>&rarr;<code>.js</code> transform, so an uncaught throw during <code>glyph run</code> reports the generated line. Remapping that stack is a follow-up.",
-      "was_tr": "<b>O stack de crash do próprio <code>glyph run</code> ainda mostra números de linha do <code>.ts</code>.</b>O <code>glyph run</code> executa via <code>tsx</code>, e o <code>tsx</code> não encadeia o source map pela sua própria transformação <code>.ts</code>&rarr;<code>.js</code>, então um throw não capturado durante o <code>glyph run</code> informa a linha gerada. Remapear esse stack é um trabalho futuro."
+      "tr": "<b>O <code>glyph run</code> imprime frames com o caminho absoluto do <code>.glyph</code>.</b>O <code>glyph run</code> executa o Node com <code>--enable-source-maps</code>, então um throw não capturado imprime <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. O Node imprime o caminho absoluto que resolveu, não um relativo ao seu shell. Frames do runtime e do entrypoint de execução não têm <code>.glyph</code> por trás, então saem como estão."
     },
     {
       "id": "h-d5a381c9",
@@ -264,17 +254,13 @@
       "id": "h-4802cc15",
       "kind": "html",
       "en": "In a deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you page on maps back to <code>.glyph</code>.",
-      "tr": "",
-      "was_en": "It matters for the local <code>run</code> loop; in a real deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you actually page on maps back to <code>.glyph</code>.",
-      "was_tr": "Isso afeta o ciclo local do <code>run</code>; num deploy de verdade você faz <code>glyph build</code> para <code>.ts</code>, empacota com o seu toolchain normal e o <code>.ts.map</code> encadeia como sempre, então o stack de produção que dispara o alerta é mapeado de volta para <code>.glyph</code>."
+      "tr": "Num deploy você faz <code>glyph build</code> para <code>.ts</code>, empacota com o seu toolchain normal e o <code>.ts.map</code> encadeia como sempre, então o stack de produção que dispara o alerta é mapeado de volta para <code>.glyph</code>."
     },
     {
       "id": "h-2f174630",
       "kind": "html",
       "en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
-      "tr": "",
-      "was_en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision rather than an oversight. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
-      "was_tr": "Fazer ele sair com código diferente de zero quebraria árvores que hoje rodam bem, então isso é uma decisão em aberto, não um descuido. Se você quer que a saúde da árvore decida o exit code, use <code>glyph build</code>."
+      "tr": "Fazer ele sair com código diferente de zero quebraria árvores que hoje rodam bem, então isso é uma decisão em aberto. Se você quer que a saúde da árvore decida o exit code, use <code>glyph build</code>."
     },
     {
       "id": "h-b55f380c",
@@ -322,9 +308,7 @@
       "id": "h-9fc01b6c",
       "kind": "html",
       "en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>, and so does a <code>glyph run</code> crash stack.",
-      "tr": "",
-      "was_en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>.",
-      "was_tr": "A cadeia de source maps do seu toolchain de deploy chega ao <code>.glyph</code>."
+      "tr": "A cadeia de source maps do seu toolchain de deploy chega ao <code>.glyph</code>, e o stack de crash do <code>glyph run</code> também."
     },
     {
       "id": "h-b63a305d",
@@ -336,9 +320,7 @@
       "id": "h-337170fa",
       "kind": "html",
       "en": "A CI job that checks the chain end to end: the Vite dev server, a production bundle, and <code>glyph run</code>.",
-      "tr": "",
-      "was_en": "Remapping the <code>glyph run</code> crash stack itself (so the local run loop shows <code>.glyph</code> frames too).",
-      "was_tr": "Remapear o próprio stack de crash do <code>glyph run</code> (para que o ciclo local também mostre frames do <code>.glyph</code>)."
+      "tr": "Um job de CI que verifica a cadeia de ponta a ponta: o servidor de dev do Vite, um bundle de produção e o <code>glyph run</code>."
     },
     {
       "id": "h-eb0e2b45",

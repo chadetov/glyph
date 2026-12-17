@@ -1,7 +1,7 @@
 ---
 title: Como compartilho estado mutável entre funções? · Glyph
 description: O Glyph não tem variáveis globais mutáveis. Estado compartilhado mora num std/store: um const no nível do módulo cujos get, set e update são as únicas escritas, encontradas numa só busca.
-source_hash: 7601b7514d2c9de8
+source_hash: 01fba61f7f49edd3
 prev: /answers/react-not-yet/ | &larr; Anterior | O que o Glyph ainda não faz com React?
 next: /answers/language/ | Próxima &rarr; | É uma linguagem de verdade, ou um brinquedo cheio de buracos?
 ---
@@ -60,11 +60,11 @@ src/tasks.glyph:16:  tasks.update(fn(cur...
 
       <h2 class="ak-h" id="why-a-store-and-not-a-mutable-global">Por que um store, e não uma global mutável<a class="ak-anchor" href="#why-a-store-and-not-a-mutable-global" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        É uma escolha de design deliberada. O Glyph mantém <code>mut</code> restrito a atribuições locais e os bindings de módulo como <code>const</code>, porque um monte de globais graváveis espalhadas é exatamente o que torna o estado difícil de entender e difícil de <em>encontrar</em>.
+        É uma escolha de design deliberada. O Glyph mantém <code>mut</code> restrito a atribuições locais e os bindings de módulo como <code>const</code>, porque um monte de globais graváveis espalhadas é o que torna o estado difícil de entender e difícil de <em>encontrar</em>.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>O binding nunca se move</b>Um store não exige afrouxar nenhuma das duas regras: o binding <code>const s</code> é imutável, e o valor dentro dele só muda via <code>set</code>/<code>update</code>.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Uma biblioteca, não sintaxe</b>Assim o estado compartilhado chega como <strong>biblioteca, e não como sintaxe nova</strong> (sem tipos lineares, sem regras de mutação enfraquecidas), e a mutação fica num único lugar auditado em vez de espalhada pelo programa.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Uma biblioteca, não sintaxe</b>Assim o estado compartilhado chega como uma <strong>biblioteca</strong>, e a mutação fica num único lugar auditado.</li>
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
         Um ponto de atenção, que o TypeScript também tem: uma coleção vazia não consegue inferir o tipo dos elementos, então inicialize com um argumento de tipo explícito: <code>create&lt;Array&lt;Task&gt;&gt;([])</code>. Um store escalar (<code>create(0)</code>) infere sem problema.

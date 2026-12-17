@@ -1,7 +1,7 @@
 ---
 title: Glyph e Effect · uma biblioteca e uma linguagem comparadas · Glyph
 description: Effect é uma biblioteca TypeScript com erros tipados e um ecossistema grande; Glyph é uma linguagem que compila para TypeScript. O que cada um faz melhor, com código.
-source_hash: f62ac4a8fc9859e6
+source_hash: 031a8860edb75775
 next_steps: |
   Por onde seguir
   Recomendado | /catches/ | catches | O que o Glyph recusa | Cada caso, verificado com <code>tsc --strict</code> e com o Glyph. | Ver o que ele detecta
@@ -113,7 +113,7 @@ pub fn quiet() -&gt; number {
       <div class="detail">
         <h2 class="block-label">O que o Glyph faz e uma biblioteca não consegue</h2>
         <p>
-          Uma linguagem decide o que pode ser escrito. O Glyph não tem <code>any</code>, nem cast, nem asserção de não nulo, nem comentário que silencia um erro, e todo <code>match</code> sobre uma union precisa cobrir todos os casos. Records e unions carregam uma checagem de runtime gerada a partir da declaração, então <code>json.parse&lt;User&gt;(body)</code> valida. O Schema do Effect também deriva um tipo de uma única descrição (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> na <a href="https://effect.website/docs/schema/introduction/">introdução dele</a>), então ali o tipo e o validador também não se desencontram; a diferença é que nada no TypeScript obriga uma base de código a usá-lo. O compilador também responde perguntas sobre um programa para um agente, como o que uma mudança vai quebrar, <a href="/agents/">via MCP ou pela linha de comando</a>.
+          Uma linguagem decide o que pode ser escrito. O Glyph não tem <code>any</code>, nem cast, nem asserção de não nulo, nem comentário que silencia um erro, e todo <code>match</code> sobre uma union precisa cobrir todos os casos. Records e unions carregam uma checagem de runtime gerada a partir da declaração, então <code>json.parse&lt;User&gt;(body)</code> valida. O Schema do Effect também deriva um tipo de uma única descrição (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> na <a href="https://effect.website/docs/schema/introduction/">introdução dele</a>), então ali o tipo e o validador também andam juntos. A diferença é que nada no TypeScript obriga uma base de código a usá-lo. O compilador também responde perguntas sobre um programa para um agente, como o que uma mudança vai quebrar, <a href="/agents/">via MCP ou pela linha de comando</a>.
         </p>
         <p>
           Esta página não testou o uso do Effect dentro de um módulo Glyph, então não afirma nada sobre combinar os dois.

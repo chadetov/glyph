@@ -56,9 +56,7 @@
       "id": "h-d02b992b",
       "kind": "html",
       "en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition without an index or a language server.",
-      "tr": "",
-      "was_en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition, always, with no index, no language server, and no luck required.",
-      "was_tr": "<strong>Um nome, um lugar.</strong> Todo símbolo tem exatamente uma forma sintática no ponto onde é declarado, então um <code>grep</code> simples encontra a definição, sempre, sem índice, sem language server e sem depender de sorte."
+      "tr": "<strong>Um nome, um lugar.</strong> Todo símbolo tem exatamente uma forma sintática no ponto onde é declarado, então um <code>grep</code> simples encontra a definição sem índice nem language server."
     },
     {
       "id": "h-e3252323",
@@ -154,9 +152,7 @@
       "id": "h-ce8a008e",
       "kind": "html",
       "en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything lives.",
-      "tr": "",
-      "was_en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything actually lives.",
-      "was_tr": "A linguagem oferece meia dúzia de jeitos de espalhar um símbolo por vários lugares: overloads dividem uma função em várias assinaturas, decorators a embrulham em outra coisa, o merging de <code>namespace</code> e <code>interface</code> espalha um tipo por vários arquivos, <code>declare module</code> estende código que não é seu, e arquivos barrel <code>index.ts</code> re-exportam tudo, então o caminho de onde você importa não é onde algo de fato está."
+      "tr": "A linguagem oferece meia dúzia de jeitos de espalhar um símbolo por vários lugares: overloads dividem uma função em várias assinaturas, decorators a embrulham em outra coisa, o merging de <code>namespace</code> e <code>interface</code> espalha um tipo por vários arquivos, <code>declare module</code> estende código que não é seu, e arquivos barrel <code>index.ts</code> re-exportam tudo, então o caminho de onde você importa não é onde algo está."
     },
     {
       "id": "h-58f30961",
@@ -168,9 +164,7 @@
       "id": "h-b5393079",
       "kind": "html",
       "en": "Glyph removes them, so search in Glyph is reliable.",
-      "tr": "",
-      "was_en": "Glyph removes them. The result is a language where search is a reliable primitive, not a heuristic.",
-      "was_tr": "O Glyph remove todas elas. O resultado é uma linguagem em que a busca é uma primitiva confiável, não uma heurística."
+      "tr": "O Glyph remove todas elas, então a busca em Glyph é confiável."
     },
     {
       "id": "h-e0bad820",
@@ -218,9 +212,7 @@
       "id": "h-5afb7456",
       "kind": "html",
       "en": "So an import names the module the symbol lives in: the path <em>is</em> the address.",
-      "tr": "",
-      "was_en": "So an import names the module the symbol actually lives in: the path <em>is</em> the address.",
-      "was_tr": "Então um import nomeia o módulo onde o símbolo de fato mora: o caminho <em>é</em> o endereço."
+      "tr": "Então um import nomeia o módulo onde o símbolo mora: o caminho <em>é</em> o endereço."
     },
     {
       "id": "h-6c9d2ede",
@@ -250,25 +242,19 @@
       "id": "h-42629f63",
       "kind": "html",
       "en": "Greppability covers <em>effects</em> as well as definitions. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "tr": "",
-      "was_en": "Greppability isn't only about finding definitions, it's about finding <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "was_tr": "Buscabilidade não é só achar definições, é achar <em>efeitos</em>. Estado compartilhado vive em um <code>std/store</code>, e toda mudança nele é uma chamada literal a <code>.set(</code> ou <code>.update(</code>."
+      "tr": "A buscabilidade cobre <em>efeitos</em>, além de definições. Estado compartilhado vive em um <code>std/store</code>, e toda mudança nele é uma chamada literal a <code>.set(</code> ou <code>.update(</code>."
     },
     {
       "id": "h-4d7f59ac",
       "kind": "html",
       "en": "So one search enumerates the entire write-surface of a piece of state.",
-      "tr": "",
-      "was_en": "So one search enumerates the entire write-surface of a piece of state, instead of hunting for assignments scattered through the file.",
-      "was_tr": "Então uma busca lista toda a superfície de escrita de um pedaço de estado, em vez de você caçar atribuições espalhadas pelo arquivo."
+      "tr": "Então uma busca lista toda a superfície de escrita de um pedaço de estado."
     },
     {
       "id": "h-bc878410",
       "kind": "html",
       "en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer.",
-      "tr": "",
-      "was_en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer, not a lead.",
-      "was_tr": "Um codebase é buscável quando o <strong>texto diz a verdade sobre a estrutura.</strong> Cada restrição aqui (uma forma por nome, sem re-exports, sem merging) existe para que uma busca devolva a resposta, não uma pista."
+      "tr": "Um codebase é buscável quando o <strong>texto diz a verdade sobre a estrutura.</strong> Cada restrição aqui (uma forma por nome, sem re-exports, sem merging) existe para que uma busca devolva a resposta."
     },
     {
       "id": "h-71727b66",
@@ -280,17 +266,13 @@
       "id": "h-070e1cdf",
       "kind": "html",
       "en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were looking for, and how many steps does it take an agent to reach a definition?",
-      "tr": "",
-      "was_en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were actually looking for, and how many steps does it take an agent to reach a definition?",
-      "was_tr": "A versão mensurável dessa afirmação é a precisão: para um dado símbolo, que fração dos resultados de um grep simples é aquilo que você estava procurando, e quantos passos um agente leva para chegar a uma definição?"
+      "tr": "A versão mensurável dessa afirmação é a precisão: para um dado símbolo, que fração dos resultados de um grep simples é aquilo que você estava procurando, e quantos passos um agente leva para chegar a uma definição?"
     },
     {
       "id": "h-ca24877a",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a Glyph codebase to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder, it fills in with real numbers once there's a real codebase to measure.",
-      "was_tr": "O Glyph ainda não está em uso no mundo real, então o gráfico abaixo é um placeholder; ele vai ser preenchido com números reais quando houver um codebase real para medir."
+      "tr": "O Glyph ainda não está em uso em produção, então o gráfico abaixo é um placeholder até que haja um codebase Glyph para medir."
     },
     {
       "id": "h-22a29cf4",
@@ -326,17 +308,13 @@
       "id": "h-3d23e2d3",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish grep precision and steps-to-definition here once a Glyph codebase in production use exists, whatever the numbers turn out to be.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as one exists, and publish the numbers here whatever they turn out to be.",
-      "was_tr": "<span class=\"h\">Ainda não medido</span> Vamos reportar a precisão do grep e os passos até a definição em um codebase Glyph real assim que existir um, e publicar os números aqui, sejam eles quais forem."
+      "tr": "<span class=\"h\">Ainda não medido</span> Vamos publicar aqui a precisão do grep e os passos até a definição quando existir um codebase Glyph em uso em produção, sejam quais forem os números."
     },
     {
       "id": "h-2b022bd6",
       "kind": "html",
       "en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate the repo by reading it.",
-      "tr": "",
-      "was_en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate by reading, the way the repo actually is.",
-      "was_tr": "O ganho cresce com a escala e com a autonomia. Uma pessoa aprende os esconderijos de um codebase; um agente começando do zero não. A buscabilidade é o que permite a uma ferramenta (ou a alguém novo no time) navegar lendo, do jeito que o repositório realmente é."
+      "tr": "O ganho cresce com a escala e com a autonomia. Uma pessoa aprende os esconderijos de um codebase; um agente começando do zero não. A buscabilidade é o que permite a uma ferramenta (ou a alguém novo no time) navegar pelo repositório lendo-o."
     },
     {
       "id": "h-1ee9e785",

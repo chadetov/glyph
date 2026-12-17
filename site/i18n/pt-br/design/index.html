@@ -1,7 +1,7 @@
 ---
 title: Design · os quatro pilares e as decisões · Glyph
 description: O raciocínio por trás do design do Glyph: quatro pilares contra os quais toda decisão é testada, as decisões numeradas da especificação e o que a linguagem deixa de fora de propósito.
-source_hash: 017db33e53c56cd0
+source_hash: d846f59b9719e011
 next_steps: |
   Por onde seguir
   Recomendado | https://github.com/chadetov/glyph/blob/main/docs/language/spec.md | spec | Leia a especificação | Cada decisão numerada, cada uma terminando com o pilar a que serve. | Abrir a especificação
@@ -12,7 +12,7 @@ next_steps: |
       <h1 class="q-title">Quatro pilares, e um registro de decisão para cada regra</h1>
 
       <p class="short-answer">
-        Toda regra do Glyph é testada contra quatro propriedades, e cada regra é uma decisão numerada na especificação, com o pilar a que serve. Os pilares são propriedades da linguagem, não da configuração de um projeto, então um agente que abre uma base de código Glyph desconhecida pode contar com eles sem antes descobrir quais configurações ela escolheu.
+        Toda regra do Glyph é testada contra quatro propriedades, e cada regra é uma decisão numerada na especificação, com o pilar a que serve. Os pilares são propriedades da linguagem. Um agente que abre uma base de código Glyph desconhecida pode contar com eles sem antes verificar quais configurações o projeto escolheu.
       </p>
 
       <div class="detail">
@@ -23,10 +23,10 @@ next_steps: |
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/pillars/verifiability/"><span class="n">Pilar 01</span><span class="q">Verificabilidade</span><p>Não existe <code>any</code> nem <code>as</code> que você possa escrever; <code>match</code> precisa cobrir todos os casos; e seus tipos record e union geram validadores estritos em tempo de execução, então um valor de fronteira é verificado, não presumido. Uma camada estrita sobre o <code>tsc</code> que não pode ser desligada. Muitos erros que o <code>tsc --strict</code> aceita não compilam aqui; os que ainda compilam estão listados em <a href="/catches/#not-yet">ainda não detectados</a>.</p></a>
+        <a class="a-card" href="/pillars/verifiability/"><span class="n">Pilar 01</span><span class="q">Verificabilidade</span><p>Não existe <code>any</code> nem <code>as</code>. Um <code>match</code> precisa cobrir todos os casos. Tipos record e union geram validadores estritos em tempo de execução, então um valor é verificado quando cruza uma fronteira. As verificações rodam por cima do <code>tsc</code> e não podem ser desligadas. Muitos erros que o <code>tsc --strict</code> aceita não compilam aqui; os que ainda compilam estão listados em <a href="/catches/#not-yet">ainda não detectados</a>.</p></a>
         <a class="a-card" href="/pillars/greppability/"><span class="n">Pilar 02</span><span class="q">Buscabilidade</span><p>Um nome, um lugar. Todo símbolo tem exatamente uma forma sintática na sua declaração, sem overloads, decorators, <code>this</code> implícito nem merge de namespaces. <code>grep "fn parseUser"</code> encontra a definição.</p></a>
-        <a class="a-card" href="/pillars/abstraction/"><span class="n">Pilar 03</span><span class="q">Abstração</span><p>Diga o que você quer dizer: pattern matching em vez de escadas de switch, <code>Result</code> em vez de exceções lançadas, records nomeados em vez de tuplas, a partir de um núcleo pequeno e ortogonal em vez das camadas acumuladas do TypeScript.</p></a>
-        <a class="a-card" href="/pillars/diff-stability/"><span class="n">Pilar 04</span><span class="q">Estabilidade dos diffs</span><p>Uma mudança de uma linha é um diff de uma linha. Um layout canônico: uma lista fica numa linha enquanto couber e com um elemento por linha quando não couber, nunca reagrupada, com vírgulas finais, sem barrel files e sem opções, então o mesmo código é impresso do mesmo jeito em todo projeto. Quem revisa lê a mudança, não o ruído.</p></a>
+        <a class="a-card" href="/pillars/abstraction/"><span class="n">Pilar 03</span><span class="q">Abstração</span><p>Diga o que você quer dizer: pattern matching em vez de escadas de switch, <code>Result</code> em vez de exceções lançadas, records nomeados em vez de tuplas. O núcleo é pequeno e ortogonal.</p></a>
+        <a class="a-card" href="/pillars/diff-stability/"><span class="n">Pilar 04</span><span class="q">Estabilidade dos diffs</span><p>Uma mudança de uma linha é um diff de uma linha. Há um layout canônico: uma lista fica numa linha enquanto couber e fica com um elemento por linha quando não couber. Vírgulas finais são obrigatórias, e não há barrel files nem opções de formatação. O mesmo código é impresso do mesmo jeito em todo projeto.</p></a>
       </div>
 
       <div class="detail">
@@ -52,7 +52,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label">O que fica de fora de propósito</h2>
         <p>
-          O <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">manifesto</a> expõe a posição, e a versão curta é que cada restrição justifica seu lugar diante de um pilar. O Glyph não tem <code>if</code>/<code>else</code> (<code>match</code> é a única condicional), nem classes, nem overloads ou decorators, nem casts, nem <code>any</code>, nem imports relativos, nem opções de formatação. Também não é configurável: um formatador, uma resolução de módulos, um nível de rigor. Restrições incômodas ganham documentação, não uma regra mais frouxa.
+          O <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">manifesto</a> expõe a posição: cada restrição justifica seu lugar diante de um pilar. O Glyph não tem <code>if</code>/<code>else</code> (<code>match</code> é a única condicional), nem classes, nem overloads ou decorators, nem casts, nem <code>any</code>, nem imports relativos, nem opções de formatação. Também não é configurável: um formatador, uma resolução de módulos, um nível de rigor. Quando uma restrição incomoda, a resposta é documentação, e a regra fica.
         </p>
 
         <h2 class="block-label">Comparações</h2>
@@ -71,6 +71,6 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          A hipótese por trás de tudo isso, que ainda não é um resultado: um agente com a mesma tarefa produz código correto com mais confiabilidade em Glyph do que em TypeScript, e quem revisa gasta menos tempo para confirmar. Esse estudo ainda não foi feito, então este site não coloca número nisso. <a href="/benchmarks/">Benchmarks</a> diz o que já foi medido.
+          A hipótese por trás de tudo isso: um agente com a mesma tarefa produz código correto com mais confiabilidade em Glyph do que em TypeScript, e quem revisa gasta menos tempo para confirmar. Esse estudo ainda não foi feito, então este site não coloca número nisso. <a href="/benchmarks/">Benchmarks</a> diz o que já foi medido.
         </p>
       </div>

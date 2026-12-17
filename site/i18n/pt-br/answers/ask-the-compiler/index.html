@@ -1,7 +1,7 @@
 ---
 title: Meu agente pode consultar o compilador sobre um símbolo antes? · Glyph
 description: O glyph_symbol responde em uma chamada: as variantes de uma union, os campos de um record, a assinatura de uma função e se um match sobre ele precisa ser exaustivo.
-source_hash: 25e38f233452ee36
+source_hash: 7d2dc97e2da99cb3
 prev: /answers/impact/ | &larr; Anterior | O compilador consegue me dizer o que uma mudança vai quebrar antes de eu fazê-la?
 next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o compilador diz ao meu agente como consertar?
 ---
@@ -73,7 +73,7 @@ next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o comp
       <p class="ak-lede">
         Resumido: a resposta também traz <code>generics</code>, <code>parameters</code>, <code>returns</code>, <code>members</code>, <code>literals</code>, <code>owner</code>, <code>async</code> e <code>examples</code>. Cada um deles é um par.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Uma chave só é null junto com uma frase <code>&lt;key&gt;_absent</code> dizendo por quê, então um agente nunca precisa adivinhar se uma resposta ausente significa que o símbolo não tem aquilo ou que a ferramenta não olhou.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Uma chave só é null junto com uma frase <code>&lt;key&gt;_absent</code> dizendo por quê, então um agente consegue saber se uma resposta ausente significa que o símbolo não tem aquilo ou que a ferramenta não olhou.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">um const sem anotação</span></summary><div class="body">
         <p>
           Um <code>const</code> sem anotação informa o tipo do seu inicializador, que é o tipo contra o qual todo uso do nome é verificado. Quando o verificador não consegue tipar o inicializador (um valor npm, um resultado de <code>extern_ts</code>), a chave é null e o motivo diz isso.
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o comp
           Cada lado é um <code>module::name</code> ou um tipo escrito em Glyph, lido no escopo do arquivo que você indicar, e o veredito diz qual de três coisas aconteceu.
         </p>
         <p>
-          A palavra é <code>COMPATIBLE</code>, não <code>SAFE</code>, e a diferença vale uma frase. <code>SAFE</code> é a palavra do <code>glyph_impact</code>, e significa que um local específico continua correto depois de uma edição específica. Esta resposta é sobre dois tipos, sem local nem edição na pergunta. O terceiro veredito é <code>UNDETERMINED</code>, dado sempre que nenhuma regra cobre o par. Uma função que retorna <code>void</code> onde se declara uma que retorna um valor volta assim, porque a relação ignora um retorno <code>void</code>. O silêncio dela ali não é uma aceitação, e a ferramenta não vai relatá-lo como uma. Fora isso, desde a 0.1.185 dois tipos de função são comparados por inteiro: pelo tipo, pela aridade, por cada parâmetro e pelo retorno.
+          O veredito se chama <code>COMPATIBLE</code> porque <code>SAFE</code> já quer dizer outra coisa. <code>SAFE</code> é a palavra do <code>glyph_impact</code>, e significa que um local específico continua correto depois de uma edição específica. Esta resposta é sobre dois tipos, sem local nem edição na pergunta. O terceiro veredito é <code>UNDETERMINED</code>, dado sempre que nenhuma regra cobre o par. Uma função que retorna <code>void</code> onde se declara uma que retorna um valor volta assim, porque a relação ignora um retorno <code>void</code>. Fora isso, desde a 0.1.185 dois tipos de função são comparados por inteiro: pelo tipo, pela aridade, por cada parâmetro e pelo retorno.
         </p>
       </div></details>
 
@@ -170,12 +170,12 @@ next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o comp
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">A outra direção: do que isto depende, e o que aquele módulo me oferece<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Um agente prestes a escrever um import pode perguntar o que há do outro lado em vez de abrir o arquivo.
+        Um agente prestes a escrever um import pode perguntar ao compilador o que há do outro lado.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b>O <code>glyph_references</code> responde quem usa um símbolo.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b>O <code>glyph_dependencies</code> são as mesmas tabelas lidas pela outra ponta: do que uma declaração depende, todas as declarações que o código dela cita, divididas em <code>CALLS</code>, <code>REFERENCES</code> e <code>FIELD_ACCESS</code>, cada aresta trazendo as duas pontas e onde está.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b>O <code>glyph_exports</code> responde o que um módulo deixa visível para quem o importa, a partir da própria consulta de exports do compilador e não de uma varredura: toda declaração <code>pub</code> e toda variante que uma union <code>pub</code> expõe, cada uma como uma entrada com sua identidade, tipo de declaração e assinatura.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b>O <code>glyph_exports</code> responde o que um módulo deixa visível para quem o importa, a partir da própria consulta de exports do compilador: toda declaração <code>pub</code> e toda variante que uma union <code>pub</code> expõe, cada uma como uma entrada com sua identidade, tipo de declaração e assinatura.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">o bug do PROVED que o espelho pegou</span></summary><div class="body">
         <p>
@@ -206,7 +206,7 @@ next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o comp
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph_symbol</code> responde por identidade ou por posição, e todo fato que ele não tem é null ao lado da frase dizendo por quê.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A identidade chega à stdlib: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>A identidade chega à stdlib: o <code>Result</code> do prelude é <code>std/result::Result</code>, que é o módulo em que o resolver o registra e o módulo de onde o emissor escreve o import, então <code>glyph query symbol --entity std/result::Result</code> responde com <code>Ok(T)</code> e <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista a interface, e um <code>E0200</code> sobre ele traz essa identidade em <code>cause</code>. Não há código Glyph por trás, então <code>path</code> e <code>range</code> são null com esse motivo, em vez de ausentes.</p>
+                <p>A identidade chega à stdlib: o <code>Result</code> do prelude é <code>std/result::Result</code>, que é o módulo em que o resolver o registra e o módulo de onde o emissor escreve o import, então <code>glyph query symbol --entity std/result::Result</code> responde com <code>Ok(T)</code> e <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista a interface, e um <code>E0200</code> sobre ele traz essa identidade em <code>cause</code>. Não há código Glyph por trás, então <code>path</code> e <code>range</code> são null, com esse motivo.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O hover responde em quatorze de quatorze posições testadas</span></span>
@@ -229,10 +229,10 @@ next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o comp
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Onde para</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Nenhuma ferramenta aqui escreve: sem rename, sem edição aplicada.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O <code>glyph_signatures</code> não compara métodos embutidos como <code>s.trim()</code>; em vez disso, ele os conta.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O <code>glyph_signatures</code> conta métodos embutidos como <code>s.trim()</code> sem compará-los.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O lado da escrita é o <code>glyph fix</code>, e ele repara três coisas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O lado da escrita é o <code>glyph fix</code> na linha de comando, e ele repara três coisas, não qualquer coisa que você peça: imports não usados, a cabeça de um braço para a qual o verificador tem exatamente uma sugestão, e um nome de campo a um caractere de exatamente um campo declarado.</p>
+                <p>O lado da escrita é o <code>glyph fix</code> na linha de comando, e ele repara três coisas: imports não usados, a cabeça de um braço para a qual o verificador tem exatamente uma sugestão, e um nome de campo a um caractere de exatamente um campo declarado.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Alguns exports da stdlib respondem <code>kind: null</code></span></span>
@@ -242,7 +242,7 @@ next: /answers/repair-protocol/ | Próxima &rarr; | Quando o build falha, o comp
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O <code>glyph_diagnostics</code> pula três verificações que o <code>glyph check</code> faz, e as nomeia em <code>not_run</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O <code>glyph_diagnostics</code> pula três verificações que o <code>glyph check</code> faz: o <code>tsc</code>, a verificação <code>E0104</code> de um import que não aponta para nenhum módulo, que precisa da visão que o build tem de <code>node_modules</code>, e o <code>E0400</code> para um <code>@example</code> que falha, que precisa rodar o projeto gerado. Ele nomeia as três em <code>not_run</code> em vez de responder como se as tivesse feito.</p>
+                <p>O <code>glyph_diagnostics</code> pula três verificações que o <code>glyph check</code> faz: o <code>tsc</code>, a verificação <code>E0104</code> de um import que não aponta para nenhum módulo, que precisa da visão que o build tem de <code>node_modules</code>, e o <code>E0400</code> para um <code>@example</code> que falha, que precisa rodar o projeto gerado. Ele nomeia as três em <code>not_run</code>.</p>
               </div></details>
             </li>
           </ul>

@@ -140,7 +140,7 @@
       "id": "h-a932e6a3",
       "kind": "html",
       "en": "Until recently, the answer was \"written by hand, and yes.\"",
-      "tr": "",
+      "tr": "直到不久前，答案还是“手写的，而且确实过时了”。",
       "was_en": "The question is not rhetorical, because the honest answer used to be \"written by hand, and yes.\"",
       "was_tr": "这个问题并非只是设问，因为以前如实的回答是“手写的，而且确实过时了”。"
     },
@@ -232,7 +232,7 @@
       "id": "h-9756011c",
       "kind": "html",
       "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "",
+      "tr": "这些导出分为三类：155 个签名在每个位置都有建模；58 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；154 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。",
       "was_en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
       "was_tr": "这些导出分为三类，而不是两类：155 个签名在每个位置都有建模；58 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；154 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。"
     },
@@ -246,7 +246,7 @@
       "id": "h-6aa53742",
       "kind": "html",
       "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "",
+      "tr": "之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>\"duplicate_numbers\": [43]</code>。它会报告冲突，大家正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 80 项决策，编号在 D1 到 D100 之间。",
       "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
       "was_tr": "之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>\"duplicate_numbers\": [43]</code>。它报告冲突而不是自动去重，大家也正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 80 项决策，从 D1 到 D100。"
     },
@@ -266,7 +266,7 @@
       "id": "h-777c0f0b",
       "kind": "html",
       "en": "An agent learning what a rule refuses is the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
-      "tr": "",
+      "tr": "想了解某条规则会拒绝什么的智能体，正是这份语料库所针对的读者，所以它现在可以回答，每个案例都在你询问时编译，旁边的诊断就是本编译器给出的。",
       "was_en": "An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.",
       "was_tr": "而一个想了解某条规则会拒绝什么的智能体，正是这份语料库所针对的读者，所以它现在可以直接回答，每个案例都在你询问时现场编译，旁边的诊断就是本编译器给出的。"
     },
@@ -286,7 +286,7 @@
       "id": "h-18862628",
       "kind": "html",
       "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "",
+      "tr": "不指定错误码时，0.1.229 列出覆盖 97 个错误码中 65 个的 172 个案例，并列出没有案例的 32 个。另一个语料库 <code>catches/</code> 把一个被 <code>tsc --strict</code> 接受的程序和拒绝它的 Glyph 程序配成一对，有对应案例时也会在同一个答案中返回。两个语料库都直接从目录嵌入，所以在任一个中新增的案例都会出现在答案中，不需要记得再改第二处。",
       "was_en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
       "was_tr": "不指定错误码时，0.1.229 列出覆盖 97 个错误码中 65 个的 172 个案例，并列出没有案例的 32 个，而不是让你从返回结果中推断覆盖范围。另一个语料库 <code>catches/</code> 把一个被 <code>tsc --strict</code> 接受的程序和拒绝它的 Glyph 程序配成一对，有对应案例时也会在同一个答案中返回。两个语料库都直接从目录嵌入，所以在任一个中新增的案例都会出现在答案中，不需要记得再改第二处。"
     },
@@ -336,7 +336,7 @@
       "id": "h-2a88b066",
       "kind": "html",
       "en": "Compiling the documents found two things that reading them had missed. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
-      "tr": "",
+      "tr": "编译这些文档发现了两个光靠阅读漏掉的问题。一个行内的三个反引号被当成了代码块的开头，于是 250 行被算作一个片段，里面的内容都没有被检查。另外，标准库参考中一个完整的服务器示例调用了 <code>http.serve</code>，而 <code>std/http</code> 并没有导出它。那个函数叫 <code>listen</code>。",
       "was_en": "Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called <code>http.serve</code>, which <code>std/http</code> does not export. The function is <code>listen</code>.",
       "was_tr": "编译这些文档发现了两个光靠阅读永远发现不了的问题。一个行内的三个反引号被当成了代码块的开头，于是 250 行被算作一个片段，里面的内容都没有被检查。另外，标准库参考中一个完整的服务器示例调用了 <code>http.serve</code>，而 <code>std/http</code> 并没有导出它，那个函数叫 <code>listen</code>。"
     },
@@ -356,7 +356,7 @@
       "id": "h-068d0059",
       "kind": "html",
       "en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away.",
-      "tr": "",
+      "tr": "什么都没有删。以前的文字原样保留，按工具名索引，发布在 <code>glyph llms --json</code> 中，所以调用时需要的约定在描述里，其余部分只需一条命令就能拿到。",
       "was_en": "Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside <code>glyph llms --json</code>, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.",
       "was_tr": "什么都没有删。以前的文字原样保留，按工具名索引，发布在 <code>glyph llms --json</code> 中，所以调用时需要的约定在描述里，其余部分只需一条命令就能拿到，而不是出现在每个会话的第一个回复中。"
     },
@@ -478,7 +478,7 @@
       "id": "h-21220580",
       "kind": "html",
       "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.",
-      "tr": "",
+      "tr": "在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。",
       "was_en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
       "was_tr": "在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们，而不是编造一个。"
     },
@@ -504,7 +504,7 @@
       "id": "h-8ba5c2ac",
       "kind": "html",
       "en": "The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.",
-      "tr": "",
+      "tr": "这份文档是你获取的一个快照。它上面没有检索层、向量嵌入或对话界面。",
       "was_en": "And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.",
       "was_tr": "另外，这份文档是你获取的一个快照，而不是一项服务：它没有检索层，没有向量嵌入，也没有基于它的对话界面。"
     }

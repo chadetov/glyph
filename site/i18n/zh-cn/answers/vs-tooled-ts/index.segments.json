@@ -170,7 +170,7 @@
       "id": "h-c6656970",
       "kind": "html",
       "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "",
+      "tr": "你的 eslint 配置只保护智能体<em>经过</em>它的代码，而智能体可以写 <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code>，或者忘了 <code>.exhaustive()</code>，代码照样能编译、照样能合并。",
       "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
       "was_tr": "你的 eslint 配置只保护智能体<em>经过</em>它的代码，而智能体可以写 <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code>，或者干脆忘了 <code>.exhaustive()</code>，代码照样能编译、照样能合并。"
     },
@@ -196,7 +196,7 @@
       "id": "h-5e82ff31",
       "kind": "html",
       "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "",
+      "tr": "<b>偏差从哪里来</b>保持它们一致，正是智能体引入偏差的地方：它在类型里改了字段名，却没改 schema，两者仍然都能编译。",
       "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
       "was_tr": "<b>偏差从哪里来</b>保持它们一致，恰恰是智能体引入偏差的地方：它在类型里改了字段名，却没改 schema，两者仍然都能编译。"
     },

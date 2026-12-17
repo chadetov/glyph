@@ -1,7 +1,7 @@
 ---
 title: 解析失败时，我能知道原因吗？ · Glyph
 description: 解析失败时会指出字段、说明值违反了哪条规则、引用它违反的 where 谓词，并给问题加上一个可以用来分支处理的错误码。
-source_hash: 1386cb6b958a72af
+source_hash: ae40d0adf93c29b0
 prev: /answers/early-errors/ | &larr; 上一篇 | 为什么 Glyph 能发现 tsc 能发现的问题，而且更早？
 next: /answers/debugging/ | 下一篇 &rarr; | 凌晨 3 点在生产环境出问题时，值班的人会看到什么？
 ---
@@ -72,7 +72,7 @@ type        []            expected Signup (an object), got an array</pre>
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">这个问题是在哪里出现的</span></summary><div class="body">
         <p>
-          用 Glyph 构建一个认证 API 时正好遇到了这种情况。一个完全没有 <code>password</code> 键的注册请求返回了 <code>weak_password</code>，因为缺失和过短产生的是同一个字符串。
+          用 Glyph 构建一个认证 API 时就遇到了这种情况。一个完全没有 <code>password</code> 键的注册请求返回了 <code>weak_password</code>，因为缺失和过短产生的是同一个字符串。
         </p>
       </div></details>
 
@@ -138,7 +138,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">模块自己声明的名为 <code>Issue</code> 的类型，会在命名它的那一行被拒绝</span><span class="chip code">E0110</span><span class="chip since">自 0.1.60 起</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>以前，一个模块如果自己声明了名为 <code>Issue</code> 的类型，会在生成的文件里遮蔽 prelude 中的那个，导致该模块的每个描述符都失效；从 0.1.60 开始，这样的声明会在命名该类型的那一行报 <code>E0110</code>，所以你能知道问题出在哪，而不是去读一条关于生成代码的 <code>tsc</code> 错误。</p>
+                <p>以前，一个模块如果自己声明了名为 <code>Issue</code> 的类型，会在生成的文件里遮蔽 prelude 中的那个，导致该模块的每个描述符都失效；从 0.1.60 开始，这样的声明会在命名该类型的那一行报 <code>E0110</code>，所以你能知道问题出在哪。</p>
               </div></details>
             </li>
           </ul>

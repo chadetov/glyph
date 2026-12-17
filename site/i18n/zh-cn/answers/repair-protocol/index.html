@@ -1,7 +1,7 @@
 ---
 title: 编译器会告诉智能体怎么修吗？ · Glyph
 description: 每条诊断都带有相关类型、出错的符号和合法的替代写法，编译器能自行确定的修复由 glyph fix 直接写入。
-source_hash: 37346a8df9ab464e
+source_hash: 3198dfa6c2e0c222
 prev: /answers/ask-the-compiler/ | &larr; 上一篇 | 我的智能体能在写代码之前问编译器某个符号是什么吗？
 next: /answers/generated-docs/ | 下一篇 &rarr; | 智能体读的文档是生成的，还是手写的、已经过时的？
 ---
@@ -88,7 +88,7 @@ next: /answers/generated-docs/ | 下一篇 &rarr; | 智能体读的文档是生�
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>constraints</code></b><code>constraints</code> 不是修复方案。每一条都是编译器已经在强制执行的东西，把它写出来，是为了让满足诊断的编辑不会破坏诊断背后的保证。</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b><code>symbols</code></b><code>symbols</code> 是诊断中提到的每个符号的 <code>glyph_symbol</code> 答案，所以智能体的下一次编辑不需要再调用一次。</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>每个键总是存在。编译器不掌握的事实会以显式的 <code>null</code> 出现，而不会缺少这个键，所以“缺失”在每个错误码上、在命令行和 MCP 两种方式上都只有一种写法。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>每个键总是存在。编译器不掌握的事实会以显式的 <code>null</code> 出现，所以“缺失”在每个错误码上、在命令行和 MCP 两种方式上都只有一种写法。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">可串联的地址、else 约束、symbols_absent</span></summary><div class="body">
         <p>
           两者都是其他工具接受的地址，所以答案可以直接串联，不需要重新推导任何东西。
@@ -126,7 +126,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           所以这条规则会拒绝修复，并列出这些情况。写这些分支需要的信息都已经在上面的 <code>--agent</code> 答案里：<code>missing_variants</code>，以及 <code>symbols</code> 下每个变体的 <code>construct</code> 写法。这些分支由你或你的智能体来写，就像其他任何编译器无法推断其行为的代码一样。
         </p>
         <p>
-          <code>glyph fix</code> 写入的东西都不靠猜测，每条无法确定答案的规则都会把拒绝及原因打印在与已应用修改相同的输出中。如果有两个字段都与拼写错误只差一个字符，那就是两个而不是一个，它会如实说明，而不是从中挑一个。
+          <code>glyph fix</code> 写入的东西都不靠猜测，每条无法确定答案的规则都会把拒绝及原因打印在与已应用修改相同的输出中。如果有两个字段都与拼写错误只差一个字符，它会说明这一点，两个都不选。
         </p>
       </div></details>
 
@@ -134,7 +134,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <p class="ak-lede">
         <code>glyph --explain &lt;CODE&gt; --json</code> 会返回详细解释、一行的 <code>help</code>、文档 URL，以及编译器反例语料库中的一个错误程序，并附上本编译器对它给出的诊断。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>这条诊断是在你询问时现场编译得到的，而不是存储下来的，所以不会与编译器的实际输出产生偏差。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>这条诊断是在你询问时编译得到的，所以与编译器今天的输出一致。</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -162,10 +162,10 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
   }
 }</pre>
       </div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>语料库没有覆盖的错误码会返回 <code>counter_example: null</code>，并附一句话说明语料库中没有它的案例，而不是编一个示例。语料库只声明它覆盖了什么，对其余部分不做任何声明。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>语料库没有覆盖的错误码会返回 <code>counter_example: null</code>，并附一句话说明语料库中没有它的案例。语料库只声明它覆盖了什么，对其余部分不做任何声明。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">通过 glyph llms --negative 获取完整语料库</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> 为每个错误码给出一个案例。整个语料库也可以读取：<code>glyph llms --negative E0200</code> 会打印触发这个错误码的每一个错误程序，每个都在你询问时现场编译；如果另一个语料库里有一个被 <code>tsc --strict</code> 接受、而对应的 Glyph 版本被拒绝的程序，也会一并返回。不指定错误码时，它列出覆盖 70 个错误码中 46 个的 102 个案例，并列出没有案例的 24 个，所以覆盖范围是明确声明的，而不是从返回结果中推断出来的。这一点以及编译器发布的关于它自身的其他信息，见<a href="/answers/generated-docs/">单独的一页</a>。
+          <code>glyph --explain</code> 为每个错误码给出一个案例。整个语料库也可以读取：<code>glyph llms --negative E0200</code> 会打印触发这个错误码的每一个错误程序，每个都在你询问时编译；如果另一个语料库里有一个被 <code>tsc --strict</code> 接受、而对应的 Glyph 版本被拒绝的程序，也会一并返回。不指定错误码时，它列出覆盖 70 个错误码中 46 个的 102 个案例，并列出没有案例的 24 个。这一点以及编译器发布的关于它自身的其他信息，见<a href="/answers/generated-docs/">单独的一页</a>。
         </p>
       </div></details>
 
@@ -176,7 +176,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">每条诊断都带有 <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>、<code>related</code>、<code>module</code>、<code>file</code> 和 <code>explain</code>，编译器不掌握的事实一律是显式的 <code>null</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>每条诊断都带有 <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>（由 <code>alternatives_kind</code> 说明它列出的是 <code>fields</code>、<code>members</code>、<code>variants</code>、<code>literals</code> 还是 <code>exports</code>，在报错处设置）、<code>related</code>、<code>module</code>、<code>file</code> 和 <code>explain</code>，这些值来自编译器抛出的错误本身，而不是重新推导的；编译器不掌握的事实一律是显式的 <code>null</code>。</p>
+                <p>每条诊断都带有 <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>（由 <code>alternatives_kind</code> 说明它列出的是 <code>fields</code>、<code>members</code>、<code>variants</code>、<code>literals</code> 还是 <code>exports</code>，在报错处设置）、<code>related</code>、<code>module</code>、<code>file</code> 和 <code>explain</code>，这些值来自编译器抛出的错误；编译器不掌握的事实一律是显式的 <code>null</code>。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code> 是相对于解析根目录的路径，报告会在 <code>project_root</code> 中给出这个根目录，所以可以直接打开。</span></span></li>
@@ -189,9 +189,9 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 它的边界</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0211</code> 上的 <code>cause</code> 是 <code>null</code>：调用参数处的出错符号是一个参数，而标识词汇无法表达 <code>module::fn.param</code>，所以这个 null 是有意为之，而不是遗漏。</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0211</code> 上的 <code>cause</code> 是 <code>null</code>：调用参数处的出错符号是一个参数，而标识词汇无法表达 <code>module::fn.param</code>，所以这个 null 是有意的。</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">反例上的 <code>corrected</code> 总是 <code>null</code>，因为反例语料库没有为案例配上修复后的程序，而且 70 个错误码中有 24 个根本没有案例。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> 只写三条规则，别的都不写，它也不会为不穷尽的 <code>match</code> 写分支：这些留给你或你的智能体，诊断中已给出各个情况及其模式。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> 只写三条规则。它不会为不穷尽的 <code>match</code> 写分支：这些留给你或你的智能体，诊断中已给出各个情况及其模式。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">它拒绝的每一项，都会明确说出来。</span></span></li>
           </ul>
         </section>

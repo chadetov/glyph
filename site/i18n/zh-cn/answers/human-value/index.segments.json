@@ -116,7 +116,7 @@
       "id": "h-a70077cf",
       "kind": "html",
       "en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph brings them to a TypeScript-shaped language you can adopt one file at a time.",
-      "tr": "",
+      "tr": "写过 Rust、Elm 或 OCaml 的人都会认出，这些正是让代码库易于维护的东西。早在 AI 写代码之前，它们就是好主意。Glyph 把它们带进一门形似 TypeScript、可以按文件逐个引入的语言。",
       "was_en": "Anyone who's written Rust, Elm, or OCaml recognizes these as the things that make a codebase pleasant to maintain. They were good ideas long before AI wrote code. Glyph just brings them to a TypeScript-shaped language you can adopt one file at a time.",
       "was_tr": "写过 Rust、Elm 或 OCaml 的人都会认出，这些正是让代码库易于维护的东西。早在 AI 写代码之前，它们就是好主意。Glyph 只是把它们带进一门形似 TypeScript、可以按文件逐个引入的语言。"
     },
@@ -136,7 +136,7 @@
       "id": "h-e1c8dbc2",
       "kind": "html",
       "en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads only the change.",
-      "tr": "",
+      "tr": "<b>审查更快。</b>改一行就是一行 diff，所以审查者只读改动本身。",
       "was_en": "<b>Faster review.</b>A one-line change is a one-line diff, so a reviewer reads the change, not the reformatting churn around it.",
       "was_tr": "<b>审查更快。</b>改一行就是一行 diff，所以审查者读的是改动本身，而不是周围的格式化噪音。"
     },
@@ -180,7 +180,7 @@
       "id": "h-0a538673",
       "kind": "html",
       "en": "Think of it as a stricter TypeScript that happens to suit agents.",
-      "tr": "",
+      "tr": "可以把它看作一种更严格的 TypeScript，恰好适合智能体。",
       "was_en": "Think of it as a stricter TypeScript that happens to be great for agents, not an agent tool you can only justify if you use one.",
       "was_tr": "可以把它看作一种更严格的 TypeScript，恰好非常适合智能体，而不是一个只有用智能体才说得过去的智能体工具。"
     },
@@ -206,7 +206,7 @@
       "id": "h-eb14dd6c",
       "kind": "html",
       "en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a cost to weigh.",
-      "tr": "",
+      "tr": "如果你一个人在一个成熟、工具齐全的 TS 技术栈上工作，就需要再掂量一下：Glyph 还是早期预览版，这是一项需要权衡的成本。",
       "was_en": "If you're solo on a mature, well-tooled TS stack, it's a closer call: Glyph is an early preview, and that's a real cost to weigh.",
       "was_tr": "如果你一个人在一个成熟、工具齐全的 TS 技术栈上工作，就需要再掂量一下：Glyph 还是早期预览版，这是一项需要权衡的实际成本。"
     },

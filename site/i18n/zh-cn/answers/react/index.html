@@ -1,7 +1,7 @@
 ---
 title: 能和 React 一起用吗：组件、hooks 和 Context？ · Glyph
 description: React 是内置支持的：component 编译成函数组件，JSX 转换为 createElement，reducer 的 action 会被穷尽匹配。
-source_hash: fb8c5c57da4fb027
+source_hash: 7a36db3fcd01037b
 prev: /answers/codegen/ | &larr; 上一篇 | 能根据 API 规范生成类型化的客户端和服务端吗？
 next: /answers/react-not-yet/ | 下一篇 &rarr; | Glyph 在 React 上还有哪些做不到？
 ---
@@ -9,7 +9,7 @@ next: /answers/react-not-yet/ | 下一篇 &rarr; | Glyph 在 React 上还有哪�
       <h1 class="q-title">能和 React 一起用吗：组件、hooks 和 Context？</h1>
 
       <p class="short-answer">
-        能。<code>component</code> 编译成 React 函数组件，JSX 转换为 <code>createElement</code>，React 自己的 hooks 按名字导入并解构它们返回的二元组，reducer 的状态还能得到普通 TypeScript 没有的穷尽性检查。装了 <code>@types/react</code> 18 时，Glyph 自己的检查器会推断常用 hooks 的类型，所以对数字状态调用 <code>set_count("a")</code> 在编辑器里就是错误，而不只在构建时。页面本身（标题、挂载点、保存的状态）通过 <code>std/dom</code> 和 <code>std/storage</code> 访问。
+        能。<code>component</code> 编译成 React 函数组件，JSX 和 TSX 一样转换为 <code>react/jsx-runtime</code>，React 自己的 hooks 按名字导入并解构它们返回的二元组，reducer 的状态还能得到普通 TypeScript 没有的穷尽性检查。装了 <code>@types/react</code> 18 或 19 时，Glyph 自己的检查器会推断常用 hooks 的类型，所以对数字状态调用 <code>set_count("a")</code> 在编辑器里就是错误，而不只在构建时。页面本身（标题、挂载点、保存的状态）通过 <code>std/dom</code> 和 <code>std/storage</code> 访问。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -51,19 +51,19 @@ pub component Counter() {
 
       <h2 class="ak-h" id="why-it-matters">为什么这很重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        智能体写的代码有很大一部分是 React。Glyph 把它当作一等目标，而不是外挂：<code>component</code> 是独立的关键字（所以 <code>grep "^component "</code> 就能审查整个 UI）。
+        智能体写的代码有很大一部分是 React。Glyph 把它当作一等目标：<code>component</code> 是独立的关键字（所以 <code>grep "^component "</code> 就能审查整个 UI）。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React 的 hooks 从 <code>react</code> 导入，用它们真实的名字调用。<code>useState</code>、<code>useReducer</code>、<code>useMemo</code>、<code>useCallback</code>、<code>useRef</code>、<code>useEffect</code> 和 <code>useLayoutEffect</code> 的类型由 Glyph 的检查器从一张表里得到，CI 会让这张表与 <code>@types/react</code> 18.3 保持一致；React 的其他部分由 <code>tsc</code> 对照 React 自己的类型声明检查。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React 的 hooks 从 <code>react</code> 导入，用它们真实的名字调用。其中十三个的类型由 Glyph 的检查器从一张表里得到，CI 会让这张表与 <code>@types/react</code> 18.3 和 19.3 保持一致：<code>useState</code>、<code>useReducer</code>、<code>useMemo</code>、<code>useCallback</code>、<code>useRef</code>、<code>useEffect</code>、<code>useLayoutEffect</code>、<code>useContext</code>、<code>useId</code>、<code>useTransition</code>、<code>useDeferredValue</code>、<code>useSyncExternalStore</code> 和 <code>useImperativeHandle</code>。所以 <code>let n: number = useId()</code> 在 <code>tsc</code> 运行之前就是 E0204。React 的其他部分由 <code>tsc</code> 对照 React 自己的类型声明检查。</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">Reducer 与 hooks<a class="ak-anchor" href="#reducers-and-hooks" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         加一个 <code>Double</code> action，reducer 就会编译失败，报 <code>E0200</code> 并指出它的名字，而普通 TypeScript 的 <code>switch</code> 会让它直接上线。
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>装了 <code>@types/react</code> 18 时，hook 返回的二元组由 Glyph 的检查器推断类型：在 <code>let [count, set_count] = useState(0)</code> 之后，<code>set_count("a")</code> 以及在基于 <code>Act</code> 的 reducer 上调用 <code>dispatch(5)</code>，在编辑器里和 <code>--no-tsc</code> 下都是 E0211。用 React 19 的类型或没有类型时，它们只在构建时由 <code>tsc</code> 报告，hook 上的悬停提示会说明这一点。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>装了 <code>@types/react</code> 18 或 19 时，hook 返回的二元组由 Glyph 的检查器推断类型：在 <code>let [count, set_count] = useState(0)</code> 之后，<code>set_count("a")</code> 以及在基于 <code>Act</code> 的 reducer 上调用 <code>dispatch(5)</code>，在编辑器里和 <code>--no-tsc</code> 下都是 E0211。用其他主版本或没有类型时，它们只在构建时由 <code>tsc</code> 报告，hook 上的悬停提示会说明这一点。在 19 上，<code>useRef(0)</code> 是 <code>RefObject&lt;number&gt;</code>，与 19 的声明一致，不带参数的 <code>useRef()</code> 会被拒绝，和 <code>tsc</code> 在那里的做法一样。在 18 上，<code>useRef&lt;number&gt;(nullable.none())</code> 是 18 声明的只读 <code>RefObject</code>，所以写它的 <code>current</code> 是 E0212；程序要写入的 ref 应写成 <code>useRef&lt;Nullable&lt;number&gt;&gt;(nullable.none())</code>。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">hook 返回的二元组如何解构</span></summary><div class="body">
         <p>
-          二元组用 <code>let [count, dispatch]</code> 解构，生成的 TypeScript 会加上 <code>satisfies readonly [unknown, unknown]</code>。Glyph 按 hook 自己的二元组核对模式的长度，<code>tsc</code> 再根据 React 的类型声明证明一次。
+          二元组用 <code>let [count, dispatch]</code> 解构，生成的 TypeScript 会加上 <code>satisfies readonly [unknown, unknown]</code>。Glyph 按 hook 自己的二元组核对模式，<code>tsc</code> 再根据 React 的类型声明证明一次。二元组也可以按位置读取。<code>p[0]</code> 是状态，<code>p[1]</code> 是 setter，各有自己的类型，<code>p[2]</code> 是 E0260，因为二元组只有两个元素，<code>tsc</code> 也会拒绝这次读取。对于要求数组使用 <code>mut</code> 的规则，二元组就是数组，所以不带 <code>mut</code> 的 <code>p.push(1)</code> 是 E0240，和任何数组一样。用 <code>number</code> 变量写的 <code>p[i]</code> 交给 <code>tsc</code>，它会把类型定为两个元素之一。
         </p>
       </div></details>
 
@@ -86,7 +86,7 @@ useEffect(fn() {
       <p>
         把 effect 写成 <code>-&gt; void</code>，或者返回一个不接收参数、也不返回任何东西的清理函数。同样的检查也覆盖 <code>useLayoutEffect</code> 和 <code>useInsertionEffect</code>、以一个值结尾的清理函数，以及按名字传入、声明的返回类型是值的 effect。<code>tsc</code> 也会拒绝这些，但它的消息指向 <code>EffectCallback</code>，而不是返回那个值的那一行。
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>和有类型的 hooks 一样，这项检查需要 <code>@types/react</code> 18。用 <code>let</code> 绑定、再按名字传给 <code>useEffect</code> 的 lambda 交给 <code>tsc</code> 检查。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>和有类型的 hooks 一样，这项检查需要 <code>@types/react</code> 18 或 19。用 <code>let</code> 绑定、再按名字传给 <code>useEffect</code> 的 lambda 交给 <code>tsc</code> 检查。</p></div>
 
       <h2 class="ak-h" id="hook-order">hooks 的调用顺序<a class="ak-anchor" href="#hook-order" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -117,13 +117,13 @@ pub component Page(props: { on: bool, }) {
 
       <h2 class="ak-h" id="context-and-libraries">Context 与库<a class="ak-anchor" href="#context-and-libraries" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        React <strong>Context</strong> 现在可以通过 <code>createContext</code> / <code>useContext</code> 使用，成员表达式形式的元素名（<code>&lt;ThemeContext.Provider&gt;</code>）也可以直接使用，不需要变通。
+        React <strong>Context</strong> 和 TypeScript 中一样，是 <code>createContext</code>、一个 provider 和 <code>useContext</code>，在 <code>@types/react</code> 18 和 19 下，Glyph 的检查器会推断这三者的类型。<code>createContext("light")</code> 是 <code>Context&lt;string&gt;</code>，所以 <code>let n: number = useContext(Theme)</code> 是 E0204，provider 的 <code>value</code> 和其他 prop 一样被检查：<code>&lt;Theme.Provider value={5}&gt;</code> 是 E0211。在 19 下可以直接渲染 context 本身，<code>&lt;Theme value="dark"&gt;</code>，检查方式相同。自定义 hook 就是调用 hooks 的普通 <code>fn</code>，按它调用的东西识别，没有命名规则；它用一个记录返回状态和 setter，因为 Glyph 没有元组类型。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3.5L2.5 8l3 4.5M10.5 3.5l3 4.5-3 4.5"/></svg></span><b>属性展开</b>JSX 属性展开同样可用：<code>&lt;input {...register("email")} /&gt;</code> 会转换为 props 中的对象展开，所以 react-hook-form 的惯用写法不需要适配层。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Zod 类型</b>Zod 的值派生类型是一等支持的：<code>type FormData = z.infer&lt;typeof schema&gt;</code> 可以直接使用，不需要逃生口。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Zod 类型</b>Zod 的值派生类型是一等支持的：<code>type FormData = z.infer&lt;typeof schema&gt;</code> 可以直接使用。</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>唯一的区别是：组件只接受一个 props 记录，而不是多个位置参数。这条边界具体在哪里，见<a href="/answers/imports/">使用你的库</a>和<a href="/hardening/">加固页面</a>。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>唯一的区别是：组件只接受一个 props 记录。这条边界具体在哪里，见<a href="/answers/imports/">使用你的库</a>和<a href="/hardening/">加固页面</a>。</p></div>
 
       <h2 class="ak-h" id="are-props-checked-before-tsc">props 会在 tsc 之前检查吗？<a class="ak-anchor" href="#are-props-checked-before-tsc" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -147,7 +147,7 @@ pub component App() {
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>你在编辑器里和通过 MCP 都能看到它们，而不只是在完整构建中。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">--json 中的 missing_fields，以及只有一个 props 记录（E0229）</span></summary><div class="body">
         <p>
-          <code>--json</code> 会把缺少的名字放在 <code>missing_fields</code> 列表里，所以智能体不用解析信息就能补上 props。组件还必须以一个记录接收 props：<code>component Greeting(name: string)</code> 会在参数处报 E0229，因为 React 只会传入 props 对象，这样的元素永远无法通过类型检查。如果你是把它当函数调用而不是渲染它，就用 <code>fn</code> 声明。
+          <code>--json</code> 会把缺少的名字放在 <code>missing_fields</code> 列表里，所以智能体不用解析信息就能补上 props。组件还必须以一个记录接收 props：<code>component Greeting(name: string)</code> 会在参数处报 E0229，因为 React 只会传入 props 对象，这样的元素永远无法通过类型检查。如果你是把它当函数调用而不是渲染它，就用 <code>fn</code> 声明。写在标签之间的子元素就是 <code>children</code> prop，和 TSX 一样。<code>&lt;Card title="x"&gt;hello&lt;/Card&gt;</code> 会填充必需的 <code>children: Component</code>，单独的 <code>{expr}</code> 子元素会对照声明的类型检查（E0211），props 没有声明 <code>children</code> 的组件会拒绝子元素（E0210）。带有 <code>key</code> 字段的展开在组件或 DOM 元素上都是 E0211：key 通过展开的 props 传入时 React 会发出警告，而它使用的 key 会取决于属性的顺序，所以要把 <code>key={...}</code> 写成单独的属性。
         </p>
       </div></details>
 
@@ -238,13 +238,13 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">组件、JSX、片段（<code>&lt;&gt;...&lt;/&gt;</code>）</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">成员表达式形式的元素名（<code>&lt;Ctx.Provider&gt;</code>）</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX 属性展开（<code>{...register()}</code>）</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在任何导入写法下都会在 <code>tsc</code> 之前对照组件检查的 props</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">按名字导入的 React 自己的 hooks，解构它们的二元组（<code>let [count, set_count] = useState(0)</code>），其中七个在 <code>@types/react</code> 18 下由 Glyph 的检查器推断类型：对数字状态调用 <code>set_count("a")</code> 在 <code>tsc</code> 运行之前就是 E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在任何导入写法下都会在 <code>tsc</code> 之前对照组件检查的 props，包括写在标签之间的子元素</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">按名字导入的 React 自己的 hooks，解构它们的二元组（<code>let [count, set_count] = useState(0)</code>）或按位置读取，其中十三个在 <code>@types/react</code> 18 和 19 下由 Glyph 的检查器推断类型：对数字状态调用 <code>set_count("a")</code> 在 <code>tsc</code> 运行之前就是 E0211。元素 ref 写成 <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;(nullable.none())</code>，生成为 <code>useRef&lt;HTMLElementTagNameMap["input"] | null&gt;(null)</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">带有穷尽标签联合 action 的 <code>useReducer</code></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">effect 返回一个值，而不是什么都不返回或返回清理函数时，在那个值处报 <code>E0261</code></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在 <code>match</code> 分支、循环或 lambda 里，或在提前返回之后调用的 hook 会报 <code>E0262</code>，React 的 hooks 和调用它们的 Glyph 函数都一样</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">effect 返回清理函数以外的值时，在那个值处报 <code>E0261</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在 <code>match</code> 分支、循环或 lambda 里，或在提前返回之后调用的 hook 会报 <code>E0262</code>，React 的 hooks（包括 19 的 <code>useActionState</code>、<code>useOptimistic</code> 和 <code>useEffectEvent</code>）和调用它们的 Glyph 函数都一样。React 的 <code>use</code> 可以有条件地调用，不受这条规则约束。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">作为 <code>match</code> 检查和转换并使用分支模式的 <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">通过 <code>createContext</code>/<code>useContext</code> 使用的 Context</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">由 Glyph 推断类型的 Context：<code>createContext</code>、provider 的 <code>value</code> 以及 <code>useContext</code> 读取的值，两种导入写法下都是如此</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">通过 <code>std/dom</code>（标题、挂载点、地址）、<code>std/storage</code> 和 <code>std/console</code> 访问的页面</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX 文本按 TSX 的方式读取，所以 <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> 是普通文本；文本中的 <code>}</code>、<code>&gt;</code>、<code>//</code> 以及 <code>&amp;amp;</code> 这样的 HTML 实体会被拒绝（E0012），并给出应该使用的写法。</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">数组上的成员读取会被检查，所以对 <code>Array&lt;string&gt;</code> 写 <code>{items.foo}</code> 是 E0210。</span><span class="chip code">E0210</span></span></li>
@@ -256,8 +256,8 @@ pub fn main() -&gt; void {
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 正在进行</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph 还不支持的每个 React 写法，连同 gap 编号和在此之前的写法，都列在 <a href="/answers/react-not-yet/">Glyph 在 React 上还有哪些做不到？</a> 中。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>、<code>useId</code>、<code>useTransition</code> 等表外的 hooks、不带参数的 <code>useState()</code>，以及按下标读取 hook 的二元组，仍然只由 <code>tsc</code> 检查。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> 只能读取页面和设置标题：React 掌管它渲染的 DOM，所以没有元素 setter，也没有事件监听器。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useDebugValue</code>、<code>useInsertionEffect</code>、19 的 <code>useActionState</code>、<code>useOptimistic</code> 和 <code>useEffectEvent</code> 的类型、不带参数的 <code>useState()</code>，以及把 hook 的二元组传到声明为数组的位置，仍然只由 <code>tsc</code> 检查。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> 只能读取页面和设置标题：React 掌管它渲染的 DOM，所以没有元素 setter，也没有事件监听器。元素的成员（<code>el.value</code>）只由 <code>tsc</code> 检查。<code>ref</code> 属性由 Glyph 检查：把 input 的 ref 传给 <code>&lt;div ref={input}&gt;</code> 是 E0211。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">内联写的 props 类型在这些信息中仍然显示为 <code>record</code>；具名的类型会显示它的名字。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">把 Glyph 的输出嵌入现有的 Vite 应用、UI 用 TypeScript 编写的做法，见<a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">部署指南</a>。</span></span></li>
           </ul>

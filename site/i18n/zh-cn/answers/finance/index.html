@@ -1,7 +1,7 @@
 ---
 title: 涉及金额和不可信输入时，能信任它吗？ · Glyph
 description: 金额计算是精确的（小数，以及超过 2^53 的整数），不变式是由边界强制检查的类型，不可信输入未经清洗无法到达 SQL 或 shell 汇点。
-source_hash: 45366e05e0275432
+source_hash: 7033a6e5e0552838
 prev: /answers/language/ | &larr; 上一篇 | 这是一门真正的语言，还是一个有很多缺口的玩具？
 next: /answers/web-serving/ | 下一篇 &rarr; | 能提供网页，还是只能做 JSON API？
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | 下一篇 &rarr; | 能提供网页，还是只能�
       <h1 class="q-title">涉及金额、以及我无法控制的输入时，能信任它吗？</h1>
 
       <p class="short-answer">
-        可以。在 Glyph 里，金额是<strong>精确的</strong>，像非负这样的不变量是<strong>由边界强制执行的类型</strong>，不可信的输入在未经清洗前<strong>无法到达 SQL 或 shell 接收点</strong>。写错了，每一项都是编译或解析错误，而不是某人得在三个函数之外记住的约定。
+        可以。在 Glyph 里，金额是<strong>精确的</strong>，像非负这样的不变量是<strong>由边界强制执行的类型</strong>，不可信的输入在未经清洗前<strong>无法到达 SQL 或 shell 接收点</strong>。写错了，每一项都是编译或解析错误。
       </p>
 
       <figure class="ak-hero">
@@ -140,7 +140,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">目前 <code>where</code> 精化只覆盖原始基础类型；记录级和跨字段的不变式（<code>where value.paid &lt;= value.total</code>）是计划中的扩展。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">污点检查是一种你通过把汇点类型声明为 <code>Trusted</code> 而主动采用的约束，而不是自动的数据流分析</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>污点检查是一种你通过把汇点类型声明为 <code>Trusted</code> 而主动采用的约束，而不是自动的数据流分析：编译器强制执行你声明的边界，但不会替你在整个程序中推断污点。</p>
+                <p>污点检查是一种你通过把接收点类型声明为 <code>Trusted</code> 而主动采用的约束。编译器强制执行你声明的边界，不会在整个程序中推断污点。</p>
               </div></details>
             </li>
           </ul>

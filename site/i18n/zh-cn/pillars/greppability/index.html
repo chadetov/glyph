@@ -1,7 +1,7 @@
 ---
 title: 可检索性 · 一个名字，一个位置 · Glyph
 description: Glyph 的第二个支柱：每个符号在声明处只有一种形式。没有重载、装饰器、命名空间合并或 barrel 重新导出，所以 grep 就能找到它。
-source_hash: 9c3cf289350d83ef
+source_hash: a1e5810755729a98
 prev: /pillars/verifiability/ | &larr; 上一个支柱 | 可验证性：在运行时也成立
 next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一行就是一行 diff
 ---
@@ -9,7 +9,7 @@ next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一�
       <h1 class="q-title">可检索性</h1>
 
       <p class="short-answer">
-        <strong>一个名字，一个位置。</strong>每个符号在声明处都只有一种语法形式，所以普通的 <code>grep</code> 总能找到定义，不需要索引，不需要语言服务器，也不需要运气。
+        <strong>一个名字，一个位置。</strong>每个符号在声明处都只有一种语法形式，所以普通的 <code>grep</code> 不需要索引或语言服务器就能找到定义。
       </p>
 
       <figure class="ak-hero">
@@ -51,14 +51,14 @@ next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一�
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">重载、装饰器、合并、扩充、barrel 文件</span></summary><div class="body">
         <p>
-          语言提供了五六种把一个符号分散到多处的方式：重载把一个函数拆成好几个签名，装饰器把它包进别的东西里，<code>namespace</code> 和 <code>interface</code> 合并把一个类型分散到多个文件，<code>declare module</code> 扩充你并不拥有的代码，barrel <code>index.ts</code> 文件重新导出一切，所以你导入的路径并不是任何东西真正所在的地方。
+          语言提供了五六种把一个符号分散到多处的方式：重载把一个函数拆成好几个签名，装饰器把它包进别的东西里，<code>namespace</code> 和 <code>interface</code> 合并把一个类型分散到多个文件，<code>declare module</code> 扩充你并不拥有的代码，barrel <code>index.ts</code> 文件重新导出一切，所以你导入的路径并不是任何东西所在的地方。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           人可以靠 LSP 和肌肉记忆应付。<strong>智能体</strong>则用 grep：它把仓库当文本来读，而上面每一种结构都是文本在代码位置上撒谎的地方。
       </p></div>
       <p class="ak-lede">
-          Glyph 去掉了它们。结果是一门搜索可以作为可靠基础操作、而不是靠猜测的语言。
+          Glyph 去掉了它们，所以在 Glyph 中搜索是可靠的。
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> 一个声明，一种形式<a class="ak-anchor" href="#one-declaration-one-form" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -82,7 +82,7 @@ next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一�
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>所以导入写的就是符号真正所在的模块：路径<em>就是</em>地址。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>所以导入写的就是符号所在的模块：路径<em>就是</em>地址。</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> 没有隐藏的方式附加行为<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -92,7 +92,7 @@ next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一�
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> 连修改都能 grep 到<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          可检索性不只是找到定义，还包括找到<em>副作用</em>。共享状态放在 <code>std/store</code> 中，对它的每次修改都是字面上的 <code>.set(</code> 或 <code>.update(</code> 调用。
+          可检索性不只覆盖定义，也覆盖<em>副作用</em>。共享状态放在 <code>std/store</code> 中，对它的每次修改都是字面上的 <code>.set(</code> 或 <code>.update(</code> 调用。
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -101,17 +101,17 @@ next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一�
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>所以一次搜索就能列出一份状态的全部写入点，而不用去找散落在文件各处的赋值。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>所以一次搜索就能列出一份状态的全部写入点。</p></div>
 
         <p class="pull-quote">
-          当一个代码库的<strong>文本如实反映它的结构</strong>时，它就是可检索的。这里的每项限制（每个名字一种形式、不重新导出、不合并）都是为了让搜索返回答案，而不只是线索。
+          当一个代码库的<strong>文本如实反映它的结构</strong>时，它就是可检索的。这里的每项限制（每个名字一种形式、不重新导出、不合并）都是为了让搜索返回答案。
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">基准测试：即将进行<a class="ak-anchor" href="#the-benchmark-coming" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           这个说法可测量的版本是精确度：对某个符号，普通 grep 的匹配中有多大比例正是你要找的东西，智能体需要多少步才能找到定义？
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 还没有在实际项目中使用，所以下面的图表是占位，一旦有真实的代码库可以测量，就会填入真实数字。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 还没有在实际项目中使用，所以在有 Glyph 代码库可以测量之前，下面的图表只是占位。</p></div>
       <div class="chart">
         <span class="label">查找定义时的 grep 精确度 &middot; 越高越好</span>
         <h3>TypeScript 对比 Glyph</h3>
@@ -124,11 +124,11 @@ next: /pillars/abstraction/ | 下一个支柱 &rarr; | 稳定的 diff：改一�
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">待定</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">尚未测量</span> 一旦有了真实的 Glyph 代码库，我们就会报告 grep 精确度和找到定义所需的步数，并在这里公布，无论结果如何。
+          <span class="h">尚未测量</span> 一旦有了实际使用中的 Glyph 代码库，我们就会在这里公布 grep 精确度和找到定义所需的步数，无论结果如何。
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          规模越大、自主程度越高，收益越明显。人会慢慢摸清一个代码库的隐藏角落；从零开始的智能体则不会。可检索性让工具（或新同事）可以通过阅读来导航，看到的就是仓库真实的样子。
+          规模越大、自主程度越高，收益越明显。人会慢慢摸清一个代码库的隐藏角落；从零开始的智能体则不会。可检索性让工具（或新同事）可以通过阅读仓库来导航。
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">“一条 lint 规则就能禁止重载和装饰器”<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

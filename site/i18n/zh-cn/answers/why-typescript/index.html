@@ -1,7 +1,7 @@
 ---
 title: 为什么是 TypeScript，而不是 Go 或者一门全新的语言？ · Glyph
 description: 智能体写得最多的代码就是 TypeScript，npm、React 和 Node 也都在这里。Glyph 能逐个文件地引入，正是因为它的目标语言是 TS。
-source_hash: 7160ea202e9affb9
+source_hash: f2fa50a429d86901
 prev: /answers/greppability/ | &larr; 上一篇 | 智能体（或者我）能找到任何东西的定义位置吗？
 next: /answers/vs-tooled-ts/ | 下一篇 &rarr; | 为什么不直接用严格模式的 TypeScript + zod + eslint + ts-pattern？
 ---
@@ -26,13 +26,13 @@ import { total } from "./cart.glyph"</pre>
 
       <h2 class="ak-h" id="why-it-matters">为什么重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        一门新语言的成败，取决于从零到上线的路有多长。编译成 TypeScript 意味着你不用离开自己的代码库、打包工具、测试运行器或部署流程。如果你在权衡的是编译到 JavaScript 的那些语言，<a href="/design/vs-rescript-gleam-elm/">TypeScript 替代方案比较</a>把它们并排列了出来。
+        一门新语言的成败，取决于从零到上线的路怎么走。编译成 TypeScript 意味着你保留自己的代码库、打包工具、测试运行器和部署流程。如果你在权衡的是编译到 JavaScript 的那些语言，<a href="/design/vs-rescript-gleam-elm/">TypeScript 替代方案比较</a>把它们并排列了出来。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>你没法把 Go 逐个文件地放进 TypeScript 代码库：它是不同的运行时、不同的模块系统、不同的生态。仅这一点，就决定了目标语言是 TS。</p></div>
 
       <h2 class="ak-h" id="go">关于 Go 的合理观点<a class="ak-anchor" href="#go" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        它的关键字少而稳定，智能体出错的方式也就更少。我们同意：这正是 Glyph 有意保持一个小核心、每件事只有一种做法的原因。
+        它的关键字少而稳定，智能体出错的方式也就更少。我们同意：这正是 Glyph 保持一个小核心、每件事只有一种做法的原因。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>我们的密度<a href="https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md">基准测试</a>中包含了 Go，可以直接比较。</p></div>
 
@@ -50,7 +50,7 @@ import { total } from "./cart.glyph"</pre>
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 正在测量 <span class="count">1</span></h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">跨语言基准测试（Glyph、TS、Go、Python、Rust）随语料库一起扩充，所以&ldquo;语法面小&rdquo;这个说法始终是一个数字，而不是一句断言。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">跨语言基准测试（Glyph、TS、Go、Python、Rust）随语料库一起扩充，所以&ldquo;语法面小&rdquo;这个说法始终是一个测量出的数字。</span></span></li>
           </ul>
         </section>
       </div>

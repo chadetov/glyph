@@ -182,7 +182,7 @@
       "id": "h-f1b30310",
       "kind": "html",
       "en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
-      "tr": "",
+      "tr": "<code>examples/apps/csvql</code> 是一个由十一个文件组成的 CSV 查询引擎，其中有一个包含四种情况的联合类型 <code>Value</code>。问它新增第五种情况会怎样，<code>glyph_impact</code> 列出了 4 个文件中的 10 处 <code>match</code>：8 处 <code>WILL_FAIL</code>，2 处 <code>ABSORBS</code>，后者是兜底分支会吞掉新情况并继续编译的地方。加上这种情况后，恰好在这 8 处出现 8 个 <code>E0200</code> 错误。那 2 处吞掉新情况的位置不会报错，所以答案要把它们点出来。",
       "was_en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case for real gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
       "was_tr": "<code>examples/apps/csvql</code> 是一个由十一个文件组成的 CSV 查询引擎，其中有一个包含四种情况的联合类型 <code>Value</code>。问它新增第五种情况会怎样，<code>glyph_impact</code> 列出了 4 个文件中的 10 处 <code>match</code>：8 处 <code>WILL_FAIL</code>，2 处 <code>ABSORBS</code>，后者是兜底分支会吞掉新情况并继续编译的地方。真正加上这种情况后，恰好在这 8 处出现 8 个 <code>E0200</code> 错误。那 2 处吞掉新情况的位置不会报错，这正是答案要把它们点出来的原因。"
     },
@@ -250,7 +250,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "",
+      "tr": "<code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里，所以那里为空就说明每个文件都读过了。",
       "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
       "was_tr": "<code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里而不是被搜索，所以那里为空就说明每个文件都读过了。"
     },

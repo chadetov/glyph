@@ -170,7 +170,7 @@
       "id": "h-e34a1cae",
       "kind": "html",
       "en": "That happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
-      "tr": "",
+      "tr": "用 Glyph 构建一个认证 API 时就遇到了这种情况。一个完全没有 <code>password</code> 键的注册请求返回了 <code>weak_password</code>，因为缺失和过短产生的是同一个字符串。",
       "was_en": "That is exactly what happened building an auth API in Glyph. A signup with no <code>password</code> key at all came back as <code>weak_password</code>, because absent and too-short produced the same string.",
       "was_tr": "用 Glyph 构建一个认证 API 时正好遇到了这种情况。一个完全没有 <code>password</code> 键的注册请求返回了 <code>weak_password</code>，因为缺失和过短产生的是同一个字符串。"
     },
@@ -364,7 +364,7 @@
       "id": "h-dc71c4f5",
       "kind": "html",
       "en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is.",
-      "tr": "",
+      "tr": "以前，一个模块如果自己声明了名为 <code>Issue</code> 的类型，会在生成的文件里遮蔽 prelude 中的那个，导致该模块的每个描述符都失效；从 0.1.60 开始，这样的声明会在命名该类型的那一行报 <code>E0110</code>，所以你能知道问题出在哪。",
       "was_en": "A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.",
       "was_tr": "以前，一个模块如果自己声明了名为 <code>Issue</code> 的类型，会在生成的文件里遮蔽 prelude 中的那个，导致该模块的每个描述符都失效；从 0.1.60 开始，这样的声明会在命名该类型的那一行报 <code>E0110</code>，所以你能知道问题出在哪，而不是去读一条关于生成代码的 <code>tsc</code> 错误。"
     }

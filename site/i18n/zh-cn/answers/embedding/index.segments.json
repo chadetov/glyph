@@ -92,7 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
+      "tr": "把这个核心放在 Glyph 中，你就在最值得的地方得到穷尽的 <code>match</code>、没有类型断言、经过校验的边界，而 React 组件、样式和基础设施仍然是普通的 TypeScript。",
       "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
       "was_tr": "把这个核心放在 Glyph 中，你就在最值得的地方得到穷尽的 <code>match</code>、没有类型断言、经过校验的边界，而 React 组件、样式和基础设施仍然是普通的 TypeScript。"
     },
@@ -124,7 +124,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
+      "tr": "一位外部工程师<a href=\"https://github.com/yildizadem/glyph-kanban\">用这种方式构建了一个 React 看板</a>，RBAC 矩阵、分析公式和状态转换放在四个 Glyph 模块中，上面是手写的 React UI。",
       "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
       "was_tr": "这不是假设：一位外部工程师<a href=\"https://github.com/yildizadem/glyph-kanban\">用这种方式构建了一个 React 看板</a>，RBAC 矩阵、分析公式和状态转换放在四个 Glyph 模块中，上面是手写的 React UI。"
     },

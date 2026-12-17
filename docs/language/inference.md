@@ -1259,4 +1259,8 @@ stand for each other in a value position, and the seeded run must then fail.
 The key rule itself has no control: a compiler without it accepts what `tsc`
 accepts, so no generated program can show it gone. Unit tests and record
 254's probes hold it, and the non-whole-literal refusal (G752), which is not
-an inference rule, is held by unit tests alone.
+an inference rule, is held by unit tests alone. The population also gives an array or record literal holding an integer
+literal to a generic and writes `0.5` into the result, which must be
+accepted (record 255). The binding probe cannot tell `{ n: int }` from `tsc`'s
+`{ n: number }`, since it reads `int` as `number`, so unit tests hold the
+rest of that rule.

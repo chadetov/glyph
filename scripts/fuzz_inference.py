@@ -95,7 +95,12 @@ table, so the main population draws and digests exactly what it did. Hover
 prints `int`, which the probe writes as `number`, `tsc`'s type for it. Its
 known rows are the `known_int` section of the known-findings table. One
 allowlist row admits a refusal there: `Record<int, V>` against
-`Record<number, V>`, which D30 and D31 make Glyph's own. A non-whole literal
+`Record<number, V>`, which D30 and D31 make Glyph's own; each run of the
+population first checks that row against the notes of the neighbouring key
+mismatches (`string`, an alias, a refinement, a string literal) and fails if
+it admits one. Some programs give a literal holding an integer literal
+(`[1, 2]`, `{ n: 2, }`) to a whole `T` and write `0.5` into the result,
+which D31 accepts (record 255). A non-whole literal
 where `int` is declared (G752) is not an inference rule, so it is not
 generated; unit tests pin it.
 
@@ -355,6 +360,11 @@ INT_VALUES = {
     "num_n": ("N", NUMBER, "number"),
     "map_int": ("RI", RMAP_INT, "int-map"),
     "map_num": ("RN", RMAP_NUM, "number-map"),
+    # An integer literal inside a literal (record 255): `tsc` widens it, and
+    # so does Glyph where the type is inferred, so a later `0.5` written into
+    # it is accepted.
+    "lit_arr": ("[1, 2]", Ty("array", inner=INT), "int-literal-in-literal"),
+    "lit_rec": ("{ n: 2, }", INT, "int-literal-in-literal"),
 }
 INT_SCALARS = ("int_i", "int_lit", "int_neg", "num_whole", "num_n")
 INT_MAPS = ("map_int", "map_num")
@@ -535,6 +545,18 @@ def generate_int(seed: int, index: int) -> Program:
     `Record<T, number>`, read at an unannotated `let` or `const`, at an
     annotation, a `return` or an argument declared `int`, `number`,
     `Record<int, number>` or `Record<number, number>`."""
+    # Some programs give a literal holding an integer literal to a whole `T`
+    # and write `0.5` into the result (record 255). Drawn from a stream of
+    # their own, so every other program is what it was.
+    lil = random.Random(f"glyph-inference-int-lil:{seed}:{index}")
+    if lil.random() < 0.12:
+        value = lil.choice(("lit_arr", "lit_rec"))
+        follow, extra, target = (("mut-push", "push(0.5)", Ty("array", inner=NUMBER)) if value == "lit_arr"
+                                 else ("mut-field", "n = 0.5", NUMBER))
+        prog = Program(seed, index, False, ["T"], "none", [Param("whole", "T")], "whole:T",
+                       [Arg(value, "direct")], "let", follow, target, extra, population="int")
+        render(prog)
+        return prog
     rnd = random.Random(f"glyph-inference-int:{seed}:{index}")
     bound = "number" if rnd.random() < 0.5 else "none"
     shapes = ("whole", "whole", "array", "rmap") if bound == "number" else ("whole", "whole", "array")
@@ -794,6 +816,8 @@ def render(prog: Program) -> None:
             roles[1] = "call"
             if follow == "mut":
                 fn.append(f"  mut j = {extra}")
+            elif follow in ("mut-push", "mut-field"):
+                fn.append(f"  mut j.{extra}")
             elif follow == "annotated-read":
                 fn.append(f"  let _k: {T(prog.target)} = j")
             elif follow == "return":
@@ -1001,6 +1025,8 @@ def render_plain_ts(prog: Program) -> str:
         body.append(f"let j = {call};")
         body.append({
             "mut": f"j = {extra};",
+            "mut-push": f"j.{extra};",
+            "mut-field": f"j.{extra};",
             "annotated-read": f"let _k: {t} = j;",
             "return": "return j;",
         }.get(follow, f"let _n = j.{extra};"))
@@ -2171,6 +2197,31 @@ def propose_known(seed: int, count: int, jobs: int, population: str = "main") ->
     return 1 if unmatched else 0
 
 
+def allowlist_self_test() -> list[str]:
+    """The key-domain row admits an `int`/`number` key mismatch and nothing
+    else (records 254 and 255): run it against the notes of its neighbours."""
+    allow = load_table(ALLOWLIST, "allow")
+    prog = next(p for p in (generate_int(INT_SEED, i) for i in range(1000)) if p.signature().get("domain") == "record")
+    head = "a `Record`'s key type must match exactly."
+    tail = "are different key types, so a `Record` keyed by one is not a `Record` keyed by the other."
+    cases = [
+        (f"{head} `number` and `int` {tail}", True),
+        (f"{head} `int` and `number` {tail}", True),
+        (f"{head} `string` and `number` {tail}", False),
+        (f"{head} `Count` and `number` {tail}", False),
+        (f"{head} `Pos` and `int` {tail}", False),
+        (f"{head} A `Record` keyed by `string` may hold keys outside `\"a\"` or lack one of its members, and a "
+         "`Record` keyed by `\"a\"` passed on as one keyed by `string` can be written a key outside `\"a\"`.", False),
+    ]
+    problems = []
+    for note, admits in cases:
+        for code in ("E0204", "E0211"):
+            d = Diag(code, "typecheck", 1, 1, "type mismatch", note)
+            if bool(allowed(d, prog, Verdict(), allow)) != admits:
+                problems.append(f"allowlist self-test: {code} with note {note!r} should {'' if admits else 'not '}be admitted")
+    return problems
+
+
 # A control that reverts a rule only one population exercises runs that one.
 CONTROL_POPULATION = {"g395": "int"}
 
@@ -2260,6 +2311,8 @@ def main() -> int:
     problems = []
     if not args.only and args.seed == (INT_SEED if is_int else CI_SEED):
         problems = check_control_coverage(args.seed, args.count, args.population)
+        if is_int:
+            problems += allowlist_self_test()
         for msg in problems:
             print(msg)
 

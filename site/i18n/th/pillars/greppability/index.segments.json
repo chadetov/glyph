@@ -56,9 +56,7 @@
       "id": "h-d02b992b",
       "kind": "html",
       "en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition without an index or a language server.",
-      "tr": "",
-      "was_en": "<strong>One name, one place.</strong> Every symbol has exactly one syntactic form at the spot it's declared, so a plain <code>grep</code> finds the definition, always, with no index, no language server, and no luck required.",
-      "was_tr": "<strong>หนึ่งชื่อ หนึ่งที่</strong> ทุกสัญลักษณ์มีรูปแบบทาง syntax เพียงแบบเดียวตรงจุดที่ประกาศ <code>grep</code> ธรรมดาจึงเจอนิยามเสมอ ไม่ต้องมี index ไม่ต้องมี language server และไม่ต้องอาศัยโชค"
+      "tr": "<strong>หนึ่งชื่อ หนึ่งที่</strong> ทุกสัญลักษณ์มีรูปแบบทาง syntax เพียงแบบเดียวตรงจุดที่ประกาศ <code>grep</code> ธรรมดาจึงเจอนิยามได้โดยไม่ต้องมี index หรือ language server"
     },
     {
       "id": "h-e3252323",
@@ -154,9 +152,7 @@
       "id": "h-ce8a008e",
       "kind": "html",
       "en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything lives.",
-      "tr": "",
-      "was_en": "The language offers half a dozen ways to spread one symbol across many places: overloads split a function into several signatures, decorators wrap it in something else, <code>namespace</code> and <code>interface</code> merging scatter a type across files, <code>declare module</code> augments code you don't own, and barrel <code>index.ts</code> files re-export everything so the path you import from isn't where anything actually lives.",
-      "was_tr": "ภาษามีหลายวิธีให้กระจายสัญลักษณ์เดียวไปหลายที่: overload แยกฟังก์ชันเป็นหลาย signature, decorator ครอบมันด้วยอย่างอื่น, การ merge <code>namespace</code> และ <code>interface</code> กระจาย type ไปหลายไฟล์, <code>declare module</code> เสริมโค้ดที่คุณไม่ได้เป็นเจ้าของ และไฟล์ barrel <code>index.ts</code> re-export ทุกอย่าง path ที่คุณ import จึงไม่ใช่ที่ที่อะไรอยู่จริง"
+      "tr": "ภาษามีหลายวิธีให้กระจายสัญลักษณ์เดียวไปหลายที่: overload แยกฟังก์ชันเป็นหลาย signature, decorator ครอบมันด้วยอย่างอื่น, การ merge <code>namespace</code> และ <code>interface</code> กระจาย type ไปหลายไฟล์, <code>declare module</code> เสริมโค้ดที่คุณไม่ได้เป็นเจ้าของ และไฟล์ barrel <code>index.ts</code> re-export ทุกอย่าง path ที่คุณ import จึงไม่ใช่ที่ที่อะไรอยู่จริง"
     },
     {
       "id": "h-58f30961",
@@ -168,9 +164,7 @@
       "id": "h-b5393079",
       "kind": "html",
       "en": "Glyph removes them, so search in Glyph is reliable.",
-      "tr": "",
-      "was_en": "Glyph removes them. The result is a language where search is a reliable primitive, not a heuristic.",
-      "was_tr": "Glyph เอาพวกมันออก ผลคือภาษาที่การค้นหาเป็น primitive ที่เชื่อถือได้ ไม่ใช่การเดาแบบ heuristic"
+      "tr": "Glyph เอาพวกมันออก การค้นหาใน Glyph จึงเชื่อถือได้"
     },
     {
       "id": "h-e0bad820",
@@ -218,9 +212,7 @@
       "id": "h-5afb7456",
       "kind": "html",
       "en": "So an import names the module the symbol lives in: the path <em>is</em> the address.",
-      "tr": "",
-      "was_en": "So an import names the module the symbol actually lives in: the path <em>is</em> the address.",
-      "was_tr": "import จึงระบุ module ที่สัญลักษณ์อยู่จริง: path <em>คือ</em>ที่อยู่"
+      "tr": "import จึงระบุ module ที่สัญลักษณ์อยู่: path <em>คือ</em>ที่อยู่"
     },
     {
       "id": "h-6c9d2ede",
@@ -250,25 +242,19 @@
       "id": "h-42629f63",
       "kind": "html",
       "en": "Greppability covers <em>effects</em> as well as definitions. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "tr": "",
-      "was_en": "Greppability isn't only about finding definitions, it's about finding <em>effects</em>. Shared state lives in a <code>std/store</code>, and every change to it is a literal <code>.set(</code> or <code>.update(</code> call.",
-      "was_tr": "การค้นหาด้วย grep ไม่ได้เกี่ยวแค่การหานิยาม แต่เกี่ยวกับการหา<em>ผลกระทบ</em>ด้วย state ที่ใช้ร่วมกันอยู่ใน <code>std/store</code> และทุกการเปลี่ยนแปลงคือการเรียก <code>.set(</code> หรือ <code>.update(</code> ตรงตัว"
+      "tr": "การค้นหาด้วย grep ครอบคลุม<em>ผลกระทบ</em>ด้วย ไม่ใช่แค่นิยาม state ที่ใช้ร่วมกันอยู่ใน <code>std/store</code> และทุกการเปลี่ยนแปลงคือการเรียก <code>.set(</code> หรือ <code>.update(</code> ตรงตัว"
     },
     {
       "id": "h-4d7f59ac",
       "kind": "html",
       "en": "So one search enumerates the entire write-surface of a piece of state.",
-      "tr": "",
-      "was_en": "So one search enumerates the entire write-surface of a piece of state, instead of hunting for assignments scattered through the file.",
-      "was_tr": "การค้นหาครั้งเดียวจึงแจกแจงช่องทางเขียนทั้งหมดของ state ได้ แทนที่จะไล่หาการ assign ที่กระจายอยู่ทั่วไฟล์"
+      "tr": "การค้นหาครั้งเดียวจึงแจกแจงช่องทางเขียนทั้งหมดของ state ได้"
     },
     {
       "id": "h-bc878410",
       "kind": "html",
       "en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer.",
-      "tr": "",
-      "was_en": "A codebase is greppable when its <strong>text tells the truth about its structure.</strong> Every restriction here (one form per name, no re-exports, no merging) is there so that a search returns the answer, not a lead.",
-      "was_tr": "codebase ค้นหาได้ด้วย grep เมื่อ<strong>ข้อความของมันบอกความจริงเกี่ยวกับโครงสร้าง</strong> ทุกข้อจำกัดที่นี่ (รูปแบบเดียวต่อชื่อ ไม่มี re-export ไม่มีการ merge) มีไว้เพื่อให้การค้นหาได้คำตอบ ไม่ใช่แค่เบาะแส"
+      "tr": "codebase ค้นหาได้ด้วย grep เมื่อ<strong>ข้อความของมันบอกความจริงเกี่ยวกับโครงสร้าง</strong> ทุกข้อจำกัดที่นี่ (รูปแบบเดียวต่อชื่อ ไม่มี re-export ไม่มีการ merge) มีไว้เพื่อให้การค้นหาได้คำตอบ"
     },
     {
       "id": "h-71727b66",
@@ -280,17 +266,13 @@
       "id": "h-070e1cdf",
       "kind": "html",
       "en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were looking for, and how many steps does it take an agent to reach a definition?",
-      "tr": "",
-      "was_en": "The measurable version of this claim is precision: for a given symbol, what fraction of a plain grep's hits are the thing you were actually looking for, and how many steps does it take an agent to reach a definition?",
-      "was_tr": "รูปแบบที่วัดได้ของข้อกล่าวอ้างนี้คือ precision: สำหรับสัญลักษณ์หนึ่ง ผลลัพธ์จาก grep ธรรมดากี่เปอร์เซ็นต์ที่เป็นสิ่งที่คุณตามหาจริง และเอเจนต์ต้องใช้กี่ขั้นถึงจะไปถึงนิยาม"
+      "tr": "รูปแบบที่วัดได้ของข้อกล่าวอ้างนี้คือ precision: สำหรับสัญลักษณ์หนึ่ง ผลลัพธ์จาก grep ธรรมดากี่เปอร์เซ็นต์ที่เป็นสิ่งที่คุณตามหา และเอเจนต์ต้องใช้กี่ขั้นถึงจะไปถึงนิยาม"
     },
     {
       "id": "h-ca24877a",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a Glyph codebase to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder, it fills in with real numbers once there's a real codebase to measure.",
-      "was_tr": "Glyph ยังไม่ได้ใช้งานจริงในโลกภายนอก กราฟด้านล่างจึงเป็นที่ว่างรอไว้ ซึ่งจะเติมด้วยตัวเลขจริงเมื่อมี codebase จริงให้วัด"
+      "tr": "Glyph ยังไม่ได้ใช้งานจริงใน production กราฟด้านล่างจึงเป็นที่ว่างรอไว้ จนกว่าจะมี codebase Glyph ให้วัด"
     },
     {
       "id": "h-22a29cf4",
@@ -326,17 +308,13 @@
       "id": "h-3d23e2d3",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish grep precision and steps-to-definition here once a Glyph codebase in production use exists, whatever the numbers turn out to be.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll report grep precision and steps-to-definition from a real Glyph codebase as soon as one exists, and publish the numbers here whatever they turn out to be.",
-      "was_tr": "<span class=\"h\">ยังไม่ได้วัด</span> เราจะรายงาน precision ของ grep และจำนวนขั้นที่ใช้ไปถึงนิยามจาก codebase Glyph จริงทันทีที่มี และเผยแพร่ตัวเลขที่นี่ไม่ว่าจะออกมาเป็นอย่างไร"
+      "tr": "<span class=\"h\">ยังไม่ได้วัด</span> เราจะเผยแพร่ precision ของ grep และจำนวนขั้นที่ใช้ไปถึงนิยามที่นี่ เมื่อมี codebase Glyph ที่ใช้งานจริงใน production ไม่ว่าตัวเลขจะออกมาอย่างไร"
     },
     {
       "id": "h-2b022bd6",
       "kind": "html",
       "en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate the repo by reading it.",
-      "tr": "",
-      "was_en": "The payoff compounds with scale and with autonomy. A human learns a codebase's hiding places; an agent starting cold does not. Greppability is what lets a tool (or a new teammate) navigate by reading, the way the repo actually is.",
-      "was_tr": "ผลตอบแทนทวีขึ้นตามขนาดและความเป็นอิสระ คนจะเรียนรู้ที่ซ่อนของ codebase เอเจนต์ที่เริ่มจากศูนย์ไม่ได้เรียน การค้นหาได้ด้วย grep คือสิ่งที่ทำให้เครื่องมือ (หรือเพื่อนร่วมทีมคนใหม่) นำทางได้ด้วยการอ่าน ตามที่ repo เป็นจริง"
+      "tr": "ผลตอบแทนทวีขึ้นตามขนาดและความเป็นอิสระ คนจะเรียนรู้ที่ซ่อนของ codebase เอเจนต์ที่เริ่มจากศูนย์ไม่รู้ การค้นหาได้ด้วย grep ทำให้เครื่องมือ (หรือเพื่อนร่วมทีมคนใหม่) นำทางใน repo ได้ด้วยการอ่าน"
     },
     {
       "id": "h-1ee9e785",

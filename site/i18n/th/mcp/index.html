@@ -1,7 +1,7 @@
 ---
 title: เชื่อมเอเจนต์ของคุณเข้ากับ Glyph ผ่าน MCP · Glyph
 description: glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ: สัญลักษณ์คืออะไร การเปลี่ยนแปลงทำอะไรพัง diagnostic การอ้างอิง และอื่นๆ แต่ละตัวเป็นคำสั่งย่อยของ glyph query ด้วย
-source_hash: 6c4f1b3964281d83
+source_hash: 0d66dc8be21c1de9
 ---
       <p class="q-eyebrow">สำหรับเอเจนต์ &middot; Model Context Protocol</p>
       <h1 class="q-title">เชื่อมเอเจนต์ของคุณเข้ากับคอมไพเลอร์ของ Glyph</h1>
@@ -13,7 +13,7 @@ source_hash: 6c4f1b3964281d83
       <div class="detail">
         <h2 class="block-label">ทำไมเอเจนต์ถึงต้องการสิ่งนี้</h2>
         <p>
-          เอเจนต์ที่แก้ codebase ปกติทำงานแบบมองไม่เห็น มันอ่านไฟล์ เดา type และรู้ว่าทำอะไรพังหรือเปล่าก็ต่อเมื่อ build แล้ว Glyph ตอบคำถามเหล่านี้ให้ editor อยู่แล้ว <code>glyph mcp</code> ให้คำตอบเดียวกันกับเอเจนต์ตรงจากคอมไพเลอร์ โดยไม่ต้องขูด output ของ build หรืออ่านทุกไฟล์เพื่อหาว่าใครเรียกอะไร มีสองเครื่องมือที่ตอบคำถามที่ editor ไม่เคยถาม: <code>glyph_symbol</code> คืน variant ของ union พร้อม syntax ที่ใช้สร้างแต่ละตัว ซึ่งเป็นสิ่งที่เอเจนต์ต้องรู้ก่อนเขียน <code>match</code> และ <code>glyph_impact</code> ตอบว่าการแก้จะทำอะไรพังก่อนที่การแก้นั้นจะเกิดขึ้น
+          เอเจนต์ที่แก้ codebase ปกติทำงานแบบมองไม่เห็น มันอ่านไฟล์ เดา type และรู้ว่าทำอะไรพังหรือเปล่าก็ต่อเมื่อ build แล้ว Glyph ตอบคำถามเหล่านี้ให้ editor อยู่แล้ว <code>glyph mcp</code> ให้คำตอบเดียวกันกับเอเจนต์ ตรงจากคอมไพเลอร์ มีสองเครื่องมือที่ตอบคำถามที่ editor ไม่เคยถาม: <code>glyph_symbol</code> คืน variant ของ union พร้อม syntax ที่ใช้สร้างแต่ละตัว ซึ่งเอเจนต์ต้องรู้ก่อนเขียน <code>match</code> และ <code>glyph_impact</code> ตอบว่าการแก้จะทำอะไรพังก่อนที่การแก้นั้นจะเกิดขึ้น
         </p>
 
         <h2 class="block-label">ตั้งค่า</h2>
@@ -156,10 +156,10 @@ glyph_exports(module)</pre>
 
       <div class="detail">
         <p>
-          ไฟล์ถูกตรวจภายในโปรเจกต์ของมัน field ที่ผิดบน record ที่ import มา และ <code>match</code> ที่ขาด arm บน union ที่ import มา จึงถูกรายงานที่นี่แบบเดียวกับที่ <code>glyph check</code> รายงาน สิ่งที่เครื่องมือครอบคลุมไม่ได้อยู่ในคำตอบ ไม่ได้ปล่อยให้คุณเดาเอง: <code>member</code> บอกว่าการไล่โปรเจกต์ไปถึงไฟล์นี้หรือไม่ <code>unindexed</code> ระบุไฟล์ในโปรเจกต์ที่ parse ไม่ผ่าน และ <code>not_run</code> ระบุสามการตรวจที่ <code>glyph check</code> ทำแต่ตัวนี้ไม่ทำ: <code>tsc</code>, <code>E0104</code> สำหรับ import ที่อ้างถึง module ที่ไม่มีอยู่ ซึ่งต้องใช้มุมมอง <code>node_modules</code> ของ build และ <code>E0400</code> สำหรับ <code>@example</code> ที่ fail ซึ่งตัดสินโดยการรันโปรเจกต์ที่ emit ออกมา มีเทสต์ที่รันทั้งสองช่องทางบนหกโปรเจกต์และเทียบ JSON ทีละ key ทั้งสองจึงไม่มีทางเพี้ยนออกจากกัน
+          ไฟล์ถูกตรวจภายในโปรเจกต์ของมัน field ที่ผิดบน record ที่ import มา และ <code>match</code> ที่ขาด arm บน union ที่ import มา จึงถูกรายงานที่นี่แบบเดียวกับที่ <code>glyph check</code> รายงาน คำตอบยังบอกด้วยว่าเครื่องมือครอบคลุมอะไรไม่ได้ <code>member</code> บอกว่าการไล่โปรเจกต์ไปถึงไฟล์นี้หรือไม่ <code>unindexed</code> ระบุไฟล์ในโปรเจกต์ที่ parse ไม่ผ่าน <code>not_run</code> ระบุสามการตรวจที่ <code>glyph check</code> ทำแต่ตัวนี้ไม่ทำ: <code>tsc</code>; <code>E0104</code> สำหรับ import ที่อ้างถึง module ที่ไม่มีอยู่ ซึ่งต้องใช้มุมมอง <code>node_modules</code> ของ build; และ <code>E0400</code> สำหรับ <code>@example</code> ที่ fail ซึ่งตัดสินโดยการรันโปรเจกต์ที่ emit ออกมา มีเทสต์ที่รันทั้งสองช่องทางบนหกโปรเจกต์และเทียบ JSON ทีละ key ทั้งสองจึงเพี้ยนออกจากกันไม่ได้
         </p>
         <p>
-          <code>glyph_references</code> ครอบคลุมทั้ง workspace: ถามถึงสัญลักษณ์หนึ่งแล้วคุณจะได้ declaration ของมัน ทุกจุดที่ใช้ และ binding ของ <code>import</code> ในแต่ละ module ที่ import มัน ข้ามทุกไฟล์ มันใช้ตัวตนข้ามไฟล์แบบเดียวกับที่การ rename ใน editor ใช้ คำตอบจึงครอบคลุมทั้งโปรเจกต์ ไม่ใช่แค่ไฟล์ที่คุณถามมา
+          <code>glyph_references</code> ครอบคลุมทั้ง workspace: ถามถึงสัญลักษณ์หนึ่งแล้วคุณจะได้ declaration ของมัน ทุกจุดที่ใช้ และ binding ของ <code>import</code> ในแต่ละ module ที่ import มัน ข้ามทุกไฟล์ มันใช้ตัวตนข้ามไฟล์แบบเดียวกับที่การ rename ใน editor ใช้
         </p>
 
         <h2 class="block-label">ไม่มี MCP client? ถามคำถามเดียวกันบน command line</h2>
@@ -191,7 +191,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="detail">
         <h2 class="block-label">เมื่อ build แดงไปแล้ว</h2>
         <p>
-          เครื่องมือเหล่านี้ตอบคำถามที่ถามก่อนแก้ หลังแก้ สิ่งที่ต้องอ่านคือ <code>glyph check --agent</code> ซึ่งพิมพ์ diagnostic ของ <code>check --json</code> โดยเพิ่ม key อีกสองตัวในแต่ละข้อ: <code>constraints</code> คือ invariant ที่การแก้ต้องรักษาไว้ และ <code>symbols</code> คือคำตอบของ <code>glyph_symbol</code> สำหรับทุกสัญลักษณ์ที่ diagnostic อ้างถึง การแก้ครั้งถัดไปจึงไม่ต้องเรียกซ้ำ สำหรับ <code>match</code> ที่ขาด arm นั่นหมายความว่า variant ของ union พร้อม payload มาพร้อมกับ error ที่ต้องการมัน รวมถึงประโยคที่บอกว่า arm แบบ <code>else</code> จะทำให้เสียการรับประกันที่ diagnostic นั้นมีไว้ปกป้อง ในกรณีที่วิธีซ่อมถูกกำหนดไว้ชัดเจน <code>glyph fix</code> จะเขียนให้ และบอกว่ามันปฏิเสธอะไรไปบ้าง มี<a href="/answers/repair-protocol/">ตัวอย่างทีละขั้นของทั้ง loop</a> พร้อม output จริง
+          เครื่องมือเหล่านี้ตอบคำถามที่ถามก่อนแก้ หลังแก้ สิ่งที่ต้องอ่านคือ <code>glyph check --agent</code> ซึ่งพิมพ์ diagnostic ของ <code>check --json</code> โดยเพิ่ม key อีกสองตัวในแต่ละข้อ: <code>constraints</code> คือ invariant ที่การแก้ต้องรักษาไว้ และ <code>symbols</code> คือคำตอบของ <code>glyph_symbol</code> สำหรับทุกสัญลักษณ์ที่ diagnostic อ้างถึง การแก้ครั้งถัดไปจึงไม่ต้องเรียกซ้ำ สำหรับ <code>match</code> ที่ขาด arm variant ของ union พร้อม payload จะมาพร้อมกับ error รวมถึงประโยคที่บอกว่า arm แบบ <code>else</code> จะทำให้เสียการรับประกันที่ diagnostic นั้นปกป้อง เมื่อวิธีซ่อมถูกกำหนดไว้ชัดเจน <code>glyph fix</code> จะเขียนให้ และบอกว่ามันปฏิเสธอะไรไปบ้าง มี<a href="/answers/repair-protocol/">ตัวอย่างทีละขั้นของทั้ง loop</a> พร้อม output จริง
         </p>
       </div>
 
@@ -199,11 +199,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">ใช้ได้วันนี้</h3>
-          <p>เซิร์ฟเวอร์ <code>glyph mcp [root]</code> ผ่าน stdio ที่มีสิบสองเครื่องมือ: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (ทั้ง workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อย <code>glyph query</code> ที่พิมพ์ JSON เดียวกัน คำตอบมาจากคิวรีของคอมไพเลอร์เอง และทุกข้อเท็จจริงที่เครื่องมือไม่มีจะเป็น null โดยมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล hover ตอบได้ที่ชื่อที่ประกาศไว้ใน module อื่น ฟังก์ชันที่ import มา ณ จุดที่เรียก และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งคู่ ตัวตนของ entity ไปถึง stdlib: <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้ และเป็น module ที่ emitter เขียน import มาจาก <code>glyph_symbol</code> บนมันจึงตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code> และ <code>glyph_exports</code> บน <code>std/result</code> แสดงรายการ API ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น แทนที่จะหายไปเฉยๆ</p>
+          <p>เซิร์ฟเวอร์ <code>glyph mcp [root]</code> ผ่าน stdio ที่มีสิบสองเครื่องมือ: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (ทั้ง workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อย <code>glyph query</code> ที่พิมพ์ JSON เดียวกัน คำตอบมาจากคิวรีของคอมไพเลอร์เอง และทุกข้อเท็จจริงที่เครื่องมือไม่มีจะเป็น null โดยมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล hover ตอบได้ที่ชื่อที่ประกาศไว้ใน module อื่น ฟังก์ชันที่ import มา ณ จุดที่เรียก และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งคู่ ตัวตนของ entity ไปถึง stdlib <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้และ emitter import มันมา <code>glyph_symbol</code> บนมันตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code> และ <code>glyph_exports</code> บน <code>std/result</code> แสดงรายการ API ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น</p>
         </div>
         <div class="status-card next">
           <h3 class="h">กำลังมา</h3>
-          <p>เครื่องมือทำได้แค่อ่าน: คุณ rename หรือแก้ไขผ่าน MCP ไม่ได้ ฝั่งเขียนอยู่บน command line แทน ในชื่อ <code>glyph fix</code> เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียกแทนที่จะเก็บ index ไว้ใน cache และข้ามไฟล์ที่ parse ไม่ผ่าน reply ของ <code>tools/list</code> มีขนาด 21,815 ไบต์ ลดลงจาก 45,509 และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ</p>
+          <p>เครื่องมือทำได้แค่อ่าน: คุณ rename หรือแก้ไขผ่าน MCP ไม่ได้ การแก้ไขทำผ่าน <code>glyph fix</code> บน command line เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียก และข้ามไฟล์ที่ parse ไม่ผ่าน reply ของ <code>tools/list</code> มีขนาด 21,815 ไบต์ ลดลงจาก 45,509 และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ</p>
         </div>
       </div>
 

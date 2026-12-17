@@ -32,9 +32,7 @@
       "id": "h-099e8e64",
       "kind": "html",
       "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "",
-      "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "was_tr": "ภาษาที่บอกว่าเอเจนต์ของคุณทำพังแบบเงียบๆ ไม่ได้ ต้องถูกทดสอบตามนั้น เรารันเอเจนต์ AI ที่สวมบทวิศวกรขี้สงสัย (นักพัฒนา React ที่หงุดหงิด คนทำ backend ที่ชอบเถียง และคนที่จ้องหาช่องโหว่ด้านความปลอดภัย) ให้สร้างแอปและพยายามทำลายการรับประกัน แล้วแก้สิ่งที่พวกมันเจอ หรือบันทึกไว้เป็น gap ที่ยังเปิดอยู่ นี่คือ loop นั้น และสิ่งที่มันเจอ"
+      "tr": "ภาษาที่บอกว่าเอเจนต์ของคุณทำพังแบบเงียบๆ ไม่ได้ ต้องถูกทดสอบตามนั้น เรารันเอเจนต์ AI ที่สวมบทวิศวกรขี้สงสัย: นักพัฒนา React ที่หงุดหงิด คนทำ backend ที่ชอบเถียง และคนที่จ้องหาช่องโหว่ด้านความปลอดภัย พวกมันสร้างแอปและพยายามทำลายการรับประกัน เราแก้สิ่งที่พวกมันเจอ หรือบันทึกไว้เป็น gap ที่ยังเปิดอยู่ นี่คือ loop นั้น และสิ่งที่มันเจอ"
     },
     {
       "id": "h-26b9b9ba",
@@ -46,17 +44,13 @@
       "id": "h-bb77f1b6",
       "kind": "html",
       "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "",
-      "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "was_tr": "แต่ละกรณีมีสองไฟล์: <code>.ts</code> ที่ตรวจ type ผ่านสะอาดภายใต้ <code>tsc --strict</code> และโปรแกรมเดียวกันใน Glyph ที่คอมไพล์ไม่ผ่าน build gate ชื่อ <code>scripts/check_catches.py</code> รันทุกกรณีซ้ำ และจะ fail ถ้าฝั่งใดฝั่งหนึ่งไม่ทำงานตามที่ควร การรับประกันที่หายไปเงียบๆ จึงทำให้ build พังไปด้วย ตารางแสดง {{catches:refused}} ข้อจากกรณีของ TypeScript {{catches:count}} ข้อใน<a href=\"/catches/\">หน้าสิ่งที่จับได้</a>ที่ถูกปฏิเสธด้วยวิธีนี้ หน้านั้นมีส่วนที่เหลือ ซึ่ง Glyph ตรวจเมื่อข้อมูลเข้ามา เตือน หรือหยุดตอนรัน {{catches:breakdown}}"
+      "tr": "แต่ละกรณีมีสองไฟล์: <code>.ts</code> ที่ตรวจ type ผ่านสะอาดภายใต้ <code>tsc --strict</code> และโปรแกรมเดียวกันใน Glyph ที่คอมไพล์ไม่ผ่าน build gate ชื่อ <code>scripts/check_catches.py</code> รันทุกกรณีซ้ำ และจะ fail ถ้าฝั่งใดฝั่งหนึ่งไม่ทำงานตามที่ควร การรับประกันที่หายไปเงียบๆ จึงทำให้ build พังไปด้วย ตารางแสดง {{catches:refused}} ข้อจากกรณีของ TypeScript {{catches:count}} ข้อใน<a href=\"/catches/\">หน้าสิ่งที่จับได้</a>ที่ถูกปฏิเสธด้วยวิธีนี้ หน้านั้นมีส่วนที่เหลือ: กรณีที่ Glyph ตรวจเมื่อข้อมูลเข้ามา เตือน หรือหยุดตอนรัน {{catches:breakdown}}"
     },
     {
       "id": "h-83a4ad78",
       "kind": "html",
       "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
-      "tr": "",
-      "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
-      "was_tr": "กรณีที่กลายเป็นว่า TypeScript ก็จับได้ หรือที่สองฝั่งไม่ใช่โปรแกรมเดียวกัน ถูกลบทิ้งไม่ใช่ถูกทำให้อ่อนลง <code>catches/README.md</code> แสดงแต่ละกรณีพร้อมเหตุผล"
+      "tr": "กรณีที่กลายเป็นว่า TypeScript ก็จับได้ หรือที่สองฝั่งไม่ใช่โปรแกรมเดียวกัน ถูกลบทิ้ง <code>catches/README.md</code> แสดงแต่ละกรณีพร้อมเหตุผล"
     },
     {
       "id": "h-c3a6a081",
@@ -338,9 +332,7 @@
       "id": "h-3dd554df",
       "kind": "html",
       "en": "Small things that made a bad first impression.",
-      "tr": "",
-      "was_en": "The small things that made a bad first impression, none of which served any purpose.",
-      "was_tr": "เรื่องเล็กๆ ที่ทำให้ความประทับใจแรกแย่ และไม่มีประโยชน์อะไรเลย"
+      "tr": "เรื่องเล็กๆ ที่ทำให้ความประทับใจแรกแย่"
     },
     {
       "id": "h-914bb39e",
@@ -400,9 +392,7 @@
       "id": "h-7db96984",
       "kind": "html",
       "en": "These are known, and each one is tracked.",
-      "tr": "",
-      "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
-      "was_tr": "การทำให้แข็งแรงหมายถึงการระบุสิ่งที่ยังไม่เสร็จด้วย สิ่งเหล่านี้รู้แล้วและถูกติดตาม ไม่ได้ซ่อนไว้"
+      "tr": "สิ่งเหล่านี้รู้แล้ว และแต่ละข้อถูกติดตามอยู่"
     },
     {
       "id": "h-e750b9a3",

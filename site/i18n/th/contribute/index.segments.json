@@ -170,9 +170,7 @@
       "id": "h-9e839d95",
       "kind": "html",
       "en": "The compiler in WebAssembly, which runs the <a href=\"/playground/\">playground</a>",
-      "tr": "",
-      "was_en": "The compiler in WebAssembly, which runs the playground",
-      "was_tr": "คอมไพเลอร์ใน WebAssembly ซึ่งรัน playground"
+      "tr": "คอมไพเลอร์ใน WebAssembly ซึ่งรัน <a href=\"/playground/\">playground</a>"
     },
     {
       "id": "h-5a430b53",
@@ -196,9 +194,7 @@
       "id": "h-3a788cf2",
       "kind": "html",
       "en": "Rust 1.95 is pinned in <code>rust-toolchain.toml</code>. Some tests shell out to <code>tsc</code> and <code>tsx</code>, so install those too. CI runs clippy with warnings as errors. <code>cargo build</code> and <code>cargo test</code> do not run it, so run the script before you push.",
-      "tr": "",
-      "was_en": "Rust 1.95 is pinned in <code>rust-toolchain.toml</code>. Some tests shell out to <code>tsc</code> and <code>tsx</code>, so install those too. CI runs clippy with warnings as errors, and neither <code>cargo build</code> nor <code>cargo test</code> runs it, so run the script before you push.",
-      "was_tr": "Rust 1.95 ถูก pin ไว้ใน <code>rust-toolchain.toml</code> เทสต์บางตัวเรียก <code>tsc</code> และ <code>tsx</code> จึงต้องติดตั้งด้วย CI รัน clippy โดยถือ warning เป็น error และทั้ง <code>cargo build</code> และ <code>cargo test</code> ไม่ได้รันมัน จึงควรรันสคริปต์ก่อน push"
+      "tr": "Rust 1.95 ถูก pin ไว้ใน <code>rust-toolchain.toml</code> เทสต์บางตัวเรียก <code>tsc</code> และ <code>tsx</code> จึงต้องติดตั้งด้วย CI รัน clippy โดยถือ warning เป็น error <code>cargo build</code> และ <code>cargo test</code> ไม่ได้รันมัน จึงควรรันสคริปต์ก่อน push"
     },
     {
       "id": "h-07e9fc9b",
@@ -222,9 +218,7 @@
       "id": "h-927d11fb",
       "kind": "html",
       "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> is the release roadmap: what each shipped release did and what the next ones are for. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> is the gap ledger, every limitation found by building apps, each numbered (<code>G</code> plus a number) with a status marker. An open gap with a reproduction is a good place to start.",
-      "tr": "",
-      "was_en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> is the release roadmap: what each shipped release did and what the next ones are for. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> is the gap ledger, every limitation found by building real apps, each numbered (<code>G</code> plus a number) with a status marker. An open gap with a reproduction is a good place to start.",
-      "was_tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> คือ roadmap ของการออกรุ่น: แต่ละรุ่นที่ออกไปแล้วทำอะไร และรุ่นถัดๆ ไปมีไว้ทำอะไร <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> คือบัญชี gap ข้อจำกัดทุกข้อที่เจอจากการสร้างแอปจริง แต่ละข้อมีหมายเลข (<code>G</code> ตามด้วยตัวเลข) พร้อมเครื่องหมายสถานะ gap ที่ยังเปิดอยู่และมีโค้ดทำซ้ำเป็นจุดเริ่มต้นที่ดี"
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> คือ roadmap ของการออกรุ่น: แต่ละรุ่นที่ออกไปแล้วทำอะไร และรุ่นถัดๆ ไปมีไว้ทำอะไร <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> คือบัญชี gap: ข้อจำกัดทุกข้อที่เจอจากการสร้างแอป แต่ละข้อมีหมายเลข (<code>G</code> ตามด้วยตัวเลข) พร้อมเครื่องหมายสถานะ gap ที่ยังเปิดอยู่และมีโค้ดทำซ้ำเป็นจุดเริ่มต้นที่ดี"
     },
     {
       "id": "h-55f877d3",
@@ -236,9 +230,7 @@
       "id": "h-3e48731b",
       "kind": "html",
       "en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>. A PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
-      "tr": "",
-      "was_en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>; a PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
-      "was_tr": "การแก้ toolchain, diagnostic, เอกสาร และตัวอย่าง ส่ง pull request ได้เลย การเปลี่ยน syntax หรือ semantics ต้องเริ่มจาก issue และเรื่องที่ใหญ่กว่านั้นต้องผ่านกระบวนการ RFC ใน <code>docs/rfcs/</code> PR ที่ผ่อนกฎลง \"เพื่อให้ใช้ง่ายขึ้น\" น่าจะถูกปฏิเสธ เพราะข้อจำกัดคือหัวใจของเรื่อง ให้ pull request หนึ่งตัวแก้ gap เดียว ปกติหนึ่งถึงสาม commit และ sign ทุก commit (<code>git commit -s</code>) <code>main</code> ถูกป้องกันไว้และ merge ได้แบบ rebase เท่านั้น <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> มีกฎทั้งหมด และ issue ที่ติดป้าย <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> ถูกกำหนดขอบเขตไว้สำหรับการเปลี่ยนแปลงครั้งแรก"
+      "tr": "การแก้ toolchain, diagnostic, เอกสาร และตัวอย่าง ส่ง pull request ได้เลย การเปลี่ยน syntax หรือ semantics เริ่มจาก issue และเรื่องที่ใหญ่กว่านั้นผ่านกระบวนการ RFC ใน <code>docs/rfcs/</code> PR ที่ผ่อนกฎลง \"เพื่อให้ใช้ง่ายขึ้น\" น่าจะถูกปฏิเสธ เพราะข้อจำกัดคือหัวใจของเรื่อง ให้ pull request หนึ่งตัวแก้ gap เดียว ปกติหนึ่งถึงสาม commit และ sign ทุก commit (<code>git commit -s</code>) <code>main</code> ถูกป้องกันไว้และ merge ได้แบบ rebase เท่านั้น <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> มีกฎทั้งหมด และ issue ที่ติดป้าย <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> ถูกกำหนดขอบเขตไว้สำหรับการเปลี่ยนแปลงครั้งแรก"
     },
     {
       "id": "h-f3ec8e88",

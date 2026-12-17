@@ -1,7 +1,7 @@
 ---
 title: สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้ · Glyph
 description: โค้ดที่เอเจนต์ AI เขียนแล้วผ่าน tsc --strict แต่ละตัวแสดงคู่กับโปรแกรมเดียวกันใน Glyph พร้อม output จริงจากคอมไพเลอร์ มี build gate รันทุกกรณีซ้ำ
-source_hash: 307ca95d5b6fa9af
+source_hash: 017e3f887ee92d3a
 ---
       <header class="page-hero">
         <p class="eyebrow">กรณีที่ TypeScript ปล่อยผ่าน</p>
@@ -22,7 +22,7 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="traps">
         <h2 class="group-head">กับดักของ JavaScript {{catches:trap-count}} ข้อที่ไม่มีใน Glyph</h2>
         <p class="group-sub">
-          กับดักเก่าๆ ที่เอเจนต์ยังเจออยู่เป็นครั้งคราว Glyph ปฏิเสธทุกโปรแกรมในกลุ่มนี้ แต่ไม่ใช่เพราะจับความผิดพลาดได้ ฟีเจอร์ที่เป็นต้นเหตุไม่มีอยู่ในภาษา และมีการบอกชื่อสิ่งที่ใช้แทน
+          กับดักเก่าๆ ที่เอเจนต์ยังเจออยู่เป็นครั้งคราว Glyph ปฏิเสธแต่ละโปรแกรม เพราะฟีเจอร์ที่เป็นต้นเหตุไม่มีอยู่ในภาษา error ระบุสิ่งที่ใช้แทน
         </p>
 {{catches:traps}}
       </section>
@@ -30,11 +30,11 @@ source_hash: 307ca95d5b6fa9af
       <section class="c-section" id="not-yet">
         <h2 class="group-head">สิ่งที่ Glyph ยังจับไม่ได้</h2>
         <p class="group-sub">
-          ช่องโหว่ {{catches:gap-cases}} ข้อที่ Glyph ยังปิดไม่ได้ แต่ละข้อคอมไพล์ผ่านใน Glyph วันนี้ และทำสิ่งที่ผิดแบบเดียวกับใน TypeScript ทุกข้อมีโค้ดสำหรับทำซ้ำอยู่ใน <code>catches/</code> และมีหมายเลข gap ที่ยังเปิดอยู่ gate จะ fail เมื่อมีการแก้ลงมา รายการจึงอยู่นานกว่าช่องโหว่ไม่ได้
+          ช่องโหว่ {{catches:gap-cases}} ข้อที่ Glyph ยังไม่ได้ปิด แต่ละข้อคอมไพล์ผ่านใน Glyph วันนี้ และทำสิ่งที่ผิดแบบเดียวกับใน TypeScript ทุกข้อมีโค้ดสำหรับทำซ้ำอยู่ใน <code>catches/</code> และมีหมายเลข gap ที่ยังเปิดอยู่ เมื่อมีการแก้ลงมา gate จะ fail จนกว่ารายการจะย้าย
         </p>
 {{catches:gaps}}
         <p class="group-sub c-after">
-          logic error เป็นกลุ่มที่ใหญ่ที่สุดในทุกงานศึกษาเกี่ยวกับโค้ดที่เอเจนต์เขียน และไม่มี type checker ตัวไหนมองเห็น: สูตรที่ผิด หรืองานที่อ่านโจทย์ผิด คอมไพล์ผ่านใน Glyph เหมือนที่ผ่านใน TypeScript
+          logic error เป็นกลุ่มที่ใหญ่ที่สุดในทุกงานศึกษาเกี่ยวกับโค้ดที่เอเจนต์เขียน และไม่มี type checker ตัวไหนมองเห็น สูตรที่ผิดหรืองานที่อ่านโจทย์ผิดคอมไพล์ผ่านใน Glyph เหมือนที่ผ่านใน TypeScript
         </p>
         <p class="group-sub">
           Glyph มีทางออกฉุกเฉินอยู่ทางเดียวคือ <code>extern_ts</code> สำหรับ TypeScript ที่ Glyph เขียนแทนไม่ได้ มันเป็น keyword ตายตัว <code>grep extern_ts</code> จึงแสดงทุกจุดที่กฎถูกยกเว้น

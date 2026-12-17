@@ -1,7 +1,7 @@
 ---
 title: AI เขียนภาษาที่แทบไม่เคยเห็นได้หรือ? · Glyph
 description: Glyph อ่านแล้วเหมือน TypeScript แต่ไม่ใช่ subset ของมัน สิ่งที่โมเดลรู้เกี่ยวกับ TypeScript ส่วนใหญ่ใช้ต่อได้ และคอมไพเลอร์บอกจุดที่ใช้ไม่ได้
-source_hash: 7b8c6d4dac416f54
+source_hash: 0a8106ec3673d291
 prev: /answers/human-value/ | &larr; ก่อนหน้า | Glyph คุ้มไหมถ้าฉันไม่ได้ใช้ AI?
 next: /answers/upgrades/ | ถัดไป &rarr; | รุ่นใหม่ของ Glyph จะทำให้ build ของฉันพังไหม?
 ---
@@ -29,11 +29,11 @@ if user.admin { grant() }
       <p class="ak-lede">
         นี่คือคำถามที่ยุติธรรมของคนขี้สงสัย: LLM ทำนาย token ถัดไปจากโค้ดจำนวนมหาศาลของภาษาที่มีอยู่ ภาษาที่แทบไม่มีข้อมูลฝึกก็น่าจะเขียนยาก
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>คำตอบอยู่ที่โครงสร้าง: Glyph ไม่ได้แปลกประหลาด มันหน้าตาเหมือน TypeScript โมเดลจึงรู้เกือบทั้งหมดอยู่แล้ว ความต่างมีไม่กี่ข้อ นับได้ และแต่ละข้อจะ fail <em>ทันที</em>ตอนคอมไพล์ ไม่ใช่ผ่านไปแบบเงียบๆ</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>คำตอบอยู่ที่โครงสร้าง: Glyph ไม่ได้แปลกประหลาด มันหน้าตาเหมือน TypeScript โมเดลจึงรู้เกือบทั้งหมดอยู่แล้ว ความต่างมีไม่กี่ข้อ นับได้ และแต่ละข้อจะ fail <em>ทันที</em>ตอนคอมไพล์</p></div>
 
       <h2 class="ak-h" id="one-edit-away">แก้ได้ในการแก้ครั้งเดียว<a class="ak-anchor" href="#one-edit-away" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        error ระบุ construct ของ Glyph และแสดงรูปแบบ การแก้จึงห่างไปแค่การแก้ครั้งเดียว ไม่ต้องขุดซอร์ส ไม่ต้องเดา loop ที่กระชับนี้คือสิ่งที่ชดเชยข้อมูลฝึกที่ขาดไป
+        error ระบุ construct ของ Glyph และแสดงรูปแบบ จึงแก้ได้ในครั้งเดียว loop ที่กระชับนี้ชดเชยข้อมูลฝึกที่ขาดไป
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>เอกสารเดียวคือ <a href="/llms.txt">llms.txt</a> ให้เอเจนต์ได้รูปแบบของโปรแกรม standard library และทุก diagnostic พร้อมวิธีแก้ และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงเดียวกันแบบออฟไลน์</p></div>
 

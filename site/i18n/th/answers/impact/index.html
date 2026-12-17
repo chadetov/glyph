@@ -1,7 +1,7 @@
 ---
 title: คอมไพเลอร์บอกได้ไหมว่าการเปลี่ยนแปลงจะทำอะไรพัง? · Glyph
 description: glyph_impact รับ declaration ที่คุณกำลังจะเปลี่ยนและการแก้ แล้วตอบด้วยคำตัดสินพร้อมเหตุผลสำหรับทุกจุด ก่อนที่คุณจะแตะไฟล์
-source_hash: b77426a8e3ddebfd
+source_hash: 17d1b41f1bc09994
 prev: /answers/binary/ | &larr; ก่อนหน้า | จัดการข้อมูลไบนารีได้ไหม หรือทุกอย่างเป็น string?
 next: /answers/ask-the-compiler/ | ถัดไป &rarr; | เอเจนต์ของฉันถามคอมไพเลอร์ได้ไหมว่าสัญลักษณ์คืออะไร ก่อนเขียนโค้ด?
 ---
@@ -76,7 +76,7 @@ next: /answers/ask-the-compiler/ | ถัดไป &rarr; | เอเจนต�
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>การแก้เดียวกัน สามจุด สามคำตัดสิน และ <code>because</code> ในแต่ละข้อคือประโยคจริงที่คอมไพเลอร์สร้าง ไม่ใช่ป้ายหมวดหมู่</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>การแก้เดียวกัน สามจุด สามคำตัดสิน และ <code>because</code> ในแต่ละข้อคือประโยคที่คอมไพเลอร์สร้าง</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">เทสต์ของคอมไพเลอร์ที่สิ่งนี้สะท้อน</span></summary><div class="body">
           <p>
             นี่สะท้อนเทสต์ของคอมไพเลอร์เองสำหรับการเปลี่ยนแปลงนี้ (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> ใน <code>glyph-cli/tests/agent_loop.rs</code>): เทสต์ทำการแก้หลังจากนั้น และตรวจว่า E0211 เกิดตรงจุดที่ <code>WILL_FAIL</code> บอกไว้พอดี และคอมไพเลอร์เงียบที่จุด <code>UNDETERMINED</code> การอ่านค่าที่ได้ <code>NOT_INDEXED</code> ได้ E0204 จาก checker ตั้งแต่ 0.1.185 ซึ่งเทียบค่าฟังก์ชันกับชนิดที่มันถูกเก็บไว้ ส่วน impact ยังไม่ได้ตามค่านั้นไปถึงตรงนั้น
@@ -118,7 +118,7 @@ next: /answers/ask-the-compiler/ | ถัดไป &rarr; | เอเจนต�
       </table>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">ทำไมต้องระบุการเปลี่ยนแปลง และแต่ละรายการมีอะไร</span></summary><div class="body">
         <p>
-          การเปลี่ยนแปลงเป็นสิ่งบังคับ เพราะคำตัดสินคือข้อเท็จจริงเกี่ยวกับการแก้ ถ้าไม่ระบุการแก้ ทุกจุดจะกลับมาเป็นแค่ reference แทนที่จะเป็นผลที่ตามมา คำตอบระบุ entity การเปลี่ยนแปลง และรายการ <code>impact</code>: หนึ่งรายการต่อจุด แต่ละรายการมี declaration ที่มันอยู่ <code>relation</code>, <code>verdict</code>, <code>because</code> และรหัส diagnostic ที่คอมไพเลอร์จะแจ้งเมื่อมีอยู่ตัวเดียว
+          ต้องระบุการเปลี่ยนแปลง เพราะคำตัดสินคือข้อเท็จจริงเกี่ยวกับการแก้ ถ้าไม่ระบุการแก้ ทุกจุดจะกลับมาเป็นแค่ reference เปล่าๆ คำตอบระบุ entity การเปลี่ยนแปลง และรายการ <code>impact</code>: หนึ่งรายการต่อจุด แต่ละรายการมี declaration ที่มันอยู่ <code>relation</code>, <code>verdict</code>, <code>because</code> และรหัส diagnostic ที่คอมไพเลอร์แจ้งเมื่อมีอยู่ตัวเดียว
         </p>
       </div></details>
 
@@ -240,7 +240,7 @@ complete: true</pre>
         <code>reach</code> เป็น <code>CALLED</code> เมื่อทุกข้อต่อในสายเป็นการเรียกที่คอมไพเลอร์ resolve ได้ และเป็น <code>UNDETERMINED</code> เมื่อสายผ่านจุดที่ฟังก์ชันถูกส่งต่อเป็นค่า แบบที่ <code>indirect</code> ทำในตัวอย่างข้างบน <code>uncovered</code> คือรายการที่ควรอ่านก่อนเปลี่ยนสิ่งที่ฟังก์ชันคืน ในที่นี้คือ <code>build</code> และผู้เรียกทุกตัวที่อยู่เหนือขึ้นไป ซึ่งไม่มีเทสต์ไหนไปถึง
       </p>
       <p class="ak-lede">
-        การใช้บางแบบไม่ถูกทำดัชนี และคำตอบจะระบุชื่อไว้แทนที่จะตัดทิ้งเงียบ ๆ การอ่านฟิลด์หรือ <code>match</code> ภายในเทสต์เป็นหนึ่งในนั้น (G547): ดัชนีฟิลด์เขียนโดย checker จากตัวโปรแกรม และ checker ไม่ได้ตรวจชนิดของเทสต์ ฟิลด์ที่ถูกเปลี่ยนชื่อยังคงทำให้เทสต์ fail เมื่อ build รันมัน การเรียกผ่านฟังก์ชันที่เก็บในฟิลด์ของ record ส่งเป็นพารามิเตอร์ หรือเข้าถึงผ่านเมธอดของ interface ก็เป็นอีกแบบหนึ่ง เช่นเดียวกับ callback จากโค้ด npm เทสต์ที่ไปถึงจุดที่เปลี่ยนได้ทางนี้เท่านั้นจะไม่อยู่ในรายการ
+        การใช้บางแบบไม่ถูกทำดัชนี และคำตอบระบุชื่อไว้ การอ่านฟิลด์หรือ <code>match</code> ภายในเทสต์เป็นหนึ่งในนั้น (G547): ดัชนีฟิลด์เขียนโดย checker จากตัวโปรแกรม และ checker ไม่ได้ตรวจชนิดของเทสต์ ฟิลด์ที่ถูกเปลี่ยนชื่อยังทำให้เทสต์ fail เมื่อ build รันมัน การเรียกผ่านฟังก์ชันที่เก็บในฟิลด์ของ record ส่งเป็นพารามิเตอร์ หรือเข้าถึงผ่านเมธอดของ interface เป็นอีกแบบหนึ่ง callback จากโค้ด npm ก็เช่นกัน เทสต์ที่ไปถึงจุดที่เปลี่ยนได้ทางนี้เท่านั้นจะไม่อยู่ในรายการ
       </p>
       <div class="code">
         <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
@@ -255,7 +255,7 @@ gate is what reports it (G547)."</pre>
         <code>examples/apps/csvql</code> query engine สำหรับ CSV สิบเอ็ดไฟล์ใน repository นี้ มี tagged union หนึ่งตัวคือ <code>Value</code> ซึ่งวันนี้มีสี่ variant การถาม <code>glyph_impact</code> ว่าการเพิ่มตัวที่ห้า (<code>Blob</code>) ทำอะไร เจอจุดที่ match 10 จุดใน 4 ไฟล์: 8 จุดจะคอมไพล์ไม่ผ่าน และ 2 จุดมี arm แบบ catch-all ที่จะกลืน variant ใหม่ไปเงียบๆ
       </p>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ตรวจด้วย build</b>เมื่อเพิ่ม variant จริงๆ คอมไพเลอร์รายงาน <code>E0200</code> 8 ตัวพอดี ที่ 8 จุดที่คาดไว้พอดี และไม่บอกอะไรเลยที่ 2 จุด <code>ABSORBS</code> ทั้งก่อนและหลัง</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ตรวจด้วย build</b>เมื่อเพิ่ม variant คอมไพเลอร์รายงาน <code>E0200</code> 8 ตัวพอดี ที่ 8 จุดที่คาดไว้พอดี และไม่บอกอะไรเลยที่ 2 จุด <code>ABSORBS</code> ทั้งก่อนและหลัง</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg></span><b>ถ้าใช้การค้นหาข้อความแทน</b>การค้นหาข้อความหา arm แบบ catch-all ทั่วแอปเดียวกัน ซึ่งเป็นสิ่งที่คุณจะทำถ้าไม่มีเครื่องมือ เจอ 2 จุดจริงนั้นฝังอยู่ใน 20 ผลลัพธ์ (precision 0.10) และไม่บอกอะไรเลยเกี่ยวกับ 8 จุดที่ fail เพราะมันไม่รู้ว่า <code>match</code> ตรวจค่าที่เป็น type อะไร</li>
       </ul>
 
@@ -289,9 +289,9 @@ gate is what reports it (G547)."</pre>
                 <p>ความลึกแม่นยำที่หนึ่งขั้นและว่างเปล่าเลยจากนั้น: Glyph ไม่เคยอนุมาน type ของ declaration จาก body ของมัน type ของฟังก์ชันที่ถูกเรียกจึงไปไม่ถึง signature ของผู้เรียก และการเปลี่ยน X ทำให้เป็นโมฆะได้เฉพาะ expression ที่ระบุชื่อ X</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามที่ถูกต้องแทน</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามถัดไป</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามที่ถูกต้องแทน เพราะสิ่งที่ขั้นที่สองต้องใช้คือการแก้ที่ใครสักคนทำให้จุดแรก และการแก้นั้นยังไม่มี</p>
+                <p>ถ้าขอความลึก 2 คำตอบจะกลับมาพร้อม <code>next_query</code> ที่ระบุคำถามถัดไป เพราะขั้นที่สองต้องใช้การแก้ที่ใครสักคนทำให้จุดแรก และการแก้นั้นยังไม่มี</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> และ <code>NOT_INDEXED</code> เป็นข้อกล่าวอ้างคนละแบบ</span></span>
@@ -301,7 +301,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> มองไม่เห็นการเรียกผ่านฟังก์ชันที่เก็บไว้ใน field ของ record ผ่าน parameter ที่เป็น type ฟังก์ชันหรือ method ของ interface และ callback จากโค้ด npm ทุกการค้นหาระบุสิ่งเหล่านี้ไว้ใน <code>not_indexed</code> และผู้เรียกที่ไปถึงได้ทางนั้นเท่านั้นจะไม่อยู่ในรายการ</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">การเปลี่ยนชื่อในเอดิเตอร์ยังไปไม่ถึงเทสต์ จึงทิ้ง <code>@example</code> ไว้ด้วยชื่อเดิม (G546) การเข้าถึงฟิลด์หรือ <code>match</code> ภายในเทสต์จะไม่ถูกแสดง การค้นหาเหล่านั้นระบุกรณีนี้ไว้ใน <code>not_indexed</code> (G547)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>ABSORBS</code> คือตัวที่ต้องจับตา: จุดนั้นยังคอมไพล์ผ่านและถูกพิสูจน์แล้วว่าผิด ซึ่ง build ที่เขียวจะไม่มีวันแสดงให้คุณเห็น</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>ABSORBS</code> คือตัวที่ต้องจับตา: จุดนั้นยังคอมไพล์ผ่านแต่ถูกพิสูจน์แล้วว่าผิด และ build ที่เขียวจะซ่อนมันไว้</span></span></li>
           </ul>
         </section>
       </div>

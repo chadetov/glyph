@@ -92,9 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "",
-      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "was_tr": "คำตอบอยู่ที่โครงสร้าง: Glyph ไม่ได้แปลกประหลาด มันหน้าตาเหมือน TypeScript โมเดลจึงรู้เกือบทั้งหมดอยู่แล้ว ความต่างมีไม่กี่ข้อ นับได้ และแต่ละข้อจะ fail <em>ทันที</em>ตอนคอมไพล์ ไม่ใช่ผ่านไปแบบเงียบๆ"
+      "tr": "คำตอบอยู่ที่โครงสร้าง: Glyph ไม่ได้แปลกประหลาด มันหน้าตาเหมือน TypeScript โมเดลจึงรู้เกือบทั้งหมดอยู่แล้ว ความต่างมีไม่กี่ข้อ นับได้ และแต่ละข้อจะ fail <em>ทันที</em>ตอนคอมไพล์"
     },
     {
       "id": "h-2f7de78a",
@@ -106,9 +104,7 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "",
-      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "was_tr": "error ระบุ construct ของ Glyph และแสดงรูปแบบ การแก้จึงห่างไปแค่การแก้ครั้งเดียว ไม่ต้องขุดซอร์ส ไม่ต้องเดา loop ที่กระชับนี้คือสิ่งที่ชดเชยข้อมูลฝึกที่ขาดไป"
+      "tr": "error ระบุ construct ของ Glyph และแสดงรูปแบบ จึงแก้ได้ในครั้งเดียว loop ที่กระชับนี้ชดเชยข้อมูลฝึกที่ขาดไป"
     },
     {
       "id": "h-28c79279",

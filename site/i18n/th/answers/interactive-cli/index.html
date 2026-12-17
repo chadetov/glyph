@@ -1,7 +1,7 @@
 ---
 title: เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม? · Glyph
 description: io.read_line คืนค่าทันทีที่มีบรรทัดเข้ามา แทนที่จะรอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบกลับขณะที่คุณพิมพ์
-source_hash: e3726eb5da2a3849
+source_hash: 2a928e4ad9ab03bb
 prev: /answers/web-serving/ | &larr; ก่อนหน้า | ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?
 next: /answers/long-running/ | ถัดไป &rarr; | เขียน server ได้ไหม หรือ process จะจบไปเลย?
 ---
@@ -74,13 +74,13 @@ next: /answers/long-running/ | ถัดไป &rarr; | เขียน server �
       <h2 class="ak-h" id="the-parts-that-bite-in-practice">ส่วนที่มักเจอปัญหาจริง<a class="ak-anchor" href="#the-parts-that-bite-in-practice" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>CRLF</b><code>\r</code> ท้ายบรรทัดถูกตัดออก ไฟล์ CRLF กับไฟล์ LF จึงให้บรรทัดเหมือนกัน และคุณไม่ต้องมาดีบักอักขระที่มองไม่เห็นจาก input บน Windows</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ไม่มีขึ้นบรรทัดใหม่ปิดท้าย</b>input ที่จบโดยไม่มีขึ้นบรรทัดใหม่ตัวสุดท้ายยังคืนบรรทัดสุดท้ายนั้นหนึ่งครั้งก่อน <code>None</code> แถวสุดท้ายของไฟล์ที่ไม่มีขึ้นบรรทัดใหม่ปิดท้ายจึงไม่หายไปเงียบๆ</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ไม่มีขึ้นบรรทัดใหม่ปิดท้าย</b>input ที่จบโดยไม่มีขึ้นบรรทัดใหม่ตัวสุดท้ายยังคืนบรรทัดสุดท้ายนั้นหนึ่งครั้งก่อน <code>None</code></li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>UTF-8 ที่ถูกแบ่ง</b>UTF-8 แบบหลายไบต์ที่ถูกแบ่งข้ามขอบเขตการอ่านจะถูกเก็บไว้และต่อให้ครบ แทนที่จะกลายเป็นอักขระแทนที่</li>
       </ul>
 
       <h3 class="ak-h3" id="one-buffer"><code>read_line</code> แล้วตามด้วย <code>read_to_string</code><a class="ak-anchor" href="#one-buffer" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>read_to_string</code> ดึงจาก buffer เดียวกัน ทั้งสองจึงใช้ร่วมกันได้: <code>read_line</code> สำหรับบรรทัด header แล้ว <code>read_to_string</code> สำหรับ body จะได้ส่วนที่เหลือ ไม่ใช่สำเนาที่สอง และไม่ใช่ string ว่าง ถ้าเรียกมันก่อน ก็ยังคืน stdin ทั้งหมด
+        <code>read_to_string</code> ดึงจาก buffer เดียวกัน ทั้งสองจึงใช้ร่วมกันได้: <code>read_line</code> สำหรับ header แล้ว <code>read_to_string</code> สำหรับ body จะได้ส่วนที่เหลือ ถ้าเรียกมันก่อน ก็ยังคืน stdin ทั้งหมด
       </p>
       <div class="code">
         <span class="cap">บรรทัด header แล้วตามด้วย body</span>
@@ -88,7 +88,7 @@ next: /answers/long-running/ | ถัดไป &rarr; | เขียน server �
 let body = io.read_to_string()</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        การนับ 200,000 บรรทัดที่ pipe เข้ามาใช้เวลาประมาณ 20ms การอ่านทีละบรรทัดจึงไม่ได้แลกกับ throughput
+        การนับ 200,000 บรรทัดที่ pipe เข้ามาใช้เวลาประมาณ 20ms การอ่านทีละบรรทัดจึงไม่เสีย throughput
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

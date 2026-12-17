@@ -92,9 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
-      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "was_tr": "การเก็บแกนนั้นไว้ใน Glyph ทำให้คุณได้ <code>match</code> ที่ต้องครบทุกกรณี ไม่มี cast และขอบเขตที่ถูก validate ตรงจุดที่คุ้มค่า ขณะที่ React component, การจัดสไตล์ และ infrastructure ยังเป็น TypeScript ธรรมดา"
+      "tr": "การเก็บแกนนั้นไว้ใน Glyph ทำให้คุณได้ <code>match</code> ที่ต้องครบทุกกรณี ไม่มี cast และขอบเขตที่ถูก validate ตรงจุดที่คุ้มค่า ขณะที่ React component, การจัดสไตล์ และ infrastructure ยังเป็น TypeScript ธรรมดา"
     },
     {
       "id": "h-50f65031",
@@ -124,9 +122,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
-      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "was_tr": "นี่ไม่ใช่สมมติฐาน: วิศวกรภายนอก<a href=\"https://github.com/yildizadem/glyph-kanban\">สร้าง Kanban board ด้วย React แบบนี้</a> โดยมี RBAC matrix สูตร analytics และการเปลี่ยนสถานะอยู่ใน module ของ Glyph สี่ตัว ใต้ UI React ที่เขียนเอง"
+      "tr": "วิศวกรภายนอก<a href=\"https://github.com/yildizadem/glyph-kanban\">สร้าง Kanban board ด้วย React แบบนี้</a> โดยมี RBAC matrix สูตร analytics และการเปลี่ยนสถานะอยู่ใน module ของ Glyph สี่ตัว ใต้ UI React ที่เขียนเอง"
     },
     {
       "id": "h-b55f380c",

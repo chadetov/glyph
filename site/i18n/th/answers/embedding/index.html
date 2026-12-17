@@ -1,7 +1,7 @@
 ---
 title: นำ Glyph มาใช้ในแอปที่มีอยู่ได้ไหม? · Glyph
 description: ไม่ต้องเขียนใหม่: แอปยังเป็น TypeScript เขียนแกนของโดเมนด้วย Glyph แล้ว import module ที่คอมไพล์แล้วเหมือนไฟล์ในเครื่องทั่วไป ใช้ได้กับ Vite แบบมาตรฐาน
-source_hash: 44473fdf285d315a
+source_hash: 47eb9672f768670f
 prev: /answers/imports/ | &larr; ก่อนหน้า | ใช้ TypeScript, JavaScript และไลบรารี npm ที่มีอยู่ได้ไหม?
 next: /answers/typed-apis/ | ถัดไป &rarr; | ต้องเขียน validator ด้วยมือให้ทุก API ไหม?
 ---
@@ -42,7 +42,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg></span><b>import แบบ relative</b>import เป็นแบบ relative รวมถึง standard library ที่ bundle มาด้วย <code>tsconfig.json</code> และ bundler ของโปรเจกต์จึงไม่ต้องเพิ่มอะไร: Vite scaffold แบบมาตรฐานคอมไพล์และ bundle output ได้ตามที่เป็น และไฟล์ชุดเดียวกันผ่าน <code>tsc --strict</code> ของโปรเจกต์หลักด้วย</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>export ด้วย <code>pub</code></b>ทำเครื่องหมายสิ่งที่แอป import ด้วย <code>pub</code> declaration ที่ไม่มีมันจะเป็น private ของ module นั้น</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>นี่ไม่ใช่สมมติฐาน: วิศวกรภายนอก<a href="https://github.com/yildizadem/glyph-kanban">สร้าง Kanban board ด้วย React แบบนี้</a> โดยมี RBAC matrix สูตร analytics และการเปลี่ยนสถานะอยู่ใน module ของ Glyph สี่ตัว ใต้ UI React ที่เขียนเอง</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>วิศวกรภายนอก<a href="https://github.com/yildizadem/glyph-kanban">สร้าง Kanban board ด้วย React แบบนี้</a> โดยมี RBAC matrix สูตร analytics และการเปลี่ยนสถานะอยู่ใน module ของ Glyph สี่ตัว ใต้ UI React ที่เขียนเอง</p></div>
 
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">

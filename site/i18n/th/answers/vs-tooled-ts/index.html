@@ -1,7 +1,7 @@
 ---
 title: ทำไมไม่ใช้ TypeScript ที่ใส่เครื่องมือครบ: tsc, zod, eslint? · Glyph
 description: TypeScript ที่ใส่เครื่องมือครบไปได้ไกล แต่การรับประกันแต่ละข้อต้องเลือกเปิดเอง และเอเจนต์หลบมันได้ ใน Glyph ความเข้มงวดคือตัวภาษา ไม่ใช่ไฟล์ config
-source_hash: 559287c196f5e0cc
+source_hash: 5df5217f208f18e3
 prev: /answers/why-typescript/ | &larr; ก่อนหน้า | ทำไมต้อง TypeScript ไม่ใช่ Go หรือภาษาใหม่?
 next: /answers/human-value/ | ถัดไป &rarr; | Glyph คุ้มไหมถ้าฉันไม่ได้ใช้ AI?
 ---
@@ -68,7 +68,7 @@ return anything as any;</pre>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>ความเข้มงวดที่เอเจนต์ปิดผ่าน config ไม่ได้อยู่ที่จุดบังคับใช้คนละจุดกับความเข้มงวดที่มันปิดได้ Glyph สร้างขึ้นบนความต่างนั้น</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">สิ่งที่เอเจนต์เขียนเลี่ยง eslint ได้</span></summary><div class="body">
         <p>
-          config ของ eslint ป้องกันได้เฉพาะโค้ดที่เอเจนต์ส่ง<em>ผ่าน</em>มัน และเอเจนต์เขียน <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> หรือแค่ลืม <code>.exhaustive()</code> ได้ แล้วมันก็ยังคอมไพล์และ merge ได้
+          config ของ eslint ป้องกันได้เฉพาะโค้ดที่เอเจนต์ส่ง<em>ผ่าน</em>มัน และเอเจนต์เขียน <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> หรือลืม <code>.exhaustive()</code> ได้ แล้วมันก็ยังคอมไพล์และ merge ได้
         </p>
       </div></details>
 

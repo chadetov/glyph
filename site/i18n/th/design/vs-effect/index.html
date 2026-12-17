@@ -1,7 +1,7 @@
 ---
 title: Glyph และ Effect · เปรียบเทียบไลบรารีกับภาษา · Glyph
 description: Effect เป็นไลบรารี TypeScript ที่มี error แบบมี type และ ecosystem ขนาดใหญ่ ส่วน Glyph เป็นภาษาที่คอมไพล์เป็น TypeScript แต่ละตัวทำอะไรได้ดีกว่า พร้อมโค้ด
-source_hash: f62ac4a8fc9859e6
+source_hash: 031a8860edb75775
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /catches/ | catches | สิ่งที่ Glyph ปฏิเสธ | แต่ละกรณี ตรวจทั้งใน <code>tsc --strict</code> และใน Glyph | ดูสิ่งที่จับได้
@@ -113,7 +113,7 @@ pub fn quiet() -&gt; number {
       <div class="detail">
         <h2 class="block-label">สิ่งที่ Glyph ทำได้แต่ไลบรารีทำไม่ได้</h2>
         <p>
-          ภาษาเป็นตัวกำหนดว่าอะไรเขียนได้ Glyph ไม่มี <code>any</code> ไม่มี cast ไม่มี non-null assertion และไม่มี comment ที่ปิดปาก error และทุก <code>match</code> บน union ต้องครอบคลุมทุก case record และ union มีการตรวจตอนรันที่ generate จาก declaration <code>json.parse&lt;User&gt;(body)</code> จึง validate ได้ Schema ของ Effect ก็ derive type จากคำอธิบายเดียวเช่นกัน (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> ใน<a href="https://effect.website/docs/schema/introduction/">บทนำของมัน</a>) type กับ validator จึงไม่เพี้ยนออกจากกันเหมือนกัน สิ่งที่ต่างคือไม่มีอะไรใน TypeScript บังคับให้ codebase ใช้มัน คอมไพเลอร์ยังตอบคำถามเกี่ยวกับโปรแกรมให้เอเจนต์ได้ด้วย เช่นการเปลี่ยนแปลงจะทำอะไรพัง <a href="/agents/">ผ่าน MCP หรือ command line</a>
+          ภาษาเป็นตัวกำหนดว่าอะไรเขียนได้ Glyph ไม่มี <code>any</code> ไม่มี cast ไม่มี non-null assertion และไม่มี comment ที่ปิดปาก error และทุก <code>match</code> บน union ต้องครอบคลุมทุก case record และ union มีการตรวจตอนรันที่ generate จาก declaration <code>json.parse&lt;User&gt;(body)</code> จึง validate ได้ Schema ของ Effect ก็ derive type จากคำอธิบายเดียวเช่นกัน (<code>Schema.Schema.Type&lt;typeof Person&gt;</code> ใน<a href="https://effect.website/docs/schema/introduction/">บทนำของมัน</a>) type กับ validator จึงตรงกันเหมือนกัน สิ่งที่ต่างคือไม่มีอะไรใน TypeScript บังคับให้ codebase ใช้มัน คอมไพเลอร์ยังตอบคำถามเกี่ยวกับโปรแกรมให้เอเจนต์ได้ด้วย เช่นการเปลี่ยนแปลงจะทำอะไรพัง <a href="/agents/">ผ่าน MCP หรือ command line</a>
         </p>
         <p>
           หน้านี้ยังไม่ได้ทดสอบการใช้ Effect จากภายใน module ของ Glyph จึงไม่อ้างอะไรเกี่ยวกับการใช้สองอย่างร่วมกัน

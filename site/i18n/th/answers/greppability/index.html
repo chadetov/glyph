@@ -1,7 +1,7 @@
 ---
 title: เอเจนต์ (หรือฉัน) หาได้ไหมว่าอะไรถูกนิยามไว้ที่ไหน? · Glyph
 description: ทุก construct ใน Glyph มีรูปแบบเดียวให้ค้นหา grep (หรือการค้นหาของเอเจนต์) จึงเจอนิยามเดียว ไม่ใช่ห้าสิบจุดที่เกือบใช่
-source_hash: c0dd84348884a9a8
+source_hash: 24e1db1c499927d5
 prev: /answers/diff-stability/ | &larr; ก่อนหน้า | การแก้ของเอเจนต์จะสะอาด หรือจัดรูปแบบไฟล์ใหม่ทั้งไฟล์?
 next: /answers/why-typescript/ | ถัดไป &rarr; | ทำไมต้อง TypeScript ไม่ใช่ Go หรือภาษาใหม่?
 ---
@@ -63,7 +63,7 @@ grep -rn <span class="add">"^fn "</span> src/
 grep -rn <span class="add">"owned"</span> src/</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          ไม่มี object-literal shorthand ไม่มีวิธีที่สองในการประกาศ component ไม่มี syntax แบบ overload ที่ต้องแยกความหมาย การมีวิธีเขียนน้อยลงเป็นข้อจำกัดจริง และนั่นคือประเด็น: มันคือสิ่งที่ทำให้การค้นหาของเอเจนต์และของคุณเชื่อถือได้
+          ไม่มี object-literal shorthand ไม่มีวิธีที่สองในการประกาศ component ไม่มี syntax แบบ overload ที่ต้องแยกความหมาย การมีวิธีเขียนน้อยลงเป็นข้อจำกัด และมันทำให้การค้นหาของเอเจนต์และของคุณเชื่อถือได้
       </p></div>
       <p class="ak-lede">
           construct ที่ Glyph ตัดออกไปเพื่อให้การค้นหาเชื่อถือได้ และเหตุผลที่กฎ lint ไม่ใช่การรับประกันแบบเดียวกัน อยู่ใน<a href="/pillars/greppability/">หน้าเสาหลักเรื่องค้นหาได้ด้วย grep</a>

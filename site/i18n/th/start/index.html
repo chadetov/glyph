@@ -1,7 +1,7 @@
 ---
 title: เริ่มที่นี่ · โปรแกรม Glyph แรกของคุณใน 10 นาที · Glyph
 description: สร้างโปรเจกต์ Glyph ด้วย npx รัน ตั้งใจทำให้พัง อ่าน error จากคอมไพเลอร์ แล้วแก้ ใช้เวลาสิบนาที ไม่ต้องติดตั้งอะไรแบบ global
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; หน้าแรก | TypeScript ที่เอเจนต์ของคุณทำพังแบบเงียบๆ ไม่ได้
 next: /answers/verifiability/ | ถัดไป &rarr; | อะไรกันเอเจนต์ไม่ให้ทำโค้ดของฉันพังแบบเงียบๆ?
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; ดูว่ามันสร้างอะไรให้</h2>
-        <p><code>glyph init</code> สร้างโปรเจกต์ตั้งต้นที่รันได้: <code>src/main.glyph</code>, <code>src/.types/README.md</code> ที่อธิบายว่าแพ็กเกจ npm ที่มี type ไม่ต้องใส่อะไรไว้ตรงนั้น และไดเรกทอรีนี้มีไว้สำหรับแพ็กเกจที่ไม่มี type มาด้วย, <code>package.json</code>, <code>.gitignore</code> และไฟล์สองไฟล์ที่เอเจนต์เขียนโค้ดอ่านเองได้: <code>AGENTS.md</code> ซึ่งชี้ไปที่ <code>glyph llms</code> สำหรับเอกสารอ้างอิงภาษาฉบับเต็ม และ <code>.mcp.json</code> ซึ่งลงทะเบียน <code>glyph mcp</code> ไว้ เอเจนต์จึงถามคอมไพเลอร์เรื่อง type และการอ้างอิงได้แทนที่จะไล่ค้นเอง ในโปรเจกต์ที่มีอยู่แล้ว <code>glyph agents</code> จะเขียนสองไฟล์นี้ให้ <code>package.json</code> pin คอมไพเลอร์ <code>typescript</code> และ <code>tsx</code> ไว้ใน <code>devDependencies</code> ใครที่ clone โปรเจกต์ไปก็ build ได้ด้วย <code>npm install</code> โดยไม่ต้องติดตั้ง global</p>
+        <p><code>glyph init</code> สร้างโปรเจกต์ตั้งต้นที่รันได้: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, <code>.vscode/extensions.json</code> และไฟล์สองไฟล์ที่เอเจนต์เขียนโค้ดอ่านเอง ไดเรกทอรี <code>src/.types/</code> มีไว้สำหรับแพ็กเกจ npm ที่ไม่มี type มาด้วย README อธิบายว่าแพ็กเกจที่มี type ไม่ต้องใส่อะไรตรงนั้น <code>.vscode/extensions.json</code> ทำให้ VS Code เสนอส่วนขยาย Glyph เมื่อคุณเปิดโฟลเดอร์ <code>AGENTS.md</code> ชี้ไปที่ <code>glyph llms</code> สำหรับเอกสารอ้างอิงภาษาฉบับเต็ม และ <code>.mcp.json</code> ลงทะเบียน <code>glyph mcp</code> เอเจนต์จึงถามคอมไพเลอร์เรื่อง type และการอ้างอิงได้ ในโปรเจกต์ที่มีอยู่แล้ว <code>glyph agents</code> จะเขียนสองไฟล์นี้ให้ <code>package.json</code> pin คอมไพเลอร์ <code>typescript</code> และ <code>tsx</code> ไว้ใน <code>devDependencies</code> ใครที่ clone โปรเจกต์ไปก็ build ได้ด้วย <code>npm install</code> โดยไม่ต้องติดตั้ง global</p>
         <p>เปิด <code>src/main.glyph</code> มันคือ hello-world:</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          นี่คือ loop หลัก: เขียน รัน และเมื่อมีอะไรผิด คอมไพเลอร์จะบอกคุณว่าผิดอะไรและแก้อย่างไร ก่อนโค้ดจะขึ้น production ไม่ใช่หลังจากนั้น
+          นี่คือ loop หลัก: เขียนแล้วรัน เมื่อมีอะไรผิด คอมไพเลอร์จะบอกว่าผิดอะไรและแก้อย่างไร ก่อนโค้ดของคุณจะขึ้น production
         </p>
       </div>

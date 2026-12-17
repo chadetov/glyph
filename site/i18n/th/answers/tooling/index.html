@@ -1,7 +1,7 @@
 ---
 title: ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร? · Glyph
 description: language server สำหรับทุก editor, extension ของ VS Code, ข้อความ error ที่มีรหัสคงที่ และ glyph --explain คุณดีบัก TypeScript ที่อ่านได้ซึ่งมัน emit ออกมา
-source_hash: 70d5051a79f9a8b6
+source_hash: 85e7284a81c3934f
 prev: /answers/banned-imports/ | &larr; ก่อนหน้า | ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?
 next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?
 ---
@@ -40,7 +40,7 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
 
       <h2 class="ak-h" id="why-it-matters">ทำไมเรื่องนี้สำคัญ<a class="ak-anchor" href="#why-it-matters" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        การแก้ภาษาที่ editor ไม่เข้าใจให้ความรู้สึกเหมือนถอยหลัง และช่วงแรกนั่นเป็นข้อตำหนิที่ยุติธรรม ตอนนี้ไม่ใช่แล้ว: editor ให้ความสะดวกสมัยใหม่ครบ และ error ถูกเขียนมาเพื่อสอน ไม่ใช่แค่ปฏิเสธ
+        การแก้ภาษาที่ editor ไม่เข้าใจให้ความรู้สึกเหมือนถอยหลัง ช่วงแรกนั่นเป็นข้อตำหนิที่ยุติธรรม ตอนนี้ไม่ใช่แล้ว: editor ให้ความสะดวกสมัยใหม่ และ error ถูกเขียนมาเพื่อสอน
       </p>
 
       <h2 class="ak-h" id="is-it-a-real-lsp-or-just-a-vs-code-plugin">เป็น LSP จริง หรือแค่ plugin ของ VS Code?<a class="ak-anchor" href="#is-it-a-real-lsp-or-just-a-vs-code-plugin" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -62,12 +62,12 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
         rename ครบถ้วน: การเปลี่ยนชื่อ declaration ระดับ module แก้นิยามของมัน ทุก reference และ binding ของ <code>import</code> ในแต่ละ module ที่ import มันทั่ว workspace และตรวจชื่อใหม่ (ต้องเป็น identifier จริง ไม่ใช่ keyword) ก่อนจะแตะอะไร
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        มีสองข้อจำกัดที่ควรรู้: index ข้ามไฟล์ถูกสร้างใหม่ทุก request แทนที่จะ cache ไว้ (ใช้ได้ดีกับโปรเจกต์ปกติ ควรทำให้เร็วขึ้นทีหลัง) และไฟล์ที่ตอนนี้ parse ไม่ผ่านจะถูกข้าม rename จึงไปไม่ถึง reference ในไฟล์ที่พังอยู่เอง
+        index ข้ามไฟล์ถูกสร้างใหม่ทุก request ซึ่งใช้ได้ดีกับโปรเจกต์ปกติ ไฟล์ที่ parse ไม่ผ่านจะถูกข้าม rename จึงไปไม่ถึง reference ในไฟล์นั้น
       </p></div>
 
       <h2 class="ak-h" id="error-messages">ข้อความ error<a class="ak-anchor" href="#error-messages" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        เราปรับข้อความให้คมขึ้นตรงจุดที่เอเจนต์และคนใหม่สะดุดบ่อยที่สุด: การเขียน <code>if</code> ตอนนี้ชี้คุณไปที่ <code>match</code> แทนที่จะเป็น &ldquo;unexpected token&rdquo; ทั่วไป และจำนวน argument ที่ผิด <code>match</code> ที่ไม่ครบ หรือ variant ที่พิมพ์ผิด ต่างก็ได้ error ที่มีรหัสและแก้ได้ของตัวเอง
+        เราปรับข้อความตรงจุดที่เอเจนต์และคนใหม่สะดุดบ่อยที่สุด: การเขียน <code>if</code> ตอนนี้ชี้คุณไปที่ <code>match</code> และจำนวน argument ที่ผิด <code>match</code> ที่ไม่ครบ หรือ variant ที่พิมพ์ผิด ต่างก็ได้ error ที่มีรหัสและแก้ได้ของตัวเอง
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         type error ที่ back-end TypeScript เท่านั้นจับได้เคยชี้ไปที่ <code>.ts</code> ที่ generate ตอนนี้มันถูก map กลับไปยัง <code>.glyph</code> ของคุณ (เครื่องหมายชี้ของ ariadne แบบเดียวกัน รหัสคงที่เดียวกัน) error ของ <code>tsc</code> จึงอ่านเหมือนเป็นของ Glyph เอง
@@ -81,12 +81,12 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
         ทุก build มี source map มาตรฐาน v3 ข้างแต่ละ <code>.ts</code> (พร้อมฝังซอร์ส Glyph) debugger หรือ bundler ที่ไล่ map ต่อกันจึงก้าวกลับไปยังเลขบรรทัดใน <code>.glyph</code> ได้
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        มีอย่างหนึ่งที่ยังไม่ครอบคลุม: stack ตอน crash ของ <code>glyph run</code> เองยังพิมพ์บรรทัดของ <code>.ts</code> เพราะ <code>tsx</code> ไม่ได้ไล่ map ต่อผ่านการแปลงของมัน การ remap stack นั้นคือสิ่งถัดไป
+        stack ตอน crash ของ <code>glyph run</code> เองยังพิมพ์บรรทัดของ <code>.ts</code> เพราะ <code>tsx</code> ไม่ได้ไล่ map ต่อผ่านการแปลงของมัน การ remap stack นั้นคือสิ่งถัดไป
       </p></div>
 
       <h2 class="ak-h" id="checking-without-running">ถามว่า &ldquo;มันคอมไพล์ผ่านไหม?&rdquo; โดยไม่ต้องรัน<a class="ak-anchor" href="#checking-without-running" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph check path.glyph</code> ตรวจ type ไฟล์เดียวหรือทั้งไดเรกทอรีแล้วจบ มันไม่เขียนอะไรลง tree ของคุณ ซึ่ง <code>glyph run</code> สัญญาไม่ได้ และ <code>glyph build</code> ก็ไม่ทำเลย (มันปฏิเสธทุกอย่างที่ไม่ใช่ไดเรกทอรี)
+        <code>glyph check path.glyph</code> ตรวจ type ไฟล์เดียวหรือทั้งไดเรกทอรีแล้วจบ มันไม่เขียนอะไรลง tree ของคุณ
       </p>
       <div class="ak-chips"><span class="chip code">--no-tsc</span><span class="chip code">--json</span><span class="chip code">--no-test</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">มันรันอะไร และ flag ต่างๆ</span></summary><div class="body">
@@ -95,7 +95,7 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="an-honest-transcript">transcript ก็ไม่โกหกคุณเช่นกัน<a class="ak-anchor" href="#an-honest-transcript" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="an-honest-transcript">transcript ตรงกับผลลัพธ์<a class="ak-anchor" href="#an-honest-transcript" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         ตอนนี้สรุปพิมพ์หลังทุกขั้นที่อาจทำให้ build แดง build ที่แดงจึงไม่มีวันแสดงบรรทัดสีเขียว
       </p>
@@ -113,7 +113,7 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
 
       <h2 class="ak-h" id="for-the-agent-in-the-loop">และสำหรับเอเจนต์ใน loop<a class="ak-anchor" href="#for-the-agent-in-the-loop" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph build --json</code> emit ทุก diagnostic เป็น JSON ที่มีโครงสร้าง: รหัสคงที่ severity ข้อความ ไฟล์ และช่วง line/column เริ่มจาก 1 พร้อม help และ note รวมถึง error ของ <code>tsc</code> ที่ map ไปยังซอร์ส Glyph เอเจนต์อ่านและใช้ได้โดยตรงแทนที่จะขูดข้อความจาก terminal
+        <code>glyph build --json</code> emit ทุก diagnostic เป็น JSON ที่มีโครงสร้าง: รหัสคงที่ severity ข้อความ ไฟล์ และช่วง line/column เริ่มจาก 1 พร้อม help และ note รวมถึง error ของ <code>tsc</code> ที่ map กลับไปยังซอร์ส Glyph เอเจนต์อ่านและใช้ได้โดยตรง
       </p>
 
       <h3 class="ak-h3" id="glyph-mcp"><code>glyph mcp</code> สำหรับเอเจนต์แบบโต้ตอบ<a class="ak-anchor" href="#glyph-mcp" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -121,7 +121,7 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
         สำหรับเอเจนต์แบบโต้ตอบ มีมากกว่า diagnostic แบบ batch: <a href="/mcp/"><code>glyph mcp</code></a> รันเซิร์ฟเวอร์ Model Context Protocol ผ่าน stdio (binary ตัวเดียวกัน การวิเคราะห์เดียวกับที่ editor ใช้) เปิดคิวรีของ language server ให้เป็นเครื่องมือ MCP เอเจนต์ถามได้ทั้ง diagnostic ของไฟล์, type ที่ตำแหน่งหนึ่ง, ชื่อหนึ่งถูกนิยามไว้ที่ไหน (ตาม import ไป), ทุกการอ้างอิงถึงสัญลักษณ์ทั่วทั้งโปรเจกต์ หรือการค้นหาสัญลักษณ์ โดยไม่ต้องรัน build เต็มหรืออ่านทุกไฟล์
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        มันเป็น adapter บางๆ บนชั้นวิเคราะห์ที่บริสุทธิ์ชั้นเดียวกัน ไม่ใช่ implementation ตัวที่สอง จึงเพี้ยนจากสิ่งที่คอมไพเลอร์และ editor เห็นไม่ได้
+        มันเป็น adapter บางๆ บนชั้นวิเคราะห์เดียวกัน จึงเพี้ยนจากสิ่งที่คอมไพเลอร์และ editor เห็นไม่ได้
       </p></div>
 
       <h2 class="ak-h" id="warnings">ไม่ใช่ทุกอย่างเป็น error ที่หยุด build<a class="ak-anchor" href="#warnings" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
       </p>
       <div class="ak-chips"><span class="chip code">E0106</span><span class="chip code">E0107</span><span class="chip code">E0108</span></div>
       <p>
-        สิ่งเหล่านี้รักษา module ให้ซื่อตรง: import ที่ไม่ได้ใช้คือความรกที่ขัดกับการค้นหาด้วย grep ซึ่งทำให้คนอ่านต้องไล่หา dependency ที่โค้ดไม่ได้มีจริง คำเตือนแสดงใน output แบบ render และแบบ <code>--json</code> เหมือนกัน ทำเครื่องหมายด้วย severity และยัง emit TypeScript ออกมา
+        import ที่ไม่ได้ใช้คือความรกที่ขัดกับการค้นหาด้วย grep: มันทำให้คนอ่านต้องไล่หา dependency ที่โค้ดไม่ได้มี คำเตือนแสดงใน output แบบ render และแบบ <code>--json</code> เหมือนกัน ทำเครื่องหมายด้วย severity และยัง emit TypeScript ออกมา
       </p>
 
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -157,8 +157,8 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> กำลังมา</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">cache index ข้ามไฟล์แทนที่จะสร้างใหม่ทุก request (เร็วขึ้นบน tree ขนาดใหญ่)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">remap stack ตอน crash ของ <code>glyph run</code> เอง เพราะ <code>tsx</code> ไม่ได้ไล่ map ที่ emit ต่อผ่านการแปลงของมัน stack นั้นจึงยังอ้างถึง <code>.ts</code> ที่ emit แทนที่จะเป็น <code>.glyph</code> ของคุณ</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">cache index ข้ามไฟล์ ซึ่งวันนี้สร้างใหม่ทุก request (เร็วขึ้นบน tree ขนาดใหญ่)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">remap stack ตอน crash ของ <code>glyph run</code> เอง เพราะ <code>tsx</code> ไม่ได้ไล่ map ที่ emit ต่อผ่านการแปลงของมัน stack นั้นจึงยังอ้างถึง <code>.ts</code> ที่ emit</span></span></li>
           </ul>
         </section>
       </div>

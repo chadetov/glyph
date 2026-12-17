@@ -1,7 +1,7 @@
 ---
 title: 我能使用现有的 TypeScript、JavaScript 和 npm 代码吗？ · Glyph
 description: Glyph 编译成普通的 TypeScript 并基于 npm：.glyph 模块可以导入任何包，也可以被你现有的 .ts 导入。可以一次一个文件地引入。
-source_hash: 23b2b45b7b2aff03
+source_hash: 7902e729238df5d2
 prev: /answers/upgrades/ | &larr; 上一篇 | 新的 Glyph 版本会破坏我的构建吗？
 next: /answers/embedding/ | 下一篇 &rarr; | 能在现有应用里引入 Glyph 吗，还是必须全部改写？
 ---
@@ -51,13 +51,13 @@ import { zodResolver }
       <p class="ak-lede">
         没有人会为了试一门语言而重写代码库。因为 Glyph 的输出<em>就是</em> TypeScript，一个 <code>.glyph</code> 文件可以放进现有 TS/React/Node 项目的某个角落，导入同样的包，并导出给周围的 <code>.ts</code> 使用。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>正是这条渐进的路径，让我们选择以 TypeScript 为目标，而不是发布一个新的运行时。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>正是这条渐进的路径，让 Glyph 以 TypeScript 为目标。</p></div>
 
       <h2 class="ak-h" id="installed-packages">已安装的包自带类型<a class="ak-anchor" href="#installed-packages" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         如果包已经安装，并且自带类型（或者有 <code>@types/...</code>），你要做的就只有这些。不需要存根，也不需要适配文件。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph build</code> 会找到项目的 <code>node_modules</code>，并让类型检查器使用它，所以检查你代码的是这个包的真实类型，错误的调用就是真正的错误。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph build</code> 会找到项目的 <code>node_modules</code>，并让类型检查器使用它，所以检查你代码的是这个包自己的类型，错误的调用就是一个错误。</p></div>
       <p>下面是直接使用 zod 的例子，没有任何手写的东西：</p>
       <div class="two-up">
         <div class="code">
@@ -88,14 +88,14 @@ pub fn main() -&gt; number {
 //   mapped back onto main.glyph:7</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> 会针对已安装的 zod 执行同一个程序，所以这不只是类型检查：为类型检查器解析这个包的那一项配置，同样为运行时解析它。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> 会针对已安装的 zod 执行同一个程序。为类型检查器解析这个包的那一项配置，同样为运行时解析它。</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><em>不</em>带类型、也没有 <code>@types/...</code> 的包，仍然需要你写一份声明，这就是 <code>.types/</code> 文件夹的用途（与 TypeScript 已有的 <code>.d.ts</code> 机制相同）。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">子路径导入，以及从 <code>.d.ts</code> 得到经过校验的类型</span></summary><div class="body">
         <p>
           子路径导入（<code>pkg/sub</code>）也会通过包的 <code>exports</code> 映射解析，所以子路径自己的类型也会被检查。
         </p>
         <p>
-          如果你想把一个库的形状变成一等的、<em>经过校验的</em> Glyph 类型，而不是只做类型导入，<code>glyph gen dts</code> 可以把 <code>.d.ts</code> 实化为带描述符的真实类型：见<a href="/answers/typed-apis/">每个 API 都要手写校验器吗？</a>
+          如果你想把一个库的形状变成一等的、<em>经过校验的</em> Glyph 类型，<code>glyph gen dts</code> 可以把 <code>.d.ts</code> 实化为带描述符的类型：见<a href="/answers/typed-apis/">每个 API 都要手写校验器吗？</a>
         </p>
       </div></details>
 
@@ -104,16 +104,16 @@ pub fn main() -&gt; number {
         由值派生的类型是一等的。JSX 属性展开（<code>&lt;input {...register()} /&gt;</code>）也是一等的。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>所以库永远不会迫使你手写适配文件。</p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>对于 Glyph 仍然写不出来的少数 TypeScript 惯用法，<code>extern_ts("...")</code> 是作用域受限、可以 grep 的逃生口：<code>tsc</code> 会检查它，但要说清楚，它是信任边界，而不是经过运行时校验的边界（对 Glyph 不透明，返回的值是 <code>unknown</code>，需要自己收窄）。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>对于 Glyph 仍然写不出来的少数 TypeScript 惯用法，<code>extern_ts("...")</code> 是作用域受限、可以 grep 的逃生口：<code>tsc</code> 会检查它，但运行时没有任何校验。返回的值是 <code>unknown</code>，需要你自己收窄。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint"><code>z.infer&lt;typeof s&gt;</code> 是如何解析的</span></summary><div class="body">
         <p>
-          <code>type User = z.infer&lt;typeof user_schema&gt;</code> 可以直接使用：<code>typeof user_schema</code> 是对一个真实值引用的类型查询（拼错了会报未解析名字的错误），<code>z.infer&lt;...&gt;</code> 是普通的成员泛型类型。它会原样生成，由 <code>tsc</code> 化简，所以 <code>u.name</code> 是 <code>string</code>；校验来自 schema 自己的 <code>parse</code>，zod 本来就是这样工作的。
+          <code>type User = z.infer&lt;typeof user_schema&gt;</code> 可以直接使用：<code>typeof user_schema</code> 是对一个值引用的类型查询（拼错了会报未解析名字的错误），<code>z.infer&lt;...&gt;</code> 是普通的成员泛型类型。它会原样生成，由 <code>tsc</code> 化简，所以 <code>u.name</code> 是 <code>string</code>；校验来自 schema 自己的 <code>parse</code>，zod 本来就是这样工作的。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="when-you-need-whole-hand-written-typescript">需要整段手写 TypeScript 时<a class="ak-anchor" href="#when-you-need-whole-hand-written-typescript" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          有时逃生口不是一个类型或表达式，而是真正的运行时代码：一个 node stream 循环、一个 <code>new Promise</code>、一个 worker 线程。把 <code>.ts</code> 放在 <code>&lt;src&gt;/extern/</code> 下，然后用 <code>import extern/&lt;name&gt;</code> 引用它。
+          有时逃生口必须是运行时代码：一个 node stream 循环、一个 <code>new Promise</code>、一个 worker 线程。把 <code>.ts</code> 放在 <code>&lt;src&gt;/extern/</code> 下，然后用 <code>import extern/&lt;name&gt;</code> 引用它。
       </p>
       <div class="code">
 <pre>// src/extern/raw_server.ts   (hand-written TypeScript)
@@ -134,7 +134,7 @@ import extern/raw_server { serve_raw }   // typed from the .ts; a wrong arg is a
 
       <h2 class="ak-h" id="watching-a-subprocess-with-nothing-installed">监视子进程，无需安装任何东西<a class="ak-anchor" href="#watching-a-subprocess-with-nothing-installed" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          内置的 node 声明包含了 <code>child_process</code> 的异步部分，而不只是阻塞的部分，所以一个在长命令运行时报告其输出的工具，可以用 Glyph 写，而不必写成 extern：
+          内置的 node 声明也包含了 <code>child_process</code> 的异步部分，所以一个在长命令运行时报告其输出的工具，可以用 Glyph 写：
       </p>
       <div class="code">
 <pre>module main
@@ -159,7 +159,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>用 <code>io.print</code> 而不是 <code>io.println</code>：一个数据块是流的一个片段，而不是一行，一行可能分成两个数据块到达。</p></div>
       <p>
-          重载遵循 <code>@types/node</code>，所以普通的 <code>spawn(command, args)</code> 返回的管道不为 null，传入 <code>stdio</code> 后则可能为 null。在 <code>stdio: "inherit"</code> 之后读取 <code>child.stdout</code>，在这里是 <code>TS18047</code>，使用真实类型定义时也是 <code>TS18047</code>，而不是对同一个值给出两种说法：
+          重载遵循 <code>@types/node</code>，所以普通的 <code>spawn(command, args)</code> 返回的管道不为 null，传入 <code>stdio</code> 后则可能为 null。在 <code>stdio: "inherit"</code> 之后读取 <code>child.stdout</code>，在这里是 <code>TS18047</code>，使用真实类型定义时也是 <code>TS18047</code>：
       </p>
       <div class="code">
 <pre data-check="expect-error TS18047">module main
@@ -180,11 +180,11 @@ pub fn main() -&gt; void {
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> 按源码的指纹缓存构建结果，这个指纹覆盖 <code>extern/</code> 下的每个 <code>.ts</code> 和 <code>.tsx</code>，既看路径也看内容。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">什么会触发重新构建</span></summary><div class="body">
         <p>
-          修改、重命名、新增或删除其中一个，下一次运行都会重新构建并重新运行 <code>tsc</code>。符号链接的适配层会被跟随，所以放在源码树之外的 <code>.ts</code> 会按它的实际内容计算哈希。
+          修改、重命名、新增或删除其中一个，下一次运行都会重新构建并重新运行 <code>tsc</code>。符号链接的适配层会被跟随，所以放在源码树之外的 <code>.ts</code> 会按它的内容计算哈希。
         </p>
       </div></details>
       <p>
-          正因如此，类型可以由适配层持有，而不必两个文件各自声明一份。从适配层导出这个形状，在 Glyph 模块中导入它，编译器在每次运行时都会让两者保持一致：
+          这样一来，两个文件共用的类型可以由适配层持有。从适配层导出这个形状，在 Glyph 模块中导入它，编译器在每次运行时都会让两者保持一致：
       </p>
       <div class="two-up">
         <div class="code">
@@ -216,7 +216,7 @@ exist in type 'WebResponse'.
 
       <h2 class="ak-h" id="class-based-clients-the-database-and-messaging-ones">基于类的客户端：数据库和消息队列客户端<a class="ak-anchor" href="#class-based-clients-the-database-and-messaging-ones" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          大多数数据库和消息队列客户端都是基于类的：你要写 <code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code>。Glyph 的 <code>new</code> 正是为此准备的。
+          大多数数据库和消息队列客户端都是基于类的：你要写 <code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code>。Glyph 为此提供了 <code>new</code>。
       </p>
       <div class="two-up">
         <div class="code">
@@ -241,7 +241,7 @@ await client.connect()
 await client.set("k", "v")</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>它原样生成 TypeScript 的 <code>new</code>，由 <code>tsc</code> 对照包的真实构造函数检查，所以错误的参数就是真正的错误，未定义的被调用者会按名字报出来。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>它原样生成 TypeScript 的 <code>new</code>，由 <code>tsc</code> 对照包自己的构造函数检查，所以错误的参数就是一个错误，未定义的被调用者会按名字报出来。</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>它只用于互操作：Glyph 自己没有 <code>class</code>，<code>new</code> 只能构造来自包、<code>.types</code> 声明或 <code>extern_ts</code> 的类型。</p></div>
 
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

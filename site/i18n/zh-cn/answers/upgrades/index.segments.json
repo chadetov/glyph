@@ -146,7 +146,7 @@
       "id": "h-958da8f0",
       "kind": "html",
       "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
-      "tr": "",
+      "tr": "把旁边的 <code>package-lock.json</code> 也提交，新克隆的仓库就会用你测试过的工具链构建。",
       "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
       "was_tr": "把旁边的 <code>package-lock.json</code> 也提交，新克隆的仓库就会用你测试过的工具链构建，而不是用之后发布的随便哪个版本。"
     },
@@ -214,7 +214,7 @@
       "id": "h-b5f61e25",
       "kind": "html",
       "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "",
+      "tr": "它改写一行并运行 <code>npm install</code>。它不碰你的源码。之后要构建一次：你刚升级的版本可能对你的代码有它还没遇到过的意见。",
       "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
       "was_tr": "它改写一行并运行 <code>npm install</code>。它不碰你的源码，也不假装升级已经完成：之后的构建才是关键，因为你刚升级的版本可能对你的代码有它还没遇到过的意见。"
     },
@@ -252,7 +252,7 @@
       "id": "h-0dc811ec",
       "kind": "html",
       "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "",
+      "tr": "这种划分现在是一条规则：flag 作用于工具本身，就像 <code>--version</code>、<code>--help</code> 和 <code>--explain</code> 那样；子命令作用于你的代码。",
       "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
       "was_tr": "这种划分现在是一条规则而不是巧合：flag 作用于工具本身，就像 <code>--version</code>、<code>--help</code> 和 <code>--explain</code> 那样；子命令作用于你的代码。"
     },
@@ -290,7 +290,7 @@
       "id": "h-2c0383b3",
       "kind": "html",
       "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
-      "tr": "",
+      "tr": "<b>不声称更新成功</b>它也不会声称更新已经成功：npm 可能在跳过一个无法获取的 <code>optionalDependency</code> 后仍以 0 退出，Glyph 曾经就因此发布过一个没有平台二进制文件的版本，所以最后一行给出的是用 <code>glyph --version</code> 检查。",
       "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
       "was_tr": "<b>不声称更新成功</b>它也不会声称更新已经成功：npm 可能在跳过一个无法获取的 <code>optionalDependency</code> 后仍以 0 退出，Glyph 曾经就因此发布过一个没有平台二进制文件的版本，所以最后一行给出的是用 <code>glyph --version</code> 检查，而不是断言成功。"
     },
@@ -328,7 +328,7 @@
       "id": "h-3fb574a0",
       "kind": "html",
       "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
-      "tr": "",
+      "tr": "<code>glyph --update</code> 升级编译器本身，适用于全局 npm 安装；对于其他所有安装方式，它会打印相应的命令。",
       "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
       "was_tr": "<code>glyph --update</code> 升级编译器本身，适用于全局 npm 安装；对于其他所有安装方式，它只报告而不猜测。"
     },
@@ -360,7 +360,7 @@
       "id": "h-5b953c63",
       "kind": "html",
       "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
-      "tr": "",
+      "tr": "<code>glyph --update</code> 调用 npm 并读取它的退出码，所以它能告诉你 npm 执行完了，却不能告诉你 <code>PATH</code> 上的二进制文件就是你要的版本；所以它指向 <code>glyph --version</code>。",
       "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
       "was_tr": "<code>glyph --update</code> 调用 npm 并读取它的退出码，所以它能告诉你 npm 执行完了，却不能告诉你 <code>PATH</code> 上的二进制文件就是你要的版本；这就是为什么它指向 <code>glyph --version</code>，而不是说更新成功了。"
     }

@@ -80,7 +80,7 @@
       "id": "h-ea85aa7b",
       "kind": "html",
       "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "",
+      "tr": "<span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器生成的那句话。</span>",
       "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
       "was_tr": "<span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器实际生成的那句话，而不是一个分类标签。</span>"
     },
@@ -220,7 +220,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "",
+      "tr": "修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。",
       "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
       "was_tr": "修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用，而不是一个后果。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。"
     },
@@ -288,7 +288,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "",
+      "tr": "有些用法不会被索引，答案会把它们列出来。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。",
       "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
       "was_tr": "有些用法不会被索引，答案会把它们列出来，而不是悄悄略过。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。"
     },
@@ -308,7 +308,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "",
+      "tr": "<b>由构建验证</b>添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。",
       "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
       "was_tr": "<b>由构建验证</b>真正添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。"
     },
@@ -406,7 +406,7 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "",
+      "tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题",
       "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
       "was_tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，给出需要提出的确切问题"
     },
@@ -414,7 +414,7 @@
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "",
+      "tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。",
       "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
       "was_tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，给出需要提出的确切问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。"
     },
@@ -446,7 +446,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "",
+      "tr": "最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，通过的构建会把它藏起来。",
       "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
       "was_tr": "最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，而通过的构建永远不会让你看到这一点。"
     }

@@ -32,7 +32,7 @@
       "id": "h-099e8e64",
       "kind": "html",
       "en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers: a frustrated React developer, a backend contrarian, a safety adversary. They build apps and try to break the guarantees. We fix what they find or file it as an open gap. Here is that loop, and what it found.",
-      "tr": "",
+      "tr": "一门声称智能体没法悄悄改坏它的语言，必须经受这方面的检验。我们让 AI 智能体扮演多疑的工程师：一个受够了的 React 开发者、一个爱唱反调的后端工程师、一个专挑安全漏洞的对手。它们构建应用并尝试打破这些保证。我们修复它们的发现，或者记为未解决的 gap。下面是这个循环，以及它的发现。",
       "was_en": "A language that says your agents can't quietly break it has to be tested against that. We run AI agents that role-play skeptical engineers (a frustrated React developer, a backend contrarian, a safety adversary), have them build apps and try to break the guarantees, then fix what they find or file it as an open gap. Here is that loop, and what it found.",
       "was_tr": "一门声称智能体没法悄悄改坏它的语言，必须经受这方面的检验。我们让 AI 智能体扮演多疑的工程师（一个受够了的 React 开发者、一个爱唱反调的后端工程师、一个专挑安全漏洞的对手），让它们构建应用并尝试打破这些保证，然后修复它们的发现，或者记为未解决的 gap。下面是这个循环，以及它的发现。"
     },
@@ -46,7 +46,7 @@
       "id": "h-bb77f1b6",
       "kind": "html",
       "en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way. The page has the rest: cases Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
-      "tr": "",
+      "tr": "每个案例都是两个文件：一个在 <code>tsc --strict</code> 下类型检查干净的 <code>.ts</code>，以及同一个程序的 Glyph 版本，它无法编译。构建检查 <code>scripts/check_catches.py</code> 会重新运行每个案例，只要任何一半的行为变了就会失败，所以一项悄悄消失的保证会连带让构建失败。下表列出了<a href=\"/catches/\">案例页面</a>上 {{catches:count}} 个 TypeScript 案例中以这种方式被拒绝的 {{catches:refused}} 个。其余的见那个页面：Glyph 会在数据到达时检查它们、给出警告，或者在运行时拦下。{{catches:breakdown}}",
       "was_en": "Each is two files: a <code>.ts</code> that type-checks clean under <code>tsc --strict</code>, and the same program in Glyph that does not compile. A build gate, <code>scripts/check_catches.py</code>, re-runs every one and fails if either half stops behaving, so a guarantee that quietly disappears takes the build with it. The table lists the {{catches:refused}} of the {{catches:count}} TypeScript cases on <a href=\"/catches/\">the catches page</a> that are refused this way; the page has the rest, which Glyph checks when the data arrives, warns about, or stops at run time. {{catches:breakdown}}",
       "was_tr": "每个案例都是两个文件：一个在 <code>tsc --strict</code> 下类型检查干净的 <code>.ts</code>，以及同一个程序的 Glyph 版本，它无法编译。构建检查 <code>scripts/check_catches.py</code> 会重新运行每个案例，只要任何一半的行为变了就会失败，所以一项悄悄消失的保证会连带让构建失败。下表列出了<a href=\"/catches/\">案例页面</a>上 {{catches:count}} 个 TypeScript 案例中以这种方式被拒绝的 {{catches:refused}} 个；其余的见那个页面，Glyph 会在数据到达时检查它们、给出警告，或者在运行时拦下。{{catches:breakdown}}"
     },
@@ -54,7 +54,7 @@
       "id": "h-83a4ad78",
       "kind": "html",
       "en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted. <code>catches/README.md</code> lists each one and why.",
-      "tr": "",
+      "tr": "后来发现 TypeScript 也能发现的案例，或者两半其实不是同一个程序的案例，都被删除了。<code>catches/README.md</code> 列出了每一个及其原因。",
       "was_en": "Cases that turned out to be caught by TypeScript too, or whose two halves were not the same program, were deleted rather than softened; <code>catches/README.md</code> lists each one and why.",
       "was_tr": "后来发现 TypeScript 也能发现的案例，或者两半其实不是同一个程序的案例，都被删除了，而不是被弱化；<code>catches/README.md</code> 列出了每一个及其原因。"
     },
@@ -338,7 +338,7 @@
       "id": "h-3dd554df",
       "kind": "html",
       "en": "Small things that made a bad first impression.",
-      "tr": "",
+      "tr": "那些给人留下糟糕第一印象的小问题。",
       "was_en": "The small things that made a bad first impression, none of which served any purpose.",
       "was_tr": "那些给人留下糟糕第一印象、又毫无用处的小问题。"
     },
@@ -400,7 +400,7 @@
       "id": "h-7db96984",
       "kind": "html",
       "en": "These are known, and each one is tracked.",
-      "tr": "",
+      "tr": "下面这些都是已知问题，每一个都在跟踪。",
       "was_en": "Hardening means naming what isn't done, too. These are known and tracked, not hidden.",
       "was_tr": "加固也意味着说清楚哪些还没做。下面这些都是已知并在跟踪的问题，没有隐瞒。"
     },

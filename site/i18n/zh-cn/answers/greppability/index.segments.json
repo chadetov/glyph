@@ -152,7 +152,7 @@
       "id": "h-8bb18bc5",
       "kind": "html",
       "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
-      "tr": "",
+      "tr": "没有对象字面量简写，没有声明组件的第二种方式，也没有需要消歧的重载语法。写法更少是一种约束，它让智能体的搜索和你的搜索都值得信赖。",
       "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
       "was_tr": "没有对象字面量简写，没有声明组件的第二种方式，也没有需要消歧的重载语法。写法更少确实是一种约束，而这正是目的：它让智能体的搜索和你的搜索都值得信赖。"
     },

@@ -284,7 +284,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "",
+      "tr": "<code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里，所以那里为空就说明每个文件都读过了。",
       "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
       "was_tr": "<code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里而不是被搜索，所以那里为空就说明每个文件都读过了。"
     },

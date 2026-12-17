@@ -1,7 +1,7 @@
 ---
 title: 为什么 Glyph 能发现 tsc 能发现的问题，而且更早？ · Glyph
 description: Glyph 会针对你的源码报告 async fn 之外的 await、不产生值的 match 分支以及缺少的 mut，附上规则和修复方法，而且在 tsc 之前。
-source_hash: 711a41075e3cd266
+source_hash: 09fd244e6f04802e
 prev: /answers/tooling/ | &larr; 上一篇 | 编辑器、调试和报错的体验如何？
 next: /answers/parse-errors/ | 下一篇 &rarr; | 解析失败时，我能知道原因吗？
 ---
@@ -74,7 +74,7 @@ next: /answers/parse-errors/ | 下一篇 &rarr; | 解析失败时，我能知道
       <p class="ak-lede">
         在此之前，生成的 <code>switch</code> 会从自己的各个 case 中掉出去，<code>text</code> 的值是 <code>undefined</code>，而它的类型写的是 <code>string</code>。<code>tsc</code> 能发现其中一些形态，漏掉另一些。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>现在只要位置可判定，Glyph 就会判定：<code>let</code>、<code>mut</code>、<code>return</code>，或者声明了返回类型的函数的末尾表达式。语句形式的 <code>match</code> 仍然把 <code>X =&gt; {}</code> 当作有意为之的空操作。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>现在只要位置可判定，Glyph 就会判定：<code>let</code>、<code>mut</code>、<code>return</code>，或者声明了返回类型的函数的末尾表达式。语句形式的 <code>match</code> 仍然把 <code>X =&gt; {}</code> 当作有意为之的空操作。从 0.1.225 起，函数体本身也遵循同一条规则：声明了返回值、却可能执行到末尾的函数、lambda 或组件，例如 <code>fn f(ys: Array&lt;number&gt;) -&gt; number { mut ys.push(4) }</code>，是 <code>E0266</code>。在此之前只有 <code>tsc</code> 会以 <code>TS2355</code> 拒绝它，所以编辑器和智能体工具都会放过它。</p></div>
 
       <h2 class="ak-h" id="await">async fn 之外的 await<a class="ak-anchor" href="#await" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -100,16 +100,16 @@ within async functions and at the top levels of modules.</span></pre>
         第三个规则，人们第一天就会违反。Glyph 会标记每一次修改，所以重新赋值一个绑定写作 <code>mut x = e</code>，引入一个绑定写作 <code>let x = e</code>。
       </p>
       <div class="ak-chips"><span class="chip code">E0008</span><span class="chip code">E0302</span><span class="chip code">E0303</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>单独的 <code>x = e</code> 以前报告的是 "unexpected token: Equals"，说的是一个字符而不是规则。现在它是 <code>E0008</code>，<code>glyph --explain E0008</code> 会说明这个标记为什么存在：值发生变化的每个地方都以 <code>mut</code> 开头，所以 <code>grep "mut total"</code> 能把它们全部找出来。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>单独的 <code>x = e</code> 以前报告的是 "unexpected token: Equals"。现在它是 <code>E0008</code>，<code>glyph --explain E0008</code> 会说明这个标记为什么存在：值发生变化的每个地方都以 <code>mut</code> 开头，所以 <code>grep "mut total"</code> 能把它们全部找出来。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint"><code>?</code> 运算符、E0302 和 E0303</span></summary><div class="body">
         <p>
-          <code>?</code> 运算符从另一个方向得到了同样的处理。<code>?</code> 会展开为一个绑定加上一个提前 <code>return</code>，放在它所在语句的前面，所以它需要一条可以展开进去的语句。它可以用在 <code>let</code>、<code>return</code>、参数中，现在也可以用在 <code>match</code> 分支体里。在不能使用的地方，报错会说明是哪个位置，以及怎样先绑定出来（<code>E0302</code> 和 <code>E0303</code>），而不是声称这个运算符尚未实现。
+          <code>?</code> 运算符从另一个方向得到了同样的处理。<code>?</code> 会展开为一个绑定加上一个提前 <code>return</code>，放在它所在语句的前面，所以它需要一条可以展开进去的语句。它可以用在 <code>let</code>、<code>return</code>、参数中，现在也可以用在 <code>match</code> 分支体里。在不能使用的地方，报错会说明是哪个位置，以及怎样先绑定出来（<code>E0302</code> 和 <code>E0303</code>）。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-worse-case-when-tsc-is-happy-too">更糟的情况：tsc 也没报错<a class="ak-anchor" href="#the-worse-case-when-tsc-is-happy-too" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>tsc</code> 的错误报在错误的位置令人烦恼。而一个意思已经变了的程序却构建通过，才是真正的问题，Glyph 就出现过一个。
+        <code>tsc</code> 的错误报在错误的位置令人烦恼。一个意思已经变了的程序却构建通过更糟，Glyph 就出现过一个。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>你声明的每个顶层名字都会原样进入生成的模块，包括标签联合的变体构造函数，所以一个名为 <code>Error</code> 的变体会在模块顶层生成 <code>export function Error(...)</code>。编译器在它下面写的 <code>new Error(...)</code> 随后调用的就是你的变体。</p></div>
       <div class="code term">
@@ -132,14 +132,14 @@ assignable to parameter of type ...</span></pre>
           <code>type Key = string | number</code> 是同一个缺陷，只是看起来更友好。在 Glyph 中，<code>A | B</code> 声明的是一个标签联合，其成员是变体<em>构造函数</em>，所以这一行声明了名为 <code>string</code> 和 <code>number</code> 的变体。它能编译，能通过 <code>tsc --strict</code>，并生成了一个 <code>export const number</code>，遮蔽了 prelude 中的 <code>number</code> 命名空间。直到后来某次 <code>number.to_string</code> 调用失败之前，什么都没有报错。
         </p>
         <p>
-          报错范围是声明本身，也就是需要改名的地方。受保护的名字列表来自代码生成器，而不是一份通用的 JavaScript 全局名字列表，并且有一个测试会 grep 代码生成器，一旦出现新的全局引用却没有对应条目就失败。这个测试才是关键：<code>int</code> 发布并开始生成 <code>Number.isInteger</code> 之前，<code>Number</code> 一直是无害的，这个问题当初就是这样进入了一个版本。<code>Date</code>、<code>Math</code> 和 <code>JSON</code> 仍然可以使用，因为 Glyph 生成的代码从不提到它们。
+          报错范围是声明本身，也就是需要改名的地方。受保护的名字列表来自代码生成器，并且有一个测试会 grep 代码生成器，一旦出现新的全局引用却没有对应条目就失败。这个测试是关键：<code>int</code> 发布并开始生成 <code>Number.isInteger</code> 之前，<code>Number</code> 一直是无害的，这个问题当初就是这样进入了一个版本。<code>Date</code>、<code>Math</code> 和 <code>JSON</code> 仍然可以使用，因为 Glyph 生成的代码不会提到它们。
         </p>
         <p>
-          原始类型联合的情况有自己的错误码 <code>E0111</code>，因为只拒绝而不解释，什么也教不会。它会说明这一行实际被解析成了什么，指向具名变体，并给出 <code>extern_ts("string | number")</code>，用于你在边界上需要原始 TypeScript 联合类型的情况。Glyph 不允许你使用的每个名字都列在 <code>docs/reference/reserved-words.md</code> 中：32 个关键字、<code>E0109</code> 背后的 33 个 TypeScript 保留字，以及遮蔽列表，每一项都写明了这个名字被占用的原因。
+          原始类型联合的情况有自己的错误码 <code>E0111</code>，因为只拒绝而不解释，什么也教不会。它会说明这一行被解析成了什么，指向具名变体，并给出 <code>extern_ts("string | number")</code>，用于你在边界上需要原始 TypeScript 联合类型的情况。Glyph 不允许你使用的每个名字都列在 <code>docs/reference/reserved-words.md</code> 中：32 个关键字、<code>E0109</code> 背后的 33 个 TypeScript 保留字，以及遮蔽列表，每一项都写明了这个名字被占用的原因。
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>需要说清楚这不能做到什么。你仍然不能把类型或变体命名为 <code>Error</code>，发现这个问题的那个电子表格应用也因此把一个变体叫作 <code>Cellerr</code>。它原本想写的程序仍然写不出来；变化在于，编译器现在会在声明处直接指出这一点，而不是让构建通过却表达了别的意思。</p></div>
-      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">为什么不直接让这个名字可用</span></summary><div class="body">
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>你仍然不能把类型或变体命名为 <code>Error</code>，发现这个问题的那个电子表格应用也因此把一个变体叫作 <code>Cellerr</code>。它原本想写的程序仍然写不出来。编译器现在会在声明处指出这一点。</p></div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">为什么这个名字没有改成可用</span></summary><div class="body">
         <p>
           要让这个名字可用，就得在进入 TypeScript 时对 Glyph 名字做改写，这会改变堆栈跟踪、对 <code>dist/</code> 的 <code>grep</code> 以及手写的 <code>extern/</code> 适配层所看到的内容，所以这不是一个可以悄悄打上的补丁。
         </p>
@@ -173,7 +173,7 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
           每个描述符的 <code>parse</code> 都返回 <code>Result&lt;T, Issue[]&gt;</code>，所以无论你写没写，生成的模块里都会出现 <code>Issue</code>。如果在你自己的模块里声明 <code>type Issue = { path: Array&lt;string&gt;, message: string }</code>，你的声明就会胜出，生成的 <code>Issue</code> 对象带着一个你的类型从未听说过的 <code>code</code> 字段，构建失败时给出的是一个关于生成代码的 <code>tsc</code> 错误，位置指向别处。
         </p>
         <p>
-          <code>Record</code> 也在同一时间加入了列表，归在 JavaScript 全局名字下而不是 prelude 名字下，因为它是 TypeScript 内置类型，归错了会让报错在名字来源上说错话。grep 代码生成器的那个偏差测试现在也覆盖了环境类型，而且它必须学会在类型位置上识别 <code>Issue[]</code>，这正是这个问题进入版本的原因。<code>Schema</code>、<code>Component</code> 和 <code>Option</code> 仍然合法，依据的是让 <code>Date</code> 可用的同一条规则：代码生成器只是因为你在注解里写了它们才会写出它们，所以声明其中一个不会遮蔽任何东西。
+          <code>Record</code> 也在同一时间加入了列表，归在 JavaScript 全局名字下，因为它是 TypeScript 内置类型，这样报错能说对名字的来源。grep 代码生成器的那个偏差测试现在也覆盖了环境类型，而且它必须学会在类型位置上识别 <code>Issue[]</code>，这正是这个问题进入版本的原因。<code>Schema</code>、<code>Component</code> 和 <code>Option</code> 仍然合法，依据的是让 <code>Date</code> 可用的同一条规则：代码生成器只是因为你在注解里写了它们才会写出它们，所以声明其中一个不会遮蔽任何东西。
         </p>
       </div></details>
 
@@ -198,10 +198,10 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
           构建一个外层目录树时，<code>import catalog</code> 什么也找不到，而直到现在都没有任何提示。类型退化成 unknown，对它的 <code>match</code> 丢失了要匹配的变体，你得到的是 <code>E0218</code>（match 不穷尽），而这个 <code>match</code> 其实覆盖了所有情况。照着那条报错去做，会给正确的代码加上一个永远不会执行的 <code>else</code> 分支。
         </p>
         <p>
-          这类检查的风险在于对没问题的东西也报错，而一个对每个 npm 包都喊“狼来了”的导入检查器，比它取代的沉默还要糟。所以构建会先收集不需要 <code>.glyph</code> 文件就能解析的模块名：<code>&lt;root&gt;/.types/</code> 下和内置 Node 适配层中的每个 <code>declare module "X"</code>，以及项目 <code>node_modules</code> 中的每个包。这个列表上的名字永远不会被报告，即使某个本地文件恰好和它同名。如果项目根本没有 <code>node_modules</code>，编译器无法区分未安装的依赖和拼写错误，所以只报告它能证明的情况：根目录下确实有某个 <code>.glyph</code> 文件与之对应的导入。
+          这类检查的风险在于对没问题的东西也报错，而一个对每个 npm 包都喊“狼来了”的导入检查器，比它取代的沉默还要糟。所以构建会先收集不需要 <code>.glyph</code> 文件就能解析的模块名：<code>&lt;root&gt;/.types/</code> 下和内置 Node 适配层中的每个 <code>declare module "X"</code>，以及项目 <code>node_modules</code> 中的每个包。构建会跳过这个列表上的每个名字，即使某个本地文件恰好和它同名。如果项目根本没有 <code>node_modules</code>，编译器无法区分未安装的依赖和拼写错误，所以只报告它能证明的情况：根目录下有某个 <code>.glyph</code> 文件与之对应的导入。
         </p>
       </div></details>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>解析本身没有变化。能构建的程序还是那些，失败的程序也还是那些。变化在于失败时报错会指出导入，而不是去指责两个文件之外的一个 <code>match</code>，全部改动就是这些：一个报错原因说错的编译器，会让你花一个小时去追查，之后的每条报错你也不会再轻易相信。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>解析本身没有变化。能构建的程序还是那些，失败的程序也还是那些。失败时报错现在会指出导入。一个报错原因说错的编译器，会让你花一个小时去追查，之后的每条报错你也不会再轻易相信。</p></div>
 
       <h2 class="ak-h" id="naming-the-rule-not-the-token">说出规则，而不是记号<a class="ak-anchor" href="#naming-the-rule-not-the-token" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -224,10 +224,10 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
           一个编写红黑树的智能体使用了每个 ML 系语言都有的位置参数构造函数，解析器在第一个逗号处停下，报出 &ldquo;expected <code>)</code>&rdquo;，并建议 &ldquo;add the expected token&rdquo;。在那里加一个 <code>)</code> 只会得到另一个程序，而不是一个能工作的程序。Glyph 的变体只携带一个负载，含有多个字段的负载是一个记录。这两句话在输出中都找不到。
         </p>
         <p>
-          为了说出这些，解析器必须先读完整个列表再拒绝它，这也让它能够计数。报错范围标出全部六个字段，而不是它恰好停下的那个分隔符；建议的记录是根据变体名和文件中的六个类型构造的，所以修复方法用的是你的程序，而不是别人的示例。字段名是编译器唯一无法提供的东西，所以它把这些留作空位。
+          为了说出这些，解析器必须先读完整个列表再拒绝它，这也让它能够计数。报错范围标出全部六个字段。建议的记录是根据变体名和文件中的六个类型构造的，所以修复方法用的是你的程序。字段名是编译器唯一无法提供的东西，所以它把这些留作空位。
         </p>
       </div></details>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>这条报错背后的规则是一个选择，而不是缺口。<code>Node(Black, l, x, b, h, r)</code> 是那种参数调换后照样能通过类型检查的写法，第四个位置对读者来说什么也没说明。记录写法给每个字段命名，match 分支只命名它用到的字段，这两者都是 <code>grep</code> 能找到的。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>这条报错背后的规则是有意的。<code>Node(Black, l, x, b, h, r)</code> 是那种参数调换后照样能通过类型检查的写法，第四个位置对读者来说什么也没说明。记录写法给每个字段命名，match 分支只命名它用到的字段，这两者都是 <code>grep</code> 能找到的。</p></div>
 
       <h2 class="ak-h" id="two-more-the-checker-took-over-in-0-1-121">0.1.121 中检查器接手的另外两项<a class="ak-anchor" href="#two-more-the-checker-took-over-in-0-1-121" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -249,7 +249,7 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
           编译器以前对这一行报告的是 <code>E0108</code>（不可达代码），而构建退出码为 0，因为这个名字解析成了类型，花括号被解析成 <code>return</code> 之后的一个代码块。把类型名当作值来写现在是 <code>E0228</code>，报错内容从声明中读取，所以记录会列出它的字段，标签联合会列出它的变体及负载形态，字符串字面量联合会列出它的字面量。<code>Order.parse(raw)</code> 和 <code>Order.is(v)</code> 仍然合法，因为类型自身描述符的接收者，是类型名唯一应该出现的表达式位置。
         </p>
         <p>
-          这修复了名字是类型的情况，但没有改变解析，所以 <code>return h() { k: 2 }</code> 仍然返回 <code>h()</code>，并带着一条警告丢掉花括号。从 0.1.146 起，在一条语句结束的那一行上出现的 <code>{</code> 在解析阶段就是 <code>E0013</code>，无论它前面的名字是什么，帮助信息给出同样的改写。从 0.1.149 起，这条规则覆盖所有语句，而不只是以花括号开头的语句：<code>let s = "a" "b"</code> 以前会绑定 <code>"a"</code> 并丢掉 <code>"b"</code>，<code>return x as User</code> 则是三条语句，因为 Glyph 没有类型断言。
+          这修复了名字是类型的情况，但没有改变解析，所以 <code>return h() { k: 2 }</code> 仍然返回 <code>h()</code>，并带着一条警告丢掉花括号。从 0.1.146 起，在一条语句结束的那一行上出现的 <code>{</code> 在解析阶段就是 <code>E0013</code>，无论它前面的名字是什么，帮助信息给出同样的改写。从 0.1.149 起，这条规则覆盖所有语句：<code>let s = "a" "b"</code> 以前会绑定 <code>"a"</code> 并丢掉 <code>"b"</code>，<code>return x as User</code> 则是三条语句，因为 Glyph 没有类型断言。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>代码块中的每条语句都要另起一行。</p></div>
@@ -264,7 +264,7 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
           <code>Nullable</code> 这种情况比其他几种更应该放在这一页，因为它是 <code>tsc</code> 无法判定的：生成的 <code>const v: number | null = 3</code> 在检查调用之前就收窄回了 <code>number</code>，所以一个本来为了让 <code>null</code> 可见而存在的边界类型，在声明为 <code>int</code> 的地方悄无声息地通过了，而 Glyph 检查器是唯一能发现它的地方。
         </p>
         <p>
-          接下来是同样这些容器与声明的记录或联合类型的比较。从 0.1.130 起，<code>let user: User = json.parse(body)</code> 是 <code>E0204</code>，期望 <code>User</code>，实际是 <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>。以前只有 <code>tsc</code> 会指出这一点，也就是说 <code>glyph check --no-tsc</code>、编辑器和 playground 在边界最需要写对的那一行上显示的是一个干净的文件。
+          接下来是同样这些容器与声明的记录或联合类型的比较。从 0.1.130 起，<code>let user: User = json.parse(body)</code> 是 <code>E0204</code>，期望 <code>User</code>，实际是 <code>Result&lt;unknown, Array&lt;Issue&gt;&gt;</code>。以前只有 <code>tsc</code> 会指出这一点，也就是说 <code>glyph check --no-tsc</code>、编辑器和 <a href="/playground/">playground</a> 在边界最需要写对的那一行上显示的是一个干净的文件。
         </p>
       </div></details>
 
@@ -292,15 +292,15 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
         <code>Result</code> 上的 <code>r?.label</code> 读起来像是“传播错误，然后读取字段”。实际上它是可选链，而 <code>Result</code> 永远不是 null，所以它从 <code>Result</code> 对象上读取字段，什么也没有传播。
       </p>
       <div class="ak-chips"><span class="chip code">E0236</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>一个智能体在构建 CSV 查询工具时就写了这样的代码。现在它是 <code>E0236</code>，对 <code>Option</code> 也一样，帮助信息会提示先用 <code>?</code> 绑定。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>一个智能体在构建 CSV 查询工具时就写了这样的代码。现在它是 <code>E0236</code>，对 <code>Option</code> 也一样，帮助信息会提示先用 <code>?</code> 绑定。从 0.1.162 起，同一个错误码也覆盖 <code>??</code>：对 <code>Option</code> 写 <code>u ?? 0</code> 永远不会用到 <code>0</code>，因为 <code>Option</code> 永远不是 null，以前它会在 <code>tsc</code> 通过的情况下打印出 <code>[object Object]</code>。帮助信息会写出 <code>match u { Some(n) =&gt; n, None =&gt; 0 }</code>，当默认值是载荷的类型时，<code>glyph fix</code> 会直接应用它。</p></div>
 
       <h3 class="ak-h3" id="unchecked-parse">未经检查的 json.parse<a class="ak-anchor" href="#unchecked-parse" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
         不带类型参数的 <code>json.parse(body)</code> 是未经检查的读取，得到 <code>Result&lt;unknown, ...&gt;</code>。把它写在声明为 <code>Result&lt;User, ...&gt;</code> 的地方时，<code>tsc</code> 以前会根据声明推断出 <code>User</code>，程序在第一次读取字段时崩溃。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>代码生成器现在会把 <code>unknown</code> 写出来，所以 <code>glyph check</code> 会通过 <code>tsc</code> 拒绝它。</p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 自己的检查器还发现不了出现在声明类型内部的 <code>unknown</code>，所以 <code>--no-tsc</code> 和编辑器仍然会漏掉写在声明为 <code>Result&lt;User, ...&gt;</code> 处的 <code>Result&lt;unknown, ...&gt;</code>。（单独的 <code>let user: User = json.parse(body)</code> 由 Glyph 自己的检查器报告为 <code>E0204</code>，因为外层类型已经不对了。）在任意深度拒绝 <code>unknown</code> 已作为 G325 列入<a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">发布路线图</a>。</p></div>
-      <div class="ak-chips"><span class="chip gap">G325</span></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>代码生成器会把 <code>unknown</code> 写出来，所以 <code>tsc</code> 会拒绝它；从 0.1.176 起，Glyph 自己的检查器也会拒绝：<code>unknown</code> 只能出现在声明为 <code>unknown</code> 的地方，任意深度都一样。<code>--no-tsc</code> 和编辑器会把写在声明为 <code>Result&lt;User, ...&gt;</code> 处的 <code>Result&lt;unknown, ...&gt;</code> 报告为 <code>E0204</code>，帮助信息指向 <code>json.parse&lt;T&gt;</code>、<code>T.parse</code> 或 <code>is</code> 模式。从 0.1.222 起，从未经检查的值中读取也会被拒绝：对 <code>json.parse(text)</code> 的 <code>Ok</code> 写 <code>data.usr.name</code> 是 <code>E0265</code>，对任何声明为 <code>unknown</code> 的值做成员读取、索引或调用也是；以前只有完整构建中的 <code>tsc</code> 步骤会报 <code>TS18046</code>。Glyph 没有类型的值，比如 npm 包的成员或 <code>extern_ts</code> 类型，不算 <code>unknown</code>，留给 <code>tsc</code> 处理。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>在声明为 <code>Option&lt;User&gt;</code> 的地方写 <code>Some(u)</code>，仍然能通过 Glyph 的检查器，因为 <code>Some</code> 的载荷只有在写出来时才会被比较。<code>tsc</code> 会拒绝它。这是 G436，已列入<a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">发布路线图</a>。</p></div>
+      <div class="ak-chips"><span class="chip gap">G436</span></div>
 
       <h2 class="ak-h" id="and-two-more-in-0-1-122">0.1.122 中还有两项<a class="ak-anchor" href="#and-two-more-in-0-1-122" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -323,7 +323,7 @@ let d: Mode = { x: 1 }
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">联合类型如何比较</span></summary><div class="body">
         <p>
-          这就是 <code>tsc</code> 报告的那四条，在相同的四条语句上，而且不需要运行 <code>tsc</code>。这条规则把联合类型按它在运行时的本来面目看待，也就是一个 <code>string</code>，并在每个方向上向检查器提出相应的 <code>string</code> 问题，所以它继承了已有的、拒绝把记录或容器当作 <code>string</code> 的规则，而不是逐个形态重新陈述一遍。两个字面量集合按集合比较，所以更窄的联合类型可以放在声明为更宽联合类型的地方；别名链在两侧都会被追踪；导入的联合类型和本地的一样判定；<code>Nullable&lt;Mode&gt;</code> 会被展开，联合类型保持不变。
+          这就是 <code>tsc</code> 报告的那四条，在相同的四条语句上，而且不需要运行 <code>tsc</code>。这条规则把联合类型按它在运行时的样子看待，也就是一个 <code>string</code>，并在每个方向上向检查器提出相应的 <code>string</code> 问题，所以它继承了已有的、拒绝把记录或容器当作 <code>string</code> 的规则。两个字面量集合按集合比较，所以更窄的联合类型可以放在声明为更宽联合类型的地方；别名链在两侧都会被追踪；导入的联合类型和本地的一样判定；<code>Nullable&lt;Mode&gt;</code> 会被展开，联合类型保持不变。
         </p>
         <p>
           嵌套在记录字段或泛型参数中的联合类型，在 0.1.122 中留给了 <code>tsc</code>，在 0.1.123 中由 Glyph 判定。见下文。
@@ -336,7 +336,7 @@ let d: Mode = { x: 1 }
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.122 放弃了什么</span></summary><div class="body">
         <p>
-          这让两个程序无法区分：在声明为 <code>Array&lt;Mode&gt;</code> 的地方 <code>return ["read", "write"]</code>，<code>tsc</code> 能编译通过；而对 <code>xs: Array&lt;string&gt;</code> 写 <code>return xs</code>，它会拒绝。0.1.122 选择不判定这种配对，而不是判错，这样保住了正确的程序，代价是放过了错误的程序：<code>{ mode: "nope" }</code> 对照 <code>{ mode: Mode }</code> 不会有任何报错。
+          这让两个程序无法区分：在声明为 <code>Array&lt;Mode&gt;</code> 的地方 <code>return ["read", "write"]</code>，<code>tsc</code> 能编译通过；而对 <code>xs: Array&lt;string&gt;</code> 写 <code>return xs</code>，它会拒绝。0.1.122 选择不判定这种配对。这样保住了正确的程序，也放过了错误的程序：<code>{ mode: "nope" }</code> 对照 <code>{ mode: Mode }</code> 不会有任何报错。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>现在写出的字符串字面量具有它所写的那个单一字面量类型，数组字面量的元素类型是其各元素类型的并，写出的数组或对象字面量会针对声明的类型逐个元素、逐个字段地检查，所以诊断会指出那个字面量并给它加上下划线。</p></div>
@@ -353,7 +353,7 @@ fn wrong() -&gt; Cfg { return { mode: "nope" } }
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">字面量在哪里放宽，以及自 0.1.153 起的 <code>Record</code> 键</span></summary><div class="body">
         <p>
-          字面量在 TypeScript 放宽它的地方也会放宽回 <code>string</code>：在没有注解的 <code>let</code> 处，它生成的 TypeScript <code>let</code> 也以同样的方式放宽；以及在遍历写出的数组的 <code>for</code> 的元素绑定处。所以 <code>let l = "read"</code> 之后接 <code>takes_mode(l)</code> 在这里被拒绝，在那边是 <code>TS2345</code>。<code>const</code> 生成 TypeScript 的 <code>const</code>，保留其字面量，所以 <code>takes_mode(CM)</code> 在两边都能编译。通过名字传来的字面量类型不会被放宽，这是 TypeScript 自己的新鲜度规则。上面的每一条都是通过对等价的 TypeScript 运行 <code>tsc --strict</code> 确定的，而不是推理出来的。
+          字面量在 TypeScript 放宽它的地方也会放宽回 <code>string</code>：在没有注解的 <code>let</code> 处，它生成的 TypeScript <code>let</code> 也以同样的方式放宽；以及在遍历写出的数组的 <code>for</code> 的元素绑定处。所以 <code>let l = "read"</code> 之后接 <code>takes_mode(l)</code> 在这里被拒绝，在那边是 <code>TS2345</code>。<code>const</code> 生成 TypeScript 的 <code>const</code>，保留其字面量，所以 <code>takes_mode(CM)</code> 在两边都能编译。通过名字传来的字面量类型不会被放宽，这是 TypeScript 自己的新鲜度规则。上面的每一条都是通过对等价的 TypeScript 运行 <code>tsc --strict</code> 确定的。
         </p>
         <p>
           从 0.1.153 起，<code>Record</code> 的键类型参数受到比 <code>tsc</code> 更严格的检查。TypeScript 把 <code>Record&lt;string, V&gt;</code> 写成一个索引签名，并在两个方向上都接受它与 <code>Record&lt;Mode, V&gt;</code> 互换。Glyph 两个方向都拒绝：开放的映射可能含有 <code>Mode</code> 之外的键，也可能缺少某个键；而被当作开放映射传出去的 <code>Record&lt;Mode, V&gt;</code> 可能被写入一个多余的键。要从一种转换到另一种，用一个 <code>is</code> 分支或 <code>json.parse</code>。
@@ -405,10 +405,10 @@ fn wrong() -&gt; Cfg { return { mode: "nope" } }
           这在 <code>glyph check</code> 上很糟，在 <code>glyph lsp</code> 和 <code>glyph mcp</code> 上更糟，因为它们会读取根目录下的每个文件：一个病态文件就能让整个工作区的服务器崩溃。现在它是 <code>E0011</code>，在本会打开第 65 层的那个记号处报告。
         </p>
       </div></details>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>上限是 64，这个数字是测量出来的，而不是随便选的。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>上限是 64，这个数字是测量出来的。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">64 是怎么测出来的</span></summary><div class="body">
         <p>
-          最耗栈的构造是嵌套数组字面量，每一层在 release 构建中消耗 7,792 字节栈空间，在 debug 构建中消耗 8,810 字节，这是通过二分查找给定深度能够解析所需的最小线程栈得出的。解析器运行时最小的栈是新建线程的 2 MiB，也就是语言服务器工作线程得到的大小，64 层在更耗栈的构建中用掉的不到其三分之一。本仓库 343 个 <code>.glyph</code> 文件中最深的嵌套是 16 层。这个上限同样适用于表达式、类型、模式、代码块和 JSX 子节点，一千个并列的数组仍然可以解析，因为深度指的是单个构造的嵌套层数，而不是整个文件共用的额度。
+          最耗栈的构造是嵌套数组字面量，每一层在 release 构建中消耗 7,792 字节栈空间，在 debug 构建中消耗 8,810 字节，这是通过二分查找给定深度能够解析所需的最小线程栈得出的。解析器运行时最小的栈是新建线程的 2 MiB，也就是语言服务器工作线程得到的大小，64 层在更耗栈的构建中用掉的不到其三分之一。本仓库 343 个 <code>.glyph</code> 文件中最深的嵌套是 16 层。这个上限同样适用于表达式、类型、模式、代码块和 JSX 子节点，一千个并列的数组仍然可以解析，因为深度指的是嵌套层数，按每个构造分别计算。
         </p>
       </div></details>
 
@@ -444,10 +444,10 @@ fn wrong() -&gt; Cfg { return { mode: "nope" } }
           每一侧都由它自己的类型决定，不管旁边是什么，所以两个绑定之间的比较和与字面量的比较一样被覆盖。
         </p>
         <p>
-          你需要的检查仍然会触发。<code>m</code> 是 <code>Mode</code> 时，<code>m == "nope"</code> 仍然会被拒绝，而且现在报错指出的是 <code>Mode</code>，而不是 <code>m</code> 碰巧持有的那个单一成员。在赋值处做这件事代码会更少，但会把这一点丢掉：在带注解的赋值不被接受的地方，转换到 <code>Mode</code> 的类型断言会被接受，而成员检查正是 Glyph 有意留给 <code>tsc</code> 的部分。
+          你需要的检查仍然会触发。<code>m</code> 是 <code>Mode</code> 时，<code>m == "nope"</code> 仍然会被拒绝，而且现在报错指出的是 <code>Mode</code>。在赋值处做这件事代码会更少，但会把这一点丢掉：在带注解的赋值不被接受的地方，转换到 <code>Mode</code> 的类型断言会被接受，而成员检查正是 Glyph 有意留给 <code>tsc</code> 的部分。
         </p>
         <p>
-          代价很小，但值得说明。类型断言既能确认类型，也能收窄类型，所以一个 Glyph 定为 <code>bool</code>、而 TypeScript 类型最终是 <code>unknown</code> 的值，现在能在 <code>switch</code> 以前报错的地方通过。两个类型仍然必须可比较，所以如果模型偏差大到真正有影响，比如 <code>string</code> 对 <code>bool</code>，就会报告 <code>TS2352</code>，而不是什么也不报。
+          这有一个小代价。类型断言既能确认类型，也能收窄类型，所以一个 Glyph 定为 <code>bool</code>、而 TypeScript 类型最终是 <code>unknown</code> 的值，现在能在 <code>switch</code> 以前报错的地方通过。两个类型仍然必须可比较，所以如果模型偏差大到真正有影响，比如 <code>string</code> 对 <code>bool</code>，仍然会报告 <code>TS2352</code>。
         </p>
       </div></details>
 
@@ -472,7 +472,7 @@ string.repeeat(s, 2)
           第一种写法在解析阶段会对照模块的导出列表检查。第二种写法根本没有检查，所以落到了 <code>tsc</code> 那里，它看到的是对一个对象的属性访问，并以此作答。
         </p>
         <p>
-          这项检查一启用，就发现了一个没人在找的问题：一个测试夹具一直在调用 <code>fs.write</code>，而函数名其实是 <code>write_text</code>。它通过了好几个月，因为那个夹具在关闭类型检查的情况下运行，而编译器中没有其他地方会查看命名空间成员。导出列表现在是两种写法的唯一依据，所以另有一项检查让它与运行时实际导出的内容保持一致。那项检查写好之后，又被故意弄坏以确认它会失败，我们正是这样发现它的第一版一直在悄无声息地什么也没检查。
+          这项检查一启用，就发现了一个没人在找的问题：一个测试夹具一直在调用 <code>fs.write</code>，而函数名其实是 <code>write_text</code>。它通过了好几个月，因为那个夹具在关闭类型检查的情况下运行，而编译器中没有其他地方会查看命名空间成员。导出列表现在是两种写法的依据，所以另有一项检查让它与运行时导出的内容保持一致。我们故意弄坏那项检查以确认它会失败，结果发现它的第一版什么也没检查。
         </p>
       </div></details>
 
@@ -527,7 +527,7 @@ string.repeeat(s, 2)
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在调用之外混用 <code>fn</code> 和 <code>async fn</code> 会被拒绝，但只给出通用的消息</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>在调用处，类型不对的函数会得到一条可以直接粘贴的帮助：传给 <code>task.detach</code> 的同步 <code>tick</code> 会被告知传入 <code>async fn() -&gt; void { tick() }</code> 或声明为 <code>async fn tick()</code>。在 <code>let</code> 中绑定到 <code>fn(...) -&gt; void</code>、被返回或存进字段的 <code>async fn</code> 也会被拒绝，但消息只说 <code>expected `function`, found `async function`</code>，修复留给你自己。</p>
+                <p>在调用处，类型不对的函数会得到一条可以直接粘贴的帮助：传给 <code>task.detach</code> 的同步 <code>tick</code> 会被告知传入 <code>async fn() -&gt; void { tick() }</code> 或声明为 <code>async fn tick()</code>。在 <code>let</code> 中绑定到 <code>fn(...) -&gt; void</code>、被返回或存进字段的 <code>async fn</code> 也会被拒绝。消息会打印两个签名，并说明哪一边是 async（<code>expected `fn(string) -&gt; void`, found `async fn(string) -&gt; void`: the function is `async` and the slot is not, so the slot gets a pending value</code>），修复留给你自己。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">允许顶层 <code>await</code></span></span>
@@ -536,9 +536,9 @@ string.repeeat(s, 2)
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0223</code> 只有在函数声明了返回类型时才能判断末尾的 <code>match</code>，所以无注解 lambda 内的分支仍然会落到 <code>tsc</code>。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0110</code> 让你改名，而不是让你保留这个名字</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0110</code> 让你改名，你不能保留这个名字</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>在遮蔽这一边，有两件事只做了一半。<code>E0110</code> 让你改名，而不是让你保留这个名字，所以 <code>Error</code>、<code>Number</code>、<code>Object</code>、<code>Array</code> 和 <code>Promise</code> 仍然不能用作类型或变体名。</p>
+                <p>在遮蔽这一边，有两件事只做了一半。<code>E0110</code> 让你改名，所以 <code>Error</code>、<code>Number</code>、<code>Object</code>、<code>Array</code> 和 <code>Promise</code> 仍然不能用作类型或变体名。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>E0111</code> 阻止了 <code>type Key = string | number</code> 表达错误的意思，却没有给你正确表达的方法</span></span>
@@ -554,7 +554,7 @@ string.repeeat(s, 2)
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">保留字参数仍然会被同一文件中一个无关的错误掩盖，因为收集阶段的失败会跳过本可以发现它的解析阶段。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">读取点类型固定只在正在生成的模块内部追踪类型别名</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>此外，让 <code>bool</code> 或字符串字面量联合绑定保持可匹配的读取点类型固定，只在正在生成的模块内部追踪类型别名，所以一个模块中的 <code>pub type Ready = bool</code> 加上另一个模块中的 <code>let r: catalog.Ready = false</code>，仍然会以 <code>TS2678</code> 落到 <code>tsc</code>。字符串字面量联合在三种导入写法下都能跨模块覆盖，并且从 0.1.123 起，无论哪种写法，诊断都会指出声明（期望 <code>Mode</code>），而不是在其中一种写法下打印它的字面量集合。</p>
+                <p>此外，让 <code>bool</code> 或字符串字面量联合绑定保持可匹配的读取点类型固定，只在正在生成的模块内部追踪类型别名，所以一个模块中的 <code>pub type Ready = bool</code> 加上另一个模块中的 <code>let r: catalog.Ready = false</code>，仍然会以 <code>TS2678</code> 落到 <code>tsc</code>。字符串字面量联合在三种导入写法下都能跨模块覆盖，并且从 0.1.123 起，无论哪种写法，诊断都会指出声明（期望 <code>Mode</code>）。</p>
               </div></details>
             </li>
           </ul>

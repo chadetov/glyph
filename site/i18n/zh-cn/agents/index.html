@@ -1,7 +1,7 @@
 ---
 title: 面向智能体和工具开发者 · Glyph
 description: 智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。
-source_hash: 19fd0ee4816d88ea
+source_hash: feb12f373173940d
 next_steps: |
   每一部分的详细说明
   从这里开始 | /mcp/ | agents | MCP 服务器 | 配置方法、十二个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。 | 配置服务器
@@ -97,7 +97,7 @@ next_steps: |
 
         <h2 class="block-label">编辑之前：它会破坏什么？</h2>
         <p>
-          <code>examples/apps/csvql</code> 是一个由十一个文件组成的 CSV 查询引擎，其中有一个包含四种情况的联合类型 <code>Value</code>。问它新增第五种情况会怎样，<code>glyph_impact</code> 列出了 4 个文件中的 10 处 <code>match</code>：8 处 <code>WILL_FAIL</code>，2 处 <code>ABSORBS</code>，后者是兜底分支会吞掉新情况并继续编译的地方。真正加上这种情况后，恰好在这 8 处出现 8 个 <code>E0200</code> 错误。那 2 处吞掉新情况的位置不会报错，这正是答案要把它们点出来的原因。
+          <code>examples/apps/csvql</code> 是一个由十一个文件组成的 CSV 查询引擎，其中有一个包含四种情况的联合类型 <code>Value</code>。问它新增第五种情况会怎样，<code>glyph_impact</code> 列出了 4 个文件中的 10 处 <code>match</code>：8 处 <code>WILL_FAIL</code>，2 处 <code>ABSORBS</code>，后者是兜底分支会吞掉新情况并继续编译的地方。加上这种情况后，恰好在这 8 处出现 8 个 <code>E0200</code> 错误。那 2 处吞掉新情况的位置不会报错，所以答案要把它们点出来。
         </p>
       </div>
 
@@ -165,7 +165,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
         <li>
           <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">哪些调用方会受影响？</a></h3>
           <p class="fq-a">
-            <code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里而不是被搜索，所以那里为空就说明每个文件都读过了。
+            <code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里，所以那里为空就说明每个文件都读过了。
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

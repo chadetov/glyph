@@ -1,7 +1,7 @@
 ---
 title: 能提供网页，还是只能做 JSON API？ · Glyph
 description: std/http 不只能返回 JSON，还能提供 HTML 页面、重定向、自定义响应头和表单提交，响应头由类型检查器建模。
-source_hash: 2b27bbc04709f35e
+source_hash: 2da5c9f5f1f193a3
 prev: /answers/finance/ | &larr; 上一篇 | 涉及金额、以及我无法控制的输入时，能信任它吗？
 next: /answers/interactive-cli/ | 下一篇 &rarr; | 能写一个让人输入命令的程序吗？
 ---
@@ -80,11 +80,11 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <h2 class="ak-h" id="every-response-carries-headers">每个响应都带响应头<a class="ak-anchor" href="#every-response-carries-headers" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> 带有一个必填的 <code>headers: Record&lt;string, string&gt;</code>。是必填而不是可选：每个构造函数都会填上它，所以读取 <code>resp.headers</code> 永远不需要检查是否存在，这个通道也不会被遗忘。
+        <code>Response</code> 带有一个必填的 <code>headers: Record&lt;string, string&gt;</code>。每个构造函数都会填上它，所以读取 <code>resp.headers</code> 不需要检查是否存在。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>返回新响应，而不是修改</b><code>with_header(resp, "cache-control", "no-store")</code> 返回一个新的响应，而不是修改原有的，因为 Glyph 没有记录字段的修改操作。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>在 Glyph 中检查</b>类型检查器知道这三个构造函数都返回 <code>Response</code>，所以声明返回类型为 <code>Result&lt;Response, string&gt;</code> 的处理函数在 Glyph 中就被检查，而不是由 <code>tsc</code> 在生成的输出上检查。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>在 Glyph 中检查</b>类型检查器知道这三个构造函数都返回 <code>Response</code>，所以声明返回类型为 <code>Result&lt;Response, string&gt;</code> 的处理函数在 Glyph 中就被检查。</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">两个手写时很容易出错的细节<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -101,7 +101,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>、<code>redirect</code>、<code>with_header</code>、<code>json</code>、<code>text</code> 和 <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">响应头会实际发送，只有在你没有设置内容类型时才会推断它</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">入站方向可以读取请求头、查询参数、路径片段和原始请求体</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">客户端会报告它收到的响应头。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">客户端是 <code>std/fetch</code>，它在浏览器页面和 node 下都能加载，每个请求都有截止时间，并带回收到的响应头。<code>std/http</code> 保留同样的客户端名字，供已经基于它编写的程序使用。</span></span></li>
           </ul>
         </section>
 
@@ -113,7 +113,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
                 <p>上面的代码片段暴露了百分号编码这个缺口：<code>form</code> 能解码表单请求体，但没有用于构造 URL 的 <code>encode_component</code>，所以短链接服务自己写了一个。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">客户端方面还缺少：超时、重定向策略、<code>head</code>，以及重定向最终到达的 URL。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">目前还没有示例应用在浏览器中通过 <code>std/fetch</code> 读取数据。将要这样做的 React 参考应用还不在仓库里。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">没有静态文件服务器，也没有模板引擎，这两者都没有计划。</span></span></li>
           </ul>
         </section>

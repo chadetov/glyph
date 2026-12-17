@@ -1,7 +1,7 @@
 ---
 title: AI 能写一门它几乎没见过的语言吗？ · Glyph
 description: Glyph 读起来像 TypeScript，但不是它的子集。模型对 TypeScript 的了解大多能直接沿用，编译器会指出那些不能沿用的地方。
-source_hash: 7b8c6d4dac416f54
+source_hash: 0a8106ec3673d291
 prev: /answers/human-value/ | &larr; 上一篇 | 如果我不用 AI，Glyph 还值得用吗？
 next: /answers/upgrades/ | 下一篇 &rarr; | 新的 Glyph 版本会破坏我的构建吗？
 ---
@@ -29,11 +29,11 @@ if user.admin { grant() }
       <p class="ak-lede">
         这是一个合理的质疑：LLM 根据大量现有语言的代码预测下一个 token，所以一门几乎没有训练数据的语言应该很难写。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败，而不是悄悄通过。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败。</p></div>
 
       <h2 class="ak-h" id="one-edit-away">修复只差一次编辑<a class="ak-anchor" href="#one-edit-away" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑：不用翻源码，也不用猜。正是这个紧凑的循环弥补了训练数据的不足。
+        错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑。正是这个紧凑的循环弥补了训练数据的不足。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>一份文档 <a href="/llms.txt">llms.txt</a> 就能给智能体提供程序结构、标准库，以及每条诊断及其修复方法，<code>glyph llms</code> 也能离线打印同样的参考内容。</p></div>
 

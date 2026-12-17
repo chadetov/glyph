@@ -206,7 +206,7 @@
       "id": "h-f58f5303",
       "kind": "html",
       "en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "tr": "",
+      "tr": "每个键总是存在。编译器不掌握的事实会以显式的 <code>null</code> 出现，所以“缺失”在每个错误码上、在命令行和 MCP 两种方式上都只有一种写法。",
       "was_en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, never as a missing key, so absence has one spelling on every code and on both the CLI and the MCP surface.",
       "was_tr": "每个键总是存在。编译器不掌握的事实会以显式的 <code>null</code> 出现，而不会缺少这个键，所以“缺失”在每个错误码上、在命令行和 MCP 两种方式上都只有一种写法。"
     },
@@ -286,7 +286,7 @@
       "id": "h-e6b64256",
       "kind": "html",
       "en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. When two fields are a character away from a typo, it says so and picks neither.",
-      "tr": "",
+      "tr": "<code>glyph fix</code> 写入的东西都不靠猜测，每条无法确定答案的规则都会把拒绝及原因打印在与已应用修改相同的输出中。如果有两个字段都与拼写错误只差一个字符，它会说明这一点，两个都不选。",
       "was_en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. Two fields a character away from a typo are two, not one, and it says so rather than picking.",
       "was_tr": "<code>glyph fix</code> 写入的东西都不靠猜测，每条无法确定答案的规则都会把拒绝及原因打印在与已应用修改相同的输出中。如果有两个字段都与拼写错误只差一个字符，那就是两个而不是一个，它会如实说明，而不是从中挑一个。"
     },
@@ -306,7 +306,7 @@
       "id": "h-2642317e",
       "kind": "html",
       "en": "The diagnostic is compiled when you ask, so it matches what the compiler says today.",
-      "tr": "",
+      "tr": "这条诊断是在你询问时编译得到的，所以与编译器今天的输出一致。",
       "was_en": "The diagnostic is compiled when you ask, not stored, so it cannot drift from what the compiler actually says.",
       "was_tr": "这条诊断是在你询问时现场编译得到的，而不是存储下来的，所以不会与编译器的实际输出产生偏差。"
     },
@@ -320,7 +320,7 @@
       "id": "h-82dc4383",
       "kind": "html",
       "en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.",
-      "tr": "",
+      "tr": "语料库没有覆盖的错误码会返回 <code>counter_example: null</code>，并附一句话说明语料库中没有它的案例。语料库只声明它覆盖了什么，对其余部分不做任何声明。",
       "was_en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it, rather than a made-up example. The corpus claims what it covers and nothing about the rest.",
       "was_tr": "语料库没有覆盖的错误码会返回 <code>counter_example: null</code>，并附一句话说明语料库中没有它的案例，而不是编一个示例。语料库只声明它覆盖了什么，对其余部分不做任何声明。"
     },
@@ -334,7 +334,7 @@
       "id": "h-feb82068",
       "kind": "html",
       "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "",
+      "tr": "<code>glyph --explain</code> 为每个错误码给出一个案例。整个语料库也可以读取：<code>glyph llms --negative E0200</code> 会打印触发这个错误码的每一个错误程序，每个都在你询问时编译；如果另一个语料库里有一个被 <code>tsc --strict</code> 接受、而对应的 Glyph 版本被拒绝的程序，也会一并返回。不指定错误码时，它列出覆盖 70 个错误码中 46 个的 102 个案例，并列出没有案例的 24 个。这一点以及编译器发布的关于它自身的其他信息，见<a href=\"/answers/generated-docs/\">单独的一页</a>。",
       "was_en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none, so coverage is stated rather than inferred from what came back. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
       "was_tr": "<code>glyph --explain</code> 为每个错误码给出一个案例。整个语料库也可以读取：<code>glyph llms --negative E0200</code> 会打印触发这个错误码的每一个错误程序，每个都在你询问时现场编译；如果另一个语料库里有一个被 <code>tsc --strict</code> 接受、而对应的 Glyph 版本被拒绝的程序，也会一并返回。不指定错误码时，它列出覆盖 70 个错误码中 46 个的 102 个案例，并列出没有案例的 24 个，所以覆盖范围是明确声明的，而不是从返回结果中推断出来的。这一点以及编译器发布的关于它自身的其他信息，见<a href=\"/answers/generated-docs/\">单独的一页</a>。"
     },
@@ -366,7 +366,7 @@
       "id": "h-00caf291",
       "kind": "html",
       "en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "tr": "",
+      "tr": "每条诊断都带有 <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>（由 <code>alternatives_kind</code> 说明它列出的是 <code>fields</code>、<code>members</code>、<code>variants</code>、<code>literals</code> 还是 <code>exports</code>，在报错处设置）、<code>related</code>、<code>module</code>、<code>file</code> 和 <code>explain</code>，这些值来自编译器抛出的错误；编译器不掌握的事实一律是显式的 <code>null</code>。",
       "was_en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised rather than re-derived, and each is an explicit <code>null</code> when the compiler holds no such fact.",
       "was_tr": "每条诊断都带有 <code>expected</code>、<code>actual</code>、<code>cause</code>、<code>alternatives</code>（由 <code>alternatives_kind</code> 说明它列出的是 <code>fields</code>、<code>members</code>、<code>variants</code>、<code>literals</code> 还是 <code>exports</code>，在报错处设置）、<code>related</code>、<code>module</code>、<code>file</code> 和 <code>explain</code>，这些值来自编译器抛出的错误本身，而不是重新推导的；编译器不掌握的事实一律是显式的 <code>null</code>。"
     },
@@ -404,7 +404,7 @@
       "id": "h-a4153350",
       "kind": "html",
       "en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate.",
-      "tr": "",
+      "tr": "<code>E0211</code> 上的 <code>cause</code> 是 <code>null</code>：调用参数处的出错符号是一个参数，而标识词汇无法表达 <code>module::fn.param</code>，所以这个 null 是有意的。",
       "was_en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate rather than an omission.",
       "was_tr": "<code>E0211</code> 上的 <code>cause</code> 是 <code>null</code>：调用参数处的出错符号是一个参数，而标识词汇无法表达 <code>module::fn.param</code>，所以这个 null 是有意为之，而不是遗漏。"
     },
@@ -418,7 +418,7 @@
       "id": "h-8d6af36d",
       "kind": "html",
       "en": "<code>glyph fix</code> writes three rules. It writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "tr": "",
+      "tr": "<code>glyph fix</code> 只写三条规则。它不会为不穷尽的 <code>match</code> 写分支：这些留给你或你的智能体，诊断中已给出各个情况及其模式。",
       "was_en": "<code>glyph fix</code> writes three rules and nothing else, and it writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
       "was_tr": "<code>glyph fix</code> 只写三条规则，别的都不写，它也不会为不穷尽的 <code>match</code> 写分支：这些留给你或你的智能体，诊断中已给出各个情况及其模式。"
     },

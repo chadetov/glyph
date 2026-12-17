@@ -170,7 +170,7 @@
       "id": "h-9e839d95",
       "kind": "html",
       "en": "The compiler in WebAssembly, which runs the <a href=\"/playground/\">playground</a>",
-      "tr": "",
+      "tr": "编译成 WebAssembly 的编译器，用于运行 <a href=\"/playground/\">Playground</a>",
       "was_en": "The compiler in WebAssembly, which runs the playground",
       "was_tr": "编译成 WebAssembly 的编译器，用于运行 Playground"
     },
@@ -196,7 +196,7 @@
       "id": "h-3a788cf2",
       "kind": "html",
       "en": "Rust 1.95 is pinned in <code>rust-toolchain.toml</code>. Some tests shell out to <code>tsc</code> and <code>tsx</code>, so install those too. CI runs clippy with warnings as errors. <code>cargo build</code> and <code>cargo test</code> do not run it, so run the script before you push.",
-      "tr": "",
+      "tr": "<code>rust-toolchain.toml</code> 固定了 Rust 1.95。有些测试会调用 <code>tsc</code> 和 <code>tsx</code>，所以也要安装它们。CI 会以“警告即错误”的方式运行 clippy。<code>cargo build</code> 和 <code>cargo test</code> 都不会运行它，所以推送之前请先运行这个脚本。",
       "was_en": "Rust 1.95 is pinned in <code>rust-toolchain.toml</code>. Some tests shell out to <code>tsc</code> and <code>tsx</code>, so install those too. CI runs clippy with warnings as errors, and neither <code>cargo build</code> nor <code>cargo test</code> runs it, so run the script before you push.",
       "was_tr": "<code>rust-toolchain.toml</code> 固定了 Rust 1.95。有些测试会调用 <code>tsc</code> 和 <code>tsx</code>，所以也要安装它们。CI 会以“警告即错误”的方式运行 clippy，而 <code>cargo build</code> 和 <code>cargo test</code> 都不会运行它，所以推送之前请先运行这个脚本。"
     },
@@ -222,7 +222,7 @@
       "id": "h-927d11fb",
       "kind": "html",
       "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> is the release roadmap: what each shipped release did and what the next ones are for. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> is the gap ledger, every limitation found by building apps, each numbered (<code>G</code> plus a number) with a status marker. An open gap with a reproduction is a good place to start.",
-      "tr": "",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> 是发布路线图：每个已发布版本做了什么，接下来的版本要做什么。<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> 是 gap 清单，记录了构建应用时发现的每项限制，每项都有编号（<code>G</code> 加数字）和状态标记。一个带复现的未解决 gap 是很好的切入点。",
       "was_en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> is the release roadmap: what each shipped release did and what the next ones are for. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> is the gap ledger, every limitation found by building real apps, each numbered (<code>G</code> plus a number) with a status marker. An open gap with a reproduction is a good place to start.",
       "was_tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">docs/roadmap/releases.md</a> 是发布路线图：每个已发布版本做了什么，接下来的版本要做什么。<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">docs/dogfooding-gaps.md</a> 是 gap 清单，记录了构建真实应用时发现的每项限制，每项都有编号（<code>G</code> 加数字）和状态标记。一个带复现的未解决 gap 是很好的切入点。"
     },
@@ -236,7 +236,7 @@
       "id": "h-3e48731b",
       "kind": "html",
       "en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>. A PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
-      "tr": "",
+      "tr": "工具链修复、诊断、文档和示例可以直接提 pull request。对语法或语义的改动要从 issue 开始，较大的改动要走 <code>docs/rfcs/</code> 中的 RFC 流程。为了“方便”而放宽某条规则的 PR 很可能会被拒绝，因为限制本身就是目的。一个 pull request 只处理一个 gap，通常一到三个提交，并给每个提交签名（<code>git commit -s</code>）。<code>main</code> 是受保护分支，只允许 rebase 合并。完整规则见 <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a>，标有 <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> 的 issue 适合作为第一次贡献。",
       "was_en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>; a PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
       "was_tr": "工具链修复、诊断、文档和示例可以直接提 pull request。对语法或语义的改动要从 issue 开始，较大的改动要走 <code>docs/rfcs/</code> 中的 RFC 流程；为了“方便”而放宽某条规则的 PR 很可能会被拒绝，因为限制本身就是目的。一个 pull request 只处理一个 gap，通常一到三个提交，并给每个提交签名（<code>git commit -s</code>）。<code>main</code> 是受保护分支，只允许 rebase 合并。完整规则见 <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a>，标有 <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> 的 issue 适合作为第一次贡献。"
     },

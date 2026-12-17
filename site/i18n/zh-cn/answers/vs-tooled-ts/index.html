@@ -1,7 +1,7 @@
 ---
 title: 为什么不用配齐工具的 TypeScript：tsc、zod、eslint？ · Glyph
 description: 配齐工具的 TypeScript 能走很远，但每一项保证都是可选的，智能体可以绕过去。在 Glyph 中，严格性就是语言本身，而不是一个配置文件。
-source_hash: 559287c196f5e0cc
+source_hash: 5df5217f208f18e3
 prev: /answers/why-typescript/ | &larr; 上一篇 | 为什么是 TypeScript，而不是 Go 或者一门全新的语言？
 next: /answers/human-value/ | 下一篇 &rarr; | 如果我不用 AI，Glyph 还值得用吗？
 ---
@@ -68,7 +68,7 @@ return anything as any;</pre>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>智能体无法通过配置关掉的严格性，与它能关掉的严格性，处在不同的执行点上。Glyph 就建立在这个区别之上。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">智能体能绕过 eslint 写出什么</span></summary><div class="body">
         <p>
-          你的 eslint 配置只保护智能体<em>经过</em>它的代码，而智能体可以写 <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code>，或者干脆忘了 <code>.exhaustive()</code>，代码照样能编译、照样能合并。
+          你的 eslint 配置只保护智能体<em>经过</em>它的代码，而智能体可以写 <code>as unknown as User</code>、<code>@ts-ignore</code>、<code>// eslint-disable-next-line</code>，或者忘了 <code>.exhaustive()</code>，代码照样能编译、照样能合并。
         </p>
       </div></details>
 
@@ -78,7 +78,7 @@ return anything as any;</pre>
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>zod：schema 优先</b>zod 颠倒了你的唯一事实来源：你写的是 <em>schema</em>，从中推导出类型，然后手动让类型、schema 以及任何序列化器保持同步。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>偏差从哪里来</b>保持它们一致，恰恰是智能体引入偏差的地方：它在类型里改了字段名，却没改 schema，两者仍然都能编译。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>偏差从哪里来</b>保持它们一致，正是智能体引入偏差的地方：它在类型里改了字段名，却没改 schema，两者仍然都能编译。</li>
       </ul>
 
       <h2 class="ak-h" id="greppable-mutation"><span class="ex-label">03</span> 可检索的修改<a class="ak-anchor" href="#greppable-mutation" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

@@ -128,7 +128,7 @@
       "id": "h-2fda6cbb",
       "kind": "html",
       "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a raw key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
-      "tr": "",
+      "tr": "在 0.1.78 之前，标准库的每个边界都是字符串进、字符串出，所以既读不了 PNG，也没法给 HMAC 一个原始密钥。两个各自独立编写的应用，一个 PNG 读取器和一个身份验证器，在同一周卡在了这里。两者都无法在语言内部绕过去。",
       "was_en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
       "was_tr": "在 0.1.78 之前，标准库的每个边界都是字符串进、字符串出，所以既读不了 PNG，也没法给 HMAC 一个真正的密钥。两个各自独立编写的应用，一个 PNG 读取器和一个身份验证器，在同一周卡在了这里。两者都无法在语言内部绕过去。"
     },
@@ -196,7 +196,7 @@
       "id": "h-dd3cd3ca",
       "kind": "html",
       "en": "Every codec is written out by hand, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
-      "tr": "",
+      "tr": "每个编解码器都是手写的，所以 hex、base64、base64url 和 base32 都会拒绝字母表之外的字符、短到无法编码一个完整字节的末尾分组，以及携带了超出数据末尾的位的最后一个字符。<code>to_text</code> 会扫描找出第一个不可能属于合法 UTF-8 序列的字节，所以你会得到一个位置。<code>from_array</code> 出于同样的原因拒绝 0..255 之外的任何值：悄悄执行 <code>&amp; 0xff</code> 会把 256 变成 0，把笔误变成数据。",
       "was_en": "Every codec is written out rather than delegated to <code>Buffer</code>, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position rather than a verdict. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
       "was_tr": "每个编解码器都是自己实现的，而不是委托给 <code>Buffer</code>，所以 hex、base64、base64url 和 base32 都会拒绝字母表之外的字符、短到无法编码一个完整字节的末尾分组，以及携带了超出数据末尾的位的最后一个字符。<code>to_text</code> 会扫描找出第一个不可能属于合法 UTF-8 序列的字节，所以你得到的是一个位置，而不只是一个结论。<code>from_array</code> 出于同样的原因拒绝 0..255 之外的任何值：悄悄执行 <code>&amp; 0xff</code> 会把 256 变成 0，把笔误变成数据。"
     },
@@ -204,7 +204,7 @@
       "id": "h-c4453b23",
       "kind": "html",
       "en": "Writing the codecs out had a side benefit. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
-      "tr": "",
+      "tr": "手写编解码器还带来一个附带的好处。这个模块完全不使用任何宿主 API，只用 <code>Uint8Array</code>、<code>TextEncoder</code> 和 <code>TextDecoder</code>，所以只用到 <code>std/bytes</code> 的打包产物也能在 Web Worker 中运行。",
       "was_en": "Writing the codecs out bought something that was not the motive. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
       "was_tr": "自己实现编解码器还带来了一个原本没打算要的好处。这个模块完全不使用任何宿主 API，只用 <code>Uint8Array</code>、<code>TextEncoder</code> 和 <code>TextDecoder</code>，所以只用到 <code>std/bytes</code> 的打包产物也能在 Web Worker 中运行。"
     },
@@ -314,7 +314,7 @@
       "id": "h-888e6e84",
       "kind": "html",
       "en": "The codecs are written in TypeScript without node's <code>Buffer</code>, which lets them run in a Web Worker. They are between 1x and 35x slower than the platform's on a megabyte.",
-      "tr": "",
+      "tr": "这些编解码器用 TypeScript 编写，不依赖 Node 的 <code>Buffer</code>，因此能在 Web Worker 中运行。处理 1 MB 数据时，它们比平台实现慢 1 到 35 倍。",
       "was_en": "The codecs are written in TypeScript rather than delegating to node's <code>Buffer</code>, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.",
       "was_tr": "这些编解码器用 TypeScript 编写，而不是委托给 Node 的 <code>Buffer</code>，正因如此它们才能在 Web Worker 中运行；处理 1 MB 数据时，它们比平台实现慢 1 到 35 倍。"
     },

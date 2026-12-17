@@ -1,7 +1,7 @@
 ---
 title: 怎样在函数之间共享可变状态？ · Glyph
 description: Glyph 没有可变的全局变量。共享状态放在 std/store 中：一个模块级的 const，它的 get、set 和 update 是唯一的写入方式，一次搜索就能全部找到。
-source_hash: 7601b7514d2c9de8
+source_hash: 01fba61f7f49edd3
 prev: /answers/react-not-yet/ | &larr; 上一篇 | Glyph 在 React 上还有哪些做不到？
 next: /answers/language/ | 下一篇 &rarr; | 这是一门真正的语言，还是一个有很多缺口的玩具？
 ---
@@ -64,7 +64,7 @@ src/tasks.glyph:16:  tasks.update(fn(cur...
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>绑定本身不动</b>store 不需要放宽其中任何一条规则：<code>const s</code> 绑定是不可变的，里面的值只能通过 <code>set</code>/<code>update</code> 改变。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>是库，不是语法</b>所以共享状态是以<strong>库而不是新语法</strong>的形式提供的（没有线性类型，也没有放宽修改规则），修改集中在一个经过审查的地方，而不是分散在整个程序中。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>是库，不是语法</b>所以共享状态以<strong>库</strong>的形式提供，修改集中在一个经过审查的地方。</li>
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
         有一个和 TypeScript 相同的坑：空集合无法推断元素类型，所以要用显式的类型参数来初始化：<code>create&lt;Array&lt;Task&gt;&gt;([])</code>。标量 store（<code>create(0)</code>）可以正常推断。

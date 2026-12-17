@@ -1,0 +1,594 @@
+---
+title: ทำไม TypeScript ยอมรับ v["1e+21"] แต่ปฏิเสธ v["1e21"] · Glyph
+description: ใน TypeScript array รับ key ที่เป็น string ก็ต่อเมื่อ String(Number(s)) === s Glyph ตรวจ key ของ index เองอย่างไร และการปฏิเสธเฉพาะตอนอ่านที่เราไม่เลือก
+source_hash: efdce863a3ca1b3d
+next_steps: |
+  ไปต่อที่ไหน
+  แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
+  /diary/ | file | บันทึกเรื่องอื่น | หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน
+  /versions/2026-12/#0.1.199 | file | บันทึกรุ่น 0.1.199 | สิ่งที่ปล่อยออกไป พร้อมการทดสอบและการวัดการเปลี่ยนแปลงที่ breaking
+---
+      <p class="q-eyebrow">บันทึก &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">ทำไม TypeScript ยอมรับ <code>v["1e+21"]</code> แต่ปฏิเสธ <code>v["1e21"]</code></h1>
+
+      <p class="short-answer">
+        TypeScript ให้ index array ด้วย string ได้ก็ต่อเมื่อ string นั้นตรงกับที่ JavaScript พิมพ์ตัวเลขที่มันแทนพอดี Glyph คอมไพล์เป็น TypeScript และเคยปล่อยให้ <code>tsc</code> ตัดสิน key ของ index ตั้งแต่ 0.1.199 มันตรวจทุก key ของ index เอง ทั้งตอนอ่านและเขียน ด้วยกฎเดียวกัน โพสต์นี้เล่าว่ากฎนั้นถูกกำหนดอย่างไร ทางเลือกที่เราปฏิเสธ และการแก้โค้ดที่ emit ออกมาซึ่งตามมาใน 0.1.200
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">กฎที่ TypeScript ใช้</h2>
+        <p>
+          นี่คือการเขียนเก้าครั้งลงใน <code>string[]</code> ตรวจด้วย <code>tsc</code> 6.0.3 ภายใต้ <code>--strict</code> ห้าตัวแรกได้รับการยอมรับ สี่ตัวสุดท้ายเป็น TS7015
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">keys.ts</span>
+<pre>const v: string[] = ["a", "b"];
+
+v["0"] = "x";
+v["1.5"] = "x";
+v["1e+21"] = "x";
+v["NaN"] = "x";
+v["Infinity"] = "x";
+
+v["01"] = "x";
+v["1e3"] = "x";
+v["-0"] = "x";
+v["1e21"] = "x";</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 keys.ts (exit 2)</span>
+<pre>ts/keys.ts(9,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(10,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(11,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(12,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          key ที่เป็น string บน array นับเป็น index ตัวเลขเมื่อมันเป็นชื่อตัวเลข: แปลงเป็นตัวเลขแล้วแปลงกลับเป็น string แล้วได้ string เดิม ในโค้ดคือ <code>String(Number(s)) === s</code> Node แสดงการแปลงไปกลับของแต่ละ key ข้างต้น:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">แต่ละ key ตามด้วย String(Number(key)) แล้วตามด้วยว่าตรงกันหรือไม่</span>
+<pre>"0"         -&gt; 0         true
+"1.5"       -&gt; 1.5       true
+"1e+21"     -&gt; 1e+21     true
+"NaN"       -&gt; NaN       true
+"Infinity"  -&gt; Infinity  true
+"01"        -&gt; 1         false
+"1e3"       -&gt; 1000      false
+"-0"        -&gt; 0         false
+"1e21"      -&gt; 1e+21     false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>"1e21"</code> ไม่ผ่านเพราะ JavaScript พิมพ์ตัวเลขนั้นเป็น <code>"1e+21"</code> <code>"-0"</code> ไม่ผ่านเพราะ <code>String(-0)</code> เป็น <code>"0"</code> <code>"NaN"</code> และ <code>"Infinity"</code> ผ่าน เพราะเป็น string ที่ JavaScript พิมพ์สำหรับค่าเหล่านั้น ทั้งหมดนี้ไม่ใช่ความผิดของ TypeScript: key ของ object เป็น string เสมอตอนรัน และ <code>v["1e+21"]</code> กับ <code>v[1e21]</code> ระบุ property เดียวกัน ส่วน <code>v["1e21"]</code> ระบุอีกตัวหนึ่ง
+        </p>
+        <p>
+          บน map ที่ key เป็น union ของ string การตรวจง่ายกว่า: key ต้องเป็นหนึ่งในนั้น
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mode.ts</span>
+<pre>type Mode = "read" | "write";
+const m: Record&lt;Mode, number&gt; = { read: 0, write: 0 };
+
+m["write"] = 1;
+m["exec"] = 1;</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 mode.ts (exit 2)</span>
+<pre>ts/mode.ts(5,1): error TS7053: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">ทำไม Glyph ตรวจ key เอง</h2>
+        <p>
+          Glyph เป็นภาษาที่คอมไพล์เป็น TypeScript <code>glyph build</code> และ <code>glyph check</code> รัน <code>tsc --strict</code> กับผลลัพธ์ key ที่ผิดจึงถูกจับในที่สุดเสมอ นี่คือการเขียน map แบบเดียวกันใน Glyph ภายใต้ 0.1.198 รุ่นสุดท้ายที่ปล่อย key ให้ <code>tsc</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">perms.glyph</span>
+<pre data-check="expect-error E0204">module perms
+
+type Mode = "read" | "write"
+
+pub fn grant(m: Record&lt;Mode, number&gt;) -&gt; void {
+  mut m["exec"] = 2
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.198, glyph check (exit 1)</span>
+<pre>[TS7053] Error: tsc: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   ╭─[ perms:6:7 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │       ┬  
+   │       ╰── Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          นั่นทิ้งปัญหาไว้สองข้อ ข้อแรกคือไม่ใช่ทุกการตรวจที่รัน <code>tsc</code> <code>glyph check --no-tsc</code> มีอยู่เพราะมันเร็ว และ language server ใน editor ของคุณก็ตรวจโดยไม่มี <code>tsc</code> เช่นกัน ทั้งสองไม่บอกอะไรตรงนี้ ข้อที่สองคือ <code>tsc</code> ตัดสิน TypeScript ที่ Glyph emit ข้อความของมันจึงอธิบายโค้ดนั้น การอ่านแสดงเรื่องนี้ชัดกว่าการเขียน:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">settings.glyph</span>
+<pre data-check="expect-error E0204">module settings
+
+type Mode = "read" | "write"
+
+pub fn lookup(u: Record&lt;Mode, unknown&gt;) -&gt; unknown {
+  return u["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.198, glyph check (exit 1 ถ้าใช้ --no-tsc จะจบด้วย exit 0)</span>
+<pre>[TS2345] Error: tsc: Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   ╭─[ settings:6:12 ]
+   │
+ 6 │   return u["exec"]
+   │            ───┬──  
+   │               ╰──── Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          ในบรรทัดนั้นไม่มี argument Glyph คอมไพล์การอ่าน index เป็นการเรียก <code>__glyph_index(u, "exec")</code> เพื่อให้การอ่านเลยท้าย array โยน <code>RangeError</code> ที่ระบุ index ขณะที่ JavaScript ธรรมดาจะคืน <code>undefined</code> และไปพังที่อื่นทีหลัง <code>tsc</code> ถูกที่บอกว่า key ผิด และมันอธิบายความผิดนั้นในรูปของ function ที่คุณไม่เคยเขียน
+        </p>
+        <p>
+          การตรวจ key เองต้องมีสิ่งหนึ่งก่อน จนถึง 0.1.184 ตัวตรวจของ Glyph เองไม่รู้ชนิดของการอ่าน index เลย จึงไม่มีอะไรให้เทียบ key หรือ element โค้ดนี้คอมไพล์ผ่านภายใต้ <code>--no-tsc</code> ใน 0.1.183:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">names.glyph</span>
+<pre data-check="expect-error E0204">module names
+
+pub fn first(xs: Array&lt;string&gt;) -&gt; number {
+  return xs[0]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.183, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.184, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ names:4:10 ]
+   │
+ 4 │   return xs[0]
+   │          ──┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.184 ให้ <code>xs[i]</code> บน <code>Array&lt;E&gt;</code> มีชนิด <code>E</code> และ <code>m[k]</code> บน <code>Record&lt;K, V&gt;</code> มีชนิด <code>V</code> การตรวจ key ใน 0.1.199 สร้างบนโค้ดเดียวกัน
+        </p>
+
+        <h2 class="block-label">จะรายงาน error ตัวไหน</h2>
+        <p>
+          Glyph มี error เรื่องการอ่าน map อยู่แล้ว E0224 ปฏิเสธ <code>m[k]</code> บน <code>Record&lt;K, V&gt;</code> เพราะ key อาจไม่มีอยู่ และชี้ให้ใช้ <code>record.get</code> ซึ่งคืน <code>Option</code> การรวม key ที่ผิดเข้าไปใน E0224 เป็นทางเลือกแรก และเราปฏิเสธ: key ที่อาจไม่มีกับ key ที่อยู่นอกชนิด key ของ map เป็นความผิดคนละแบบ และแก้คนละวิธี error code ใหม่เป็นทางเลือกที่สอง ซึ่งก็ถูกปฏิเสธ เพราะวิธีแก้เหมือนกับ type mismatch อื่นๆ: ส่งค่าที่มีชนิดตามที่ประกาศ key ที่ผิดจึงเป็น E0204 ซึ่งเป็น error เรื่อง type mismatch ขีดเส้นใต้ที่ key พร้อมหมายเหตุที่ระบุชนิดของ key
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc perms.glyph (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ perms:6:9 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          มันใช้กับ key ที่เก็บในตัวแปรเช่นเดียวกับ literal <code>string</code> ที่เข้ามาจากภายนอกไม่ใช่ <code>Mode</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flags.glyph</span>
+<pre data-check="expect-error E0204">module flags
+
+type Mode = "read" | "write"
+
+pub fn set_from_input(m: Record&lt;Mode, number&gt;, key: string) -&gt; void {
+  mut m[key] = 1
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `string`
+   ╭─[ flags:6:9 ]
+   │
+ 6 │   mut m[key] = 1
+   │         ─┬─  
+   │          ╰─── type mismatch: expected `Mode`, found `string`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          เมื่อการอ่านผิดทั้งสองแบบ จะรายงานทั้งสอง error เพราะต้องแก้สองจุด:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+type Mode = "read" | "write"
+
+pub fn count(m: Record&lt;Mode, number&gt;) -&gt; number {
+  return m["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ both:6:12 ]
+   │
+ 6 │   return m["exec"]
+   │            ───┬──  
+   │               ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+[E0224] Error: typecheck: `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   ╭─[ both:6:10 ]
+   │
+ 6 │   return m["exec"]
+   │          ────┬────  
+   │              ╰────── `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   │ 
+   │ Help: Use `record.get(map, "key")`, which returns `Option&lt;V&gt;` so the absent case has somewhere to go. `record.has` tests for the key alone.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0224 (or run `glyph --explain E0224`)
+───╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">ตรงกับ tsc ทุก key</h2>
+        <p>
+          การตรวจที่รันก่อน <code>tsc</code> ต้องเห็นตรงกับมัน ถ้ามันปฏิเสธ key ที่ <code>tsc</code> ยอมรับ มันจะทำให้โปรแกรมที่ถูกต้องพัง ถ้ามันปล่อย key ที่ <code>tsc</code> ปฏิเสธ คุณจะกลับไปเจอข้อความเกี่ยวกับ helper อีก สำหรับ array คำถามจึงเป็นว่า string ไหนนับเป็นตัวเลข
+        </p>
+        <p>
+          การตรวจรุ่นแรกถามว่า string parse เป็นตัวเลขจำกัดได้หรือไม่ ซึ่งผิดทั้งสองทาง มันปฏิเสธ <code>"Infinity"</code> และ <code>"NaN"</code> ที่ <code>tsc</code> ยอมรับ และปล่อย <code>"01"</code>, <code>"1e3"</code> และ <code>"-0"</code> ที่ <code>tsc</code> ปฏิเสธ เราแทนที่ด้วยการทดสอบของ TypeScript เอง <code>String(Number(s)) === s</code> การทำแบบนั้นในคอมไพเลอร์หมายถึงต้องจัดรูปตัวเลขให้ตรงกับที่ JavaScript ทำทุกประการ (exponent เริ่มตรงไหน และ <code>+</code> ใน <code>1e+21</code>) การจัดรูปเลขทศนิยมของ Rust ใช้กฎต่างกัน คอมไพเลอร์จึงมีสำเนากฎของ JavaScript ของตัวเอง เทสแบบตารางเก็บทุก key จากส่วนแรกไว้คู่กับผลตัดสินที่ <code>tsc</code> 6.0.3 ให้
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cells.glyph</span>
+<pre data-check="expect-error E0204">module cells
+
+pub fn fill(v: Array&lt;string&gt;) -&gt; void {
+  mut v["1e+21"] = "x"
+  mut v["1e21"] = "x"
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ cells:5:9 ]
+   │
+ 5 │   mut v["1e21"] = "x"
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Index an array with a number. To look a value up by a string, keep it in a `Record` map.
+   │ 
+   │ Note: an array is indexed by a number
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          บรรทัด 4 ผ่านและบรรทัด 5 ถูกปฏิเสธ แบ่งแบบเดียวกับที่ <code>tsc</code> แบ่ง array ยังรับ string ที่เป็นชื่อ member ของมันเอง เช่น <code>v["length"]</code> เพราะ <code>tsc</code> รับ
+        </p>
+
+        <h2 class="block-label">key เดียว สองผลตัดสิน</h2>
+        <p>
+          การสร้างการตรวจ key เผยปัญหาที่มีอยู่ก่อนแล้ว helper ที่การอ่านคอมไพล์ไปเป็นถูกประกาศแบบนี้:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph-prelude.d.ts ตามที่ 0.1.199 emit</span>
+<pre>/// A bounds-checked read (G30). Typed to preserve exactly what `c[k]` would
+/// have, so wrapping an index changes when it fails and not what it is.
+declare function __glyph_index&lt;C, K extends keyof C&gt;(container: C, index: K): C[K];</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          comment นั้นไม่จริงสำหรับทุก key <code>keyof string[]</code> ไม่มี string ที่เป็นตัวเลข และ <code>keyof Record&lt;string, V&gt;</code> เป็น <code>string</code> ที่ไม่มี <code>number</code> อยู่ การอ่านผ่าน helper จึงปฏิเสธ key ที่ <code>c[k]</code> โดยตรงยอมรับ การเขียนถูก emit เป็น assignment ธรรมดาและไม่มีปัญหานี้ key เดียวกันบน array เดียวกัน เขียนแล้วอ่าน:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+pub fn put(v: Array&lt;string&gt;) -&gt; void {
+  mut v["0"] = "x"
+}
+
+pub fn get(v: Array&lt;string&gt;) -&gt; unknown {
+  return v["0"]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">TypeScript ที่ 0.1.199 emit สำหรับมัน</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return __glyph_index(v, "0");
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (exit 1 ถ้าใช้ --no-tsc จะจบด้วย exit 0)</span>
+<pre>[TS2345] Error: tsc: Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   ╭─[ rows:8:12 ]
+   │
+ 8 │   return v["0"]
+   │            ─┬─  
+   │             ╰─── Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          TypeScript ธรรมดายอมรับทั้งสอง รวมถึง key ที่เป็นตัวเลขบน <code>Record&lt;string, V&gt;</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">direct.ts: tsc --strict --noEmit --target es2022 direct.ts จบด้วย exit 0 โดยไม่มี output</span>
+<pre>const v: string[] = ["a"];
+const rs: Record&lt;string, unknown&gt; = {};
+
+v["0"] = "x";
+const a: string = v["0"];
+rs[1] = "y";
+const b: unknown = rs[1];
+console.log(a, b);</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          มีสองวิธีที่จะทำให้สอดคล้องกัน วิธีแรกคือให้ตัวตรวจของ Glyph ปฏิเสธ key เหล่านี้ตอนอ่าน error จะได้มาเร็วอย่างน้อยก็ที่ key ใน editor มันเป็นการเปลี่ยนที่เล็กกว่า และเราปฏิเสธ key เดียวกันบน array เดียวกันจะถูกยอมรับตอนเขียนและถูกปฏิเสธตอนอ่าน และการปฏิเสธนั้นไม่ตรงกับสิ่งใดที่ TypeScript ปฏิเสธ สาเหตุเดียวของมันคือ helper ของเราเอง เราใช้ 0.1.56 และ 0.1.57 ในการลบการตรวจที่ผลขึ้นกับว่าคุณ import union มาด้วยวิธีไหน กฎที่คำตอบขึ้นกับว่าคุณอ่านหรือเขียนช่องนั้นเป็นข้อบกพร่องแบบเดียวกัน
+        </p>
+        <p>
+          วิธีที่สองคือแก้ helper และปล่อยใน 0.1.200 เราตั้งเงื่อนไขสี่ข้อที่มันต้องผ่านไว้ก่อนเขียน:
+        </p>
+        <ul>
+          <li>การอ่านที่ emit ออกมารับ key ตรงกับที่ <code>c[k]</code> รับภายใต้ <code>--strict</code> ทุกตัว และมีชนิดเดียวกัน</li>
+          <li><code>c</code> และ <code>k</code> ถูกประเมินค่าอย่างละครั้ง ตามลำดับในซอร์ส</li>
+          <li>การตรวจขอบเขตบน array ยังทำงาน</li>
+          <li>เทสหนึ่งรันตารางของ container (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code> และชนิด record) กับ key ผ่าน <code>tsc</code> สองครั้ง ครั้งหนึ่งเป็น <code>c[k]</code> โดยตรง อีกครั้งเป็นการอ่านที่ emit ออกมา และกำหนดให้ทั้งสองได้ผลตัดสินและชนิดเดียวกัน <code>"exec"</code> บน <code>Record&lt;Mode, V&gt;</code> อยู่ในตารางและต้องถูกปฏิเสธต่อไป</li>
+        </ul>
+        <p>
+          มีวิธีทำสองแบบให้เลือก: overload บน helper หรือส่ง key ผ่าน function ตรวจแยกต่างหาก ลอง overload ก่อน และตารางปฏิเสธมัน: มันรับ <code>"exec"</code> บน <code>Record&lt;Mode, V&gt;</code> และ <code>v["01"]</code> บน array ซึ่งการอ่านโดยตรงปฏิเสธทั้งคู่ 0.1.200 จึง emit การอ่านเป็นการอ่านโดยตรง และมีแค่ key ที่ผ่านการตรวจ ซึ่งคืน key กลับมาพร้อมชนิดของมันเอง <code>tsc</code> จึงตัดสินการอ่านแบบเดียวกับที่ตัดสิน <code>c[k]</code> ทุกประการ และไฟล์เดียวกันผ่าน:
+        </p>
+      </div>
+
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">TypeScript ที่ 0.1.200 emit สำหรับ rows.glyph</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return v[__glyph_key(v, "0")];
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          ตารางขยายเป็น 7 container คูณ 31 key รวมถึง tuple และ <code>ReadonlyArray</code> และมันรันในชุดเทส การเปลี่ยน helper ในภายหลังที่ทำให้ช่องใดได้ผลตัดสินต่างไปจะทำให้ build ล้มเหลว
+        </p>
+
+        <h2 class="block-label">ต้นทุน</h2>
+        <p>
+          0.1.199 ถูกระบุเป็น Breaking: มันปฏิเสธโปรแกรมที่ 0.1.198 ยอมรับ เรายืนยันเรื่องนี้ด้วยการรันทั้งสองเวอร์ชันกับไฟล์เดียวกัน <code>perms.glyph</code> ข้างต้นจบด้วย exit 0 ภายใต้ <code>check --no-tsc</code> ของ 0.1.198 และ 1 ภายใต้ของ 0.1.199 ภายใต้ <code>check</code> เต็ม มันจบด้วย exit 1 ทั้งสองรุ่น ก่อนหน้าเป็น TS7053 หลังจากนั้นเป็น E0204 โปรเจกต์ที่ build รัน <code>tsc</code> จึงแดงกับโปรแกรมเหล่านี้อยู่แล้ว สิ่งที่เปลี่ยนคือการตรวจแบบเร็วและ editor บอกเรื่องนี้แล้ว และ error ชี้ที่ key บันทึกรุ่นบันทึกการรันกับโปรแกรมทดสอบ 379 ตัวที่โปรเจกต์เก็บไว้สำหรับจุดประสงค์นี้ ไม่มีโปรแกรมใดเปลี่ยน exit status ระหว่างสองเวอร์ชัน
+        </p>
+        <p>
+          0.1.184 ซึ่งกำหนดชนิดให้การอ่าน index ก็ breaking แบบเดียวกัน ภายใต้ <code>--no-tsc</code> เท่านั้น 0.1.200 ขยายสิ่งที่การอ่านรับ และการรันทั้งสองเวอร์ชันพบโปรแกรมหนึ่งที่มันปฏิเสธแต่ 0.1.199 ยอมรับ helper ตัวเก่าปล่อย index ที่เป็น literal ซึ่งเลยท้าย tuple ผ่านไป แต่การอ่านโดยตรงไม่ปล่อย:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph</span>
+<pre data-check="expect-error TS2493">module pair
+
+type Pair = extern_ts("[number, string]")
+
+pub fn third(t: Pair) -&gt; unknown {
+  return t[2]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (exit 1)</span>
+<pre>[TS2493] Error: tsc: Tuple type 'Pair' of length '2' has no element at index '2'.
+   ╭─[ pair:6:12 ]
+   │
+ 6 │   return t[2]
+   │            ┬  
+   │            ╰── Tuple type 'Pair' of length '2' has no element at index '2'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.200 จึงถูกระบุเป็น Breaking ด้วย สำหรับกรณีนั้นเท่านั้น <code>check --no-tsc</code> ให้คำตอบเดียวกันภายใต้ทั้งสองเวอร์ชัน
+        </p>
+        <p>
+          มันยังมีผลข้างเคียงที่เราจับไม่ได้ก่อนปล่อย เมื่อการอ่านถูก emit โดยตรง <code>xs["push"](4)</code> รันเป็น method จึงเปลี่ยน <code>xs</code> โดยไม่มี <code>mut</code> ภายใต้ 0.1.199 helper คืน method เปล่าๆ และการเรียกมันโยน <code>TypeError</code> ตัวตรวจทั้งสองไม่บอกอะไรในทั้งสองเวอร์ชัน 0.1.202 ปฏิเสธการเรียก method ผ่าน string index (E0234) method จึงมีวิธีเขียนแบบเดียว
+        </p>
+
+        <h2 class="block-label">สิ่งที่ยังเปิดอยู่</h2>
+        <p>
+          บาง key ไม่ถูกตัดสินเลย map ที่ key เป็น refined type หรือ type parameter ชนิด key ที่ตัวตรวจอ่านไม่ได้ และ key ที่ตัวตรวจไม่รู้ชนิด ถูกปล่อยให้ <code>tsc</code>
+        </p>
+
+        <h2 class="block-label">ลองดู</h2>
+        <p>
+          map ที่ key เป็น union เขียนผ่าน function และเขียนโดยตรง แล้วพิมพ์ออกมา:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/io
+
+type Mode = "read" | "write"
+
+fn grant(counts: Record&lt;Mode, number&gt;, mode: Mode) -&gt; void {
+  mut counts[mode] = 1
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let counts: Record&lt;Mode, number&gt; = { read: 0, write: 0 }
+  grant(counts, "write")
+  mut counts["read"] = 2
+  for mode, n in counts {
+    io.println("${mode} = ${n}")
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 0)</span>
+<pre>read = 2
+write = 1</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          เพิ่ม <code>mut counts["exec"] = 1</code> หลังบรรทัด <code>"read"</code> แล้วรันอีกครั้ง:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+    ╭─[ main:15:14 ]
+    │
+ 15 │   mut counts["exec"] = 1
+    │              ───┬──  
+    │                 ╰──── type mismatch: expected `Mode`, found `"exec"`
+    │ 
+    │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+    │ 
+    │ Note: `counts`'s keys are `Mode`
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph run: build failed; 1 diagnostic(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph run</code> ต้องติดตั้ง <code>tsx</code> และ <code>typescript</code> <a href="/start/">เริ่มที่นี่</a>มีขั้นตอนการติดตั้ง บันทึกรุ่นของ <a href="/versions/2026-11/#0.1.184">0.1.184</a>, <a href="/versions/2026-12/#0.1.199">0.1.199</a>, <a href="/versions/2026-12/#0.1.200">0.1.200</a> และ <a href="/versions/2026-12/#0.1.202">0.1.202</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ตัวกฎคือ D79 ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a>
+        </p>
+      </div>

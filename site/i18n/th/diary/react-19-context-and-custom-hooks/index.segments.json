@@ -1,0 +1,362 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/react-19-context-and-custom-hooks/index.html",
+  "locale": "th",
+  "source_hash": "1e5d28ac698ca38c",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "How Glyph checks React 19, Context and custom hooks · Glyph",
+      "tr": "Glyph ตรวจ React 19, Context และ custom hook อย่างไร · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Glyph knows React's hooks from a table. Why a React 19 project went unchecked, how Context got its types, and why a custom hook needs no keyword.",
+      "tr": "Glyph รู้จัก hook ของ React จากตาราง ทำไมโปรเจกต์ React 19 ถึงไม่ถูกตรวจ Context ได้ชนิดมาอย่างไร และทำไม custom hook ไม่ต้องมี keyword"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "ไปต่อที่ไหน"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "แนะนำ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "ติดตั้ง Glyph และรันโปรแกรม"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "เริ่มที่นี่"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "บันทึกเรื่องอื่น"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.228.title",
+      "kind": "ns.title",
+      "en": "The 0.1.228 release notes",
+      "tr": "บันทึกรุ่น 0.1.228"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.228.desc",
+      "kind": "ns.desc",
+      "en": "Context, the provider, and the breaking-change measurement.",
+      "tr": "Context, provider และการวัดการเปลี่ยนแปลงที่ breaking"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "บันทึก &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-10d4e1b4",
+      "kind": "html",
+      "en": "How Glyph checks React 19, Context and custom hooks",
+      "tr": "Glyph ตรวจ React 19, Context และ custom hook อย่างไร"
+    },
+    {
+      "id": "h-6a207b99",
+      "kind": "html",
+      "en": "Glyph's own checker does not read <code>.d.ts</code> files. It knows React's hooks from a small table, compared against <code>@types/react</code> in CI. Until 0.1.226 that table was written for React 18, so a project created with today's React 19 got its hooks checked only by <code>tsc</code>. This post covers how the table grew to cover 19 and six more hooks, how <code>createContext</code> got a type in 0.1.228, why <code>Context.Consumer</code> is left out on purpose, and why a custom hook needed no new syntax at all.",
+      "tr": "ตัวตรวจของ Glyph เองไม่อ่านไฟล์ <code>.d.ts</code> มันรู้จัก hook ของ React จากตารางเล็กๆ ที่ถูกเทียบกับ <code>@types/react</code> ใน CI จนถึง 0.1.226 ตารางนั้นเขียนไว้สำหรับ React 18 โปรเจกต์ที่สร้างด้วย React 19 ของวันนี้จึงถูกตรวจ hook โดย <code>tsc</code> เท่านั้น โพสต์นี้เล่าว่าตารางขยายไปครอบคลุม 19 และ hook อีกหกตัวอย่างไร <code>createContext</code> ได้ชนิดใน 0.1.228 อย่างไร ทำไม <code>Context.Consumer</code> ถูกตั้งใจเว้นไว้ และทำไม custom hook ไม่ต้องมี syntax ใหม่เลย"
+    },
+    {
+      "id": "h-1583e5f1",
+      "kind": "html",
+      "en": "Why a table, and what falls outside it",
+      "tr": "ทำไมเป็นตาราง และอะไรอยู่นอกตาราง"
+    },
+    {
+      "id": "h-c5cf786f",
+      "kind": "html",
+      "en": "Glyph compiles to TypeScript, and <code>glyph check</code> runs <code>tsc --strict</code> on the output, so a wrong hook call is always caught in a full build. But a good share of checking happens without <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server in your editor, and Glyph's MCP tools. Those run on Glyph's own checker, which has no TypeScript inside it. For React, it holds a table of hook signatures, the way it holds the members of an array, and uses it when the installed <code>@types/react</code> has a major version the table covers.",
+      "tr": "Glyph คอมไพล์เป็น TypeScript และ <code>glyph check</code> รัน <code>tsc --strict</code> กับผลลัพธ์ การเรียก hook ผิดจึงถูกจับเสมอใน build เต็ม แต่การตรวจส่วนใหญ่เกิดขึ้นโดยไม่มี <code>tsc</code>: <code>glyph check --no-tsc</code>, language server ใน editor ของคุณ และ MCP tool ของ Glyph สิ่งเหล่านี้ทำงานบนตัวตรวจของ Glyph เอง ซึ่งไม่มี TypeScript อยู่ข้างใน สำหรับ React มันเก็บตาราง signature ของ hook ไว้ แบบเดียวกับที่เก็บ member ของ array และใช้ตารางนั้นเมื่อ <code>@types/react</code> ที่ติดตั้งมี major version ที่ตารางครอบคลุม"
+    },
+    {
+      "id": "h-4d7ab864",
+      "kind": "html",
+      "en": "Any other version gets nothing from Glyph's checker. Here is a <code>useState</code> setter called with the wrong type, under <code>@types/react</code> 17 and the current release, 0.1.229:",
+      "tr": "เวอร์ชันอื่นไม่ได้อะไรจากตัวตรวจของ Glyph นี่คือ setter ของ <code>useState</code> ที่ถูกเรียกด้วยชนิดผิด ภายใต้ <code>@types/react</code> 17 และรุ่นปัจจุบัน 0.1.229:"
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-932194c3",
+      "kind": "html",
+      "en": "0.1.229, glyph check (exit 1)",
+      "tr": "0.1.229, glyph check (exit 1)"
+    },
+    {
+      "id": "h-e993f991",
+      "kind": "html",
+      "en": "Until 0.1.226, React 19 was one of those other versions. That mattered more than it sounds, because <code>npm install react</code> installs 19 today (19.3.1 as of this post), and so does any template that does not pin it. Under <code>@types/react</code> 19.3.3, the same file:",
+      "tr": "จนถึง 0.1.226 React 19 เป็นหนึ่งในเวอร์ชันอื่นเหล่านั้น เรื่องนี้สำคัญกว่าที่ฟังดู เพราะวันนี้ <code>npm install react</code> ติดตั้ง 19 (19.3.1 ณ วันที่เขียนโพสต์นี้) และ template ที่ไม่ได้ตรึงเวอร์ชันก็เช่นกัน ภายใต้ <code>@types/react</code> 19.3.3 ไฟล์เดียวกัน:"
+    },
+    {
+      "id": "h-ed8bb3a5",
+      "kind": "html",
+      "en": "0.1.225, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.225, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-700e7f14",
+      "kind": "html",
+      "en": "0.1.226, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.226, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-993fbae1",
+      "kind": "html",
+      "en": "Under <code>@types/react</code> 18.3.32, 0.1.225 already gave that E0211. The two projects differed only in which major version of <code>@types/react</code> they installed.",
+      "tr": "ภายใต้ <code>@types/react</code> 18.3.32 0.1.225 ให้ E0211 นั้นอยู่แล้ว สองโปรเจกต์ต่างกันแค่ major version ของ <code>@types/react</code> ที่ติดตั้ง"
+    },
+    {
+      "id": "h-6105eefc",
+      "kind": "html",
+      "en": "One row per major where the declarations differ",
+      "tr": "หนึ่งแถวต่อหนึ่ง major ในจุดที่การประกาศต่างกัน"
+    },
+    {
+      "id": "h-a235066d",
+      "kind": "html",
+      "en": "Most hooks are declared the same way in 18 and 19, so most rows list both. Where 19 changed a declaration, the table has a row per major, and each one is compared in CI with the <code>@types/react</code> version it names. Change either pinned version in a way the table does not match and the build fails, naming the row. One example of a difference: 19 no longer declares <code>useRef()</code> with no argument, so Glyph refuses it there (E0213, as <code>tsc</code> does) and accepts it under 18.",
+      "tr": "hook ส่วนใหญ่ประกาศเหมือนกันใน 18 และ 19 แถวส่วนใหญ่จึงระบุทั้งสอง ในจุดที่ 19 เปลี่ยนการประกาศ ตารางมีหนึ่งแถวต่อ major และแต่ละแถวถูกเทียบใน CI กับ <code>@types/react</code> เวอร์ชันที่มันระบุ ถ้าเวอร์ชันที่ตรึงไว้ตัวใดเปลี่ยนจนไม่ตรงกับตาราง build จะล้มเหลวและระบุแถวนั้น ตัวอย่างความต่างหนึ่ง: 19 ไม่ประกาศ <code>useRef()</code> แบบไม่มี argument แล้ว Glyph จึงปฏิเสธมันที่นั่น (E0213 เหมือนที่ <code>tsc</code> ทำ) และยอมรับภายใต้ 18"
+    },
+    {
+      "id": "h-313c26cc",
+      "kind": "html",
+      "en": "0.1.227 added six hooks that were outside the table under both majors: <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>. That is thirteen per major.",
+      "tr": "0.1.227 เพิ่ม hook หกตัวที่อยู่นอกตารางทั้งสอง major: <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> และ <code>useImperativeHandle</code> รวมเป็นสิบสามตัวต่อ major"
+    },
+    {
+      "id": "h-88262bf0",
+      "kind": "html",
+      "en": "0.1.226, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.226, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-38ef02b0",
+      "kind": "html",
+      "en": "0.1.227, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.227, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-a6e600a1",
+      "kind": "html",
+      "en": "Context",
+      "tr": "Context"
+    },
+    {
+      "id": "h-c1b010cb",
+      "kind": "html",
+      "en": "<code>useContext</code> in 0.1.227 could read a <code>Context&lt;T&gt;</code>, but <code>createContext</code> was not in the table, so a context made the usual way had no known type, and reading it into the wrong type passed:",
+      "tr": "<code>useContext</code> ใน 0.1.227 อ่าน <code>Context&lt;T&gt;</code> ได้ แต่ <code>createContext</code> ไม่อยู่ในตาราง context ที่สร้างแบบปกติจึงไม่มีชนิดที่รู้จัก และการอ่านมันไปเป็นชนิดผิดก็ผ่าน:"
+    },
+    {
+      "id": "h-3653b4fb",
+      "kind": "html",
+      "en": "0.1.227, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.227, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-fe09b6c8",
+      "kind": "html",
+      "en": "0.1.228, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.228, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-73837e33",
+      "kind": "html",
+      "en": "0.1.228 types <code>createContext(default)</code> as <code>Context&lt;T&gt;</code>, in a table of its own beside the hooks. It is not a hook, and the rule that keeps hook calls out of conditions must not count it as one. A literal default widens the way <code>tsc</code> widens it when it infers <code>T</code>, so <code>createContext(\"light\")</code> is a <code>Context&lt;string&gt;</code>, not a <code>Context&lt;\"light\"&gt;</code>. A written type argument decides <code>T</code> instead, and a context with no sensible default is written <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>.",
+      "tr": "0.1.228 กำหนดชนิด <code>createContext(default)</code> เป็น <code>Context&lt;T&gt;</code> ในตารางของมันเองข้างตาราง hook มันไม่ใช่ hook และกฎที่กันการเรียก hook ออกจากเงื่อนไขต้องไม่นับมันเป็น hook ค่า default ที่เป็น literal ถูกขยายแบบเดียวกับที่ <code>tsc</code> ขยายเมื่อ infer <code>T</code> ดังนั้น <code>createContext(\"light\")</code> เป็น <code>Context&lt;string&gt;</code> ไม่ใช่ <code>Context&lt;\"light\"&gt;</code> type argument ที่เขียนไว้จะกำหนด <code>T</code> แทน และ context ที่ไม่มีค่า default ที่สมเหตุสมผลเขียนเป็น <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>"
+    },
+    {
+      "id": "h-91a5656d",
+      "kind": "html",
+      "en": "A provider is judged as a component whose props are <code>{ value: T, children?: ReactNode }</code>, so a wrong <code>value</code> is an error at the value:",
+      "tr": "provider ถูกตัดสินเหมือน component ที่ props เป็น <code>{ value: T, children?: ReactNode }</code> <code>value</code> ที่ผิดจึงเป็น error ที่ตัว value:"
+    },
+    {
+      "id": "h-0eb7eea5",
+      "kind": "html",
+      "en": "0.1.227, glyph check (exit 1)",
+      "tr": "0.1.227, glyph check (exit 1)"
+    },
+    {
+      "id": "h-a5329857",
+      "kind": "html",
+      "en": "Compare the two messages. <code>tsc</code> was right under 0.1.227, and the reason is on the last line of an overload dump. Under React 19, where a context can be rendered as its own provider, <code>&lt;Theme value={5}&gt;</code> is judged the same way.",
+      "tr": "เทียบสองข้อความนี้ <code>tsc</code> ถูกต้องภายใต้ 0.1.227 และเหตุผลอยู่ในบรรทัดสุดท้ายของรายการ overload ภายใต้ React 19 ซึ่ง context render เป็น provider ของตัวเองได้ <code>&lt;Theme value={5}&gt;</code> ถูกตัดสินแบบเดียวกัน"
+    },
+    {
+      "id": "h-2bbd7fcb",
+      "kind": "html",
+      "en": "Why <code>Consumer</code> is left out",
+      "tr": "ทำไม <code>Consumer</code> ถูกเว้นไว้"
+    },
+    {
+      "id": "h-5e5d5516",
+      "kind": "html",
+      "en": "React has a second way to read a context, <code>&lt;Theme.Consumer&gt;</code> with a function as its child. React's documentation describes it as the older way and recommends <code>useContext</code>. We chose not to model it. Glyph tries to keep one spelling for each thing, so that a search for <code>useContext</code> finds every place a component reads a context. Typing <code>Consumer</code> would make it a supported second spelling. So it is left to <code>tsc</code>, which still catches a mistake in a full <code>check</code>:",
+      "tr": "React มีวิธีที่สองในการอ่าน context คือ <code>&lt;Theme.Consumer&gt;</code> ที่มี function เป็น child เอกสารของ React อธิบายว่ามันเป็นวิธีแบบเก่าและแนะนำ <code>useContext</code> เราเลือกไม่จำลองมัน Glyph พยายามให้แต่ละสิ่งมีวิธีเขียนเดียว เพื่อให้การค้นหา <code>useContext</code> เจอทุกจุดที่ component อ่าน context การกำหนดชนิดให้ <code>Consumer</code> จะทำให้มันเป็นวิธีเขียนที่สองที่รองรับ จึงปล่อยให้ <code>tsc</code> ซึ่งยังจับความผิดได้ใน <code>check</code> เต็ม:"
+    },
+    {
+      "id": "h-f22df507",
+      "kind": "html",
+      "en": "0.1.228, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.228, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-435ca91b",
+      "kind": "html",
+      "en": "0.1.228, glyph check (exit 1)",
+      "tr": "0.1.228, glyph check (exit 1)"
+    },
+    {
+      "id": "h-bbab12f1",
+      "kind": "html",
+      "en": "A custom hook is a function that calls a hook",
+      "tr": "custom hook คือ function ที่เรียก hook"
+    },
+    {
+      "id": "h-19465bfc",
+      "kind": "html",
+      "en": "One of the first questions a React developer asked about Glyph was how a large app full of custom hooks and contexts would work in it. The question assumed two things: that Glyph would need a way to mark a function as a hook, and that a function had to be annotated before JSX could call it. By the time we came to answer it, neither was true.",
+      "tr": "หนึ่งในคำถามแรกที่นักพัฒนา React ถามเกี่ยวกับ Glyph คือแอปขนาดใหญ่ที่เต็มไปด้วย custom hook และ context จะทำงานในนั้นอย่างไร คำถามนี้สมมติสองอย่าง: Glyph ต้องมีวิธีระบุว่า function เป็น hook และ function ต้องถูก annotate ก่อนที่ JSX จะเรียกได้ เมื่อเรามาตอบ ทั้งสองอย่างไม่จริงแล้ว"
+    },
+    {
+      "id": "h-f52b0b6f",
+      "kind": "html",
+      "en": "React's own convention marks a hook by name: it starts with <code>use</code>. We did not adopt a naming rule, and we did not add a keyword. Glyph spells functions in <code>snake_case</code>, and a prefix would be a guess about intent. A check whose answer depends on how something is spelled is the kind of defect we have spent releases removing. The checker reads it off the calls: a <code>fn</code> whose body calls a hook is a hook, under any import spelling, across modules. That rule existed before 0.1.228, as part of the check that a hook runs exactly once per render. This file gives the same error under 0.1.227 and 0.1.228:",
+      "tr": "ธรรมเนียมของ React เองระบุ hook ด้วยชื่อ: ขึ้นต้นด้วย <code>use</code> เราไม่ได้ใช้กฎการตั้งชื่อ และไม่ได้เพิ่ม keyword Glyph เขียนชื่อ function เป็น <code>snake_case</code> และ prefix จะเป็นการเดาเจตนา การตรวจที่คำตอบขึ้นกับวิธีสะกดเป็นข้อบกพร่องแบบที่เราใช้หลายรุ่นในการกำจัด ตัวตรวจอ่านจากการเรียก: <code>fn</code> ที่ body เรียก hook คือ hook ไม่ว่าจะ import ด้วยวิธีสะกดแบบไหน และข้าม module ได้ กฎนี้มีอยู่ก่อน 0.1.228 ในฐานะส่วนหนึ่งของการตรวจว่า hook รันครั้งเดียวพอดีต่อการ render ไฟล์นี้ให้ error เดียวกันภายใต้ 0.1.227 และ 0.1.228:"
+    },
+    {
+      "id": "h-2d0744fc",
+      "kind": "html",
+      "en": "<code>counter</code> has no marker of any kind, and the error still names the hook it calls. So 0.1.228 added no code for custom hooks. It wrote the answer into the spec as D100, and removed a sentence that said a function had to be <code>@pure</code> to be called from JSX, which no rule enforced.",
+      "tr": "<code>counter</code> ไม่มีเครื่องหมายใดๆ และ error ยังระบุชื่อ hook ที่มันเรียก 0.1.228 จึงไม่ได้เพิ่มโค้ดสำหรับ custom hook มันเขียนคำตอบลงในสเปกเป็น D100 และลบประโยคที่บอกว่า function ต้องเป็น <code>@pure</code> จึงจะถูกเรียกจาก JSX ได้ ซึ่งไม่มีกฎใดบังคับ"
+    },
+    {
+      "id": "h-1ef2132e",
+      "kind": "html",
+      "en": "One gap showed up on the way. A custom hook that hands back <code>useState</code>'s pair cannot say so in its return type, because Glyph has no tuple type yet. The workaround is a record, and the setter is still checked through it, under both versions:",
+      "tr": "ระหว่างทางเจอ gap หนึ่ง custom hook ที่ส่งคู่ค่าของ <code>useState</code> กลับไปบอกเรื่องนี้ในชนิดที่คืนค่าไม่ได้ เพราะ Glyph ยังไม่มีชนิด tuple ทางแก้คือ record และ setter ยังถูกตรวจผ่านมัน ภายใต้ทั้งสองเวอร์ชัน:"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "ต้นทุน"
+    },
+    {
+      "id": "h-8c4888fe",
+      "kind": "html",
+      "en": "All three releases are marked Breaking, and almost every new refusal is one <code>tsc</code> already made. A project whose build runs <code>tsc</code> was red on those programs before; what changed is that the editor and <code>check --no-tsc</code> now agree with it. <code>counter.glyph</code> under React 19 exits 0 under 0.1.225's <code>check --no-tsc</code> and 1 under 0.1.226's, and 1 under full <code>check</code> on both. <code>theme.glyph</code> does the same between 0.1.227 and 0.1.228.",
+      "tr": "ทั้งสามรุ่นถูกระบุเป็น Breaking และการปฏิเสธใหม่เกือบทั้งหมดเป็นสิ่งที่ <code>tsc</code> ปฏิเสธอยู่แล้ว โปรเจกต์ที่ build รัน <code>tsc</code> แดงกับโปรแกรมเหล่านั้นมาก่อน สิ่งที่เปลี่ยนคือ editor และ <code>check --no-tsc</code> ตอนนี้เห็นตรงกับมัน <code>counter.glyph</code> ภายใต้ React 19 จบด้วย exit 0 ภายใต้ <code>check --no-tsc</code> ของ 0.1.225 และ 1 ภายใต้ของ 0.1.226 และ 1 ภายใต้ <code>check</code> เต็มทั้งสองรุ่น <code>theme.glyph</code> เป็นแบบเดียวกันระหว่าง 0.1.227 และ 0.1.228"
+    },
+    {
+      "id": "h-7ddbeccc",
+      "kind": "html",
+      "en": "A few refusals are Glyph's own, and those can turn a green full build red. In 0.1.226 the element ref rule reached React 19: a ref declared for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> passes <code>tsc</code>, but React writes the section into it, and code reading <code>.value</code> gets <code>undefined</code>.",
+      "tr": "การปฏิเสธบางส่วนเป็นของ Glyph เอง และพวกนี้ทำให้ build เต็มที่เขียวกลายเป็นแดงได้ ใน 0.1.226 กฎเรื่อง ref ของ element ขยายไปถึง React 19: ref ที่ประกาศไว้สำหรับ <code>&lt;input&gt;</code> แล้วผูกกับ <code>&lt;section&gt;</code> ผ่าน <code>tsc</code> แต่ React เขียน section ลงไป และโค้ดที่อ่าน <code>.value</code> ได้ <code>undefined</code>"
+    },
+    {
+      "id": "h-ab915659",
+      "kind": "html",
+      "en": "0.1.225, glyph check (exit 0)",
+      "tr": "0.1.225, glyph check (exit 0)"
+    },
+    {
+      "id": "h-0135ce25",
+      "kind": "html",
+      "en": "0.1.226, glyph check (exit 1)",
+      "tr": "0.1.226, glyph check (exit 1)"
+    },
+    {
+      "id": "h-f8198173",
+      "kind": "html",
+      "en": "The fix is to declare the ref for the tag it is attached to, or to name both tags, <code>dom.HtmlElement&lt;\"input\" | \"section\"&gt;</code>. 0.1.227 applied the array rules to a hook's pair, so <code>pair.push(1)</code> without <code>mut</code> is refused. It also counted React 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> as hooks, so calling one inside a <code>match</code> arm is refused. React's <code>use</code> is not counted, because React allows it inside conditions. 0.1.228's only Glyph-only refusal is the same ref rule, for a ref made by <code>useRef&lt;T&gt;(nullable.none())</code> under React 19.",
+      "tr": "วิธีแก้คือประกาศ ref ให้ตรงกับ tag ที่มันผูกอยู่ หรือระบุทั้งสอง tag <code>dom.HtmlElement&lt;\"input\" | \"section\"&gt;</code> 0.1.227 ใช้กฎของ array กับคู่ค่าของ hook ดังนั้น <code>pair.push(1)</code> ที่ไม่มี <code>mut</code> จึงถูกปฏิเสธ มันยังนับ <code>useActionState</code>, <code>useOptimistic</code> และ <code>useEffectEvent</code> ของ React 19 เป็น hook การเรียกตัวใดตัวหนึ่งใน arm ของ <code>match</code> จึงถูกปฏิเสธ <code>use</code> ของ React ไม่ถูกนับ เพราะ React อนุญาตให้ใช้ในเงื่อนไข การปฏิเสธเดียวของ 0.1.228 ที่เป็นของ Glyph เท่านั้นคือกฎ ref เดียวกัน สำหรับ ref ที่สร้างด้วย <code>useRef&lt;T&gt;(nullable.none())</code> ภายใต้ React 19"
+    },
+    {
+      "id": "h-6af6c02f",
+      "kind": "html",
+      "en": "For each release, the release notes record a run over the 404 test programs the project keeps for this measurement, with the same exit codes and byte-identical emitted TypeScript under both versions, and the 32 example applications passing under both.",
+      "tr": "สำหรับแต่ละรุ่น บันทึกรุ่นบันทึกการรันกับโปรแกรมทดสอบ 404 ตัวที่โปรเจกต์เก็บไว้สำหรับการวัดนี้ ได้ exit code เดียวกันและ TypeScript ที่ emit ออกมาเหมือนกันทุกไบต์ภายใต้ทั้งสองเวอร์ชัน และแอปพลิเคชันตัวอย่าง 32 ตัวผ่านภายใต้ทั้งสอง"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "สิ่งที่ยังเปิดอยู่"
+    },
+    {
+      "id": "h-7a6aaad3",
+      "kind": "html",
+      "en": "<code>@types/react</code> 17 and older are outside the table, as the first example shows. Only <code>tsc</code> checks hooks there.",
+      "tr": "<code>@types/react</code> 17 และเก่ากว่าอยู่นอกตาราง ตามที่ตัวอย่างแรกแสดง ที่นั่นมีแค่ <code>tsc</code> ที่ตรวจ hook"
+    },
+    {
+      "id": "h-d28903ff",
+      "kind": "html",
+      "en": "Under React 18 a context is not a component, and <code>tsc</code> refuses <code>&lt;Theme value=\"dark\"&gt;</code>. Glyph has no error for an element whose tag is not a component, so it passes <code>--no-tsc</code>.",
+      "tr": "ภายใต้ React 18 context ไม่ใช่ component และ <code>tsc</code> ปฏิเสธ <code>&lt;Theme value=\"dark\"&gt;</code> Glyph ไม่มี error สำหรับ element ที่ tag ไม่ใช่ component มันจึงผ่าน <code>--no-tsc</code>"
+    },
+    {
+      "id": "h-e182106c",
+      "kind": "html",
+      "en": "A hook pair cannot be written as a return type until Glyph has a tuple type. Return a record, as above.",
+      "tr": "คู่ค่าของ hook เขียนเป็นชนิดที่คืนค่าไม่ได้จนกว่า Glyph จะมีชนิด tuple ให้คืน record ตามด้านบน"
+    },
+    {
+      "id": "h-6b407196",
+      "kind": "html",
+      "en": "With <code>const M: Mode = \"a\"</code>, <code>tsc</code> narrows <code>M</code> to <code>\"a\"</code>, so <code>createContext(M)</code> is a <code>Context&lt;\"a\"&gt;</code> to <code>tsc</code> and a <code>Context&lt;Mode&gt;</code> to Glyph. A provider value of <code>\"b\"</code> then passes <code>--no-tsc</code> and fails the full check.",
+      "tr": "เมื่อเขียน <code>const M: Mode = \"a\"</code> <code>tsc</code> จำกัดชนิด <code>M</code> เป็น <code>\"a\"</code> ดังนั้น <code>createContext(M)</code> เป็น <code>Context&lt;\"a\"&gt;</code> สำหรับ <code>tsc</code> และเป็น <code>Context&lt;Mode&gt;</code> สำหรับ Glyph ค่าของ provider ที่เป็น <code>\"b\"</code> จึงผ่าน <code>--no-tsc</code> และไม่ผ่านการตรวจเต็ม"
+    },
+    {
+      "id": "h-fffe294b",
+      "kind": "html",
+      "en": "A hook from an npm library, such as <code>useQuery</code>, is not counted as a hook by the once-per-render rule; only React's own hooks and Glyph functions are.",
+      "tr": "hook จากไลบรารี npm เช่น <code>useQuery</code> ไม่ถูกนับเป็น hook โดยกฎหนึ่งครั้งต่อการ render มีแค่ hook ของ React เองและ function ของ Glyph ที่ถูกนับ"
+    },
+    {
+      "id": "h-ecee9dc2",
+      "kind": "html",
+      "en": "The first and last are where the line is drawn for now. The middle three are bugs, and each is in the release roadmap. The rules are D82 (the table), D84 (what counts as a hook) and D100 (contexts and custom hooks) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The release notes for <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> and <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3, against <code>@types/react</code> 19.3.3 unless a caption or the text says otherwise.",
+      "tr": "ข้อแรกและข้อสุดท้ายคือเส้นที่ขีดไว้ในตอนนี้ สามข้อตรงกลางเป็นบั๊ก และแต่ละข้ออยู่ใน release roadmap กฎคือ D82 (ตาราง), D84 (อะไรนับเป็น hook) และ D100 (context และ custom hook) ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">สเปก</a> บันทึกรุ่นของ <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> และ <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 กับ <code>@types/react</code> 19.3.3 เว้นแต่คำบรรยายหรือเนื้อหาจะระบุไว้เป็นอย่างอื่น"
+    }
+  ]
+}

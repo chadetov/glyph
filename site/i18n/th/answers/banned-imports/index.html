@@ -1,0 +1,109 @@
+---
+title: ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม? · Glyph
+description: ห้าม import path ใน package.json แล้วระบุ module ที่ต้องใช้แทน การ import path นั้นเป็น compile error ที่ชี้ไปยัง wrapper ของคุณ รวมถึงใน extern_ts ด้วย
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; ก่อนหน้า | เอกสารที่เอเจนต์อ่านถูก generate ขึ้นมา หรือเขียนด้วยมือและล้าสมัย?
+next: /answers/tooling/ | ถัดไป &rarr; | ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร?
+---
+      <p class="q-eyebrow">26 &middot; ไลบรารีที่มีการควบคุม</p>
+      <h1 class="q-title">ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?</h1>
+
+      <p class="short-answer">
+        ได้ ใส่ import path ไว้ใต้ <code>glyph.banned_imports</code> ใน <code>package.json</code> พร้อม module ที่ต้องใช้แทน Glyph จะปฏิเสธการ import path นั้นในที่อื่นด้วย error <code>E0115</code> ซึ่งข้อความ help ระบุชื่อ wrapper ของคุณ การตรวจนี้ทำงานใน <code>glyph check</code>, <code>glyph build</code>, editor และ MCP server
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>กฎอยู่ใน manifest ของโปรเจกต์เอง และ error บอกว่าต้องเขียนอะไรแทน</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">ทำไมเรื่องนี้สำคัญ<a class="ak-anchor" href="#why-it-matters" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        codebase ส่วนใหญ่มีไลบรารีไม่กี่ตัวที่ตั้งใจให้ใช้แบบเดียว HTTP client ต้องผ่าน wrapper ที่ retry และแนบ auth ให้ database driver ต้องผ่าน query layer การเข้าถึงไฟล์โดยตรงต้องผ่าน storage module เพื่อให้เทสสลับมันได้
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>คนเรียนรู้เรื่องนี้ใน code review ครั้งแรก เอเจนต์ไม่ได้เรียนรู้ มันเห็นโปรเจกต์นับพันเรียก <code>axios</code> ตรงๆ จึงเขียนแบบนั้น ผลลัพธ์คอมไพล์ผ่าน เทสผ่าน และข้ามตรรกะ retry ไป การห้ามทำให้ธรรมเนียมนี้กลายเป็น compile error ที่เอเจนต์อ่านในลูปเดียวกับ error อื่นๆ</p></div>
+
+      <h2 class="ak-h" id="what-you-write">สิ่งที่คุณเขียน<a class="ak-anchor" href="#what-you-write" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        แต่ละรายการจับคู่ import path ที่ห้ามกับตัวแทน โดยใส่เหตุผลได้ และใส่รายชื่อ module ที่ยังใช้มันได้
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>key หนึ่งครอบคลุมทุกอย่างที่อยู่ใต้มัน</b><code>axios</code> ห้าม <code>axios/lib/core</code> ด้วย แต่ไม่ห้าม <code>axios-retry</code> key เป็น npm package, module ใน <code>std/</code> หรือ module ของคุณเองก็ได้</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>wrapper ใช้มันได้</b>module ที่ <code>use</code> ระบุ import path ที่ห้ามได้เสมอ <code>allow_in</code> เพิ่ม module อื่น และรายการที่ลงท้ายด้วย <code>/</code> ครอบคลุมทั้ง directory</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>help บอกว่าต้องทำอะไร</b>มันระบุตัวแทนและ query ที่แสดงสิ่งที่ตัวแทน export มันไม่พูดถึง <code>allow_in</code> เพราะการบอกเอเจนต์ว่าจะยกเลิกการห้ามอย่างไรจะทำให้การห้ามไร้ผล</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">ทางหนีก็ถูกตรวจด้วย<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>extern_ts</code> ให้ module หนึ่งเขียน TypeScript ดิบได้ จึงเป็นทางเลี่ยงการห้ามที่เห็นได้ชัด specifier เดียวกันที่อยู่ในเนื้อหาของ <code>extern_ts</code> ก็เป็น <code>E0115</code> เช่นกัน:
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>เมื่อยังไม่ได้ติดตั้ง package ด้วย <code>E0115</code> เป็น error เดียวที่แสดง error "unresolved import" ตามปกติจะบอกให้เอเจนต์ติดตั้ง package ซึ่งเป็นคำแนะนำที่ผิด</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">พิมพ์ผิดแล้วล้มเหลวชัดเจน<a class="ak-anchor" href="#typos-fail-loudly" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        key <code>glyph</code> เป็น schema แบบปิด key หรือ field ที่ไม่รู้จักเป็น error <code>E0116</code> ซึ่งรายงานใน <code>package.json</code> ที่ตำแหน่ง key พร้อม JSON path ของมัน <code>banned_import</code> หรือ <code>alow_in</code> จึงปิด policy โดยไม่มีใครสังเกตไม่ได้
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p><code>use</code> ที่ไม่ได้ระบุ module, <code>use</code> ที่ตัวมันเองถูกห้าม และรายการใน <code>allow_in</code> ที่ระบุ module ที่ไม่มีอยู่ ล้วนเป็น <code>E0116</code> เช่นกัน รายละเอียดทั้งหมดอยู่ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">คู่มือการตั้งค่า</a></p>
+
+      <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> ใช้ได้วันนี้</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>E0115</code> และ <code>E0116</code> ใน <code>glyph check</code>, <code>glyph build</code>, language server และ tool <code>glyph_diagnostics</code> ของ MCP</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">editor และ MCP server อ่าน <code>package.json</code> ใหม่เมื่อไฟล์เปลี่ยน โดยไม่ต้อง restart</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">โปรเจกต์ซ้อนที่มี marker ของตัวเองใช้ key ของตัวเอง การห้ามไม่ถูกสืบทอด</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> หยุดตรงไหน</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">specifier ที่คำนวณขึ้นภายใน TypeScript ดิบ (<code>extern_ts("require(name)")</code>) ตรวจไม่เห็น ใช้ <code>grep extern_ts</code> เพื่อตรวจทานจุดเหล่านั้น</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ไฟล์ <code>.ts</code> ที่เขียนด้วยมือในโปรเจกต์แบบผสม และโค้ด npm ที่ import package นั้นเอง อยู่นอกสิ่งที่ Glyph คอมไพล์</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>package.json</code> ที่ parse ไม่ได้ไม่นับเป็น project marker การห้ามในไฟล์นั้นจึงไม่มีผล การทำให้กรณีนี้เป็น error ถูกบันทึกไว้แล้ว</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ยังไม่มี query ที่แสดงรายการการห้ามของโปรเจกต์ เอเจนต์อ่าน <code>package.json</code> หรือเจอมันในรูป <code>E0115</code> query verb สำหรับเรื่องนี้ถูกบันทึกไว้แล้ว</span></span></li>
+          </ul>
+        </section>
+      </div>

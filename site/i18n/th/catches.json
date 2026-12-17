@@ -30,6 +30,14 @@
       "page_note": {
         "en": "TypeScript's <code>Record&lt;string, string&gt;</code> claims every possible key has a string. Glyph treats it as a map, where a lookup can find nothing, so it refuses the correctly spelled <code>row.name</code> too.",
         "tr": "<code>Record&lt;string, string&gt;</code> ของ TypeScript อ้างว่าทุก key ที่เป็นไปได้มี string อยู่ Glyph มองว่ามันเป็น map ซึ่งการค้นหาอาจไม่เจออะไร จึงปฏิเสธ <code>row.name</code> ที่สะกดถูกด้วย"
+      },
+      "search_title": {
+        "en": "noUncheckedIndexedAccess: missing key is undefined",
+        "tr": "noUncheckedIndexedAccess: key ที่ไม่มีอยู่ได้ undefined"
+      },
+      "search_description": {
+        "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
+        "tr": ""
       }
     },
     "array-covariance": {
@@ -60,6 +68,14 @@
       "page_note": {
         "en": "TypeScript lets <code>Dog[]</code> stand in for <code>Animal[]</code> even when the function adds to it.",
         "tr": "TypeScript ยอมให้ใช้ <code>Dog[]</code> แทน <code>Animal[]</code> แม้ฟังก์ชันจะเพิ่มของลงไปก็ตาม"
+      },
+      "search_title": {
+        "en": "Dog[] as Animal[], then TypeError: is not a function",
+        "tr": "Dog[] เป็น Animal[] แล้วได้ TypeError: is not a function"
+      },
+      "search_description": {
+        "en": "TypeScript accepts Dog[] where Animal[] is expected even when the function adds a cat, so d.bark is not a function at run time. Glyph refuses the call.",
+        "tr": "TypeScript ยอมรับ Dog[] ในที่ที่ต้องการ Animal[] แม้ function จะเพิ่มแมวเข้าไป d.bark จึงไม่ใช่ function ตอนรัน Glyph ปฏิเสธการเรียกนั้น"
       }
     },
     "arrow-function-returns-nothing": {
@@ -90,6 +106,14 @@
       "page_note": {
         "en": "To return an object from a TypeScript arrow function, the braces need parentheses: <code>u =&gt; ({ ... })</code>.",
         "tr": "ถ้าจะคืน object จาก arrow function ใน TypeScript ต้องครอบวงเล็บปีกกาด้วยวงเล็บ: <code>u =&gt; ({ ... })</code>"
+      },
+      "search_title": {
+        "en": "Arrow function returning an object gives undefined",
+        "tr": "Arrow function ที่คืน object ได้ undefined"
+      },
+      "search_description": {
+        "en": "(u) => { label: u.name } is a function body with a statement label, so map returns [ undefined ]. Glyph does not accept the ambiguous form.",
+        "tr": "(u) => { label: u.name } เป็น function body ที่มี statement label ดังนั้น map คืน [ undefined ] Glyph ไม่รับรูปแบบที่กำกวมนี้"
       }
     },
     "as-unknown-as": {
@@ -120,6 +144,14 @@
       "page_note": {
         "en": "<code>as unknown as T</code> is how agents silence a type error they can't fix.",
         "tr": "<code>as unknown as T</code> คือวิธีที่เอเจนต์ใช้ปิดปาก type error ที่แก้ไม่ได้"
+      },
+      "search_title": {
+        "en": "as unknown as T compiles, then crashes at run time",
+        "tr": "as unknown as T คอมไพล์ผ่าน แล้วพังตอนรัน"
+      },
+      "search_description": {
+        "en": "A double cast silences tsc, then the value throws Cannot read properties of undefined (reading 'length'). Glyph has no cast to write.",
+        "tr": "cast สองชั้นทำให้ tsc เงียบ แล้วค่านั้นโยน Cannot read properties of undefined (reading 'length') Glyph ไม่มี cast ให้เขียน"
       }
     },
     "change-hidden-in-a-helper": {
@@ -150,6 +182,14 @@
       "page_note": {
         "en": "Glyph does not forbid the change. It makes it visible: searching for <code>mut</code> lists every field a function writes.",
         "tr": "Glyph ไม่ได้ห้ามการแก้ไข แต่ทำให้มองเห็นได้: ค้นหา <code>mut</code> แล้วจะได้รายการทุก field ที่ฟังก์ชันเขียนทับ"
+      },
+      "search_title": {
+        "en": "Function mutates its argument object in TypeScript",
+        "tr": "Function แก้ object ที่เป็น argument ใน TypeScript"
+      },
+      "search_description": {
+        "en": "A helper renames the user it was given, and nothing at the call site says so. Glyph requires mut to change a field, so a search for mut finds every write.",
+        "tr": "helper เปลี่ยนชื่อ user ที่ได้รับมา และไม่มีอะไรตรงจุดเรียกบอกเรื่องนี้ Glyph บังคับให้ใช้ mut เพื่อเปลี่ยน field การค้นหา mut จึงเจอทุกการเขียน"
       }
     },
     "code-after-return": {
@@ -180,6 +220,14 @@
       "page_note": {
         "en": "TypeScript only shows unreachable code as a faded hint in the editor by default.",
         "tr": "โดยค่าเริ่มต้น TypeScript แสดงโค้ดที่ไปไม่ถึงเป็นแค่ตัวอักษรจางๆ ใน editor"
+      },
+      "search_title": {
+        "en": "allowUnreachableCode: code after return never runs",
+        "tr": "allowUnreachableCode: โค้ดหลัง return ไม่เคยรัน"
+      },
+      "search_description": {
+        "en": "A tax line after return never runs, and TypeScript only fades it in the editor by default. Glyph warns about the unreachable line (E0108).",
+        "tr": "บรรทัดคำนวณภาษีหลัง return ไม่เคยรัน และโดยค่าเริ่มต้น TypeScript แค่ทำให้มันจางใน editor Glyph เตือนเรื่องบรรทัดที่ไปไม่ถึง (E0108)"
       }
     },
     "comparing-records-with-triple-equals": {
@@ -210,6 +258,14 @@
       "page_note": {
         "en": "This is JavaScript working as designed: <code>===</code> on objects compares identity, and comparing data needs a helper such as lodash's <code>isEqual</code>. The mistake is reaching for <code>===</code> when the data was meant. In Glyph <code>==</code> on records compares the data, so the obvious spelling is the right one.",
         "tr": "นี่คือ JavaScript ที่ทำงานตามที่ออกแบบไว้: <code>===</code> กับ object เปรียบเทียบตัวตน และการเปรียบเทียบข้อมูลต้องใช้ helper อย่าง <code>isEqual</code> ของ lodash ความผิดพลาดคือการหยิบ <code>===</code> มาใช้ทั้งที่ตั้งใจเทียบข้อมูล ใน Glyph <code>==</code> กับ record เปรียบเทียบข้อมูล วิธีเขียนที่ตรงไปตรงมาจึงเป็นวิธีที่ถูก"
+      },
+      "search_title": {
+        "en": "=== on two objects is false for the same data",
+        "tr": "=== กับสอง object ได้ false แม้ข้อมูลเหมือนกัน"
+      },
+      "search_description": {
+        "en": "=== compares object identity, so two objects with the same fields are not equal and the save runs every time. In Glyph == on records compares the data.",
+        "tr": "=== เทียบตัวตนของ object สอง object ที่มี field เหมือนกันจึงไม่เท่ากัน และการบันทึกรันทุกครั้ง ใน Glyph == บน record เทียบข้อมูล"
       }
     },
     "computed-value-never-used": {
@@ -240,6 +296,14 @@
       "page_note": {
         "en": "<code>noUnusedLocals</code> is not part of <code>--strict</code>, so TypeScript says nothing by default.",
         "tr": "<code>noUnusedLocals</code> ไม่ได้อยู่ใน <code>--strict</code> โดยค่าเริ่มต้น TypeScript จึงไม่บอกอะไรเลย"
+      },
+      "search_title": {
+        "en": "Value computed but never used: noUnusedLocals",
+        "tr": "ค่าที่คำนวณแล้วไม่ถูกใช้: noUnusedLocals"
+      },
+      "search_description": {
+        "en": "A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107).",
+        "tr": "input ที่ทำความสะอาดแล้วถูกคำนวณ แต่คืนค่าต้นฉบับ การทำความสะอาดจึงไม่เกิดขึ้น และ noUnusedLocals ไม่อยู่ใน --strict Glyph เตือน (E0107)"
       }
     },
     "config-with-a-setting-missing": {
@@ -270,6 +334,14 @@
       "page_note": {
         "en": "<code>Record&lt;Plan, number&gt;</code> promises a value for every plan, and <code>as</code> never looks. Glyph requires every key in the type and refuses extra ones.",
         "tr": "<code>Record&lt;Plan, number&gt;</code> สัญญาว่ามีค่าสำหรับทุกแพ็กเกจ และ <code>as</code> ไม่เคยตรวจ Glyph กำหนดให้ต้องมีทุก key ใน type และปฏิเสธ key ที่เกินมา"
+      },
+      "search_title": {
+        "en": "Record<Plan, number> missing a key gives NaN",
+        "tr": ""
+      },
+      "search_description": {
+        "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
+        "tr": ""
       }
     },
     "connection-left-open": {
@@ -300,6 +372,14 @@
       "page_note": {
         "en": "This check applies to values declared <code>owned</code>. A resource without it is not tracked.",
         "tr": "การตรวจนี้ใช้กับค่าที่ประกาศเป็น <code>owned</code> resource ที่ไม่ได้ประกาศแบบนั้นจะไม่ถูกติดตาม"
+      },
+      "search_title": {
+        "en": "Connection leak on early return in TypeScript",
+        "tr": "Connection รั่วเมื่อ return ก่อนกำหนดใน TypeScript"
+      },
+      "search_description": {
+        "en": "An early return skips closeConn, so every rejected request leaks a connection. Glyph makes every path close a value declared owned.",
+        "tr": "return ก่อนกำหนดข้าม closeConn ทุก request ที่ถูกปฏิเสธจึงทำให้ connection รั่ว Glyph บังคับให้ทุกเส้นทางปิดค่าที่ประกาศเป็น owned"
       }
     },
     "data-from-outside-the-program": {
@@ -330,6 +410,14 @@
       "page_note": {
         "en": "<code>as User</code> does not check anything. It tells the compiler to trust you. Glyph has no <code>as</code>.",
         "tr": "<code>as User</code> ไม่ได้ตรวจอะไรเลย มันแค่บอกคอมไพเลอร์ให้เชื่อคุณ Glyph ไม่มี <code>as</code>"
+      },
+      "search_title": {
+        "en": "JSON.parse as User validates nothing in TypeScript",
+        "tr": "JSON.parse as User ไม่ได้ตรวจอะไรใน TypeScript"
+      },
+      "search_description": {
+        "en": "JSON.parse(body) as User compiles, and a body with no plan prints \"invoice for the undefined plan\". Glyph has no as; a bad body is an Err.",
+        "tr": "JSON.parse(body) as User คอมไพล์ผ่าน และ body ที่ไม่มี plan พิมพ์ \"invoice for the undefined plan\" Glyph ไม่มี as และ body ที่ผิดเป็น Err"
       }
     },
     "duplicate-case": {
@@ -360,6 +448,14 @@
       "page_note": {
         "en": "tsc does not flag a <code>case</code> label that appears twice.",
         "tr": "tsc ไม่เตือนเมื่อ label ของ <code>case</code> ซ้ำกันสองครั้ง"
+      },
+      "search_title": {
+        "en": "Duplicate case label in switch: tsc doesn't flag it",
+        "tr": "Case label ซ้ำใน switch: tsc ไม่แจ้ง"
+      },
+      "search_description": {
+        "en": "A case label written twice makes the second rule dead, and tsc --strict says nothing. Glyph refuses an arm that can never run (E0305).",
+        "tr": "case label ที่เขียนสองครั้งทำให้กฎที่สองไม่มีวันทำงาน และ tsc --strict ไม่บอกอะไร Glyph ปฏิเสธ arm ที่ไม่มีวันรัน (E0305)"
       }
     },
     "error-nobody-looked-at": {
@@ -390,6 +486,14 @@
       "page_note": {
         "en": "A warning, not an error. To drop it on purpose, say so: <code>let _ = save(user)</code>.",
         "tr": "เป็นคำเตือน ไม่ใช่ error ถ้าตั้งใจจะทิ้งก็ให้เขียนบอกไว้: <code>let _ = save(user)</code>"
+      },
+      "search_title": {
+        "en": "Ignored { ok: false } result, no TypeScript warning",
+        "tr": "ผลลัพธ์ { ok: false } ถูกเพิกเฉย ไม่มีคำเตือนจาก TypeScript"
+      },
+      "search_description": {
+        "en": "save(user) returns { ok: false }, the code reports \"done\" anyway, and tsc says nothing. Glyph warns about a discarded Result (E0217).",
+        "tr": "save(user) คืน { ok: false } แต่โค้ดยังรายงานว่า \"done\" และ tsc ไม่บอกอะไรเลย Glyph เตือนเรื่อง Result ที่ถูกทิ้งไป (E0217)"
       }
     },
     "error-the-signature-hides": {
@@ -420,6 +524,14 @@
       "page_note": {
         "en": "A TypeScript function's type lists what it returns, never what it throws. In Glyph, failure is part of the return type, so every caller can see it.",
         "tr": "type ของฟังก์ชันใน TypeScript บอกว่าคืนอะไร แต่ไม่เคยบอกว่า throw อะไร ใน Glyph ความล้มเหลวเป็นส่วนหนึ่งของ return type ผู้เรียกทุกคนจึงมองเห็น"
+      },
+      "search_title": {
+        "en": "TypeScript function types don't say what they throw",
+        "tr": "ชนิดของ function ใน TypeScript ไม่บอกว่ามันโยนอะไร"
+      },
+      "search_description": {
+        "en": "loadConfig(): Config can throw, and a caller with no try gets no warning. In Glyph failure is part of the return type, so every caller has to handle it.",
+        "tr": "loadConfig(): Config โยน error ได้ และผู้เรียกที่ไม่มี try ไม่ได้รับคำเตือน ใน Glyph ความล้มเหลวเป็นส่วนหนึ่งของชนิดที่คืนค่า ผู้เรียกทุกคนจึงต้องจัดการมัน"
       }
     },
     "filter-that-keeps-everyone": {
@@ -450,54 +562,20 @@
       "page_note": {
         "en": "An async function returns a Promise, and any Promise counts as true. A permission filter built this way lets everyone through.",
         "tr": "ฟังก์ชัน async คืนค่าเป็น Promise และ Promise ทุกตัวนับเป็น true filter ตรวจสิทธิ์ที่เขียนแบบนี้จึงปล่อยทุกคนผ่าน"
-      }
-    },
-    "gap-g380-mutation-without-mut": {
-      "summary": {
-        "en": "<code>xs.sort(...)</code> inside a helper reorders the caller's array, and no <code>mut</code> marks it.",
-        "tr": "<code>xs.sort(...)</code> ภายใน helper เรียงลำดับ array ของผู้เรียกใหม่ โดยไม่มี <code>mut</code> กำกับ"
+      },
+      "search_title": {
+        "en": "Array filter with an async callback keeps everything",
+        "tr": "Array filter ที่มี async callback เก็บทุกตัวไว้"
+      },
+      "search_description": {
+        "en": "names.filter(async (n) => await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate.",
+        "tr": "names.filter(async (n) => await isActive(n)) เก็บทุกชื่อไว้ เพราะ Promise เป็น truthy tsc --strict ยอมรับ Glyph ปฏิเสธ predicate ที่เป็น async"
       }
     },
     "gap-g382-string-plus-number": {
       "summary": {
         "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
         "tr": "<code>input + 1</code> บนสตริงที่คืนค่าเป็นตัวเลข ถูกจับได้เฉพาะในขั้นตอน <code>tsc</code> ไม่ใช่โดยตัวตรวจของ Glyph เอง เอดิเตอร์และเครื่องมือของเอเจนต์จึงพลาดไป"
-      }
-    },
-    "gap-g384-dropped-async-call": {
-      "summary": {
-        "en": "<code>forEach(async ...)</code> drops every promise, so the work finishes after the code that depends on it, and nothing warns.",
-        "tr": "<code>forEach(async ...)</code> ทิ้ง promise ทุกตัว งานจึงเสร็จหลังโค้ดที่พึ่งพามัน และไม่มีอะไรเตือน"
-      }
-    },
-    "gap-g385-record-in-template": {
-      "summary": {
-        "en": "<code>\"Welcome back, ${user}!\"</code> with a record prints <code>[object Object]</code>.",
-        "tr": "<code>\"Welcome back, ${user}!\"</code> กับ record จะพิมพ์ออกมาเป็น <code>[object Object]</code>"
-      }
-    },
-    "gap-g387-sql-by-interpolation": {
-      "summary": {
-        "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",
-        "tr": "<code>std/sqlite</code> ยอมรับ SQL query ที่สร้างด้วย <code>${name}</code>"
-      }
-    },
-    "gap-g388-sort-as-text": {
-      "summary": {
-        "en": "<code>.sort()</code> on numbers sorts them as text: <code>100,25,9</code>.",
-        "tr": "<code>.sort()</code> กับตัวเลขจะเรียงแบบข้อความ: <code>100,25,9</code>"
-      }
-    },
-    "gap-g391-null-in-optional-field": {
-      "summary": {
-        "en": "A JSON <code>null</code> in an optional field survives the check, so a spread over a default leaves <code>null</code> behind.",
-        "tr": "<code>null</code> ของ JSON ใน field ที่ไม่บังคับรอดผ่านการตรวจไปได้ การ spread ทับค่าเริ่มต้นจึงทิ้ง <code>null</code> ไว้"
-      }
-    },
-    "gap-g392-find-method-option": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "<code>input + 1</code> กับ string, <code>users.find(...).name</code> และการอ่าน field จากค่า <code>unknown</code> ถูกจับได้เฉพาะในขั้น <code>tsc</code> เท่านั้น ไม่ใช่โดยตัวตรวจของ Glyph เอง editor และเครื่องมือของเอเจนต์จึงมองไม่เห็น"
       }
     },
     "invalid-date": {
@@ -528,6 +606,14 @@
       "page_note": {
         "en": "JavaScript's <code>Date</code> turns February 30 into March 2 without complaint. Glyph has no <code>Date</code>; <code>time.parse_iso</code> returns <code>None</code>.",
         "tr": "<code>Date</code> ของ JavaScript เปลี่ยน 30 กุมภาพันธ์เป็น 2 มีนาคมโดยไม่บ่นสักคำ Glyph ไม่มี <code>Date</code> และ <code>time.parse_iso</code> คืนค่า <code>None</code>"
+      },
+      "search_title": {
+        "en": "new Date('2025-02-30') silently becomes March 2",
+        "tr": "new Date('2025-02-30') กลายเป็น 2 มีนาคมโดยไม่บอก"
+      },
+      "search_description": {
+        "en": "JavaScript's Date rolls February 30 over to March 2, and text it can't read throws RangeError: Invalid time value. Glyph's time.parse_iso returns None.",
+        "tr": "Date ของ JavaScript เลื่อน 30 กุมภาพันธ์ไปเป็น 2 มีนาคม และข้อความที่อ่านไม่ได้โยน RangeError: Invalid time value time.parse_iso ของ Glyph คืน None"
       }
     },
     "lost-update-across-await": {
@@ -558,6 +644,14 @@
       "page_note": {
         "en": "While one call waits on <code>fee()</code>, another can update the balance. The first then writes back a stale value.",
         "tr": "ระหว่างที่การเรียกหนึ่งรอ <code>fee()</code> อีกการเรียกหนึ่งอาจอัปเดตยอดเงินไปแล้ว จากนั้นการเรียกแรกก็เขียนค่าเก่าทับกลับลงไป"
+      },
+      "search_title": {
+        "en": "TypeScript race condition: update lost across await",
+        "tr": "Race condition ใน TypeScript: การอัปเดตหายข้าม await"
+      },
+      "search_description": {
+        "en": "Read a balance, await a fee, write it back: of two concurrent charges one is lost, and tsc --strict says nothing. Glyph flags the read-then-write (E0225).",
+        "tr": "อ่านยอดเงิน await ค่าธรรมเนียม แล้วเขียนกลับ: จากสองการเรียกเก็บพร้อมกัน หนึ่งรายการหายไป และ tsc --strict ไม่บอกอะไร Glyph แจ้งการอ่านแล้วเขียน (E0225)"
       }
     },
     "median-with-a-fractional-index": {
@@ -588,6 +682,14 @@
       "page_note": {
         "en": "Glyph checks every array index when the code runs. This one is not caught at build time.",
         "tr": "Glyph ตรวจ index ของ array ทุกครั้งตอนโค้ดรัน กรณีนี้จับไม่ได้ตอน build"
+      },
+      "search_title": {
+        "en": "Array index 1.5 returns undefined, then NaN",
+        "tr": "Array index 1.5 คืน undefined แล้วได้ NaN"
+      },
+      "search_description": {
+        "en": "sorted[sorted.length / 2] reads index 1.5 on an odd-length list, gets undefined, and the result is NaN. Glyph checks every array index at run time.",
+        "tr": "sorted[sorted.length / 2] อ่าน index 1.5 บนรายการที่มีจำนวนคี่ ได้ undefined และผลเป็น NaN Glyph ตรวจทุก array index ตอนรัน"
       }
     },
     "method-forgets-its-object": {
@@ -618,6 +720,14 @@
       "page_note": {
         "en": "A TypeScript method depends on the object it is called on (<code>this</code>). Taken out of <code>name.toUpperCase()</code> as a value, it no longer knows which string to use.",
         "tr": "method ใน TypeScript ขึ้นกับ object ที่มันถูกเรียกด้วย (<code>this</code>) เมื่อถูกดึงออกจาก <code>name.toUpperCase()</code> มาเป็นค่า มันก็ไม่รู้แล้วว่าต้องใช้ string ตัวไหน"
+      },
+      "search_title": {
+        "en": "Unbound method: called on null or undefined",
+        "tr": "Method ที่ไม่ได้ bind: called on null or undefined"
+      },
+      "search_description": {
+        "en": "Passing name.toUpperCase as a value throws String.prototype.toUpperCase called on null or undefined. Glyph requires a method to be called where it is read.",
+        "tr": "การส่ง name.toUpperCase เป็นค่าโยน String.prototype.toUpperCase called on null or undefined Glyph บังคับให้เรียก method ตรงที่อ่านมัน"
       }
     },
     "negative-age": {
@@ -648,6 +758,14 @@
       "page_note": {
         "en": "In TypeScript, a rule like \"never negative\" lives in a comment or a separate validator. In Glyph it is part of the type, so every check of the type enforces it.",
         "tr": "ใน TypeScript กฎอย่าง \"ห้ามติดลบ\" อยู่ใน comment หรือใน validator แยกต่างหาก ใน Glyph มันเป็นส่วนหนึ่งของ type การตรวจ type ทุกครั้งจึงบังคับใช้กฎนี้ด้วย"
+      },
+      "search_title": {
+        "en": "TypeScript type for a non-negative number",
+        "tr": "ชนิดใน TypeScript สำหรับตัวเลขที่ไม่ติดลบ"
+      },
+      "search_description": {
+        "en": "TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type.",
+        "tr": "TypeScript ไม่มีชนิดสำหรับค่าที่ไม่ติดลบ อายุ -5 จึงผ่านไปได้ และกฎนั้นอยู่แค่ใน comment ใน Glyph กฎนี้เป็นส่วนหนึ่งของชนิด"
       }
     },
     "non-exhaustive-match": {
@@ -678,6 +796,14 @@
       "page_note": {
         "en": "TypeScript checks that a <code>switch</code> covers every case only when the function returns a value from every branch, or with the <code>assertNever</code> idiom. A handler that returns nothing gets neither. In Glyph every <code>match</code> must cover every case, so adding a variant lists each place that has to change.",
         "tr": "TypeScript ตรวจว่า <code>switch</code> ครอบคลุมทุก case ก็ต่อเมื่อฟังก์ชันคืนค่าจากทุก branch หรือใช้ idiom <code>assertNever</code> เท่านั้น handler ที่ไม่คืนค่าอะไรไม่ได้ทั้งสองอย่าง ใน Glyph ทุก <code>match</code> ต้องครอบคลุมทุก case การเพิ่ม variant จึงแสดงรายการทุกจุดที่ต้องแก้"
+      },
+      "search_title": {
+        "en": "TypeScript switch misses a union case with no error",
+        "tr": "switch ใน TypeScript ขาด case ของ union โดยไม่มี error"
+      },
+      "search_description": {
+        "en": "Add \"archived\" to a union and a void switch over it logs nothing, with no tsc error. In Glyph every match covers every case, so the build names the gap.",
+        "tr": "เพิ่ม \"archived\" เข้าไปใน union แล้ว switch แบบ void ที่ครอบมันไม่ log อะไร และไม่มี error จาก tsc ใน Glyph ทุก match ครอบคลุมทุกกรณี build จึงระบุช่องที่ขาด"
       }
     },
     "number-accepted-as-enum": {
@@ -708,6 +834,14 @@
       "page_note": {
         "en": "Any number is assignable to a numeric enum in TypeScript, even one with no matching member.",
         "tr": "ใน TypeScript ตัวเลขใดๆ assign ให้ numeric enum ได้ แม้จะไม่มี member ที่ตรงกันก็ตาม"
+      },
+      "search_title": {
+        "en": "TypeScript numeric enum accepts any number",
+        "tr": "Numeric enum ใน TypeScript รับตัวเลขอะไรก็ได้"
+      },
+      "search_description": {
+        "en": "A status code read from the database is passed as a numeric enum, and a code with no member becomes a real status. In Glyph a number is not a Status.",
+        "tr": "status code ที่อ่านจากฐานข้อมูลถูกส่งเป็น numeric enum และ code ที่ไม่มี member ก็กลายเป็นสถานะจริง ใน Glyph ตัวเลขไม่ใช่ Status"
       }
     },
     "number-that-is-not-a-number": {
@@ -738,6 +872,14 @@
       "page_note": {
         "en": "The error points at this line, before <code>total</code> is ever called. To compile, the code has to say what a bad input means: <code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code>",
         "tr": "error ชี้มาที่บรรทัดนี้ ก่อนที่ <code>total</code> จะถูกเรียกเสียอีก ถ้าจะคอมไพล์ผ่าน โค้ดต้องบอกว่า input ที่ผิดหมายถึงอะไร: <code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code>"
+      },
+      "search_title": {
+        "en": "parseInt returns NaN and TypeScript says nothing",
+        "tr": "parseInt คืน NaN และ TypeScript ไม่บอกอะไร"
+      },
+      "search_description": {
+        "en": "parseInt(input) is typed number, so bad input becomes NaN and spreads through every sum. Glyph's number.parse returns a Result: a number or why it failed.",
+        "tr": "parseInt(input) มีชนิดเป็น number input ที่ผิดจึงกลายเป็น NaN และลามไปทุกผลรวม number.parse ของ Glyph คืน Result: ตัวเลข หรือเหตุผลที่ล้มเหลว"
       }
     },
     "one-function-many-names": {
@@ -768,6 +910,14 @@
       "page_note": {
         "en": "This is what lets an agent change a function safely: it can find every place that uses it with a plain text search.",
         "tr": "นี่คือสิ่งที่ทำให้เอเจนต์แก้ฟังก์ชันได้อย่างปลอดภัย: มันหาทุกจุดที่ใช้ฟังก์ชันนั้นได้ด้วยการค้นหาข้อความธรรมดา"
+      },
+      "search_title": {
+        "en": "grep misses callers of a renamed default export",
+        "tr": "grep หาผู้เรียก default export ที่ถูกเปลี่ยนชื่อไม่เจอ"
+      },
+      "search_description": {
+        "en": "A default export imported as getUser, fetchUser and load hides two of three callers from grep getUser. Glyph has no default exports or renamed imports.",
+        "tr": "default export ที่ import เป็น getUser, fetchUser และ load ซ่อนผู้เรียกสองในสามจาก grep getUser Glyph ไม่มี default export หรือ import ที่เปลี่ยนชื่อ"
       }
     },
     "one-step-past-the-end": {
@@ -798,6 +948,14 @@
       "page_note": {
         "en": "Out-of-range reads return <code>undefined</code> in TypeScript, and arithmetic turns that into <code>NaN</code>.",
         "tr": "ใน TypeScript การอ่านนอกช่วงคืนค่า <code>undefined</code> และการคำนวณเปลี่ยนมันเป็น <code>NaN</code>"
+      },
+      "search_title": {
+        "en": "Off-by-one for loop with <= gives NaN in TypeScript",
+        "tr": "for loop ที่ใช้ <= เกินไปหนึ่งได้ NaN ใน TypeScript"
+      },
+      "search_description": {
+        "en": "for (let i = 0; i <= prices.length; i++) reads one past the end, gets undefined and sums to NaN. Glyph has no C-style for, and reading past the end stops.",
+        "tr": "for (let i = 0; i <= prices.length; i++) อ่านเลยท้ายไปหนึ่ง ได้ undefined และผลรวมเป็น NaN Glyph ไม่มี for แบบ C และการอ่านเลยท้ายจะหยุดโปรแกรม"
       }
     },
     "quantity-of-one-and-a-half": {
@@ -828,6 +986,14 @@
       "page_note": {
         "en": "TypeScript has one <code>number</code> type for whole numbers and fractions alike. Glyph has <code>int</code>, and checks it when the data arrives.",
         "tr": "TypeScript มี type <code>number</code> แบบเดียวทั้งสำหรับจำนวนเต็มและเศษส่วน Glyph มี <code>int</code> และตรวจมันเมื่อข้อมูลเข้ามา"
+      },
+      "search_title": {
+        "en": "TypeScript has no integer type: 1.5 items ship",
+        "tr": "TypeScript ไม่มีชนิดจำนวนเต็ม: ส่งของ 1.5 ชิ้น"
+      },
+      "search_description": {
+        "en": "number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives.",
+        "tr": "number ครอบคลุมทั้งจำนวนเต็มและเศษส่วน รายการสั่งซื้อ 1.5 ชิ้นจึงผ่าน Glyph มี int เป็นชนิดแยก และตรวจมันเมื่อข้อมูลเข้ามา"
       }
     },
     "split-into-a-pair": {
@@ -858,6 +1024,14 @@
       "page_note": {
         "en": "<code>split</code> can return one piece. TypeScript types <code>host</code> as <code>string</code> anyway.",
         "tr": "<code>split</code> อาจคืนมาแค่ชิ้นเดียว แต่ TypeScript ก็ยังให้ type ของ <code>host</code> เป็น <code>string</code>"
+      },
+      "search_title": {
+        "en": "const [user, host] = s.split() gives undefined",
+        "tr": "const [user, host] = s.split() ได้ undefined"
+      },
+      "search_description": {
+        "en": "Destructuring split(\"@\") types host as string, so an address with no @ prints \"nobody at undefined\". Glyph makes the missing part a case to handle.",
+        "tr": "การ destructure split(\"@\") ให้ host มีชนิด string ที่อยู่ที่ไม่มี @ จึงพิมพ์ \"nobody at undefined\" Glyph ทำให้ส่วนที่ขาดเป็นกรณีที่ต้องจัดการ"
       }
     },
     "switch-fallthrough": {
@@ -888,6 +1062,14 @@
       "page_note": {
         "en": "<code>noFallthroughCasesInSwitch</code> is not part of <code>--strict</code>.",
         "tr": "<code>noFallthroughCasesInSwitch</code> ไม่ได้อยู่ใน <code>--strict</code>"
+      },
+      "search_title": {
+        "en": "Missing break in switch: noFallthroughCasesInSwitch",
+        "tr": "ลืม break ใน switch: noFallthroughCasesInSwitch"
+      },
+      "search_description": {
+        "en": "A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph's match never falls through.",
+        "tr": "break ที่ขาดทำให้ case ถัดไปรัน pro จึงได้ส่วนลดของ team และ noFallthroughCasesInSwitch ไม่อยู่ใน --strict match ของ Glyph ไม่ไหลต่อไป case ถัดไป"
       }
     },
     "template-prints-undefined": {
@@ -918,6 +1100,14 @@
       "page_note": {
         "en": "<code>?.</code> stops the crash, but the <code>undefined</code> it produces still gets printed.",
         "tr": "<code>?.</code> ป้องกัน crash ได้ แต่ <code>undefined</code> ที่ได้ออกมาก็ยังถูกพิมพ์อยู่ดี"
+      },
+      "search_title": {
+        "en": "Template literal prints undefined in TypeScript",
+        "tr": "Template literal พิมพ์ undefined ใน TypeScript"
+      },
+      "search_description": {
+        "en": "`Reports to: ${e.manager?.name}` prints \"Reports to: undefined\", and tsc --strict accepts it. Glyph refuses the optional value until it has a default.",
+        "tr": "`Reports to: ${e.manager?.name}` พิมพ์ \"Reports to: undefined\" และ tsc --strict ยอมรับ Glyph ปฏิเสธค่า optional จนกว่าจะมีค่า default"
       }
     },
     "trap-array-holes": {
@@ -978,6 +1168,14 @@
       "page_note": {
         "en": "Without the <code>!</code>, <code>tsc --strict</code> refuses this line. The <code>!</code> is what switches that check off, and it does nothing at run time. Glyph has no <code>!</code>.",
         "tr": "ถ้าไม่มี <code>!</code> แล้ว <code>tsc --strict</code> จะปฏิเสธบรรทัดนี้ <code>!</code> คือสิ่งที่ปิดการตรวจนั้น และมันไม่ทำอะไรเลยตอนรัน Glyph ไม่มี <code>!</code>"
+      },
+      "search_title": {
+        "en": "find()! then Cannot read properties of undefined",
+        "tr": "find()! แล้วได้ Cannot read properties of undefined"
+      },
+      "search_description": {
+        "en": "users.find(...)! compiles, then throws Cannot read properties of undefined (reading 'name'). Glyph's find returns an Option and has no ! to skip it.",
+        "tr": "users.find(...)! คอมไพล์ผ่าน แล้วโยน Cannot read properties of undefined (reading 'name') find ของ Glyph คืน Option และไม่มี ! ให้ข้ามมัน"
       }
     },
     "two-types-same-shape": {
@@ -1008,6 +1206,14 @@
       "page_note": {
         "en": "TypeScript compares object types by shape, so same-shaped types are interchangeable whatever they are called.",
         "tr": "TypeScript เปรียบเทียบ object type ตามรูปร่าง type ที่รูปร่างเหมือนกันจึงใช้แทนกันได้ ไม่ว่าจะชื่ออะไร"
+      },
+      "search_title": {
+        "en": "Same-shape types are interchangeable in TypeScript",
+        "tr": "ชนิดที่รูปร่างเหมือนกันใช้แทนกันได้ใน TypeScript"
+      },
+      "search_description": {
+        "en": "UnverifiedEmail and VerifiedEmail have the same shape, so tsc lets an unverified address receive the invoice. In Glyph two named types are different types.",
+        "tr": "UnverifiedEmail และ VerifiedEmail มีรูปร่างเหมือนกัน tsc จึงให้ที่อยู่ที่ยังไม่ยืนยันได้รับ invoice ใน Glyph ชนิดที่มีชื่อสองตัวเป็นคนละชนิด"
       }
     },
     "type-guard-that-checks-less": {
@@ -1038,6 +1244,14 @@
       "page_note": {
         "en": "TypeScript trusts a <code>x is User</code> function completely, whatever its body actually checks.",
         "tr": "TypeScript เชื่อฟังก์ชัน <code>x is User</code> ทั้งหมด ไม่ว่า body ของมันจะตรวจอะไรจริงๆ"
+      },
+      "search_title": {
+        "en": "TypeScript type guard passes, then undefined crash",
+        "tr": "Type guard ใน TypeScript ผ่าน แล้วพังเพราะ undefined"
+      },
+      "search_description": {
+        "en": "An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph's User.is checks every field.",
+        "tr": "guard แบบ x is User ที่ตรวจ field เดียวปล่อย body ที่ผิดผ่านไป แล้วได้ Cannot read properties of undefined User.is ของ Glyph ตรวจทุก field"
       }
     },
     "typo-in-an-options-object": {
@@ -1068,6 +1282,14 @@
       "page_note": {
         "en": "TypeScript only checks for unknown keys on a literal written directly in the call, not on one built in a variable first.",
         "tr": "TypeScript ตรวจ key ที่ไม่รู้จักเฉพาะใน literal ที่เขียนลงไปในการเรียกโดยตรง ไม่ตรวจ literal ที่สร้างไว้ในตัวแปรก่อน"
+      },
+      "search_title": {
+        "en": "Excess property check misses a typo in a variable",
+        "tr": "Excess property check ไม่เจอคำสะกดผิดในตัวแปร"
+      },
+      "search_description": {
+        "en": "Options built in a variable with timeoutMS misspelled pass tsc, and the default 30000 applies. Glyph refuses the unknown field wherever it is built.",
+        "tr": "options ที่สร้างในตัวแปรโดยสะกด timeoutMS ผิดผ่าน tsc และค่า default 30000 ถูกใช้ Glyph ปฏิเสธ field ที่ไม่รู้จักไม่ว่าจะสร้างที่ไหน"
       }
     },
     "typo-nobody-sees": {
@@ -1098,6 +1320,14 @@
       "page_note": {
         "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
         "tr": "<code>any</code> ปิดการตรวจ type ของทุกอย่างที่มันแตะ และมันลามต่อ: <code>data.usr</code> ก็เป็น <code>any</code> ด้วย Glyph ไม่มี <code>any</code> ตัวตรวจของ Glyph เองปฏิเสธการอ่านนี้ (E0265) เอดิเตอร์และเครื่องมือของเอเจนต์จึงเห็นด้วย และคำแนะนำชี้ไปที่ <code>json.parse&lt;User&gt;</code>"
+      },
+      "search_title": {
+        "en": "res.json() is any, so a field typo goes unchecked",
+        "tr": "res.json() เป็น any คำสะกด field ผิดจึงไม่ถูกตรวจ"
+      },
+      "search_description": {
+        "en": "await res.json() is any, so data.usr.name compiles and throws Cannot read properties of undefined. Glyph has no any, and refuses the read (E0265).",
+        "tr": "await res.json() เป็น any ดังนั้น data.usr.name คอมไพล์ผ่านและโยน Cannot read properties of undefined Glyph ไม่มี any และปฏิเสธการอ่านนั้น (E0265)"
       }
     },
     "unvalidated-boundary-read": {
@@ -1128,6 +1358,14 @@
       "page_note": {
         "en": "Writing <code>const user: User</code> looks like a check and is not one. In Glyph, <code>json.parse&lt;User&gt;(body)</code> checks the body and returns a <code>Result</code> to match on.",
         "tr": "การเขียน <code>const user: User</code> ดูเหมือนการตรวจ แต่ไม่ใช่ ใน Glyph <code>json.parse&lt;User&gt;(body)</code> ตรวจ body และคืนค่าเป็น <code>Result</code> ให้ match ต่อ"
+      },
+      "search_title": {
+        "en": "const user: User = JSON.parse() checks nothing",
+        "tr": "const user: User = JSON.parse() ไม่ได้ตรวจอะไร"
+      },
+      "search_description": {
+        "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
+        "tr": ""
       }
     },
     "unverifiable-parse": {
@@ -1158,6 +1396,14 @@
       "page_note": {
         "en": "Split the wire type from the domain type: parse the fields that can be checked, then build the record around the socket.",
         "tr": "แยก type สำหรับข้อมูลที่รับส่งออกจาก type ของโดเมน: parse field ที่ตรวจได้ แล้วจึงสร้าง record ครอบ socket"
+      },
+      "search_title": {
+        "en": "Type guard says net.Socket but accepts a string",
+        "tr": "Type guard บอกว่าเป็น net.Socket แต่รับ string"
+      },
+      "search_description": {
+        "en": "A hand-written guard checks only that sock exists and calls the value a Conn, so a string passes as a socket. Glyph refuses Conn.parse for a socket field.",
+        "tr": "guard ที่เขียนด้วยมือตรวจแค่ว่ามี sock และเรียกค่านั้นว่า Conn string จึงผ่านเป็น socket ได้ Glyph ปฏิเสธ Conn.parse สำหรับ field ที่เป็น socket"
       }
     },
     "value-outside-the-list": {
@@ -1188,6 +1434,14 @@
       "page_note": {
         "en": "In TypeScript a union like <code>\"active\" | \"banned\"</code> exists only while compiling. At run time nothing stops a third value. Glyph checks it when the data comes in.",
         "tr": "ใน TypeScript union อย่าง <code>\"active\" | \"banned\"</code> มีอยู่แค่ตอนคอมไพล์ ตอนรันไม่มีอะไรห้ามค่าที่สาม Glyph ตรวจมันเมื่อข้อมูลเข้ามา"
+      },
+      "search_title": {
+        "en": "TypeScript string union not checked at run time",
+        "tr": "String union ใน TypeScript ไม่ถูกตรวจตอนรัน"
+      },
+      "search_description": {
+        "en": "An API sends \"deleted\" to a field typed \"active\" | \"banned\", and the code treats it as one of the two. Glyph checks the listed values when data comes in.",
+        "tr": "API ส่ง \"deleted\" มาให้ field ที่มีชนิด \"active\" | \"banned\" และโค้ดถือว่ามันเป็นหนึ่งในสองค่านั้น Glyph ตรวจค่าที่ระบุไว้เมื่อข้อมูลเข้ามา"
       }
     }
   }

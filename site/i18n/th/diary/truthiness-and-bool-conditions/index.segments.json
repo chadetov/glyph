@@ -1,0 +1,314 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/truthiness-and-bool-conditions/index.html",
+  "locale": "th",
+  "source_hash": "f3dad55ccaa873fe",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why Glyph refuses requested || 3 and a stray 0 in JSX · Glyph",
+      "tr": "ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.",
+      "tr": "ใน JavaScript || และ ! ทดสอบความเป็น truthy ค่า 0 จึงกลายเป็นค่า default และ None ผ่านการทดสอบ ทำไม Glyph บังคับให้เป็น bool และสิ่งนี้หมายถึงอะไรใน JSX"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "ไปต่อที่ไหน"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "แนะนำ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "ติดตั้ง Glyph และรันโปรแกรม"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "เริ่มที่นี่"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "บันทึกเรื่องอื่น"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.220.title",
+      "kind": "ns.title",
+      "en": "The 0.1.220 release notes",
+      "tr": "บันทึกรุ่น 0.1.220"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.220.desc",
+      "kind": "ns.desc",
+      "en": "The rule, the migration table and the breaking-change measurement.",
+      "tr": "กฎ ตารางการย้าย และการวัดการเปลี่ยนแปลงที่ breaking"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "บันทึก &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-1dd181a6",
+      "kind": "html",
+      "en": "Why Glyph refuses <code>requested || 3</code> and a stray <code>0</code> in JSX",
+      "tr": "ทำไม Glyph ปฏิเสธ <code>requested || 3</code> และเลข <code>0</code> ที่หลุดใน JSX"
+    },
+    {
+      "id": "h-42a9bfc7",
+      "kind": "html",
+      "en": "In JavaScript, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> take any value and test whether it is truthy. TypeScript keeps that rule. Since 0.1.220, Glyph requires a <code>bool</code> on each side, and since 0.1.224 its checker knows that a comparison gives one. This post covers the bugs that made us do it, the case in JSX where we refuse <code>&amp;&amp;</code> even with a <code>bool</code>, what it broke, and what the checker still cannot see.",
+      "tr": "ใน JavaScript <code>&amp;&amp;</code>, <code>||</code> และ <code>!</code> รับค่าอะไรก็ได้และทดสอบว่ามันเป็น truthy หรือไม่ TypeScript คงกฎนี้ไว้ ตั้งแต่ 0.1.220 Glyph บังคับให้แต่ละข้างเป็น <code>bool</code> และตั้งแต่ 0.1.224 ตัวตรวจของมันรู้ว่าการเปรียบเทียบให้ค่าชนิดนั้น โพสต์นี้เล่าถึงบั๊กที่ทำให้เราทำแบบนี้ กรณีใน JSX ที่เราปฏิเสธ <code>&amp;&amp;</code> แม้จะเป็น <code>bool</code> สิ่งที่มันทำให้พัง และสิ่งที่ตัวตรวจยังมองไม่เห็น"
+    },
+    {
+      "id": "h-742cd672",
+      "kind": "html",
+      "en": "Three bugs TypeScript accepts",
+      "tr": "สามบั๊กที่ TypeScript ยอมรับ"
+    },
+    {
+      "id": "h-fa1b3057",
+      "kind": "html",
+      "en": "Glyph compiles these operators to the same operators in TypeScript, and through 0.1.219 it accepted any operand TypeScript accepts. The first bug is the default that eats a zero. A caller who asks for zero items gets three:",
+      "tr": "Glyph คอมไพล์ operator เหล่านี้เป็น operator เดียวกันใน TypeScript และจนถึง 0.1.219 มันยอมรับ operand ทุกตัวที่ TypeScript ยอมรับ บั๊กแรกคือค่า default ที่กินเลขศูนย์ ผู้เรียกที่ขอศูนย์รายการได้สามรายการ:"
+    },
+    {
+      "id": "h-32470e99",
+      "kind": "html",
+      "en": "0.1.219, glyph check (exit 0)",
+      "tr": "0.1.219, glyph check (exit 0)"
+    },
+    {
+      "id": "h-064af91d",
+      "kind": "html",
+      "en": "0.1.219, glyph run (exit 0)",
+      "tr": "0.1.219, glyph run (exit 0)"
+    },
+    {
+      "id": "h-1012587d",
+      "kind": "html",
+      "en": "<code>tsc --strict</code> passes it, because <code>number || number</code> is a <code>number</code> and nothing about the types is wrong. The mistake is in the value: JavaScript reads <code>0</code> as false, so <code>||</code> replaces it.",
+      "tr": "<code>tsc --strict</code> ให้ผ่าน เพราะ <code>number || number</code> เป็น <code>number</code> และไม่มีอะไรผิดเรื่องชนิด ความผิดอยู่ที่ค่า: JavaScript อ่าน <code>0</code> เป็น false ดังนั้น <code>||</code> จึงแทนที่มัน"
+    },
+    {
+      "id": "h-2f4f42c4",
+      "kind": "html",
+      "en": "The second bug is a test on an object. Glyph's <code>Option</code> is an object at run time, <code>{ tag, value }</code>, and every object is truthy, <code>None</code> included. So <code>!d</code> is false whatever <code>d</code> holds:",
+      "tr": "บั๊กที่สองคือการทดสอบ object <code>Option</code> ของ Glyph เป็น object ตอนรัน <code>{ tag, value }</code> และทุก object เป็น truthy รวมถึง <code>None</code> ดังนั้น <code>!d</code> เป็น false ไม่ว่า <code>d</code> จะเก็บอะไร:"
+    },
+    {
+      "id": "h-a17dfcbc",
+      "kind": "html",
+      "en": "Both lines print <code>false</code>, and under 0.1.219 the program passes <code>check</code> with <code>tsc</code> included. The third bug is the one most React developers have shipped at least once. <code>count &amp;&amp; &lt;span/&gt;</code> is <code>0</code> when the count is zero, and React renders a number:",
+      "tr": "ทั้งสองบรรทัดพิมพ์ <code>false</code> และภายใต้ 0.1.219 โปรแกรมผ่าน <code>check</code> รวมถึง <code>tsc</code> บั๊กที่สามคือบั๊กที่นักพัฒนา React ส่วนใหญ่เคยปล่อยอย่างน้อยหนึ่งครั้ง <code>count &amp;&amp; &lt;span/&gt;</code> เป็น <code>0</code> เมื่อ count เป็นศูนย์ และ React render ตัวเลข:"
+    },
+    {
+      "id": "h-4f40c94a",
+      "kind": "html",
+      "en": "zero.mjs, with react 18 and react-dom 18",
+      "tr": "zero.mjs กับ react 18 และ react-dom 18"
+    },
+    {
+      "id": "h-770a0bdc",
+      "kind": "html",
+      "en": "None of the three is a type error in TypeScript, and none of them can be one without changing what the operators accept. That is the change Glyph made.",
+      "tr": "ทั้งสามไม่ใช่ type error ใน TypeScript และไม่มีตัวไหนเป็นได้ถ้าไม่เปลี่ยนสิ่งที่ operator รับ นั่นคือการเปลี่ยนที่ Glyph ทำ"
+    },
+    {
+      "id": "h-4d88e08f",
+      "kind": "html",
+      "en": "The rule",
+      "tr": "กฎ"
+    },
+    {
+      "id": "h-b4cfd52a",
+      "kind": "html",
+      "en": "From 0.1.220, each operand of <code>&amp;&amp;</code> and <code>||</code>, the operand of <code>!</code>, and the <code>cond</code> of a JSX <code>&lt;if&gt;</code> must be a <code>bool</code>. Anything else is E0264. We could have refused the operand and left it there, but the person reading the error usually meant one specific test, so the help writes it out:",
+      "tr": "ตั้งแต่ 0.1.220 operand แต่ละตัวของ <code>&amp;&amp;</code> และ <code>||</code>, operand ของ <code>!</code> และ <code>cond</code> ของ <code>&lt;if&gt;</code> ใน JSX ต้องเป็น <code>bool</code> อย่างอื่นเป็น E0264 เราปฏิเสธ operand แล้วจบแค่นั้นก็ได้ แต่คนที่อ่าน error มักตั้งใจทดสอบอย่างหนึ่งโดยเฉพาะ help จึงเขียนการทดสอบนั้นออกมาให้:"
+    },
+    {
+      "id": "h-77ecd4b4",
+      "kind": "html",
+      "en": "0.1.220, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.220, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-fd5a024a",
+      "kind": "html",
+      "en": "When <code>||</code> was standing in for a default, the fix is to say the value can be absent. A <code>Nullable&lt;number&gt;</code> with <code>??</code> keeps a <code>0</code> the caller passed:",
+      "tr": "เมื่อ <code>||</code> ทำหน้าที่แทนค่า default วิธีแก้คือบอกว่าค่านั้นอาจไม่มี <code>Nullable&lt;number&gt;</code> กับ <code>??</code> เก็บ <code>0</code> ที่ผู้เรียกส่งมาไว้:"
+    },
+    {
+      "id": "h-749f2be3",
+      "kind": "html",
+      "en": "0.1.220, glyph run (exit 0)",
+      "tr": "0.1.220, glyph run (exit 0)"
+    },
+    {
+      "id": "h-d8b6d2b6",
+      "kind": "html",
+      "en": "The help depends on the operand's type. On an <code>Option</code> it says why the test could never work and writes the <code>match</code>:",
+      "tr": "help ขึ้นกับชนิดของ operand บน <code>Option</code> มันบอกว่าทำไมการทดสอบนี้ไม่มีทางได้ผล และเขียน <code>match</code> ให้:"
+    },
+    {
+      "id": "h-f5b7c5e4",
+      "kind": "html",
+      "en": "discount.glyph, rewritten",
+      "tr": "discount.glyph เขียนใหม่"
+    },
+    {
+      "id": "h-5d8b2f39",
+      "kind": "html",
+      "en": "For a <code>string</code> the help writes <code>s != \"\"</code>, for a <code>bigint</code> <code>b != 0n</code>. A set of string literals that does not include <code>\"\"</code>, such as <code>\"read\" | \"write\"</code>, gets a different message: every value in it is truthy, so the test always passes, and the help asks for the comparison that was meant.",
+      "tr": "สำหรับ <code>string</code> help เขียน <code>s != \"\"</code> สำหรับ <code>bigint</code> เขียน <code>b != 0n</code> ชุดของ string literal ที่ไม่มี <code>\"\"</code> เช่น <code>\"read\" | \"write\"</code> ได้ข้อความอีกแบบ: ทุกค่าในชุดเป็น truthy การทดสอบจึงผ่านเสมอ และ help ขอการเปรียบเทียบที่ตั้งใจไว้"
+    },
+    {
+      "id": "h-ce5f6196",
+      "kind": "html",
+      "en": "Conditional rendering, and the case we refuse anyway",
+      "tr": "Conditional rendering และกรณีที่เราปฏิเสธอยู่ดี"
+    },
+    {
+      "id": "h-26a0b416",
+      "kind": "html",
+      "en": "The rule covers JSX children. Here is the stray <code>0</code> from above, written in Glyph:",
+      "tr": "กฎนี้ครอบคลุม child ของ JSX นี่คือเลข <code>0</code> ที่หลุดจากด้านบน เขียนด้วย Glyph:"
+    },
+    {
+      "id": "h-5d574696",
+      "kind": "html",
+      "en": "The obvious version of the rule stops there: refuse <code>{n &amp;&amp; ...}</code> when <code>n</code> is not a <code>bool</code>, and let <code>{flag &amp;&amp; ...}</code> through, since a <code>bool</code> cannot render as <code>0</code>. We turned that down. Glyph already had a way to render conditionally, the <code>&lt;if&gt;</code> element, and allowing <code>&amp;&amp;</code> for booleans would leave two spellings for the same thing. With two, a search for <code>&lt;if</code> finds only some of a component's conditional rendering. Finding every place that does a thing is one of the properties the language is built around. So a child written with <code>&amp;&amp;</code> is refused whatever its condition is:",
+      "tr": "กฎแบบที่เห็นได้ชัดจะหยุดแค่นั้น: ปฏิเสธ <code>{n &amp;&amp; ...}</code> เมื่อ <code>n</code> ไม่ใช่ <code>bool</code> และให้ <code>{flag &amp;&amp; ...}</code> ผ่าน เพราะ <code>bool</code> render เป็น <code>0</code> ไม่ได้ เราปฏิเสธแบบนั้น Glyph มีวิธี render แบบมีเงื่อนไขอยู่แล้ว คือ element <code>&lt;if&gt;</code> และการอนุญาต <code>&amp;&amp;</code> กับ boolean จะทำให้มีสองวิธีเขียนสำหรับสิ่งเดียวกัน เมื่อมีสองวิธี การค้นหา <code>&lt;if</code> จะเจอ conditional rendering ของ component แค่บางส่วน การหาทุกจุดที่ทำสิ่งหนึ่งได้เป็นคุณสมบัติหนึ่งที่ภาษานี้สร้างขึ้นมารอบๆ child ที่เขียนด้วย <code>&amp;&amp;</code> จึงถูกปฏิเสธไม่ว่าเงื่อนไขจะเป็นอะไร:"
+    },
+    {
+      "id": "h-47e54513",
+      "kind": "html",
+      "en": "The value is not wrong here, and the message does not say it is; it names the one spelling. Inside an attribute value, such as <code>disabled={a &amp;&amp; b}</code>, <code>&amp;&amp;</code> is an ordinary operator and only its operands are judged. The rewritten <code>Unread</code> passes both checks under 0.1.220:",
+      "tr": "ค่าตรงนี้ไม่ผิด และข้อความก็ไม่ได้บอกว่าผิด มันระบุวิธีเขียนแบบเดียวที่ใช้ได้ ภายในค่าของ attribute เช่น <code>disabled={a &amp;&amp; b}</code> <code>&amp;&amp;</code> เป็น operator ธรรมดา และตัดสินแค่ operand ของมัน <code>Unread</code> ที่เขียนใหม่ผ่านการตรวจทั้งสองแบบภายใต้ 0.1.220:"
+    },
+    {
+      "id": "h-2e2c7964",
+      "kind": "html",
+      "en": "unread.glyph, rewritten",
+      "tr": "unread.glyph เขียนใหม่"
+    },
+    {
+      "id": "h-daef3d90",
+      "kind": "html",
+      "en": "A comparison has to be a <code>bool</code> too",
+      "tr": "การเปรียบเทียบก็ต้องเป็น <code>bool</code> ด้วย"
+    },
+    {
+      "id": "h-bd403e36",
+      "kind": "html",
+      "en": "The rule in 0.1.220 had a hole it did not make worse but did not close. Glyph's checker gave no type to the result of <code>==</code>, <code>&lt;</code> and the other comparisons. As an operand of <code>&amp;&amp;</code> that was harmless, since a comparison is a boolean at run time. Anywhere else, it meant the checker had nothing to compare against, and only <code>tsc</code> noticed a misuse:",
+      "tr": "กฎใน 0.1.220 มีช่องโหว่ที่มันไม่ได้ทำให้แย่ลงแต่ก็ไม่ได้ปิด ตัวตรวจของ Glyph ไม่ได้ให้ชนิดกับผลของ <code>==</code>, <code>&lt;</code> และการเปรียบเทียบอื่น ในฐานะ operand ของ <code>&amp;&amp;</code> นั่นไม่เป็นอันตราย เพราะการเปรียบเทียบเป็น boolean ตอนรัน ในที่อื่น มันหมายความว่าตัวตรวจไม่มีอะไรให้เทียบ และมีแค่ <code>tsc</code> ที่สังเกตเห็นการใช้ผิด:"
+    },
+    {
+      "id": "h-2ac58625",
+      "kind": "html",
+      "en": "0.1.223, glyph check (exit 1)",
+      "tr": "0.1.223, glyph check (exit 1)"
+    },
+    {
+      "id": "h-14ed878e",
+      "kind": "html",
+      "en": "That is from a full <code>check</code>. Under <code>check --no-tsc</code>, which is also what the editor runs, 0.1.223 printed <code>no diagnostics</code> and exited 0. 0.1.224 types every comparison and every <code>!</code> as <code>bool</code>, and the same file is refused by Glyph's own checker:",
+      "tr": "นั่นมาจาก <code>check</code> เต็ม ภายใต้ <code>check --no-tsc</code> ซึ่งเป็นสิ่งที่ editor รันด้วย 0.1.223 พิมพ์ <code>no diagnostics</code> และจบด้วย exit 0 0.1.224 กำหนดชนิดให้ทุกการเปรียบเทียบและทุก <code>!</code> เป็น <code>bool</code> และไฟล์เดียวกันถูกปฏิเสธโดยตัวตรวจของ Glyph เอง:"
+    },
+    {
+      "id": "h-eaa31811",
+      "kind": "html",
+      "en": "0.1.224, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.224, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-ea535d4a",
+      "kind": "html",
+      "en": "The second error depends on 0.1.223, which gave <code>bool</code> the members TypeScript's library declares for a JavaScript boolean, so a member it lacks is E0210 and the near miss is suggested.",
+      "tr": "error ที่สองอาศัย 0.1.223 ซึ่งให้ <code>bool</code> มี member ที่ไลบรารีของ TypeScript ประกาศไว้สำหรับ boolean ของ JavaScript member ที่ไม่มีจึงเป็น E0210 และมีการเสนอชื่อที่ใกล้เคียง"
+    },
+    {
+      "id": "h-2a9fc8f3",
+      "kind": "html",
+      "en": "The harder question was the result of <code>&amp;&amp;</code> and <code>||</code>. The simple answer is <code>bool</code>, always, and we turned it down after trying it. <code>requested || 3</code> is already two E0264s, and it is a <code>number</code> at run time. Typed as <code>bool</code>, it drew a third error as well, \"expected <code>number</code>, found <code>bool</code>\": the same mistake reported twice, the second time in terms of a type the program never had. So <code>a &amp;&amp; b</code> and <code>a || b</code> are a <code>bool</code> only when both operands are, and otherwise the result is left undecided. 0.1.224 still reports exactly the two E0264s on <code>price.glyph</code>.",
+      "tr": "คำถามที่ยากกว่าคือผลของ <code>&amp;&amp;</code> และ <code>||</code> คำตอบง่ายๆ คือ <code>bool</code> เสมอ และเราปฏิเสธมันหลังจากลองแล้ว <code>requested || 3</code> เป็น E0264 สองตัวอยู่แล้ว และเป็น <code>number</code> ตอนรัน เมื่อกำหนดชนิดเป็น <code>bool</code> มันได้ error ที่สามด้วย \"expected <code>number</code>, found <code>bool</code>\": ความผิดเดียวกันถูกรายงานสองครั้ง ครั้งที่สองในรูปของชนิดที่โปรแกรมไม่เคยมี ดังนั้น <code>a &amp;&amp; b</code> และ <code>a || b</code> เป็น <code>bool</code> ก็ต่อเมื่อ operand ทั้งสองเป็น ไม่อย่างนั้นผลจะไม่ถูกกำหนด 0.1.224 ยังรายงาน E0264 สองตัวพอดีบน <code>price.glyph</code>"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "ต้นทุน"
+    },
+    {
+      "id": "h-185dd9a8",
+      "kind": "html",
+      "en": "0.1.220 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. TypeScript accepts every program this rule refuses, so a build that was green under 0.1.219 can go red on upgrade. <code>price.glyph</code> shows it, exit 0 under both modes of 0.1.219 and exit 1 under both modes of 0.1.220. The release notes record a run over the 404 test programs the project keeps for this kind of measurement: two changed, and both are test programs for this exact bug. None of the 32 example applications changed. The migration is the help text, and the 0.1.220 notes have a table of it by operand type.",
+      "tr": "0.1.220 ถูกระบุเป็น Breaking ทั้งภายใต้ <code>check --no-tsc</code> และ <code>check</code> เต็ม TypeScript ยอมรับทุกโปรแกรมที่กฎนี้ปฏิเสธ build ที่เขียวภายใต้ 0.1.219 จึงแดงได้เมื่ออัปเกรด <code>price.glyph</code> แสดงให้เห็น: exit 0 ทั้งสองโหมดของ 0.1.219 และ exit 1 ทั้งสองโหมดของ 0.1.220 บันทึกรุ่นบันทึกการรันกับโปรแกรมทดสอบ 404 ตัวที่โปรเจกต์เก็บไว้สำหรับการวัดแบบนี้: สองตัวเปลี่ยน และทั้งสองเป็นโปรแกรมทดสอบของบั๊กนี้โดยตรง แอปพลิเคชันตัวอย่าง 32 ตัวไม่มีตัวไหนเปลี่ยน การย้ายคือข้อความ help และบันทึกของ 0.1.220 มีตารางของมันแยกตามชนิดของ operand"
+    },
+    {
+      "id": "h-a7c8b890",
+      "kind": "html",
+      "en": "0.1.224 is marked Breaking under <code>--no-tsc</code> only. Every refusal it adds is one <code>tsc</code> already made at the same expression: <code>cmp.glyph</code> exits 0 under 0.1.223's <code>check --no-tsc</code> and 1 under 0.1.224's, and exits 1 under full <code>check</code> on both. 0.1.223 is marked Breaking as well, for the <code>bool</code> members above and for a member read on an unbounded type parameter; its notes list which of those refusals are TypeScript's and which one is Glyph's own.",
+      "tr": "0.1.224 ถูกระบุเป็น Breaking ภายใต้ <code>--no-tsc</code> เท่านั้น ทุกการปฏิเสธที่มันเพิ่มเป็นสิ่งที่ <code>tsc</code> ปฏิเสธอยู่แล้วที่ expression เดียวกัน: <code>cmp.glyph</code> จบด้วย exit 0 ภายใต้ <code>check --no-tsc</code> ของ 0.1.223 และ 1 ภายใต้ของ 0.1.224 และจบด้วย exit 1 ภายใต้ <code>check</code> เต็มทั้งสองรุ่น 0.1.223 ก็ถูกระบุเป็น Breaking เช่นกัน จาก member ของ <code>bool</code> ข้างต้น และจากการอ่าน member บน type parameter ที่ไม่มีขอบเขต บันทึกของมันแสดงว่าการปฏิเสธไหนเป็นของ TypeScript และอันไหนเป็นของ Glyph เอง"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "สิ่งที่ยังเปิดอยู่"
+    },
+    {
+      "id": "h-99f96ad2",
+      "kind": "html",
+      "en": "An operand the checker cannot type is not judged. That covers a value from an npm package, which a full <code>check</code> hands to <code>tsc</code>, and the result of arithmetic, which Glyph's checker does not type yet. So the JavaScript idiom for an even number still compiles, under 0.1.229, with <code>tsc</code> or without:",
+      "tr": "operand ที่ตัวตรวจกำหนดชนิดไม่ได้จะไม่ถูกตัดสิน ซึ่งครอบคลุมค่าจาก npm package ที่ <code>check</code> เต็มส่งต่อให้ <code>tsc</code> และผลของการคำนวณเลข ที่ตัวตรวจของ Glyph ยังไม่กำหนดชนิด idiom ของ JavaScript สำหรับเลขคู่จึงยังคอมไพล์ผ่านภายใต้ 0.1.229 ไม่ว่าจะมี <code>tsc</code> หรือไม่:"
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-0a422d6b",
+      "kind": "html",
+      "en": "For an integer it gives the right answer. But it is the shape the rule exists to spell out, as <code>n % 2 == 0</code>, and a <code>let rest = n % 2</code> followed by <code>!rest</code> passes as well. Typing arithmetic is scheduled in the release roadmap. Once the checker knows that <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any other.",
+      "tr": "สำหรับจำนวนเต็มมันให้คำตอบที่ถูก แต่มันเป็นรูปแบบที่กฎนี้มีไว้ให้เขียนออกมาชัดๆ เป็น <code>n % 2 == 0</code> และ <code>let rest = n % 2</code> ตามด้วย <code>!rest</code> ก็ผ่านเช่นกัน การกำหนดชนิดให้การคำนวณเลขอยู่ในตารางของ release roadmap เมื่อตัวตรวจรู้ว่า <code>n % 2</code> เป็น <code>number</code> กฎเรื่อง operand จะใช้กับมันเหมือนตัวอื่น"
+    },
+    {
+      "id": "h-1ae2027b",
+      "kind": "html",
+      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> and <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
+      "tr": "ตัวกฎและข้อยกเว้นคือ D99 ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">สเปก</a> และ E0264 อยู่ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">คู่มือ error</a> บันทึกรุ่นของ <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> และ <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 ตัวอย่าง JSX รันกับ <code>@types/react</code> 18.3.32"
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/react-not-yet/index.html",
+  "locale": "th",
+  "source_hash": "4d55e07e71b04416",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "What doesn't Glyph do for React yet? · Glyph",
+      "tr": "Glyph ยังทำอะไรกับ React ไม่ได้บ้าง? · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.",
+      "tr": "รูปแบบของ React ที่ Glyph ยังไม่รองรับ หนึ่งแถวต่อหนึ่งหมายเลข gap พร้อมสิ่งที่เขียนแทนได้ในระหว่างนี้ แต่ละแถวถูกลบออกในรุ่นที่ปิด gap นั้น"
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; ก่อนหน้า"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Does it work with React: components, hooks, and Context?",
+      "tr": "ใช้กับ React ได้ไหม: component, hook และ Context?"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "ถัดไป &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "How do I share mutable state between functions?",
+      "tr": "จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?"
+    },
+    {
+      "id": "h-0b06e9df",
+      "kind": "html",
+      "en": "14 &middot; React: not yet",
+      "tr": "14 &middot; React: ยังไม่รองรับ"
+    },
+    {
+      "id": "h-5ae77794",
+      "kind": "html",
+      "en": "What doesn't Glyph do for React yet?",
+      "tr": "Glyph ยังทำอะไรกับ React ไม่ได้บ้าง?"
+    },
+    {
+      "id": "h-7127cebc",
+      "kind": "html",
+      "en": "The rows below. Several of them come down to one fact: outside the hooks and <code>createContext</code>, which it models for <code>@types/react</code> 18 and 19, Glyph's own checker does not type what comes from React, so <code>tsc</code> catches those mistakes in a full build while the editor and <code>check --no-tsc</code> do not. A few patterns need a different spelling, Fast Refresh does not work yet, and two features are not planned. Every row has a gap number, and the release that closes a gap removes its row.",
+      "tr": "ตามแถวด้านล่าง หลายแถวมาจากข้อเท็จจริงเดียว: นอกจาก hook และ <code>createContext</code> ซึ่ง Glyph จำลองไว้สำหรับ <code>@types/react</code> 18 และ 19 แล้ว ตัวตรวจของ Glyph เองไม่ได้กำหนดชนิดให้สิ่งที่มาจาก React ความผิดพลาดเหล่านั้น <code>tsc</code> จึงจับได้ตอน build เต็ม แต่ editor และ <code>check --no-tsc</code> จับไม่ได้ บางรูปแบบต้องเขียนอีกแบบ Fast Refresh ยังใช้ไม่ได้ และมีสองฟีเจอร์ที่ไม่มีแผนจะทำ ทุกแถวมีหมายเลข gap และรุ่นที่ปิด gap จะลบแถวของมันออก"
+    },
+    {
+      "id": "a-92dc7c75",
+      "kind": "attr:aria-label",
+      "en": "On this page",
+      "tr": "ในหน้านี้"
+    },
+    {
+      "id": "h-b5658fc8",
+      "kind": "html",
+      "en": "On this page",
+      "tr": "ในหน้านี้"
+    },
+    {
+      "id": "h-6395f941",
+      "kind": "html",
+      "en": "<a href=\"#the-list\">The list</a>",
+      "tr": "<a href=\"#the-list\">รายการ</a>"
+    },
+    {
+      "id": "h-9fdeb84a",
+      "kind": "html",
+      "en": "<a href=\"#the-spellings-that-work\">The spellings that work</a>",
+      "tr": "<a href=\"#the-spellings-that-work\">วิธีเขียนที่ใช้ได้</a>"
+    },
+    {
+      "id": "h-22909751",
+      "kind": "html",
+      "en": "<a href=\"#how-the-list-is-kept\">How the list is kept</a>",
+      "tr": "<a href=\"#how-the-list-is-kept\">การดูแลรายการนี้</a>"
+    },
+    {
+      "id": "h-f4560333",
+      "kind": "html",
+      "en": "<a href=\"#where-it-stands\">Where it stands</a>",
+      "tr": "<a href=\"#where-it-stands\">สถานะตอนนี้</a>"
+    },
+    {
+      "id": "h-840178c4",
+      "kind": "html",
+      "en": "The list",
+      "tr": "รายการ"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "ลิงก์มายังหัวข้อนี้"
+    },
+    {
+      "id": "h-1189065c",
+      "kind": "html",
+      "en": "Each row was reproduced against the published compiler in a project with React 18 and <code>@types/react</code> 18. The gap entries hold the exact programs.",
+      "tr": "ทุกแถวทำซ้ำกับคอมไพเลอร์ที่เผยแพร่แล้ว ในโปรเจกต์ที่ใช้ React 18 และ <code>@types/react</code> 18 รายการ gap เก็บโปรแกรมที่ใช้ทดสอบไว้ครบ"
+    },
+    {
+      "id": "h-f8cf83a7",
+      "kind": "html",
+      "en": "What",
+      "tr": "อะไร"
+    },
+    {
+      "id": "h-2b065c7c",
+      "kind": "html",
+      "en": "Today",
+      "tr": "ตอนนี้"
+    },
+    {
+      "id": "h-22da70ec",
+      "kind": "html",
+      "en": "Meanwhile",
+      "tr": "ระหว่างนี้"
+    },
+    {
+      "id": "h-cb129306",
+      "kind": "html",
+      "en": "Gap",
+      "tr": "Gap"
+    },
+    {
+      "id": "h-f4c1b0ac",
+      "kind": "html",
+      "en": "forwardRef",
+      "tr": "forwardRef"
+    },
+    {
+      "id": "h-449bcd01",
+      "kind": "html",
+      "en": "<code>ref</code> on a <code>component</code> is E0210, which matches React 18. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> compiles, but only <code>tsc</code> checks the props of the component it returns.",
+      "tr": "<code>ref</code> บน <code>component</code> เป็น E0210 ซึ่งตรงกับ React 18 <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> คอมไพล์ผ่าน แต่มีแค่ <code>tsc</code> ที่ตรวจ props ของ component ที่มันคืนมา"
+    },
+    {
+      "id": "h-162f89ad",
+      "kind": "html",
+      "en": "Use <code>forwardRef</code> and rely on the full check for its props.",
+      "tr": "ใช้ <code>forwardRef</code> และให้การตรวจเต็มตรวจ props ของมัน"
+    },
+    {
+      "id": "h-c55395ec",
+      "kind": "html",
+      "en": "Context and custom hooks",
+      "tr": "Context และ custom hook"
+    },
+    {
+      "id": "h-1bcd4b02",
+      "kind": "html",
+      "en": "<code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> and <code>useContext</code> are typed by Glyph's checker. Under <code>@types/react</code> 18, a context rendered as itself, <code>&lt;Theme value=\"dark\"&gt;</code>, which only 19 allows, is caught by <code>tsc</code> only. <code>Theme.Consumer</code>'s render function is checked by <code>tsc</code> only. A custom hook cannot write <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> as its return type, because Glyph has no tuple type.",
+      "tr": "ตัวตรวจของ Glyph กำหนดชนิดให้ <code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> และ <code>useContext</code> ภายใต้ <code>@types/react</code> 18 context ที่ render เป็นตัวมันเอง <code>&lt;Theme value=\"dark\"&gt;</code> ซึ่งมีแค่ 19 ที่อนุญาต ถูกจับโดย <code>tsc</code> เท่านั้น render function ของ <code>Theme.Consumer</code> ถูกตรวจโดย <code>tsc</code> เท่านั้น custom hook เขียน <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> เป็นชนิดที่คืนค่าไม่ได้ เพราะ Glyph ไม่มีชนิด tuple"
+    },
+    {
+      "id": "h-e6dae375",
+      "kind": "html",
+      "en": "Write <code>&lt;Theme.Provider&gt;</code> and read with <code>useContext</code>. Return a record from a custom hook, <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>.",
+      "tr": "เขียน <code>&lt;Theme.Provider&gt;</code> และอ่านด้วย <code>useContext</code> ให้ custom hook คืน record <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>"
+    },
+    {
+      "id": "h-0fef9944",
+      "kind": "html",
+      "en": "Other hooks",
+      "tr": "hook อื่นๆ"
+    },
+    {
+      "id": "h-c9daf2ed",
+      "kind": "html",
+      "en": "Glyph's checker types thirteen of React's hooks under <code>@types/react</code> 18 and 19, <code>useContext</code>, <code>useId</code> and <code>useTransition</code> among them. <code>useDebugValue</code>, <code>useInsertionEffect</code> and 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> are typed by <code>tsc</code> only, though Glyph holds them to the order of hooks (E0262). A hook's pair passed where <code>Array&lt;number&gt;</code> is declared is caught by <code>tsc</code> only.",
+      "tr": "ตัวตรวจของ Glyph กำหนดชนิดให้ hook ของ React สิบสามตัวภายใต้ <code>@types/react</code> 18 และ 19 รวมถึง <code>useContext</code>, <code>useId</code> และ <code>useTransition</code> ส่วน <code>useDebugValue</code>, <code>useInsertionEffect</code> และ <code>useActionState</code>, <code>useOptimistic</code> และ <code>useEffectEvent</code> ของ 19 ถูกกำหนดชนิดโดย <code>tsc</code> เท่านั้น แต่ Glyph ยังบังคับลำดับการเรียก hook กับพวกมัน (E0262) คู่ค่าของ hook ที่ส่งไปยังที่ประกาศเป็น <code>Array&lt;number&gt;</code> ถูกจับโดย <code>tsc</code> เท่านั้น"
+    },
+    {
+      "id": "h-34e21429",
+      "kind": "html",
+      "en": "Call them as in TypeScript; the full check covers them. Destructure a pair rather than passing it on.",
+      "tr": "เรียกใช้เหมือนใน TypeScript การตรวจเต็มครอบคลุมพวกมัน destructure คู่ค่าออกมาแทนการส่งต่อทั้งคู่"
+    },
+    {
+      "id": "h-9f0f09ca",
+      "kind": "html",
+      "en": "Fast Refresh",
+      "tr": "Fast Refresh"
+    },
+    {
+      "id": "h-2f1dfc3b",
+      "kind": "html",
+      "en": "Saving a <code>.glyph</code> file under <code>glyph build --watch</code> beside a Vite dev server reloads the page, and component state is lost, even with <code>@vitejs/plugin-react</code>. Watch mode now rewrites only the module you changed, but an emitted module does not import React's JSX runtime, which the plugin needs before it hot-swaps a <code>.ts</code> file, so that one change still reloads the page.",
+      "tr": "การบันทึกไฟล์ <code>.glyph</code> ภายใต้ <code>glyph build --watch</code> ข้าง dev server ของ Vite ทำให้หน้าโหลดใหม่ และ state ของ component หายไป แม้ใช้ <code>@vitejs/plugin-react</code> ตอนนี้ watch mode เขียนใหม่เฉพาะ module ที่คุณแก้ แต่ module ที่ emit ออกมาไม่ได้ import JSX runtime ของ React ซึ่ง plugin ต้องการก่อนจะ hot-swap ไฟล์ <code>.ts</code> การแก้ครั้งนั้นจึงยังทำให้หน้าโหลดใหม่"
+    },
+    {
+      "id": "h-11fb8799",
+      "kind": "html",
+      "en": "Expect a full reload on each save. <code>vite build</code> is not affected.",
+      "tr": "หน้าจะโหลดใหม่ทั้งหมดทุกครั้งที่บันทึก <code>vite build</code> ไม่ได้รับผลกระทบ"
+    },
+    {
+      "id": "h-ee508187",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a> (its fix files it as G609)",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a> (การแก้ของมันบันทึกเป็น G609)"
+    },
+    {
+      "id": "h-0b1190df",
+      "kind": "html",
+      "en": "Class components",
+      "tr": "Class component"
+    },
+    {
+      "id": "h-dd703a42",
+      "kind": "html",
+      "en": "Not planned. Glyph has no classes, so <code>class Old extends Component</code> is E0003.",
+      "tr": "ไม่มีแผน Glyph ไม่มี class ดังนั้น <code>class Old extends Component</code> เป็น E0003"
+    },
+    {
+      "id": "h-dd0af329",
+      "kind": "html",
+      "en": "Write function components. A class component from npm still renders: <code>react-error-boundary</code>'s <code>ErrorBoundary</code> passes a full check as an element, and covers error boundaries, which React only offers as a class.",
+      "tr": "เขียน function component class component จาก npm ยัง render ได้: <code>ErrorBoundary</code> ของ <code>react-error-boundary</code> ผ่านการตรวจเต็มในฐานะ element และครอบคลุม error boundary ซึ่ง React มีให้แค่ในรูป class"
+    },
+    {
+      "id": "h-4d0f3e3b",
+      "kind": "html",
+      "en": "Server components",
+      "tr": "Server component"
+    },
+    {
+      "id": "h-db51ab39",
+      "kind": "html",
+      "en": "Not planned before 1.0. A module cannot start with <code>\"use client\"</code> (E0003), and a component cannot be <code>async</code> (E0002).",
+      "tr": "ไม่มีแผนก่อน 1.0 module เริ่มต้นด้วย <code>\"use client\"</code> ไม่ได้ (E0003) และ component เป็น <code>async</code> ไม่ได้ (E0002)"
+    },
+    {
+      "id": "h-956027ea",
+      "kind": "html",
+      "en": "Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as <a href=\"/answers/embedding/\">the embedding answer</a> describes.",
+      "tr": "เก็บไฟล์ที่ต้องมี directive ไว้เป็น TypeScript แล้ว import Glyph ที่ emit ออกมาจากไฟล์เหล่านั้น ตามที่<a href=\"/answers/embedding/\">คำตอบเรื่องการฝัง</a>อธิบาย"
+    },
+    {
+      "id": "h-9430d18a",
+      "kind": "html",
+      "en": "A <code>key</code> inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, <code>tsc</code> refuses the <code>key</code> instead, as TS2769, on a component; on a DOM element such as <code>&lt;li&gt;</code> nothing refuses it, and React's development build warns about it at run time. Either way, write <code>key={...}</code> as its own attribute.",
+      "tr": "<code>key</code> ใน spread เป็น E0211 เมื่อตัวตรวจของ Glyph กำหนดชนิดให้ spread ได้ เมื่อ spread เป็นค่าจาก npm ที่มันกำหนดชนิดไม่ได้ <code>tsc</code> จะปฏิเสธ <code>key</code> แทนในรูป TS2769 บน component บน DOM element อย่าง <code>&lt;li&gt;</code> ไม่มีอะไรปฏิเสธ และ development build ของ React เตือนตอนรัน ไม่ว่ากรณีไหน ให้เขียน <code>key={...}</code> เป็น attribute แยก"
+    },
+    {
+      "id": "h-993189ea",
+      "kind": "html",
+      "en": "The spellings that work",
+      "tr": "วิธีเขียนที่ใช้ได้"
+    },
+    {
+      "id": "h-676070c2",
+      "kind": "html",
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
+      "tr": "สามวิธีเขียนใน module เดียว: <code>children</code> แบบ optional, effect ที่ระบุ <code>-&gt; void</code> และ callback ref มันผ่าน <code>glyph check</code> พร้อม <code>tsc --strict</code> กับ React 18 และ build ของเว็บไซต์คอมไพล์มันซ้ำทุกครั้ง"
+    },
+    {
+      "id": "h-48de2ea1",
+      "kind": "html",
+      "en": "The element in the callback takes its type from the tag, <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code>, which <code>tsc</code> reads as <code>HTMLInputElement | null</code>; that is why it goes through <code>nullable.to_option</code> before <code>focus()</code>. Glyph's checker does not type an element's members, so a misspelled method there is a <code>tsc</code> error.",
+      "tr": "element ใน callback ได้ชนิดจาก tag คือ <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code> ซึ่ง <code>tsc</code> อ่านเป็น <code>HTMLInputElement | null</code> จึงต้องผ่าน <code>nullable.to_option</code> ก่อน <code>focus()</code> ตัวตรวจของ Glyph ไม่ได้กำหนดชนิดให้ member ของ element method ที่สะกดผิดตรงนั้นจึงเป็น error ของ <code>tsc</code>"
+    },
+    {
+      "id": "h-a3942335",
+      "kind": "html",
+      "en": "How the list is kept",
+      "tr": "การดูแลรายการนี้"
+    },
+    {
+      "id": "h-e5d2596e",
+      "kind": "html",
+      "en": "A row leaves this page in the same pull request that closes its gap, so the page does not outlive the problem. The plan for each open row is in <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">the release roadmap</a>, and what works today is on <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "แถวหนึ่งออกจากหน้านี้ใน pull request เดียวกับที่ปิด gap ของมัน หน้านี้จึงไม่อยู่นานกว่าปัญหา แผนของแต่ละแถวที่ยังเปิดอยู่อยู่ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">roadmap ของรุ่น</a> และสิ่งที่ใช้ได้วันนี้อยู่ใน<a href=\"/answers/react/\">คำตอบเรื่อง React</a>"
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "สถานะตอนนี้"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "ใช้ได้วันนี้"
+    },
+    {
+      "id": "h-ca4345ca",
+      "kind": "html",
+      "en": "Components, JSX, React's hooks imported by name, Context and prop spread, with <code>tsc</code> checking everything React declares. See <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "Component, JSX, hook ของ React ที่ import ตามชื่อ, Context และ prop spread โดย <code>tsc</code> ตรวจทุกอย่างที่ React ประกาศ ดู<a href=\"/answers/react/\">คำตอบเรื่อง React</a>"
+    },
+    {
+      "id": "h-b672cd76",
+      "kind": "html",
+      "en": "React 18 and React 19 both build.",
+      "tr": "ทั้ง React 18 และ React 19 build ได้"
+    },
+    {
+      "id": "h-b63a305d",
+      "kind": "html",
+      "en": "On the way",
+      "tr": "กำลังมา"
+    },
+    {
+      "id": "h-bd91944c",
+      "kind": "html",
+      "en": "A Vite plugin with Fast Refresh (G638).",
+      "tr": "Vite plugin ที่มี Fast Refresh (G638)"
+    },
+    {
+      "id": "h-18c98156",
+      "kind": "html",
+      "en": "Not planned: class components (G639), and server components before 1.0 (G640).",
+      "tr": "ไม่มีแผน: class component (G639) และ server component ก่อน 1.0 (G640)"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ Under each example are two verdicts: Glyph's own (`glyph check --no-tsc`), and
 `tsc`'s. When Glyph refuses a program, full `check` stops before `tsc` runs,
 so for those programs `tsc`'s verdict comes from the same program written as
 TypeScript and checked with `tsc --strict` (6.0.3). The verdicts were measured
-on 0.1.230.
+on 0.1.231.
 
 ## Where the binder lives
 
@@ -29,6 +29,7 @@ All of it is in `glyph-compiler/crates/glyph-typechecker/src/assign.rs`:
 | the literal join | `join_literal_candidates` |
 | an omitted lambda parameter | `walk_contextual_args`, `without_omitted_params` |
 | an array's own `concat` | `array_concat_elem`, `concat_arg_expected` |
+| an array or a map where a `Nullable` is declared | `array_or_map_under_nullable`, with the `Nullable` arm of `bind_candidates` |
 | a declared result reaching the arguments | `register_result_context`, `generic_slot_context`, `note_type_parameter_return` |
 | widening | `takes_written_literals`, `bound_admits_primitive`, `widen_written_literal_call`, `widen_fresh_literals`, `widen_unannotated_const`, `widen_fresh`, `widen_literals` |
 | a lambda's return | `lambda_return_ty`, `lambda_returned_exprs`, `judge_disjoint_returns` |
@@ -44,8 +45,13 @@ and then chooses the binding from all of them at once, as `tsc` chooses it
 (D92). A candidate is covariant when it comes from the argument itself, an
 element of `Array<T>` or `Option<T>`, or a callback's return. It is
 contravariant when it comes from a parameter of a function-typed parameter.
-A plain value in a `Nullable<T>` slot and a field of a record-alias slot
-(`Box<T>`) give no candidate yet (G680, G724).
+A `Nullable<T>` slot collects the whole value, at any depth and at that
+position's variance: a `Nullable<X>` gives `X`, any other decided type gives
+itself (an array, a map, `unknown` and a written literal included, never an
+element), and an undecided one leaves `T` undecided (rule 3). That is how
+`tsc` infers to `T | null`: it matches `null` first and infers the rest to
+the naked `T` (D92, G680, G738). A field of a record-alias slot (`Box<T>`)
+gives no candidate yet (G724).
 
 The choice goes in this order:
 
@@ -77,6 +83,51 @@ The choice goes in this order:
      (G659, G726).
 
 The binding is then compared with the bound, if there is one (D72).
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+fn g<T>(p0: Nullable<T>, p1: T) -> T {
+  return p1
+}
+
+fn n1<T>(p0: Nullable<T>) -> T {
+  return n1(p0)
+}
+
+pub fn first(s: string, m: Mode) -> string {
+  return g(s, m)
+}
+
+pub fn whole(xs: Array<string>) -> Array<string> {
+  let b: Array<string> = n1(xs)
+  return b
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. `g(s, m)` binds `T` to `string`, the common
+supertype of `string` and `Mode`, and `n1(xs)` binds the whole
+`Array<string>`. Before 0.1.231 the first was E0211 "expected
+`Nullable<Mode>`, found `string`", and the second bound the element.
+A slot that binds is a slot whose argument is judged:
+
+```glyph expect-error E0204
+module main
+
+fn n1<T>(p0: Nullable<T>) -> T {
+  return n1(p0)
+}
+
+pub fn count(s: string) -> number {
+  let k: number = n1(s)
+  return k
+}
+```
+
+Glyph: E0204, "expected `number`, found `string`". `tsc`: TS2322. On 0.1.230
+the slot bound nothing and Glyph was silent.
 
 ```glyph
 module main
@@ -371,6 +422,60 @@ pub fn join(u: Array<unknown>, la: LooseArr) -> Array<string> {
 
 Glyph: E0204, "expected `Array<string>`, found `Array<unknown>`". `tsc`:
 TS2322, with `unknown[]`.
+
+Under a bound, an undecided callback parameter is also `tsc`'s fallback.
+When the covariant choice fails the bound, `tsc` falls back to the
+contravariant inference, and where every contravariant candidate is
+undecided that is its `any`, which any bound takes. Glyph leaves the
+parameter undecided and refuses nothing at the call (D92, D72, G745):
+
+```glyph
+module main
+
+import std/nullable
+
+type Mode = "a" | "b"
+type Rec = { name: string, }
+type Loose = extern_ts("any")
+
+fn g<T: Mode>(p0: fn(T) -> void, p1: T, p2: T) -> Nullable<T> {
+  return nullable.of(p1)
+}
+
+pub fn call(r: Rec, u: unknown) -> number {
+  let k = g(fn(x: Loose) { }, r, u)
+  return 1
+}
+```
+
+Glyph: exit 0, and the call is `Nullable<?>`. `tsc`: accepts. Before
+0.1.231 Glyph refused it with E0211, "expected `Mode`, found `Rec`". A
+decided callback parameter, `fn(x: Mode)` or `fn(x: Rec)`, keeps that
+refusal, as `tsc` does.
+
+A `typeof` callback parameter reads as undecided to Glyph too, though `tsc`
+types it. So this call is judged by `tsc` alone:
+
+```glyph expect-error TS2345
+module main
+
+type Mode = "a" | "b"
+type Rec = { name: string, }
+const SEED: string = "q"
+type Seed = typeof SEED
+
+fn g<T: Mode>(p0: fn(T) -> void, p1: T, p2: T) -> T {
+  return p1
+}
+
+pub fn call(r: Rec, u: unknown) -> number {
+  let k = g(fn(x: Seed) { }, r, u)
+  return 1
+}
+```
+
+Glyph: exit 0. `tsc`: TS2345, since its `Seed` is `string` and fails the
+bound.
 
 ## 4. A declared result type reaches the arguments
 
@@ -769,6 +874,28 @@ pub fn call() -> string {
 
 Glyph: exit 0. `tsc`: TS2345.
 
+G747. `nullable.none()` in a `Nullable<T>` slot leaves `T` undecided, where
+`tsc` infers nothing from `null` and binds from the other arguments.
+
+```glyph expect-error TS2322
+module main
+
+import std/nullable
+
+type Mode = "a" | "b"
+
+fn g<T>(p0: Nullable<T>, p1: T) -> T {
+  return p1
+}
+
+pub fn call(m: Mode) -> number {
+  let k: number = g(nullable.none(), m)
+  return k
+}
+```
+
+Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
+
 - G746. A call whose candidates are all object or array literals with no
   common supertype is undecided, where `tsc` binds their union and then
   judges the result. Glyph has no inferred union beyond the literal join,
@@ -804,42 +931,23 @@ pub fn grow() -> Array<string> {
 Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`:
 accepts.
 
-G680. A plain value given to a `Nullable<T>` slot gives no candidate, so
-another argument decides `T` and the plain value is refused against it.
+- G748. A generic application other than `Array` and `Record`
+  (`Box<number>`, `Result<number, string>`) is refused where a `Nullable` of
+  it is declared.
+- G749. An `Option` given to a `Nullable<T>` slot binds `T` to the `Option`,
+  and the argument is then refused against `Nullable<Option<..>>`.
+- G733. An async lambda refused under D40 still gives `void` as a candidate,
+  so the other arguments draw a second E0211. The first refusal is right; the
+  second is a cascade.
 
-```glyph expect-error E0211
-module main
+### Glyph refuses by its own rule where `tsc` reads `any`
 
-type Mode = "a" | "b"
+Two refusals stay where `tsc` accepts, because each is a Glyph rule about
+something the undecided type does not change (record 251). `tsc` accepts
+only because `any | null` is `any`.
 
-fn g<T>(p0: Nullable<T>, p1: T) -> T {
-  return p1
-}
-
-pub fn call(s: string, m: Mode) -> string {
-  return g(s, m)
-}
-```
-
-Glyph: E0211, "expected `Nullable<Mode>`, found `string`". `tsc`: accepts.
-
-G738. An array is refused where a `Nullable` of that array is declared. It
-is not only inference, but it shows through `Nullable<T>` slots.
-
-```glyph expect-error E0204
-module main
-
-pub fn hold(xs: Array<string>) -> Nullable<Array<string>> {
-  let x: Nullable<Array<string>> = xs
-  return x
-}
-```
-
-Glyph: E0204, "expected `Nullable<Array<string>>`, found `Array<string>`".
-`tsc`: accepts.
-
-G727. E0235 judges a `Nullable` whose inner type is undecided, which `tsc`
-reads as `any`.
+D45: a plain-dot read through a `Nullable` is E0235, whatever its inner
+type. The callee declares `-> Nullable<T>`, so the value may be null.
 
 ```glyph expect-error E0235
 module main
@@ -857,9 +965,26 @@ pub fn call(l: Loose, r: Rec) -> unknown {
 ```
 
 Glyph: E0235, "`.name` reads through a `Nullable<?>`, which may be null".
-`tsc`: accepts.
+`tsc`: accepts. The read written with `?.` and `??` passes both:
 
-G734. Exhaustiveness is judged over a call whose type is undecided.
+```glyph
+module main
+
+type Loose = extern_ts("any")
+type Rec = { name: string, }
+
+fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T> {
+  return p1
+}
+
+pub fn call(l: Loose, r: Rec) -> unknown {
+  return g(l, r)?.name ?? "x"
+}
+```
+
+D9 and D92: a literal-only `match` with no `else` never covers a `Nullable`
+or a scrutinee whose binding is undecided, so it is E0218, and the emitted
+default would throw for the values the arms miss.
 
 ```glyph expect-error E0218
 module main
@@ -880,11 +1005,28 @@ pub fn pick(sd: Seed, s: Nullable<string>) -> number {
 }
 ```
 
-Glyph: E0218, "non-exhaustive match on `string`". `tsc`: accepts.
+Glyph: E0218, "non-exhaustive match on `Nullable<?>`: no catch-all for null
+and the other values". Before 0.1.231 the message said `string`, a type the
+call does not have. `tsc`: accepts. With an `else` arm it passes both:
 
-- G733. An async lambda refused under D40 still gives `void` as a candidate,
-  so the other arguments draw a second E0211. The first refusal is right; the
-  second is a cascade.
+```glyph
+module main
+
+const SEED = "a"
+type Seed = typeof SEED
+
+fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T> {
+  return p1
+}
+
+pub fn pick(sd: Seed, s: Nullable<string>) -> number {
+  return match g(sd, s) {
+    "a" => 1,
+    "b" => 2,
+    else => 3,
+  }
+}
+```
 
 ### Other edges of the binder
 
@@ -919,7 +1061,9 @@ The run fails on two things:
   when every code it draws is a Glyph-only rule listed in
   `scripts/fixtures/fuzz-inference/allowlist.json`, each row citing its
   decision. E0200 and E0218 count there only when Glyph's type for the call
-  equals `tsc`'s.
+  equals `tsc`'s, or, for E0218, when hover on the call is undecided and
+  `tsc`'s own type for the call is not a set of string literals the arms
+  name in full (record 251).
 - a decided disagreement: Glyph accepts with a decided type, and `tsc`
   refuses. A miss is allowed only when hover on the call shows an undecided
   type, which is the binder saying it does not know. A hover that shows the

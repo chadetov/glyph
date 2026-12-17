@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-609 entries, 432 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+612 entries, 436 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+146 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19356,7 +19356,7 @@ and is the owner's to confirm.
   both binaries, and `tsc --strict` accepts the same program written as
   TypeScript.*
 
-- **G745. When the binding fails its bound, `tsc` falls back to the other
+- **G745. [FIXED] When the binding fails its bound, `tsc` falls back to the other
   inference.** `tsc`'s `getInferredType` keeps the contravariant (or
   covariant) choice it did not take as a fallback, and uses it when the
   chosen type does not satisfy the bound. With `fn g<T: Mode>(p0: fn(T) ->
@@ -19378,6 +19378,17 @@ and is the owner's to confirm.
   a second E0211 at `u`), and `tsc --strict` accepts the same program
   written as TypeScript.*
 
+  Fixed in 0.1.231 (record 251, D92 amended, replacing the pending clause):
+  when the covariant choice fails the bound and every contravariant
+  candidate is undecided, the parameter is undecided and nothing at the
+  call is refused. The call above exits 0 under both checks and its hover
+  is `Nullable<?>`; `let k: number = g(fn(x: Loose) { }, r, u)` under `-> T`
+  exits 0 too. A decided callback (`fn(x: Mode)`, `fn(x: Rec)`) and a call
+  with no callback keep their E0211s. `g(fn(x: Seed) { }, r, u)` with `type
+  Seed = typeof SEED` and `SEED: string` moved from 1/1 to 0/1: Glyph reads
+  the `typeof` parameter as undecided where `tsc` has `string` and refuses
+  (TS2345).
+
 - **G746. An all-literal object/array candidate set is undecided where
   `tsc` binds their union.** With `fn pair<T>(a: T, b: T) -> T`,
   `pair(["a", "c"], { name: "x", n: 2, })` binds nothing in Glyph, which has
@@ -19394,6 +19405,50 @@ and is the owner's to confirm.
   -> Array<T>` under `-> Array<"a">`) passes `check --no-tsc` with hover
   `Array<?>`, and full `check` refuses it with TS2322; it reproduces with
   `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
+
+- **G747. `nullable.none()` given to a `Nullable<T>` slot leaves `T`
+  undecided.** `tsc` infers nothing from `null` and binds from the other
+  arguments. With `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode`,
+  `let k: number = g(nullable.none(), m)` passes `check --no-tsc` with
+  hover `null` on the call, where `tsc` binds `Mode` from `m` and refuses
+  (TS2322). `nullable.none()`'s own `T` is unwritten and undecided, so the
+  slot marks the caller's `T` undecided rather than contributing nothing. A
+  miss, not a refusal. Filed by record 251.
+
+  *Reproduced against 0.1.231 (the release build): the call above exits 0
+  under `check --no-tsc` and 1 under full `check` (TS2322 "Type 'string' is
+  not assignable to type 'number'."), as it did on 0.1.230.*
+
+- **G748. A generic application other than `Array` and `Record` is refused
+  where a `Nullable` of it is declared.** G738's fix pairs an array or a
+  map with the `Nullable`'s argument; any other application still meets the
+  base-against-base walk. With `type Box<T> = { v: T, }`, `let x:
+  Nullable<Box<number>> = b` with `b: Box<number>` is E0204 "expected
+  `Nullable<Box<number>>`, found `Box<number>`", and so is a
+  `Result<number, string>` where `Nullable<Result<number, string>>` is
+  declared. `tsc` accepts both. D49's rule (a value where a `Nullable<T>`
+  is declared is paired with `T`) already covers them; record 251 scoped
+  0.1.231 to arrays and maps. A false refusal, present since before
+  0.1.230. Found building 0.1.231.
+
+  *Reproduced against 0.1.231 (the release build): both lets above draw the
+  E0204 under `check --no-tsc` with 0.1.230 and with 0.1.231, and `tsc
+  --strict` accepts the same declarations written as TypeScript.*
+
+- **G749. An `Option` given to a `Nullable<T>` slot binds `T` to the
+  `Option`, and the argument is then refused.** With `fn g<T>(p0:
+  Nullable<T>, p1: T) -> T` and `o: Option<string>`, `g(o, o)` binds `T` to
+  `Option<string>` (G680's rule) and is E0211 "expected
+  `Nullable<Option<string>>`, found `Option<string>`". `tsc` binds the same
+  type and accepts. On 0.1.230 the call was refused too, with three errors
+  instead of one. A written `Nullable<Option<string>>` is E0227 by D45, and
+  whether that rule reaches a binding no program wrote is a decision: refuse
+  it with E0227's reason at the call, or accept the binding as `tsc` does.
+  Found building 0.1.231.
+
+  *Reproduced against 0.1.231 (the release build): the call above draws the
+  one E0211 under `check --no-tsc`; 0.1.230 draws E0211 twice and an E0204,
+  and `tsc --strict` accepts the program written as TypeScript.*
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first
@@ -19903,7 +19958,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.226 (the release build): `arith` exits 0 under `check --no-tsc` (one E0107 unused-variable warning only) and 1 under full `check`, with two TS2322 "Type 'number' is not assignable to type 'string'." at the `let s: string = n` and `let t: string = m` lines.*
 
-- **G680. A plain value given to a `Nullable<T>` slot binds nothing.** With
+- **G680. [FIXED] A plain value given to a `Nullable<T>` slot binds nothing.** With
   `fn g<T>(p0: Nullable<T>, p1: T) -> T`, `g(await af(), M)` (with `af()` a
   `string` and `M: Mode`) is E0211 "expected `Nullable<Mode>`, found
   `string`": the plain `string` collects no candidate, `M` decides `T`, and the
@@ -19922,6 +19977,19 @@ and is the owner's to confirm.
   *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 909 (195 of them shared with G724) findings in seed 1's 50,000 programs name G680.*
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 926, 174 and 824 are false refusals (Glyph E0211, `tsc` accepts), and 113 and 501 are unbound (hover `T`, `tsc` refuses); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Fixed in 0.1.231 (record 251, D92 amended): a `Nullable<T>` slot collects
+  the whole value at any depth the binder walks, as `tsc` infers to `T |
+  null`. A `Nullable<X>` gives `X`, any other decided type gives itself (an
+  array or a map included, never its element: G738's binder half), and an
+  undecided one leaves `T` undecided. `g(s, m)` with `fn g<T>(p0:
+  Nullable<T>, p1: T) -> T` binds `string` (exit 0 under both checks, hover
+  `string`), and under `-> Mode` it is E0204 at the return (TS2322). The
+  miss side now binds and exposes the refusal `tsc` makes: `let k = g(o)`
+  under `T: Mode` is E0211 at `o` (TS2345), `let k: number = n1(s)` and
+  `let o: Option<number> = nullable.to_option(s)` are E0204 (TS2322). That
+  makes the release breaking under `--no-tsc` only. `nullable.none()` in the
+  slot still binds nothing, which is G747.
 
 - **G724. An object literal given to a record-alias slot binds nothing from
   its fields.** With `type Box<T> = { v: T }` and `fn g<T: Mode>(p0: Box<T>,
@@ -20014,7 +20082,7 @@ and is the owner's to confirm.
   widening G744 names, and 914 is G745: under `T: Mode`, `tsc` falls back to
   the contravariant `any` when the covariant choice fails the bound.
 
-- **G727. E0235 judges a `Nullable` whose inner type is undecided.** With
+- **G727. [DECIDED] E0235 judges a `Nullable` whose inner type is undecided.** With
   `fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T>`, `g(loose(), R).name`
   (with `loose()` an `extern_ts("any")`) is E0235 "`.name` reads through a
   `Nullable<?>`, which may be null". To `tsc` the inner type is `any`, `any |
@@ -20029,6 +20097,17 @@ and is the owner's to confirm.
   *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 68 findings in seed 1's 50,000 programs name G727.*
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 99 and 745 are E0235 under Glyph and accepted by `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Decided by record 251, which overrules record 237: not a false refusal.
+  E0235 is D45's rule, and it judges the `Nullable` wrapper, which the
+  callee's declared `-> Nullable<T>` decides whatever `T` binds, so the
+  value may be null. The declared spelling was already refused (`n.name`
+  with `n: Nullable<Loose>` is E0235), and through a `typeof` argument
+  `tsc` refuses the same read (TS2531). `tsc` accepts the other forms only
+  because `any | null` collapses to `any`. Exempting `Nullable<?>` would
+  make the guarantee depend on how the value was reached. D45 now says so,
+  `g(l, r)?.name ?? "x"` is the repair, and the inference fuzzer's
+  allowlist carries the row (D45, record 251).
 
 - **G728. An argument is not compared with the binding once `T` is bound.**
   Four shapes, one defect: an argument in a nested slot (`Option<T>`, `fn()
@@ -20111,7 +20190,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.228 (the release build): seed 1 program 14251 draws both E0211s ("expected `void`, found `unknown`" at the box argument and D40's "expected `fn() -> void`, found `async fn() -> void`" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
-- **G734. Exhaustiveness is judged over a call whose type is undecided.**
+- **G734. [FIXED] Exhaustiveness is judged over a call whose type is undecided.**
   With `SD: typeof SEED`, `match g(SD, S) { "a" => .., "b" => .., "c" => .. }`
   hovers `Nullable<?>` at the call (G676 leaves `T` undecided) and
   is still E0218 "non-exhaustive match on `string`". The checker gives one
@@ -20128,6 +20207,21 @@ and is the owner's to confirm.
   undecided).*
 
   *Reproduced against 0.1.228 (the release build): seed 1 program 1 is E0218 "non-exhaustive match on `string`" with hover `Nullable<?>` on the call and `tsc` accepts it; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Closed by record 251, which overrules record 238. The refusal is D9's rule
+  and is correct: a literal-only `match` with no `else` never covers a
+  `Nullable`, nor a scrutinee whose binding is undecided, and in every CI
+  row `tsc`'s own type for the call (`any`, `unknown`, `string`, `string |
+  null`, a record) has values no arm names, so the emitted default throws.
+  The same program with `sd: string` was already E0218, and so was a
+  literal-only `match` over a `Loose` or a `typeof` value. What was a
+  defect is the display: one expression shown with two types. Fixed in
+  0.1.231: E0218 names the scrutinee's own type, the one hover shows, so the
+  program above is "non-exhaustive match on `Nullable<?>`: no catch-all for
+  null and the other values", a `Loose` scrutinee says `Loose`, and only a
+  scrutinee with no type at all is named by its arms. D92 states the rule,
+  and the inference fuzzer's allowlist carries the row (D9, D92, record
+  251), held to programs whose `tsc` type the arms do not cover.
 
 - **G735. A `match`'s variant arms give the scrutinee generic call its
   type.** With `type Shape = Circle(number) | Empty`, `fn g<T>(p0: T) -> T`
@@ -20203,7 +20297,7 @@ and is the owner's to confirm.
   under `T: unknown` passes; under `T: Mode` or `T: string` it stays E0204,
   as `tsc` refuses it (TS2322). Its CI row (3046) is gone.
 
-- **G738. An array given to a `Nullable<T>` slot is refused against
+- **G738. [FIXED] An array given to a `Nullable<T>` slot is refused against
   `Nullable` of its own type.** `let x: Nullable<Array<string>> = XS` with
   `const XS: Array<string>` is E0204 "expected `Nullable<Array<string>>`,
   found `Array<string>`", while `let y: Nullable<string> = S` is accepted.
@@ -20220,6 +20314,25 @@ and is the owner's to confirm.
   4813 reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
   *Reproduced against 0.1.229 (the release build): `let x: Nullable<Array<string>> = XS` with `XS: Array<string>` draws E0204 (expected `Nullable<Array<string>>`, found `Array<string>`) under `check --no-tsc` while `let y: Nullable<string> = S` passes; seed 1 programs 41178, 7621 and 9948 and seed 236 programs 747, 1746, 3532 and 4813 reproduce the generic form (E0211) with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+  Record 251 widened it: a `Record<string, number>` where a
+  `Nullable<Record<string, number>>` is declared is refused the same way,
+  and so are `Array<Mode>`, `Array<Array<string>>` and `Array<Box>` into a
+  `Nullable` of their kind, at a `let`, a parameter, a `return` and a
+  record field; `tsc` accepts each. It also has a binder half: given an
+  `Array<X>`, a `Nullable<T>` slot bound `T` to `X`, the element, so
+  `let b: Array<string> = n1(xs)` with `fn n1<T>(p0: Nullable<T>) -> T` was
+  E0211 "expected `Nullable<string>`, found `Array<string>`".
+
+  Fixed in 0.1.231 (record 251, D45 amended): an `Array` or a `Record`
+  where a `Nullable` of one is declared is the pairing against the
+  `Nullable`'s argument, in the relation and in its accepting face, and a
+  written array there is judged against the argument too. Each form above
+  exits 0 under both checks; `Array<number>` where `Nullable<Array<string>>`
+  is declared stays E0204 (TS2322) and `Nullable<Option<string>>` stays
+  E0227. The binder half shipped with G680: the slot binds the whole array,
+  so `n1(xs)` is an `Array<string>`. Another generic application in the
+  same position is G748.
 
 - **G739. A `match` with variant arms over a `Nullable<…>` scrutinee does not
   require the null case.** With `type Shape = Circle(number) | Empty` and

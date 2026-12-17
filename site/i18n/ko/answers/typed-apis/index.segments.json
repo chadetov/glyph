@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "ko",
-  "source_hash": "cf12da9984108baf",
+  "source_hash": "89e47b4fb2db0e29",
   "segments": [
     {
       "id": "title",
@@ -485,10 +485,10 @@
       "tr": "0.1.232부터 검사기는 코드에서도 <code>int</code> 키와 <code>number</code> 키를 구분합니다. <code>number</code>를 키로 하는 맵은 <code>\"1.5\"</code>라는 키를 가질 수 있습니다. <code>int</code> 검증기는 이 키를 거부합니다. 그래서 <code>Record&lt;int, int&gt;</code>로 선언된 자리에 <code>Record&lt;number, int&gt;</code>를 넘기면 인자에서는 <code>E0211</code>이고, <code>let</code>이나 <code>return</code>에서는 <code>E0204</code>입니다. 반대 방향도 같은 방식으로 거부됩니다."
     },
     {
-      "id": "h-4cd1a17c",
+      "id": "h-2bfbbe5e",
       "kind": "html",
-      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
-      "tr": "<code>number</code> 키에서 <code>int</code> 키로 가려면 <code>is Record&lt;int, V&gt;</code> arm이나 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>로 맵을 검사합니다. <code>int</code>에서 <code>number</code>로 가려면 <code>int</code> 키를 그대로 두거나, <code>keyed&lt;number&gt;(3)</code>처럼 타입 인자를 적습니다."
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position <code>Record&lt;int, V&gt;</code>. If a generic call made the map from a literal, write its type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "<code>number</code> 키에서 <code>int</code> 키로 가려면 <code>is Record&lt;int, V&gt;</code> arm이나 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>로 맵을 검사합니다. <code>number</code> 키 맵이 선언된 자리에 <code>int</code> 키 맵을 넘기려면 그 자리를 <code>Record&lt;int, V&gt;</code>로 선언합니다. 제네릭 호출이 리터럴로 맵을 만들었다면 <code>keyed&lt;number&gt;(3)</code>처럼 타입 인자를 적습니다."
     },
     {
       "id": "h-ed9fa87a",
@@ -1001,10 +1001,10 @@
       "tr": "값 위치에서 <code>int</code>는 여전히 <code>number</code>입니다"
     },
     {
-      "id": "h-7af39657",
+      "id": "h-dcdc34ac",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 나중에 경계 검사가 이를 잡습니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 이를 거부하는 것은 <code>parse</code>나 <code>json.parse</code> 같은 런타임 검사뿐입니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다."
     }
   ]
 }

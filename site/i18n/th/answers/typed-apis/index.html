@@ -1,7 +1,7 @@
 ---
 title: ต้องเขียน validator ด้วยมือให้ทุก API ไหม? · Glyph
 description: ไม่ต้อง ใน Glyph type คือ validator ตอนรันของตัวเอง request และ response body จึงถูกตรวจโดยไม่ต้องเขียน validator และ type อาจมาจากสเปก OpenAPI หรือ .d.ts ก็ได้
-source_hash: cf12da9984108baf
+source_hash: 89e47b4fb2db0e29
 prev: /answers/embedding/ | &larr; ก่อนหน้า | นำ Glyph มาใช้ในแอปที่มีอยู่ได้ไหม หรือต้องเปลี่ยนทั้งหมด?
 next: /answers/codegen/ | ถัดไป &rarr; | generate client และ server ที่มี type จากสเปก API ได้ไหม?
 ---
@@ -253,7 +253,7 @@ type User = { name: string; age: number };
           ตั้งแต่ 0.1.232 ตัวตรวจแยก key แบบ <code>int</code> ออกจาก key แบบ <code>number</code> ในโค้ดด้วย map ที่ใช้ <code>number</code> เป็น key เก็บ key <code>"1.5"</code> ได้ และ validator ของ <code>int</code> ปฏิเสธ key นี้ ดังนั้นการส่ง <code>Record&lt;number, int&gt;</code> ไปยังที่ที่ประกาศ <code>Record&lt;int, int&gt;</code> จะเป็น <code>E0211</code> ที่ argument และเป็น <code>E0204</code> ที่ <code>let</code> หรือ <code>return</code> ทิศทางกลับกันก็ถูกปฏิเสธแบบเดียวกัน
         </p>
         <p>
-          ถ้าจะเปลี่ยนจาก key แบบ <code>number</code> เป็น key แบบ <code>int</code> ให้ตรวจ map ด้วย arm <code>is Record&lt;int, V&gt;</code> หรือด้วย <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ถ้าจะเปลี่ยนจาก <code>int</code> เป็น <code>number</code> ให้คง key แบบ <code>int</code> ไว้ หรือเขียน type argument เอง เช่น <code>keyed&lt;number&gt;(3)</code>
+          ถ้าจะเปลี่ยนจาก key แบบ <code>number</code> เป็น key แบบ <code>int</code> ให้ตรวจ map ด้วย arm <code>is Record&lt;int, V&gt;</code> หรือด้วย <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ถ้าจะส่ง map ที่มี key แบบ <code>int</code> ไปยังตำแหน่งที่ประกาศเป็น map ที่มี key แบบ <code>number</code> ให้ประกาศตำแหน่งนั้นเป็น <code>Record&lt;int, V&gt;</code> ถ้า generic call สร้าง map จาก literal ให้เขียน type argument เอง เช่น <code>keyed&lt;number&gt;(3)</code>
         </p>
         <p>
           literal ที่เขียนไว้และไม่ใช่จำนวนเต็มจะถูกปฏิเสธในที่ที่ type เป็น <code>int</code> <code>let a: int = 1.5</code> เป็น <code>E0204</code> เพราะไม่มี <code>int</code> ตัวไหนเก็บค่านี้ได้ <code>3.0</code> และ <code>1e3</code> เป็นจำนวนเต็ม จึงผ่าน
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ในตำแหน่งของค่า <code>int</code> ยังเป็น <code>number</code> อยู่</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p><code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม การตรวจที่ขอบเขตจะจับได้ทีหลัง การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code></p>
+                <p><code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม มีแค่การตรวจตอน runtime เช่น <code>parse</code> หรือ <code>json.parse</code> ที่ปฏิเสธได้ การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code></p>
               </div></details>
             </li>
           </ul>

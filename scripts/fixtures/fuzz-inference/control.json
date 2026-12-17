@@ -1,5 +1,5 @@
 {
-  "_comment": "Programs of the CI seed that fail against a compiler with one shipped binder rule reverted (the patch named) and pass against this tree's compiler, as measured by `scripts/fuzz_inference.py --control NAME`. The normal run checks the CI seed still generates each of them unchanged, so the gate keeps the coverage the control measured. Re-run the control and replace a list whenever the generator changes.",
+  "_comment": "Programs of the CI seed that fail against a compiler with one shipped binder rule reverted (the patch named) and pass against this tree's compiler, as measured by `scripts/fuzz_inference.py --control NAME`. The normal run checks the CI seed still generates each of them unchanged, so the gate keeps the coverage the control measured. Re-run the control and replace a list whenever the generator changes. A control that runs the `int` population (g395) names it as `population` and is checked by that population's run.",
   "controls": {
     "g659": {
       "patch": "control-g659.patch",
@@ -154,6 +154,61 @@
         {
           "index": 381,
           "digest": "53e911cfca81dc28"
+        }
+      ]
+    },
+    "g395": {
+      "patch": "control-g395.patch",
+      "seed": 254,
+      "population": "int",
+      "programs": [
+        {
+          "index": 1,
+          "digest": "c9497ccee7eacbbe"
+        },
+        {
+          "index": 3,
+          "digest": "f8cc8a2b450eeca9"
+        },
+        {
+          "index": 4,
+          "digest": "e055272683fbe172"
+        },
+        {
+          "index": 5,
+          "digest": "463594c9430e62a2"
+        },
+        {
+          "index": 6,
+          "digest": "b7f926fc2e84ee9b"
+        },
+        {
+          "index": 8,
+          "digest": "b1f0f39cbd331fb6"
+        },
+        {
+          "index": 9,
+          "digest": "69327a1f8112cfcb"
+        },
+        {
+          "index": 10,
+          "digest": "45a1cc262d6e63a4"
+        },
+        {
+          "index": 11,
+          "digest": "13d49dd4064e9d40"
+        },
+        {
+          "index": 12,
+          "digest": "bed4b196d2e2a4cf"
+        },
+        {
+          "index": 13,
+          "digest": "66f47873e0e40727"
+        },
+        {
+          "index": 14,
+          "digest": "b3a301c742f6254a"
         }
       ]
     }

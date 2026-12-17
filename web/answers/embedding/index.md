@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/embedding/, generated from the same source as the page. Last changed 2026-11-22. -->
+<!-- Markdown copy of https://glyphlang.io/answers/embedding/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 10 · Inside your app
 
@@ -26,7 +26,7 @@ One directory of Glyph sources, compiled into the app, imported by the UI.
 
 Most teams can't rewrite an application, and most of an application doesn't need Glyph. The part that does is the domain core: the rules an AI agent will edit next month and nobody wants silently wrong.
 
-Keeping that core in Glyph gives you exhaustive `match`, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.
+Keeping that core in Glyph gives you exhaustive `match`, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.
 
 ## Nothing to add in the host
 
@@ -35,7 +35,7 @@ Everything the emitted code needs travels with it.
 - **Relative imports** Imports are relative, including the bundled standard library, so your project's `tsconfig.json` and bundler need nothing added: a stock Vite scaffold compiles and bundles the output as-is, and the same files pass a host `tsc --strict`.
 - **`pub` exports** Mark what the app imports with `pub`; a declaration without it is private to its module.
 
-This isn't a hypothetical: an outside engineer [built a React Kanban board this way](https://github.com/yildizadem/glyph-kanban), with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.
+An outside engineer [built a React Kanban board this way](https://github.com/yildizadem/glyph-kanban), with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.
 
 ## Where it stands
 
@@ -50,4 +50,4 @@ This isn't a hypothetical: an outside engineer [built a React Kanban board this 
 - `glyph build --watch` rebuilds on every save of a `.glyph` file, but beside a Vite dev server a Glyph change reloads the whole page rather than hot-swapping the component. Keep the output outside Vite's build directory (`dist/` by default), which its dev server does not watch.
 - Modules using `std/fs` or `std/net` need `@types/node` in the host, like any Node-touching TypeScript.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 22 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

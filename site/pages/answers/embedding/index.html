@@ -43,7 +43,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
           nobody wants silently wrong.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Keeping that core in Glyph gives you exhaustive
-          <code>match</code>, no casts, and validated boundaries exactly where they pay, while the
+          <code>match</code>, no casts, and validated boundaries where they pay, while the
           React components, the styling, and the infrastructure stay plain TypeScript.</p></div>
 
       <h2 class="ak-h" id="nothing-to-add-in-the-host">Nothing to add in the host<a class="ak-anchor" href="#nothing-to-add-in-the-host" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -58,8 +58,7 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>pub</code> exports</b>Mark what the app imports with
           <code>pub</code>; a declaration without it is private to its module.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>This isn't a
-          hypothetical: an outside engineer
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>An outside engineer
           <a href="https://github.com/yildizadem/glyph-kanban">built a React Kanban board this
           way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in
           four Glyph modules under a hand-written React UI.</p></div>

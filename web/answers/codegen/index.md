@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/codegen/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/codegen/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 12 · From your spec
 
 # Can I generate a typed client and server from my API spec?
 
-Yes. Point `glyph gen openapi` at an OpenAPI spec: `--client` emits a typed HTTP client, one function per operation; `--handlers` emits server stubs and a working `route` dispatcher. If your source of truth is a `zod` schema, `glyph gen zod` does the same. Everything comes out as **committed, greppable Glyph** you own and edit, never a hidden codegen step.
+Yes. Point `glyph gen openapi` at an OpenAPI spec: `--client` emits a typed HTTP client, one function per operation; `--handlers` emits server stubs and a working `route` dispatcher. If your source of truth is a `zod` schema, `glyph gen zod` does the same. Everything comes out as **committed, greppable Glyph** you own and edit.
 
 $ glyph gen openapi tasks.yaml --out src/ --client
 
@@ -52,7 +52,7 @@ See it: the client. Each operation becomes an `async fn` with typed path paramet
 
 Hand-written API clients and their DTOs drift from the spec, and the drift is a class of bug nobody enjoys.
 
-Because Glyph generates *real* code (typed functions, real `type` declarations with runtime descriptors), the spec stays the source of truth, and regeneration is an idempotent, reviewable diff, not a black box.
+Glyph generates *ordinary* code: typed functions and `type` declarations with runtime descriptors. The spec stays the source of truth, and regeneration is an idempotent, reviewable diff.
 
 ## The `--handlers` router
 
@@ -92,7 +92,7 @@ type Task = {
 
 ## What it maps
 
-A polymorphic **discriminated union** (an OpenAPI `discriminator`) comes out as a real Glyph tagged union plus a generated `parse_<Name>` that reads the discriminator property and validates into the right variant.
+A polymorphic **discriminated union** (an OpenAPI `discriminator`) comes out as a Glyph tagged union plus a generated `parse_<Name>` that reads the discriminator property and validates into the right variant.
 
 **Details why a dispatcher is generated **
 
@@ -100,11 +100,11 @@ Because Glyph tags by constructor name, not an arbitrary property, the generated
 
 ### Where it falls short
 
-Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes `Nullable<T>`, and a field the schema does not require gets `?`, which takes no `null`), and discriminated unions. It narrows what it can't represent exactly (a string enum, an *un*discriminated union) with a printed note rather than a validator that would reject real data. Richer enums are next.
+Generation is wire-faithful, so it maps the common 80%: objects, primitives, arrays, references, optional and nullable fields (kept apart: a nullable field becomes `Nullable<T>`, and a field the schema does not require gets `?`, which takes no `null`), and discriminated unions. It narrows what it can't represent exactly (a string enum, an *un*discriminated union) with a printed note, so the validator still accepts valid data. Richer enums are next.
 
 **Details what the generators need installed **
 
-And the tooling has real dependencies: `gen dts`/`gen zod` need Node plus `typescript`/`zod`. `gen dts` works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you exactly what to install if it's missing.
+The generators have dependencies: `gen dts`/`gen zod` need Node plus `typescript`/`zod`. `gen dts` works with any TypeScript (5, 6, or the 7.x native port), resolved from your project first, and they tell you what to install if it's missing.
 
 ## Keeping it in sync
 
@@ -116,8 +116,8 @@ It's idempotent, so a regen with no spec change touches nothing; it drops cleanl
 
 ### Shipping today
 
-- `glyph gen openapi` (types, `--client`, `--handlers` with a real router), `glyph gen dts`, `glyph gen zod`, and `glyph regen` to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.
-- Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and `--rename Source=GlyphName` resolves it.
+- `glyph gen openapi` (types, `--client`, `--handlers` with a working router), `glyph gen dts`, `glyph gen zod`, and `glyph regen` to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.
+- Two types that would be written under one Glyph name stop the generator: it names every colliding source, writes nothing, and `--rename Source=GlyphName` resolves it.
 - That choice is recorded in the generated header, so `glyph regen` replays it.
 
 ### On the way
@@ -126,4 +126,4 @@ It's idempotent, so a regen with no spec change touches nothing; it drops cleanl
 - Generating from a package's own `.d.ts` reads its `interface` and `type` declarations, so a library whose API is classes, or whose fields use computed types like `Omit`, leaves references the generator names in a note and `glyph build` reports as unresolved.
 - Importing such a class and constructing it with `new` needs no generation and is checked by `tsc`, so that path is unaffected.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 21 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

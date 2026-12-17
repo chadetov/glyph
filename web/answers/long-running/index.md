@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/long-running/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/long-running/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 20 · Servers & daemons
 
@@ -41,11 +41,11 @@ This is the difference between a language that can run a script and one that can
 
 **History how it failed before 0.1.63 **
 
-Until 0.1.63 the runner tore the process down the moment `main` returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. `glyph run app.glyph --serve 4100` printed nothing, not even the line inside the `listen` callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.
+Until 0.1.63 the runner tore the process down the moment `main` returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. `glyph run app.glyph --serve 4100` printed nothing, not even the line inside the `listen` callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.
 
 ## After `main` returns
 
-Two things worth knowing. The `return 0` runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.
+The `return 0` runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.
 
 And anything that fails *after* `main` has returned has to set its own exit code, because `main`'s return value is already spent. That is what the `error` handler is for. Without it, a server that cannot bind its port drains its event loop and exits 0, reporting success.
 
@@ -53,7 +53,7 @@ And anything that fails *after* `main` has returned has to set its own exit code
 
 `net` is a Node builtin, so it is an ordinary import, but it is not one of the six the compiler ships ambient types for (`fs`, `http`, `path`, `os`, `crypto`, `url`). Either install `@types/node` and the build prefers it, or drop a declaration in `.types/net.d.ts` next to your source, which is what the chat app does so it needs no dependencies at all.
 
-## A real one
+## A chat server
 
 `examples/apps/chat` is a chat server holding several TCP clients at once. The parts that do not touch the network stay separate and testable: line reassembly, routing, and the room engine are pure functions checked by `@example`, and one file talks to sockets.
 
@@ -72,7 +72,7 @@ carol sees:  (nothing: she is in #random)
 
 ### Line reassembly
 
-TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:
+TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:
 
 examples/apps/chat/framing.glyph
 
@@ -91,7 +91,7 @@ A bot is the same shape pointed outward. `examples/apps/discord` is a Discord ga
 
 The part worth copying is where the logic lives. Deciding what to do about a `RECONNECT`, a missed heartbeat, or a rejected token is a pure function from a session and one event to a new session and a list of actions. One module carries those actions out on a real socket.
 
-That is why the reconnect logic, which is the hard part to get right, is checked by `@example` rather than by unplugging a network cable:
+That is why the reconnect logic, which is the hard part to get right, is checked by `@example`:
 
 examples/apps/discord/session.glyph
 
@@ -116,7 +116,7 @@ Those three examples are each a bug that was in the code first. Writing a mock g
 
   **Details**
 
-  Node builtins like `net` are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.
+  Node builtins like `net` are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.
 
 - `std/timers` schedules work (`after`, `every`, `cancel`, `unref`) and `std/websocket` opens a connection, so neither needs a hand-written declaration.
 
@@ -131,4 +131,4 @@ Those three examples are each a bug that was in the code first. Writing a mock g
 - The compiler cannot yet warn that you forgot.
 - And there is still no way to write down that a function does not return, so a server's `main` carries a `return 0` that is never reached.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/upgrades/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/upgrades/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 08 · Upgrades
 
@@ -27,7 +27,7 @@ Glyph's whole job is to reject programs, and getting better at it means new erro
 
 So `glyph init` writes no `^`. On a `0.x` version a caret still floats the patch, which is the trap: `^0.1.9` quietly accepts every later 0.1.x.
 
-Commit the `package-lock.json` next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.
+Commit the `package-lock.json` next to it and a fresh clone builds with the toolchain you tested.
 
 ## The other half
 
@@ -61,7 +61,7 @@ Nothing else reaches the registry. `build`, `run` and `check` never do. A compil
 
 ## Taking the upgrade
 
-It rewrites one line and runs `npm install`. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.
+It rewrites one line and runs `npm install`. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.
 
 One line changes, and you decide when
 
@@ -84,7 +84,7 @@ glyph upgrade: build before you commit; a new release may report diagnostics
 
 `upgrade` moves a pin in a `package.json`. `glyph --update` is the other half.
 
-The split is a rule now rather than a coincidence: flags act on the tool, the way `--version`, `--help` and `--explain` do, and subcommands act on your code.
+The split is a rule now: flags act on the tool, the way `--version`, `--help` and `--explain` do, and subcommands act on your code.
 
 **History what doctor used to print **
 
@@ -108,7 +108,7 @@ npm finished. Confirm with:
 `--update-dry-run` stops after printing the `npm` command it would have run.
 
 - **Only an install it can identify** It only moves an install it can identify. A compiler reached through `npx`, built out of a Glyph source tree, or sitting at a path it does not recognise gets the command printed and nothing overwritten, because replacing a Homebrew binary or somebody's `cargo build` on a guess leaves `PATH` pointing at something nobody chose.
-- **No claim that it landed** It also stops short of claiming the update landed: npm can exit zero having skipped an `optionalDependency` it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names `glyph --version` as the check rather than asserting success.
+- **No claim that it landed** It also stops short of claiming the update landed: npm can exit zero having skipped an `optionalDependency` it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names `glyph --version` as the check.
 
 ## Where it stands
 
@@ -117,13 +117,13 @@ npm finished. Confirm with:
 - Scaffolded projects pin exactly, so no release reaches a build by accident.
 - `glyph doctor` reports your compiler against the registry and links the release notes, without ever affecting its exit code or being reachable from `build`/`run`/`check`.
 - `glyph upgrade` moves the pin, installs it, and reads a caret from an older project so pre-existing projects can be moved onto an exact pin too.
-- `glyph --update` moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.
+- `glyph --update` moves the compiler itself, for a global npm install, and prints the command for every other kind of install.
 
 ### Getting sharper
 
 - The release notes are one page for the whole line, so `glyph upgrade` links the page rather than the entry for the version you are moving to.
 - Nothing yet tells you which of the new release's diagnostics your code is about to trip: finding out means building, which is why the command says to.
 - And upgrading across several releases at once is the same single step as one, with no summary of what accumulated in between.
-- `glyph --update` shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on `PATH` is the version you asked for; that is why it points at `glyph --version` instead of saying it worked.
+- `glyph --update` shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on `PATH` is the version you asked for; that is why it points at `glyph --version`.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 21 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

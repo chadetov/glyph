@@ -60,8 +60,7 @@ import { zodResolver }
         TypeScript, a <code>.glyph</code> file drops into the corner of an existing TS/React/Node
         project, imports the same packages, and exports back to the <code>.ts</code> around it.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>That gradual path is the whole reason to target TypeScript instead of shipping a new
-        runtime.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>That gradual path is why Glyph targets TypeScript.</p></div>
 
       <h2 class="ak-h" id="installed-packages">Installed packages bring their own types<a class="ak-anchor" href="#installed-packages" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -70,7 +69,7 @@ import { zodResolver }
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph
           build</code> finds your project's <code>node_modules</code> and points the type-checker
-          at it, so the package's real types check your code and a wrong call is a real error.</p></div>
+          at it, so the package's own types check your code and a wrong call is an error.</p></div>
       <p>Here is zod used inline, with nothing hand-written:</p>
       <div class="two-up">
         <div class="code">
@@ -101,9 +100,8 @@ pub fn main() -&gt; number {
 //   mapped back onto main.glyph:7</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> executes the same program against the installed zod, so it is
-          not only a type-check: the one config entry that resolves the package for the
-          type-checker resolves it for the runtime too.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> executes the same program against the installed zod. The one config entry that
+resolves the package for the type-checker resolves it for the runtime too.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>A package that ships <em>no</em> types
           and has no <code>@types/...</code> still needs a declaration you write, which is what
           the <code>.types/</code> folder is for (the same <code>.d.ts</code> mechanism TypeScript
@@ -115,8 +113,8 @@ pub fn main() -&gt; number {
         </p>
         <p>
           And when you want a library's shape as a first-class, <em>validated</em>
-          Glyph type rather than a type-only import, <code>glyph gen dts</code> materializes a
-          <code>.d.ts</code> into real descriptor-bearing types: see
+          Glyph type, <code>glyph gen dts</code> materializes a
+<code>.d.ts</code> into descriptor-bearing types: see
           <a href="/answers/typed-apis/">do I have to hand-write a validator for every API?</a>
         </p>
       </div></details>
@@ -129,13 +127,13 @@ pub fn main() -&gt; number {
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>So a library never forces a hand-written adapter file.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>For the rare TypeScript
           idiom Glyph still can't spell, <code>extern_ts("...")</code> is the scoped, greppable escape
-          hatch: <code>tsc</code> checks it, but be precise, it is a trust boundary, not a
-          runtime-validated one (opaque to Glyph, a value comes back <code>unknown</code> to narrow).</p></div>
+          hatch: <code>tsc</code> checks it, but nothing validates it at run time.
+A value comes back <code>unknown</code> for you to narrow.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how <code>z.infer&lt;typeof s&gt;</code> resolves</span></summary><div class="body">
         <p>
           <code>type User = z.infer&lt;typeof user_schema&gt;</code>
-          works directly: <code>typeof user_schema</code> is a type query over a real value
-          reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an
+          works directly: <code>typeof user_schema</code> is a type query over a value
+reference (a typo is an unresolved-name error), and <code>z.infer&lt;...&gt;</code> is an
           ordinary member-generic type. It emits verbatim and <code>tsc</code> reduces it, so
           <code>u.name</code> is a <code>string</code>; validation comes from the schema's own
           <code>parse</code>, which is how zod already works.
@@ -144,7 +142,7 @@ pub fn main() -&gt; number {
 
       <h2 class="ak-h" id="when-you-need-whole-hand-written-typescript">When you need whole hand-written TypeScript<a class="ak-anchor" href="#when-you-need-whole-hand-written-typescript" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Sometimes the escape hatch isn't a type or an expression but real runtime code: a
+          Sometimes the escape hatch has to be runtime code: a
           node-stream loop, a <code>new Promise</code>, a worker thread. Put the <code>.ts</code>
           under <code>&lt;src&gt;/extern/</code> and reach it with <code>import extern/&lt;name&gt;</code>.
       </p>
@@ -175,8 +173,8 @@ import extern/raw_server { serve_raw }   // typed from the .ts; a wrong arg is a
       <h2 class="ak-h" id="watching-a-subprocess-with-nothing-installed">Watching a subprocess, with nothing installed<a class="ak-anchor" href="#watching-a-subprocess-with-nothing-installed" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           The bundled node declarations carry the async half of
-          <code>child_process</code>, not just the blocking one, so a tool that reports a long
-          command's output while it runs is Glyph rather than an extern:
+<code>child_process</code> too, so a tool that reports a long
+command's output while it runs can be written in Glyph:
       </p>
       <div class="code">
 <pre>module main
@@ -206,8 +204,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           <code>@types/node</code>, so the pipes come back non-null from a plain
           <code>spawn(command, args)</code> and nullable once you pass <code>stdio</code>. Reading
           <code>child.stdout</code> after <code>stdio: "inherit"</code> is <code>TS18047</code>
-          here and <code>TS18047</code> with the real typings, rather than two different stories
-          about the same value:
+here and <code>TS18047</code> with the real typings:
       </p>
       <div class="code">
 <pre data-check="expect-error TS18047">module main
@@ -233,12 +230,11 @@ pub fn main() -&gt; void {
         <p>
           Edit one, rename one, add one, delete one, and the next run rebuilds and
           re-runs <code>tsc</code>. A symlinked shim is followed, so a <code>.ts</code> kept
-          outside the source tree is hashed by what it actually contains.
+          outside the source tree is hashed by its contents.
         </p>
       </div></details>
       <p>
-          That is what lets the shim own a type instead of both files declaring their own copy of
-          it. Export the shape from the shim, import it in the Glyph module, and the compiler holds
+          That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds
           the two together on every run:
       </p>
       <div class="two-up">
@@ -278,7 +274,7 @@ exist in type 'WebResponse'.
       <p class="ak-lede">
           Most database and messaging clients are class-based: you write
           <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>,
-          <code>new Pool(cfg)</code>. Glyph has <code>new</code> for exactly this.
+          <code>new Pool(cfg)</code>. Glyph has <code>new</code> for this.
       </p>
       <div class="two-up">
         <div class="code">
@@ -305,7 +301,7 @@ await client.set("k", "v")</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>It emits a
           verbatim TypeScript <code>new</code> and <code>tsc</code> checks it against the package's
-          real constructor, so a wrong argument is a real error and an undefined callee is caught
+own constructor, so a wrong argument is an error and an undefined callee is caught
           by name.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>It stays interop-only: Glyph has no <code>class</code> of its own, and
           <code>new</code> only constructs a type that comes from a package, a <code>.types</code>

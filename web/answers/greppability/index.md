@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/greppability/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/greppability/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 03 · Navigation by search
 
@@ -57,7 +57,7 @@ grep -rn "^fn " src/
 grep -rn "owned" src/
 ```
 
-There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.
+There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.
 
 The constructs Glyph leaves out so that a search can be trusted, and why a lint rule is not the same guarantee, are on the [greppability pillar page](https://glyphlang.io/pillars/greppability/).
 
@@ -73,4 +73,4 @@ The constructs Glyph leaves out so that a search can be trusted, and why a lint 
 
 - The language server adds workspace-wide go-to-definition and find-references: the same guarantee, now interactive in your editor.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

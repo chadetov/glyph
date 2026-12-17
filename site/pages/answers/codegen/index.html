@@ -18,8 +18,7 @@ head: |
         emits a typed HTTP client, one function per operation; <code>--handlers</code> emits
         server stubs and a working <code>route</code> dispatcher. If your source of truth is a
         <code>zod</code> schema, <code>glyph gen zod</code> does the same. Everything comes out as
-        <strong>committed, greppable Glyph</strong> you own and edit, never a hidden
-        codegen step.
+        <strong>committed, greppable Glyph</strong> you own and edit.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -83,9 +82,9 @@ async fn getTask(base: string, id: number)
         bug nobody enjoys.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Because Glyph generates <em>real</em> code (typed functions,
-        real <code>type</code> declarations with runtime descriptors), the spec stays the
-        source of truth, and regeneration is an idempotent, reviewable diff, not a black box.
+        Glyph generates <em>ordinary</em> code: typed functions and <code>type</code>
+declarations with runtime descriptors. The spec stays the source of truth, and
+regeneration is an idempotent, reviewable diff.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router">The <code>--handlers</code> router<a class="ak-anchor" href="#the-handlers-router" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -134,7 +133,7 @@ async fn getTask(base: string, id: number)
       <h2 class="ak-h" id="what-it-maps">What it maps<a class="ak-anchor" href="#what-it-maps" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         A polymorphic <strong>discriminated union</strong> (an OpenAPI <code>discriminator</code>)
-        comes out as a real Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code>
+        comes out as a Glyph tagged union plus a generated <code>parse_&lt;Name&gt;</code>
         that reads the discriminator property and validates into the right variant.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">why a dispatcher is generated</span></summary><div class="body">
@@ -152,15 +151,15 @@ async fn getTask(base: string, id: number)
         apart: a nullable field becomes <code>Nullable&lt;T&gt;</code>, and a field the
         schema does not require gets <code>?</code>, which takes no <code>null</code>), and
         discriminated unions. It narrows what it can't represent exactly (a string enum, an
-        <em>un</em>discriminated union) with a printed note rather than a validator that would
-        reject real data. Richer enums are next.
+        <em>un</em>discriminated union) with a printed note, so the validator still accepts
+valid data. Richer enums are next.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">what the generators need installed</span></summary><div class="body">
         <p>
-          And the tooling has real dependencies: <code>gen dts</code>/<code>gen
+          The generators have dependencies: <code>gen dts</code>/<code>gen
           zod</code> need Node plus <code>typescript</code>/<code>zod</code>. <code>gen
           dts</code> works with any TypeScript (5, 6, or the 7.x native port), resolved from your
-          project first, and they tell you exactly what to install if it's missing.
+          project first, and they tell you what to install if it's missing.
         </p>
       </div></details>
 
@@ -181,8 +180,8 @@ async fn getTask(base: string, id: number)
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Shipping today</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a real router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Two types that would be written under one Glyph name stop the generator instead of producing a file that cannot compile: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (types, <code>--client</code>, <code>--handlers</code> with a working router), <code>glyph gen dts</code>, <code>glyph gen zod</code>, and <code>glyph regen</code> to refresh it all from source: every command emitting committed, descriptor-bearing, idempotently-regenerated Glyph.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Two types that would be written under one Glyph name stop the generator: it names every colliding source, writes nothing, and <code>--rename Source=GlyphName</code> resolves it.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">That choice is recorded in the generated header, so <code>glyph regen</code> replays it.</span></span></li>
           </ul>
         </section>

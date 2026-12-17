@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/web-serving/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/answers/web-serving/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 18 · Serving the web
 
@@ -58,10 +58,10 @@ A handler returns `Result<Response, string>`, so a 404 is an ordinary `Ok` and a
 
 ## Every response carries headers
 
-`Response` carries a required `headers: Record<string, string>`. Required, not optional: every constructor fills it in, so reading `resp.headers` never needs an absence check, and the channel cannot be forgotten.
+`Response` carries a required `headers: Record<string, string>`. Every constructor fills it in, so reading `resp.headers` needs no absence check.
 
 - **A new response, not a mutation** `with_header(resp, "cache-control", "no-store")` returns a new response rather than mutating one, because Glyph has no record-field mutation.
-- **Checked in Glyph** The type checker knows all three constructors return a `Response`, so a handler whose declared return type says `Result<Response, string>` is checked in Glyph, not by `tsc` on generated output.
+- **Checked in Glyph** The type checker knows all three constructors return a `Response`, so a handler whose declared return type says `Result<Response, string>` is checked in Glyph.
 
 ## Two details you would otherwise get wrong by hand
 
@@ -88,4 +88,4 @@ A handler returns `Result<Response, string>`, so a 404 is an ordinary `Ok` and a
 - No example app reads its data through `std/fetch` in a browser yet. The React reference app that will is not in the repository.
 - There is no static-file server and no template engine, and there is no plan for either.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

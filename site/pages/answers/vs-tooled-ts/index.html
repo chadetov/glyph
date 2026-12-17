@@ -86,7 +86,7 @@ return anything as any;</pre>
         <p>
           Your eslint config only protects code the agent routes <em>through</em> it, and the
           agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>,
-          <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>,
+          <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>,
           and it still compiles and merges.
         </p>
       </div></details>
@@ -101,7 +101,7 @@ return anything as any;</pre>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>zod: schema first</b>zod inverts your source of truth: you write the <em>schema</em>, derive the type from it,
           and then keep the type, the schema, and any serializer in sync by hand.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Where drift comes in</b>Keeping those
-          aligned is exactly where an agent introduces drift: it renames a field in the type
+          aligned is where an agent introduces drift: it renames a field in the type
           and not the schema, and both still compile.</li>
       </ul>
 

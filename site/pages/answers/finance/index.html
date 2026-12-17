@@ -17,8 +17,7 @@ head: |
         Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a
         <strong>type the boundary enforces</strong>, and untrusted input
         <strong>cannot reach a SQL or shell sink</strong> without being sanitized.
-        Each of these is a compile-or-parse error if you get it wrong, not a
-        convention someone has to remember three functions away.
+        Each of these is a compile or parse error if you get it wrong.
       </p>
 
       <figure class="ak-hero">
@@ -169,7 +168,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A <code>where</code> refinement covers primitive base types today; record and cross-field invariants (<code>where value.paid &lt;= value.total</code>) are a planned extension.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.</p>
+                <p>Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.</p>
               </div></details>
             </li>
           </ul>

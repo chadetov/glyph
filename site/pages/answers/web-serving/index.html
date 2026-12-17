@@ -102,16 +102,15 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
       <h2 class="ak-h" id="every-response-carries-headers">Every response carries headers<a class="ak-anchor" href="#every-response-carries-headers" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>.
-        Required, not optional: every constructor fills it in, so reading
-        <code>resp.headers</code> never needs an absence check, and the channel cannot be
-        forgotten.
+        Every constructor fills it in, so reading
+<code>resp.headers</code> needs no absence check.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>A new response, not a mutation</b><code>with_header(resp, "cache-control", "no-store")</code> returns a new
           response rather than mutating one, because Glyph has no record-field mutation.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a
           handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is
-          checked in Glyph, not by <code>tsc</code> on generated output.</li>
+          checked in Glyph.</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">Two details you would otherwise get wrong by hand<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

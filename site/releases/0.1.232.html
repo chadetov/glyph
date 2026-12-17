@@ -1,0 +1,71 @@
+---
+version: 0.1.232
+month: 2026-12
+date: 2026-12-18
+tags: breaking
+headline: int is a type of its own in the checker
+title: An int type that keeps int and number map keys apart
+description: Glyph 0.1.232 gives int its own identity in the checker: messages print int, int and number map keys are told apart, and a written 2.5 is refused.
+related: /answers/typed-apis/, /releases/0.1.231/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. It has an <code>int</code> type for whole numbers, which TypeScript does not. Until this release the checker treated <code>int</code> as <code>number</code>. Now <code>int</code> is a type of its own.</p>
+            <p>An <code>int</code> still goes anywhere a <code>number</code> goes, and the other way round. Three things change.</p>
+            <p>Messages, hover and the agent tools print <code>int</code>. A function <code>page_size() -&gt; int</code> used where a <code>string</code> is declared used to report <code>found `number`</code>. It now reports <code>found `int`</code>.</p>
+            <p>As a map key, <code>int</code> and <code>number</code> are two different types. A <code>Record&lt;number, int&gt;</code> passed where a <code>Record&lt;int, int&gt;</code> is declared is refused. 0.1.231 accepted it, and so does <code>tsc</code>:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+fn total(scores: Record&lt;int, int&gt;) -&gt; int {
+  return 0
+}
+
+pub fn report(raw: Record&lt;number, int&gt;) -&gt; int {
+  return total(raw)
+}
+// E0211: argument type mismatch: expected `Record&lt;int, int&gt;`, found `Record&lt;number, int&gt;`
+// Help: Check it with `is Record&lt;int, int&gt;` or `json.parse&lt;Record&lt;int, int&gt;&gt;`.
+// Note: a `Record`'s key type must match exactly. `number` and `int` are different key types,
+//       so a `Record` keyed by one is not a `Record` keyed by the other.</code></pre>
+            <p>A written number that is not whole is refused where an <code>int</code> is declared. <code>let limit: int = 2.5</code> is E0204, with the note "<code>2.5</code> is not a whole number, and an <code>int</code> holds only whole numbers". <code>3.0</code> and <code>1e3</code> are whole, so they pass.</p>
+            <p>A whole number you write, such as <code>3</code> or <code>-3</code>, now has the type <code>int</code>. An unannotated <code>let</code> widens it to <code>number</code>, the way it widens a written string to <code>string</code>. So <code>let i = 0</code> followed by <code>mut i = 0.5</code> still works. A literal inside an array or an object is a <code>number</code> too, so <code>array.reverse([1, 2])</code> followed by a push of <code>1.5</code> works as before.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph checks <code>int</code> at run time where data enters a program: <code>json.parse&lt;T&gt;</code> and <code>is</code> refuse <code>1.5</code> for an <code>int</code>, and refuse a key like <code>"1.5"</code> in a map keyed by <code>int</code>. The checker did not see that difference. A map with <code>number</code> keys could be passed on as one with <code>int</code> keys, written a key <code>"1.5"</code>, and only fail the next time it was validated. That was gap G395.</p>
+            <p>The messages were wrong in a smaller way. They printed <code>int</code> as <code>number</code>, so a message could say "expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>". A message that names the same type twice tells you nothing.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D31, the decision that defines <code>int</code>, is amended. <code>int</code> is a type of its own in the checker and stays assignable to and from <code>number</code> in every value position: a <code>let</code>, an argument, a return, a field, an array element. It differs in two places. Both are Glyph's own rules, and <code>tsc</code> accepts both. One is a map key: <code>int</code> and <code>number</code> are two domains under D30. The other is a written literal that is not whole (G752).</p>
+            <p>Making <code>int</code> a static guarantee everywhere was turned down. <code>int * int</code> can overflow to <code>Infinity</code> and <code>int % 0</code> is <code>NaN</code>, so a checker that promised "this is whole" would be wrong at the edges. It would also refuse ordinary code, because <code>math.floor</code> and <code>number.parse</code> return <code>number</code>. The checker is strict where it can be certain: map keys, which the run-time check already enforces, and literals whose value it can see.</p>
+            <p>Arithmetic on <code>int</code> is decided but not built here. From 0.1.233 (G723), <code>int + int</code>, <code>int - int</code>, <code>int * int</code>, <code>int % int</code> and <code>-int</code> give an <code>int</code>, and <code>/</code> or any mix with a <code>number</code> gives a <code>number</code>. Until then those results are not typed by Glyph and <code>tsc</code> checks them.</p>
+            <p>D92, the decision on how a type parameter binds, now joins an <code>int</code> and a <code>number</code> candidate to <code>number</code> in either order. The release also fixes G750, a message that printed a map's literal key as <code>string</code>, and files G751 (a wording issue in E0224) and G753 (a call's string literal result inside an array or object is kept where <code>tsc</code> widens it).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you key maps by <code>int</code>, the checker now holds that key type from the declaration to every place the map goes. A map with fractional or unvalidated keys cannot reach an <code>int</code>-keyed parameter without an <code>is</code> check or a <code>json.parse</code>. That keeps the run-time check and the compile-time check in agreement.</p>
+            <p>Messages and hover say <code>int</code> where you wrote <code>int</code>. Agents reading the answers of <code>glyph query</code> and the MCP tools see the type you declared.</p>
+            <p>Code that uses <code>int</code> and <code>number</code> as values works as before. The generator that compares Glyph with <code>tsc</code> on random programs found no change outside <code>int</code> in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.231 and 0.1.232 on the same programs.</p>
+            <p>Two kinds of program that exit 0 on 0.1.231 exit 1 on 0.1.232, under <code>check --no-tsc</code> and full <code>check</code> alike. <code>tsc</code> accepts both, so these are Glyph's own rules:</p>
+            <ul>
+              <li>a <code>Record&lt;int, V&gt;</code> where a <code>Record&lt;number, V&gt;</code> is declared, or the other way round, by any spelling, through an alias, across a module, or through a generic call that made the map from a literal key;</li>
+              <li>a written number that is not whole where an <code>int</code> is declared, such as <code>let limit: int = 2.5</code>.</li>
+            </ul>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn retries() -&gt; int {
+  let limit: int = 2.5
+  return limit
+}
+// E0204: type mismatch: expected `int`, found `number`
+// Note: `2.5` is not a whole number, and an `int` holds only whole numbers (D31)
+// Help: Declare the position `number`, or write a whole number.</code></pre>
+            <p>One change shows only under <code>check --no-tsc</code>: a written <code>-3</code> is now typed, so an error <code>tsc</code> already reported now appears there too. Under full <code>check</code> nothing new is refused for it.</p>
+            <p>To upgrade, run <code>glyph check</code> and fix what it reports:</p>
+            <ul>
+              <li>key both sides of a map the same way;</li>
+              <li>to pass a <code>number</code>-keyed map where an <code>int</code>-keyed one is declared, check it first with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>;</li>
+              <li>to pass an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, declare that position with an <code>int</code> key, or write the type argument of the generic call that made it, as in <code>keyed&lt;number&gt;(3)</code>;</li>
+              <li>for a number that is not whole, declare the position <code>number</code>, or write a whole number.</li>
+            </ul>
+            <p>Messages now print <code>int</code> where they printed <code>number</code>. A script that matches the text of an error sees the new name.</p>

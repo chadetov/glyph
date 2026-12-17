@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-17T00:00:00Z</updated>
+  <updated>2026-12-18T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.232 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.232/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.232</id>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary>Glyph 0.1.232 gives int its own identity in the checker: messages print int, int and number map keys are told apart, and a written 2.5 is refused.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.231 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.231/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.203</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.203 adds glyph query signatures: give it a function type, get the project and stdlib functions a call of that type would compile against.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.202 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.202/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.202</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all.</summary>
   </entry>
 </feed>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"API마다 검증기를 직접 작성해야 하나요?","item":"https://glyphlang.io/ko/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/typed-apis/#article","headline":"API마다 검증기를 직접 작성해야 하나요?","description":"아니요. Glyph에서는 타입이 곧 런타임 검증기이므로, 요청과 응답 본문을 검증기를 작성하지 않고 검사하며, 타입은 OpenAPI 명세나 .d.ts에서 가져올 수도 있습니다.","url":"https://glyphlang.io/ko/answers/typed-apis/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/typed-apis/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"API마다 검증기를 직접 작성해야 하나요?","item":"https://glyphlang.io/ko/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/typed-apis/#article","headline":"API마다 검증기를 직접 작성해야 하나요?","description":"아니요. Glyph에서는 타입이 곧 런타임 검증기이므로, 요청과 응답 본문을 검증기를 작성하지 않고 검사하며, 타입은 OpenAPI 명세나 .d.ts에서 가져올 수도 있습니다.","url":"https://glyphlang.io/ko/answers/typed-apis/","inLanguage":"ko","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/typed-apis/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="주 메뉴">
         <div class="nav-brand">
           <a href="/ko/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.231</a>
+          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.232</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -732,6 +732,37 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
         <p>
           <code>where</code>로 정제한 키 타입은 모든 키에 조건식을 실행하고, <code>int</code> 키는 정수의 평범한 표기여야 하므로 <code>"01"</code>과 <code>"1.5"</code>는 거부됩니다. <code>Record&lt;string, V&gt;</code>는 이전과 똑같이 검사됩니다. <code>where</code>로 문자열 리터럴 유니언을 정제할 수는 없습니다(0.1.152부터 <code>type T2 = Tier where value != "pro"</code>는 <code>E0300</code>입니다). 원하는 멤버를 별도의 유니언 <code>type T2 = "free"</code>로 작성하면, 같은 정확한 키 검사로 <code>Record</code>의 키가 됩니다. 0.1.153부터는 Glyph 자체 검사기가 코드에 작성한 값의 키도 지킵니다. <code>Record&lt;string, int&gt;</code>는 <code>Record&lt;Tier, int&gt;</code>로 선언된 자리에 올 수 없고 그 반대도 마찬가지이므로, 둘 사이를 건너는 길은 <code>json.parse</code>나 <code>is Record&lt;Tier, int&gt;</code> arm이며, <code>record.set</code>은 받은 키를 유지합니다. 자신의 타입 매개변수를 키로 하는 제네릭 레코드는 그 매개변수가 <code>string</code>이 아니면 거부됩니다.
         </p>
+        <p>
+          0.1.232부터 검사기는 코드에서도 <code>int</code> 키와 <code>number</code> 키를 구분합니다. <code>number</code>를 키로 하는 맵은 <code>"1.5"</code>라는 키를 가질 수 있습니다. <code>int</code> 검증기는 이 키를 거부합니다. 그래서 <code>Record&lt;int, int&gt;</code>로 선언된 자리에 <code>Record&lt;number, int&gt;</code>를 넘기면 인자에서는 <code>E0211</code>이고, <code>let</code>이나 <code>return</code>에서는 <code>E0204</code>입니다. 반대 방향도 같은 방식으로 거부됩니다.
+        </p>
+        <p>
+          <code>number</code> 키에서 <code>int</code> 키로 가려면 <code>is Record&lt;int, V&gt;</code> arm이나 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>로 맵을 검사합니다. <code>number</code> 키 맵이 선언된 자리에 <code>int</code> 키 맵을 넘기려면 그 자리를 <code>Record&lt;int, V&gt;</code>로 선언합니다. 제네릭 호출이 리터럴로 맵을 만들었다면 <code>keyed&lt;number&gt;(3)</code>처럼 타입 인자를 적습니다.
+        </p>
+        <p>
+          정수가 아닌 리터럴을 적으면 타입이 <code>int</code>인 자리에서 거부됩니다. <code>let a: int = 1.5</code>는 <code>E0204</code>입니다. 이 값을 담을 수 있는 <code>int</code>가 없기 때문입니다. <code>3.0</code>과 <code>1e3</code>은 정수이므로 통과합니다.
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre><span class="k">fn</span> g(r: <span class="t">Record</span>&lt;<span class="t">number</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="n">1</span>
+}
+
+<span class="k">pub</span> <span class="k">fn</span> f(r: <span class="t">Record</span>&lt;<span class="t">int</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check, 0.1.232</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch:
+  expected <span class="q">`Record&lt;number, int&gt;`</span>, found <span class="q">`Record&lt;int, int&gt;`</span>
+<span class="f">Help:</span> Keep the key <span class="q">`int`</span>: declare this position
+  <span class="q">`Record&lt;int, int&gt;`</span>.
+<span class="f">Note:</span> a <span class="q">`Record`</span>'s key type must match exactly. <span class="q">`int`</span> and
+  <span class="q">`number`</span> are different key types, so a <span class="q">`Record`</span> keyed by
+  one is not a <span class="q">`Record`</span> keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">날짜를 파싱하면 진짜 날짜를 얻나요?<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -972,7 +1003,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
       <h2 class="ak-h" id="where-it-stands">현재 상태<a class="ak-anchor" href="#where-it-stands" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것 <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것 <span class="count">11</span></h3>
 
           <p class="ak-st-group">디스크립터</p>
           <ul class="ak-list">
@@ -980,6 +1011,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code>는 언어의 나머지가 쓰는 것과 같은 <code>Result</code>를 반환하므로, <code>map_err</code>, <code>?</code>, 그리고 그것을 반환하는 어떤 함수와도 조합됩니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>where</code> 정제(<code>int where value &gt;= 0</code>)는 경계에서 모양만이 아니라 불변식을 검증합니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code>가 JSON을 검증합니다</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>int</code>를 키로 하는 <code>Record</code>와 <code>number</code>를 키로 하는 것은 코드에서도, <code>parse</code>에서도 서로 다른 타입입니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code>는 조합자의 출력 타입을 모양에서 끌어내므로 둘이 어긋날 수 없습니다</span></span></li>
           </ul>
 
@@ -1010,7 +1042,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 앞으로 할 것 <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 앞으로 할 것 <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">판별 유니언은 명세와 <code>.d.ts</code>에서 생성됩니다. 다음은 enum과 매핑된 타입 지원</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
@@ -1023,10 +1055,15 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
                 <p>날짜에서는 엄격함이 파싱에서 멈춥니다. <code>parse_iso</code>는 epoch 밀리초를 돌려주므로 타임스탬프와 기간이 둘 다 <code>number</code>이고, 하나를 다른 것에 더하는 것을 막는 것은 없습니다. 별도의 날짜 타입은 더 큰 결정이며, 나중으로 미뤘습니다.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">값 위치에서 <code>int</code>는 여전히 <code>number</code>입니다</span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
+                <p><code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 이를 거부하는 것은 <code>parse</code>나 <code>json.parse</code> 같은 런타임 검사뿐입니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다.</p>
+              </div></details>
+            </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.232으로 검사합니다. 마지막 변경: <time datetime="2026-12-18">2026년 12월 18일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/embedding/">
           <span class="dir">&larr; 이전</span>

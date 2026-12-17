@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/typed-apis/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/typed-apis/, generated from the same source as the page. Last changed 2026-12-18. -->
 
 11 · Data boundaries
 
@@ -217,6 +217,36 @@ Yes, since 0.1.148. A `Record<Tier, int>` with `type Tier = "free" | "pro"` pars
 **Details refined and int keys, and what the checker holds **
 
 A `where`-refined key type runs its predicate on every key, and an `int` key has to be the plain spelling of a whole number, so `"01"` and `"1.5"` are refused. A `Record<string, V>` is checked exactly as before. A `where` cannot refine a string-literal union (`type T2 = Tier where value != "pro"` is `E0300` since 0.1.152); write the members you mean as their own union, `type T2 = "free"`, and it keys a `Record` with the same exact-keys check. Since 0.1.153 Glyph's own checker holds the key of a value you write in code as well: a `Record<string, int>` does not stand where a `Record<Tier, int>` is declared, or the other way round, so the crossing is a `json.parse` or an `is Record<Tier, int>` arm, and `record.set` keeps the key it was given. A generic record keyed by its own type parameter is refused unless that parameter is `string`.
+
+Since 0.1.232 the checker also holds an `int` key apart from a `number` key in code. A map keyed by `number` can hold the key `"1.5"`, and the `int` validator refuses it. So `Record<number, int>` passed where `Record<int, int>` is declared is `E0211` at the argument, and `E0204` at a `let` or a `return`. The other direction is refused the same way.
+
+To go from `number` keys to `int` keys, check the map with an `is Record<int, V>` arm or `json.parse<Record<int, V>>`. To pass an `int`-keyed map where a `number`-keyed one is declared, declare that position `Record<int, V>`. If a generic call made the map from a literal, write its type argument, as in `keyed<number>(3)`.
+
+A written literal that is not whole is refused where the type is `int`. `let a: int = 1.5` is `E0204`, because no `int` holds it. `3.0` and `1e3` are whole, so they pass.
+
+main.glyph
+
+```
+fn g(r: Record<number, int>) -> number {
+  return 1
+}
+
+pub fn f(r: Record<int, int>) -> number {
+  return g(r)
+}
+```
+
+glyph check, 0.1.232
+
+```
+[E0211] Error: typecheck: argument type mismatch:
+  expected `Record<number, int>`, found `Record<int, int>`
+Help: Keep the key `int`: declare this position
+  `Record<int, int>`.
+Note: a `Record`'s key type must match exactly. `int` and
+  `number` are different key types, so a `Record` keyed by
+  one is not a `Record` keyed by the other.
+```
 
 ## If I parse a date, do I get a real date?
 
@@ -452,7 +482,7 @@ if (amount < 0) throw new Error(...);
 
 ## Where it stands
 
-### Shipping today 10
+### Shipping today 11
 
 Descriptors
 
@@ -460,6 +490,7 @@ Descriptors
 - `.parse` returns the same `Result` the rest of the language uses, so it composes with `map_err`, with `?`, and with any function that returns one
 - A `where` refinement (`int where value >= 0`) validates an invariant at the boundary, not just a shape
 - `json.parse<T>` validates JSON
+- A `Record` keyed by `int` and one keyed by `number` are two types, in code and at `parse`
 - `infer_output<Shape>` derives a combinator's output type from its shape so the two can't drift
 
 Generation
@@ -487,7 +518,7 @@ Boundaries
 
   The smaller boundary primitives hold the same line: `time.parse_iso` takes ISO-8601 and returns `None` for free-form text, an impossible day, and an offset-less datetime that would otherwise be read in the host's local timezone.
 
-### On the way 3
+### On the way 4
 
 - Discriminated unions generate from a spec and from a `.d.ts`; enum and mapped-type coverage next
 
@@ -503,4 +534,10 @@ Boundaries
 
   On dates, the strictness stops at the parse: `parse_iso` hands back epoch milliseconds, so a timestamp and a duration are both `number` and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.
+- An `int` is still a `number` in a value position
+
+  **Details**
+
+  `let x: int = n` passes when `n` is a `number`, even one holding `3.5`. Only a run-time check, such as `parse` or `json.parse`, refuses it. Arithmetic on `int` is untyped until 0.1.233. `std/math` and `number.parse` return `number`.
+
+Code examples on this page are checked against Glyph 0.1.232 on every build. Last changed 18 Dec 2026.

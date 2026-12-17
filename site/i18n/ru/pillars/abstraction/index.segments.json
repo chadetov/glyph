@@ -56,9 +56,7 @@
       "id": "h-5185dc61",
       "kind": "html",
       "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept.",
-      "tr": "",
-      "was_en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
-      "was_tr": "Говорите, что имеете в виду, с помощью <strong>маленького ортогонального ядра</strong>: сопоставление с образцом вместо лестниц switch, <code>Result</code> вместо брошенных исключений, именованные записи вместо кортежей. Один хороший способ на каждое понятие, а не наслоения TypeScript."
+      "tr": "Говорите, что имеете в виду, с помощью <strong>маленького ортогонального ядра</strong>: сопоставление с образцом вместо лестниц switch, <code>Result</code> вместо брошенных исключений, именованные записи вместо кортежей. Один хороший способ на каждое понятие."
     },
     {
       "id": "h-fd1d8f8e",
@@ -226,9 +224,7 @@
       "id": "h-3f369825",
       "kind": "html",
       "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>), and you compose failures with the <code>?</code> operator.",
-      "tr": "",
-      "was_en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
-      "was_tr": "Ошибка это значение, а не скрытый переход в потоке управления. Функция, которая может завершиться ошибкой, говорит об этом в возвращаемом типе (<code>Result&lt;T, E&gt;</code>), а ошибки комбинируются оператором <code>?</code>, вместо того чтобы оборачивать места вызова в <code>try</code>/<code>catch</code> и надеяться, что нужное место бросит исключение нужного класса."
+      "tr": "Ошибка это значение, а не скрытый переход в потоке управления. Функция, которая может завершиться ошибкой, говорит об этом в возвращаемом типе (<code>Result&lt;T, E&gt;</code>), а ошибки комбинируются оператором <code>?</code>."
     },
     {
       "id": "h-f4c006e2",
@@ -306,17 +302,13 @@
       "id": "h-c840b424",
       "kind": "html",
       "en": "Each is a single named primitive built for that job.",
-      "tr": "",
-      "was_en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
-      "was_tr": "Каждый из них это единственный именованный примитив, созданный для своей цели, а не шаблон, который вы заново собираете из набора общих деталей и незаметно делаете неправильно."
+      "tr": "Каждый из них это единственный именованный примитив, созданный для своей задачи."
     },
     {
       "id": "h-b5eeb21b",
       "kind": "html",
       "en": "Abstraction here means <strong>fewer, sharper tools</strong>. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "tr": "",
-      "was_en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "was_tr": "Абстракция здесь означает <strong>меньше инструментов, но острее</strong>, а не больше. У каждого понятия есть очевидная форма, и именно ею и нужно пользоваться."
+      "tr": "Абстракция здесь означает <strong>меньше инструментов, но острее</strong>. У каждого понятия есть очевидная форма, и именно ею и нужно пользоваться."
     },
     {
       "id": "h-71727b66",
@@ -334,9 +326,7 @@
       "id": "h-43496145",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a body of Glyph programs to compare.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
-      "was_tr": "Glyph пока не используется в реальных проектах, поэтому график ниже это заглушка, которая заполнится настоящими измерениями, когда появится достаточно реальных программ для сравнения."
+      "tr": "Glyph пока не используется в продакшене, поэтому график ниже это заглушка, пока не наберётся достаточно программ на Glyph для сравнения."
     },
     {
       "id": "h-a10f7a79",
@@ -372,17 +362,13 @@
       "id": "h-f11a7b04",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from Glyph programs here as soon as there are enough to measure.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
-      "was_tr": "<span class=\"h\">Пока не измерено</span> Мы опубликуем здесь сравнения по числу понятий и по объёму кода для типичных задач на реальных программах, как только их будет достаточно для измерения."
+      "tr": "<span class=\"h\">Пока не измерено</span> Мы опубликуем здесь сравнения по числу понятий и по объёму кода для типичных задач на программах на Glyph, как только их будет достаточно для измерения."
     },
     {
       "id": "h-96c2e6f1",
       "kind": "html",
       "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. The polish layer takes away the choices that only added risk.",
-      "tr": "",
-      "was_en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
-      "was_tr": "Маленькое ядро человеку проще один раз выучить, а модели проще каждый раз использовать правильно. Вот весь слой шлифовки в одном предложении: уберите выбор, который только добавлял риск, и останется язык, который говорит то, что имеет в виду."
+      "tr": "Маленькое ядро человеку проще один раз выучить, а модели проще каждый раз использовать правильно. Слой шлифовки убирает выбор, который только добавлял риск."
     }
   ]
 }

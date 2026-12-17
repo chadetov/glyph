@@ -56,9 +56,7 @@
       "id": "h-e8f138b1",
       "kind": "html",
       "en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line. A review shows the change that was made.",
-      "tr": "",
-      "was_en": "A one-line change is a <strong>one-line diff</strong>. One canonical format, trailing commas, and a list that is either entirely inline or entirely one element per line, never repacked, so a review shows the change that was made, not the churn around it.",
-      "was_tr": "Изменение в одну строку даёт <strong>дифф в одну строку</strong>. Один канонический формат, завершающие запятые и список, который либо целиком в одну строку, либо целиком по элементу на строке и никогда не переупаковывается, так что ревью показывает сделанное изменение, а не шум вокруг него."
+      "tr": "Изменение в одну строку даёт <strong>дифф в одну строку</strong>. Один канонический формат, завершающие запятые и список, который либо целиком в одну строку, либо целиком по элементу на строке. Ревью показывает сделанное изменение."
     },
     {
       "id": "h-79570668",
@@ -154,9 +152,7 @@
       "id": "h-83cd8a66",
       "kind": "html",
       "en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is what counts.",
-      "tr": "",
-      "was_en": "Almost everything we trust about a change (the review, the blame, the revert, the bisect) is built on the diff. So the diff's signal-to-noise ratio is the real currency.",
-      "was_tr": "Почти всё, на чём держится доверие к изменению (ревью, blame, откат, bisect), построено на диффе. Поэтому отношение сигнала к шуму в диффе и есть настоящая валюта."
+      "tr": "Почти всё, на чём держится доверие к изменению (ревью, blame, откат, bisect), построено на диффе. Поэтому важно отношение сигнала к шуму в диффе."
     },
     {
       "id": "h-f342f678",
@@ -174,9 +170,7 @@
       "id": "h-a5b4b5d2",
       "kind": "html",
       "en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only change is the intended one.",
-      "tr": "",
-      "was_en": "Agents make this sharply worse. Given a small task, a model will happily rewrite a whole function, or a whole file, to change one thing, because regenerating is easier for it than editing surgically. The reviewer is left to diff a rewrite against the original and <em>hope</em> the only real change is the intended one.",
-      "was_tr": "Агенты делают это заметно хуже. Получив маленькую задачу, модель охотно перепишет целую функцию или целый файл ради одного изменения, потому что сгенерировать заново ей проще, чем аккуратно отредактировать. Ревьюеру остаётся сравнивать переписанное с оригиналом и <em>надеяться</em>, что единственное настоящее изменение и есть задуманное."
+      "tr": "Агенты делают это заметно хуже. Получив маленькую задачу, модель охотно перепишет целую функцию или целый файл ради одного изменения, потому что сгенерировать заново ей проще, чем аккуратно отредактировать. Ревьюеру остаётся сравнивать переписанное с оригиналом и <em>надеяться</em>, что единственное изменение и есть задуманное."
     },
     {
       "id": "h-408937d1",
@@ -206,9 +200,7 @@
       "id": "h-3cd28535",
       "kind": "html",
       "en": "A list that breaks puts each element on its own line, so adding a field adds a single line. With exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "tr": "",
-      "was_en": "The formatter never repacks your elements to fill a line, so a list is never partly on one row and partly on the next, and adding a field is a single added line. Because there's exactly one legal shape, there's nothing to argue about and nothing for a tool to \"fix\" on the side.",
-      "was_tr": "Форматтер никогда не переупаковывает элементы, чтобы заполнить строку, поэтому список никогда не бывает частично на одной строке и частично на следующей, а добавление поля это одна добавленная строка. Поскольку допустимая форма ровно одна, спорить не о чем, и инструменту нечего «исправлять» попутно."
+      "tr": "Список, который не помещается, раскладывается по элементу на строке, поэтому добавление поля добавляет одну строку. Допустимая форма ровно одна, так что спорить не о чем, и инструменту нечего «исправлять» попутно."
     },
     {
       "id": "h-d74094e1",
@@ -232,17 +224,13 @@
       "id": "h-325d59f2",
       "kind": "html",
       "en": "One element per line means reordering, inserting, or removing an item touches only that item's lines.",
-      "tr": "",
-      "was_en": "One element per line means reordering, inserting, or removing an item touches only that item's lines, never its neighbours.",
-      "was_tr": "По элементу на строке означает, что перестановка, вставка или удаление элемента затрагивает только его строки и никогда соседние."
+      "tr": "По элементу на строке означает, что перестановка, вставка или удаление элемента затрагивает только его строки."
     },
     {
       "id": "h-af5f652c",
       "kind": "html",
       "en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that changed <em>that</em> element.",
-      "tr": "",
-      "was_en": "<code>git blame</code> stays meaningful: each line's last-touched commit is the commit that actually changed <em>that</em> element, not the formatting pass that happened to repack the row it shared.",
-      "was_tr": "<code>git blame</code> остаётся осмысленным: последний коммит, тронувший строку, это коммит, который действительно изменил <em>этот</em> элемент, а не проход форматирования, который случайно переупаковал общую строку."
+      "tr": "<code>git blame</code> остаётся осмысленным: последний коммит, тронувший строку, это коммит, который изменил <em>этот</em> элемент."
     },
     {
       "id": "h-bfb2f0bd",
@@ -266,9 +254,7 @@
       "id": "h-745d836f",
       "kind": "html",
       "en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff: a couple of changed lines you can review.",
-      "tr": "",
-      "was_en": "The same discipline extends to generated code. <code>glyph gen</code> and <code>glyph regen</code> reprint their output through the canonical formatter, so regenerating after a spec change produces a <em>minimal</em> diff you can actually review, a couple of changed lines, not a wholesale replacement of a machine-written file.",
-      "was_tr": "Та же дисциплина распространяется на сгенерированный код. <code>glyph gen</code> и <code>glyph regen</code> перепечатывают свой вывод через канонический форматтер, поэтому повторная генерация после изменения спецификации даёт <em>минимальный</em> дифф, который реально можно отревьюить: пару изменённых строк, а не полную замену файла, написанного машиной."
+      "tr": "Та же дисциплина распространяется на сгенерированный код. <code>glyph gen</code> и <code>glyph regen</code> перепечатывают свой вывод через канонический форматтер, поэтому повторная генерация после изменения спецификации даёт <em>минимальный</em> дифф: пару изменённых строк, которые можно отревьюить."
     },
     {
       "id": "h-e4efdc9c",
@@ -322,9 +308,7 @@
       "id": "h-48cfd756",
       "kind": "html",
       "en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\"",
-      "tr": "",
-      "was_en": "Diff stability is what turns \"the agent changed something\" into \"the agent changed <strong>exactly this</strong>.\" When the noise floor is zero, review is fast and trust is cheap.",
-      "was_tr": "Стабильность диффов превращает «агент что-то изменил» в «агент изменил <strong>ровно это</strong>». Когда уровень шума равен нулю, ревью быстрое, а доверие дешёвое."
+      "tr": "Стабильность диффов превращает «агент что-то изменил» в «агент изменил <strong>ровно это</strong>»."
     },
     {
       "id": "h-71727b66",
@@ -342,9 +326,7 @@
       "id": "h-4d0bfe9f",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is repository history to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's real history to draw from.",
-      "was_tr": "Glyph пока не используется в реальных проектах, поэтому график ниже это заглушка, которая заполнится настоящими измерениями, когда появится реальная история."
+      "tr": "Glyph пока не используется в продакшене, поэтому график ниже это заглушка, пока не появится история репозитория для измерения."
     },
     {
       "id": "h-2f2e8c1d",
@@ -380,17 +362,13 @@
       "id": "h-bf0692e4",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from the history of a Glyph repository in production use and publish them here, whatever they show.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> We'll draw diff-size numbers from a real Glyph repo's history and publish them here, whatever they show.",
-      "was_tr": "<span class=\"h\">Пока не измерено</span> Мы возьмём размеры диффов из истории настоящего репозитория на Glyph и опубликуем их здесь, что бы они ни показали."
+      "tr": "<span class=\"h\">Пока не измерено</span> Мы возьмём размеры диффов из истории репозитория на Glyph, который используется в продакшене, и опубликуем их здесь, что бы они ни показали."
     },
     {
       "id": "h-b4948ed3",
       "kind": "html",
       "en": "It costs a little freedom, since you can't hand-pack a line the way you like, and it keeps every diff legible.",
-      "tr": "",
-      "was_en": "It costs a little freedom (you don't get to hand-pack a line the way you like) and buys a lot of legibility in return. That's the trade every polish pillar makes: give up a choice that didn't matter to keep a signal that does.",
-      "was_tr": "Это стоит немного свободы (нельзя вручную упаковать строку так, как нравится) и взамен даёт много читаемости. Такую сделку заключает каждый принцип шлифовки: отказаться от выбора, который был неважен, чтобы сохранить сигнал, который важен."
+      "tr": "Это стоит немного свободы, потому что строку нельзя упаковать вручную так, как нравится, и сохраняет читаемость каждого диффа."
     },
     {
       "id": "h-210dba6c",

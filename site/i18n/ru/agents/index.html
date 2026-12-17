@@ -1,7 +1,7 @@
 ---
 title: Для агентов и разработчиков инструментов · Glyph
 description: Как агент работает с Glyph: MCP-сервер с двенадцатью инструментами, те же запросы в командной строке и glyph check --agent для починки красной сборки.
-source_hash: 19fd0ee4816d88ea
+source_hash: feb12f373173940d
 next_steps: |
   Каждая часть подробно
   Начните здесь | /mcp/ | agents | MCP-сервер | Настройка, двенадцать инструментов с аргументами, команды <code>glyph query</code> и то, чего сервер пока не умеет. | Настроить сервер
@@ -97,7 +97,7 @@ next_steps: |
 
         <h2 class="block-label">До правки: что она сломает?</h2>
         <p>
-          <code>examples/apps/csvql</code> это движок запросов к CSV из одиннадцати файлов с union <code>Value</code> на четыре варианта. На вопрос, что сделает добавление пятого варианта, <code>glyph_impact</code> перечисляет 10 мест с <code>match</code> в 4 файлах: 8 <code>WILL_FAIL</code> и 2 <code>ABSORBS</code>, где ветка catch-all проглотит новый вариант и код продолжит компилироваться. Реальное добавление варианта даёт ровно 8 ошибок <code>E0200</code> в этих 8 местах. Два поглощающих места молчат, поэтому ответ их и называет.
+          <code>examples/apps/csvql</code> это движок запросов к CSV из одиннадцати файлов с union <code>Value</code> на четыре варианта. На вопрос, что сделает добавление пятого варианта, <code>glyph_impact</code> перечисляет 10 мест с <code>match</code> в 4 файлах: 8 <code>WILL_FAIL</code> и 2 <code>ABSORBS</code>, где ветка catch-all проглотит новый вариант и код продолжит компилироваться. Добавление варианта даёт ровно 8 ошибок <code>E0200</code> в этих 8 местах. Два поглощающих места молчат, поэтому ответ их и называет.
         </p>
       </div>
 
@@ -165,7 +165,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
         <li>
           <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Какие вызывающие места затронуты?</a></h3>
           <p class="fq-a">
-            <code>glyph_references</code> делит каждое ребро к символу по отношению: <code>CALLS</code>, <code>REFERENCES</code> для использования, которое не является вызовом, и <code>FIELD_ACCESS</code>, когда спрашиваешь о поле. У <code>value::is_null</code> семь вызовов в двух файлах. Файл, который не разбирается, попадает в <code>unindexed</code>, а не в поиск, поэтому пустой список там значит, что прочитаны все файлы.
+            <code>glyph_references</code> делит каждое ребро к символу по отношению: <code>CALLS</code>, <code>REFERENCES</code> для использования, которое не является вызовом, и <code>FIELD_ACCESS</code>, когда спрашиваешь о поле. У <code>value::is_null</code> семь вызовов в двух файлах. Файл, который не разбирается, попадает в <code>unindexed</code>, поэтому пустой список там значит, что прочитаны все файлы.
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

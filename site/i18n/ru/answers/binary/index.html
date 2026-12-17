@@ -1,7 +1,7 @@
 ---
 title: Можно ли работать с бинарными данными, или всё строка? · Glyph
 description: std/bytes даёт Glyph неизменяемую последовательность байтов с кодеками hex, base64 и base32, которые отклоняют некорректный ввод, а также файловый ввод-вывод и HMAC над байтами.
-source_hash: 9c826f87f489e8d4
+source_hash: 383dbad00e1a5e0f
 prev: /answers/long-running/ | &larr; Назад | Можно ли написать сервер, или процесс просто завершится?
 next: /answers/impact/ | Далее &rarr; | Может ли компилятор сказать, что сломает изменение, до того как я его сделаю?
 ---
@@ -61,7 +61,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        До 0.1.78 каждая граница стандартной библиотеки принимала строку и возвращала строку, поэтому нельзя было ни прочитать PNG, ни дать HMAC настоящий ключ. Два независимо написанных приложения, читатель PNG и аутентификатор, упёрлись в это на одной неделе. Ни одно не могло обойти это внутри языка.
+        До 0.1.78 каждая граница стандартной библиотеки принимала строку и возвращала строку, поэтому нельзя было ни прочитать PNG, ни дать HMAC сырой ключ. Два независимо написанных приложения, читатель PNG и аутентификатор, упёрлись в это на одной неделе. Ни одно не могло обойти это внутри языка.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Файл, прочитанный как текст</b>Первый байт PNG равен <code>0x89</code>, и сам по себе это некорректный UTF-8. Прочитайте такой файл как текст, и каждый байт, который декодер не может понять, станет U+FFFD, так что файл испорчен ещё до того, как его увидит ваша программа, и никто не сообщает об ошибке.</li>
@@ -107,11 +107,11 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
 
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что отклоняет каждый кодек</span></summary><div class="body">
         <p>
-          Каждый кодек написан самостоятельно, а не делегирует работу <code>Buffer</code>, поэтому hex, base64, base64url и base32 отклоняют символ вне своего алфавита, последнюю группу, слишком короткую, чтобы закодировать целый байт, и последний символ, несущий биты за концом данных. <code>to_text</code> ищет первый байт, который не может быть частью корректной последовательности UTF-8, так что вы получаете позицию, а не просто вердикт. <code>from_array</code> отклоняет всё вне 0..255 по той же причине: тихое <code>&amp; 0xff</code> превращает 256 в 0, а опечатку в данные.
+          Каждый кодек написан вручную, поэтому hex, base64, base64url и base32 отклоняют символ вне своего алфавита, последнюю группу, слишком короткую, чтобы закодировать целый байт, и последний символ, несущий биты за концом данных. <code>to_text</code> ищет первый байт, который не может быть частью корректной последовательности UTF-8, так что вы получаете позицию. <code>from_array</code> отклоняет всё вне 0..255 по той же причине: тихое <code>&amp; 0xff</code> превращает 256 в 0, а опечатку в данные.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Самостоятельная реализация кодеков дала то, ради чего её не делали. Модуль вообще не обращается к API хоста, только к <code>Uint8Array</code>, <code>TextEncoder</code> и <code>TextDecoder</code>, так что бандл, который использует только <code>std/bytes</code>, работает и в Web Worker.
+        Ручная реализация кодеков дала побочную пользу. Модуль вообще не обращается к API хоста, только к <code>Uint8Array</code>, <code>TextEncoder</code> и <code>TextDecoder</code>, так что бандл, который использует только <code>std/bytes</code>, работает и в Web Worker.
       </p></div>
 
       <h2 class="ak-h" id="which-hmac-you-pick-changes-the-answer">От выбора HMAC зависит ответ<a class="ak-anchor" href="#which-hmac-you-pick-changes-the-answer" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -148,7 +148,7 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Шестнадцатеричные литералы пока не разбираются, из-за чего таблицу CRC32 на 256 элементов, записанную в десятичном виде, трудно читать.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/websocket</code> всё ещё декодирует бинарный фрейм как текст UTF-8; нужный для этого тип теперь есть, и фреймы следующие на очереди.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">А шесть старых функций <code>std/encoding</code> вида «строка в строку» по-прежнему молчат при некорректном вводе, так что для всего, что должно быть правильным, используйте кодеки <code>std/bytes</code>.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кодеки написаны на TypeScript, а не делегируют работу <code>Buffer</code> из node, и именно поэтому работают в Web Worker; на мегабайте данных они медленнее платформенных, от 1x до 35x.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кодеки написаны на TypeScript без <code>Buffer</code> из node, поэтому они работают в Web Worker. На мегабайте данных они медленнее платформенных, от 1x до 35x.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кодирование ключа или токена в любом случае обходится в неизмеримо малое время; если вы перегоняете десятки мегабайт, таблица есть в руководстве по производительности.</span></span></li>
           </ul>
         </section>

@@ -812,9 +812,7 @@
       "id": "h-6277a698",
       "kind": "html",
       "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one. The four examples below show what that means.",
-      "tr": "",
-      "was_en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
-      "was_tr": "Glyph сохраняет вывод и экосистему TypeScript и меняет то, что вы пишете: более строгий язык без <code>any</code> и без приведений типов, компилятор которого пишет TypeScript. Он нацелен на кодовые базы, где агент пишет большую часть кода, а люди его проверяют. Если вы искали язык, который компилируется в TypeScript, это один из них, и четыре примера ниже показывают, что это значит на практике."
+      "tr": "Glyph сохраняет вывод и экосистему TypeScript и меняет то, что вы пишете: более строгий язык без <code>any</code> и без приведений типов, компилятор которого пишет TypeScript. Он нацелен на кодовые базы, где агент пишет большую часть кода, а люди его проверяют. Если вы искали язык, который компилируется в TypeScript, это один из них. Четыре примера ниже показывают, что это значит."
     },
     {
       "id": "h-5e1055d5",

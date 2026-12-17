@@ -140,9 +140,7 @@
       "id": "h-3c3a80ca",
       "kind": "html",
       "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "",
-      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "was_tr": "До 0.1.63 раннер завершал процесс в момент возврата из <code>main</code>, поэтому сервер открывал порт и умирал в том же тике. Это был худший способ упасть, то есть молча. <code>glyph run app.glyph --serve 4100</code> ничего не печатал, даже строку внутри колбэка <code>listen</code>, и завершался с кодом 0. В исходнике ничего не выглядело неправильным, и проверка типов проходила. У агента, который на это наткнётся, нет ни ошибки, о которой можно сообщить, ни причины думать, что что-то сломалось."
+      "tr": "До 0.1.63 раннер завершал процесс в момент возврата из <code>main</code>, поэтому сервер открывал порт и умирал в том же тике. Он падал молча, а это худший способ упасть. <code>glyph run app.glyph --serve 4100</code> ничего не печатал, даже строку внутри колбэка <code>listen</code>, и завершался с кодом 0. В исходнике ничего не выглядело неправильным, и проверка типов проходила. У агента, который на это наткнётся, нет ни ошибки, о которой можно сообщить, ни причины думать, что что-то сломалось."
     },
     {
       "id": "h-80b986b7",
@@ -154,9 +152,7 @@
       "id": "h-adf63c7c",
       "kind": "html",
       "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "",
-      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "was_tr": "Две вещи, которые стоит знать. <code>return 0</code> выполняется ещё до того, как подключится первый клиент: это код, с которым процесс в итоге завершится, а не указание, когда он завершится."
+      "tr": "<code>return 0</code> выполняется ещё до того, как подключится первый клиент: это код, с которым процесс в итоге завершится, а не указание, когда он завершится."
     },
     {
       "id": "h-6cc8c511",
@@ -180,9 +176,7 @@
       "id": "h-896b814f",
       "kind": "html",
       "en": "A chat server",
-      "tr": "",
-      "was_en": "A real one",
-      "was_tr": "Настоящий пример"
+      "tr": "Чат-сервер"
     },
     {
       "id": "h-e196848d",
@@ -206,9 +200,7 @@
       "id": "h-e260de53",
       "kind": "html",
       "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
-      "tr": "",
-      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "was_tr": "TCP доставляет не сообщения, а байты, поэтому конец фрагмента обычно оказывается половиной строки. Сборка строк это чистая функция, а неудобные случаи записаны как примеры, а не воспроизводятся через сокет:"
+      "tr": "TCP доставляет не сообщения, а байты, поэтому конец фрагмента обычно оказывается половиной строки. Сборка строк это чистая функция, а неудобные случаи записаны как примеры:"
     },
     {
       "id": "h-02e0830c",
@@ -232,9 +224,7 @@
       "id": "h-7d0ac1d9",
       "kind": "html",
       "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
-      "tr": "",
-      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "was_tr": "Поэтому логика переподключения, которую труднее всего сделать правильно, проверяется <code>@example</code>, а не выдёргиванием сетевого кабеля:"
+      "tr": "Поэтому логику переподключения, которую труднее всего сделать правильно, проверяет <code>@example</code>:"
     },
     {
       "id": "h-6cf75bd9",
@@ -288,9 +278,7 @@
       "id": "h-a62d3eb7",
       "kind": "html",
       "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
-      "tr": "",
-      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "was_tr": "Встроенные модули Node вроде <code>net</code> импортируются обычным образом, а программа, которая бросает исключение во время настройки, по-прежнему завершается, теперь уже после того, как её диагностика дошла до stderr в пайпе, а не, возможно, обрезалась при выходе."
+      "tr": "Встроенные модули Node вроде <code>net</code> импортируются обычным образом. Программа, которая бросает исключение во время настройки, по-прежнему завершается, теперь уже после того, как её диагностика дошла до stderr в пайпе."
     },
     {
       "id": "h-1eb5debc",

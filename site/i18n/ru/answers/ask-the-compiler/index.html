@@ -1,7 +1,7 @@
 ---
 title: Может ли агент сначала спросить компилятор о символе? · Glyph
 description: glyph_symbol отвечает за один вызов: варианты union, поля записи, сигнатура функции и то, должен ли match по ней быть исчерпывающим.
-source_hash: 25e38f233452ee36
+source_hash: 7d2dc97e2da99cb3
 prev: /answers/impact/ | &larr; Назад | Может ли компилятор сказать, что сломает изменение, до того как я его сделаю?
 next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка падает, говорит ли компилятор агенту, как её починить?
 ---
@@ -73,7 +73,7 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
       <p class="ak-lede">
         Сокращено: в ответе есть также <code>generics</code>, <code>parameters</code>, <code>returns</code>, <code>members</code>, <code>literals</code>, <code>owner</code>, <code>async</code> и <code>examples</code>. Каждый из них идёт в паре.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ключ равен null только вместе с фразой <code>&lt;key&gt;_absent</code>, объясняющей почему, поэтому агенту никогда не приходится гадать, значит ли пустой ответ, что у символа этого нет, или что инструмент не смотрел.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ключ равен null только вместе с фразой <code>&lt;key&gt;_absent</code>, объясняющей почему. Так агент видит, значит ли пустой ответ, что у символа этого нет, или что инструмент не смотрел.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">const без аннотации</span></summary><div class="body">
         <p>
           <code>const</code> без аннотации сообщает тип своего инициализатора, и именно с этим типом сверяется каждое использование имени. Если проверка типов не может определить тип инициализатора (значение из npm, результат <code>extern_ts</code>), ключ равен null, и причина говорит об этом.
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
           Каждая сторона это <code>module::name</code> или запись типа на Glyph, прочитанная в области видимости указанного файла, а вердикт говорит, какой из трёх исходов получился.
         </p>
         <p>
-          Слово здесь <code>COMPATIBLE</code>, а не <code>SAFE</code>, и разница стоит пояснения. <code>SAFE</code> это слово <code>glyph_impact</code>, и оно значит, что конкретное место остаётся корректным после конкретной правки. Этот ответ касается двух типов, и ни места, ни правки в вопросе нет. Третий вердикт <code>UNDETERMINED</code>, и он выдаётся всякий раз, когда ни одно правило не покрывает пару. Функция, возвращающая <code>void</code>, там, где объявлена функция со значением, возвращается именно так, потому что отношение пропускает возврат <code>void</code>. Его молчание здесь не означает согласия, и инструмент не выдаст его за согласие. В остальном с 0.1.185 два типа функций сравниваются полностью: по виду, по числу параметров, по каждому параметру и по результату.
+          Вердикт называется <code>COMPATIBLE</code>, потому что <code>SAFE</code> уже значит другое. <code>SAFE</code> это слово <code>glyph_impact</code>, и оно значит, что конкретное место остаётся корректным после конкретной правки. Этот ответ касается двух типов, и ни места, ни правки в вопросе нет. Третий вердикт <code>UNDETERMINED</code>, и он выдаётся всякий раз, когда ни одно правило не покрывает пару. Функция, возвращающая <code>void</code>, там, где объявлена функция со значением, возвращается именно так, потому что отношение пропускает возврат <code>void</code>. В остальном с 0.1.185 два типа функций сравниваются полностью: по виду, по числу параметров, по каждому параметру и по результату.
         </p>
       </div></details>
 
@@ -170,12 +170,12 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">В обратную сторону: от чего это зависит и что даёт мне тот модуль<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Агент, который собирается написать импорт, может спросить, что находится на другой стороне, вместо того чтобы открывать файл.
+        Агент, который собирается написать импорт, может спросить компилятор, что находится на другой стороне.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code> отвечает, кто использует символ.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b><code>glyph_dependencies</code> читает те же таблицы с другого конца: от чего зависит одно объявление, то есть каждое объявление, которое называет его исходный код, с разбивкой на <code>CALLS</code>, <code>REFERENCES</code> и <code>FIELD_ACCESS</code>, и каждое ребро несёт оба конца и своё местоположение.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> отвечает, что модуль делает видимым для импортирующего, по собственному запросу экспорта компилятора, а не по сканированию: каждое объявление <code>pub</code> и каждый вариант, который поднимает <code>pub</code> union, каждое как запись с идентичностью, видом и сигнатурой.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> отвечает, что модуль делает видимым для импортирующего, по собственному запросу экспорта компилятора: каждое объявление <code>pub</code> и каждый вариант, который поднимает <code>pub</code> union, каждое как запись с идентичностью, видом и сигнатурой.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">ошибка с PROVED, которую поймало зеркало</span></summary><div class="body">
         <p>
@@ -206,7 +206,7 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> отвечает по идентичности или по позиции, и каждый факт, которого у него нет, равен null рядом с фразой, объясняющей почему.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Идентичность доходит до стандартной библиотеки: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Идентичность доходит до стандартной библиотеки: <code>Result</code> из прелюдии это <code>std/result::Result</code>, то есть модуль, под которым его регистрирует резолвер и из которого эмиттер пишет импорт, поэтому <code>glyph query symbol --entity std/result::Result</code> отвечает <code>Ok(T)</code> и <code>Err(E)</code>, <code>glyph query exports --module std/result</code> перечисляет поверхность, а <code>E0200</code> по нему несёт эту идентичность в <code>cause</code>. За ним нет исходного кода на Glyph, поэтому <code>path</code> и <code>range</code> равны null с этой причиной, а не отсутствуют.</p>
+                <p>Идентичность доходит до стандартной библиотеки: <code>Result</code> из прелюдии это <code>std/result::Result</code>, то есть модуль, под которым его регистрирует резолвер и из которого эмиттер пишет импорт. Поэтому <code>glyph query symbol --entity std/result::Result</code> отвечает <code>Ok(T)</code> и <code>Err(E)</code>, <code>glyph query exports --module std/result</code> перечисляет поверхность, а <code>E0200</code> по нему несёт эту идентичность в <code>cause</code>. За ним нет исходного кода на Glyph, поэтому <code>path</code> и <code>range</code> равны null с этой причиной.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hover отвечает на четырнадцать из четырнадцати проверенных позиций</span></span>
@@ -229,10 +229,10 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Где он останавливается</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ни один инструмент здесь не пишет: нет переименования, нет применяемых правок.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> не сравнивает встроенные методы, такие как <code>s.trim()</code>; вместо этого он их подсчитывает.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> подсчитывает встроенные методы, такие как <code>s.trim()</code>, но не сравнивает их.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Сторона записи это <code>glyph fix</code>, и он исправляет три вещи</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Сторона записи это <code>glyph fix</code> в командной строке, и он исправляет три вещи, а не всё, что вы попросите: неиспользуемые импорты, заголовок ветки, для которого у проверки типов ровно одна подсказка, и имя поля, отличающееся на один символ ровно от одного объявленного поля.</p>
+                <p>Сторона записи это <code>glyph fix</code> в командной строке. Он исправляет три вещи: неиспользуемые импорты, заголовок ветки, для которого у проверки типов ровно одна подсказка, и имя поля, отличающееся на один символ ровно от одного объявленного поля.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Некоторые экспорты стандартной библиотеки отвечают <code>kind: null</code></span></span>
@@ -242,7 +242,7 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code> пропускает три проверки, которые делает <code>glyph check</code>, и перечисляет их в <code>not_run</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p><code>glyph_diagnostics</code> пропускает три проверки, которые делает <code>glyph check</code>: <code>tsc</code>, проверку <code>E0104</code> на импорт, не называющий модуль (ей нужно представление сборки о <code>node_modules</code>), и <code>E0400</code> для упавшего <code>@example</code> (ей нужен запуск сгенерированного проекта). Он перечисляет все три в <code>not_run</code>, а не отвечает так, будто их выполнил.</p>
+                <p><code>glyph_diagnostics</code> пропускает три проверки, которые делает <code>glyph check</code>: <code>tsc</code>, проверку <code>E0104</code> на импорт, не называющий модуль (ей нужно представление сборки о <code>node_modules</code>), и <code>E0400</code> для упавшего <code>@example</code> (ей нужен запуск сгенерированного проекта). Он перечисляет все три в <code>not_run</code>.</p>
               </div></details>
             </li>
           </ul>

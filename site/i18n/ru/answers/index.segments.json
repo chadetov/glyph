@@ -332,9 +332,7 @@
       "id": "h-85cd3844",
       "kind": "html",
       "en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.",
-      "tr": "",
-      "was_en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.",
-      "was_tr": "<code>std/bytes</code> это последовательность октетов с кодеками, которые отклоняют некорректный ввод, а не пропускают его, и HMAC, принимающими настоящий ключ."
+      "tr": "<code>std/bytes</code> это последовательность октетов с кодеками, которые отклоняют некорректный ввод, и HMAC, принимающими сырой ключ."
     },
     {
       "id": "h-966247fe",
@@ -442,9 +440,7 @@
       "id": "h-34cb0f4b",
       "kind": "html",
       "en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source.",
-      "tr": "",
-      "was_en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.",
-      "was_tr": "Контекст <code>await</code>, ветка <code>match</code> без значения и пропущенный <code>mut</code> сообщаются относительно вашего исходного кода, а не сгенерированного TypeScript."
+      "tr": "Контекст <code>await</code>, ветка <code>match</code> без значения и пропущенный <code>mut</code> сообщаются относительно вашего исходного кода."
     },
     {
       "id": "h-f32168df",

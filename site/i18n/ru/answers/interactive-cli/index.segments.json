@@ -146,9 +146,7 @@
       "id": "h-073102aa",
       "kind": "html",
       "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
-      "tr": "",
-      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "was_tr": "<b>Без последнего перевода строки</b>Если ввод заканчивается без последнего перевода строки, эта последняя строка всё равно возвращается один раз перед <code>None</code>, так что последняя строка файла без завершающего перевода строки не теряется молча."
+      "tr": "<b>Без последнего перевода строки</b>Если ввод заканчивается без последнего перевода строки, эта последняя строка всё равно возвращается один раз перед <code>None</code>."
     },
     {
       "id": "h-19f6ad49",
@@ -166,9 +164,7 @@
       "id": "h-88b61078",
       "kind": "html",
       "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
-      "tr": "",
-      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "was_tr": "<code>read_to_string</code> читает из того же буфера, поэтому они сочетаются: <code>read_line</code> для заголовка, а затем <code>read_to_string</code> для тела даёт оставшуюся часть, а не вторую копию и не пустую строку. Если вызвать его первым, он по-прежнему возвращает весь stdin."
+      "tr": "<code>read_to_string</code> читает из того же буфера, поэтому они сочетаются: <code>read_line</code> для заголовка, а затем <code>read_to_string</code> для тела даёт оставшуюся часть. Если вызвать его первым, он по-прежнему возвращает весь stdin."
     },
     {
       "id": "h-dbb27136",
@@ -180,9 +176,7 @@
       "id": "h-20d0db76",
       "kind": "html",
       "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
-      "tr": "",
-      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "was_tr": "200,000 строк из pipe считаются примерно за 20ms, так что чтение по одной строке не жертвует пропускной способностью."
+      "tr": "200,000 строк из pipe считаются примерно за 20ms, так что чтение по одной строке не снижает пропускную способность."
     },
     {
       "id": "h-b55f380c",

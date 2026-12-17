@@ -146,9 +146,7 @@
       "id": "h-958da8f0",
       "kind": "html",
       "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
-      "tr": "",
-      "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
-      "was_tr": "Закоммитьте рядом <code>package-lock.json</code>, и свежий клон будет собираться тем набором инструментов, который вы тестировали, а не тем, что вышло с тех пор."
+      "tr": "Закоммитьте рядом <code>package-lock.json</code>, и свежий клон будет собираться тем набором инструментов, который вы тестировали."
     },
     {
       "id": "h-ff0a175d",
@@ -214,9 +212,7 @@
       "id": "h-b5f61e25",
       "kind": "html",
       "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "",
-      "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
-      "was_tr": "Команда переписывает одну строку и запускает <code>npm install</code>. Ваш исходный код она не трогает и не делает вид, что обновление завершено: собрать проект после этого и есть суть, потому что только что взятый выпуск вправе иметь мнения, с которыми ваш код ещё не встречался."
+      "tr": "Команда переписывает одну строку и запускает <code>npm install</code>. Ваш исходный код она не трогает. После этого соберите проект: только что взятый выпуск вправе иметь мнения, с которыми ваш код ещё не встречался."
     },
     {
       "id": "h-3b711bf0",
@@ -252,9 +248,7 @@
       "id": "h-0dc811ec",
       "kind": "html",
       "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "",
-      "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "was_tr": "Теперь это правило, а не совпадение: флаги действуют на инструмент, как <code>--version</code>, <code>--help</code> и <code>--explain</code>, а подкоманды действуют на ваш код."
+      "tr": "Теперь это правило: флаги действуют на инструмент, как <code>--version</code>, <code>--help</code> и <code>--explain</code>, а подкоманды действуют на ваш код."
     },
     {
       "id": "h-a371bfac",
@@ -290,9 +284,7 @@
       "id": "h-2c0383b3",
       "kind": "html",
       "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
-      "tr": "",
-      "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
-      "was_tr": "<b>Без заявлений об успехе</b>Он также не утверждает, что обновление прошло: npm может завершиться с кодом ноль, пропустив <code>optionalDependency</code>, которую не смог скачать, и именно так однажды вышел выпуск Glyph без бинарника для платформы, поэтому последняя строка называет проверкой <code>glyph --version</code>, а не заявляет об успехе."
+      "tr": "<b>Без заявлений об успехе</b>Он также не утверждает, что обновление прошло: npm может завершиться с кодом ноль, пропустив <code>optionalDependency</code>, которую не смог скачать. Именно так однажды вышел выпуск Glyph без бинарника для платформы, поэтому последняя строка называет проверкой <code>glyph --version</code>."
     },
     {
       "id": "h-b55f380c",
@@ -328,9 +320,7 @@
       "id": "h-3fb574a0",
       "kind": "html",
       "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
-      "tr": "",
-      "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
-      "was_tr": "<code>glyph --update</code> обновляет сам компилятор при глобальной установке через npm, а при любом другом способе установки сообщает, что делать, а не угадывает."
+      "tr": "<code>glyph --update</code> обновляет сам компилятор при глобальной установке через npm, а для любого другого способа установки печатает нужную команду."
     },
     {
       "id": "h-5db269e9",
@@ -360,9 +350,7 @@
       "id": "h-5b953c63",
       "kind": "html",
       "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
-      "tr": "",
-      "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
-      "was_tr": "<code>glyph --update</code> вызывает npm и читает его код выхода, поэтому может сказать, что npm закончил, но не что бинарник в <code>PATH</code> имеет запрошенную версию; поэтому он отсылает к <code>glyph --version</code>, а не говорит, что всё получилось."
+      "tr": "<code>glyph --update</code> вызывает npm и читает его код выхода. Поэтому он может сказать, что npm закончил, но не что бинарник в <code>PATH</code> имеет запрошенную версию. Вот почему он отсылает к <code>glyph --version</code>."
     }
   ]
 }

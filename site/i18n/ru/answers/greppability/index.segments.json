@@ -128,7 +128,7 @@
       "id": "h-70a6d486",
       "kind": "html",
       "en": "<code>xs.push(4)</code> on a line of its own gets the same code, and <code>glyph fix</code> writes the <code>mut</code> for you. The other direction is <code>E0241</code>: <code>mut xs.concat(ys)</code> changes nothing and drops the new array, so the audit never lists a line that writes nothing.",
-      "tr": "<code>xs.push(4)</code> на отдельной строке получает тот же код, и <code>glyph fix</code> допишет <code>mut</code> за вас. Обратное направление — <code>E0241</code>: <code>mut xs.concat(ys)</code> ничего не меняет и выбрасывает новый массив, поэтому аудит никогда не покажет строку, которая ничего не пишет."
+      "tr": "<code>xs.push(4)</code> на отдельной строке получает тот же код, и <code>glyph fix</code> допишет <code>mut</code> за вас. Обратное направление даёт <code>E0241</code>: <code>mut xs.concat(ys)</code> ничего не меняет и выбрасывает новый массив, поэтому аудит никогда не покажет строку, которая ничего не пишет."
     },
     {
       "id": "h-b5acb878",
@@ -152,9 +152,7 @@
       "id": "h-8bb18bc5",
       "kind": "html",
       "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
-      "tr": "",
-      "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
-      "was_tr": "Нет сокращённой записи объектных литералов, нет второго способа объявить компонент, нет перегруженного синтаксиса, который нужно различать. Меньше способов что-то записать это настоящее ограничение, и в нём весь смысл: именно оно делает поиск агента и ваш поиск надёжными."
+      "tr": "Нет сокращённой записи объектных литералов, нет второго способа объявить компонент, нет перегруженного синтаксиса, который нужно различать. Меньше способов что-то записать это ограничение, и оно делает поиск агента и ваш поиск надёжными."
     },
     {
       "id": "h-127e49f1",

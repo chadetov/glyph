@@ -80,9 +80,7 @@
       "id": "h-ea85aa7b",
       "kind": "html",
       "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "",
-      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "was_tr": "<span>Одна правка, три места, три вердикта, и <code>because</code> у каждого это настоящая фраза, которую выдаёт компилятор, а не метка категории.</span>"
+      "tr": "<span>Одна правка, три места, три вердикта, и <code>because</code> у каждого это фраза, которую выдаёт компилятор.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -220,9 +218,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "",
-      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "was_tr": "Изменение обязательно, потому что вердикт это факт о правке; без названной правки каждое место вернулось бы просто ссылкой, а не последствием. Ответ называет сущность, изменение и список <code>impact</code>: одна запись на место, в каждой объявление, внутри которого оно находится, <code>relation</code>, <code>verdict</code>, <code>because</code> и код диагностики, который выдаст компилятор, если он ровно один."
+      "tr": "Изменение обязательно, потому что вердикт это факт о правке; без названной правки каждое место вернулось бы просто ссылкой. Ответ называет сущность, изменение и список <code>impact</code>: одна запись на место, в каждой объявление, внутри которого оно находится, <code>relation</code>, <code>verdict</code>, <code>because</code> и код диагностики, который выдаст компилятор, если он ровно один."
     },
     {
       "id": "h-ef9faf49",
@@ -288,9 +284,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "",
-      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "was_tr": "Некоторые использования не индексируются, и ответ называет их, а не молча опускает. Чтение поля или <code>match</code> внутри теста одно из них (G547): индекс полей записывает checker по программе, а checker не типизирует тесты. Переименованное поле всё равно уронит тест, когда сборка его запустит. Вызов через функцию, хранящуюся в поле record, переданную как параметр или доступную через метод интерфейса, тоже не индексируется, как и callback из кода npm. Тест, который доходит до изменения только таким путём, в список не попадает."
+      "tr": "Некоторые использования не индексируются, и ответ называет их. Чтение поля или <code>match</code> внутри теста одно из них (G547): индекс полей записывает checker по программе, а checker не типизирует тесты. Переименованное поле всё равно уронит тест, когда сборка его запустит. Вызов через функцию, хранящуюся в поле record, переданную как параметр или доступную через метод интерфейса, тоже не индексируется, как и callback из кода npm. Тест, который доходит до изменения только таким путём, в список не попадает."
     },
     {
       "id": "h-ed0c982f",
@@ -308,9 +302,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "",
-      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "was_tr": "<b>Проверено сборкой</b>Если действительно добавить вариант, компилятор сообщает ровно 8 ошибок <code>E0200</code> ровно в 8 предсказанных местах и ничего не говорит о 2 местах <code>ABSORBS</code> ни до, ни после."
+      "tr": "<b>Проверено сборкой</b>Если добавить вариант, компилятор сообщает ровно 8 ошибок <code>E0200</code> ровно в 8 предсказанных местах и ничего не говорит о 2 местах <code>ABSORBS</code> ни до, ни после."
     },
     {
       "id": "h-44f82082",
@@ -406,17 +398,13 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "was_tr": "Если запросить глубину 2, ответ вернётся с <code>next_query</code>, где назван точный вопрос"
+      "tr": "Если запросить глубину 2, ответ вернётся с <code>next_query</code>, где назван следующий вопрос"
     },
     {
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "was_tr": "Если запросить глубину 2, ответ вернётся с <code>next_query</code>, где назван точный вопрос, потому что второму шагу нужно исправление, которое кто-то внесёт в первое место, а этого исправления ещё нет."
+      "tr": "Если запросить глубину 2, ответ вернётся с <code>next_query</code>, где назван следующий вопрос. Второму шагу нужно исправление, которое кто-то внесёт в первое место, а этого исправления ещё нет."
     },
     {
       "id": "h-636febd9",
@@ -446,9 +434,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "",
-      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "was_tr": "Следить стоит за <code>ABSORBS</code>: место продолжает компилироваться и при этом доказуемо неправильно, а зелёная сборка этого никогда не покажет."
+      "tr": "Следить стоит за <code>ABSORBS</code>: место продолжает компилироваться и при этом доказуемо неправильно, а зелёная сборка это скрывает."
     }
   ]
 }

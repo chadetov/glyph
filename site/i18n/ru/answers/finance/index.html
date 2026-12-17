@@ -1,7 +1,7 @@
 ---
 title: Можно ли доверить ему деньги и недоверенный ввод? · Glyph
 description: Деньги считаются точно (десятичные числа и целые больше 2^53), инварианты это типы, которые проверяются на границе, а недоверенный ввод не может попасть в SQL или shell без очистки.
-source_hash: 45366e05e0275432
+source_hash: 7033a6e5e0552838
 prev: /answers/language/ | &larr; Назад | Это настоящий язык или игрушка с дырами?
 next: /answers/web-serving/ | Далее &rarr; | Можно ли отдавать веб-страницу, или только JSON API?
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | Далее &rarr; | Можно ли отдават
       <h1 class="q-title">Можно ли доверить ему деньги и ввод, который я не контролирую?</h1>
 
       <p class="short-answer">
-        Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора, а не соглашением, которое кто-то должен помнить через три функции.
+        Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора.
       </p>
 
       <figure class="ak-hero">
@@ -140,7 +140,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Уточнение <code>where</code> сегодня работает для примитивных базовых типов; инварианты записей и связи между полями (<code>where value.paid &lt;= value.total</code>) это запланированное расширение.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>, а не автоматический анализ потоков</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>, а не автоматический анализ потоков: компилятор обеспечивает объявленную вами границу и не выводит taint по всей программе за вас.</p>
+                <p>Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>. Компилятор обеспечивает объявленную вами границу и не выводит taint по всей программе.</p>
               </div></details>
             </li>
           </ul>

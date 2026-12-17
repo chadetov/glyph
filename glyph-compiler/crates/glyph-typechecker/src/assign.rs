@@ -7620,7 +7620,16 @@ impl Assigner<'_> {
                 ImportedTypeVisibility::NotExported => return,
                 ImportedTypeVisibility::Visible => {}
             }
-            self.check_value_exhaustiveness(kind, scrutinee, arms, match_span);
+            // The message names the type hover shows for the scrutinee
+            // (record 251, G734): `Nullable<?>`, `Loose` or a `typeof` name
+            // is not a `string`, even where its arms are string literals.
+            // Only a scrutinee with no type at all is named by its arms.
+            let shown = match scrutinee_ty {
+                Ty::Unknown => kind.to_string(),
+                other => crate::display_ty(other),
+            };
+            let nullable = self.nullable_inner(scrutinee_ty).is_some();
+            self.check_value_exhaustiveness(kind, &shown, nullable, scrutinee, arms, match_span);
             return;
         }
         // Imported union: the scrutinee's union decl lives in another module, so
@@ -8074,9 +8083,15 @@ impl Assigner<'_> {
     /// catch-all arm (`_`, `else`, or a bare-identifier binding). Literal arms
     /// alone leave the rest of the unbounded domain uncovered, which the emitter
     /// lowers to a throwing `switch` `default`.
+    ///
+    /// `kind` is the domain (`number`, `bigint` or `string`), `shown` the
+    /// scrutinee's type as the message names it, and `nullable` whether it
+    /// is a `Nullable`, which literal arms never cover (D92, record 251).
     fn check_value_exhaustiveness(
         &mut self,
-        type_name: &str,
+        kind: &str,
+        shown: &str,
+        nullable: bool,
         scrutinee: &Expr,
         arms: &[MatchArm],
         match_span: glyph_ast::Span,
@@ -8085,12 +8100,16 @@ impl Assigner<'_> {
             .iter()
             .any(|a| is_catch_all_pattern(&a.pattern, Scrutinee::Opaque));
         if !has_catch_all {
-            let widened_let = match type_name {
-                "string" => self.widened_let_note(scrutinee),
+            let widened_let = match (kind, shown) {
+                ("string", "string") => self.widened_let_note(scrutinee),
                 _ => None,
             };
             self.errors.push(TypeError::NonExhaustiveValueMatch {
-                type_name: type_name.to_string(),
+                type_name: shown.to_string(),
+                others: match nullable {
+                    true => "null and the other values",
+                    false => "the other values",
+                },
                 widened_let,
                 span: match_span,
             });
@@ -32777,5 +32796,75 @@ pub fn f() -> number {
             assert!(codes.iter().any(|(l, _)| *l == line_of(&src, needle)), "{needle}: {:?}", r251_diags(&src));
         }
         assert!(codes.contains(&(line_of(&src, "g(fn(x: Loose) { }, m, m)"), "E0204")), "{:?}", r251_diags(&src));
+    }
+
+    const R251_MATCH_DECLS: &str = "module x\n\
+         type Loose = extern_ts(\"any\")\n\
+         type Rec = { name: string, }\n\
+         const SEED: string = \"q\"\n\
+         type Seed = typeof SEED\n\
+         fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T> {\n  return p1\n}\n";
+
+    /// G734 and G727 (record 251): D9's and D45's rules judge what does not
+    /// depend on the undecided inner type, so each refusal stays (C11, C13,
+    /// C14), and each repair passes (C12, C15). E0218 now names the
+    /// scrutinee's own type, the one hover shows, where it said `string` for
+    /// a `Nullable<?>`, a `Loose` and a `typeof` value; a `Nullable` says
+    /// that null is among the values no arm takes.
+    #[test]
+    fn e0218_names_the_scrutinee_type_hover_shows() {
+        let src = format!(
+            "{R251_MATCH_DECLS}\
+             pub fn p07(sd: Seed, s: Nullable<string>) -> number {{\n  return match g(sd, s) {{\n    \"a\" => 1,\n    \"b\" => 2,\n  }}\n}}\n\
+             pub fn c14a(l: Loose) -> number {{\n  return match l {{\n    \"a\" => 1,\n    \"b\" => 2,\n  }}\n}}\n\
+             pub fn c14b(sd: Seed) -> number {{\n  return match sd {{\n    \"a\" => 1,\n    \"b\" => 2,\n  }}\n}}\n\
+             pub fn c14c(sd: string, s: Nullable<string>) -> number {{\n  return match g(sd, s) {{\n    \"a\" => 1,\n    \"b\" => 2,\n  }}\n}}\n\
+             pub fn c14d(s: string) -> number {{\n  return match s {{\n    \"a\" => 1,\n    \"b\" => 2,\n  }}\n}}\n\
+             pub fn c15(sd: Seed, s: Nullable<string>) -> number {{\n  return match g(sd, s) {{\n    \"a\" => 1,\n    else => 3,\n  }}\n}}\n"
+        );
+        let diags: Vec<(usize, String)> = r251_diags(&src)
+            .into_iter()
+            .filter(|(_, c, _)| *c == "E0218")
+            .map(|(l, _, m)| (l, m))
+            .collect();
+        let at = |needle: &str| line_of(&src, needle) + 1;
+        assert_eq!(
+            diags,
+            vec![
+                (at("pub fn p07"), "non-exhaustive match on `Nullable<?>`: no catch-all for null and the other values".to_string()),
+                (at("pub fn c14a"), "non-exhaustive match on `Loose`: no catch-all for the other values".to_string()),
+                (at("pub fn c14b"), "non-exhaustive match on `Seed`: no catch-all for the other values".to_string()),
+                (at("pub fn c14c"), "non-exhaustive match on `Nullable<string>`: no catch-all for null and the other values".to_string()),
+                (at("pub fn c14d"), "non-exhaustive match on `string`: no catch-all for the other values".to_string()),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+    }
+
+    /// G727 (record 251, C11 and C12). E0235 judges the `Nullable` wrapper
+    /// whatever its inner type (D45): `.name` off a `Nullable<?>`, off a
+    /// `Nullable<Loose>`, and off a `Nullable` an undecided `typeof` argument
+    /// bound are each E0235, the last TS2531 under `tsc`. `?.` with `??` is
+    /// the repair.
+    #[test]
+    fn e0235_judges_the_nullable_whatever_its_inner_type() {
+        let src = format!(
+            "{R251_MATCH_DECLS}\
+             pub fn p06(l: Loose, r: Rec) -> unknown {{\n  return g(l, r).name\n}}\n\
+             pub fn c20(n: Nullable<Loose>) -> unknown {{\n  return n.name\n}}\n\
+             pub fn c22(sd: Seed, r: Rec) -> unknown {{\n  return g(sd, r).name\n}}\n\
+             pub fn c13(l: Loose, r: Rec) -> unknown {{\n  return g(l, r)?.name ?? \"x\"\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "return g(l, r).name"), "E0235"),
+                (line_of(&src, "return n.name"), "E0235"),
+                (line_of(&src, "return g(sd, r).name"), "E0235"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
     }
 }

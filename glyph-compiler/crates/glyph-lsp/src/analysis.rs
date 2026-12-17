@@ -2442,11 +2442,6 @@ impl Analysis {
     }
 }
 
-/// The top-level outline of a parsed module (used for both per-file document
-/// symbols and the workspace symbol index). A tagged union's variants nest as
-/// children.
-/// The byte offset just after a `let` binding's name, where an inlay type hint
-/// sits. Locates the name in the source between `let` and the initializer.
 /// A type as an inlay hint shows it, or `None` for one not worth showing.
 /// A pending value (D51) is labeled in words without the backticks its hover
 /// and diagnostics quote it with, so the hint does not read as a misquoted
@@ -2459,6 +2454,8 @@ fn hint_text(ty: &Ty) -> Option<String> {
     (d != "?" && d != "unknown" && !d.is_empty()).then_some(d)
 }
 
+/// The byte offset just after a `let` binding's name, where an inlay type hint
+/// sits. Locates the name in the source between `let` and the initializer.
 fn let_name_end(text: &str, l: &glyph_ast::LetStmt, name: &glyph_ast::Ident) -> Option<usize> {
     let start = l.span.start as usize;
     let vs = l.value.span().start as usize;
@@ -2468,6 +2465,9 @@ fn let_name_end(text: &str, l: &glyph_ast::LetStmt, name: &glyph_ast::Ident) -> 
     Some(start + rel + name.len())
 }
 
+/// The top-level outline of a parsed module (used for both per-file document
+/// symbols and the workspace symbol index). A tagged union's variants nest as
+/// children.
 pub fn module_outline(module: &glyph_ast::Module) -> Vec<OutlineSymbol> {
     let mut out = Vec::new();
     for decl in &module.items {

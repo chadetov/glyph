@@ -1,0 +1,50 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/index.html",
+  "locale": "ko",
+  "source_hash": "1184def4e3b94387",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Diary · how Glyph's design decisions were made · Glyph",
+      "tr": "일지 · Glyph의 설계 결정이 내려진 과정 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "One post per design decision in Glyph, written for TypeScript engineers: the TypeScript behavior it starts from, the options, what was rejected and why, and what it cost.",
+      "tr": "Glyph의 설계 결정마다 글 한 편을 TypeScript 엔지니어를 위해 씁니다. 출발점인 TypeScript 동작, 선택지, 거절한 것과 그 이유, 그리고 치른 비용을 적습니다."
+    },
+    {
+      "id": "h-bc64125d",
+      "kind": "html",
+      "en": "Diary",
+      "tr": "일지"
+    },
+    {
+      "id": "h-c1202c9b",
+      "kind": "html",
+      "en": "How the decisions <span class=\"accent\">were made</span>.",
+      "tr": "결정이 <span class=\"accent\">내려진 과정</span>."
+    },
+    {
+      "id": "h-d28ce7bf",
+      "kind": "html",
+      "en": "Each post follows one decision from the TypeScript behavior it starts from to what shipped: the options we had, the one we turned down and why, whether it broke anyone's build, and what is still open. A post can span several releases; it says which ones. You don't need to know Glyph to read them.",
+      "tr": "각 글은 결정 하나를 따라갑니다. 출발점인 TypeScript 동작에서 배포된 결과까지입니다. 우리에게 있던 선택지, 거절한 선택지와 그 이유, 누군가의 빌드를 깨뜨렸는지, 아직 열려 있는 것을 다룹니다. 글 하나가 여러 릴리스에 걸칠 수 있으며, 어느 릴리스인지 밝힙니다. Glyph를 몰라도 읽을 수 있습니다."
+    },
+    {
+      "id": "h-64fc284e",
+      "kind": "html",
+      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "릴리스별 기록은 <a href=\"/versions/\">버전</a>에 있습니다. 글은 <a href=\"/diary/feed.xml\">Atom 피드</a>로도 볼 수 있습니다."
+    },
+    {
+      "id": "h-89a55f4d",
+      "kind": "html",
+      "en": "Posts, newest first",
+      "tr": "글, 최신순"
+    }
+  ]
+}

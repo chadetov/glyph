@@ -1,0 +1,224 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/banned-imports/index.html",
+  "locale": "ko",
+  "source_hash": "a03902e981f8194c",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Can I stop an agent importing the raw library? · Glyph",
+      "tr": "에이전트가 원본 라이브러리를 import하지 못하게 할 수 있나요? · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Ban an import path in package.json and name the module to use instead. Importing it is a compile error that points at your wrapper, extern_ts included.",
+      "tr": "package.json에서 import 경로를 금지하고 대신 쓸 모듈을 지정합니다. 그 경로를 import하면 래퍼를 가리키는 컴파일 오류가 납니다. extern_ts 안에서도 마찬가지입니다."
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; 이전"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Is the documentation my agent reads generated, or written by hand and out of date?",
+      "tr": "에이전트가 읽는 문서는 생성된 것인가요, 손으로 써서 낡은 것인가요?"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "다음 &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "What's the editor, debugging, and error experience?",
+      "tr": "에디터, 디버깅, 오류 경험은 어떤가요?"
+    },
+    {
+      "id": "h-9824c7fb",
+      "kind": "html",
+      "en": "26 &middot; Guarded libraries",
+      "tr": "26 &middot; 보호된 라이브러리"
+    },
+    {
+      "id": "h-6f02dbb6",
+      "kind": "html",
+      "en": "Can I stop an agent importing the raw library when we have a wrapper for it?",
+      "tr": "래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?"
+    },
+    {
+      "id": "h-814d1e8d",
+      "kind": "html",
+      "en": "Yes. List the import path under <code>glyph.banned_imports</code> in <code>package.json</code> with the module to use instead, and Glyph rejects an import of it anywhere else with error <code>E0115</code>, whose help names your wrapper. The check runs in <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.",
+      "tr": "네. <code>package.json</code>의 <code>glyph.banned_imports</code>에 import 경로와 대신 쓸 모듈을 적습니다. 그러면 Glyph는 다른 곳에서 그 경로를 import할 때 오류 <code>E0115</code>로 거부합니다. 오류의 help는 래퍼를 짚습니다. 이 검사는 <code>glyph check</code>, <code>glyph build</code>, 에디터, MCP 서버에서 실행됩니다."
+    },
+    {
+      "id": "h-060ae7a5",
+      "kind": "html",
+      "en": "glyph check",
+      "tr": "glyph check"
+    },
+    {
+      "id": "h-08dabcbc",
+      "kind": "html",
+      "en": "<span>The rule lives in the project's own manifest, and the error says what to write instead.</span>",
+      "tr": "<span>규칙은 프로젝트 자체의 매니페스트에 있고, 오류는 대신 무엇을 쓸지 알려 줍니다.</span>"
+    },
+    {
+      "id": "h-b8bda68d",
+      "kind": "html",
+      "en": "Why it matters",
+      "tr": "왜 중요한가"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "이 섹션으로 연결되는 링크"
+    },
+    {
+      "id": "h-ee626eb8",
+      "kind": "html",
+      "en": "Most codebases have a few libraries that are meant to be used one way. The HTTP client goes through a wrapper that retries and attaches auth. The database driver goes through the query layer. Raw file access goes through a storage module so tests can swap it.",
+      "tr": "대부분의 코드베이스에는 정해진 방식으로만 써야 하는 라이브러리가 몇 개 있습니다. HTTP 클라이언트는 재시도하고 인증을 붙이는 래퍼를 거칩니다. 데이터베이스 드라이버는 쿼리 계층을 거칩니다. 원시 파일 접근은 테스트에서 바꿔 끼울 수 있도록 storage 모듈을 거칩니다."
+    },
+    {
+      "id": "h-fdaa395a",
+      "kind": "html",
+      "en": "A person learns this in their first code review. An agent doesn't. It has seen a thousand projects call <code>axios</code> directly, so that is what it writes, and the result compiles, passes the tests and skips the retry logic. A ban turns the convention into a compile error the agent reads in the same loop as any other.",
+      "tr": "사람은 첫 코드 리뷰에서 이것을 배웁니다. 에이전트는 배우지 못합니다. <code>axios</code>를 직접 호출하는 프로젝트를 수천 개 보았으므로 그렇게 씁니다. 결과는 컴파일되고 테스트를 통과하며 재시도 로직을 건너뜁니다. 금지 규칙은 이 관례를 컴파일 오류로 바꿉니다. 에이전트는 다른 오류와 같은 루프에서 그것을 읽습니다."
+    },
+    {
+      "id": "h-72464c5d",
+      "kind": "html",
+      "en": "What you write",
+      "tr": "작성하는 내용"
+    },
+    {
+      "id": "h-f1ab3a0a",
+      "kind": "html",
+      "en": "Each entry maps a banned import path to the replacement, with an optional reason and an optional list of modules that may still use it.",
+      "tr": "각 항목은 금지할 import 경로를 대체 모듈에 연결합니다. 이유와, 그 경로를 계속 써도 되는 모듈 목록은 선택 사항입니다."
+    },
+    {
+      "id": "h-4056b589",
+      "kind": "html",
+      "en": "<b>A key covers what is under it</b><code>axios</code> bans <code>axios/lib/core</code> too, and does not ban <code>axios-retry</code>. A key can be an npm package, a <code>std/</code> module or a module of your own.",
+      "tr": "<b>키는 그 아래의 경로까지 포함합니다</b><code>axios</code>는 <code>axios/lib/core</code>도 금지하고, <code>axios-retry</code>는 금지하지 않습니다. 키는 npm 패키지, <code>std/</code> 모듈, 직접 만든 모듈 중 무엇이든 될 수 있습니다."
+    },
+    {
+      "id": "h-f64a668b",
+      "kind": "html",
+      "en": "<b>The wrapper may use it</b>The module <code>use</code> names can always import the banned path. <code>allow_in</code> adds others, and an entry ending in <code>/</code> covers a directory.",
+      "tr": "<b>래퍼는 쓸 수 있습니다</b><code>use</code>가 지정한 모듈은 언제나 금지된 경로를 import할 수 있습니다. <code>allow_in</code>으로 다른 모듈을 추가하며, <code>/</code>로 끝나는 항목은 디렉터리 전체를 가리킵니다."
+    },
+    {
+      "id": "h-c097ec49",
+      "kind": "html",
+      "en": "<b>The help says what to do</b>It names the replacement and the query that lists what it exports. It doesn't mention <code>allow_in</code>, because telling the agent how to lift the ban would defeat it.",
+      "tr": "<b>help는 무엇을 할지 알려 줍니다</b>대체 모듈과, 그 모듈이 export하는 것을 나열하는 쿼리를 알려 줍니다. <code>allow_in</code>은 언급하지 않습니다. 에이전트에게 금지를 푸는 방법을 알려 주면 금지가 무의미해지기 때문입니다."
+    },
+    {
+      "id": "h-45b0e38c",
+      "kind": "html",
+      "en": "The escape hatch is covered",
+      "tr": "탈출구도 막혀 있습니다"
+    },
+    {
+      "id": "h-556b7061",
+      "kind": "html",
+      "en": "<code>extern_ts</code> lets a module drop into raw TypeScript, which makes it the obvious way around a ban. The same specifier quoted inside an <code>extern_ts</code> body is <code>E0115</code> as well:",
+      "tr": "<code>extern_ts</code>로 모듈은 원시 TypeScript를 쓸 수 있습니다. 그래서 금지를 우회하는 가장 쉬운 길이 됩니다. <code>extern_ts</code> 본문 안에 같은 지정자를 따옴표로 적어도 <code>E0115</code>입니다."
+    },
+    {
+      "id": "h-e884775c",
+      "kind": "html",
+      "en": "When the package isn't installed either, <code>E0115</code> is the only error. The usual \"unresolved import\" would tell the agent to install it, which is the wrong advice.",
+      "tr": "패키지가 설치되어 있지 않은 경우에도 오류는 <code>E0115</code> 하나뿐입니다. 평소의 \"unresolved import\" 오류는 에이전트에게 패키지를 설치하라고 알려 줄 텐데, 그것은 잘못된 조언입니다."
+    },
+    {
+      "id": "h-bfaf58db",
+      "kind": "html",
+      "en": "Typos fail loudly",
+      "tr": "오타는 분명하게 실패합니다"
+    },
+    {
+      "id": "h-ad56a1a7",
+      "kind": "html",
+      "en": "The <code>glyph</code> key is a closed schema. An unknown key or field is error <code>E0116</code>, reported in <code>package.json</code> at the key with its JSON path, so <code>banned_import</code> or <code>alow_in</code> can't switch a policy off without anyone noticing.",
+      "tr": "<code>glyph</code> 키는 닫힌 스키마입니다. 알 수 없는 키나 필드는 오류 <code>E0116</code>이며, <code>package.json</code>의 해당 키 위치에 JSON 경로와 함께 보고됩니다. 그래서 <code>banned_import</code>나 <code>alow_in</code> 같은 오타가 아무도 모르게 정책을 끌 수 없습니다."
+    },
+    {
+      "id": "h-9b374214",
+      "kind": "html",
+      "en": "A <code>use</code> that names no module, a <code>use</code> that is itself banned, and an <code>allow_in</code> entry naming a module that doesn't exist are all <code>E0116</code> too. The full reference is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md\">configuration guide</a>.",
+      "tr": "아무 모듈도 가리키지 않는 <code>use</code>, 그 자체가 금지된 <code>use</code>, 존재하지 않는 모듈을 가리키는 <code>allow_in</code> 항목도 모두 <code>E0116</code>입니다. 전체 레퍼런스는 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md\">설정 가이드</a>에 있습니다."
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "현재 상태"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "지금 제공되는 것"
+    },
+    {
+      "id": "h-aa85cfd0",
+      "kind": "html",
+      "en": "<code>E0115</code> and <code>E0116</code> in <code>glyph check</code>, <code>glyph build</code>, the language server and the MCP <code>glyph_diagnostics</code> tool.",
+      "tr": "<code>glyph check</code>, <code>glyph build</code>, 언어 서버, MCP <code>glyph_diagnostics</code> 도구의 <code>E0115</code>와 <code>E0116</code>."
+    },
+    {
+      "id": "h-b95f5798",
+      "kind": "html",
+      "en": "The editor and the MCP server re-read <code>package.json</code> when it changes, with no restart.",
+      "tr": "에디터와 MCP 서버는 <code>package.json</code>이 바뀌면 다시 읽습니다. 재시작은 필요 없습니다."
+    },
+    {
+      "id": "h-77df5ff0",
+      "kind": "html",
+      "en": "A nested project with its own marker is governed by its own key. Bans are not inherited.",
+      "tr": "자체 마커가 있는 중첩 프로젝트는 자기 키를 따릅니다. 금지는 상속되지 않습니다."
+    },
+    {
+      "id": "h-c647197d",
+      "kind": "html",
+      "en": "Where it stops",
+      "tr": "한계"
+    },
+    {
+      "id": "h-ffe0d171",
+      "kind": "html",
+      "en": "A specifier computed inside raw TypeScript (<code>extern_ts(\"require(name)\")</code>) isn't seen. <code>grep extern_ts</code> is how to review those.",
+      "tr": "원시 TypeScript 안에서 계산된 지정자(<code>extern_ts(\"require(name)\")</code>)는 보이지 않습니다. 이런 코드는 <code>grep extern_ts</code>로 검토합니다."
+    },
+    {
+      "id": "h-e67ba94d",
+      "kind": "html",
+      "en": "Hand-written <code>.ts</code> files in a hybrid project, and npm code importing the package itself, are outside what Glyph compiles.",
+      "tr": "하이브리드 프로젝트에서 손으로 쓴 <code>.ts</code> 파일과, 패키지 자체를 import하는 npm 코드는 Glyph가 컴파일하는 범위 밖입니다."
+    },
+    {
+      "id": "h-a350b06a",
+      "kind": "html",
+      "en": "A <code>package.json</code> that doesn't parse isn't a project marker, so its bans don't apply. Making that an error is filed.",
+      "tr": "파싱되지 않는 <code>package.json</code>은 프로젝트 마커가 아니므로 그 금지 규칙은 적용되지 않습니다. 이것을 오류로 만드는 작업이 등록되어 있습니다."
+    },
+    {
+      "id": "h-4e60e758",
+      "kind": "html",
+      "en": "No query lists a project's bans yet; an agent reads <code>package.json</code> or meets them as <code>E0115</code>. A query verb is filed.",
+      "tr": "프로젝트의 금지 목록을 보여 주는 쿼리는 아직 없습니다. 에이전트는 <code>package.json</code>을 읽거나 <code>E0115</code>로 금지를 만납니다. 쿼리 동사를 추가하는 작업이 등록되어 있습니다."
+    }
+  ]
+}

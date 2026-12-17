@@ -1,0 +1,302 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "maintainers/index.html",
+  "locale": "ko",
+  "source_hash": "6eae48f8bb3362f6",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Who maintains Glyph: governance and security · Glyph",
+      "tr": "Glyph를 유지 관리하는 사람: 거버넌스와 보안 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Who maintains Glyph, what happens if the lead steps away, how decisions are made, how to report a security issue, and how releases and deprecations work.",
+      "tr": "Glyph를 누가 유지 관리하는지, 리드가 물러나면 어떻게 되는지, 결정은 어떻게 내리는지, 보안 문제는 어떻게 신고하는지, 릴리스와 지원 중단은 어떻게 진행되는지 다룹니다."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "다음으로 볼 곳"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "추천"
+    },
+    {
+      "id": "ns./teams/.title",
+      "kind": "ns.title",
+      "en": "For teams",
+      "tr": "팀을 위한 안내"
+    },
+    {
+      "id": "ns./teams/.desc",
+      "kind": "ns.desc",
+      "en": "What the compiler guarantees, what adopting it costs, and how you get out.",
+      "tr": "컴파일러가 보장하는 것, 도입 비용, 그리고 빠져나가는 방법."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Read it",
+      "tr": "읽기"
+    },
+    {
+      "id": "ns./contribute/.title",
+      "kind": "ns.title",
+      "en": "Contribute",
+      "tr": "기여하기"
+    },
+    {
+      "id": "ns./contribute/.desc",
+      "kind": "ns.desc",
+      "en": "How the compiler is built, and how issues and pull requests work.",
+      "tr": "컴파일러를 빌드하는 방법, 그리고 이슈와 pull request가 처리되는 방식."
+    },
+    {
+      "id": "ns./versions/.title",
+      "kind": "ns.title",
+      "en": "Release notes",
+      "tr": "릴리스 노트"
+    },
+    {
+      "id": "ns./versions/.desc",
+      "kind": "ns.desc",
+      "en": "Every release, with the Breaking ones marked.",
+      "tr": "모든 릴리스. Breaking 릴리스는 표시되어 있습니다."
+    },
+    {
+      "id": "h-01ff0f89",
+      "kind": "html",
+      "en": "Who maintains it",
+      "tr": "유지 관리하는 사람"
+    },
+    {
+      "id": "h-c6dc0740",
+      "kind": "html",
+      "en": "Who maintains Glyph, and what happens if they stop",
+      "tr": "Glyph를 누가 유지 관리하는지, 그리고 그 사람이 멈추면 어떻게 되는지"
+    },
+    {
+      "id": "h-cceb46a8",
+      "kind": "html",
+      "en": "One person maintains Glyph today: the project lead, who handles the language design, the compiler and the releases. If the project stopped, the TypeScript your builds emitted would keep compiling with <code>tsc</code> and no Glyph dependency, and the MIT or Apache-2.0 licence lets anyone fork it.",
+      "tr": "지금은 한 사람이 Glyph를 유지 관리합니다. 프로젝트 리드이며, 언어 설계, 컴파일러, 릴리스를 맡고 있습니다. 프로젝트가 멈춰도 빌드가 생성한 TypeScript는 Glyph 의존성 없이 <code>tsc</code>로 계속 컴파일됩니다. MIT 또는 Apache-2.0 라이선스이므로 누구든 포크할 수 있습니다."
+    },
+    {
+      "id": "h-57a69bb3",
+      "kind": "html",
+      "en": "Maintainer",
+      "tr": "메인테이너"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "영역"
+    },
+    {
+      "id": "h-f911e414",
+      "kind": "html",
+      "en": "GitHub",
+      "tr": "GitHub"
+    },
+    {
+      "id": "h-45532041",
+      "kind": "html",
+      "en": "Project lead",
+      "tr": "프로젝트 리드"
+    },
+    {
+      "id": "h-afa4258b",
+      "kind": "html",
+      "en": "Language design, compiler, releases",
+      "tr": "언어 설계, 컴파일러, 릴리스"
+    },
+    {
+      "id": "h-7ec4768c",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov\">@chadetov</a>",
+      "tr": "<a href=\"https://github.com/chadetov\">@chadetov</a>"
+    },
+    {
+      "id": "h-cb90af29",
+      "kind": "html",
+      "en": "That table is <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, and this page says what it and the other project documents commit to. Maintainers review and merge pull requests, triage issues, shepherd RFCs, cut releases and uphold the <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Code of Conduct</a>.",
+      "tr": "이 표는 <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>이며, 이 페이지는 그 문서와 다른 프로젝트 문서가 약속하는 내용을 설명합니다. 메인테이너는 pull request를 리뷰하고 병합하며, 이슈를 분류하고, RFC를 이끌고, 릴리스를 만들고, <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">행동 강령</a>을 지킵니다."
+    },
+    {
+      "id": "h-07b012fa",
+      "kind": "html",
+      "en": "The bus factor",
+      "tr": "버스 팩터"
+    },
+    {
+      "id": "h-c4a9d658",
+      "kind": "html",
+      "en": "The bus factor is one. Growing the maintainer list is a stated goal, but it has not happened yet. Three things limit what a stalled project would cost you:",
+      "tr": "버스 팩터는 1입니다. 메인테이너 목록을 늘리는 것은 명시된 목표이지만, 아직 이루어지지 않았습니다. 프로젝트가 멈췄을 때의 비용을 줄이는 것이 세 가지 있습니다."
+    },
+    {
+      "id": "h-4228b514",
+      "kind": "html",
+      "en": "The output is yours. <code>glyph build</code> writes plain TypeScript that passes <code>tsc --strict</code>, and you commit it. Without Glyph, your code keeps building with <code>tsc</code>.",
+      "tr": "출력은 여러분의 것입니다. <code>glyph build</code>는 <code>tsc --strict</code>를 통과하는 평범한 TypeScript를 쓰고, 여러분이 그것을 커밋합니다. Glyph가 없어도 코드는 <code>tsc</code>로 계속 빌드됩니다."
+    },
+    {
+      "id": "h-d4fc547b",
+      "kind": "html",
+      "en": "The licence is MIT or Apache-2.0, at your option, so anyone can fork the compiler and continue it.",
+      "tr": "라이선스는 MIT 또는 Apache-2.0 중 선택이므로, 누구든 컴파일러를 포크해서 이어 갈 수 있습니다."
+    },
+    {
+      "id": "h-bf5a78c0",
+      "kind": "html",
+      "en": "<code>glyph init</code> pins the compiler to an exact version, and published npm versions are never yanked, so a build you have today keeps the compiler it was tested with.",
+      "tr": "<code>glyph init</code>은 컴파일러를 정확한 버전으로 고정하고, 공개된 npm 버전은 결코 철회되지 않습니다. 그래서 지금 가진 빌드는 테스트에 쓴 컴파일러를 계속 씁니다."
+    },
+    {
+      "id": "h-755ccd79",
+      "kind": "html",
+      "en": "If the lead steps away",
+      "tr": "리드가 물러나면"
+    },
+    {
+      "id": "h-f665ce30",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> treats the repository, the <code>glyphlang.io</code> domain and the npm org as project assets rather than personal ones. Today one maintainer holds access to all three, and adding a second maintainer with access is the first step of the succession plan. Once there is more than one maintainer, the others choose a new lead by majority vote if the lead becomes unavailable. Until then, continuity rests on the emitted TypeScript, the licence, and the fact that published npm versions are never removed.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a>는 저장소, <code>glyphlang.io</code> 도메인, npm org를 개인 자산이 아닌 프로젝트 자산으로 다룹니다. 지금은 메인테이너 한 명이 셋 모두의 접근 권한을 갖고 있으며, 접근 권한이 있는 두 번째 메인테이너를 추가하는 것이 승계 계획의 첫 단계입니다. 메인테이너가 둘 이상이 되면, 리드가 활동할 수 없을 때 나머지가 다수결로 새 리드를 정합니다. 그때까지 연속성은 생성된 TypeScript, 라이선스, 그리고 공개된 npm 버전이 결코 삭제되지 않는다는 사실에 달려 있습니다."
+    },
+    {
+      "id": "h-4b96a19f",
+      "kind": "html",
+      "en": "Maintainers are added by invitation from the existing ones, on a record of good contributions and reviews and agreement with the project's direction. There is no quota. If you have been contributing and want to help maintain it, open a thread in <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>.",
+      "tr": "메인테이너는 기존 메인테이너의 초대로 추가됩니다. 좋은 기여와 리뷰의 이력, 그리고 프로젝트 방향에 대한 동의가 기준입니다. 정원은 없습니다. 기여해 왔고 유지 관리를 돕고 싶다면 <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>에 스레드를 여세요."
+    },
+    {
+      "id": "h-8ce529e1",
+      "kind": "html",
+      "en": "How decisions are made",
+      "tr": "결정을 내리는 방식"
+    },
+    {
+      "id": "h-1a0bfee0",
+      "kind": "html",
+      "en": "The model is a project lead with the final say on language design and direction, and review, triage and merging shared among the maintainers. The stated intent is to move toward a steering council as the contributor base grows.",
+      "tr": "모델은 이렇습니다. 프로젝트 리드가 언어 설계와 방향에 대한 최종 결정권을 갖고, 리뷰, 분류, 병합은 메인테이너들이 나눠 맡습니다. 기여자가 늘어나면 운영 위원회로 옮겨 가는 것이 명시된 의도입니다."
+    },
+    {
+      "id": "h-24283d00",
+      "kind": "html",
+      "en": "Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request review. Three CI checks must pass before anything merges: version consistency, the test suite with the examples type-checked, and the site's links, HTML and sub-nav. Reviews are not required. GitHub does not let authors approve their own pull requests, so with one maintainer a required review would block every merge or need an admin bypass. That is the first setting to revisit when a second maintainer arrives.",
+      "tr": "버그 수정, 문서, 진단, 예제, 도구는 일반적인 pull request 리뷰를 거칩니다. 병합 전에 CI 검사 세 개가 통과해야 합니다. 버전 일관성, 예제 타입 검사를 포함한 테스트 스위트, 사이트의 링크, HTML, 서브 내비게이션입니다. 리뷰는 필수가 아닙니다. GitHub는 작성자가 자기 pull request를 승인하지 못하게 합니다. 그래서 메인테이너가 한 명일 때 리뷰를 필수로 하면 모든 병합이 막히거나 관리자 우회가 필요합니다. 두 번째 메인테이너가 생기면 가장 먼저 다시 볼 설정입니다."
+    },
+    {
+      "id": "h-35269639",
+      "kind": "html",
+      "en": "A change to the language's syntax or semantics goes through the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC process</a>: a written proposal, public discussion, and a maintainer decision recorded on the RFC. The <a href=\"/design/\">four pillars</a> are the criteria, and \"the constraint is the point\" is a valid reason to decline. A proposal that reopens the abandoned, annotation-heavy direction starts from a presumption of no.",
+      "tr": "언어의 문법이나 의미를 바꾸는 변경은 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC 절차</a>를 거칩니다. 서면 제안, 공개 토론, 그리고 RFC에 기록되는 메인테이너의 결정입니다. 기준은 <a href=\"/design/\">네 가지 기둥</a>이며, \"제약이 핵심이다\"는 거절의 정당한 이유입니다. 버려진, 어노테이션이 많은 방향을 다시 여는 제안은 거절을 전제로 시작합니다."
+    },
+    {
+      "id": "h-8116a2ff",
+      "kind": "html",
+      "en": "When maintainers disagree, the proposal stays open for at least a week so every objection is answered in writing. If there is still no consensus, the lead decides and records the reasoning on the issue or RFC. A contested language change defaults to not shipping, because reversing a released syntax decision is expensive.",
+      "tr": "메인테이너들의 의견이 다르면 제안은 적어도 일주일 동안 열려 있습니다. 모든 반대에 서면으로 답하기 위해서입니다. 그래도 합의가 없으면 리드가 결정하고, 이유를 이슈나 RFC에 기록합니다. 논란이 있는 언어 변경은 기본적으로 배포하지 않습니다. 릴리스된 문법 결정을 되돌리는 비용이 크기 때문입니다."
+    },
+    {
+      "id": "h-eab62bcf",
+      "kind": "html",
+      "en": "A change to the governance document is itself an RFC, and its history is in the repository.",
+      "tr": "거버넌스 문서의 변경도 RFC이며, 그 이력은 저장소에 있습니다."
+    },
+    {
+      "id": "h-eeb107fe",
+      "kind": "html",
+      "en": "Reporting a security issue",
+      "tr": "보안 문제 신고하기"
+    },
+    {
+      "id": "h-d1c8dbf5",
+      "kind": "html",
+      "en": "Report it privately, through a <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a> on the repository, or by email to <code>security@glyphlang.io</code> with a description, the affected version and a reproducer if you have one. Please don't open a public issue until it has been triaged and a fix is available.",
+      "tr": "비공개로 신고하세요. 저장소의 <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">비공개 보안 권고</a>를 쓰거나, <code>security@glyphlang.io</code>로 이메일을 보내세요. 설명, 영향받는 버전, 가능하면 재현 코드를 함께 보내 주세요. 분류가 끝나고 수정이 나오기 전까지는 공개 이슈를 열지 말아 주세요."
+    },
+    {
+      "id": "h-b3e57a84",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promises an acknowledgement within a few days and an assessment of severity and affected versions. A fix is released as promptly as the severity warrants and named in the <a href=\"/versions/\">release notes</a>. You get credit in the advisory unless you would rather stay anonymous.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a>는 며칠 안의 접수 확인과, 심각도 및 영향받는 버전에 대한 평가를 약속합니다. 수정은 심각도에 맞는 속도로 릴리스되고 <a href=\"/versions/\">릴리스 노트</a>에 명시됩니다. 익명을 원하지 않으면 보안 권고에 이름이 올라갑니다."
+    },
+    {
+      "id": "h-85d00af1",
+      "kind": "html",
+      "en": "In scope: the compiler and CLI (<code>@glyphlang/glyph</code> and its platform packages), the bundled standard-library runtime, <code>glyph gen</code>, and any way Glyph could emit unsafe TypeScript or run untrusted input during a build. Out of scope: vulnerabilities in npm packages you install yourself, which go upstream, and issues that need an already compromised developer machine. Published npm packages carry provenance attestations, and CI fails when the Cargo version and the npm package versions disagree.",
+      "tr": "범위 안: 컴파일러와 CLI(<code>@glyphlang/glyph</code>와 플랫폼 패키지), 함께 배포되는 표준 라이브러리 런타임, <code>glyph gen</code>, 그리고 Glyph가 안전하지 않은 TypeScript를 생성하거나 빌드 중에 신뢰할 수 없는 입력을 실행할 수 있는 모든 경로. 범위 밖: 직접 설치한 npm 패키지의 취약점(업스트림으로 신고), 그리고 이미 침해된 개발자 머신이 필요한 문제. 공개된 npm 패키지에는 출처 증명(provenance attestation)이 있고, Cargo 버전과 npm 패키지 버전이 다르면 CI가 실패합니다."
+    },
+    {
+      "id": "h-c5371647",
+      "kind": "html",
+      "en": "Release cadence",
+      "tr": "릴리스 주기"
+    },
+    {
+      "id": "h-e9c92a45",
+      "kind": "html",
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "릴리스는 작업이 들어오면 만들어지고, 0.1.x 라인은 빠르게 움직입니다. 마이너 버전 올림(0.2.0, 0.3.0)은 마일스톤 도달을 뜻합니다. 모든 릴리스는 게시 워크플로를 실행하는 <code>v*</code> git 태그이므로, npm 버전과 태그된 소스는 언제나 일치합니다. 이전 버전이 받아들이던 프로그램을 거부하는 릴리스는 Breaking으로 표시됩니다. 실제로 그것이 무엇을 뜻했는지는 <a href=\"/teams/\">팀 페이지</a>에 있고, 모든 버전은 <a href=\"/versions/\">릴리스 노트</a>에 있습니다."
+    },
+    {
+      "id": "h-5acfe848",
+      "kind": "html",
+      "en": "Deprecation policy",
+      "tr": "지원 중단 정책"
+    },
+    {
+      "id": "h-cc9b4fee",
+      "kind": "html",
+      "en": "When a construct or a standard-library name is going away:",
+      "tr": "구문이나 표준 라이브러리 이름이 없어질 때는 다음과 같습니다."
+    },
+    {
+      "id": "h-0bfea5d7",
+      "kind": "html",
+      "en": "A release marks it deprecated with a warning that names the replacement, and the release notes say so.",
+      "tr": "한 릴리스가 대체할 것을 알려 주는 경고와 함께 그것을 지원 중단으로 표시하고, 릴리스 노트에 적습니다."
+    },
+    {
+      "id": "h-ea2e969b",
+      "kind": "html",
+      "en": "It keeps working for at least one more 0.1.x release after the warning first appears, so you can upgrade first and fix the warning afterwards.",
+      "tr": "경고가 처음 나온 뒤 적어도 0.1.x 릴리스 하나 동안은 계속 동작합니다. 그래서 먼저 업그레이드하고 나중에 경고를 고칠 수 있습니다."
+    },
+    {
+      "id": "h-0b4e37e5",
+      "kind": "html",
+      "en": "Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the rewrite.",
+      "tr": "마이그레이션이 기계적인 경우에는 <code>glyph fmt</code>나 codemod가 코드를 고칩니다."
+    },
+    {
+      "id": "h-7623b119",
+      "kind": "html",
+      "en": "The policy covers names being removed. It does not cover new diagnostics: before 1.0 a release may reject code that compiled before, with no deprecation window, because catching a latent bug is usually the point of the change. After 1.0 the windows lengthen, and a breaking language change needs a major version. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> has the full pre-1.0 policy.",
+      "tr": "이 정책은 삭제되는 이름을 다룹니다. 새 진단은 다루지 않습니다. 1.0 이전에는 릴리스가 지원 중단 기간 없이 예전에 컴파일되던 코드를 거부할 수 있습니다. 숨어 있던 버그를 잡는 것이 보통 그 변경의 목적이기 때문입니다. 1.0 이후에는 기간이 길어지고, 하위 호환성을 깨는 언어 변경에는 메이저 버전이 필요합니다. 1.0 이전의 전체 정책은 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a>에 있습니다."
+    },
+    {
+      "id": "h-0932a559",
+      "kind": "html",
+      "en": "Who uses it",
+      "tr": "사용하는 곳"
+    },
+    {
+      "id": "h-7d41a031",
+      "kind": "html",
+      "en": "No company or production deployment is documented, and there are no case studies yet. Two applications by authors with no connection to the project have been read and recorded in the repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, a tic-tac-toe game whose engine, HTTP server and terminal client are Glyph, and <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, a React Kanban board whose domain core is 292 lines of Glyph imported by hand-written TSX under Vite. What each one found is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap log</a>.",
+      "tr": "문서로 확인된 회사나 프로덕션 배포는 없고, 사례 연구도 아직 없습니다. 프로젝트와 관계없는 작성자의 애플리케이션 두 개를 읽고 저장소에 기록했습니다. <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>는 엔진, HTTP 서버, 터미널 클라이언트가 Glyph인 틱택토 게임입니다. <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>은 React 칸반 보드이며, 도메인 핵심은 Glyph 292줄이고 Vite에서 손으로 쓴 TSX가 이를 import합니다. 각각이 찾아낸 것은 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap 기록</a>에 있습니다."
+    }
+  ]
+}

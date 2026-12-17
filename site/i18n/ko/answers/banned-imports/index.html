@@ -1,0 +1,109 @@
+---
+title: 에이전트가 원본 라이브러리를 import하지 못하게 할 수 있나요? · Glyph
+description: package.json에서 import 경로를 금지하고 대신 쓸 모듈을 지정합니다. 그 경로를 import하면 래퍼를 가리키는 컴파일 오류가 납니다. extern_ts 안에서도 마찬가지입니다.
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; 이전 | 에이전트가 읽는 문서는 생성된 것인가요, 손으로 써서 낡은 것인가요?
+next: /answers/tooling/ | 다음 &rarr; | 에디터, 디버깅, 오류 경험은 어떤가요?
+---
+      <p class="q-eyebrow">26 &middot; 보호된 라이브러리</p>
+      <h1 class="q-title">래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?</h1>
+
+      <p class="short-answer">
+        네. <code>package.json</code>의 <code>glyph.banned_imports</code>에 import 경로와 대신 쓸 모듈을 적습니다. 그러면 Glyph는 다른 곳에서 그 경로를 import할 때 오류 <code>E0115</code>로 거부합니다. 오류의 help는 래퍼를 짚습니다. 이 검사는 <code>glyph check</code>, <code>glyph build</code>, 에디터, MCP 서버에서 실행됩니다.
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>규칙은 프로젝트 자체의 매니페스트에 있고, 오류는 대신 무엇을 쓸지 알려 줍니다.</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">왜 중요한가<a class="ak-anchor" href="#why-it-matters" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        대부분의 코드베이스에는 정해진 방식으로만 써야 하는 라이브러리가 몇 개 있습니다. HTTP 클라이언트는 재시도하고 인증을 붙이는 래퍼를 거칩니다. 데이터베이스 드라이버는 쿼리 계층을 거칩니다. 원시 파일 접근은 테스트에서 바꿔 끼울 수 있도록 storage 모듈을 거칩니다.
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>사람은 첫 코드 리뷰에서 이것을 배웁니다. 에이전트는 배우지 못합니다. <code>axios</code>를 직접 호출하는 프로젝트를 수천 개 보았으므로 그렇게 씁니다. 결과는 컴파일되고 테스트를 통과하며 재시도 로직을 건너뜁니다. 금지 규칙은 이 관례를 컴파일 오류로 바꿉니다. 에이전트는 다른 오류와 같은 루프에서 그것을 읽습니다.</p></div>
+
+      <h2 class="ak-h" id="what-you-write">작성하는 내용<a class="ak-anchor" href="#what-you-write" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        각 항목은 금지할 import 경로를 대체 모듈에 연결합니다. 이유와, 그 경로를 계속 써도 되는 모듈 목록은 선택 사항입니다.
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>키는 그 아래의 경로까지 포함합니다</b><code>axios</code>는 <code>axios/lib/core</code>도 금지하고, <code>axios-retry</code>는 금지하지 않습니다. 키는 npm 패키지, <code>std/</code> 모듈, 직접 만든 모듈 중 무엇이든 될 수 있습니다.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>래퍼는 쓸 수 있습니다</b><code>use</code>가 지정한 모듈은 언제나 금지된 경로를 import할 수 있습니다. <code>allow_in</code>으로 다른 모듈을 추가하며, <code>/</code>로 끝나는 항목은 디렉터리 전체를 가리킵니다.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>help는 무엇을 할지 알려 줍니다</b>대체 모듈과, 그 모듈이 export하는 것을 나열하는 쿼리를 알려 줍니다. <code>allow_in</code>은 언급하지 않습니다. 에이전트에게 금지를 푸는 방법을 알려 주면 금지가 무의미해지기 때문입니다.</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">탈출구도 막혀 있습니다<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>extern_ts</code>로 모듈은 원시 TypeScript를 쓸 수 있습니다. 그래서 금지를 우회하는 가장 쉬운 길이 됩니다. <code>extern_ts</code> 본문 안에 같은 지정자를 따옴표로 적어도 <code>E0115</code>입니다.
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>패키지가 설치되어 있지 않은 경우에도 오류는 <code>E0115</code> 하나뿐입니다. 평소의 "unresolved import" 오류는 에이전트에게 패키지를 설치하라고 알려 줄 텐데, 그것은 잘못된 조언입니다.</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">오타는 분명하게 실패합니다<a class="ak-anchor" href="#typos-fail-loudly" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>glyph</code> 키는 닫힌 스키마입니다. 알 수 없는 키나 필드는 오류 <code>E0116</code>이며, <code>package.json</code>의 해당 키 위치에 JSON 경로와 함께 보고됩니다. 그래서 <code>banned_import</code>나 <code>alow_in</code> 같은 오타가 아무도 모르게 정책을 끌 수 없습니다.
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p>아무 모듈도 가리키지 않는 <code>use</code>, 그 자체가 금지된 <code>use</code>, 존재하지 않는 모듈을 가리키는 <code>allow_in</code> 항목도 모두 <code>E0116</code>입니다. 전체 레퍼런스는 <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">설정 가이드</a>에 있습니다.</p>
+
+      <h2 class="ak-h" id="where-it-stands">현재 상태<a class="ak-anchor" href="#where-it-stands" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph check</code>, <code>glyph build</code>, 언어 서버, MCP <code>glyph_diagnostics</code> 도구의 <code>E0115</code>와 <code>E0116</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">에디터와 MCP 서버는 <code>package.json</code>이 바뀌면 다시 읽습니다. 재시작은 필요 없습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">자체 마커가 있는 중첩 프로젝트는 자기 키를 따릅니다. 금지는 상속되지 않습니다.</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 한계</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">원시 TypeScript 안에서 계산된 지정자(<code>extern_ts("require(name)")</code>)는 보이지 않습니다. 이런 코드는 <code>grep extern_ts</code>로 검토합니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">하이브리드 프로젝트에서 손으로 쓴 <code>.ts</code> 파일과, 패키지 자체를 import하는 npm 코드는 Glyph가 컴파일하는 범위 밖입니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">파싱되지 않는 <code>package.json</code>은 프로젝트 마커가 아니므로 그 금지 규칙은 적용되지 않습니다. 이것을 오류로 만드는 작업이 등록되어 있습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">프로젝트의 금지 목록을 보여 주는 쿼리는 아직 없습니다. 에이전트는 <code>package.json</code>을 읽거나 <code>E0115</code>로 금지를 만납니다. 쿼리 동사를 추가하는 작업이 등록되어 있습니다.</span></span></li>
+          </ul>
+        </section>
+      </div>

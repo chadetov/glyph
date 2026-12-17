@@ -1,7 +1,7 @@
 ---
 title: Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı? · Glyph
 description: Modül görünürlüğü, generic sınırları için yapısal interface'ler, defer, yapılandırılmış eşzamanlılık, bir değer olarak match ve JavaScript'ten devraldığı semantik.
-source_hash: a87e5bb902e58e74
+source_hash: 66278eaa4c8c6ac7
 prev: /answers/state/ | &larr; Önceki | Değiştirilebilir durumu fonksiyonlar arasında nasıl paylaşırım?
 next: /answers/finance/ | Sonraki &rarr; | Ona parayla ve kontrol etmediğim girdilerle güvenebilir miyim?
 ---
@@ -9,7 +9,7 @@ next: /answers/finance/ | Sonraki &rarr; | Ona parayla ve kontrol etmediğim gir
       <h1 class="q-title">Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?</h1>
 
       <p class="short-answer">
-        Glyph'te gerçek bir kod tabanında aradığınız şeyler var: <strong>modül görünürlüğü</strong>, generic'leri kısıtlamak için <strong>interface</strong>'ler, temizlik için <strong>defer</strong> ve <strong>eşzamanlılık</strong> yardımcıları. JavaScript'e yaslandığı yerde, aksini iddia etmek yerine bunu söyler.
+        Glyph'te gerçek bir kod tabanında aradığınız şeyler var: <strong>modül görünürlüğü</strong>, generic'leri kısıtlamak için <strong>interface</strong>'ler, temizlik için <strong>defer</strong> ve <strong>eşzamanlılık</strong> yardımcıları. JavaScript'e yaslandığı yerde bunu söyler.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -19,7 +19,7 @@ next: /answers/finance/ | Sonraki &rarr; | Ona parayla ve kontrol etmediğim gir
 
 <span class="dim">fn</span> validate(cents: int) -&gt; Result&lt;int, string&gt; { ... }  <span class="cm"># module-private; importing it elsewhere is an error</span></pre>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Tanımlar siz <code>pub</code> olarak işaretleyene kadar modüllerine özeldir; böylece public yüzey tek bir aramadır (<code>grep '^pub'</code>) ve bir yardımcı fonksiyon asla kazara dışarı sızmaz.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Tanımlar siz <code>pub</code> olarak işaretleyene kadar modüllerine özeldir, böylece public yüzey tek bir aramadır (<code>grep '^pub'</code>).</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="Bu sayfada">
@@ -52,7 +52,7 @@ next: /answers/finance/ | Sonraki &rarr; | Ona parayla ve kontrol etmediğim gir
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Temizlik</b>Bir dosya handle'ını her çıkış yolunda serbest bırakabilir miyim?</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>Eşzamanlılık</b>İki işi aynı anda çalıştırıp ikisini de bekleyebilir miyim?</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph bu dördüne de yanıt verir ve bunu, bilerek bıraktığı yoğun annotation'lı yöne geri dönmeden yapar.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph bu dördüne de yanıt verir.</p></div>
 
       <h2 class="ak-h" id="interfaces">Interface'ler generic'leri kısıtlar<a class="ak-anchor" href="#interfaces" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -71,7 +71,7 @@ pub fn label&lt;T: <span class="add">Named</span>&gt;(x: T) -&gt; string {
 
       <h2 class="ak-h" id="defer"><code>defer</code> ve yapılandırılmış eşzamanlılık<a class="ak-anchor" href="#defer" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>defer</code>, blok çıkarken temizlik kodunu her yolda çalıştırır; erken bir return ya da fırlatılan bir hata da buna dahildir. <code>std/task</code> ise eşzamanlı işleri sahipsiz promise'ler bırakmak yerine tek bir ömür altında birleştirir.
+        <code>defer</code>, blok çıkarken temizlik kodunu her yolda çalıştırır; erken bir return ya da fırlatılan bir hata da buna dahildir. <code>std/task</code> ise eşzamanlı işleri tek bir ömür altında birleştirir.
       </p>
       <div class="code">
         <span class="cap">defer + yapılandırılmış eşzamanlılık</span>
@@ -87,14 +87,14 @@ let both = await task.<span class="add">all</span>([fn() { fetch_a() }, fn() { f
 
       <h2 class="ak-h" id="javascript">JavaScript'ten neyi devralıyor<a class="ak-anchor" href="#javascript" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Glyph TypeScript'e derlenir ve bir JavaScript motorunda çalışır; bu yüzden değerlendirme sırasını, değişiklik için referans semantiğini ve tek iş parçacıklı, çöp toplayıcılı modeli devralır. Spesifikasyon bunları sonradan keşfetmenize bırakmak yerine garanti olarak yazar.
+        Glyph TypeScript'e derlenir ve bir JavaScript motorunda çalışır. Bu yüzden değerlendirme sırasını, değişiklik için referans semantiğini ve tek iş parçacıklı, çöp toplayıcılı modeli devralır. Spesifikasyon bunları garanti olarak yazar.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Farklı olduğu yer eşitliktir: <code>==</code> değerleri karşılaştırır, record'ları alan alan; JavaScript'in <code>===</code> operatörü ise referansları karşılaştırır.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Elle bellek yönetimi ve çöp toplayıcısız bir model yol haritasında yok; TypeScript'e derlenen bir dilin kapsamı dışındalar.</p></div>
 
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything"><code>if</code> yok, bu yüzden her şeyi <code>match</code> taşımak zorunda<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bir TypeScript geliştiricisinin kapsam kontrolü anlatıldıktan sonra sorduğu ilk şey, <code>match</code>'in gerçekten genel amaçlı bir koşul ifadesi mi yoksa bir union'ı parçalamanın şık bir yolu mu olduğudur. İlkidir ve bunu kanıtlayan yer atamadır.
+        Bir TypeScript geliştiricisinin kapsam kontrolü anlatıldıktan sonra sorduğu ilk şey, <code>match</code>'in genel amaçlı bir koşul ifadesi mi yoksa bir union'ı parçalamanın şık bir yolu mu olduğudur. İlkidir ve bunu kanıtlayan yer atamadır.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bir <code>let</code> ya da <code>mut</code>'un değerinin tamamı olan bir <code>match</code>, bir statement'ın alabildiği her şeyi alır: bir arm bir blok olabilir, bir arm <code>await</code> edebilir, bir arm çevreleyen döngüden <code>break</code> ile çıkabilir ve bir arm atamakta olduğu binding'i okuyabilir; bir <code>if</code> olmadan durumu bir döngü boyunca bu şekilde biriktirirsiniz.</p></div>
       <div class="code">
@@ -140,20 +140,20 @@ match t {
           0.1.90'a kadar alan pozisyonu bir isimden başka bir şey almıyordu: onu yeniden adlandırabilirdiniz, o kadar. Orada bir tag eşlemek derleme hatasıydı ve iç içe bir constructor parser'dan düşüyordu. Geçici çözüm her alanı bağlamak ve her seviye için iç içe bir <code>match</code> yazmaktı; bu da red-black tree dengeleme gibi bir şey için bambaşka bir program demekti: arm'lar durumlarla hizalanmayı bırakır ve her seviye üstündeki binding'leri yeniden taşır.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Birini yazmadan önce bilmeye değer bir sonucu var. Bir değeri test eden alan başarısız olabilir, dolayısıyla arm artık variant'ını kapsıyor sayılmaz ve tek <code>Node</code> arm'ı <code>Node({ color: Red, ... })</code> olan bir match, kalanını bir kardeş arm ya da bir <code>else</code> alana kadar kapsamı eksik olarak raporlanır.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Bir değeri test eden alan başarısız olabilir, dolayısıyla arm artık variant'ını kapsıyor sayılmaz. Tek <code>Node</code> arm'ı <code>Node({ color: Red, ... })</code> olan bir match, kalanını bir kardeş arm ya da bir <code>else</code> alana kadar kapsamı eksik olarak raporlanır.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">neden catch-all istiyor ve dizi pozisyonu</span></summary><div class="body">
         <p>
           Checker kapsamı alanların çarpımı üzerinden değil, bir tag kümesi üzerinden kanıtlar; bu yüzden bir <code>Red</code> arm'ı ile bir <code>Black</code> arm'ının birlikte <code>Node</code>'u tükettiğini çıkaramaz. Catch-all istemek, bir match'in çalışma zamanında sonuna düşmesine izin veremeyecek tek yorumdur. Aynısı sayılacak hiç variant'ın olmadığı yerde de geçerli: her arm'ı bir alanı test eden düz bir record üzerindeki match'in arkasında bir <code>else</code> olmalıdır.
         </p>
         <p>
-          Bunun beklemeyebileceğiniz bir yere uzandığı nokta array pozisyonu. Bütün bir arm olarak <code>[Black]</code> eskiden herhangi bir tek elemanlı array'i eşliyor sayılıyordu; bu yüzden ona dayanan bir match kapsamı tam olarak onaylanıyor ve sonra <code>[Red]</code> için de o arm'ı alıyordu. PascalCase bir eleman burada da bir variant referansıdır, dolayısıyla böyle bir match artık uzunluğu 1 olan array'lerde <code>E0208</code> verir. Elemanı bağlayın ve onu ayrı olarak eşleyin. Altta yatan lowering hâlâ eskisi; kontrolün önce yayınlanan yarı olmasının nedeni bu.
+          Bu array pozisyonuna da uzanır. Bütün bir arm olarak <code>[Black]</code> eskiden herhangi bir tek elemanlı array'i eşliyor sayılıyordu. Bu yüzden ona dayanan bir match kapsamı tam olarak onaylanıyor ve sonra <code>[Red]</code> için de o arm'ı alıyordu. PascalCase bir eleman burada da bir variant referansıdır, dolayısıyla böyle bir match artık uzunluğu 1 olan array'lerde <code>E0208</code> verir. Elemanı bağlayın ve onu ayrı olarak eşleyin. Altta yatan lowering hâlâ eskisi; kontrolün önce yayınlanan yarı olmasının nedeni bu.
         </p>
       </div></details>
       <div class="ak-chips"><span class="chip code">E0208</span></div>
 
       <h2 class="ak-h" id="and-the-compiler-knows-what-the-match-produced">Derleyici <code>match</code>'in ne ürettiğini de bilir<a class="ak-anchor" href="#and-the-compiler-knows-what-the-match-produced" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bunların hiçbirinin gerçekten yük taşıyıp taşımadığına karar veren soru şu: bir dalın içinden bir değer bağladığınızda Glyph onun tipini biliyor mu, yoksa omuz silkip sonradan <code>tsc</code>'nin halletmesine mi bırakıyor? Bir <code>match</code> artık arm'ları uyuştuğunda onların tipini alıyor ve <code>T.parse</code>'ın <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> döndürdüğü biliniyor; gerçek kodun çoğunun üzerinde dallandığı şekil de bu.
+        Bunların herhangi birinin yük taşıyıp taşımadığına karar veren soru şu: bir dalın içinden bir değer bağladığınızda Glyph onun tipini biliyor mu, yoksa omuz silkip sonradan <code>tsc</code>'nin halletmesine mi bırakıyor? Bir <code>match</code> artık arm'ları uyuştuğunda onların tipini alıyor. <code>T.parse</code>'ın da <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> döndürdüğü biliniyor; çoğu kodun üzerinde dallandığı şekil de bu.
       </p>
       <div class="code">
         <span class="cap">masraf paylaştırıcısından: annotation yok ve <code>i</code> bir number</span>
@@ -175,10 +175,10 @@ for i, w in wire.expenses {        <span class="cm"># i is 0, 1, 2 ... not "0", 
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">sessizce ters giden şeyler ve birleştirmenin nasıl çalıştığı</span></summary><div class="body">
         <p>
-          Bunun iki yarısı da eskiden sessizce ters giden şeylerdi. Döngü <code>wire.expenses.entries()</code> üretir; yinelenen değerin tipi unknown olduğunda bunun yerine <code>Object.entries(...)</code> üretir ve <code>i</code> <em>string</em> olan <code>"0"</code> olur. Bu geçerli TypeScript'tir, yani build temizdi ve program <code>1:a</code> demek isterken <code>01:a</code> yazdırıyordu. <code>wire.expensez</code> ise artık üretilen TypeScript üzerinde bir <code>TS2339</code> yerine Glyph'ten, <code>.glyph</code> satırında gelen <code>[E0210] type WireLedger has no field expensez</code>.
+          Bunun iki yarısı da eskiden sessizce ters giden şeylerdi. Döngü <code>wire.expenses.entries()</code> üretir. Yinelenen değerin tipi unknown olduğunda bunun yerine <code>Object.entries(...)</code> üretir ve <code>i</code> <em>string</em> olan <code>"0"</code> olur. Bu geçerli TypeScript'tir, yani build temizdi ve program <code>1:a</code> demek isterken <code>01:a</code> yazdırıyordu. <code>wire.expensez</code> ise artık Glyph'ten, <code>.glyph</code> satırında gelen <code>[E0210] type WireLedger has no field expensez</code>.
         </p>
         <p>
-          Birleştirme baştaki eşitliğe bakar: <code>return</code> ile biten bir arm oy kullanmaz ve tipleri uyuşmayan arm'lar sonucu eskisi gibi unknown bırakır. Yalnızca bir tip argümanında bir seviye daha derine bakar; böylece <code>None =&gt; []</code>, tüm <code>match</code>'i batırmak yerine bir <code>Array&lt;string&gt;</code> arm'ıyla uyuşur ve ondan sonraki döngü yine bir number bağlar. <code>record.get</code> üzerindeki aynı zincir de aynı nedenle çalışır: altı <code>std/record</code> fonksiyonunun hepsi değer tipini verdiğiniz record'dan alır. Örnek, bu değişikliğin sildiği annotation'ı taşıyan <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a> dosyasından.
+          Birleştirme baştaki eşitliğe bakar: <code>return</code> ile biten bir arm oy kullanmaz ve tipleri uyuşmayan arm'lar sonucu eskisi gibi unknown bırakır. Yalnızca bir tip argümanında bir seviye daha derine bakar. Böylece <code>None =&gt; []</code> bir <code>Array&lt;string&gt;</code> arm'ıyla uyuşur ve ondan sonraki döngü yine bir number bağlar. <code>record.get</code> üzerindeki aynı zincir de aynı nedenle çalışır: altı <code>std/record</code> fonksiyonunun hepsi değer tipini verdiğiniz record'dan alır. Örnek, bu değişikliğin sildiği annotation'ı taşıyan <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a> dosyasından.
         </p>
       </div></details>
 
@@ -206,7 +206,7 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code>'ı kendim mi yazmak zorundayım?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Gerçek bir programda ilk karşılaştığınız eksik bir tip sistemi özelliği değil. <code>string.slice</code>'a uzanıp orada hiçbir şey bulamamaktır.
+        Bir programda ilk karşılaştığınız eksik tip sisteminde değil. <code>string.slice</code>'a uzanıp orada hiçbir şey bulamamaktır.
       </p>
       <div class="code">
         <span class="cap">gelenler</span>
@@ -236,12 +236,12 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </ul>
       <h3 class="ak-h3" id="fold"><code>fold</code> neden önemli<a class="ak-anchor" href="#fold" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code>, yazma tasarrufu yerine bir temel ilkeye hizmet eden fonksiyon. <code>mut</code>, durumun değiştiği her yerin grep'lenebilir kaydıdır ve fold olmadan <code>grep mut</code>, bir reviewer'ın umursadığı hiçbir şeyi değiştirmeyen sayma döngüleriyle dolu döner.
+        <code>fold</code>, bir temel ilkeye hizmet eden fonksiyon. <code>mut</code>, durumun değiştiği her yerin grep'lenebilir kaydıdır. Fold olmadan <code>grep mut</code>, bir reviewer'ın umursadığı hiçbir şeyi değiştirmeyen sayma döngüleriyle dolu döner.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Elle yazılmış sürümleri silmek <code>examples/apps/</code>'i 192 mutation noktasından 161'e indirdi.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">yeniden yazım nasıl kontrol edildi</span></summary><div class="body">
         <p>
-          Yeniden yazım review ile değil çıktıyla kontrol edildi: yedi uygulamanın hepsi öncesinde ve sonrasında sabit girdilerle çalıştırıldı; stdout, çıkış kodları ve HTTP yanıtlarından oluşan 26 dosyanın hepsi byte byte aynıydı.
+          Yeniden yazım çıktıyla kontrol edildi: yedi uygulamanın hepsi öncesinde ve sonrasında sabit girdilerle çalıştırıldı. Stdout, çıkış kodları ve HTTP yanıtlarından oluşan 26 dosyanın hepsi byte byte aynıydı.
         </p>
       </div></details>
 
@@ -262,7 +262,7 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </div></details>
       <h3 class="ak-h3" id="fs-errors">Hataların adları var<a class="ak-anchor" href="#fs-errors" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Hata tarafı daha çok değişti. Artık bir programın gerçekten toparlanabildiği beş türün adı var ve adı olmayan bir errno <code>Other</code> kuyruğunda olduğu gibi gelir.
+        Hata tarafı daha çok değişti. Artık bir programın toparlanabildiği beş türün adı var ve adı olmayan bir errno <code>Other</code> kuyruğunda olduğu gibi gelir.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Checker bu sınıflandırmanın kapalı olduğunu bilir; bu yüzden <code>err.kind</code> üzerindeki bir <code>match</code>, kendi tanımladığınız bir union ile aynı çıtaya tabidir: altısını kapsarsanız <code>else</code>'e ihtiyacınız olmaz, birini atlarsanız build <code>fs.ErrorKind</code>'ı adlandıran <code>E0200</code> ile başarısız olur.</p></div>
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0210</span></div>
@@ -294,7 +294,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
           <code>FsError.kind</code>, tüm sınıflandırması <code>NotFound</code> olan bir <code>{ tag: string }</code> idi; dolayısıyla &ldquo;bu yol bir dizin&rdquo; ile &ldquo;bu yol yok&rdquo;u ayırt etmek bir errno string'ini karşılaştırmak demekti.
         </p>
         <p>
-          <code>fs.FsError</code> ve <code>fs.FileInfo</code>'nun alanları da kontrol edilir; böylece <code>err.mesage</code>, üretilen TypeScript'e karşı bir <code>tsc</code> hatası değil, Glyph kaynağınıza karşı <code>E0210</code> olur.
+          <code>fs.FsError</code> ve <code>fs.FileInfo</code>'nun alanları da kontrol edilir, böylece <code>err.mesage</code> Glyph kaynağınıza karşı <code>E0210</code> olur.
         </p>
         <p>
           Bu kontrol devrede. Yukarıdaki <code>match</code>'ten <code>PermissionDenied</code> arm'ını silin, <code>glyph check --no-tsc</code> <code>E0200</code> ile durur: <code>fs.ErrorKind</code> üzerinde kapsamı eksik match, eksik variant'lar <code>PermissionDenied</code>. Stdlib modeli ilk yazıldığında yalnızca dönüş tiplerini kapsıyordu ve bunun gibi bir match temiz derlenip çalışma zamanında hata fırlatıyordu; <code>fs.FsError</code>, <code>fs.FileInfo</code> ve <code>fs.ErrorKind</code>'ın alan ve variant şekilleri artık modellenmiş durumda.
@@ -316,7 +316,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Yayınlanan bir kütüphane fonksiyonu ile ondan uzun yaşayan bir geçici çözüm farklı iddialardır; bu yüzden bu dördünü ekleyen değişiklik link denetleyicisindeki kopyaları da sildi: <code>readdirSync</code> import'unu, iki <code>errno</code> string karşılaştırmasını, elle yazılmış tarayıcının 97 satırını ve ilk hatada duran havuzu. 122 satır çıktı.</p></div>
       <h3 class="ak-h3" id="measured">Ölçülen iki davranış değişikliği<a class="ak-anchor" href="#measured" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Bu silmelerden ikisi programın yaptığı şeyi değiştirdi ve fark tartışılarak değil ölçülerek ortaya kondu.
+        Bu silmelerden ikisi programın yaptığı şeyi değiştirdi ve farkı ölçtük.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>Okunamayan bir dizin</b>Eski ve yeni sürümleri okuyamadığınız bir dizin içeren bir ağaca yöneltin: yenisi <code>permission denied</code> yazdırır ve yolu okunamaz olarak sayar; yalnızca errno'nun <code>EISDIR</code> olup olmadığını sorabilen eskisi ise onu rapordan tamamen çıkarıyordu.</li>
@@ -369,14 +369,14 @@ async fn dispatch(routes: Record&lt;string, Handler&gt;, name: string, arg: stri
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">Glyph düz ve async fonksiyonları nasıl ayırt ediyor</span></summary><div class="body">
         <p>
-          Glyph ikisini <code>tsc</code>'ye bırakmadan kendisi ayırır: async bir fonksiyon beklenen yerde düz bir fonksiyon, bir return'de <code>E0204</code>, bir çağrı argümanında <code>E0211</code> olur ve mesaj iki tarafı da adlandırır.
+          Glyph ikisini kendisi ayırır: async bir fonksiyon beklenen yerde düz bir fonksiyon, bir return'de <code>E0204</code>, bir çağrı argümanında <code>E0211</code> olur ve mesaj iki tarafı da adlandırır.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Yargılamadığı tek durum, TypeScript'in her fonksiyonun yerine geçmesine izin verdiği bir <code>void</code> dönüşüdür.</p></div>
 
       <h2 class="ak-h" id="a-recursive-type-matched-all-the-way-down">Sonuna kadar eşlenen özyinelemeli bir tip<a class="ak-anchor" href="#a-recursive-type-matched-all-the-way-down" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bir union kendi payload'ının içinde, tip parametreleriyle birlikte kendini adlandırabilir ve bir match arm'ı bir constructor pattern'ini başka bir constructor pattern&rsquo;inin alanının içine yerleştirebilir. Bunları bir araya getirin, bir red-black tree'nin dengeleme kuralları dört arm olur: her biri yeniden yazdığı şekli tam olarak adlandırır ve şekli kontrol eden şey, üstündeki bunu iddia eden bir yorum değil derleyicidir.
+        Bir union kendi payload'ının içinde, tip parametreleriyle birlikte kendini adlandırabilir. Bir match arm'ı da bir constructor pattern'ini başka bir constructor pattern&rsquo;inin alanının içine yerleştirebilir. Bunları bir araya getirin, bir red-black tree'nin dengeleme kuralları dört arm olur: her biri yeniden yazdığı şekli tam olarak adlandırır ve derleyici şekli kontrol eder.
       </p>
       <div class="code">
         <span class="cap">dört rotasyon durumundan biri</span>
@@ -398,7 +398,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
   }
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> programın tamamıdır: her skoru ağaçta tutan ve sıralama, ilk N ve aralık sorgularını bir log'u yeniden sıralamak yerine ağacı dolaşarak yanıtlayan bir skor tablosu.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> programın tamamıdır: her skoru ağaçta tutan ve sıralama, ilk N ve aralık sorgularını ağacı dolaşarak yanıtlayan bir skor tablosu.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -461,7 +461,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir namespace üzerinden okunan private bir değer Glyph hatası değil, bir <code>tsc</code> hatasıdır</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Görünürlük tip annotation'larında kontrol edilir, bir namespace üzerinden okunan değerlerde değil: <code>helper</code> private iken <code>lib.helper()</code> hâlâ Glyph hatası değil bir <code>tsc</code> hatasıdır.</p>
+                <p>Görünürlük tip annotation'larında kontrol edilir. <code>lib.helper()</code> gibi bir namespace üzerinden private bir değeri okumak hâlâ bir <code>tsc</code> hatasıdır.</p>
               </div></details>
             </li>
           </ul>
@@ -490,7 +490,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Checker'ın tipini çıkaramadığı bir değere karşı üyeler ve çağrı arity'si kontrol edilmiyor</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Checker'ın tipini çıkaramadığı bir değere karşı üyeler ve çağrı arity'si o sınırda hata olmak yerine hâlâ kontrol edilmiyor.</p>
+                <p>Checker'ın tipini çıkaramadığı bir değere karşı üyeler ve çağrı arity'si o sınırda hâlâ kontrol edilmiyor.</p>
               </div></details>
             </li>
           </ul>
@@ -524,7 +524,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Import edilmiş bir union'ın kapsam kontrolü variant payload'larını hiç kontrol etmez</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Import edilmiş bir union'ın kapsamı hakkında ona güvenmeden önce bilmeye değer bir şey daha var: variant payload'ları da hiç kontrol edilmez; bu yüzden <code>X</code>, payload'ın kendi union'ının bir variant'ı iken <code>B(X)</code>, eksik <code>Y</code>'yi raporlamak yerine her <code>B</code>'yi eşler ve bunun generic'lerle hiçbir ilgisi yok.</p>
+                <p>Import edilmiş bir union'ın kapsamı, variant payload'larını kontrol etmez. <code>X</code>, payload'ın kendi union'ının bir variant'ı iken <code>B(X)</code> her <code>B</code>'yi eşler, bu yüzden eksik <code>Y</code> raporlanmaz. Bunun generic'lerle hiçbir ilgisi yok.</p>
                 <p>Bir alanı bağlamak ya da bir alanda payload'sız bir tag eşlemek her durumda çalışır.</p>
               </div></details>
             </li>

@@ -128,9 +128,7 @@
       "id": "h-2fda6cbb",
       "kind": "html",
       "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a raw key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
-      "tr": "",
-      "was_en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
-      "was_tr": "0.1.78'e kadar standart kütüphanedeki her sınır string alıp string döndürüyordu, bu yüzden ne bir PNG okunabiliyordu ne de bir HMAC'e gerçek bir anahtar verilebiliyordu. Birbirinden bağımsız yazılmış iki uygulama, bir PNG okuyucu ve bir kimlik doğrulayıcı, aynı hafta buna takıldı. İkisi de bunu dilin içinde aşamıyordu."
+      "tr": "0.1.78'e kadar standart kütüphanedeki her sınır string alıp string döndürüyordu. Bu yüzden ne bir PNG okunabiliyordu ne de bir HMAC'e ham bir anahtar verilebiliyordu. Birbirinden bağımsız yazılmış iki uygulama, bir PNG okuyucu ve bir kimlik doğrulayıcı, aynı hafta buna takıldı. İkisi de bunu dilin içinde aşamıyordu."
     },
     {
       "id": "h-f1a8dd29",
@@ -196,17 +194,13 @@
       "id": "h-dd3cd3ca",
       "kind": "html",
       "en": "Every codec is written out by hand, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
-      "tr": "",
-      "was_en": "Every codec is written out rather than delegated to <code>Buffer</code>, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. <code>to_text</code> scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position rather than a verdict. <code>from_array</code> rejects anything outside 0..255 for the same reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.",
-      "was_tr": "Her codec <code>Buffer</code>'a devredilmek yerine baştan yazılmıştır; bu yüzden hex, base64, base64url ve base32'nin hepsi alfabelerinin dışındaki bir karakteri, tam bir baytı kodlamaya yetmeyecek kadar kısa bir son grubu ve verinin sonunun ötesinde bit taşıyan bir son karakteri reddeder. <code>to_text</code>, geçerli bir UTF-8 dizisinin parçası olamayacak ilk baytı bulmak için tarar; böylece bir hüküm yerine bir konum alırsınız. <code>from_array</code> da aynı nedenle 0..255 dışındaki her şeyi reddeder: sessiz bir <code>&amp; 0xff</code>, 256'yı 0'a ve bir yazım hatasını veriye çevirir."
+      "tr": "Her codec elle yazılmıştır. Bu yüzden hex, base64, base64url ve base32'nin hepsi alfabelerinin dışındaki bir karakteri, tam bir baytı kodlamaya yetmeyecek kadar kısa bir son grubu ve verinin sonunun ötesinde bit taşıyan bir son karakteri reddeder. <code>to_text</code>, geçerli bir UTF-8 dizisinin parçası olamayacak ilk baytı bulmak için tarar, böylece bir konum alırsınız. <code>from_array</code> da aynı nedenle 0..255 dışındaki her şeyi reddeder: sessiz bir <code>&amp; 0xff</code>, 256'yı 0'a ve bir yazım hatasını veriye çevirir."
     },
     {
       "id": "h-c4453b23",
       "kind": "html",
       "en": "Writing the codecs out had a side benefit. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
-      "tr": "",
-      "was_en": "Writing the codecs out bought something that was not the motive. The module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> still runs in a Web Worker.",
-      "was_tr": "Codec'leri baştan yazmak, amaç olmayan bir şey de kazandırdı. Modül hiçbir host API'ye uzanmaz, yalnızca <code>Uint8Array</code>, <code>TextEncoder</code> ve <code>TextDecoder</code> kullanır; bu yüzden yalnızca <code>std/bytes</code>'a dokunan bir bundle bir Web Worker'da da çalışır."
+      "tr": "Codec'leri elle yazmanın bir yan faydası oldu. Modül hiçbir host API'ye uzanmaz, yalnızca <code>Uint8Array</code>, <code>TextEncoder</code> ve <code>TextDecoder</code> kullanır. Bu yüzden yalnızca <code>std/bytes</code>'a dokunan bir bundle bir Web Worker'da da çalışır."
     },
     {
       "id": "h-12c85de2",
@@ -314,9 +308,7 @@
       "id": "h-888e6e84",
       "kind": "html",
       "en": "The codecs are written in TypeScript without node's <code>Buffer</code>, which lets them run in a Web Worker. They are between 1x and 35x slower than the platform's on a megabyte.",
-      "tr": "",
-      "was_en": "The codecs are written in TypeScript rather than delegating to node's <code>Buffer</code>, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.",
-      "was_tr": "Codec'ler node'un <code>Buffer</code>'ına devretmek yerine TypeScript ile yazılmıştır; bir Web Worker'da çalışabilmelerini sağlayan da budur ve bir megabaytta platformunkilerden 1x ile 35x arasında daha yavaştırlar."
+      "tr": "Codec'ler node'un <code>Buffer</code>'ı olmadan TypeScript ile yazılmıştır, bu da bir Web Worker'da çalışmalarını sağlar. Bir megabaytta platformunkilerden 1x ile 35x arasında daha yavaştırlar."
     },
     {
       "id": "h-64fe601c",

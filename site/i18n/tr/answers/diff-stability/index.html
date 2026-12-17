@@ -1,7 +1,7 @@
 ---
 title: Ajan düzenlemeleri temiz mi kalacak, yoksa dosyamı yeniden mi biçimlendirecek? · Glyph
 description: Glyph'in tek bir kanonik düzeni var ve sondaki virgülleri zorunlu tutar; böylece tek satırlık bir değişiklik tek satırlık bir diff olur. Ajanlar gerçek bir değişikliği biçimlendirme gürültüsünün altına gömemez.
-source_hash: e4dd437ddbdd1fba
+source_hash: 75f63895d1e71e16
 prev: /answers/verifiability/ | &larr; Önceki | Bir ajanın kodumu sessizce bozmasını ne engelliyor?
 next: /answers/greppability/ | Sonraki &rarr; | Bir ajan (ya da ben) bir şeyin nerede tanımlandığını bulabilir mi?
 ---
@@ -9,7 +9,7 @@ next: /answers/greppability/ | Sonraki &rarr; | Bir ajan (ya da ben) bir şeyin 
       <h1 class="q-title">Ajan düzenlemeleri temiz mi kalacak, yoksa tüm dosyamı yeniden mi biçimlendirecek?</h1>
 
       <p class="short-answer">
-        Tek satırlık bir değişiklik her seferinde <strong>tek satırlık bir diff</strong>'tir. Glyph'in tek bir kanonik düzeni var, bu yüzden bir ajan <strong>gerçek bir değişikliği bir yığın yeniden biçimlendirmenin altına gömemez</strong>.
+        Tek satırlık bir değişiklik her seferinde <strong>tek satırlık bir diff</strong>'tir. Glyph'in tek bir kanonik düzeni var, bu yüzden bir ajan <strong>bir değişikliği bir yığın yeniden biçimlendirmenin altına gömemez</strong>.
       </p>
 
       <figure class="ak-hero" id="example-1-trailing-commas-one-item-per-line">
@@ -51,14 +51,14 @@ next: /answers/greppability/ | Sonraki &rarr; | Bir ajan (ya da ben) bir şeyin 
 
       <h2 class="ak-h" id="why-it-matters">Neden önemli<a class="ak-anchor" href="#why-it-matters" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bir ajan pull request açtığında incelemenin kendisi diff'<em>tir</em>. Gerçek bir tek satırlık düzeltme 200 satırlık bir yeniden biçimlendirme olarak gelirse, kimse neyin değiştiğini göremez ve bir hata tam da o gürültünün arasından sızar.
+        Bir ajan pull request açtığında incelemenin kendisi diff'<em>tir</em>. Tek satırlık bir düzeltme 200 satırlık bir yeniden biçimlendirme olarak gelirse, kimse neyin değiştiğini göremez ve bir hata o gürültünün arasından sızar.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Kararlı diff, diff'in değişikliği ve <strong>yalnızca değişikliği</strong> göstermesi demektir.</p></div>
       <p class="ak-lede">İşin çoğunu iki kural yapar. Her biri aşağıda, inceleyeceğiniz diff olarak gösteriliyor.</p>
 
       <h2 class="ak-h" id="trailing-commas">Sondaki virgüller, satır başına bir öğe<a class="ak-anchor" href="#trailing-commas" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Sondaki virgüller <strong>zorunludur</strong> ve tek satıra sığmayan bir liste yeniden paketlenmek yerine satır başına bir öğe olacak şekilde yazılır; böylece bir öğeyi eklemek, çıkarmak ya da yeniden sıralamak hiçbir zaman komşularını etkilemez.
+        Sondaki virgüller <strong>zorunludur</strong>. Tek satıra sığmayan bir liste satır başına bir öğe olacak şekilde yazılır. Böylece bir öğeyi eklemek, çıkarmak ya da yeniden sıralamak hiçbir zaman komşularını etkilemez.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Aynısı record alanları, parametreler, match arm'ları ve import'lar için de geçerlidir.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Bu eşiğin bir bedeli var: bir çağrıyı 100 sütunun ötesine iten bir yeniden adlandırma, tüm argüman listesini satır başına bir argüman olacak şekilde açar.</p></div>
@@ -76,11 +76,11 @@ next: /answers/greppability/ | Sonraki &rarr; | Bir ajan (ya da ben) bir şeyin 
    email: string,
  }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Düzen sabit olduğu için, aynı dosyayı düzenleyen iki farklı ajan <strong>bayt bayt aynı</strong> biçimlendirmeyi üretir: yeniden akış gürültüsü yok, &ldquo;benim formatter'ım mı seninki mi&rdquo; gürültüsü yok ve bir satırı yeniden biçimlendiren commit'i değil, gerçekten değiştiren commit'i gösteren temiz bir <code>git blame</code>.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Düzen sabit olduğu için, aynı dosyayı düzenleyen iki farklı ajan <strong>bayt bayt aynı</strong> biçimlendirmeyi üretir. <code>git blame</code> da bir satırı değiştiren commit'i gösterir.</p></div>
 
       <h2 class="ak-h" id="one-canonical-layout-so-does-the-formatter-move-my-comments">Tek bir kanonik düzen var, peki formatter yorumlarımı taşıyor mu?<a class="ak-anchor" href="#one-canonical-layout-so-does-the-formatter-move-my-comments" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Eskiden taşıyordu ve bu adını koymaya değer bir hataydı. Artık kural şu: bir yorum, üzerine yazıldığı öğenin üzerine yeniden yazılır; bir record gövdesinin, bir union variant listesinin, bir array ya da object literal'ının, bir argüman ya da parametre listesinin ve bir <code>match</code>'in içinde de.
+        Eskiden taşıyordu ve bu bir hataydı. Artık kural şu: bir yorum, üzerine yazıldığı öğenin üzerine yeniden yazılır. Bu bir record gövdesinde, bir union variant listesinde, bir array ya da object literal'ında, bir argüman ya da parametre listesinde ve bir <code>match</code>'in içinde de geçerlidir.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">yorumların nasıl kaydığı ve bunu ortaya çıkaran uygulama</span></summary><div class="body">
         <p>
@@ -126,7 +126,7 @@ type Cell = {
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ayrıca içinde yorum bulunan bir yapı, boyutu ne olursa olsun her zaman satır başına bir öğe biçimini alır; böylece yorumun üzerinde duracağı bir öğe olur. Yani <code>type Shape = { w: int, h: int }</code> hâlâ tek satıra iner, ama <code>h</code>'yi belgelediğiniz anda record açık kalır.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">bunun neden bir doğruluk hatası sayıldığı</span></summary><div class="body">
         <p>
-          Bunun neden kozmetik değil bir doğruluk hatası sayıldığı: hiçbir şey başarısız olmadı. Build 0 ile çıktı, <code>tsc</code> geçti ve bozulmuş çıktının kendisi bir sabit noktaydı; bu yüzden CI'daki <code>glyph fmt --check</code>, yorumları artık yanlış bir şey söyleyen bir dosyada yeşil yandı. Bu, Glyph'in ortadan kaldırmak için var olduğu hata sınıfının aynısı; yalnızca tip sistemi yerine formatter'da.
+          Bu bir doğruluk hatası sayılır, çünkü hiçbir şey başarısız olmadı. Build 0 ile çıktı, <code>tsc</code> geçti ve bozulmuş çıktının kendisi bir sabit noktaydı. Bu yüzden CI'daki <code>glyph fmt --check</code>, yorumları artık yanlış bir şey söyleyen bir dosyada yeşil yandı. Bu, Glyph'in ortadan kaldırmak için var olduğu hata sınıfıdır, bu sefer formatter'da.
         </p>
       </div></details>
 
@@ -136,7 +136,7 @@ type Cell = {
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3C3.8 4.5 3 6.2 3 8s.8 3.5 2.5 5M10.5 3c1.7 1.5 2.5 3.2 2.5 5s-.8 3.5-2.5 5"/></svg></span><b>Arm gövdeleri</b>Yazıcı artık en soldaki token'ı blok olarak yeniden parse edilecek bir <code>{</code> olan arm gövdesini parantez içine alıyor; bu da boş object ve onun üzerine kurulan her şey demek (<code>({}).size</code>, <code>({}.size)</code> olarak geri gelir).</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Fuzzer</b>Fuzzer artık biçimlendirilmiş dosyayı parse edip ağacı orijinalinkiyle karşılaştırıyor; böylece bir dosyanın anlamını değiştiren bir düzen, birinin fark etmesini beklemeden ilk geçişte başarısız olur.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>The fuzzer</b>Fuzzer artık biçimlendirilmiş dosyayı parse edip ağacı orijinalinkiyle karşılaştırıyor. Böylece bir dosyanın anlamını değiştiren bir düzen ilk geçişte başarısız olur.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">build olmayı bırakan boş record</span></summary><div class="body">
         <p>
@@ -159,7 +159,7 @@ type Cell = {
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün yayında</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Zorunlu sondaki virgüller, satır başına bir öğeli listeler ve <code>glyph fmt</code>'nin tek kanonik düzeni; gidiş dönüşte korunur ve idempotenttir, editörde kaydederken biçimlendirme de vardır.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph fmt</code> bir yorumu asla ait olmadığı bir yere taşımaz.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph fmt</code> her yorumu ait olduğu yerde tutar.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yorumlar üzerine yazıldıkları öğenin üzerinde tutulur</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
                 <p>Yorumlar üzerine yazıldıkları öğenin üzerinde tutulur; bir record'un, bir literal'ın, bir argüman listesinin, bir <code>match</code>'in içinde, bir operatörün operandları arasında ve bir metot zincirinin adımları arasında da. Bu durumda zincir, nokta başta olacak şekilde satır başına bir adım olarak yazılır.</p>
@@ -178,11 +178,11 @@ type Cell = {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Düzenin koyacak yeri olmadığı bir yorum taşınmaz, reddedilir</span><span class="chip code">E0500</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Düzenin koyacak yeri olmadığı bir yorum, örneğin bir index'in içinde, bir zincirin ortasında bir çağrının argümanlarından sonra ya da bir <code>!</code> veya <code>await</code> operandından önce olan bir yorum, artık taşınmaz: <code>glyph fmt</code> dosyayı reddeder, olduğu gibi bırakır ve satırı ve yorumun nereye konacağını söyler; <code>glyph check</code> de aynı şeyi E0500 uyarısı olarak bildirir.</p>
+                <p>Düzenin koyacak yeri olmadığı bir yorum <code>glyph fmt</code>'yi durdurur. Örneğin bir index'in içinde, bir zincirin ortasında bir çağrının argümanlarından sonra ya da bir <code>!</code> veya <code>await</code> operandından önce olan bir yorum. Dosyayı reddeder, olduğu gibi bırakır ve satırı ve yorumun nereye konacağını söyler. <code>glyph check</code> de aynı şeyi E0500 uyarısı olarak bildirir.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">JSX attribute'ları arasındaki ya da bir object pattern'inin alanları arasındaki bir yorum da reddedilir, oysa satır başına bir öğeli bir düzen onu yerleştirebilirdi; bu düzenler listede.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Yazıcının uzun bir metot ya da <code>+</code> zincirini bölmek için henüz bir kuralı yok, bu yüzden aşırı uzun bir zincir bunun yerine en içteki argüman listesini böler, ki bu yanlış yerdir.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Yazıcının uzun bir metot ya da <code>+</code> zincirini bölmek için henüz bir kuralı da yok. Bu yüzden aşırı uzun bir zincir en içteki argüman listesini böler, ki bu yanlış yerdir.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ayrıca aynı düzenlemelerin TypeScript'teki karşılıklarına karşı bir diff boyutu benchmark'ı hazırlıyoruz; böylece bu ilke kontrol edebileceğiniz bir sayı olacak.</span></span></li>
           </ul>
         </section>

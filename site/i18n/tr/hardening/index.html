@@ -1,13 +1,13 @@
 ---
 title: Sağlamlaştırma · Glyph nasıl zorlanarak test ediliyor ve bu neler buldu
 description: Yapay zekâ ajanları şüpheci mühendis rolüne giriyor, Glyph'te uygulamalar geliştiriyor ve garantilerini bozmaya çalışıyor. Döngü ve bulduğu bug'lar.
-source_hash: fff86bb3cc3ec145
+source_hash: 463c37cbca8527ce
 ---
       <header class="page-hero">
         <p class="eyebrow">Glyph nasıl sağlamlaştırılıyor</p>
         <h1>Ajanlar onu bozmaya çalışıyor, <span class="accent">biz de buldukları her şeyi kayda geçiriyoruz</span>.</h1>
         <p class="lede">
-          Ajanlarınızın onu siz fark etmeden bozamayacağını söyleyen bir dilin buna karşı test edilmesi gerekir. Şüpheci mühendis rolüne giren yapay zekâ ajanları çalıştırıyoruz (bıkmış bir React geliştiricisi, her şeye itiraz eden bir backend geliştiricisi, güvenlik odaklı bir saldırgan); uygulamalar geliştirip garantileri bozmaya çalışıyorlar, biz de bulduklarını düzeltiyoruz ya da açık bir gap olarak kaydediyoruz. Döngü ve bulduğu şeyler burada.
+          Ajanlarınızın onu sessizce bozamayacağını söyleyen bir dilin buna karşı test edilmesi gerekir. Şüpheci mühendis rolüne giren yapay zekâ ajanları çalıştırıyoruz: bıkmış bir React geliştiricisi, her şeye itiraz eden bir backend geliştiricisi, güvenlik odaklı bir saldırgan. Uygulamalar geliştirip garantileri bozmaya çalışıyorlar. Bulduklarını düzeltiyoruz ya da açık bir gap olarak kaydediyoruz. Döngü ve bulduğu şeyler burada.
         </p>
       </header>
 
@@ -15,11 +15,11 @@ source_hash: fff86bb3cc3ec145
       <section>
         <h2 class="group-head"><code>tsc --strict</code>'ten geçen ve Glyph'te derlenmeyen vakalar</h2>
         <p class="group-sub">
-          Her biri iki dosyadan oluşur: <code>tsc --strict</code> altında temiz tip kontrolünden geçen bir <code>.ts</code> ve aynı programın derlenmeyen Glyph hâli. Bir build kontrolü, <code>scripts/check_catches.py</code>, her birini yeniden çalıştırır ve iki yarıdan biri beklenen davranışı bırakırsa başarısız olur; böylece sessizce kaybolan bir garanti build'i de beraberinde götürür. Tablo, <a href="/catches/">yakaladıkları sayfasındaki</a> {{catches:count}} TypeScript vakasından bu şekilde reddedilen {{catches:refused}} tanesini listeler; Glyph'in veri geldiğinde kontrol ettiği, uyardığı ya da çalışırken durdurduğu geri kalanlar o sayfada. {{catches:breakdown}}
+          Her biri iki dosyadan oluşur: <code>tsc --strict</code> altında temiz tip kontrolünden geçen bir <code>.ts</code> ve aynı programın derlenmeyen Glyph hâli. Bir build kontrolü, <code>scripts/check_catches.py</code>, her birini yeniden çalıştırır ve iki yarıdan biri beklenen davranışı bırakırsa başarısız olur. Böylece sessizce kaybolan bir garanti build'i de beraberinde götürür. Tablo, <a href="/catches/">yakaladıkları sayfasındaki</a> {{catches:count}} TypeScript vakasından bu şekilde reddedilen {{catches:refused}} tanesini listeler. Geri kalanlar o sayfada: Glyph'in veri geldiğinde kontrol ettiği, uyardığı ya da çalışırken durdurduğu vakalar. {{catches:breakdown}}
         </p>
 {{catches:refused-table}}
         <p class="group-sub" style="margin-top:24px">
-          TypeScript tarafından da yakalandığı ortaya çıkan ya da iki yarısı aynı program olmayan vakalar yumuşatılmadı, silindi; <code>catches/README.md</code> her birini ve nedenini listeler.
+          TypeScript tarafından da yakalandığı ortaya çıkan ya da iki yarısı aynı program olmayan vakalar silindi. <code>catches/README.md</code> her birini ve nedenini listeler.
         </p>
         <p class="group-sub">
           Map okuması, anahtar doğru yazılmış olsa bile reddedilir, çünkü bir <code>Record&lt;string, string&gt;</code> hangi anahtarların var olduğu hakkında hiçbir şey söylemez. TypeScript bunu <code>--strict</code>'in açmadığı <code>noUncheckedIndexedAccess</code> ile yakalar. Eksik union durumu da proje benimserse TypeScript'te typescript-eslint'in <code>switch-exhaustiveness-check</code> kuralıyla ya da bir <code>assertNever</code> default'uyla yakalanabilir. Glyph'te bu kontrollerin hiçbiri isteğe bağlı değildir.
@@ -134,7 +134,7 @@ source_hash: fff86bb3cc3ec145
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">İlk temastaki sürtünmeler giderildi</h2>
-        <p class="group-sub">Kötü bir ilk izlenim bırakan ve hiçbir işe yaramayan küçük şeyler.</p>
+        <p class="group-sub">Kötü bir ilk izlenim bırakan küçük şeyler.</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">Düzeltildi</span>
@@ -162,7 +162,7 @@ source_hash: fff86bb3cc3ec145
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">Hâlâ açık olanlar: kayıtta</h2>
-        <p class="group-sub">Sağlamlaştırma, yapılmamış olanı adıyla belirtmek demektir. Bunlar biliniyor ve takip ediliyor, gizlenmiyor.</p>
+        <p class="group-sub">Bunlar biliniyor ve her biri takip ediliyor.</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>Bilerek ertelenen ya da bir tasarım kararı bekleyenler:</strong></p>
           <p style="margin:0;">

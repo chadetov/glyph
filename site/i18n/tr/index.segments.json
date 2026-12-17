@@ -284,9 +284,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "",
-      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "was_tr": "<code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya aranmak yerine <code>unindexed</code> altında listelenir, yani orada boş bir liste her dosyanın okunduğu anlamına gelir."
+      "tr": "<code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya <code>unindexed</code> altında listelenir. Orada boş bir liste, her dosyanın okunduğu anlamına gelir."
     },
     {
       "id": "h-2237499e",

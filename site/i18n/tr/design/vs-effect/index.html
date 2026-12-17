@@ -1,7 +1,7 @@
 ---
 title: Glyph ve Effect · bir kütüphane ile bir dilin karşılaştırması · Glyph
 description: Effect, tipli hataları ve geniş bir ekosistemi olan bir TypeScript kütüphanesi; Glyph ise TypeScript'e derlenen bir dil. Her birinin neyi daha iyi yaptığı, kodla.
-source_hash: f62ac4a8fc9859e6
+source_hash: 031a8860edb75775
 next_steps: |
   Buradan sonra nereye
   Önerilen | /catches/ | catches | Glyph'in reddettikleri | Her vaka, <code>tsc --strict</code> altında ve Glyph altında kontrol edildi. | Yakaladıklarını görün
@@ -113,7 +113,7 @@ pub fn quiet() -&gt; number {
       <div class="detail">
         <h2 class="block-label">Glyph'in yapıp bir kütüphanenin yapamadıkları</h2>
         <p>
-          Neyin yazılabileceğine dil karar verir. Glyph'te <code>any</code>, cast, non-null assertion ya da bir hatayı susturan yorum yoktur ve bir union üzerindeki her <code>match</code> her durumu kapsamak zorundadır. Record'lar ve union'lar, tanımdan üretilen bir çalışma zamanı kontrolü taşır; bu yüzden <code>json.parse&lt;User&gt;(body)</code> doğrulama yapar. Effect'in Schema'sı da tipi tek bir tanımdan türetir (<a href="https://effect.website/docs/schema/introduction/">giriş sayfasındaki</a> <code>Schema.Schema.Type&lt;typeof Person&gt;</code>), yani orada da tip ve validator birbirinden sapmaz; fark şu ki TypeScript'te hiçbir şey bir kod tabanını onu kullanmaya zorlamaz. Derleyici ayrıca bir ajan için bir program hakkındaki soruları da yanıtlar, örneğin bir değişikliğin neyi bozacağını, <a href="/agents/">MCP ya da komut satırı üzerinden</a>.
+          Neyin yazılabileceğine dil karar verir. Glyph'te <code>any</code>, cast, non-null assertion ya da bir hatayı susturan yorum yoktur ve bir union üzerindeki her <code>match</code> her durumu kapsamak zorundadır. Record'lar ve union'lar, tanımdan üretilen bir çalışma zamanı kontrolü taşır, bu yüzden <code>json.parse&lt;User&gt;(body)</code> doğrulama yapar. Effect'in Schema'sı da tipi tek bir tanımdan türetir (<a href="https://effect.website/docs/schema/introduction/">giriş sayfasındaki</a> <code>Schema.Schema.Type&lt;typeof Person&gt;</code>), yani orada da tip ve validator birbirinden sapmaz. Fark şu: TypeScript'te hiçbir şey bir kod tabanını onu kullanmaya zorlamaz. Derleyici ayrıca bir ajan için bir program hakkındaki soruları da yanıtlar, örneğin bir değişikliğin neyi bozacağını, <a href="/agents/">MCP ya da komut satırı üzerinden</a>.
         </p>
         <p>
           Bu sayfa Effect'i bir Glyph modülünün içinden kullanmayı test etmedi, bu yüzden ikisini birleştirmek hakkında bir iddiada bulunmuyor.

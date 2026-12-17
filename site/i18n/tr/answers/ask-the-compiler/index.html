@@ -1,7 +1,7 @@
 ---
 title: Ajanım önce derleyiciye bir sembolü sorabilir mi? · Glyph
 description: glyph_symbol tek çağrıda yanıt verir: bir union'ın variant'ları, bir record'un alanları, bir fonksiyonun imzası ve onun üzerindeki bir match'in kapsamının tam olması gerekip gerekmediği.
-source_hash: 25e38f233452ee36
+source_hash: 7d2dc97e2da99cb3
 prev: /answers/impact/ | &larr; Önceki | Derleyici bir değişikliğin neyi bozacağını ben yapmadan önce söyleyebilir mi?
 next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda derleyici ajanıma nasıl düzelteceğini söylüyor mu?
 ---
@@ -73,7 +73,7 @@ next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda
       <p class="ak-lede">
         Kısaltılmıştır: yanıt ayrıca <code>generics</code>, <code>parameters</code>, <code>returns</code>, <code>members</code>, <code>literals</code>, <code>owner</code>, <code>async</code> ve <code>examples</code> da taşır. Bunların her biri bir çifttir.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bir anahtar yalnızca nedenini söyleyen bir <code>&lt;key&gt;_absent</code> cümlesiyle birlikte null olur; böylece bir ajan, eksik bir yanıtın sembolün buna sahip olmadığı mı yoksa aracın bakmadığı mı anlamına geldiğini asla tahmin etmek zorunda kalmaz.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bir anahtar yalnızca nedenini söyleyen bir <code>&lt;key&gt;_absent</code> cümlesiyle birlikte null olur. Böylece bir ajan, eksik bir yanıtın sembolün buna sahip olmadığı mı yoksa aracın bakmadığı mı anlamına geldiğini ayırt edebilir.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">annotation'sız bir const</span></summary><div class="body">
         <p>
           Annotation'sız bir <code>const</code>, başlatıcısının tipini raporlar; ismin her kullanımı bu tipe karşı kontrol edilir. Checker başlatıcının tipini çıkaramadığında (bir npm değeri, bir <code>extern_ts</code> sonucu) anahtar null olur ve neden bunu söyler.
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda
           Her taraf bir <code>module::name</code> ya da bir Glyph tip yazımıdır, adını verdiğiniz dosyanın kapsamında okunur ve hüküm üç şeyden hangisinin olduğunu söyler.
         </p>
         <p>
-          Kelime <code>SAFE</code> değil <code>COMPATIBLE</code> ve aradaki fark bir cümleyi hak ediyor. <code>SAFE</code>, <code>glyph_impact</code>'in kelimesidir ve belirli bir yerin belirli bir düzenlemeden sonra doğru kaldığı anlamına gelir. Bu yanıt ise soruda hiçbir yer ve hiçbir düzenleme olmayan iki tip hakkındadır. Üçüncü hüküm <code>UNDETERMINED</code>'dir ve hiçbir kural eşleşmeyi kapsamadığında verilir. Değer döndüren bir fonksiyonun beklendiği yerde <code>void</code> döndüren bir fonksiyon bu şekilde döner, çünkü ilişki <code>void</code> dönüşünü atlar. Oradaki sessizliği bir kabul değildir ve araç onu kabulmüş gibi raporlamaz. Bunun dışında 0.1.185'ten beri iki fonksiyon tipi baştan sona karşılaştırılır: türüne, aritesine, her parametresine ve dönüşüne göre.
+          Hükmün adı <code>COMPATIBLE</code>, çünkü <code>SAFE</code> zaten başka bir şey anlamına gelir. <code>SAFE</code>, <code>glyph_impact</code>'in kelimesidir ve belirli bir yerin belirli bir düzenlemeden sonra doğru kaldığı anlamına gelir. Bu yanıt ise soruda hiçbir yer ve hiçbir düzenleme olmayan iki tip hakkındadır. Üçüncü hüküm <code>UNDETERMINED</code>'dir ve hiçbir kural eşleşmeyi kapsamadığında verilir. Değer döndüren bir fonksiyonun beklendiği yerde <code>void</code> döndüren bir fonksiyon bu şekilde döner, çünkü ilişki <code>void</code> dönüşünü atlar. Bunun dışında 0.1.185'ten beri iki fonksiyon tipi baştan sona karşılaştırılır: türüne, aritesine, her parametresine ve dönüşüne göre.
         </p>
       </div></details>
 
@@ -170,12 +170,12 @@ next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">Diğer yön: bu neye bağımlı ve o modül bana ne veriyor<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bir import yazmak üzere olan bir ajan dosyayı açmak yerine karşı tarafta ne olduğunu sorabilir.
+        Bir import yazmak üzere olan bir ajan, karşı tarafta ne olduğunu derleyiciye sorabilir.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code> bir sembolü kimin kullandığını yanıtlar.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b><code>glyph_dependencies</code> aynı tabloların diğer uçtan okunmuş hâlidir: bir tanımın neye bağımlı olduğu, yani kendi kaynağının adlandırdığı her tanım; <code>CALLS</code>, <code>REFERENCES</code> ve <code>FIELD_ACCESS</code> olarak ayrılmış, her kenar iki ucunu ve nerede durduğunu taşır.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code>, bir modülün import edene neyi görünür kıldığını bir taramadan değil derleyicinin kendi export sorgusundan yanıtlar: her <code>pub</code> tanım ve bir <code>pub</code> union'ın yukarı taşıdığı her variant, kimliği, türü ve imzasıyla birer girdi olarak.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code>, bir modülün import edene neyi görünür kıldığını derleyicinin kendi export sorgusundan yanıtlar: her <code>pub</code> tanım ve bir <code>pub</code> union'ın yukarı taşıdığı her variant, kimliği, türü ve imzasıyla birer girdi olarak.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">aynanın yakaladığı PROVED hatası</span></summary><div class="body">
         <p>
@@ -206,7 +206,7 @@ next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> kimliğe ya da konuma göre yanıt verir ve sahip olmadığı her bilgi, nedenini söyleyen cümlenin yanında null'dır.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Kimlik stdlib'e de uzanır: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Kimlik stdlib'e de uzanır: prelude'daki <code>Result</code>, <code>std/result::Result</code>'tır; resolver onu bu modül altında kaydeder ve emitter import'u bu modülden yazar. Böylece <code>glyph query symbol --entity std/result::Result</code>, <code>Ok(T)</code> ve <code>Err(E)</code> ile yanıt verir, <code>glyph query exports --module std/result</code> yüzeyi listeler ve onun üzerindeki bir <code>E0200</code> bu kimliği <code>cause</code> içinde taşır. Arkasında Glyph kaynağı olmadığından <code>path</code> ve <code>range</code> eksik değil, bu nedenle birlikte null'dır.</p>
+                <p>Kimlik stdlib'e de uzanır: prelude'daki <code>Result</code>, <code>std/result::Result</code>'tır. Resolver onu bu modül altında kaydeder ve emitter import'u bu modülden yazar. Böylece <code>glyph query symbol --entity std/result::Result</code>, <code>Ok(T)</code> ve <code>Err(E)</code> ile yanıt verir, <code>glyph query exports --module std/result</code> yüzeyi listeler ve onun üzerindeki bir <code>E0200</code> bu kimliği <code>cause</code> içinde taşır. Arkasında Glyph kaynağı yoktur, bu yüzden <code>path</code> ve <code>range</code> bu nedenle birlikte null'dır.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hover, yoklanan on dört konumun on dördüne yanıt verir</span></span>
@@ -229,10 +229,10 @@ next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Nerede duruyor</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Buradaki hiçbir araç yazmaz: yeniden adlandırma yok, uygulanmış düzenleme yok.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>, <code>s.trim()</code> gibi yerleşik metotları karşılaştırmaz; onun yerine sayar.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>, <code>s.trim()</code> gibi yerleşik metotları karşılaştırmadan sayar.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Yazma tarafı <code>glyph fix</code>'tir ve üç şeyi onarır</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Yazma tarafı komut satırındaki <code>glyph fix</code>'tir ve istediğiniz herhangi bir şeyi değil, üç şeyi onarır: kullanılmayan import'lar, checker'ın tam olarak tek bir önerisi olan bir arm başı ve tam olarak tek bir tanımlı alandan bir karakter uzaktaki bir alan adı.</p>
+                <p>Yazma tarafı komut satırındaki <code>glyph fix</code>'tir ve üç şeyi onarır: kullanılmayan import'lar, checker'ın tam olarak tek bir önerisi olan bir arm başı ve tam olarak tek bir tanımlı alandan bir karakter uzaktaki bir alan adı.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bazı stdlib export'ları <code>kind: null</code> yanıtı verir</span></span>
@@ -242,7 +242,7 @@ next: /answers/repair-protocol/ | Sonraki &rarr; | Build başarısız olduğunda
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code>, <code>glyph check</code>'in yaptığı üç kontrolü atlar ve onları <code>not_run</code> içinde adlandırır</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>glyph_diagnostics</code>, <code>glyph check</code>'in yaptığı üç kontrolü atlar: <code>tsc</code>, build'in <code>node_modules</code> görünümüne ihtiyaç duyan, hiçbir modülü adlandırmayan bir import için <code>E0104</code> kontrolü ve üretilen projenin çalıştırılmasını gerektiren, başarısız bir <code>@example</code> için <code>E0400</code>. Üçünü de yapmış gibi yanıt vermek yerine <code>not_run</code> içinde adlandırır.</p>
+                <p><code>glyph_diagnostics</code>, <code>glyph check</code>'in yaptığı üç kontrolü atlar: <code>tsc</code>; hiçbir modülü adlandırmayan bir import için <code>E0104</code> kontrolü (build'in <code>node_modules</code> görünümüne ihtiyaç duyar); ve başarısız bir <code>@example</code> için <code>E0400</code> (üretilen projenin çalıştırılmasını gerektirir). Üçünü de <code>not_run</code> içinde adlandırır.</p>
               </div></details>
             </li>
           </ul>

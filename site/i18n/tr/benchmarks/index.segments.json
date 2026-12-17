@@ -32,9 +32,7 @@
       "id": "h-9af1b835",
       "kind": "html",
       "en": "There are two questions worth measuring, and we keep them separate. <strong>Structural:</strong> what does Glyph reject by construction that TypeScript accepts? That's provable today, shown below. <strong>Reliability:</strong> do agents ship fewer defects in Glyph than in a <em>well-configured</em> strict-TypeScript setup? That's the number that decides adoption, and we don't have it yet. We are building the study. (The baseline is <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a>.)",
-      "tr": "",
-      "was_en": "There are two questions worth measuring, and we keep them separate. <strong>Structural:</strong> what does Glyph reject by construction that TypeScript accepts? That's provable today, shown below. <strong>Reliability:</strong> do agents actually ship fewer defects in Glyph than in a <em>well-configured</em> strict-TypeScript setup? That's the number that decides adoption, and we don't have it yet. It's a study we're building, and we won't dress up a proxy as if it were that answer. (The real comparison isn't Glyph vs naive TS; it's Glyph vs <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a>.)",
-      "was_tr": "Ölçmeye değer iki soru var ve bunları ayrı tutuyoruz. <strong>Yapısal:</strong> Glyph, TypeScript'in kabul ettiği neleri yapısı gereği reddediyor? Bu bugün kanıtlanabilir, aşağıda gösteriliyor. <strong>Güvenilirlik:</strong> ajanlar Glyph'te, <em>iyi yapılandırılmış</em> strict TypeScript kurulumuna göre gerçekten daha az hatayı yayına mı çıkarıyor? Benimsemeye karar verdiren rakam bu ve henüz elimizde değil. Üzerinde çalıştığımız bir çalışma bu ve bir vekil ölçüyü o yanıtmış gibi sunmayacağız. (Asıl karşılaştırma Glyph ile sıradan TS arasında değil; Glyph ile <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a> arasında.)"
+      "tr": "Ölçmeye değer iki soru var ve bunları ayrı tutuyoruz. <strong>Yapısal:</strong> Glyph, TypeScript'in kabul ettiği neleri yapısı gereği reddediyor? Bu bugün kanıtlanabilir, aşağıda gösteriliyor. <strong>Güvenilirlik:</strong> ajanlar Glyph'te, <em>iyi yapılandırılmış</em> bir strict TypeScript kurulumuna göre daha az hatayı yayına mı çıkarıyor? Benimsemeye karar verdiren rakam bu ve henüz elimizde değil. Çalışmayı kuruyoruz. (Karşılaştırma tabanı <a href=\"/answers/vs-tooled-ts/\">strict TS + zod + eslint + ts-pattern</a>.)"
     },
     {
       "id": "h-cae40d7f",
@@ -46,9 +44,7 @@
       "id": "h-a21dc149",
       "kind": "html",
       "en": "These are paired demonstrations. Each is a case Glyph rejects and <code>tsc --strict</code> accepts, reproducible from the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory.",
-      "tr": "",
-      "was_en": "Not a statistic: paired demonstrations. Each is a case Glyph rejects and <code>tsc --strict</code> accepts, reproducible from the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory.",
-      "was_tr": "Bir istatistik değil, eşleştirilmiş gösterimler. Her biri Glyph'in reddettiği ve <code>tsc --strict</code>'in kabul ettiği bir vaka; <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> dizininden yeniden üretilebilir."
+      "tr": "Bunlar eşleştirilmiş gösterimler. Her biri Glyph'in reddettiği ve <code>tsc --strict</code>'in kabul ettiği bir vaka; <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> dizininden yeniden üretilebilir."
     },
     {
       "id": "h-7d361f00",
@@ -66,9 +62,7 @@
       "id": "h-fd98435b",
       "kind": "html",
       "en": "Two mistakes agents make constantly (a missing <code>match</code> variant and a cast through <code>as unknown as</code>) are rejected by Glyph and accepted by <code>tsc --strict</code>. Both are checked cases in <code>catches/</code> (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>), re-run by the build gate. Wrong code that compiles is the expensive failure.",
-      "tr": "",
-      "was_en": "Two mistakes agents make constantly (a missing <code>match</code> variant and a cast through <code>as unknown as</code>) are rejected by Glyph and accepted by <code>tsc --strict</code>. Both are checked cases in <code>catches/</code> (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>), re-run by the build gate. Wrong code that compiles is the expensive failure. Glyph won't let it.",
-      "was_tr": "Ajanların sürekli yaptığı iki hata (eksik bir <code>match</code> variant'ı ve <code>as unknown as</code> üzerinden bir cast) Glyph tarafından reddedilir ve <code>tsc --strict</code> tarafından kabul edilir. İkisi de <code>catches/</code> içinde kontrol edilen vakalardır (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>) ve build kontrolü tarafından yeniden çalıştırılır. Derlenen yanlış kod pahalı olan başarısızlıktır. Glyph buna izin vermez."
+      "tr": "Ajanların sürekli yaptığı iki hata (eksik bir <code>match</code> variant'ı ve <code>as unknown as</code> üzerinden bir cast) Glyph tarafından reddedilir ve <code>tsc --strict</code> tarafından kabul edilir. İkisi de <code>catches/</code> içinde kontrol edilen vakalardır (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>, <code>E0013</code>) ve build kontrolü tarafından yeniden çalıştırılır. Derlenen yanlış kod pahalı olan başarısızlıktır."
     },
     {
       "id": "h-18ef286e",
@@ -104,9 +98,7 @@
       "id": "h-436d0940",
       "kind": "html",
       "en": "A one-line Glyph edit produces a one-line TypeScript diff through the transpiler, and <code>glyph fmt</code> adds no churn.",
-      "tr": "",
-      "was_en": "A one-line Glyph edit produces a one-line TypeScript diff through the transpiler, and <code>glyph fmt</code> adds no churn. The diff is the change, not the noise around it.",
-      "was_tr": "Tek satırlık bir Glyph düzenlemesi, transpiler üzerinden tek satırlık bir TypeScript diff'i üretir ve <code>glyph fmt</code> fazladan gürültü eklemez. Diff, etrafındaki gürültü değil, değişikliğin kendisidir."
+      "tr": "Tek satırlık bir Glyph düzenlemesi, transpiler üzerinden tek satırlık bir TypeScript diff'i üretir ve <code>glyph fmt</code> fazladan gürültü eklemez."
     },
     {
       "id": "h-6b841d3c",
@@ -154,9 +146,7 @@
       "id": "h-9686e509",
       "kind": "html",
       "en": "Safety usually costs length: Go and Rust, the other rows with static types and explicit error handling, are the longest. Glyph has both and comes in at 436 tokens. That is about 9% fewer than TypeScript's 478, level with Python, and about 23% fewer than Go and 30% fewer than Rust. The counts are <code>cl100k_base</code> tokens of programs that pass <code>glyph check</code> with <code>tsc</code>. The lead comes from <code>parse_user</code>, the function with control flow (132 to 174). On the one-line <code>slugify</code> Glyph is longer (67 to 47) because it has no regex literal. Three functions, a small sample. An earlier figure of 341 was measured on fixtures the compiler did not accept and is withdrawn. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">See the methodology and caveats &rarr;</a>",
-      "tr": "",
-      "was_en": "Safety usually costs length: Go and Rust, the other rows with static types and explicit error handling, are the longest. Glyph has both and is not longer for it: 436 tokens to TypeScript's 478, about 9% fewer, level with Python, about 23% fewer than Go and 30% fewer than Rust, on real <code>cl100k_base</code> counts of programs that pass <code>glyph check</code> with <code>tsc</code>. The lead is in the function with real control flow (<code>parse_user</code>, 132 to 174); on the one-line <code>slugify</code> Glyph is longer (67 to 47) because it has no regex literal. Three functions, a small sample. An earlier figure of 341 was measured on fixtures the compiler did not accept and is withdrawn. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">See the methodology and caveats &rarr;</a>",
-      "was_tr": "Güvenlik genellikle uzunluğa mal olur: statik tipleri ve açık hata yönetimi olan diğer satırlar Go ve Rust, en uzunlar. Glyph'te ikisi de var ve bu yüzden daha uzun değil: <code>glyph check</code>'ten <code>tsc</code> ile geçen programların gerçek <code>cl100k_base</code> sayımlarında TypeScript'in 478'ine karşı 436 token, yani yaklaşık %9 daha az; Python ile aynı seviyede, Go'dan yaklaşık %23 ve Rust'tan %30 daha az. Fark, gerçek kontrol akışı olan fonksiyonda (<code>parse_user</code>, 174'e karşı 132); tek satırlık <code>slugify</code>'da Glyph daha uzun (47'ye karşı 67), çünkü regex literal'i yok. Üç fonksiyon, küçük bir örneklem. Daha önceki 341 rakamı, derleyicinin kabul etmediği fixture'lar üzerinde ölçülmüştü ve geri çekildi. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">Yöntemi ve çekinceleri görün &rarr;</a>"
+      "tr": "Güvenlik genellikle uzunluğa mal olur: statik tipleri ve açık hata yönetimi olan diğer satırlar Go ve Rust, en uzunlar. Glyph'te ikisi de var ve 436 token tutuyor. Bu, TypeScript'in 478'inden yaklaşık %9 daha az; Python ile aynı seviyede, Go'dan yaklaşık %23 ve Rust'tan %30 daha az. Sayımlar, <code>glyph check</code>'ten <code>tsc</code> ile geçen programların <code>cl100k_base</code> token'larıdır. Fark, kontrol akışı olan fonksiyon <code>parse_user</code>'dan geliyor (174'e karşı 132). Tek satırlık <code>slugify</code>'da Glyph daha uzun (47'ye karşı 67), çünkü regex literal'i yok. Üç fonksiyon, küçük bir örneklem. Daha önceki 341 rakamı, derleyicinin kabul etmediği fixture'lar üzerinde ölçülmüştü ve geri çekildi. <a href=\"https://github.com/chadetov/glyph/blob/main/benchmarks/FINDINGS.md\">Yöntemi ve çekinceleri görün &rarr;</a>"
     },
     {
       "id": "h-8ac5b0ca",
@@ -168,9 +158,7 @@
       "id": "h-5afb9aff",
       "kind": "html",
       "en": "The structural results above are <em>reasons to expect</em> Glyph helps. The proof is a differential study: the same agent, the same realistic tasks, written once in Glyph and once in a fully-tooled strict-TypeScript setup (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod), scored on <strong>escaped semantic defects</strong> and one-shot green-build rate. Five reviewers told us that number would move them, so we're building it. Until it exists, these bars are placeholders.",
-      "tr": "",
-      "was_en": "The structural results above are <em>reasons to expect</em> Glyph helps; they are not proof that it does. The proof is a differential study: the same agent, the same realistic tasks, written once in Glyph and once in a fully-tooled strict-TypeScript setup (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod), scored on <strong>escaped semantic defects</strong> and one-shot green-build rate. That's the number five different reviewers told us would move them, so we're building it, and until it exists these bars are a placeholder, not a claim.",
-      "was_tr": "Yukarıdaki yapısal sonuçlar, Glyph'in yardımcı olacağını <em>beklemek için nedenler</em>; yardımcı olduğunun kanıtı değil. Kanıt, karşılaştırmalı bir çalışma: aynı ajan, aynı gerçekçi görevler, bir kez Glyph'te ve bir kez tüm araçlarla donatılmış strict TypeScript kurulumunda (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod) yazılır ve <strong>gözden kaçan semantik hatalar</strong> ile ilk denemede yeşil build oranı üzerinden puanlanır. Beş farklı inceleyicinin bizi ikna edecek rakam dediği bu; bu yüzden onu hazırlıyoruz ve o var olana kadar bu çubuklar bir iddia değil, yer tutucu."
+      "tr": "Yukarıdaki yapısal sonuçlar, Glyph'in yardımcı olacağını <em>beklemek için nedenler</em>. Kanıt, karşılaştırmalı bir çalışma: aynı ajan, aynı gerçekçi görevler, bir kez Glyph'te ve bir kez tüm araçlarla donatılmış bir strict TypeScript kurulumunda (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod) yazılır. <strong>Gözden kaçan semantik hatalar</strong> ve ilk denemede yeşil build oranı üzerinden puanlanır. Beş inceleyici bize bu rakamın onları ikna edeceğini söyledi, bu yüzden onu hazırlıyoruz. O var olana kadar bu çubuklar yer tutucu."
     },
     {
       "id": "h-dcf46d14",
@@ -200,9 +188,7 @@
       "id": "h-32f76b20",
       "kind": "html",
       "en": "The apparatus is in the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory: a task corpus, a run/replay harness, and the pinned strongest TS baseline. The first pilot publishes here when it runs, whatever it shows, with its <em>n</em>, the model and the cost on the label.",
-      "tr": "",
-      "was_en": "The apparatus (a task corpus, a run/replay harness, and the pinned strongest-honest TS baseline) is in the <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> directory; the first real pilot (with its <em>n</em>, the model, and the cost stated on the label) publishes here the moment it runs. Whatever it shows.",
-      "was_tr": "Düzenek (bir görev derlemi, bir çalıştırma/tekrar oynatma düzeneği ve sabitlenmiş, dürüstçe kurulabilecek en güçlü TS referansı) <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> dizininde; ilk gerçek pilot çalışma (<em>n</em>'i, modeli ve maliyeti etiketinde belirtilmiş olarak) çalıştırıldığı anda burada yayımlanacak. Ne gösterirse göstersin."
+      "tr": "Düzenek <a href=\"https://github.com/chadetov/glyph/tree/main/benchmarks\">benchmarks</a> dizininde: bir görev derlemi, bir çalıştırma/tekrar oynatma düzeneği ve sabitlenmiş en güçlü TS referansı. İlk pilot çalıştırıldığında, ne gösterirse göstersin, <em>n</em>'i, modeli ve maliyeti etiketinde belirtilmiş olarak burada yayımlanacak."
     },
     {
       "id": "h-88029d8d",

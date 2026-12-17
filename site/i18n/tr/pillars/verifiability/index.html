@@ -1,7 +1,7 @@
 ---
 title: Doğrulanabilirlik · any yok, kapsamı tam match · Glyph
 description: Glyph'in ilk temel ilkesi: any ya da as yok, kapsamı tam match ve tanımladığınız tipler için çalışma zamanı validator'ları; tsc'nin üzerinde katı bir katman, sınırları açıkça belirtilmiş.
-source_hash: 27017c2e0eebfe6d
+source_hash: 212aefe8bd086651
 prev: / | &larr; Ana sayfa | Glyph neden kazanıyor
 next: /pillars/greppability/ | Sonraki ilke &rarr; | Aranabilirlik: tek isim, tek yer
 ---
@@ -9,7 +9,7 @@ next: /pillars/greppability/ | Sonraki ilke &rarr; | Aranabilirlik: tek isim, te
       <h1 class="q-title">Doğrulanabilirlik</h1>
 
       <p class="short-answer">
-        Glyph, bir ajanın içine düştüğü açıkları kapatır: <strong>yazabileceğiniz bir <code>any</code> ya da <code>as</code> yoktur</strong>, <code>match</code>'in <strong>kapsamının tam olduğu kanıtlanabilir</strong> ve tanımladığınız tipler <strong>katı çalışma zamanı validator'ları</strong> alır; bunların hepsi <code>tsc</code>'nin üzerinde katı bir katman olarak uygulanır. Her şeyi kendisi doğrulamaz ve garantinin tam olarak nerede bittiğini aşağıda açıkça söyler.
+        Glyph, bir ajanın içine düştüğü açıkları kapatır. Yazabileceğiniz bir <code>any</code> ya da <code>as</code> yoktur, <code>match</code>'in kapsamının tam olduğu kanıtlanabilir ve tanımladığınız tipler katı çalışma zamanı validator'ları alır. Bunların hepsi <code>tsc</code>'nin üzerinde katı bir katman olarak çalışır. Glyph her şeyi kendisi doğrulamaz. Aşağıdaki bölümler garantinin nerede bittiğini söyler.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -53,11 +53,11 @@ next: /pillars/greppability/ | Sonraki ilke &rarr; | Aranabilirlik: tek isim, te
 
       <h2 class="ak-h" id="the-lie-a-type-can-tell">Bir tipin söyleyebileceği yalan<a class="ak-anchor" href="#the-lie-a-type-can-tell" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        TypeScript'te bir tip, kodunuz çalışmadan önce buharlaşan bir derleme zamanı sözüdür. Bir <code>User</code> tip bildirimi silinip hiçbir şeye dönüşür; bir ağ çağrısından, bir JSON parse işleminden ya da bir form alanından gerçekte aldığınız nesne herhangi bir biçimde olabilir.
+        TypeScript'te bir tip, kodunuz çalışmadan önce buharlaşan bir derleme zamanı sözüdür. Bir <code>User</code> tip bildirimi silinip hiçbir şeye dönüşür. Bir ağ çağrısından, bir JSON parse işleminden ya da bir form alanından aldığınız nesne herhangi bir biçimde olabilir.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Daha kötüsü, dil size bu konuda checker'a yalan söylemenin üç geçerli yolunu verir: <code>any</code>, bir <code>as</code> cast'i ve non-null <code>!</code>. Hızlı çalışan bir ajan üçüne de başvurur ve hata production'a giderken <code>tsc --strict</code> yeşil kalır.</p></div>
       <p class="ak-lede">
-        Glyph'in ilk işi bu açıkları kapatmaktır. Daha fazla tip bildirimiyle değil, kaçış kapılarını kaldırarak ve her tipin kanıtını çalışma zamanına taşımasını sağlayarak. Bunun ne anlama geldiğini her seferinde bir garanti olmak üzere aşağıda görebilirsiniz.
+        Glyph'in ilk işi bu açıkları kapatmaktır. Kaçış kapılarını kaldırır ve her tipin kanıtını çalışma zamanına taşımasını sağlar. Bunun ne anlama geldiğini her seferinde bir garanti olmak üzere aşağıda görebilirsiniz.
       </p>
 
       <h2 class="ak-h" id="there-is-no-any"><span class="ex-label">01</span> <code>any</code> yok<a class="ak-anchor" href="#there-is-no-any" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -97,16 +97,16 @@ fn create(req: Request) -&gt; Result&lt;Response, string&gt; {
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>"Her API elle yazılmış bir validator ister" sorununun yanıtı budur. Tipin kendisi validator'dır.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">tanımlayıcının neyi kontrol ettiği</span></summary><div class="body">
         <p>
-          Record'un biçimi varsayılmaz, çalışma zamanında gerçekten incelenir; bu yüzden bir <code>is User</code> kontrolü silinmiş bir no-op değil, gerçek bir kontroldür.
+          Record'un biçimi çalışma zamanında incelenir, bu yüzden bir <code>is User</code> kontrolü program çalışırken çalışır.
         </p>
         <p>
-          Bir sınır (bir istek gövdesi, bir yapılandırma dosyası, üçüncü taraf bir yanıt), ancak kötü veriyi gerçekten reddedebilen bir kontrolden geçerek tipli hale gelir.
+          Bir sınır (bir istek gövdesi, bir yapılandırma dosyası, üçüncü taraf bir yanıt), ancak kötü veriyi reddedebilen bir kontrolden geçerek tipli hale gelir.
         </p>
         <p>
           Bunun bittiği yer: bir record'un tanımlayıcısı varsayılan olarak katıdır. Tanımlanan alanları doğrular ve tanımlanmamış anahtarlar taşıyan bir değeri reddeder (fazlalıklara izin vermek için tipe <code>@open</code> ekleyin). Generic olanlar dahil record tipleri bir tanımlayıcı alır; böylece <code>Paginated&lt;User&gt;</code> her elemanı bir <code>User</code> olarak kontrol eder. Bir tagged union'ın tanımlayıcısı önce tag'i, sonra o variant'ın payload alanlarını kontrol eder.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Hâlâ tanımlayıcı almayanlar: generic bir tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> için <code>Box.parse</code> yoktur) ve yalnızca referans verdiğiniz bir <code>.d.ts</code>'den import edilen bir tip. Bir kontrolün bir biçimin yalnızca bir kısmını kanıtlayabildiği yerde derleyici, veremeyeceği bir garantiyi ima etmek yerine bunu söyler.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Hâlâ tanımlayıcı almayanlar: generic bir tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> için <code>Box.parse</code> yoktur) ve yalnızca referans verdiğiniz bir <code>.d.ts</code>'den import edilen bir tip. Bir kontrolün bir biçimin yalnızca bir kısmını kanıtlayabildiği yerde derleyici bunu söyler.</p></div>
 
       <h2 class="ak-h" id="every-case-or-it-doesn-t-compile"><span class="ex-label">03</span> Her durum, yoksa derlenmez<a class="ak-anchor" href="#every-case-or-it-doesn-t-compile" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -139,7 +139,7 @@ fn label(s: Status) -&gt; string {
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0218</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">number ve string match'leri</span></summary><div class="body">
         <p>
-          Yeni durum, unutulmuş bir <code>switch</code> dalının yaptığı gibi sessizce <code>undefined</code>'a düşemez. Bu yalnızca union'lar için de geçerli değil: bir <code>number</code> ya da <code>string</code>'i literal değerler üzerinden eşleştirmek bir <code>else</code> gerektirir (<code>E0218</code>), çünkü bu alanlar sınırsızdır ve bir literal kümesi asla tam olamaz.
+          Yeni durum, unutulmuş bir <code>switch</code> dalının yaptığı gibi sessizce <code>undefined</code>'a düşemez. Bir <code>number</code> ya da <code>string</code>'i literal değerler üzerinden eşleştirmek de bir <code>else</code> gerektirir (<code>E0218</code>), çünkü bu alanlar sınırsızdır ve bir literal kümesi asla tam olamaz.
         </p>
       </div></details>
 
@@ -160,11 +160,11 @@ fn main() -&gt; number {
   return 0
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bir <code>Result</code>'ı tamamen yok sayarsanız (yan etkisi için çağırıp döndürdüğünü atarsanız) Glyph sizi uyarır (<code>E0217</code>), çünkü atılan bir hata yutulmuş bir başarısızlıktır. Onu kazara değil, bilerek <code>let _ = ...</code> ile susturursunuz.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bir <code>Result</code>'ı tamamen yok sayarsanız (yan etkisi için çağırıp döndürdüğünü atarsanız) Glyph sizi uyarır (<code>E0217</code>), çünkü atılan bir hata yutulmuş bir başarısızlıktır. Onu bilerek <code>let _ = ...</code> ile susturursunuz.</p></div>
 
       <h2 class="ak-h" id="even-pii-is-type-level"><span class="ex-label">05</span> Kişisel veri (PII) bile tip düzeyinde<a class="ak-anchor" href="#even-pii-is-type-level" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        "Bunu bir gelenek değil, derleyicinin işi yap" içgüdüsü hassas veriye kadar uzanır. Bir tipe <code>@redact</code> koyun, tanımlayıcısı o alanları maskeleyen bir <code>redact()</code> kazanır; böylece başıboş bir <code>json.stringify(User.redact(u))</code> onları sızdıramaz.
+        Hassas veri de aynı muameleyi görür. Bir tipe <code>@redact</code> koyun, tanımlayıcısı o alanları maskeleyen bir <code>redact()</code> kazanır. Böylece başıboş bir <code>json.stringify(User.redact(u))</code> onları sızdıramaz.
       </p>
       <div class="code">
         <span class="cap">patient.glyph</span>
@@ -178,35 +178,35 @@ type Patient = {
 <span class="cm">// json.stringify(Patient.redact(p)) -&gt;</span>
 <span class="cm">// {"name":"Ada","diagnosis":"[REDACTED]","notes":"[REDACTED]"}</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Tipte olmayan bir alanı adlandırırsanız bu, sessizce hiçbir şeyi korumayan bir maskeleme değil, bir derleme hatasıdır (<code>E0219</code>).</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Tipte olmayan bir alanı adlandırırsanız bu bir derleme hatasıdır (<code>E0219</code>).</p></div>
       <p class="pull-quote">
-        Beş farklı başarısızlık biçimi (kontrol edilmemiş girdi, kaçırılmış bir durum, atılmış bir hata, sızdırılmış bir sır, doğrulanmamış bir anahtar) ve hepsinde düzeltme aynı biçimdedir: <strong>derleyici öyleymiş gibi yapmayı reddeder.</strong>
+        Beş başarısızlık biçimi (kontrol edilmemiş girdi, kaçırılmış bir durum, atılmış bir hata, sızdırılmış bir sır, doğrulanmamış bir anahtar) ve hepsinde düzeltme aynı biçimdedir: <strong>derleyici öyleymiş gibi yapmayı reddeder.</strong>
       </p>
 
       <h2 class="ak-h" id="how-it-s-enforced-and-where-the-guarantee-stops">Nasıl uygulanıyor ve garanti nerede bitiyor<a class="ak-anchor" href="#how-it-s-enforced-and-where-the-guarantee-stops" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Kesin konuşalım, çünkü fark önemli: Glyph bağımsız bir doğrulayıcı değil, <strong><code>tsc</code>'nin üzerinde katı ve zorunlu bir lehçedir</strong>.
+        Glyph bağımsız bir doğrulayıcı değil, <strong><code>tsc</code>'nin üzerinde katı ve zorunlu bir lehçedir</strong>.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Glyph'in kanıtladıkları</b>Bazı şeyleri kendisi kanıtlar: kapsamın tamlığı, <code>?</code> hata tipi, kaynağınızda <code>any</code>/<code>as</code> bulunmaması, katı anahtar doğrulaması.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/></svg></span><b>tsc üzerinden uygulananlar</b>Tip uyumluluğunun geri kalanını TypeScript üreterek ve build'i başarısız kılan <code>tsc --strict</code>'i çalıştırarak uygular.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Asıl mesele, Glyph'in bir tip denetleyicisini yeniden yazması değil, bu kontrollerin ajanın kapatabileceği isteğe bağlı bir lint değil, <em>dilin kendisi</em> olmasıdır.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Asıl mesele, bu kontrollerin <em>dile</em> ait olması. Bu yüzden bir ajan onları bir lint kuralını kapatır gibi kapatamaz.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">0.1.10'da kapatılan sınırlar, derin generic doğrulama</span></summary><div class="body">
         <p>
-          Buradaki iki eski sınır 0.1.10'da kapatıldı. Emitter eskiden <em>her</em> generic fonksiyona, <code>tsc</code>'nin değil Glyph'in kontrol ettiği bir dönüş cast'i ekliyordu; artık yalnızca bir validator birleştiricisinin biçimden türetilen bir tipte (<code>infer_output&lt;Shape&gt;</code>) değer oluşturduğu yerde devreye giriyor ve dürüst her generic hiç cast olmadan üretiliyor. Ayrıca bir validator'ın çıktı tipine artık körü körüne güvenilmiyor: <code>infer_output</code> onu verdiğiniz biçimden türetir ve <code>tsc</code> tip bildiriminizi buna karşı kontrol eder; iddia ettiğiniz tipin bir alanı eksik olan bir biçim artık derlenmez.
+          Buradaki iki eski sınır 0.1.10'da kapatıldı. Emitter eskiden <em>her</em> generic fonksiyona, <code>tsc</code>'nin değil Glyph'in kontrol ettiği bir dönüş cast'i ekliyordu. Artık yalnızca bir validator birleştiricisinin biçimden türetilen bir tipte (<code>infer_output&lt;Shape&gt;</code>) değer oluşturduğu yerde devreye giriyor. Diğer her generic hiç cast olmadan üretiliyor. Ayrıca bir validator'ın çıktı tipine artık güvenilmiyor: <code>infer_output</code> onu verdiğiniz biçimden türetir ve <code>tsc</code> tip bildiriminizi buna karşı kontrol eder. İddia ettiğiniz tipin bir alanı eksik olan bir biçim artık derlenmez.
         </p>
         <p>
-          Generic tipler de artık derinlemesine doğrulanıyor: bir <code>Paginated&lt;User&gt;</code> tanımlayıcısı her elemanı yalnızca var olup olmadığına bakarak değil, <em>bir <code>User</code> olarak</em> kontrol eder.
+          Generic tipler de artık derinlemesine doğrulanıyor: bir <code>Paginated&lt;User&gt;</code> tanımlayıcısı her elemanı <em>bir <code>User</code> olarak</em> kontrol eder.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Açıkça söyleyelim, bir sınır kalıyor: yalnızca referans verdiğiniz harici bir <code>.d.ts</code>'den <em>import edilen</em> bir tip, <code>glyph gen dts</code> ile somutlaştırana kadar tanımlayıcı taşımaz; bu yüzden o tipteki bir alanın biçimi değil, yalnızca varlığı kontrol edilir. Bu sınır bilerek konmuştur (Glyph'in üretmediği bir tip çalışma zamanı doğrulaması vaat edemez) ve onu somutlaştırmak sınırı kapatır.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Bir sınır kalıyor: yalnızca referans verdiğiniz harici bir <code>.d.ts</code>'den <em>import edilen</em> bir tip, <code>glyph gen dts</code> ile somutlaştırana kadar tanımlayıcı taşımaz. Bu yüzden o tipteki bir alanın biçimi değil, yalnızca varlığı kontrol edilir. Bu sınır bilinçlidir, çünkü Glyph'in üretmediği bir tip çalışma zamanı doğrulaması vaat edemez. Tipi somutlaştırmak sınırı kapatır.</p></div>
 
       <h2 class="ak-h" id="the-benchmark-coming">Benchmark: yakında<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bu iddia deneysel, bu yüzden onu ölçmeyi amaçlıyoruz: ajanların yazdığı gerçek değişikliklerden bir derlem alıp her birini <code>tsc --strict</code>'ten ve Glyph'ten geçirmek ve her birinin gerçekte neyi yakaladığını saymak.
+        Bu iddia deneysel, bu yüzden onu ölçmeyi amaçlıyoruz: ajanların yazdığı değişikliklerden bir derlem alıp her birini <code>tsc --strict</code>'ten ve Glyph'ten geçirmek ve her birinin neyi yakaladığını saymak.
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph henüz gerçek dünyada kullanılmıyor, bu yüzden bildirilecek bir rakam yok. Aşağıdaki grafik yer tutucudur ve gerçek kullanım olduğu anda gerçek verilerle dolacak.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph henüz production'da kullanılmıyor, bu yüzden bildirilecek bir rakam yok. Aşağıdaki grafik, ölçülecek kullanım olana kadar bir yer tutucudur.</p></div>
 
       <div class="chart">
         <span class="label">Ajanların production'a gönderdiği yakalanan hatalar &middot; yüksek olan daha iyi</span>
@@ -220,12 +220,12 @@ type Patient = {
           <div class="bar-track"><div class="bar-fill pending" style="width: 34%;">bekleniyor</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">Henüz ölçülmedi</span> Yöntem belli; derlemin, kaynak olarak gerçek Glyph kullanımına ihtiyacı var. Rakamları (ne olurlarsa olsunlar) ortaya çıkar çıkmaz burada yayımlayacağız.
+          <span class="h">Henüz ölçülmedi</span> Yöntem belli. Derlemin, kaynak olarak Glyph kullanımına ihtiyacı var. Rakamları, ne olurlarsa olsunlar, burada yayımlayacağız.
         </div>
       </div>
 
       <p class="ak-lede">
-        Bunların hiçbiri tören karşılığında gelmiyor. Kanıt bildirimleri, kontratlar, tatmin edilmesi gereken bir doğrulayıcı yok. Yukarıdaki kod sıradan Glyph. Doğrulanabilirlik açtığınız bir özellik değil; yalan söylemenin yolları ortadan kalktığında geriye kalan şeydir.
+        Bunların hiçbiri tören gerektirmiyor. Yukarıdaki kod sıradan Glyph: kanıt bildirimi yok, kontrat yok. Doğrulanabilirlik, yalan söylemenin yolları ortadan kalktığında geriye kalan şeydir.
       </p>
 
       <h2 class="ak-h" id="strict-typescript-and-a-lint-config-do-this">"Strict TypeScript ve bir lint yapılandırması bunu yapıyor"<a class="ak-anchor" href="#strict-typescript-and-a-lint-config-do-this" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -233,7 +233,7 @@ type Patient = {
         Bir programın içinde yaklaşıyorlar. <code>strict</code>, <code>noUncheckedIndexedAccess</code> ve açık <code>any</code>'ye karşı bir kural, bir ajanın aksi halde kaçıracağı şeylerin çoğunu yakalar. Kenarlarda dururlar.
       </p>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Sınırda</b><code>JSON.parse(body) as User</code> var olan her ayarda derlenir ve olağan çözüm olan bir zod şeması, <code>User</code>'ın ilkiyle elle uyumlu tutulması gereken ikinci bir tanımıdır. Glyph'te tipin kendisi validator'dır: <code>json.parse&lt;User&gt;(body)</code> doğrudan <code>User</code>'a karşı kontrol edilir ve Glyph'in çalışma zamanında kontrol edemeyeceği bir tipe güvenilmez, o tip reddedilir.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Sınırda</b><code>JSON.parse(body) as User</code> var olan her ayarda derlenir. Olağan çözüm olan bir zod şeması, <code>User</code>'ın ilkiyle elle uyumlu tutulması gereken ikinci bir tanımıdır. Glyph'te tipin kendisi validator'dır: <code>json.parse&lt;User&gt;(body)</code> doğrudan <code>User</code>'a karşı kontrol edilir. Glyph'in çalışma zamanında kontrol edemeyeceği bir tip reddedilir.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Depolar arasında</b>Diğer fark, ona kimin güvenebileceğidir. Bir lint yapılandırması bir deponun yaptığı bir seçimdir. Tanımadığı bir TypeScript kod tabanını açan bir ajan, orada <code>any</code>'nin yasak olduğunu varsayamaz; Glyph'te ise hiçbir yerde yazılamaz.</li>
       </ul>
 

@@ -56,9 +56,7 @@
       "id": "h-6a9f95ab",
       "kind": "html",
       "en": "Glyph closes the holes an agent falls through. There's no <code>any</code> and no <code>as</code> you can write, <code>match</code> is provably exhaustive, and the types you declare get strict runtime validators. All of it runs as a strict layer on top of <code>tsc</code>. Glyph doesn't verify everything itself, and the sections below say where the guarantee stops.",
-      "tr": "",
-      "was_en": "Glyph closes the holes an agent falls through: there's <strong>no <code>any</code> and no <code>as</code> you can write</strong>, <code>match</code> is <strong>provably exhaustive</strong>, and the types you declare get <strong>strict runtime validators</strong>, all enforced as a strict layer on top of <code>tsc</code>. It doesn't verify everything itself, and it's honest below about exactly where the guarantee stops.",
-      "was_tr": "Glyph, bir ajanın içine düştüğü açıkları kapatır: <strong>yazabileceğiniz bir <code>any</code> ya da <code>as</code> yoktur</strong>, <code>match</code>'in <strong>kapsamının tam olduğu kanıtlanabilir</strong> ve tanımladığınız tipler <strong>katı çalışma zamanı validator'ları</strong> alır; bunların hepsi <code>tsc</code>'nin üzerinde katı bir katman olarak uygulanır. Her şeyi kendisi doğrulamaz ve garantinin tam olarak nerede bittiğini aşağıda açıkça söyler."
+      "tr": "Glyph, bir ajanın içine düştüğü açıkları kapatır. Yazabileceğiniz bir <code>any</code> ya da <code>as</code> yoktur, <code>match</code>'in kapsamının tam olduğu kanıtlanabilir ve tanımladığınız tipler katı çalışma zamanı validator'ları alır. Bunların hepsi <code>tsc</code>'nin üzerinde katı bir katman olarak çalışır. Glyph her şeyi kendisi doğrulamaz. Aşağıdaki bölümler garantinin nerede bittiğini söyler."
     },
     {
       "id": "h-efbb175b",
@@ -154,9 +152,7 @@
       "id": "h-e14b1f8d",
       "kind": "html",
       "en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you get from a network call, a JSON parse, or a form field could be any shape at all.",
-      "tr": "",
-      "was_en": "In TypeScript a type is a compile-time promise that evaporates before your code runs. A <code>User</code> annotation is erased to nothing; the object you actually get from a network call, a JSON parse, or a form field could be any shape at all.",
-      "was_tr": "TypeScript'te bir tip, kodunuz çalışmadan önce buharlaşan bir derleme zamanı sözüdür. Bir <code>User</code> tip bildirimi silinip hiçbir şeye dönüşür; bir ağ çağrısından, bir JSON parse işleminden ya da bir form alanından gerçekte aldığınız nesne herhangi bir biçimde olabilir."
+      "tr": "TypeScript'te bir tip, kodunuz çalışmadan önce buharlaşan bir derleme zamanı sözüdür. Bir <code>User</code> tip bildirimi silinip hiçbir şeye dönüşür. Bir ağ çağrısından, bir JSON parse işleminden ya da bir form alanından aldığınız nesne herhangi bir biçimde olabilir."
     },
     {
       "id": "h-e2e3672a",
@@ -168,9 +164,7 @@
       "id": "h-51bf06ff",
       "kind": "html",
       "en": "Glyph's first job is to close those holes. It removes the escape hatches and makes every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
-      "tr": "",
-      "was_en": "Glyph's first job is to close those holes. Not with more annotations, but by removing the escape hatches and making every type carry its proof to runtime. Here is what that means, one guarantee at a time.",
-      "was_tr": "Glyph'in ilk işi bu açıkları kapatmaktır. Daha fazla tip bildirimiyle değil, kaçış kapılarını kaldırarak ve her tipin kanıtını çalışma zamanına taşımasını sağlayarak. Bunun ne anlama geldiğini her seferinde bir garanti olmak üzere aşağıda görebilirsiniz."
+      "tr": "Glyph'in ilk işi bu açıkları kapatmaktır. Kaçış kapılarını kaldırır ve her tipin kanıtını çalışma zamanına taşımasını sağlar. Bunun ne anlama geldiğini her seferinde bir garanti olmak üzere aşağıda görebilirsiniz."
     },
     {
       "id": "h-ca35841b",
@@ -236,17 +230,13 @@
       "id": "h-db125471",
       "kind": "html",
       "en": "The record's shape is inspected at runtime, so an <code>is User</code> check runs when the program does.",
-      "tr": "",
-      "was_en": "The record's shape is actually inspected at runtime, not assumed, so an <code>is User</code> check is a real check, not an erased no-op.",
-      "was_tr": "Record'un biçimi varsayılmaz, çalışma zamanında gerçekten incelenir; bu yüzden bir <code>is User</code> kontrolü silinmiş bir no-op değil, gerçek bir kontroldür."
+      "tr": "Record'un biçimi çalışma zamanında incelenir, bu yüzden bir <code>is User</code> kontrolü program çalışırken çalışır."
     },
     {
       "id": "h-b1043173",
       "kind": "html",
       "en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can reject bad data.",
-      "tr": "",
-      "was_en": "A boundary (a request body, a config file, a third-party response) becomes typed only by passing through a check that can actually reject bad data.",
-      "was_tr": "Bir sınır (bir istek gövdesi, bir yapılandırma dosyası, üçüncü taraf bir yanıt), ancak kötü veriyi gerçekten reddedebilen bir kontrolden geçerek tipli hale gelir."
+      "tr": "Bir sınır (bir istek gövdesi, bir yapılandırma dosyası, üçüncü taraf bir yanıt), ancak kötü veriyi reddedebilen bir kontrolden geçerek tipli hale gelir."
     },
     {
       "id": "h-c1597e84",
@@ -258,9 +248,7 @@
       "id": "h-ae27173f",
       "kind": "html",
       "en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so.",
-      "tr": "",
-      "was_en": "What still doesn't get one is a generic tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> has no <code>Box.parse</code>), or a type imported from a <code>.d.ts</code> you only reference. Where a check can prove only part of a shape, the compiler says so instead of implying a guarantee it can't make.",
-      "was_tr": "Hâlâ tanımlayıcı almayanlar: generic bir tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> için <code>Box.parse</code> yoktur) ve yalnızca referans verdiğiniz bir <code>.d.ts</code>'den import edilen bir tip. Bir kontrolün bir biçimin yalnızca bir kısmını kanıtlayabildiği yerde derleyici, veremeyeceği bir garantiyi ima etmek yerine bunu söyler."
+      "tr": "Hâlâ tanımlayıcı almayanlar: generic bir tagged union (<code>Box&lt;T&gt; = Empty | Full({ value: T })</code> için <code>Box.parse</code> yoktur) ve yalnızca referans verdiğiniz bir <code>.d.ts</code>'den import edilen bir tip. Bir kontrolün bir biçimin yalnızca bir kısmını kanıtlayabildiği yerde derleyici bunu söyler."
     },
     {
       "id": "h-7f6e1258",
@@ -290,9 +278,7 @@
       "id": "h-38e8126f",
       "kind": "html",
       "en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. Matching a <code>number</code> or <code>string</code> on literal values also requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
-      "tr": "",
-      "was_en": "The new case cannot silently fall through to <code>undefined</code> the way a forgotten <code>switch</code> branch does. And it isn't only unions: matching a <code>number</code> or <code>string</code> on literal values requires an <code>else</code> (<code>E0218</code>), because those domains are unbounded and a set of literals can never be complete.",
-      "was_tr": "Yeni durum, unutulmuş bir <code>switch</code> dalının yaptığı gibi sessizce <code>undefined</code>'a düşemez. Bu yalnızca union'lar için de geçerli değil: bir <code>number</code> ya da <code>string</code>'i literal değerler üzerinden eşleştirmek bir <code>else</code> gerektirir (<code>E0218</code>), çünkü bu alanlar sınırsızdır ve bir literal kümesi asla tam olamaz."
+      "tr": "Yeni durum, unutulmuş bir <code>switch</code> dalının yaptığı gibi sessizce <code>undefined</code>'a düşemez. Bir <code>number</code> ya da <code>string</code>'i literal değerler üzerinden eşleştirmek de bir <code>else</code> gerektirir (<code>E0218</code>), çünkü bu alanlar sınırsızdır ve bir literal kümesi asla tam olamaz."
     },
     {
       "id": "h-85b49cf2",
@@ -310,9 +296,7 @@
       "id": "h-a8935aab",
       "kind": "html",
       "en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>.",
-      "tr": "",
-      "was_en": "Ignore a <code>Result</code> entirely (call it for effect and drop what it returned) and Glyph warns you (<code>E0217</code>), because a discarded error is a swallowed failure. You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "was_tr": "Bir <code>Result</code>'ı tamamen yok sayarsanız (yan etkisi için çağırıp döndürdüğünü atarsanız) Glyph sizi uyarır (<code>E0217</code>), çünkü atılan bir hata yutulmuş bir başarısızlıktır. Onu kazara değil, bilerek <code>let _ = ...</code> ile susturursunuz."
+      "tr": "Bir <code>Result</code>'ı tamamen yok sayarsanız (yan etkisi için çağırıp döndürdüğünü atarsanız) Glyph sizi uyarır (<code>E0217</code>), çünkü atılan bir hata yutulmuş bir başarısızlıktır. Onu bilerek <code>let _ = ...</code> ile susturursunuz."
     },
     {
       "id": "h-bc93cc11",
@@ -324,25 +308,19 @@
       "id": "h-e468a7df",
       "kind": "html",
       "en": "Sensitive data gets the same treatment. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "",
-      "was_en": "The same \"make it the compiler's job, not a convention\" instinct reaches all the way to sensitive data. Put <code>@redact</code> on a type and its descriptor gains a <code>redact()</code> that masks those fields, so a stray <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "was_tr": "\"Bunu bir gelenek değil, derleyicinin işi yap\" içgüdüsü hassas veriye kadar uzanır. Bir tipe <code>@redact</code> koyun, tanımlayıcısı o alanları maskeleyen bir <code>redact()</code> kazanır; böylece başıboş bir <code>json.stringify(User.redact(u))</code> onları sızdıramaz."
+      "tr": "Hassas veri de aynı muameleyi görür. Bir tipe <code>@redact</code> koyun, tanımlayıcısı o alanları maskeleyen bir <code>redact()</code> kazanır. Böylece başıboş bir <code>json.stringify(User.redact(u))</code> onları sızdıramaz."
     },
     {
       "id": "h-6d68b860",
       "kind": "html",
       "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
-      "tr": "",
-      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently protects nothing.",
-      "was_tr": "Tipte olmayan bir alanı adlandırırsanız bu, sessizce hiçbir şeyi korumayan bir maskeleme değil, bir derleme hatasıdır (<code>E0219</code>)."
+      "tr": "Tipte olmayan bir alanı adlandırırsanız bu bir derleme hatasıdır (<code>E0219</code>)."
     },
     {
       "id": "h-bad6bf8f",
       "kind": "html",
       "en": "Five failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
-      "tr": "",
-      "was_en": "Five different failure modes (unchecked input, a missed case, a dropped error, a leaked secret, an unvalidated key) and in every one the fix is the same shape: <strong>the compiler refuses to pretend.</strong>",
-      "was_tr": "Beş farklı başarısızlık biçimi (kontrol edilmemiş girdi, kaçırılmış bir durum, atılmış bir hata, sızdırılmış bir sır, doğrulanmamış bir anahtar) ve hepsinde düzeltme aynı biçimdedir: <strong>derleyici öyleymiş gibi yapmayı reddeder.</strong>"
+      "tr": "Beş başarısızlık biçimi (kontrol edilmemiş girdi, kaçırılmış bir durum, atılmış bir hata, sızdırılmış bir sır, doğrulanmamış bir anahtar) ve hepsinde düzeltme aynı biçimdedir: <strong>derleyici öyleymiş gibi yapmayı reddeder.</strong>"
     },
     {
       "id": "h-ee1644b5",
@@ -354,9 +332,7 @@
       "id": "h-1e807482",
       "kind": "html",
       "en": "Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
-      "tr": "",
-      "was_en": "Being precise, because the difference matters: Glyph is a <strong>strict, enforced dialect over <code>tsc</code></strong>, not an independent verifier.",
-      "was_tr": "Kesin konuşalım, çünkü fark önemli: Glyph bağımsız bir doğrulayıcı değil, <strong><code>tsc</code>'nin üzerinde katı ve zorunlu bir lehçedir</strong>."
+      "tr": "Glyph bağımsız bir doğrulayıcı değil, <strong><code>tsc</code>'nin üzerinde katı ve zorunlu bir lehçedir</strong>."
     },
     {
       "id": "h-540f13a2",
@@ -374,9 +350,7 @@
       "id": "h-f6ee0f6c",
       "kind": "html",
       "en": "The wedge is that these checks belong to the <em>language</em>, so an agent can't disable them the way it can switch off a lint rule.",
-      "tr": "",
-      "was_en": "The wedge is that these checks are the <em>language</em>, not opt-in lint the agent can disable, not that Glyph re-implements a type checker.",
-      "was_tr": "Asıl mesele, Glyph'in bir tip denetleyicisini yeniden yazması değil, bu kontrollerin ajanın kapatabileceği isteğe bağlı bir lint değil, <em>dilin kendisi</em> olmasıdır."
+      "tr": "Asıl mesele, bu kontrollerin <em>dile</em> ait olması. Bu yüzden bir ajan onları bir lint kuralını kapatır gibi kapatamaz."
     },
     {
       "id": "h-d0732969",
@@ -388,25 +362,19 @@
       "id": "h-d5e73339",
       "kind": "html",
       "en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every other generic emits with no cast. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
-      "tr": "",
-      "was_en": "Two earlier edges here were closed in 0.1.10. The emitter used to insert a checked-by-Glyph-not-<code>tsc</code> return cast in <em>every</em> generic function; it now fires only where a validator combinator assembles a value of a shape-derived type (<code>infer_output&lt;Shape&gt;</code>), and every honest generic emits with no cast at all. And a validator's output type is no longer trusted: <code>infer_output</code> derives it from the shape you pass, and <code>tsc</code> checks your annotation against it: a shape missing a field of the type you claim now fails to compile.",
-      "was_tr": "Buradaki iki eski sınır 0.1.10'da kapatıldı. Emitter eskiden <em>her</em> generic fonksiyona, <code>tsc</code>'nin değil Glyph'in kontrol ettiği bir dönüş cast'i ekliyordu; artık yalnızca bir validator birleştiricisinin biçimden türetilen bir tipte (<code>infer_output&lt;Shape&gt;</code>) değer oluşturduğu yerde devreye giriyor ve dürüst her generic hiç cast olmadan üretiliyor. Ayrıca bir validator'ın çıktı tipine artık körü körüne güvenilmiyor: <code>infer_output</code> onu verdiğiniz biçimden türetir ve <code>tsc</code> tip bildiriminizi buna karşı kontrol eder; iddia ettiğiniz tipin bir alanı eksik olan bir biçim artık derlenmez."
+      "tr": "Buradaki iki eski sınır 0.1.10'da kapatıldı. Emitter eskiden <em>her</em> generic fonksiyona, <code>tsc</code>'nin değil Glyph'in kontrol ettiği bir dönüş cast'i ekliyordu. Artık yalnızca bir validator birleştiricisinin biçimden türetilen bir tipte (<code>infer_output&lt;Shape&gt;</code>) değer oluşturduğu yerde devreye giriyor. Diğer her generic hiç cast olmadan üretiliyor. Ayrıca bir validator'ın çıktı tipine artık güvenilmiyor: <code>infer_output</code> onu verdiğiniz biçimden türetir ve <code>tsc</code> tip bildiriminizi buna karşı kontrol eder. İddia ettiğiniz tipin bir alanı eksik olan bir biçim artık derlenmez."
     },
     {
       "id": "h-5fc343ac",
       "kind": "html",
       "en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>.",
-      "tr": "",
-      "was_en": "Generic types now validate deeply too: a <code>Paginated&lt;User&gt;</code> descriptor checks every element <em>as a <code>User</code></em>, not just for presence.",
-      "was_tr": "Generic tipler de artık derinlemesine doğrulanıyor: bir <code>Paginated&lt;User&gt;</code> tanımlayıcısı her elemanı yalnızca var olup olmadığına bakarak değil, <em>bir <code>User</code> olarak</em> kontrol eder."
+      "tr": "Generic tipler de artık derinlemesine doğrulanıyor: bir <code>Paginated&lt;User&gt;</code> tanımlayıcısı her elemanı <em>bir <code>User</code> olarak</em> kontrol eder."
     },
     {
       "id": "h-de45c35f",
       "kind": "html",
       "en": "One edge remains: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. The boundary is deliberate, because a type Glyph didn't emit can't promise runtime validation. Materializing the type closes it.",
-      "tr": "",
-      "was_en": "One edge remains, named plainly: an <em>imported</em> type from an external <code>.d.ts</code> you only reference carries no descriptor until you materialize it with <code>glyph gen dts</code>, so a field of that type is checked for presence, not shape. That boundary is deliberate (a type Glyph didn't emit can't promise runtime validation) and materializing it closes it.",
-      "was_tr": "Açıkça söyleyelim, bir sınır kalıyor: yalnızca referans verdiğiniz harici bir <code>.d.ts</code>'den <em>import edilen</em> bir tip, <code>glyph gen dts</code> ile somutlaştırana kadar tanımlayıcı taşımaz; bu yüzden o tipteki bir alanın biçimi değil, yalnızca varlığı kontrol edilir. Bu sınır bilerek konmuştur (Glyph'in üretmediği bir tip çalışma zamanı doğrulaması vaat edemez) ve onu somutlaştırmak sınırı kapatır."
+      "tr": "Bir sınır kalıyor: yalnızca referans verdiğiniz harici bir <code>.d.ts</code>'den <em>import edilen</em> bir tip, <code>glyph gen dts</code> ile somutlaştırana kadar tanımlayıcı taşımaz. Bu yüzden o tipteki bir alanın biçimi değil, yalnızca varlığı kontrol edilir. Bu sınır bilinçlidir, çünkü Glyph'in üretmediği bir tip çalışma zamanı doğrulaması vaat edemez. Tipi somutlaştırmak sınırı kapatır."
     },
     {
       "id": "h-71727b66",
@@ -418,17 +386,13 @@
       "id": "h-011d8f68",
       "kind": "html",
       "en": "This claim is empirical, so we intend to measure it: take a corpus of agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one catches.",
-      "tr": "",
-      "was_en": "This claim is empirical, so we intend to measure it: take a corpus of real agent-authored changes, run each through <code>tsc --strict</code> and through Glyph, and count what each one actually catches.",
-      "was_tr": "Bu iddia deneysel, bu yüzden onu ölçmeyi amaçlıyoruz: ajanların yazdığı gerçek değişikliklerden bir derlem alıp her birini <code>tsc --strict</code>'ten ve Glyph'ten geçirmek ve her birinin gerçekte neyi yakaladığını saymak."
+      "tr": "Bu iddia deneysel, bu yüzden onu ölçmeyi amaçlıyoruz: ajanların yazdığı değişikliklerden bir derlem alıp her birini <code>tsc --strict</code>'ten ve Glyph'ten geçirmek ve her birinin neyi yakaladığını saymak."
     },
     {
       "id": "h-ba756215",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so there are no numbers to report. The chart below is a placeholder until there is usage to measure.",
-      "tr": "",
-      "was_en": "Glyph isn't in real-world use yet, so there are no numbers to report. The chart below is a placeholder, and it fills in with real data the moment there is real usage.",
-      "was_tr": "Glyph henüz gerçek dünyada kullanılmıyor, bu yüzden bildirilecek bir rakam yok. Aşağıdaki grafik yer tutucudur ve gerçek kullanım olduğu anda gerçek verilerle dolacak."
+      "tr": "Glyph henüz production'da kullanılmıyor, bu yüzden bildirilecek bir rakam yok. Aşağıdaki grafik, ölçülecek kullanım olana kadar bir yer tutucudur."
     },
     {
       "id": "h-53997b9b",
@@ -464,17 +428,13 @@
       "id": "h-f87cccb3",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs Glyph usage to draw from. We'll publish the numbers here, whatever they are.",
-      "tr": "",
-      "was_en": "<span class=\"h\">Not measured yet</span> The methodology is set; the corpus needs real Glyph usage to draw from. We'll publish the numbers (whatever they are) here as soon as they exist.",
-      "was_tr": "<span class=\"h\">Henüz ölçülmedi</span> Yöntem belli; derlemin, kaynak olarak gerçek Glyph kullanımına ihtiyacı var. Rakamları (ne olurlarsa olsunlar) ortaya çıkar çıkmaz burada yayımlayacağız."
+      "tr": "<span class=\"h\">Henüz ölçülmedi</span> Yöntem belli. Derlemin, kaynak olarak Glyph kullanımına ihtiyacı var. Rakamları, ne olurlarsa olsunlar, burada yayımlayacağız."
     },
     {
       "id": "h-4a77dd51",
       "kind": "html",
       "en": "None of this needs ceremony. The code above is ordinary Glyph, with no proof annotations and no contracts. Verifiability is what's left once the ways to lie are gone.",
-      "tr": "",
-      "was_en": "None of this is bought with ceremony. There are no proof annotations, no contracts, no verifier to satisfy. The code above is just ordinary Glyph. Verifiability isn't a feature you turn on; it's what's left once the ways to lie are gone.",
-      "was_tr": "Bunların hiçbiri tören karşılığında gelmiyor. Kanıt bildirimleri, kontratlar, tatmin edilmesi gereken bir doğrulayıcı yok. Yukarıdaki kod sıradan Glyph. Doğrulanabilirlik açtığınız bir özellik değil; yalan söylemenin yolları ortadan kalktığında geriye kalan şeydir."
+      "tr": "Bunların hiçbiri tören gerektirmiyor. Yukarıdaki kod sıradan Glyph: kanıt bildirimi yok, kontrat yok. Doğrulanabilirlik, yalan söylemenin yolları ortadan kalktığında geriye kalan şeydir."
     },
     {
       "id": "h-ea1f5d16",
@@ -492,9 +452,7 @@
       "id": "h-75bb5adc",
       "kind": "html",
       "en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused.",
-      "tr": "",
-      "was_en": "<b>At the boundary</b><code>JSON.parse(body) as User</code> compiles under every setting there is, and the usual fix, a zod schema, is a second description of <code>User</code> that has to be kept in step with the first by hand. In Glyph the type is the validator: <code>json.parse&lt;User&gt;(body)</code> is checked against <code>User</code> itself, and a type Glyph can't check at runtime is refused rather than trusted.",
-      "was_tr": "<b>Sınırda</b><code>JSON.parse(body) as User</code> var olan her ayarda derlenir ve olağan çözüm olan bir zod şeması, <code>User</code>'ın ilkiyle elle uyumlu tutulması gereken ikinci bir tanımıdır. Glyph'te tipin kendisi validator'dır: <code>json.parse&lt;User&gt;(body)</code> doğrudan <code>User</code>'a karşı kontrol edilir ve Glyph'in çalışma zamanında kontrol edemeyeceği bir tipe güvenilmez, o tip reddedilir."
+      "tr": "<b>Sınırda</b><code>JSON.parse(body) as User</code> var olan her ayarda derlenir. Olağan çözüm olan bir zod şeması, <code>User</code>'ın ilkiyle elle uyumlu tutulması gereken ikinci bir tanımıdır. Glyph'te tipin kendisi validator'dır: <code>json.parse&lt;User&gt;(body)</code> doğrudan <code>User</code>'a karşı kontrol edilir. Glyph'in çalışma zamanında kontrol edemeyeceği bir tip reddedilir."
     },
     {
       "id": "h-4e201e12",

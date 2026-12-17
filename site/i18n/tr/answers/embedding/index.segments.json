@@ -92,9 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
-      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "was_tr": "Bu çekirdeği Glyph'te tutmak, kapsamı tam <code>match</code>'i, cast'in olmamasını ve doğrulanmış sınırları tam da işe yaradıkları yerde verir; React component'leri, stiller ve altyapı ise düz TypeScript olarak kalır."
+      "tr": "Bu çekirdeği Glyph'te tutmak, kapsamı tam <code>match</code>'i, cast'in olmamasını ve doğrulanmış sınırları işe yaradıkları yerde verir. React component'leri, stiller ve altyapı ise düz TypeScript olarak kalır."
     },
     {
       "id": "h-50f65031",
@@ -124,9 +122,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
-      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "was_tr": "Bu bir varsayım değil: dışarıdan bir mühendis <a href=\"https://github.com/yildizadem/glyph-kanban\">bu şekilde bir React Kanban panosu geliştirdi</a>; RBAC matrisi, analitik formülleri ve durum geçişleri, elle yazılmış bir React arayüzünün altında dört Glyph modülünde."
+      "tr": "Dışarıdan bir mühendis <a href=\"https://github.com/yildizadem/glyph-kanban\">bu şekilde bir React Kanban panosu geliştirdi</a>: RBAC matrisi, analitik formülleri ve durum geçişleri, elle yazılmış bir React arayüzünün altında dört Glyph modülünde."
     },
     {
       "id": "h-b55f380c",

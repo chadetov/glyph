@@ -152,9 +152,7 @@
       "id": "h-8bb18bc5",
       "kind": "html",
       "en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a constraint, and it makes an agent's search, and yours, trustworthy.",
-      "tr": "",
-      "was_en": "There's no object-literal shorthand, no second way to declare a component, no overloaded syntax to disambiguate. Fewer ways to write a thing is a real constraint, and it's the point: it's what makes an agent's search, and yours, trustworthy.",
-      "was_tr": "Object literal kısaltması yok, bir component tanımlamanın ikinci bir yolu yok, ayrıştırılması gereken overload'lı bir sözdizimi yok. Bir şeyi yazmanın daha az yolu olması gerçek bir kısıtlamadır ve asıl amaç da budur: bir ajanın aramasını, sizinkini de, güvenilir kılan şey budur."
+      "tr": "Object literal kısaltması yok, bir component tanımlamanın ikinci bir yolu yok, ayrıştırılması gereken overload'lı bir sözdizimi yok. Bir şeyi yazmanın daha az yolu olması bir kısıtlamadır. Bir ajanın aramasını, sizinkini de, güvenilir kılan budur."
     },
     {
       "id": "h-127e49f1",

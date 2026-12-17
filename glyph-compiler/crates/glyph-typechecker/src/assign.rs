@@ -2990,6 +2990,7 @@ impl Assigner<'_> {
             }
             if !keeps && matches!(v, Expr::Object { .. } | Expr::Array { .. }) {
                 t = widen_fresh(v, t, self.tm);
+                t = self.widen_int_literals(v, t);
             }
             values_joined = Some(match values_joined {
                 None => t.clone(),
@@ -3255,7 +3256,8 @@ impl Assigner<'_> {
                     None => {
                         let ty = self.widen_fresh_literals(&l.value, self.tm.get(l.value.span()).clone());
                         let ty = self.widen_unannotated_const(&l.value, ty);
-                        self.widen_written_literal_call(&l.value, ty)
+                        let ty = self.widen_written_literal_call(&l.value, ty);
+                        self.widen_int_literals(&l.value, ty)
                     }
                 };
                 // G149: an explicit annotation that disagrees with the
@@ -4446,6 +4448,15 @@ impl Assigner<'_> {
                         let found = self.tm.get(a.span()).clone();
                         let found = match widens {
                             true => self.widen_fresh_literals(a, found),
+                            // An integer literal inside an object or array
+                            // literal the call takes is a `number`, as `tsc`
+                            // widens it, unless the slot's parameter has a
+                            // bound that admits a primitive (D31, record 255).
+                            false if matches!(a, Expr::Object { .. } | Expr::Array { .. })
+                                && !self.slot_keeps_literals(&p.ty, &keys) =>
+                            {
+                                self.widen_int_literals(a, found)
+                            }
                             false => found,
                         };
                         let literal = literal_candidate(&p.ty, a);
@@ -12608,6 +12619,77 @@ impl Assigner<'_> {
             named.extend(n);
         }
         written.iter().any(|v| !named.contains(v))
+    }
+
+    /// `ty`, the type of `value`, with every `int` that came from a written
+    /// integer literal inside an object or array literal read as `number`
+    /// (D31 as amended, record 255): a literal itself, `-3`, and a generic
+    /// call whose `int` was bound from a written literal (`[id(1)]`). An
+    /// `int` reached through a declared name keeps its type, so `{ n: I, }`
+    /// with `I: int` stays `{ n: int }`. A bare literal or call at the top is
+    /// left to the rules that read those (`let i = 0`, G658).
+    fn widen_int_literals(&self, value: &Expr, ty: Ty) -> Ty {
+        self.widen_int_literals_at(value, ty, true)
+    }
+
+    fn widen_int_literals_at(&self, value: &Expr, ty: Ty, top: bool) -> Ty {
+        match (value, &ty) {
+            (Expr::Number { .. } | Expr::Unary { .. }, Ty::Prim(Primitive::Int))
+                if !top && produces_fresh_literal(value) =>
+            {
+                Ty::Prim(Primitive::Number)
+            }
+            (Expr::Call { span, .. }, Ty::Prim(Primitive::Int))
+                if !top && self.written_literal_calls.contains_key(span) =>
+            {
+                Ty::Prim(Primitive::Number)
+            }
+            (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => {
+                Ty::Record {
+                    fields: fields
+                        .iter()
+                        .zip(recorded.iter())
+                        .map(|(written, field)| match written {
+                            ObjectField::KeyValue { value, .. } => RecordField {
+                                ty: self.widen_int_literals_at(value, field.ty.clone(), false),
+                                ..field.clone()
+                            },
+                            ObjectField::Spread { .. } => field.clone(),
+                        })
+                        .collect(),
+                }
+            }
+            (Expr::Array { elements, .. }, Ty::App { base, args }) if args.len() == 1 && !elements.is_empty() => {
+                let mut joined: Option<Ty> = None;
+                for el in elements {
+                    let ArrayElem::Expr(e) = el else { return ty };
+                    let t = self.widen_int_literals_at(e, self.tm.get(e.span()).clone(), false);
+                    joined = Some(match joined {
+                        None => t,
+                        Some(prev) => join_ty(&prev, &t),
+                    });
+                }
+                match joined {
+                    Some(j) if !j.is_unknown() && j != args[0] && widen_int(&j) == widen_int(&args[0]) => Ty::App {
+                        base: base.clone(),
+                        args: vec![j],
+                    },
+                    _ => ty,
+                }
+            }
+            _ => ty,
+        }
+    }
+
+    /// Whether a parameter type mentions one of the call's type parameters
+    /// whose bound admits a primitive, under which `tsc` keeps a literal the
+    /// argument holds (G737).
+    fn slot_keeps_literals(&self, slot: &Ty, keys: &[ParamKey]) -> bool {
+        let empty: Subst = HashMap::new();
+        any_param(slot, &|name, owner| {
+            let key = (owner.clone(), name.clone());
+            keys.contains(&key) && self.bound_admits_primitive(&key, &empty)
+        })
     }
 
     /// Whether `arg`, which bound a type parameter with an `int`, took it from
@@ -31991,7 +32073,7 @@ pub fn f() -> number {
             diags,
             vec![
                 (15, "E0211", "argument type mismatch: expected `HasName`, found `int`".to_string()),
-                (18, "E0211", "argument type mismatch: expected `HasName`, found `int`".to_string()),
+                (18, "E0211", "argument type mismatch: expected `HasName`, found `number`".to_string()),
             ]
         );
     }

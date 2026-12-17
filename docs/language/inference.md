@@ -634,6 +634,35 @@ pub fn kept() -> string {
 
 Glyph: E0204, "expected `string`, found `int`". `tsc`: TS2322.
 
+An integer literal inside an object or array literal is a `number` wherever
+its type is inferred, as `tsc` widens it: inside a literal a generic call takes,
+and as a literal-bound call read inside a literal by an unannotated `let` or a
+lambda's inferred return. A bound that admits a primitive keeps it, and a
+declared `int` inside a literal keeps its type (D31, record 255). A string
+literal on those paths is still kept (G744, G753).
+
+```glyph
+module main
+
+import std/array
+
+fn id<T>(x: T) -> T {
+  return x
+}
+
+pub fn widened() -> number {
+  let r = id({ n: 2, })
+  mut r.n = 0.5
+  let e = array.reverse([1, 2])
+  mut e.push(1.5)
+  let ys = [id(1), id(2)]
+  mut ys.push(1.5)
+  return r.n
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
 An unannotated `let` widens the literals a generic call took from written
 literals, as TypeScript's `let` does: `let j = pair("a", "b")` is a `string`.
 Literals that arrived through a name are kept, so a named union keeps its

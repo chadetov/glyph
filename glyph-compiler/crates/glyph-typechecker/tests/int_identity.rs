@@ -353,3 +353,101 @@ fn a_non_whole_literal_where_int_is_the_type_is_refused() {
     }
     assert!(errs[2].note().unwrap().starts_with("`-0.5`"), "{:?}", errs[2]);
 }
+
+/// D31 as amended by record 255: an integer literal inside an object or array
+/// literal is a `number` wherever its type is inferred. Each program is
+/// accepted on 0.1.231 and by `tsc --strict`; with the literal kept as an
+/// `int`, G752 and the key rule refused every one.
+const LITERAL_IN_LITERAL: &[(&str, &str)] = &[
+    (
+        "a record literal a generic call takes",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         pub fn f() -> number {\n  let r = id({ name: \"x\", n: 2, })\n  mut r.n = 0.5\n  return r.n\n}\n",
+    ),
+    (
+        "the same through a const",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         const C = id({ n: 2, })\n\
+         pub fn f() -> number {\n  let c = C\n  mut c.n = 0.5\n  return c.n\n}\n",
+    ),
+    (
+        "an array literal a std/array function takes",
+        "module m\nimport std/array\n\
+         pub fn f() -> number {\n  let e = array.reverse([1, 2])\n  mut e.push(1.5)\n  return 1\n}\n",
+    ),
+    (
+        "a literal-bound call inside an array literal",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         pub fn f() -> number {\n  let ys = [id(1), id(2)]\n  mut ys.push(1.5)\n  return 1\n}\n",
+    ),
+    (
+        "a literal-bound call inside a record literal",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         pub fn f() -> number {\n  let o = { n: id(2), }\n  mut o.n = 0.5\n  return o.n\n}\n",
+    ),
+    (
+        "a field of a widened record as a generic key",
+        "module m\nfn id<T>(x: T) -> T {\n  return x\n}\n\
+         fn keyed<K: number>(k: K) -> Record<K, number> {\n  return extern_ts(\"{}\")\n}\n\
+         pub fn f() -> Record<number, number> {\n  let o = id({ k: 2, })\n  let w: Record<number, number> = keyed(o.k)\n  return w\n}\n",
+    ),
+];
+
+fn literal_in_literal_is_accepted(i: usize) {
+    let (what, src) = LITERAL_IN_LITERAL[i];
+    assert_eq!(diags(src), vec![], "{what}:\n{src}");
+}
+
+#[test]
+fn an_int_literal_in_a_record_a_generic_takes_is_a_number() {
+    literal_in_literal_is_accepted(0);
+}
+
+#[test]
+fn an_int_literal_in_a_record_a_generic_takes_is_a_number_at_a_const() {
+    literal_in_literal_is_accepted(1);
+    let src = LITERAL_IN_LITERAL[1].1;
+    let Ty::Record { fields } = ty_at(src, "id({ n: 2, })") else {
+        panic!("a record");
+    };
+    assert_eq!(fields[0].ty, NUMBER);
+}
+
+#[test]
+fn an_int_literal_in_an_array_a_std_array_function_takes_is_a_number() {
+    literal_in_literal_is_accepted(2);
+}
+
+#[test]
+fn a_literal_bound_call_in_an_array_literal_is_a_number_at_a_let() {
+    literal_in_literal_is_accepted(3);
+}
+
+#[test]
+fn a_literal_bound_call_in_a_record_literal_is_a_number_at_a_let() {
+    literal_in_literal_is_accepted(4);
+}
+
+#[test]
+fn a_widened_record_field_is_a_number_key() {
+    literal_in_literal_is_accepted(5);
+}
+
+/// The two edges of record 255's ruling that stay refused: a declared `int`
+/// inside a record literal keeps its type, and a bound that admits a
+/// primitive keeps the literal, as `tsc` keeps it (G737).
+#[test]
+fn a_declared_int_and_a_primitive_bound_keep_int_inside_a_literal() {
+    let declared = "module m\nfn one() -> int {\n  return 1\n}\n\
+                    const I: int = one()\n\
+                    pub fn f() -> number {\n  let o = { n: I, }\n  mut o.n = 0.5\n  return o.n\n}\n";
+    let d = diags(declared);
+    assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0204", 8)], "{d:?}");
+
+    let bound = "module m\nfn ka<K: number>(ks: Array<K>) -> Record<K, number> {\n  return extern_ts(\"{}\")\n}\n\
+                 pub fn f() -> Record<number, number> {\n  let w: Record<number, number> = ka([1, 2])\n  return w\n}\n";
+    let d = diags(bound);
+    assert_eq!(d.len(), 1, "{d:?}");
+    assert_eq!(d[0].0, "E0204");
+    assert!(d[0].2.contains("found `Record<int, number>`"), "{d:?}");
+}

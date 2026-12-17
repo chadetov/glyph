@@ -151,7 +151,7 @@ A code the corpus does not cover comes back with `counter_example: null` and a s
 
 **Details the whole corpus, through glyph llms --negative **
 
-`glyph --explain` hands over one case per code. The whole corpus is readable too: `glyph llms --negative E0200` prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program `tsc --strict` accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is [its own page](https://glyphlang.io/answers/generated-docs/).
+`glyph --explain` hands over one case per code. The whole corpus is readable too: `glyph llms --negative E0200` prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program `tsc --strict` accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 172 cases over 65 of the 97 codes and names the 32 that have none. That and the rest of what the compiler publishes about itself is [its own page](https://glyphlang.io/answers/generated-docs/).
 
 ## Where it stands
 

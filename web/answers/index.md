@@ -52,7 +52,7 @@ The language and standard library, by the kind of program.
 Questions an agent asks the compiler before and after an edit.
 
 - [22 Can the compiler tell me what a change will break before I make it? glyph_impact: one verdict per site, from a closed list, with the reason, before you touch the file.](https://glyphlang.io/answers/impact/)
-- [23 Can my agent ask the compiler what a symbol is before it writes code? glyph_symbol: a union's variants with the syntax that constructs each, in one call. Eleven tools, each with a glyph query verb.](https://glyphlang.io/answers/ask-the-compiler/)
+- [23 Can my agent ask the compiler what a symbol is before it writes code? glyph_symbol: a union's variants with the syntax that constructs each, in one call. Twelve tools, each with a glyph query verb.](https://glyphlang.io/answers/ask-the-compiler/)
 - [24 When the build fails, does the compiler tell my agent how to fix it? The diagnostic carries the symbol at fault, the legal alternatives, and what a repairing edit must not break. glyph fix writes the ones the compiler settles on its own.](https://glyphlang.io/answers/repair-protocol/)
 - [25 Is the documentation my agent reads generated, or written by hand and out of date? glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the tool manual out of the compiler's own tables, and a gate fails when a hand-written copy disagrees.](https://glyphlang.io/answers/generated-docs/)
 - [26 Can I stop an agent importing the raw library when we have a wrapper for it? Ban the import path in package.json and name the replacement. An import of it is E0115, and the help points at your wrapper.](https://glyphlang.io/answers/banned-imports/)

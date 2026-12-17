@@ -104,8 +104,10 @@ pub use mutation::MutationSite;
 pub enum KeyKind {
     /// `string`, or a second name for it.
     String,
-    /// `number`, `int` or `bigint`, which the checker does not tell apart yet.
+    /// `number`.
     Number,
+    /// `int`, a key domain of its own (D31, record 254).
+    Int,
     /// A string-literal union, or a single literal.
     Literals,
     /// A refined type (D39).
@@ -206,6 +208,10 @@ pub struct RecordKeyMismatch {
     /// declared type is written out as `Record<K, V>`: what the position
     /// would say to keep the value's key.
     pub declared_with_found_key: Option<String>,
+    /// A generic call with one type parameter that took `int` where a
+    /// `number` key is declared, written with the type argument that keeps
+    /// the declared key: `keyed<number>(3)`.
+    pub with_type_argument: Option<String>,
 }
 
 impl RecordKeyMismatch {
@@ -300,6 +306,23 @@ impl RecordKeyMismatch {
                     format!(
                         "{keep}, or make the function generic over its key (`<K: string>`) and key the `Record` by `K`."
                     )
+                })
+            }
+            // `number` where `int` is declared: the keys must be checked.
+            (KeyKind::Number, KeyKind::Int) => check,
+            // `int` where `number` is declared: keep the key, or write the
+            // type argument that gives the declared one.
+            (KeyKind::Int, KeyKind::Number) => {
+                let keep = match &self.declared_with_found_key {
+                    Some(d) => format!("Keep the key `{}`: declare this position `{d}`", self.found_key),
+                    None => format!(
+                        "Keep the key `{}`: declare this position as a `Record` keyed by `{}`",
+                        self.found_key, self.found_key
+                    ),
+                };
+                Some(match &self.with_type_argument {
+                    Some(call) => format!("{keep}, or write the type argument: `{call}`."),
+                    None => format!("{keep}."),
                 })
             }
             (KeyKind::Literals, KeyKind::Literals) if self.missing.is_empty() => check,

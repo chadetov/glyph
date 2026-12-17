@@ -6590,11 +6590,13 @@ impl Assigner<'_> {
     /// `Array<string>` for it rather than `Array<K>`.
     fn key_is_numeric(&self, k: &Ty) -> bool {
         match self.key_domain(k) {
-            KeyDomain::Number => true,
+            KeyDomain::Number | KeyDomain::Int => true,
             KeyDomain::Refined(_) => match self.resolve_alias_chain(k) {
                 end @ Ty::Named { .. } => self
                     .direct_type_decl(&end)
-                    .is_some_and(|td| self.key_domain(&self.lowerer.lower(&td.body)) == KeyDomain::Number),
+                    .is_some_and(|td| {
+                        matches!(self.key_domain(&self.lowerer.lower(&td.body)), KeyDomain::Number | KeyDomain::Int)
+                    }),
                 Ty::Imported { module, name } => {
                     imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref())
                         .is_some_and(|(_, _, d)| matches!(d.body, Ty::Prim(p) if p.is_numeric()))
@@ -11305,6 +11307,7 @@ impl Assigner<'_> {
         let kind = |d: KeyDomain| match d {
             KeyDomain::String => Some(crate::KeyKind::String),
             KeyDomain::Number => Some(crate::KeyKind::Number),
+            KeyDomain::Int => Some(crate::KeyKind::Int),
             KeyDomain::Literals(_) => Some(crate::KeyKind::Literals),
             KeyDomain::Refined(_) => Some(crate::KeyKind::Refined),
             KeyDomain::Param(_) => Some(crate::KeyKind::Param),
@@ -11330,12 +11333,31 @@ impl Assigner<'_> {
         // annotation until the caller supplies it, except where it shows a
         // `number`, which may be an `int` the checker erased: a check built
         // from it would accept values the declaration refuses.
+        // An `int` key is checked too: the validator refuses a key that is
+        // not an integer's spelling (D30).
         let checkable = matches!(
             expected_kind,
-            crate::KeyKind::Literals | crate::KeyKind::Refined
+            crate::KeyKind::Literals | crate::KeyKind::Refined | crate::KeyKind::Int
         ) && !ty_has_param(expected);
         let shown = ty_display(expected);
-        let declared = (checkable && !shown.contains("number")).then_some(shown);
+        let declared = (checkable && (expected_kind == crate::KeyKind::Int || !shown.contains("number")))
+            .then_some(shown);
+        // `keyed(3)` into a `Record<number, V>`: the call's one type
+        // parameter took `int` from the literal, and writing it out keeps the
+        // key the position declares (record 254, row 11c).
+        let with_type_argument = match (found_kind, expected_kind, value) {
+            (crate::KeyKind::Int, crate::KeyKind::Number, Expr::Call { callee, type_args, .. })
+                if type_args.is_empty()
+                    && matches!(self.tm.get(callee.span()), Ty::Fn { type_params: Some(tps), .. } if tps.len() == 1) =>
+            {
+                let call = crate::pending::expr_source(value);
+                let head = crate::pending::expr_source(callee);
+                call.strip_prefix(head.as_str())
+                    .filter(|rest| rest.starts_with('(') && !call.contains("..."))
+                    .map(|rest| format!("{head}<number>{rest}"))
+            }
+            _ => None,
+        };
         Some(Box::new(crate::RecordKeyMismatch {
             found_key,
             expected_key: ty_display(&ek),
@@ -11346,6 +11368,7 @@ impl Assigner<'_> {
             declared,
             checkable,
             declared_with_found_key: None,
+            with_type_argument,
         }))
     }
 
@@ -12812,7 +12835,8 @@ impl Assigner<'_> {
             Ty::Prim(Primitive::String) => KeyDomain::String,
             // A `bigint` is no key at all to `tsc` (`Record`'s key is
             // `string | number | symbol`), so it falls to `Undecided` below.
-            Ty::Prim(Primitive::Number | Primitive::Int) => KeyDomain::Number,
+            Ty::Prim(Primitive::Number) => KeyDomain::Number,
+            Ty::Prim(Primitive::Int) => KeyDomain::Int,
             Ty::StringLiteralUnion(values) => KeyDomain::Literals(values.iter().cloned().collect()),
             // A join's domain is its literal set (G648).
             Ty::LiteralJoin(_) => match self.string_literal_union_values(ty) {
@@ -14171,7 +14195,7 @@ impl Assigner<'_> {
     /// 211, fix 1).
     fn interface_against_map_incompatible(&self, members: &[RecordField], key: &Ty, value: &Ty) -> bool {
         match self.key_domain(key) {
-            KeyDomain::String | KeyDomain::Number => !self.is_opaque_map_value(value),
+            KeyDomain::String | KeyDomain::Number | KeyDomain::Int => !self.is_opaque_map_value(value),
             KeyDomain::Literals(literals) => literals.iter().any(|lit| {
                 match members.iter().find(|m| m.name.as_ref() == lit.as_str()) {
                     Some(m) => m.optional || self.assign_incompatible(&m.ty, value),
@@ -14859,12 +14883,16 @@ enum FnMismatch {
 /// - A type parameter of the body being walked is equal only to itself. At a
 ///   call site the comparison is made after inference, so the parameter has
 ///   been replaced by what the call bound.
-/// - `number`, which includes `int` until `int` survives lowering (G373b).
+/// - `number`, and `int`, which are two domains (D30, D31 as amended for
+///   0.1.232, record 254): an `int` map passed on as a `number` one can be
+///   written a key the first refuses, and the other way a `number` map holds
+///   keys an `int` map's validator refuses.
 /// - Everything else is `Undecided`, and an undecided key refuses nothing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum KeyDomain {
     String,
     Number,
+    Int,
     Literals(std::collections::BTreeSet<String>),
     Refined(String),
     Param(Ident),
@@ -27341,15 +27369,17 @@ fn f(a: Answer) -> number {
         assert_eq!(r.len(), 2, "{r:?}");
     }
 
-    /// G373b is a later release: `int` and `number` are one key domain until
-    /// `int` survives lowering, so neither direction is refused yet.
+    /// G373b (G395, record 254): `int` and `number` are two key domains, so
+    /// both directions are refused.
     #[test]
-    fn an_int_and_a_number_key_are_not_refused_before_g373b() {
+    fn an_int_and_a_number_key_are_refused_in_both_directions() {
         let r = key_refusals(
             "module m\nfn a(r: Record<int, int>) -> Record<number, int> {\n  return r\n}\n\
              fn b(r: Record<number, int>) -> Record<int, int> {\n  return r\n}\n",
         );
-        assert!(r.is_empty(), "{r:?}");
+        assert_eq!(r.len(), 2, "{r:?}");
+        assert!(r[0].2.contains("`int` and `number` are different key types"), "{r:?}");
+        assert!(r[1].2.contains("`number` and `int` are different key types"), "{r:?}");
     }
 
     /// An undecidable key stays permissive.

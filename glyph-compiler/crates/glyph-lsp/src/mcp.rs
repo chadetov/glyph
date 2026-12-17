@@ -7122,10 +7122,8 @@ fn signature_type_cell(
 ) -> (Verdict, String) {
     use ArgKind as A;
     use ParamKind as P;
-    // The cells write "a `{arg_ty}`"; an `int` (record 254) takes "an".
-    let article = |why: String| why.replace("a `int`", "an `int`");
-    let will_fail = |why: String| (Verdict::WillFail, article(why));
-    let undetermined = |why: String| (Verdict::Undetermined, article(why));
+    let will_fail = |why: String| (Verdict::WillFail, int_article(why));
+    let undetermined = |why: String| (Verdict::Undetermined, int_article(why));
     match (arg, param) {
         (A::Unknown, _) => undetermined(
             "the checker holds no type for this argument, so it is compared against \
@@ -7639,6 +7637,22 @@ fn interface_cell(answer: Assignability, arg_ty: &str, param_ty: &str) -> (Verdi
 /// tools still run one call and cannot disagree about what the relation
 /// concluded.
 fn decided_cell(
+    answer: Assignability,
+    rule: &str,
+    no_rule: &'static str,
+    arg_ty: &str,
+    param_ty: &str,
+) -> (Verdict, String) {
+    let (verdict, why) = decided_cell_text(answer, rule, no_rule, arg_ty, param_ty);
+    (verdict, int_article(why))
+}
+
+/// The sentences here write "a `{ty}`"; an `int` (record 254) takes "an".
+fn int_article(why: String) -> String {
+    why.replace("a `int`", "an `int`")
+}
+
+fn decided_cell_text(
     answer: Assignability,
     rule: &str,
     no_rule: &'static str,
@@ -10085,6 +10099,7 @@ fn tool_assignable(args: &Value, server: &mut Server) -> Result<String, String> 
         ),
     };
 
+    let because = int_article(because);
     let mut out = serde_json::Map::new();
     out.insert("path".to_string(), json!(display_path(&root, &path)));
     out.insert("module".to_string(), json!(anchor_module));

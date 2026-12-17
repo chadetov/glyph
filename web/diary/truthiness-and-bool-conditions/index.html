@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why Glyph refuses requested || 3 and a stray 0 in JSX","item":"https://glyphlang.io/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#article","headline":"Why Glyph refuses requested || 3 and a stray 0 in JSX","description":"In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.","url":"https://glyphlang.io/diary/truthiness-and-bool-conditions/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why Glyph refuses requested || 3 and a stray 0 in JSX","item":"https://glyphlang.io/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#article","headline":"Why Glyph refuses requested || 3 and a stray 0 in JSX","description":"In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.","url":"https://glyphlang.io/diary/truthiness-and-bool-conditions/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
 
   </head>
   <body>
@@ -671,9 +671,9 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           through, since a <code>bool</code> cannot render as <code>0</code>. We turned that down.
           Glyph already had a way to render conditionally, the <code>&lt;if&gt;</code> element,
           and allowing <code>&amp;&amp;</code> for booleans would leave two spellings for the same
-          thing. With two, a search for <code>&lt;if</code> finds some of a component's
-          conditional rendering and misses the rest, and finding every place that does a thing is
-          one of the properties the language is built around. So a child written with
+          thing. With two, a search for <code>&lt;if</code> finds only some of a component's
+          conditional rendering. Finding every place that does a thing is one of the properties
+          the language is built around. So a child written with
           <code>&amp;&amp;</code> is refused whatever its condition is:
         </p>
       </div>
@@ -834,8 +834,7 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
         <h2 class="block-label" id="what-it-cost">What it cost<a class="h-anchor" href="#what-it-cost" aria-label="Link to this section">#</a></h2>
         <p>
           0.1.220 is marked Breaking, under <code>check --no-tsc</code> and under full
-          <code>check</code>. This is the kind of change where <code>tsc</code> was not already
-          refusing the program: TypeScript accepts every program this rule refuses, so a build
+          <code>check</code>. TypeScript accepts every program this rule refuses, so a build
           that was green under 0.1.219 can go red on upgrade. <code>price.glyph</code> shows it,
           exit 0 under both modes of 0.1.219 and exit 1 under both modes of 0.1.220. The release
           notes record a run over the 404 test programs the project keeps for this kind of

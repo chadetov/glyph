@@ -305,9 +305,9 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           through, since a <code>bool</code> cannot render as <code>0</code>. We turned that down.
           Glyph already had a way to render conditionally, the <code>&lt;if&gt;</code> element,
           and allowing <code>&amp;&amp;</code> for booleans would leave two spellings for the same
-          thing. With two, a search for <code>&lt;if</code> finds some of a component's
-          conditional rendering and misses the rest, and finding every place that does a thing is
-          one of the properties the language is built around. So a child written with
+          thing. With two, a search for <code>&lt;if</code> finds only some of a component's
+          conditional rendering. Finding every place that does a thing is one of the properties
+          the language is built around. So a child written with
           <code>&amp;&amp;</code> is refused whatever its condition is:
         </p>
       </div>
@@ -468,8 +468,7 @@ glyph check: 2 error(s) across 1 module(s)</pre>
         <h2 class="block-label">What it cost</h2>
         <p>
           0.1.220 is marked Breaking, under <code>check --no-tsc</code> and under full
-          <code>check</code>. This is the kind of change where <code>tsc</code> was not already
-          refusing the program: TypeScript accepts every program this rule refuses, so a build
+          <code>check</code>. TypeScript accepts every program this rule refuses, so a build
           that was green under 0.1.219 can go red on upgrade. <code>price.glyph</code> shows it,
           exit 0 under both modes of 0.1.219 and exit 1 under both modes of 0.1.220. The release
           notes record a run over the 404 test programs the project keeps for this kind of

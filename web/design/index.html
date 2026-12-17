@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Design","item":"https://glyphlang.io/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/design/#article","headline":"Design · the four pillars and the decisions","description":"The design argument for Glyph: four pillars every decision is tested against, the numbered decisions in the spec, and what the language leaves out on purpose.","url":"https://glyphlang.io/design/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Design","item":"https://glyphlang.io/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/design/#article","headline":"Design · the four pillars and the decisions","description":"The design argument for Glyph: four pillars every decision is tested against, the numbered decisions in the spec, and what the language leaves out on purpose.","url":"https://glyphlang.io/design/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -431,8 +431,8 @@
       <p class="short-answer">
         Every rule in Glyph is tested against four properties, and each rule is a numbered
         decision in the spec with the pillar it serves. The pillars are properties of the
-        language rather than of a project's configuration, so an agent opening an unfamiliar
-        Glyph codebase can rely on them without first finding out which settings it chose.
+        language. An agent opening an unfamiliar Glyph codebase can rely on them without first
+        checking which settings the project chose.
       </p>
 
       <div class="detail">
@@ -445,10 +445,10 @@
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/pillars/verifiability/"><span class="n">Pillar 01</span><span class="q">Verifiability</span><p>No <code>any</code> and no <code>as</code> you can write; <code>match</code> must cover every case; and your record and union types generate strict runtime validators, so a boundary value is checked, not assumed. A strict layer over <code>tsc</code> that can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href="/catches/#not-yet">not caught yet</a>.</p></a>
+        <a class="a-card" href="/pillars/verifiability/"><span class="n">Pillar 01</span><span class="q">Verifiability</span><p>No <code>any</code> and no <code>as</code>. A <code>match</code> must cover every case. Record and union types generate strict runtime validators, so a value is checked when it crosses a boundary. The checks run on top of <code>tsc</code> and can't be switched off. Many mistakes <code>tsc --strict</code> accepts don't compile here; the ones that still do are listed under <a href="/catches/#not-yet">not caught yet</a>.</p></a>
         <a class="a-card" href="/pillars/greppability/"><span class="n">Pillar 02</span><span class="q">Greppability</span><p>One name, one place. Every symbol has exactly one syntactic form at its declaration, with no overloads, decorators, implicit <code>this</code>, or namespace merging. <code>grep "fn parseUser"</code> finds the definition.</p></a>
-        <a class="a-card" href="/pillars/abstraction/"><span class="n">Pillar 03</span><span class="q">Abstraction</span><p>Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples, from a small orthogonal core rather than TypeScript's accreted layers.</p></a>
-        <a class="a-card" href="/pillars/diff-stability/"><span class="n">Pillar 04</span><span class="q">Diff stability</span><p>A one-line change is a one-line diff. One canonical layout: a list is inline while it fits and one element per line when it doesn't, never repacked, with trailing commas, no barrel files and no options, so the same code prints the same way in every project. Reviewers read the change, not the churn.</p></a>
+        <a class="a-card" href="/pillars/abstraction/"><span class="n">Pillar 03</span><span class="q">Abstraction</span><p>Say what you mean: pattern matching over switch ladders, <code>Result</code> over thrown exceptions, named records over tuples. The core is small and orthogonal.</p></a>
+        <a class="a-card" href="/pillars/diff-stability/"><span class="n">Pillar 04</span><span class="q">Diff stability</span><p>A one-line change is a one-line diff. There is one canonical layout: a list stays inline while it fits and goes one element per line when it doesn't. Trailing commas are required, and there are no barrel files and no formatter options. The same code prints the same way in every project.</p></a>
       </div>
 
       <div class="detail">
@@ -479,12 +479,11 @@ misroute values at runtime. ...
         <h2 class="block-label" id="what-it-deliberately-leaves-out">What it deliberately leaves out<a class="h-anchor" href="#what-it-deliberately-leaves-out" aria-label="Link to this section">#</a></h2>
         <p>
           The <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">manifesto</a>
-          states the stance, and the short version is that each restriction earns its place
-          against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is
+          states the stance: each restriction earns its place against a pillar. Glyph has no <code>if</code>/<code>else</code> (<code>match</code> is
           the only conditional), no classes, no overloads or decorators, no casts, no
           <code>any</code>, no relative imports and no formatter options. It is also not
-          configurable: one formatter, one module resolution, one strictness level. Annoying
-          restrictions get documentation, not a looser rule.
+          configurable: one formatter, one module resolution, one strictness level. When a
+          restriction is annoying, the answer is documentation and the rule stays.
         </p>
 
         <h2 class="block-label" id="comparisons">Comparisons<a class="h-anchor" href="#comparisons" aria-label="Link to this section">#</a></h2>
@@ -504,7 +503,7 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          The hypothesis behind all of it, which is not a result yet: an agent given the
+          The hypothesis behind all of it: an agent given the
           same task produces correct code more reliably in Glyph than in TypeScript, and the
           reviewer spends less time confirming it. That study has not been run, so this site puts
           no number on it. <a href="/benchmarks/">Benchmarks</a> says what is measured so far.

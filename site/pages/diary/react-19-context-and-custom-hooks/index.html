@@ -353,9 +353,9 @@ glyph check: 1 error(s) across 1 module(s)</pre>
         <p>
           React's own convention marks a hook by name: it starts with <code>use</code>. We did
           not adopt a naming rule, and we did not add a keyword. Glyph spells functions in
-          <code>snake_case</code>, a prefix would be a guess about intent, and a check whose
+          <code>snake_case</code>, and a prefix would be a guess about intent. A check whose
           answer depends on how something is spelled is the kind of defect we have spent
-          releases removing. Instead the checker reads it off the calls: a <code>fn</code> whose
+          releases removing. The checker reads it off the calls: a <code>fn</code> whose
           body calls a hook is a hook, under any import spelling, across modules. That rule
           existed before 0.1.228, as part of the check that a hook runs exactly once per render.
           This file gives the same error under 0.1.227 and 0.1.228:
@@ -511,7 +511,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
         <p>
           The fix is to declare the ref for the tag it is attached to, or to name both tags,
           <code>dom.HtmlElement&lt;"input" | "section"&gt;</code>. 0.1.227 applied the array rules
-          to a hook's pair, so <code>pair.push(1)</code> without <code>mut</code> is refused, and
+          to a hook's pair, so <code>pair.push(1)</code> without <code>mut</code> is refused. It also
           counted React 19's <code>useActionState</code>, <code>useOptimistic</code> and
           <code>useEffectEvent</code> as hooks, so calling one inside a <code>match</code> arm is
           refused. React's <code>use</code> is not counted, because React allows it inside

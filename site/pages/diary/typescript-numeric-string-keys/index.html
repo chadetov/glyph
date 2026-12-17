@@ -361,7 +361,7 @@ glyph check: 2 error(s) across 1 module(s)</pre>
           <code>"1e3"</code> and <code>"-0"</code>, which <code>tsc</code> refuses. We replaced it
           with TypeScript's own test, <code>String(Number(s)) === s</code>. Doing that in the
           compiler means formatting a number exactly the way JavaScript does (where the exponent
-          starts, the <code>+</code> in <code>1e+21</code>), and Rust's float formatting follows
+          starts, the <code>+</code> in <code>1e+21</code>). Rust's float formatting follows
           different rules, so the compiler carries its own copy of JavaScript's. A table test
           holds every key from the first section next to the verdict <code>tsc</code> 6.0.3
           gives it.

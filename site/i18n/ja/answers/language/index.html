@@ -1,7 +1,7 @@
 ---
 title: これは本物の言語か、それとも穴だらけのおもちゃか · Glyph
 description: モジュールの可視性、ジェネリクスの境界を指定する構造的インターフェース、defer、構造化並行性、値としての match、そして JavaScript から受け継ぐセマンティクス。
-source_hash: 66278eaa4c8c6ac7
+source_hash: 561a54c36bd578d5
 prev: /answers/state/ | &larr; 前へ | 関数の間で可変の状態をどう共有するか
 next: /answers/finance/ | 次へ &rarr; | お金や、自分で制御できない入力を任せられるか
 ---
@@ -497,9 +497,9 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">ライブラリ</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> は UTF-16 のコード単位でインデックスし、<code>chars</code> や <code>char_at</code> の予定はない</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> は UTF-16 のコード単位でインデックスし、<code>chars</code> はない</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>ライブラリの側では、<code>string</code> は <code>len</code> や <code>split</code> が以前からそうであるように UTF-16 のコード単位でインデックスします。これは確定事項です。<code>chars</code> や <code>char_at</code> はなく、追加の予定もありません。返されたサロゲートペアの片割れは、書き出されるその瞬間まで文字のように見えるからです。<code>encoding.hex_encode</code> でエンコードし、16 進数を 2 桁ずつ読んでください。</p>
+                <p>ライブラリの側では、<code>string</code> は <code>len</code> や <code>split</code> が以前からそうであるように UTF-16 のコード単位でインデックスします。<code>string.char_at</code> と <code>string.code_point_at</code> は、あるインデックスから始まるコードポイント全体を返します。インデックスがサロゲートペアの途中にあるときは <code>None</code> を返します。そのため、ペアの片割れを返すアクセサはありません。<code>encoding.hex_encode</code> でエンコードし、16 進数を 2 桁ずつ読んでください。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> はオフセットを返さず、<code>fs.read_dir</code> は OS の順序のまま</span></span>

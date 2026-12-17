@@ -1,7 +1,7 @@
 ---
 title: ¿Cómo es la experiencia con el editor, la depuración y los errores? · Glyph
 description: Un servidor de lenguaje para cualquier editor, una extensión de VS Code, mensajes de error con códigos estables y glyph --explain. Depuras el TypeScript legible que genera.
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; Anterior | ¿Puedo impedir que un agente importe la librería directamente cuando tenemos un wrapper para ella?
 next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mismo que tsc, pero antes?
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Cada build incluye un source map v3 estándar junto a cada <code>.ts</code> (con el código fuente de Glyph incrustado), así que un depurador o un bundler que encadena mapas te lleva de vuelta a los números de línea de tu <code>.glyph</code>.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        La traza de un fallo del propio <code>glyph run</code> sigue mostrando líneas de <code>.ts</code>, porque <code>tsx</code> no encadena el mapa a través de su transformación. Reasignar esa traza es lo siguiente.
-      </p></div>
+      <p>
+        Un fallo bajo <code>glyph run</code> también imprime una traza con números de línea de <code>.glyph</code>.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">Preguntar &ldquo;¿esto compila?&rdquo; sin ejecutarlo<a class="ak-anchor" href="#checking-without-running" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> En camino</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Guardar en caché el índice entre archivos, que hoy se reconstruye en cada petición (una mejora de velocidad en árboles grandes).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Reasignar la traza de los fallos del propio <code>glyph run</code>. <code>tsx</code> no encadena el mapa generado a través de su transformación, así que esa traza sigue nombrando el <code>.ts</code> generado.</span></span></li>
           </ul>
         </section>
       </div>

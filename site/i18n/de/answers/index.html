@@ -1,7 +1,7 @@
 ---
 title: Antworten · was Entwickler über Glyph fragen · Glyph
 description: Konkrete Antworten auf das, was Entwickler über Glyph fragen: was stille Fehler verhindert, React und npm, warum nicht TypeScript mit Tooling und Debugging in Produktion.
-source_hash: 167c9cf0dc71e92d
+source_hash: 78b9ec0ecccf9427
 ---
       <header class="page-hero">
         <p class="eyebrow">Antworten</p>
@@ -65,7 +65,7 @@ source_hash: 167c9cf0dc71e92d
         <p class="ans-group-sub">Fragen, die ein Agent dem Compiler vor und nach einer Änderung stellt.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/impact/"><span class="n">22</span><span class="q">Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?</span><p><code>glyph_impact</code>: ein Urteil pro Stelle, aus einer festen Liste, mit Begründung, bevor du die Datei anfasst.</p></a>
-          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?</span><p><code>glyph_symbol</code>: die Varianten einer Union mit der Syntax, die jede erzeugt, in einem Aufruf. Elf Tools, jedes mit einem Verb von <code>glyph query</code>.</p></a>
+          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?</span><p><code>glyph_symbol</code>: die Varianten einer Union mit der Syntax, die jede erzeugt, in einem Aufruf. Zwölf Tools, jedes mit einem Verb von <code>glyph query</code>.</p></a>
           <a class="a-card" href="/answers/repair-protocol/"><span class="n">24</span><span class="q">Wenn der Build fehlschlägt, sagt der Compiler meinem Agenten, wie er es behebt?</span><p>Die Diagnose enthält das schuldige Symbol, die zulässigen Alternativen und was eine reparierende Änderung nicht kaputtmachen darf. <code>glyph fix</code> schreibt die Fixes, die der Compiler selbst entscheiden kann.</p></a>
           <a class="a-card" href="/answers/generated-docs/"><span class="n">25</span><span class="q">Ist die Dokumentation, die mein Agent liest, generiert oder von Hand geschrieben und veraltet?</span><p><code>glyph llms --json</code> gibt die Diagnosen, das Prelude, die Stdlib-Signaturen und das Tool-Handbuch aus den eigenen Tabellen des Compilers aus, und ein Gate schlägt fehl, wenn eine handgeschriebene Kopie davon abweicht.</p></a>
           <a class="a-card" href="/answers/banned-imports/"><span class="n">26</span><span class="q">Kann ich verhindern, dass ein Agent die rohe Bibliothek importiert, wenn wir einen Wrapper dafür haben?</span><p>Den Importpfad in <code>package.json</code> verbieten und den Ersatz nennen. Ein Import davon ist <code>E0115</code>, und die Hilfe verweist auf den Wrapper.</p></a>

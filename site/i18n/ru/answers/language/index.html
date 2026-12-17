@@ -1,7 +1,7 @@
 ---
 title: Это настоящий язык или игрушка с дырами? · Glyph
 description: Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.
-source_hash: 66278eaa4c8c6ac7
+source_hash: 561a54c36bd578d5
 prev: /answers/state/ | &larr; Назад | Как разделять изменяемое состояние между функциями?
 next: /answers/finance/ | Далее &rarr; | Можно ли доверить ему деньги и ввод, который я не контролирую?
 ---
@@ -497,9 +497,9 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Библиотека</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> индексирует единицы кода UTF-16, и <code>chars</code> или <code>char_at</code> не планируется</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> индексирует единицы кода UTF-16, и <code>chars</code> нет</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Со стороны библиотеки <code>string</code> индексирует единицы кода UTF-16, как всегда делали <code>len</code> и <code>split</code>, и это решено окончательно: <code>chars</code> или <code>char_at</code> нет и не планируется, потому что возвращённая половинка суррогатной пары выглядит как символ ровно до того момента, когда её выводят. Кодируйте через <code>encoding.hex_encode</code> и читайте по две шестнадцатеричные цифры.</p>
+                <p>Со стороны библиотеки <code>string</code> индексирует единицы кода UTF-16, как всегда делали <code>len</code> и <code>split</code>. <code>string.char_at</code> и <code>string.code_point_at</code> возвращают весь code point, который начинается с индекса, или <code>None</code>, если индекс попадает внутрь суррогатной пары. Поэтому ни один метод доступа не вернёт половину пары. Кодируйте через <code>encoding.hex_encode</code> и читайте по две шестнадцатеричные цифры.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> не даёт смещений; <code>fs.read_dir</code> сохраняет порядок ОС</span></span>

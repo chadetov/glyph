@@ -1,7 +1,7 @@
 ---
 title: O compilador diz ao meu agente como consertar? · Glyph
 description: Cada diagnóstico traz os tipos, o símbolo culpado e as alternativas válidas, e o glyph fix escreve os reparos que o compilador consegue decidir sozinho.
-source_hash: 3198dfa6c2e0c222
+source_hash: 681f141f27d292f0
 prev: /answers/ask-the-compiler/ | &larr; Anterior | Meu agente pode perguntar ao compilador o que é um símbolo antes de escrever código?
 next: /answers/generated-docs/ | Próxima &rarr; | A documentação que meu agente lê é gerada, ou escrita à mão e desatualizada?
 ---
@@ -165,7 +165,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Um código que o corpus não cobre volta com <code>counter_example: null</code> e uma frase dizendo que o corpus não tem caso para ele. O corpus afirma o que cobre e nada sobre o resto.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">o corpus inteiro, pelo glyph llms --negative</span></summary><div class="body">
         <p>
-          O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 102 casos em 46 dos 70 códigos e nomeia os 24 que não têm nenhum. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href="/answers/generated-docs/">uma página própria</a>.
+          O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 172 casos em 65 dos 97 códigos e nomeia os 32 que não têm nenhum. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href="/answers/generated-docs/">uma página própria</a>.
         </p>
       </div></details>
 

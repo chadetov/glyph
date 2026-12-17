@@ -1,7 +1,7 @@
 ---
 title: Editör, debug ve hata deneyimi nasıl? · Glyph
 description: Her editör için bir dil sunucusu, bir VS Code eklentisi, kararlı kodlu hata mesajları ve glyph --explain. Debug işlemini Glyph'in ürettiği okunabilir TypeScript üzerinde yaparsınız.
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; Önceki | Bir sarmalayıcımız varken bir ajanın ham kütüphaneyi içe aktarmasını engelleyebilir miyim?
 next: /answers/early-errors/ | Sonraki &rarr; | Glyph neden tsc'nin yakaladıklarını daha erken yakalıyor?
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | Sonraki &rarr; | Glyph neden tsc'nin yakaladıkla
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Her build, her <code>.ts</code> dosyasının yanında standart bir v3 source map üretir (Glyph kaynağı gömülü olarak); böylece bir debugger ya da map'leri zincirleyen bir bundler, <code>.glyph</code> satır numaralarınıza geri adımlar.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        <code>glyph run</code>'ın kendi çökme stack'i hâlâ <code>.ts</code> satırlarını yazdırır, çünkü <code>tsx</code> map'i kendi dönüşümü boyunca zincirlemez. O stack'i yeniden eşlemek sıradaki iş.
-      </p></div>
+      <p>
+        <code>glyph run</code> altında bir çökme de <code>.glyph</code> satır numaralarıyla bir stack yazdırır.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">Çalıştırmadan &ldquo;bu derleniyor mu?&rdquo; diye sormak<a class="ak-anchor" href="#checking-without-running" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | Sonraki &rarr; | Glyph neden tsc'nin yakaladıkla
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda olanlar</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bugün her istekte yeniden oluşturulan dosyalar arası indeksi önbelleğe almak (büyük ağaçlarda hız kazancı).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph run</code>'ın kendi çökme stack'ini yeniden eşlemek. <code>tsx</code> üretilen map'i kendi dönüşümü boyunca zincirlemediği için o stack hâlâ üretilen <code>.ts</code> dosyasını gösteriyor.</span></span></li>
           </ul>
         </section>
       </div>

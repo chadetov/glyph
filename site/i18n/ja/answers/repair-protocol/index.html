@@ -1,7 +1,7 @@
 ---
 title: コンパイラはエージェントに直し方を教えてくれるか？ · Glyph
 description: 各診断には、型、問題のシンボル、正しい代替案が含まれます。コンパイラが自力で決められる修正は glyph fix が書き込みます。
-source_hash: 3198dfa6c2e0c222
+source_hash: 681f141f27d292f0
 prev: /answers/ask-the-compiler/ | &larr; 前へ | エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？
 next: /answers/generated-docs/ | 次へ &rarr; | エージェントが読むドキュメントは生成されたものですか。それとも手書きで、内容が古くなっていますか。
 ---
@@ -165,7 +165,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>コーパスが扱っていないコードには、<code>counter_example: null</code> と、コーパスにそのケースがないことを述べる文が返ります。コーパスは扱っている範囲を主張し、それ以外については何も主張しません。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">glyph llms --negative で得られるコーパス全体</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> が渡すのはコードごとに 1 ケースです。コーパス全体も読めます。<code>glyph llms --negative E0200</code> はそのコードを出す誤ったプログラムをすべて、問い合わせのたびにコンパイルして表示します。<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を組にした 2 つ目のコーパスがあれば、それも並べて返します。コードを指定しなければ、70 個のコードのうち 46 個にわたる 102 ケースを一覧し、ケースのない 24 個の名前を挙げます。これを含め、コンパイラが自分自身について公開する内容は<a href="/answers/generated-docs/">専用のページ</a>にあります。
+          <code>glyph --explain</code> が渡すのはコードごとに 1 ケースです。コーパス全体も読めます。<code>glyph llms --negative E0200</code> はそのコードを出す誤ったプログラムをすべて、問い合わせのたびにコンパイルして表示します。<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を組にした 2 つ目のコーパスがあれば、それも並べて返します。コードを指定しなければ、97 個のコードのうち 65 個にわたる 172 ケースを一覧し、ケースのない 32 個の名前を挙げます。これを含め、コンパイラが自分自身について公開する内容は<a href="/answers/generated-docs/">専用のページ</a>にあります。
         </p>
       </div></details>
 

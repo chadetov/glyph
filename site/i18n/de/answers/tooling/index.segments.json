@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "de",
-  "source_hash": "85e7284a81c3934f",
+  "source_hash": "0cfea194a7761c1e",
   "segments": [
     {
       "id": "title",
@@ -239,10 +239,10 @@
       "tr": "Jeder Build liefert neben jeder <code>.ts</code> eine Standard-v3-Source-Map (mit eingebettetem Glyph-Quellcode), also führt ein Debugger oder ein Bundler, der Maps verkettet, zurück zu den Zeilennummern deiner <code>.glyph</code>."
     },
     {
-      "id": "h-c70409c8",
+      "id": "h-b18c0fbd",
       "kind": "html",
-      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "Der eigene Absturz-Stack von <code>glyph run</code> gibt weiterhin <code>.ts</code>-Zeilen aus, weil <code>tsx</code> die Map nicht durch seine Transformation verkettet. Diesen Stack umzurechnen kommt als Nächstes."
+      "en": "A crash under <code>glyph run</code> prints a stack with <code>.glyph</code> line numbers too.",
+      "tr": "Auch ein Absturz unter <code>glyph run</code> gibt einen Stack mit <code>.glyph</code>-Zeilennummern aus."
     },
     {
       "id": "h-9ee5583f",
@@ -441,12 +441,6 @@
       "kind": "html",
       "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
       "tr": "Den dateiübergreifenden Index cachen, der heute pro Anfrage neu aufgebaut wird (ein Geschwindigkeitsgewinn bei großen Bäumen)."
-    },
-    {
-      "id": "h-7b5f904b",
-      "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
-      "tr": "Den eigenen Absturz-Stack von <code>glyph run</code> umrechnen. <code>tsx</code> verkettet die erzeugte Map nicht durch seine Transformation, also nennt dieser Stack weiterhin die erzeugte <code>.ts</code>."
     }
   ]
 }

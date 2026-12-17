@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/repair-protocol/index.html",
   "locale": "pt-br",
-  "source_hash": "3198dfa6c2e0c222",
+  "source_hash": "681f141f27d292f0",
   "segments": [
     {
       "id": "title",
@@ -323,10 +323,10 @@
       "tr": "Detalhes <span class=\"hint\">o corpus inteiro, pelo glyph llms --negative</span>"
     },
     {
-      "id": "h-feb82068",
+      "id": "h-85bc713d",
       "kind": "html",
-      "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 102 casos em 46 dos 70 códigos e nomeia os 24 que não têm nenhum. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href=\"/answers/generated-docs/\">uma página própria</a>."
+      "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 172 cases over 65 of the 97 codes and names the 32 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
+      "tr": "O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 172 casos em 65 dos 97 códigos e nomeia os 32 que não têm nenhum. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href=\"/answers/generated-docs/\">uma página própria</a>."
     },
     {
       "id": "h-b55f380c",

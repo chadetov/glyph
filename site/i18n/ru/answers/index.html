@@ -1,7 +1,7 @@
 ---
 title: Ответы · что инженеры спрашивают о Glyph · Glyph
 description: Конкретные ответы на вопросы инженеров о Glyph: что мешает тихим поломкам, React и npm, почему не TypeScript с инструментами и отладка в продакшене.
-source_hash: 167c9cf0dc71e92d
+source_hash: 78b9ec0ecccf9427
 ---
       <header class="page-hero">
         <p class="eyebrow">Ответы</p>
@@ -65,7 +65,7 @@ source_hash: 167c9cf0dc71e92d
         <p class="ans-group-sub">Вопросы, которые агент задаёт компилятору до и после правки.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/impact/"><span class="n">22</span><span class="q">Может ли компилятор сказать, что сломает изменение, до того как я его сделаю?</span><p><code>glyph_impact</code>: один вердикт на каждое место из закрытого списка, с причиной, ещё до того, как вы тронете файл.</p></a>
-          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">Может ли агент спросить у компилятора, что такое символ, до того как писать код?</span><p><code>glyph_symbol</code>: варианты union с синтаксисом, который создаёт каждый, за один вызов. Одиннадцать инструментов, у каждого есть команда <code>glyph query</code>.</p></a>
+          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">Может ли агент спросить у компилятора, что такое символ, до того как писать код?</span><p><code>glyph_symbol</code>: варианты union с синтаксисом, который создаёт каждый, за один вызов. Двенадцать инструментов, у каждого есть команда <code>glyph query</code>.</p></a>
           <a class="a-card" href="/answers/repair-protocol/"><span class="n">24</span><span class="q">Когда сборка падает, говорит ли компилятор агенту, как её починить?</span><p>Диагностика содержит виновный символ, допустимые альтернативы и то, что исправляющая правка не должна сломать. <code>glyph fix</code> записывает те исправления, которые компилятор определяет сам.</p></a>
           <a class="a-card" href="/answers/generated-docs/"><span class="n">25</span><span class="q">Документация, которую читает агент, генерируется или пишется вручную и устаревает?</span><p><code>glyph llms --json</code> выдаёт диагностики, прелюдию, сигнатуры стандартной библиотеки и руководство по инструментам из собственных таблиц компилятора, а гейт падает, если рукописная копия с ними расходится.</p></a>
           <a class="a-card" href="/answers/banned-imports/"><span class="n">26</span><span class="q">Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?</span><p>Запретите путь импорта в <code>package.json</code> и укажите замену. Его импорт даёт <code>E0115</code>, а подсказка указывает на вашу обёртку.</p></a>

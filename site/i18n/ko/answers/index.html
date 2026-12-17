@@ -1,7 +1,7 @@
 ---
 title: 답변 · 엔지니어들이 Glyph에 대해 묻는 것 · Glyph
 description: 엔지니어들이 Glyph에 대해 묻는 질문에 대한 구체적인 답: 조용한 파손을 무엇이 막는지, React와 npm, 왜 도구를 갖춘 TypeScript가 아닌지, 프로덕션에서의 디버깅.
-source_hash: 167c9cf0dc71e92d
+source_hash: 78b9ec0ecccf9427
 ---
       <header class="page-hero">
         <p class="eyebrow">답변</p>
@@ -65,7 +65,7 @@ source_hash: 167c9cf0dc71e92d
         <p class="ans-group-sub">편집 전후에 에이전트가 컴파일러에게 묻는 질문.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/impact/"><span class="n">22</span><span class="q">변경하기 전에 그 변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?</span><p><code>glyph_impact</code>: 파일을 건드리기 전에, 정해진 목록에서 고른 판정을 위치마다 이유와 함께 하나씩.</p></a>
-          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">에이전트가 코드를 쓰기 전에 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요?</span><p><code>glyph_symbol</code>: 유니언의 variant와 각각을 생성하는 문법을 한 번의 호출로. 도구 열한 개, 각각 <code>glyph query</code> 동사가 있습니다.</p></a>
+          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">에이전트가 코드를 쓰기 전에 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요?</span><p><code>glyph_symbol</code>: 유니언의 variant와 각각을 생성하는 문법을 한 번의 호출로. 도구 열두 개, 각각 <code>glyph query</code> 동사가 있습니다.</p></a>
           <a class="a-card" href="/answers/repair-protocol/"><span class="n">24</span><span class="q">빌드가 실패하면 컴파일러가 에이전트에게 고치는 방법을 알려 주나요?</span><p>진단에는 문제가 된 심볼, 가능한 대안, 수정하는 편집이 깨뜨리면 안 되는 것이 담깁니다. 컴파일러가 스스로 결정할 수 있는 수정은 <code>glyph fix</code>가 직접 씁니다.</p></a>
           <a class="a-card" href="/answers/generated-docs/"><span class="n">25</span><span class="q">에이전트가 읽는 문서는 생성된 것인가요, 사람이 써서 낡은 것인가요?</span><p><code>glyph llms --json</code>은 진단, prelude, stdlib 시그니처, 도구 설명서를 컴파일러 자체 테이블에서 출력하고, 사람이 쓴 사본이 이와 다르면 게이트가 실패합니다.</p></a>
           <a class="a-card" href="/answers/banned-imports/"><span class="n">26</span><span class="q">래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?</span><p><code>package.json</code>에서 import 경로를 금지하고 대체할 모듈을 지정합니다. 그 경로를 가져오면 <code>E0115</code>이고, 도움말이 래퍼를 가리킵니다.</p></a>

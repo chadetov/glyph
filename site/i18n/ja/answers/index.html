@@ -1,7 +1,7 @@
 ---
 title: Q&A · エンジニアが Glyph について聞くこと · Glyph
 description: エンジニアが Glyph について聞くことへの具体的な回答です。気づかない破損を何が防ぐか、React と npm、ツールを揃えた TypeScript ではなぜ駄目か、本番でのデバッグについて。
-source_hash: 167c9cf0dc71e92d
+source_hash: 78b9ec0ecccf9427
 ---
       <header class="page-hero">
         <p class="eyebrow">Q&A</p>
@@ -65,7 +65,7 @@ source_hash: 167c9cf0dc71e92d
         <p class="ans-group-sub">エージェントが編集の前後にコンパイラに尋ねること。</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/impact/"><span class="n">22</span><span class="q">変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？</span><p><code>glyph_impact</code>：ファイルに触れる前に、箇所ごとに 1 つの判定を、決まった選択肢の中から理由付きで返します。</p></a>
-          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？</span><p><code>glyph_symbol</code>：ユニオンのバリアントと、それぞれを構築する構文を 1 回の呼び出しで返します。ツールは 11 個あり、それぞれに <code>glyph query</code> の動詞があります。</p></a>
+          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？</span><p><code>glyph_symbol</code>：ユニオンのバリアントと、それぞれを構築する構文を 1 回の呼び出しで返します。ツールは 12 個あり、それぞれに <code>glyph query</code> の動詞があります。</p></a>
           <a class="a-card" href="/answers/repair-protocol/"><span class="n">24</span><span class="q">ビルドが失敗したとき、コンパイラはエージェントに直し方を教えてくれるか？</span><p>診断には、問題のシンボル、正しい代替案、修正の編集が壊してはならないものが含まれます。コンパイラが自力で決められる修正は <code>glyph fix</code> が書き込みます。</p></a>
           <a class="a-card" href="/answers/generated-docs/"><span class="n">25</span><span class="q">エージェントが読むドキュメントは生成されたものですか。それとも手書きで、内容が古くなっていますか。</span><p><code>glyph llms --json</code> は、診断、prelude、標準ライブラリのシグネチャ、ツールのマニュアルをコンパイラ自身のテーブルから出力します。手書きのコピーが食い違えば、ゲートが失敗します。</p></a>
           <a class="a-card" href="/answers/banned-imports/"><span class="n">26</span><span class="q">ラッパーがあるのに、エージェントがライブラリを直接インポートするのを止められますか？</span><p><code>package.json</code> でインポートパスを禁止し、代わりに使うモジュールを指定します。そのインポートは <code>E0115</code> になり、ヘルプがラッパーを示します。</p></a>

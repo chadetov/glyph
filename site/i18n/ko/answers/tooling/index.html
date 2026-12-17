@@ -1,7 +1,7 @@
 ---
 title: 에디터, 디버깅, 오류 경험은 어떤가요? · Glyph
 description: 어떤 에디터에서나 쓸 수 있는 언어 서버, VS Code 확장, 고정된 코드를 가진 오류 메시지와 glyph --explain. 디버깅은 생성된 읽을 수 있는 TypeScript로 합니다.
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; 이전 | 래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?
 next: /answers/early-errors/ | 다음 &rarr; | Glyph는 왜 tsc가 잡는 것을 더 일찍 잡나요?
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | 다음 &rarr; | Glyph는 왜 tsc가 잡는 것을
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         모든 빌드는 각 <code>.ts</code> 옆에 표준 v3 소스 맵(Glyph 소스 포함)을 두므로, 맵을 따라가는 디버거나 번들러는 <code>.glyph</code> 줄 번호로 돌아갑니다.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        <code>glyph run</code> 자체의 충돌 스택은 여전히 <code>.ts</code> 줄을 출력합니다. <code>tsx</code>가 변환 과정에서 맵을 이어 주지 않기 때문입니다. 이 스택을 다시 매핑하는 것이 다음 작업입니다.
-      </p></div>
+      <p>
+        <code>glyph run</code>에서 충돌이 나도 스택에 <code>.glyph</code> 줄 번호가 출력됩니다.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">실행하지 않고 &ldquo;컴파일되나?&rdquo; 묻기<a class="ak-anchor" href="#checking-without-running" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | 다음 &rarr; | Glyph는 왜 tsc가 잡는 것을
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 앞으로 할 것</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">지금은 요청마다 다시 만드는 파일 간 인덱스를 캐시하는 것(큰 트리에서 속도 향상).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph run</code> 자체의 충돌 스택을 다시 매핑하는 것. <code>tsx</code>가 변환 과정에서 생성된 맵을 이어 주지 않으므로, 그 스택은 여전히 생성된 <code>.ts</code>를 가리킵니다.</span></span></li>
           </ul>
         </section>
       </div>

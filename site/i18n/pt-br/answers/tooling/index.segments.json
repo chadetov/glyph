@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "pt-br",
-  "source_hash": "85e7284a81c3934f",
+  "source_hash": "0cfea194a7761c1e",
   "segments": [
     {
       "id": "title",
@@ -239,10 +239,10 @@
       "tr": "Todo build gera um source map v3 padrão ao lado de cada <code>.ts</code> (com o código Glyph embutido), então um debugger ou um bundler que encadeia maps volta para os números de linha do seu <code>.glyph</code>."
     },
     {
-      "id": "h-c70409c8",
+      "id": "h-b18c0fbd",
       "kind": "html",
-      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "A stack de crash do próprio <code>glyph run</code> ainda imprime linhas do <code>.ts</code>, porque o <code>tsx</code> não encadeia o map pela transformação dele. Remapear essa stack é o próximo passo."
+      "en": "A crash under <code>glyph run</code> prints a stack with <code>.glyph</code> line numbers too.",
+      "tr": "Um crash sob <code>glyph run</code> também imprime uma stack com os números de linha do <code>.glyph</code>."
     },
     {
       "id": "h-9ee5583f",
@@ -441,12 +441,6 @@
       "kind": "html",
       "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
       "tr": "Guardar em cache o índice entre arquivos, que hoje é reconstruído a cada requisição (ganho de velocidade em árvores grandes)."
-    },
-    {
-      "id": "h-7b5f904b",
-      "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
-      "tr": "Remapear a stack de crash do próprio <code>glyph run</code>, já que o <code>tsx</code> não encadeia o map emitido pela transformação dele, então essa stack ainda aponta para o <code>.ts</code> emitido."
     }
   ]
 }

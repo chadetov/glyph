@@ -1,7 +1,7 @@
 ---
 title: Respuestas · lo que preguntan los ingenieros sobre Glyph · Glyph
 description: Respuestas concretas a lo que preguntan los ingenieros sobre Glyph: qué impide las roturas silenciosas, React y npm, por qué no TypeScript con herramientas y la depuración en producción.
-source_hash: 167c9cf0dc71e92d
+source_hash: 78b9ec0ecccf9427
 ---
       <header class="page-hero">
         <p class="eyebrow">Respuestas</p>
@@ -65,7 +65,7 @@ source_hash: 167c9cf0dc71e92d
         <p class="ans-group-sub">Preguntas que un agente le hace al compilador antes y después de una edición.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/impact/"><span class="n">22</span><span class="q">¿Puede el compilador decirme qué va a romper un cambio antes de hacerlo?</span><p><code>glyph_impact</code>: un veredicto por sitio, de una lista cerrada, con el motivo, antes de tocar el archivo.</p></a>
-          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">¿Puede mi agente preguntarle al compilador qué es un símbolo antes de escribir código?</span><p><code>glyph_symbol</code>: las variantes de una unión con la sintaxis que construye cada una, en una sola llamada. Once herramientas, cada una con un verbo de <code>glyph query</code>.</p></a>
+          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">¿Puede mi agente preguntarle al compilador qué es un símbolo antes de escribir código?</span><p><code>glyph_symbol</code>: las variantes de una unión con la sintaxis que construye cada una, en una sola llamada. Doce herramientas, cada una con un verbo de <code>glyph query</code>.</p></a>
           <a class="a-card" href="/answers/repair-protocol/"><span class="n">24</span><span class="q">Cuando el build falla, ¿el compilador le dice a mi agente cómo arreglarlo?</span><p>El diagnóstico lleva el símbolo culpable, las alternativas válidas y lo que una edición de reparación no debe romper. <code>glyph fix</code> escribe las que el compilador resuelve por su cuenta.</p></a>
           <a class="a-card" href="/answers/generated-docs/"><span class="n">25</span><span class="q">¿La documentación que lee mi agente se genera, o está escrita a mano y desactualizada?</span><p><code>glyph llms --json</code> emite los diagnósticos, el preludio, las firmas de la librería estándar y el manual de herramientas a partir de las propias tablas del compilador, y una comprobación falla cuando una copia escrita a mano no coincide.</p></a>
           <a class="a-card" href="/answers/banned-imports/"><span class="n">26</span><span class="q">¿Puedo impedir que un agente importe la librería directamente cuando tenemos un wrapper para ella?</span><p>Prohíbe la ruta de importación en <code>package.json</code> y nombra el reemplazo. Importarla es <code>E0115</code>, y la ayuda apunta a tu wrapper.</p></a>

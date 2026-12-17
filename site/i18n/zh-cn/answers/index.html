@@ -1,7 +1,7 @@
 ---
 title: 问答 · 工程师关于 Glyph 的常见问题 · Glyph
 description: 针对工程师关于 Glyph 的问题的具体回答：什么能防止悄无声息的破坏，React 和 npm，为什么不用配齐工具的 TypeScript，以及生产环境中的调试。
-source_hash: 167c9cf0dc71e92d
+source_hash: 78b9ec0ecccf9427
 ---
       <header class="page-hero">
         <p class="eyebrow">问答</p>
@@ -65,7 +65,7 @@ source_hash: 167c9cf0dc71e92d
         <p class="ans-group-sub">智能体在编辑前后向编译器提出的问题。</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/impact/"><span class="n">22</span><span class="q">编译器能在我改动之前告诉我改动会破坏什么吗？</span><p><code>glyph_impact</code>：在你动文件之前，为每个位置给出一个来自固定列表的结论，并附上原因。</p></a>
-          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">我的智能体能在写代码之前问编译器某个符号是什么吗？</span><p><code>glyph_symbol</code>：一次调用就能拿到联合类型的各个变体，以及构造每个变体的语法。共十一个工具，每个都有对应的 <code>glyph query</code> 子命令。</p></a>
+          <a class="a-card" href="/answers/ask-the-compiler/"><span class="n">23</span><span class="q">我的智能体能在写代码之前问编译器某个符号是什么吗？</span><p><code>glyph_symbol</code>：一次调用就能拿到联合类型的各个变体，以及构造每个变体的语法。共十二个工具，每个都有对应的 <code>glyph query</code> 子命令。</p></a>
           <a class="a-card" href="/answers/repair-protocol/"><span class="n">24</span><span class="q">构建失败时，编译器会告诉智能体怎么修吗？</span><p>诊断会带上出错的符号、合法的替代写法，以及修复性编辑不能破坏的东西。编译器能自行确定的修复，由 <code>glyph fix</code> 直接写入。</p></a>
           <a class="a-card" href="/answers/generated-docs/"><span class="n">25</span><span class="q">智能体读的文档是生成的，还是手写的、已经过时的？</span><p><code>glyph llms --json</code> 从编译器自己的表中输出诊断、prelude、标准库签名和工具手册，手写的副本与之不一致时检查会失败。</p></a>
           <a class="a-card" href="/answers/banned-imports/"><span class="n">26</span><span class="q">我们已经有封装了，能阻止智能体直接导入原始库吗？</span><p>在 <code>package.json</code> 中禁止该导入路径并指明替代模块。导入它会得到 <code>E0115</code>，帮助信息会指向你的封装。</p></a>

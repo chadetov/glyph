@@ -1,7 +1,7 @@
 ---
 title: Como é a experiência de editor, depuração e erros? · Glyph
 description: Um language server para qualquer editor, uma extensão para VS Code, mensagens de erro com códigos estáveis e glyph --explain. Você depura o TypeScript legível que ele emite.
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; Anterior | Posso impedir que um agente importe a biblioteca crua quando temos um wrapper para ela?
 next: /answers/early-errors/ | Próxima &rarr; | Por que o Glyph detecta o que o tsc detecta, só que antes?
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | Próxima &rarr; | Por que o Glyph detecta o que o
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Todo build gera um source map v3 padrão ao lado de cada <code>.ts</code> (com o código Glyph embutido), então um debugger ou um bundler que encadeia maps volta para os números de linha do seu <code>.glyph</code>.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        A stack de crash do próprio <code>glyph run</code> ainda imprime linhas do <code>.ts</code>, porque o <code>tsx</code> não encadeia o map pela transformação dele. Remapear essa stack é o próximo passo.
-      </p></div>
+      <p>
+        Um crash sob <code>glyph run</code> também imprime uma stack com os números de linha do <code>.glyph</code>.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">Perguntar &ldquo;isso compila?&rdquo; sem rodar<a class="ak-anchor" href="#checking-without-running" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | Próxima &rarr; | Por que o Glyph detecta o que o
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> A caminho</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Guardar em cache o índice entre arquivos, que hoje é reconstruído a cada requisição (ganho de velocidade em árvores grandes).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Remapear a stack de crash do próprio <code>glyph run</code>, já que o <code>tsx</code> não encadeia o map emitido pela transformação dele, então essa stack ainda aponta para o <code>.ts</code> emitido.</span></span></li>
           </ul>
         </section>
       </div>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "ja",
-  "source_hash": "66278eaa4c8c6ac7",
+  "source_hash": "561a54c36bd578d5",
   "segments": [
     {
       "id": "title",
@@ -1079,16 +1079,16 @@
       "tr": "ライブラリ"
     },
     {
-      "id": "h-0c73dd1c",
+      "id": "h-ac6894ca",
       "kind": "html",
-      "en": "<code>string</code> indexes UTF-16 code units, and no <code>chars</code> or <code>char_at</code> is planned",
-      "tr": "<code>string</code> は UTF-16 のコード単位でインデックスし、<code>chars</code> や <code>char_at</code> の予定はない"
+      "en": "<code>string</code> indexes UTF-16 code units, and there is no <code>chars</code>",
+      "tr": "<code>string</code> は UTF-16 のコード単位でインデックスし、<code>chars</code> はない"
     },
     {
-      "id": "h-556b463a",
+      "id": "h-f52ce9a3",
       "kind": "html",
-      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have, and that is settled: there is no <code>chars</code> or <code>char_at</code> and none is planned, because a returned surrogate half looks like a character right up to the point where it's written out. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
-      "tr": "ライブラリの側では、<code>string</code> は <code>len</code> や <code>split</code> が以前からそうであるように UTF-16 のコード単位でインデックスします。これは確定事項です。<code>chars</code> や <code>char_at</code> はなく、追加の予定もありません。返されたサロゲートペアの片割れは、書き出されるその瞬間まで文字のように見えるからです。<code>encoding.hex_encode</code> でエンコードし、16 進数を 2 桁ずつ読んでください。"
+      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
+      "tr": "ライブラリの側では、<code>string</code> は <code>len</code> や <code>split</code> が以前からそうであるように UTF-16 のコード単位でインデックスします。<code>string.char_at</code> と <code>string.code_point_at</code> は、あるインデックスから始まるコードポイント全体を返します。インデックスがサロゲートペアの途中にあるときは <code>None</code> を返します。そのため、ペアの片割れを返すアクセサはありません。<code>encoding.hex_encode</code> でエンコードし、16 進数を 2 桁ずつ読んでください。"
     },
     {
       "id": "h-fc1dae74",

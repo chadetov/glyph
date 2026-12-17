@@ -1,7 +1,7 @@
 ---
 title: 编辑器、调试和报错的体验如何？ · Glyph
 description: 适用于任何编辑器的语言服务器、一个 VS Code 扩展、带稳定错误码的报错以及 glyph --explain。调试时你面对的是它生成的可读 TypeScript。
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; 上一篇 | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 能发现的问题，而且更早？
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         每次构建都会在每个 <code>.ts</code> 旁边附上一个标准的 v3 source map（嵌入了 Glyph 源码），所以能串联 source map 的调试器或打包工具会定位回你的 <code>.glyph</code> 行号。
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        <code>glyph run</code> 自身的崩溃堆栈仍然打印 <code>.ts</code> 的行，因为 <code>tsx</code> 不会把 source map 串过它的转换。下一步就是重新映射这个堆栈。
-      </p></div>
+      <p>
+        在 <code>glyph run</code> 下崩溃时，打印的堆栈同样带有 <code>.glyph</code> 的行号。
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">不运行就问&ldquo;这能编译吗？&rdquo;<a class="ak-anchor" href="#checking-without-running" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 正在进行</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">缓存跨文件索引，它现在每次请求都会重建（在大型目录树上能提速）。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">重新映射 <code>glyph run</code> 自身的崩溃堆栈：由于 <code>tsx</code> 不会把生成的 source map 串过它的转换，这个堆栈仍然指向生成的 <code>.ts</code>。</span></span></li>
           </ul>
         </section>
       </div>

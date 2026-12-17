@@ -3299,6 +3299,9 @@ impl Assigner<'_> {
                     }
                     self.judge_literal_fields(&l.value, &ty, false);
                 }
+                if l.ty.is_none() && !ty.is_unknown() {
+                    self.tm.insert_let_binding(l.span, ty.clone());
+                }
                 if l.ty.is_some() || !ty.is_unknown() {
                     self.local_tys.insert(l.span.start, ty);
                 }

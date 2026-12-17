@@ -2275,25 +2275,17 @@ impl Analysis {
             match stmt {
                 glyph_ast::Stmt::Let(l) if l.ty.is_none() => match &l.binding {
                     glyph_ast::LetBinding::Name(name) => {
-                        let vs = l.value.span();
-                        if let Some(ty) = self.type_of_exact(vs) {
+                        // The type the binding has, after every widening
+                        // rule (`let xs = [1, 2]` is `Array<number>`, `let s =
+                        // "a"` is `string`), the one each read of the name is
+                        // checked against; the initializer's own type when
+                        // the checker recorded none.
+                        let ty = match self.type_map().let_binding(l.span) {
+                            Some(t) => hint_text(t),
+                            None => self.type_of_exact(l.value.span()),
+                        };
+                        if let Some(ty) = ty {
                             if let Some(pos) = let_name_end(text, l, name) {
-                                // A written `int` literal widens to `number`
-                                // at the `let` (record 254), so the hint is
-                                // the binding's type, which hover on the
-                                // name answers, not the literal's.
-                                let ty = match ty.as_str() {
-                                    "int" => hover_at(
-                                        self.module(),
-                                        self.resolution(),
-                                        &self.prelude,
-                                        self.type_map(),
-                                        text,
-                                        pos - name.as_ref().len(),
-                                    )
-                                    .unwrap_or(ty),
-                                    _ => ty,
-                                };
                                 out.push((pos, format!(": {ty}")));
                             }
                         }
@@ -2321,14 +2313,7 @@ impl Analysis {
     fn type_of_exact(&self, span: glyph_ast::Span) -> Option<String> {
         for (sp, ty) in self.type_map().iter() {
             if sp.start == span.start && sp.end == span.end {
-                // A pending value (D51) is labeled in words without the
-                // backticks its hover and diagnostics quote it with, so the
-                // hint does not read as a misquoted type.
-                let d = match ty {
-                    Ty::Pending(inner) => format!("pending {}", display_ty(inner)),
-                    other => display_ty(other),
-                };
-                if d != "?" && d != "unknown" && !d.is_empty() {
+                if let Some(d) = hint_text(ty) {
                     return Some(d);
                 }
             }
@@ -2462,6 +2447,18 @@ impl Analysis {
 /// children.
 /// The byte offset just after a `let` binding's name, where an inlay type hint
 /// sits. Locates the name in the source between `let` and the initializer.
+/// A type as an inlay hint shows it, or `None` for one not worth showing.
+/// A pending value (D51) is labeled in words without the backticks its hover
+/// and diagnostics quote it with, so the hint does not read as a misquoted
+/// type. An un-inferred (`?`) or `unknown` type is skipped.
+fn hint_text(ty: &Ty) -> Option<String> {
+    let d = match ty {
+        Ty::Pending(inner) => format!("pending {}", display_ty(inner)),
+        other => display_ty(other),
+    };
+    (d != "?" && d != "unknown" && !d.is_empty()).then_some(d)
+}
+
 fn let_name_end(text: &str, l: &glyph_ast::LetStmt, name: &glyph_ast::Ident) -> Option<usize> {
     let start = l.span.start as usize;
     let vs = l.value.span().start as usize;

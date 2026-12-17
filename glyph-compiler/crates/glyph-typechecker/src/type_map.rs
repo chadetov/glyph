@@ -55,6 +55,11 @@ pub struct TypeMap {
     /// already walks every body in its return frame, judges whether the body
     /// can end without that value (E0266, G424).
     declared_returns: HashMap<(u32, u32), Ty>,
+    /// The type an unannotated `let` binds its name to, keyed by the `let`
+    /// statement's span: the initializer's type after every widening rule
+    /// (D92, D98, record 254), which is what each read of the name is checked
+    /// against and what an inlay hint shows.
+    let_bindings: HashMap<(u32, u32), Ty>,
 }
 
 impl TypeMap {
@@ -121,6 +126,17 @@ impl TypeMap {
 
     /// The return the callable whose body is at `span` declares, when it
     /// writes one (or is a component).
+    /// Record the type an unannotated `let` at `span` binds its name to.
+    pub fn insert_let_binding(&mut self, span: Span, ty: Ty) {
+        self.let_bindings.insert((span.start, span.end), ty);
+    }
+
+    /// The type the unannotated `let` at `span` binds its name to, if the
+    /// checker decided one.
+    pub fn let_binding(&self, span: Span) -> Option<&Ty> {
+        self.let_bindings.get(&(span.start, span.end))
+    }
+
     pub fn declared_return(&self, span: Span) -> Option<&Ty> {
         self.declared_returns.get(&(span.start, span.end))
     }

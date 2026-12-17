@@ -2738,6 +2738,17 @@ mod tests {
         assert_eq!(&text[..*offset], "module m\nfn f() -> number {\n  let x");
     }
 
+    /// A `let` hint is the type the binding has, the one each read of the name
+    /// is checked against (record 255): an `int` literal inside an array or
+    /// a record widens to `number`, and a string literal to `string`.
+    #[test]
+    fn inlay_hints_show_the_bindings_widened_type() {
+        let text = "module m\nfn f() -> number {\n  let xs = [1, 2]\n  let r = { n: 2, }\n  let s = \"a\"\n  let i = 0\n  return 1\n}\n";
+        let a = analysis::analyze_full(text).expect("analyze");
+        let labels: Vec<String> = a.inlay_type_hints(text).into_iter().map(|(_, l)| l).collect();
+        assert_eq!(labels, vec![": Array<number>", ": { n: number }", ": string", ": number"]);
+    }
+
     /// D51: a pending binding's hint is `: pending number`, in words, not the
     /// backticked form hover and diagnostics quote.
     #[test]

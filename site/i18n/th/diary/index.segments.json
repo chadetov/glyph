@@ -1,0 +1,50 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/index.html",
+  "locale": "th",
+  "source_hash": "1184def4e3b94387",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Diary · how Glyph's design decisions were made · Glyph",
+      "tr": "บันทึก · การตัดสินใจด้านการออกแบบของ Glyph เกิดขึ้นอย่างไร · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "One post per design decision in Glyph, written for TypeScript engineers: the TypeScript behavior it starts from, the options, what was rejected and why, and what it cost.",
+      "tr": "หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบของ Glyph สำหรับวิศวกร TypeScript: พฤติกรรมของ TypeScript ที่เป็นจุดเริ่ม ทางเลือก สิ่งที่ถูกปฏิเสธและเหตุผล และต้นทุน"
+    },
+    {
+      "id": "h-bc64125d",
+      "kind": "html",
+      "en": "Diary",
+      "tr": "บันทึก"
+    },
+    {
+      "id": "h-c1202c9b",
+      "kind": "html",
+      "en": "How the decisions <span class=\"accent\">were made</span>.",
+      "tr": "การตัดสินใจ<span class=\"accent\">เกิดขึ้นอย่างไร</span>"
+    },
+    {
+      "id": "h-d28ce7bf",
+      "kind": "html",
+      "en": "Each post follows one decision from the TypeScript behavior it starts from to what shipped: the options we had, the one we turned down and why, whether it broke anyone's build, and what is still open. A post can span several releases; it says which ones. You don't need to know Glyph to read them.",
+      "tr": "แต่ละโพสต์ติดตามการตัดสินใจหนึ่งเรื่อง ตั้งแต่พฤติกรรมของ TypeScript ที่เป็นจุดเริ่มจนถึงสิ่งที่ปล่อยออกไป: ทางเลือกที่เรามี ทางที่เราปฏิเสธและเหตุผล มันทำให้ build ของใครพังหรือไม่ และอะไรที่ยังเปิดอยู่ โพสต์หนึ่งอาจครอบคลุมหลายรุ่น และระบุว่ารุ่นไหนบ้าง ไม่ต้องรู้จัก Glyph ก็อ่านได้"
+    },
+    {
+      "id": "h-64fc284e",
+      "kind": "html",
+      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "บันทึกทีละรุ่นอยู่ที่<a href=\"/versions/\">เวอร์ชัน</a> โพสต์ทั้งหมดมีใน<a href=\"/diary/feed.xml\">ฟีด Atom</a> ด้วย"
+    },
+    {
+      "id": "h-89a55f4d",
+      "kind": "html",
+      "en": "Posts, newest first",
+      "tr": "โพสต์ ใหม่สุดก่อน"
+    }
+  ]
+}

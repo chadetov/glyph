@@ -1,0 +1,302 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "maintainers/index.html",
+  "locale": "th",
+  "source_hash": "6eae48f8bb3362f6",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Who maintains Glyph: governance and security · Glyph",
+      "tr": "ใครดูแล Glyph: การกำกับดูแลและความปลอดภัย · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Who maintains Glyph, what happens if the lead steps away, how decisions are made, how to report a security issue, and how releases and deprecations work.",
+      "tr": "ใครดูแล Glyph จะเกิดอะไรขึ้นถ้าผู้นำโปรเจกต์ถอยออกไป การตัดสินใจเกิดขึ้นอย่างไร วิธีรายงานปัญหาความปลอดภัย และการออกรุ่นกับการเลิกใช้ทำงานอย่างไร"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "ไปต่อที่ไหน"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "แนะนำ"
+    },
+    {
+      "id": "ns./teams/.title",
+      "kind": "ns.title",
+      "en": "For teams",
+      "tr": "สำหรับทีม"
+    },
+    {
+      "id": "ns./teams/.desc",
+      "kind": "ns.desc",
+      "en": "What the compiler guarantees, what adopting it costs, and how you get out.",
+      "tr": "คอมไพเลอร์รับประกันอะไร การนำไปใช้มีต้นทุนเท่าไร และจะออกจากมันอย่างไร"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Read it",
+      "tr": "อ่าน"
+    },
+    {
+      "id": "ns./contribute/.title",
+      "kind": "ns.title",
+      "en": "Contribute",
+      "tr": "ร่วมพัฒนา"
+    },
+    {
+      "id": "ns./contribute/.desc",
+      "kind": "ns.desc",
+      "en": "How the compiler is built, and how issues and pull requests work.",
+      "tr": "คอมไพเลอร์สร้างขึ้นอย่างไร และ issue กับ pull request ทำงานอย่างไร"
+    },
+    {
+      "id": "ns./versions/.title",
+      "kind": "ns.title",
+      "en": "Release notes",
+      "tr": "บันทึกรุ่น"
+    },
+    {
+      "id": "ns./versions/.desc",
+      "kind": "ns.desc",
+      "en": "Every release, with the Breaking ones marked.",
+      "tr": "ทุกรุ่น โดยระบุรุ่นที่เป็น Breaking"
+    },
+    {
+      "id": "h-01ff0f89",
+      "kind": "html",
+      "en": "Who maintains it",
+      "tr": "ใครดูแล"
+    },
+    {
+      "id": "h-c6dc0740",
+      "kind": "html",
+      "en": "Who maintains Glyph, and what happens if they stop",
+      "tr": "ใครดูแล Glyph และจะเกิดอะไรขึ้นถ้าเขาหยุด"
+    },
+    {
+      "id": "h-cceb46a8",
+      "kind": "html",
+      "en": "One person maintains Glyph today: the project lead, who handles the language design, the compiler and the releases. If the project stopped, the TypeScript your builds emitted would keep compiling with <code>tsc</code> and no Glyph dependency, and the MIT or Apache-2.0 licence lets anyone fork it.",
+      "tr": "ตอนนี้มีคนเดียวที่ดูแล Glyph คือผู้นำโปรเจกต์ ซึ่งรับผิดชอบการออกแบบภาษา คอมไพเลอร์ และการออกรุ่น ถ้าโปรเจกต์หยุด TypeScript ที่ build ของคุณ emit ไว้จะยังคอมไพล์ด้วย <code>tsc</code> ได้โดยไม่ต้องพึ่ง Glyph และสัญญาอนุญาต MIT หรือ Apache-2.0 ให้ใครก็ fork ได้"
+    },
+    {
+      "id": "h-57a69bb3",
+      "kind": "html",
+      "en": "Maintainer",
+      "tr": "ผู้ดูแล"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "ด้าน"
+    },
+    {
+      "id": "h-f911e414",
+      "kind": "html",
+      "en": "GitHub",
+      "tr": "GitHub"
+    },
+    {
+      "id": "h-45532041",
+      "kind": "html",
+      "en": "Project lead",
+      "tr": "ผู้นำโปรเจกต์"
+    },
+    {
+      "id": "h-afa4258b",
+      "kind": "html",
+      "en": "Language design, compiler, releases",
+      "tr": "การออกแบบภาษา คอมไพเลอร์ การออกรุ่น"
+    },
+    {
+      "id": "h-7ec4768c",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov\">@chadetov</a>",
+      "tr": "<a href=\"https://github.com/chadetov\">@chadetov</a>"
+    },
+    {
+      "id": "h-cb90af29",
+      "kind": "html",
+      "en": "That table is <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, and this page says what it and the other project documents commit to. Maintainers review and merge pull requests, triage issues, shepherd RFCs, cut releases and uphold the <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Code of Conduct</a>.",
+      "tr": "ตารางนั้นคือ <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> และหน้านี้บอกว่ามันและเอกสารอื่นของโปรเจกต์ให้คำมั่นอะไรไว้ ผู้ดูแลรีวิวและ merge pull request คัดแยก issue ดูแล RFC ออกรุ่น และรักษา<a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">จรรยาบรรณ</a>"
+    },
+    {
+      "id": "h-07b012fa",
+      "kind": "html",
+      "en": "The bus factor",
+      "tr": "Bus factor"
+    },
+    {
+      "id": "h-c4a9d658",
+      "kind": "html",
+      "en": "The bus factor is one. Growing the maintainer list is a stated goal, but it has not happened yet. Three things limit what a stalled project would cost you:",
+      "tr": "Bus factor เท่ากับหนึ่ง การเพิ่มผู้ดูแลเป็นเป้าหมายที่ประกาศไว้ แต่ยังไม่เกิดขึ้น มีสามอย่างที่จำกัดต้นทุนที่คุณจะเสียถ้าโปรเจกต์หยุดชะงัก:"
+    },
+    {
+      "id": "h-4228b514",
+      "kind": "html",
+      "en": "The output is yours. <code>glyph build</code> writes plain TypeScript that passes <code>tsc --strict</code>, and you commit it. Without Glyph, your code keeps building with <code>tsc</code>.",
+      "tr": "ผลลัพธ์เป็นของคุณ <code>glyph build</code> เขียน TypeScript ธรรมดาที่ผ่าน <code>tsc --strict</code> และคุณ commit มันไว้ ถ้าไม่มี Glyph โค้ดของคุณก็ยัง build ด้วย <code>tsc</code> ได้"
+    },
+    {
+      "id": "h-d4fc547b",
+      "kind": "html",
+      "en": "The licence is MIT or Apache-2.0, at your option, so anyone can fork the compiler and continue it.",
+      "tr": "สัญญาอนุญาตคือ MIT หรือ Apache-2.0 ตามที่คุณเลือก ใครก็ fork คอมไพเลอร์และพัฒนาต่อได้"
+    },
+    {
+      "id": "h-bf5a78c0",
+      "kind": "html",
+      "en": "<code>glyph init</code> pins the compiler to an exact version, and published npm versions are never yanked, so a build you have today keeps the compiler it was tested with.",
+      "tr": "<code>glyph init</code> ตรึงคอมไพเลอร์ไว้ที่เวอร์ชันที่แน่นอน และเวอร์ชันที่เผยแพร่บน npm ไม่ถูก yank build ที่คุณมีวันนี้จึงใช้คอมไพเลอร์ตัวเดิมที่ทดสอบไว้"
+    },
+    {
+      "id": "h-755ccd79",
+      "kind": "html",
+      "en": "If the lead steps away",
+      "tr": "ถ้าผู้นำโปรเจกต์ถอยออกไป"
+    },
+    {
+      "id": "h-f665ce30",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> treats the repository, the <code>glyphlang.io</code> domain and the npm org as project assets rather than personal ones. Today one maintainer holds access to all three, and adding a second maintainer with access is the first step of the succession plan. Once there is more than one maintainer, the others choose a new lead by majority vote if the lead becomes unavailable. Until then, continuity rests on the emitted TypeScript, the licence, and the fact that published npm versions are never removed.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> ถือว่า repository, โดเมน <code>glyphlang.io</code> และ npm org เป็นทรัพย์สินของโปรเจกต์ ไม่ใช่ของส่วนตัว ตอนนี้ผู้ดูแลคนเดียวถือสิทธิ์เข้าถึงทั้งสามอย่าง และการเพิ่มผู้ดูแลคนที่สองที่มีสิทธิ์เข้าถึงเป็นขั้นแรกของแผนสืบทอด เมื่อมีผู้ดูแลมากกว่าหนึ่งคน ถ้าผู้นำไม่สามารถทำหน้าที่ได้ คนอื่นจะเลือกผู้นำใหม่ด้วยเสียงข้างมาก ก่อนถึงตอนนั้น ความต่อเนื่องขึ้นอยู่กับ TypeScript ที่ emit ไว้ สัญญาอนุญาต และการที่เวอร์ชันที่เผยแพร่บน npm ไม่ถูกลบ"
+    },
+    {
+      "id": "h-4b96a19f",
+      "kind": "html",
+      "en": "Maintainers are added by invitation from the existing ones, on a record of good contributions and reviews and agreement with the project's direction. There is no quota. If you have been contributing and want to help maintain it, open a thread in <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>.",
+      "tr": "ผู้ดูแลใหม่ได้รับเชิญจากผู้ดูแลเดิม โดยดูจากประวัติการมีส่วนร่วมและการรีวิวที่ดี และการเห็นด้วยกับทิศทางของโปรเจกต์ ไม่มีโควตา ถ้าคุณมีส่วนร่วมอยู่และอยากช่วยดูแล เปิดเธรดใน <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>"
+    },
+    {
+      "id": "h-8ce529e1",
+      "kind": "html",
+      "en": "How decisions are made",
+      "tr": "การตัดสินใจเกิดขึ้นอย่างไร"
+    },
+    {
+      "id": "h-1a0bfee0",
+      "kind": "html",
+      "en": "The model is a project lead with the final say on language design and direction, and review, triage and merging shared among the maintainers. The stated intent is to move toward a steering council as the contributor base grows.",
+      "tr": "รูปแบบคือมีผู้นำโปรเจกต์ที่ตัดสินขั้นสุดท้ายเรื่องการออกแบบภาษาและทิศทาง ส่วนการรีวิว การคัดแยก และการ merge แบ่งกันระหว่างผู้ดูแล เจตนาที่ประกาศไว้คือขยับไปสู่ steering council เมื่อผู้ร่วมพัฒนามีมากขึ้น"
+    },
+    {
+      "id": "h-24283d00",
+      "kind": "html",
+      "en": "Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request review. Three CI checks must pass before anything merges: version consistency, the test suite with the examples type-checked, and the site's links, HTML and sub-nav. Reviews are not required. GitHub does not let authors approve their own pull requests, so with one maintainer a required review would block every merge or need an admin bypass. That is the first setting to revisit when a second maintainer arrives.",
+      "tr": "การแก้บั๊ก เอกสาร diagnostic ตัวอย่าง และเครื่องมือ ผ่านการรีวิว pull request ตามปกติ CI ต้องผ่านสามการตรวจก่อน merge: ความสอดคล้องของเวอร์ชัน ชุดเทสพร้อมการตรวจชนิดของตัวอย่าง และลิงก์ HTML และ sub-nav ของเว็บไซต์ การรีวิวไม่ได้บังคับ GitHub ไม่ให้ผู้เขียน approve pull request ของตัวเอง เมื่อมีผู้ดูแลคนเดียว การบังคับรีวิวจะบล็อกทุกการ merge หรือต้องใช้ admin bypass นี่คือการตั้งค่าแรกที่จะกลับมาดูเมื่อมีผู้ดูแลคนที่สอง"
+    },
+    {
+      "id": "h-35269639",
+      "kind": "html",
+      "en": "A change to the language's syntax or semantics goes through the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC process</a>: a written proposal, public discussion, and a maintainer decision recorded on the RFC. The <a href=\"/design/\">four pillars</a> are the criteria, and \"the constraint is the point\" is a valid reason to decline. A proposal that reopens the abandoned, annotation-heavy direction starts from a presumption of no.",
+      "tr": "การเปลี่ยน syntax หรือ semantics ของภาษาต้องผ่าน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">กระบวนการ RFC</a>: ข้อเสนอที่เขียนไว้ การอภิปรายแบบเปิด และการตัดสินของผู้ดูแลที่บันทึกไว้ใน RFC <a href=\"/design/\">สี่เสาหลัก</a>คือเกณฑ์ และ \"ข้อจำกัดคือจุดประสงค์\" เป็นเหตุผลที่ใช้ปฏิเสธได้ ข้อเสนอที่รื้อทิศทางแบบเน้น annotation ที่ถูกทิ้งไปแล้วขึ้นมาใหม่ เริ่มจากการถือว่าคำตอบคือไม่"
+    },
+    {
+      "id": "h-8116a2ff",
+      "kind": "html",
+      "en": "When maintainers disagree, the proposal stays open for at least a week so every objection is answered in writing. If there is still no consensus, the lead decides and records the reasoning on the issue or RFC. A contested language change defaults to not shipping, because reversing a released syntax decision is expensive.",
+      "tr": "เมื่อผู้ดูแลเห็นไม่ตรงกัน ข้อเสนอจะเปิดไว้อย่างน้อยหนึ่งสัปดาห์ เพื่อให้ทุกข้อคัดค้านได้รับคำตอบเป็นลายลักษณ์อักษร ถ้ายังไม่ได้ข้อสรุป ผู้นำจะตัดสินและบันทึกเหตุผลไว้ใน issue หรือ RFC การเปลี่ยนภาษาที่มีข้อโต้แย้งจะไม่ถูกปล่อยออกโดยปริยาย เพราะการกลับคำตัดสินเรื่อง syntax ที่ปล่อยไปแล้วมีต้นทุนสูง"
+    },
+    {
+      "id": "h-eab62bcf",
+      "kind": "html",
+      "en": "A change to the governance document is itself an RFC, and its history is in the repository.",
+      "tr": "การเปลี่ยนเอกสารการกำกับดูแลก็เป็น RFC เช่นกัน และประวัติของมันอยู่ใน repository"
+    },
+    {
+      "id": "h-eeb107fe",
+      "kind": "html",
+      "en": "Reporting a security issue",
+      "tr": "การรายงานปัญหาความปลอดภัย"
+    },
+    {
+      "id": "h-d1c8dbf5",
+      "kind": "html",
+      "en": "Report it privately, through a <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a> on the repository, or by email to <code>security@glyphlang.io</code> with a description, the affected version and a reproducer if you have one. Please don't open a public issue until it has been triaged and a fix is available.",
+      "tr": "รายงานแบบส่วนตัว ผ่าน<a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a>บน repository หรือทางอีเมลที่ <code>security@glyphlang.io</code> พร้อมคำอธิบาย เวอร์ชันที่ได้รับผลกระทบ และวิธีทำซ้ำถ้ามี กรุณาอย่าเปิด issue สาธารณะจนกว่าจะคัดแยกแล้วและมีการแก้ไข"
+    },
+    {
+      "id": "h-b3e57a84",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promises an acknowledgement within a few days and an assessment of severity and affected versions. A fix is released as promptly as the severity warrants and named in the <a href=\"/versions/\">release notes</a>. You get credit in the advisory unless you would rather stay anonymous.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> สัญญาว่าจะตอบรับภายในไม่กี่วัน และประเมินความรุนแรงกับเวอร์ชันที่ได้รับผลกระทบ การแก้ไขออกเร็วตามระดับความรุนแรง และระบุไว้ใน<a href=\"/versions/\">บันทึกรุ่น</a> คุณได้รับเครดิตใน advisory เว้นแต่อยากไม่เปิดเผยชื่อ"
+    },
+    {
+      "id": "h-85d00af1",
+      "kind": "html",
+      "en": "In scope: the compiler and CLI (<code>@glyphlang/glyph</code> and its platform packages), the bundled standard-library runtime, <code>glyph gen</code>, and any way Glyph could emit unsafe TypeScript or run untrusted input during a build. Out of scope: vulnerabilities in npm packages you install yourself, which go upstream, and issues that need an already compromised developer machine. Published npm packages carry provenance attestations, and CI fails when the Cargo version and the npm package versions disagree.",
+      "tr": "อยู่ในขอบเขต: คอมไพเลอร์และ CLI (<code>@glyphlang/glyph</code> และ package ของแต่ละแพลตฟอร์ม) runtime ของ standard library ที่มาด้วยกัน <code>glyph gen</code> และทุกช่องทางที่ Glyph อาจ emit TypeScript ที่ไม่ปลอดภัยหรือรัน input ที่ไม่น่าเชื่อถือระหว่าง build อยู่นอกขอบเขต: ช่องโหว่ใน npm package ที่คุณติดตั้งเอง ซึ่งต้องรายงานไปยังต้นทาง และปัญหาที่ต้องอาศัยเครื่องของนักพัฒนาที่ถูกเจาะแล้ว npm package ที่เผยแพร่มี provenance attestation และ CI ล้มเหลวเมื่อเวอร์ชันใน Cargo กับเวอร์ชันของ npm package ไม่ตรงกัน"
+    },
+    {
+      "id": "h-c5371647",
+      "kind": "html",
+      "en": "Release cadence",
+      "tr": "จังหวะการออกรุ่น"
+    },
+    {
+      "id": "h-e9c92a45",
+      "kind": "html",
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "รุ่นใหม่ออกเมื่องานเสร็จ และสาย 0.1.x เดินเร็ว การเพิ่ม minor (0.2.0, 0.3.0) หมายถึงถึงหลักไมล์หนึ่งแล้ว ทุกรุ่นเป็น git tag <code>v*</code> ที่สั่ง publish workflow เวอร์ชันบน npm กับซอร์สที่ติด tag จึงตรงกันเสมอ รุ่นหนึ่งถูกระบุเป็น Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนหน้ายอมรับ <a href=\"/teams/\">หน้าสำหรับทีม</a>บอกว่าในทางปฏิบัติหมายถึงอะไร และ<a href=\"/versions/\">บันทึกรุ่น</a>แสดงทุกเวอร์ชัน"
+    },
+    {
+      "id": "h-5acfe848",
+      "kind": "html",
+      "en": "Deprecation policy",
+      "tr": "นโยบายการเลิกใช้"
+    },
+    {
+      "id": "h-cc9b4fee",
+      "kind": "html",
+      "en": "When a construct or a standard-library name is going away:",
+      "tr": "เมื่อ construct หรือชื่อใน standard library กำลังจะถูกเอาออก:"
+    },
+    {
+      "id": "h-0bfea5d7",
+      "kind": "html",
+      "en": "A release marks it deprecated with a warning that names the replacement, and the release notes say so.",
+      "tr": "รุ่นหนึ่งระบุว่ามันถูก deprecate ด้วยคำเตือนที่ระบุตัวแทน และบันทึกรุ่นบอกไว้"
+    },
+    {
+      "id": "h-ea2e969b",
+      "kind": "html",
+      "en": "It keeps working for at least one more 0.1.x release after the warning first appears, so you can upgrade first and fix the warning afterwards.",
+      "tr": "มันยังใช้ได้อย่างน้อยอีกหนึ่งรุ่นในสาย 0.1.x หลังคำเตือนปรากฏครั้งแรก คุณจึงอัปเกรดก่อนแล้วค่อยแก้คำเตือนทีหลังได้"
+    },
+    {
+      "id": "h-0b4e37e5",
+      "kind": "html",
+      "en": "Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the rewrite.",
+      "tr": "ถ้าการย้ายทำได้แบบกลไก <code>glyph fmt</code> หรือ codemod จะเขียนใหม่ให้"
+    },
+    {
+      "id": "h-7623b119",
+      "kind": "html",
+      "en": "The policy covers names being removed. It does not cover new diagnostics: before 1.0 a release may reject code that compiled before, with no deprecation window, because catching a latent bug is usually the point of the change. After 1.0 the windows lengthen, and a breaking language change needs a major version. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> has the full pre-1.0 policy.",
+      "tr": "นโยบายนี้ครอบคลุมชื่อที่ถูกเอาออก ไม่ครอบคลุม diagnostic ใหม่: ก่อน 1.0 รุ่นหนึ่งอาจปฏิเสธโค้ดที่เคยคอมไพล์ผ่านโดยไม่มีช่วงเลิกใช้ เพราะการจับบั๊กที่ซ่อนอยู่มักเป็นจุดประสงค์ของการเปลี่ยนนั้น หลัง 1.0 ช่วงเวลาจะยาวขึ้น และการเปลี่ยนภาษาที่ breaking ต้องใช้ major version <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> มีนโยบายก่อน 1.0 ฉบับเต็ม"
+    },
+    {
+      "id": "h-0932a559",
+      "kind": "html",
+      "en": "Who uses it",
+      "tr": "ใครใช้บ้าง"
+    },
+    {
+      "id": "h-7d41a031",
+      "kind": "html",
+      "en": "No company or production deployment is documented, and there are no case studies yet. Two applications by authors with no connection to the project have been read and recorded in the repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, a tic-tac-toe game whose engine, HTTP server and terminal client are Glyph, and <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, a React Kanban board whose domain core is 292 lines of Glyph imported by hand-written TSX under Vite. What each one found is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap log</a>.",
+      "tr": "ยังไม่มีบริษัทหรือการใช้งานจริงใน production ที่บันทึกไว้ และยังไม่มี case study มีสองแอปพลิเคชันจากผู้เขียนที่ไม่เกี่ยวข้องกับโปรเจกต์ที่ถูกอ่านและบันทึกไว้ใน repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a> เกม tic-tac-toe ที่ engine, HTTP server และ terminal client เป็น Glyph และ <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a> บอร์ด Kanban บน React ซึ่ง domain core เป็น Glyph 292 บรรทัด ที่ถูก import โดย TSX ที่เขียนด้วยมือภายใต้ Vite สิ่งที่แต่ละแอปพบอยู่ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">บันทึก gap</a>"
+    }
+  ]
+}

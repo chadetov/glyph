@@ -1,0 +1,224 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/banned-imports/index.html",
+  "locale": "th",
+  "source_hash": "a03902e981f8194c",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Can I stop an agent importing the raw library? · Glyph",
+      "tr": "ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม? · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Ban an import path in package.json and name the module to use instead. Importing it is a compile error that points at your wrapper, extern_ts included.",
+      "tr": "ห้าม import path ใน package.json แล้วระบุ module ที่ต้องใช้แทน การ import path นั้นเป็น compile error ที่ชี้ไปยัง wrapper ของคุณ รวมถึงใน extern_ts ด้วย"
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; ก่อนหน้า"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Is the documentation my agent reads generated, or written by hand and out of date?",
+      "tr": "เอกสารที่เอเจนต์อ่านถูก generate ขึ้นมา หรือเขียนด้วยมือและล้าสมัย?"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "ถัดไป &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "What's the editor, debugging, and error experience?",
+      "tr": "ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร?"
+    },
+    {
+      "id": "h-9824c7fb",
+      "kind": "html",
+      "en": "26 &middot; Guarded libraries",
+      "tr": "26 &middot; ไลบรารีที่มีการควบคุม"
+    },
+    {
+      "id": "h-6f02dbb6",
+      "kind": "html",
+      "en": "Can I stop an agent importing the raw library when we have a wrapper for it?",
+      "tr": "ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?"
+    },
+    {
+      "id": "h-814d1e8d",
+      "kind": "html",
+      "en": "Yes. List the import path under <code>glyph.banned_imports</code> in <code>package.json</code> with the module to use instead, and Glyph rejects an import of it anywhere else with error <code>E0115</code>, whose help names your wrapper. The check runs in <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.",
+      "tr": "ได้ ใส่ import path ไว้ใต้ <code>glyph.banned_imports</code> ใน <code>package.json</code> พร้อม module ที่ต้องใช้แทน Glyph จะปฏิเสธการ import path นั้นในที่อื่นด้วย error <code>E0115</code> ซึ่งข้อความ help ระบุชื่อ wrapper ของคุณ การตรวจนี้ทำงานใน <code>glyph check</code>, <code>glyph build</code>, editor และ MCP server"
+    },
+    {
+      "id": "h-060ae7a5",
+      "kind": "html",
+      "en": "glyph check",
+      "tr": "glyph check"
+    },
+    {
+      "id": "h-08dabcbc",
+      "kind": "html",
+      "en": "<span>The rule lives in the project's own manifest, and the error says what to write instead.</span>",
+      "tr": "<span>กฎอยู่ใน manifest ของโปรเจกต์เอง และ error บอกว่าต้องเขียนอะไรแทน</span>"
+    },
+    {
+      "id": "h-b8bda68d",
+      "kind": "html",
+      "en": "Why it matters",
+      "tr": "ทำไมเรื่องนี้สำคัญ"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "ลิงก์มายังหัวข้อนี้"
+    },
+    {
+      "id": "h-ee626eb8",
+      "kind": "html",
+      "en": "Most codebases have a few libraries that are meant to be used one way. The HTTP client goes through a wrapper that retries and attaches auth. The database driver goes through the query layer. Raw file access goes through a storage module so tests can swap it.",
+      "tr": "codebase ส่วนใหญ่มีไลบรารีไม่กี่ตัวที่ตั้งใจให้ใช้แบบเดียว HTTP client ต้องผ่าน wrapper ที่ retry และแนบ auth ให้ database driver ต้องผ่าน query layer การเข้าถึงไฟล์โดยตรงต้องผ่าน storage module เพื่อให้เทสสลับมันได้"
+    },
+    {
+      "id": "h-fdaa395a",
+      "kind": "html",
+      "en": "A person learns this in their first code review. An agent doesn't. It has seen a thousand projects call <code>axios</code> directly, so that is what it writes, and the result compiles, passes the tests and skips the retry logic. A ban turns the convention into a compile error the agent reads in the same loop as any other.",
+      "tr": "คนเรียนรู้เรื่องนี้ใน code review ครั้งแรก เอเจนต์ไม่ได้เรียนรู้ มันเห็นโปรเจกต์นับพันเรียก <code>axios</code> ตรงๆ จึงเขียนแบบนั้น ผลลัพธ์คอมไพล์ผ่าน เทสผ่าน และข้ามตรรกะ retry ไป การห้ามทำให้ธรรมเนียมนี้กลายเป็น compile error ที่เอเจนต์อ่านในลูปเดียวกับ error อื่นๆ"
+    },
+    {
+      "id": "h-72464c5d",
+      "kind": "html",
+      "en": "What you write",
+      "tr": "สิ่งที่คุณเขียน"
+    },
+    {
+      "id": "h-f1ab3a0a",
+      "kind": "html",
+      "en": "Each entry maps a banned import path to the replacement, with an optional reason and an optional list of modules that may still use it.",
+      "tr": "แต่ละรายการจับคู่ import path ที่ห้ามกับตัวแทน โดยใส่เหตุผลได้ และใส่รายชื่อ module ที่ยังใช้มันได้"
+    },
+    {
+      "id": "h-4056b589",
+      "kind": "html",
+      "en": "<b>A key covers what is under it</b><code>axios</code> bans <code>axios/lib/core</code> too, and does not ban <code>axios-retry</code>. A key can be an npm package, a <code>std/</code> module or a module of your own.",
+      "tr": "<b>key หนึ่งครอบคลุมทุกอย่างที่อยู่ใต้มัน</b><code>axios</code> ห้าม <code>axios/lib/core</code> ด้วย แต่ไม่ห้าม <code>axios-retry</code> key เป็น npm package, module ใน <code>std/</code> หรือ module ของคุณเองก็ได้"
+    },
+    {
+      "id": "h-f64a668b",
+      "kind": "html",
+      "en": "<b>The wrapper may use it</b>The module <code>use</code> names can always import the banned path. <code>allow_in</code> adds others, and an entry ending in <code>/</code> covers a directory.",
+      "tr": "<b>wrapper ใช้มันได้</b>module ที่ <code>use</code> ระบุ import path ที่ห้ามได้เสมอ <code>allow_in</code> เพิ่ม module อื่น และรายการที่ลงท้ายด้วย <code>/</code> ครอบคลุมทั้ง directory"
+    },
+    {
+      "id": "h-c097ec49",
+      "kind": "html",
+      "en": "<b>The help says what to do</b>It names the replacement and the query that lists what it exports. It doesn't mention <code>allow_in</code>, because telling the agent how to lift the ban would defeat it.",
+      "tr": "<b>help บอกว่าต้องทำอะไร</b>มันระบุตัวแทนและ query ที่แสดงสิ่งที่ตัวแทน export มันไม่พูดถึง <code>allow_in</code> เพราะการบอกเอเจนต์ว่าจะยกเลิกการห้ามอย่างไรจะทำให้การห้ามไร้ผล"
+    },
+    {
+      "id": "h-45b0e38c",
+      "kind": "html",
+      "en": "The escape hatch is covered",
+      "tr": "ทางหนีก็ถูกตรวจด้วย"
+    },
+    {
+      "id": "h-556b7061",
+      "kind": "html",
+      "en": "<code>extern_ts</code> lets a module drop into raw TypeScript, which makes it the obvious way around a ban. The same specifier quoted inside an <code>extern_ts</code> body is <code>E0115</code> as well:",
+      "tr": "<code>extern_ts</code> ให้ module หนึ่งเขียน TypeScript ดิบได้ จึงเป็นทางเลี่ยงการห้ามที่เห็นได้ชัด specifier เดียวกันที่อยู่ในเนื้อหาของ <code>extern_ts</code> ก็เป็น <code>E0115</code> เช่นกัน:"
+    },
+    {
+      "id": "h-e884775c",
+      "kind": "html",
+      "en": "When the package isn't installed either, <code>E0115</code> is the only error. The usual \"unresolved import\" would tell the agent to install it, which is the wrong advice.",
+      "tr": "เมื่อยังไม่ได้ติดตั้ง package ด้วย <code>E0115</code> เป็น error เดียวที่แสดง error \"unresolved import\" ตามปกติจะบอกให้เอเจนต์ติดตั้ง package ซึ่งเป็นคำแนะนำที่ผิด"
+    },
+    {
+      "id": "h-bfaf58db",
+      "kind": "html",
+      "en": "Typos fail loudly",
+      "tr": "พิมพ์ผิดแล้วล้มเหลวชัดเจน"
+    },
+    {
+      "id": "h-ad56a1a7",
+      "kind": "html",
+      "en": "The <code>glyph</code> key is a closed schema. An unknown key or field is error <code>E0116</code>, reported in <code>package.json</code> at the key with its JSON path, so <code>banned_import</code> or <code>alow_in</code> can't switch a policy off without anyone noticing.",
+      "tr": "key <code>glyph</code> เป็น schema แบบปิด key หรือ field ที่ไม่รู้จักเป็น error <code>E0116</code> ซึ่งรายงานใน <code>package.json</code> ที่ตำแหน่ง key พร้อม JSON path ของมัน <code>banned_import</code> หรือ <code>alow_in</code> จึงปิด policy โดยไม่มีใครสังเกตไม่ได้"
+    },
+    {
+      "id": "h-9b374214",
+      "kind": "html",
+      "en": "A <code>use</code> that names no module, a <code>use</code> that is itself banned, and an <code>allow_in</code> entry naming a module that doesn't exist are all <code>E0116</code> too. The full reference is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md\">configuration guide</a>.",
+      "tr": "<code>use</code> ที่ไม่ได้ระบุ module, <code>use</code> ที่ตัวมันเองถูกห้าม และรายการใน <code>allow_in</code> ที่ระบุ module ที่ไม่มีอยู่ ล้วนเป็น <code>E0116</code> เช่นกัน รายละเอียดทั้งหมดอยู่ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md\">คู่มือการตั้งค่า</a>"
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "สถานะตอนนี้"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "ใช้ได้วันนี้"
+    },
+    {
+      "id": "h-aa85cfd0",
+      "kind": "html",
+      "en": "<code>E0115</code> and <code>E0116</code> in <code>glyph check</code>, <code>glyph build</code>, the language server and the MCP <code>glyph_diagnostics</code> tool.",
+      "tr": "<code>E0115</code> และ <code>E0116</code> ใน <code>glyph check</code>, <code>glyph build</code>, language server และ tool <code>glyph_diagnostics</code> ของ MCP"
+    },
+    {
+      "id": "h-b95f5798",
+      "kind": "html",
+      "en": "The editor and the MCP server re-read <code>package.json</code> when it changes, with no restart.",
+      "tr": "editor และ MCP server อ่าน <code>package.json</code> ใหม่เมื่อไฟล์เปลี่ยน โดยไม่ต้อง restart"
+    },
+    {
+      "id": "h-77df5ff0",
+      "kind": "html",
+      "en": "A nested project with its own marker is governed by its own key. Bans are not inherited.",
+      "tr": "โปรเจกต์ซ้อนที่มี marker ของตัวเองใช้ key ของตัวเอง การห้ามไม่ถูกสืบทอด"
+    },
+    {
+      "id": "h-c647197d",
+      "kind": "html",
+      "en": "Where it stops",
+      "tr": "หยุดตรงไหน"
+    },
+    {
+      "id": "h-ffe0d171",
+      "kind": "html",
+      "en": "A specifier computed inside raw TypeScript (<code>extern_ts(\"require(name)\")</code>) isn't seen. <code>grep extern_ts</code> is how to review those.",
+      "tr": "specifier ที่คำนวณขึ้นภายใน TypeScript ดิบ (<code>extern_ts(\"require(name)\")</code>) ตรวจไม่เห็น ใช้ <code>grep extern_ts</code> เพื่อตรวจทานจุดเหล่านั้น"
+    },
+    {
+      "id": "h-e67ba94d",
+      "kind": "html",
+      "en": "Hand-written <code>.ts</code> files in a hybrid project, and npm code importing the package itself, are outside what Glyph compiles.",
+      "tr": "ไฟล์ <code>.ts</code> ที่เขียนด้วยมือในโปรเจกต์แบบผสม และโค้ด npm ที่ import package นั้นเอง อยู่นอกสิ่งที่ Glyph คอมไพล์"
+    },
+    {
+      "id": "h-a350b06a",
+      "kind": "html",
+      "en": "A <code>package.json</code> that doesn't parse isn't a project marker, so its bans don't apply. Making that an error is filed.",
+      "tr": "<code>package.json</code> ที่ parse ไม่ได้ไม่นับเป็น project marker การห้ามในไฟล์นั้นจึงไม่มีผล การทำให้กรณีนี้เป็น error ถูกบันทึกไว้แล้ว"
+    },
+    {
+      "id": "h-4e60e758",
+      "kind": "html",
+      "en": "No query lists a project's bans yet; an agent reads <code>package.json</code> or meets them as <code>E0115</code>. A query verb is filed.",
+      "tr": "ยังไม่มี query ที่แสดงรายการการห้ามของโปรเจกต์ เอเจนต์อ่าน <code>package.json</code> หรือเจอมันในรูป <code>E0115</code> query verb สำหรับเรื่องนี้ถูกบันทึกไว้แล้ว"
+    }
+  ]
+}

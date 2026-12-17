@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TypeScript の存在しないかもしれないキー · Glyph</title>
-    <meta name="description" content="文字列の行からフィールドを読むとき、名前を綴り間違える。 どのキーも string として読まれます。存在しないキーでも同じなので、綴りを間違えたフィールドは undefined を出力します。" />
+    <title>noUncheckedIndexedAccess：存在しないキーが undefined になる · Glyph</title>
+    <meta name="description" content="Record&lt;string, string&gt; はすべてのキーを string として型付けするため、noUncheckedIndexedAccess が無効だと綴りを誤ったフィールドは undefined を出力します。Glyph はこれを検索として読みます。" />
     <link rel="canonical" href="https://glyphlang.io/ja/catches/absent-map-key/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ja/catches/absent-map-key/" />
-    <meta property="og:title" content="TypeScript の存在しないかもしれないキー" />
-    <meta property="og:description" content="文字列の行からフィールドを読むとき、名前を綴り間違える。 どのキーも string として読まれます。存在しないキーでも同じなので、綴りを間違えたフィールドは undefined を出力します。" />
+    <meta property="og:title" content="noUncheckedIndexedAccess：存在しないキーが undefined になる" />
+    <meta property="og:description" content="Record&lt;string, string&gt; はすべてのキーを string として型付けするため、noUncheckedIndexedAccess が無効だと綴りを誤ったフィールドは undefined を出力します。Glyph はこれを検索として読みます。" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/absent-map-key/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の存在しないかもしれないキー","item":"https://glyphlang.io/ja/catches/absent-map-key/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/absent-map-key/#article","headline":"TypeScript の存在しないかもしれないキー","description":"文字列の行からフィールドを読むとき、名前を綴り間違える。 どのキーも string として読まれます。存在しないキーでも同じなので、綴りを間違えたフィールドは undefined を出力します。","url":"https://glyphlang.io/ja/catches/absent-map-key/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/absent-map-key/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/absent-map-key/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"noUncheckedIndexedAccess：存在しないキーが undefined になる","item":"https://glyphlang.io/ja/catches/absent-map-key/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/absent-map-key/#article","headline":"noUncheckedIndexedAccess：存在しないキーが undefined になる","description":"Record<string, string> はすべてのキーを string として型付けするため、noUncheckedIndexedAccess が無効だと綴りを誤ったフィールドは undefined を出力します。Glyph はこれを検索として読みます。","url":"https://glyphlang.io/ja/catches/absent-map-key/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/absent-map-key/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/absent-map-key/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/absent-map-key/" />
@@ -89,8 +89,8 @@
                       <li><a href="/ja/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">設計</span><span class="nav-desc">4 つの柱と、意図的に入れなかったもの</span></span></a></li>
                       <li><a href="/ja/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">4 つの柱</span><span class="nav-desc">検証可能性、grep しやすさ、抽象化、差分の安定性</span></span></a></li>
                       <li><a href="/ja/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph と Effect の比較</span><span class="nav-desc">言語とライブラリの比較</span></span></a></li>
-                      <li><a href="/ja/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
-                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/ja/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript の代替言語の比較</span><span class="nav-desc">JSDoc、Flow、ReScript、Elm、Dart などを並べて比較</span></span></a></li>
+                      <li><a href="/ja/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">日記</span><span class="nav-desc">各判断がどう下されたか、そのコストは何だったか</span></span></a></li>
                       <li><a href="/ja/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph とツールを揃えた TypeScript の比較</span><span class="nav-desc">strict な tsc、zod、eslint でも通ってしまうもの</span></span></a></li>
                     </ul>
                   </div>
@@ -427,10 +427,10 @@
       <article class="catch c-page" data-ts="flag" data-glyph="build">
         <div class="c-head">
           <span class="c-num">17</span>
-          <h1>存在しないかもしれないキー</h1>
+          <h1>noUncheckedIndexedAccess：存在しないキーが undefined になる</h1>
           <div class="c-scores"><span class="c-score likely" title="起こりやすさ: 5 段階中 4">起こりやすさ <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">5 段階中 4</span></span><span class="c-score severe" title="深刻度: 5 段階中 3">深刻度 <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">5 段階中 3</span></span></div>
         </div>
-        <p class="c-why">文字列の行からフィールドを読むとき、名前を綴り間違える。</p>
+        <p class="c-why">Record&lt;string, string&gt; はすべてのキーを string として型付けするため、noUncheckedIndexedAccess が無効だと綴りを誤ったフィールドは undefined を出力します。Glyph はこれを検索として読みます。</p>
         <div class="c-pair stack">
           <div class="c-side ts">
             <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">コンパイルは通り、undefined を出力する</span></div>
@@ -506,7 +506,7 @@
             <a href="https://github.com/chadetov/glyph">GitHub</a>
             <a href="https://github.com/chadetov/glyph/issues">Issues</a>
             <a href="/ja/contribute/">コントリビュート</a>
-            <a href="/maintainers/">メンテナー</a>
+            <a href="/ja/maintainers/">メンテナー</a>
             <a href="https://github.com/chadetov/glyph/releases">GitHub のリリース</a>
             <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
             <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/ja/catches.json">このページを編集する</a>

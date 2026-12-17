@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Um valor calculado que nunca é usado em TypeScript · Glyph</title>
-    <meta name="description" content="Limpar uma entrada e depois retornar a original por engano. A limpeza nunca acontece." />
+    <title>Valor calculado e nunca usado: noUnusedLocals · Glyph</title>
+    <meta name="description" content="Uma entrada limpa é calculada e a original é devolvida, então a limpeza nunca acontece, e noUnusedLocals não está no --strict. O Glyph avisa (E0107)." />
     <link rel="canonical" href="https://glyphlang.io/pt-br/catches/computed-value-never-used/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/pt-br/catches/computed-value-never-used/" />
-    <meta property="og:title" content="Um valor calculado que nunca é usado em TypeScript" />
-    <meta property="og:description" content="Limpar uma entrada e depois retornar a original por engano. A limpeza nunca acontece." />
+    <meta property="og:title" content="Valor calculado e nunca usado: noUnusedLocals" />
+    <meta property="og:description" content="Uma entrada limpa é calculada e a original é devolvida, então a limpeza nunca acontece, e noUnusedLocals não está no --strict. O Glyph avisa (E0107)." />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/computed-value-never-used/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Um valor calculado que nunca é usado em TypeScript","item":"https://glyphlang.io/pt-br/catches/computed-value-never-used/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/computed-value-never-used/#article","headline":"Um valor calculado que nunca é usado em TypeScript","description":"Limpar uma entrada e depois retornar a original por engano. A limpeza nunca acontece.","url":"https://glyphlang.io/pt-br/catches/computed-value-never-used/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/computed-value-never-used/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/computed-value-never-used/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Valor calculado e nunca usado: noUnusedLocals","item":"https://glyphlang.io/pt-br/catches/computed-value-never-used/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/computed-value-never-used/#article","headline":"Valor calculado e nunca usado: noUnusedLocals","description":"Uma entrada limpa é calculada e a original é devolvida, então a limpeza nunca acontece, e noUnusedLocals não está no --strict. O Glyph avisa (E0107).","url":"https://glyphlang.io/pt-br/catches/computed-value-never-used/","inLanguage":"pt-BR","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/computed-value-never-used/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/computed-value-never-used/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/computed-value-never-used/" />
@@ -85,8 +85,8 @@
                       <li><a href="/pt-br/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">O design</span><span class="nav-desc">Os quatro pilares e o que ficou de fora de propósito</span></span></a></li>
                       <li><a href="/pt-br/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Os quatro pilares</span><span class="nav-desc">Verificabilidade, buscabilidade, abstração, diffs estáveis</span></span></a></li>
                       <li><a href="/pt-br/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs Effect</span><span class="nav-desc">Uma linguagem e uma biblioteca, comparadas</span></span></a></li>
-                      <li><a href="/pt-br/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
-                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/pt-br/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Alternativas ao TypeScript comparadas</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart e outras, lado a lado</span></span></a></li>
+                      <li><a href="/pt-br/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diário</span><span class="nav-desc">Como cada decisão foi tomada, e quanto custou</span></span></a></li>
                       <li><a href="/pt-br/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs TypeScript com todo o ferramental</span><span class="nav-desc">O que tsc estrito, zod e eslint ainda deixam passar</span></span></a></li>
                     </ul>
                   </div>
@@ -423,10 +423,10 @@
       <article class="catch c-page" data-ts="flag" data-glyph="warned">
         <div class="c-head">
           <span class="c-num">20</span>
-          <h1>Um valor calculado que nunca é usado</h1>
+          <h1>Valor calculado e nunca usado: noUnusedLocals</h1>
           <div class="c-scores"><span class="c-score likely" title="Probabilidade: 4 de 5">Probabilidade <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 de 5</span></span><span class="c-score severe" title="Gravidade: 3 de 5">Gravidade <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 de 5</span></span></div>
         </div>
-        <p class="c-why">Limpar uma entrada e depois retornar a original por engano.</p>
+        <p class="c-why">Uma entrada limpa é calculada e a original é devolvida, então a limpeza nunca acontece, e noUnusedLocals não está no --strict. O Glyph avisa (E0107).</p>
         <div class="c-pair">
           <div class="c-side ts">
             <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila sem nenhum aviso</span></div>
@@ -500,7 +500,7 @@
             <a href="https://github.com/chadetov/glyph">GitHub</a>
             <a href="https://github.com/chadetov/glyph/issues">Issues</a>
             <a href="/pt-br/contribute/">Contribuir</a>
-            <a href="/maintainers/">Quem mantém o Glyph</a>
+            <a href="/pt-br/maintainers/">Quem mantém o Glyph</a>
             <a href="https://github.com/chadetov/glyph/releases">Releases no GitHub</a>
             <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
             <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/pt-br/catches.json">Editar esta página</a>

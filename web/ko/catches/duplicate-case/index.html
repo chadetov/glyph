@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TypeScript의 중복된 case · Glyph</title>
-    <meta name="description" content="어떤 주문을 환불할 수 있는지 결정하는 경우. 두 번째 규칙은 죽은 코드입니다. 아무도 알아채지 못합니다." />
+    <title>switch의 중복된 case 레이블: tsc는 표시하지 않음 · Glyph</title>
+    <meta name="description" content="case 레이블을 두 번 쓰면 두 번째 규칙은 죽은 코드가 되고, tsc --strict는 아무 말도 하지 않습니다. Glyph는 결코 실행될 수 없는 갈래를 거부합니다(E0305)." />
     <link rel="canonical" href="https://glyphlang.io/ko/catches/duplicate-case/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ko/catches/duplicate-case/" />
-    <meta property="og:title" content="TypeScript의 중복된 case" />
-    <meta property="og:description" content="어떤 주문을 환불할 수 있는지 결정하는 경우. 두 번째 규칙은 죽은 코드입니다. 아무도 알아채지 못합니다." />
+    <meta property="og:title" content="switch의 중복된 case 레이블: tsc는 표시하지 않음" />
+    <meta property="og:description" content="case 레이블을 두 번 쓰면 두 번째 규칙은 죽은 코드가 되고, tsc --strict는 아무 말도 하지 않습니다. Glyph는 결코 실행될 수 없는 갈래를 거부합니다(E0305)." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/duplicate-case/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 중복된 case","item":"https://glyphlang.io/ko/catches/duplicate-case/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/duplicate-case/#article","headline":"TypeScript의 중복된 case","description":"어떤 주문을 환불할 수 있는지 결정하는 경우. 두 번째 규칙은 죽은 코드입니다. 아무도 알아채지 못합니다.","url":"https://glyphlang.io/ko/catches/duplicate-case/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/duplicate-case/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/duplicate-case/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"switch의 중복된 case 레이블: tsc는 표시하지 않음","item":"https://glyphlang.io/ko/catches/duplicate-case/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/duplicate-case/#article","headline":"switch의 중복된 case 레이블: tsc는 표시하지 않음","description":"case 레이블을 두 번 쓰면 두 번째 규칙은 죽은 코드가 되고, tsc --strict는 아무 말도 하지 않습니다. Glyph는 결코 실행될 수 없는 갈래를 거부합니다(E0305).","url":"https://glyphlang.io/ko/catches/duplicate-case/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/duplicate-case/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/duplicate-case/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/duplicate-case/" />
@@ -89,8 +89,8 @@
                       <li><a href="/ko/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">설계</span><span class="nav-desc">네 가지 원칙과 일부러 넣지 않은 것들</span></span></a></li>
                       <li><a href="/ko/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">네 가지 기둥</span><span class="nav-desc">검증 가능성, 검색 용이성, 추상화, 안정적인 diff</span></span></a></li>
                       <li><a href="/ko/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph와 Effect 비교</span><span class="nav-desc">언어와 라이브러리의 비교</span></span></a></li>
-                      <li><a href="/ko/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
-                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/ko/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript 대안 비교</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart 등을 나란히 비교</span></span></a></li>
+                      <li><a href="/ko/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">일지</span><span class="nav-desc">각 결정이 내려진 과정과 치른 비용</span></span></a></li>
                       <li><a href="/ko/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph와 도구를 갖춘 TypeScript 비교</span><span class="nav-desc">strict tsc, zod, eslint로도 여전히 통과하는 것들</span></span></a></li>
                     </ul>
                   </div>
@@ -427,10 +427,10 @@
       <article class="catch c-page" data-ts="lint" data-glyph="build">
         <div class="c-head">
           <span class="c-num">37</span>
-          <h1>중복된 case</h1>
+          <h1>switch의 중복된 case 레이블: tsc는 표시하지 않음</h1>
           <div class="c-scores"><span class="c-score likely" title="발생 가능성: 5점 중 2점">발생 가능성 <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="sr">5점 중 2점</span></span><span class="c-score severe" title="심각도: 5점 중 3점">심각도 <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">5점 중 3점</span></span></div>
         </div>
-        <p class="c-why">어떤 주문을 환불할 수 있는지 결정하는 경우.</p>
+        <p class="c-why">case 레이블을 두 번 쓰면 두 번째 규칙은 죽은 코드가 되고, tsc --strict는 아무 말도 하지 않습니다. Glyph는 결코 실행될 수 없는 갈래를 거부합니다(E0305).</p>
         <div class="c-pair">
           <div class="c-side ts">
             <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">경고 없이 컴파일</span></div>
@@ -506,7 +506,7 @@
             <a href="https://github.com/chadetov/glyph">GitHub</a>
             <a href="https://github.com/chadetov/glyph/issues">이슈</a>
             <a href="/ko/contribute/">기여하기</a>
-            <a href="/maintainers/">메인테이너</a>
+            <a href="/ko/maintainers/">메인테이너</a>
             <a href="https://github.com/chadetov/glyph/releases">GitHub 릴리스</a>
             <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
             <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/ko/catches.json">이 페이지 편집</a>

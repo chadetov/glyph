@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cómo comprueba Glyph React 19, Context y los hooks propios · Glyph</title>
+    <meta name="description" content="Glyph conoce los hooks de React por una tabla. Por qué React 19 no se comprobaba, cómo Context obtuvo tipos y por qué un hook propio no lleva palabra clave." />
+    <link rel="canonical" href="https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glyph" />
+    <meta property="og:url" content="https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/" />
+    <meta property="og:title" content="Cómo comprueba Glyph React 19, Context y los hooks propios" />
+    <meta property="og:description" content="Glyph conoce los hooks de React por una tabla. Por qué React 19 no se comprobaba, cómo Context obtuvo tipos y por qué un hook propio no lleva palabra clave." />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="th_TH" />
+    <meta property="og:image" content="https://glyphlang.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Glyph. Your AI agent writes it. The compiler checks it. Compiles to TypeScript." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("glyph-theme");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d1424" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/css/site.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Diario","item":"https://glyphlang.io/es/diary/"},{"@type":"ListItem","position":3,"name":"Cómo comprueba Glyph React 19, Context y los hooks propios","item":"https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/#article","headline":"Cómo comprueba Glyph React 19, Context y los hooks propios","description":"Glyph conoce los hooks de React por una tabla. Por qué React 19 no se comprobaba, cómo Context obtuvo tipos y por qué un hook propio no lleva palabra clave.","url":"https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/#breadcrumb"}}]}</script>
+
+    <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/react-19-context-and-custom-hooks/" />
+    <link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/react-19-context-and-custom-hooks/" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Principal">
+        <div class="nav-brand">
+          <a href="/es/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.231</a>
+        </div>
+        <div class="nav-panel" id="nav-panel">
+          <ul class="nav-links">
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top active" aria-controls="nav-why">Por qué Glyph<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-why">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Para quién es</p>
+                    <ul>
+                      <li><a href="/es/agents/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">Para quien construye agentes</span><span class="nav-desc">El servidor MCP y las consultas que responde</span></span></a></li>
+                      <li><a href="/es/from-typescript/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="nav-text"><span class="nav-label">Si vienes de TypeScript</span><span class="nav-desc">Qué cambia y qué se queda igual</span></span></a></li>
+                      <li><a href="/es/teams/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span><span class="nav-text"><span class="nav-label">Para equipos</span><span class="nav-desc">Qué garantiza y cuánto cuesta adoptarlo</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">El diseño</p>
+                    <ul>
+                      <li><a href="/es/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">El diseño</span><span class="nav-desc">Los cuatro pilares y lo que se dejó fuera a propósito</span></span></a></li>
+                      <li><a href="/es/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Los cuatro pilares</span><span class="nav-desc">Verificabilidad, buscabilidad, abstracción, diffs estables</span></span></a></li>
+                      <li><a href="/es/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph frente a Effect</span><span class="nav-desc">Un lenguaje y una biblioteca, comparados</span></span></a></li>
+                      <li><a href="/es/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Alternativas a TypeScript comparadas</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart y más, lado a lado</span></span></a></li>
+                      <li><a href="/es/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diario</span><span class="nav-desc">Cómo se tomó cada decisión y cuánto costó</span></span></a></li>
+                      <li><a href="/es/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph frente a TypeScript con todas las herramientas</span><span class="nav-desc">Lo que tsc estricto, zod y eslint siguen dejando pasar</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-learn">Aprender<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-learn">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Para empezar</p>
+                    <ul>
+                      <li><a href="/es/start/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="nav-text"><span class="nav-label">Empieza en 10 minutos</span><span class="nav-desc">Instálalo, escribe un programa y ejecútalo</span></span></a></li>
+                      <li><a href="/es/answers/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9.5L4 20V5z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.6M12 14v.01"/></svg></span><span class="nav-text"><span class="nav-label">Respuestas <span class="nav-count">30</span></span><span class="nav-desc">Preguntas que hacen los ingenieros, con ejemplos resueltos</span></span></a></li>
+                      <li><a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 016.5 3H20v15H6.5A1.5 1.5 0 005 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H20v-3M9 7.5h7"/></svg></span><span class="nav-text"><span class="nav-label">Referencia del lenguaje</span><span class="nav-desc">La especificación completa, en GitHub</span></span></a></li>
+                      <li><a href="/es/contribute/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></svg></span><span class="nav-text"><span class="nav-label">Contribuir</span><span class="nav-desc">Cómo está hecho el compilador y cómo ayudar</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">Conecta tu agente</p>
+                    <ul>
+                      <li><a href="/es/mcp/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">Servidor MCP</span><span class="nav-desc">Conecta tu agente a las consultas del compilador</span></span></a></li>
+                      <li><a href="/es/answers/ask-the-compiler/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="nav-text"><span class="nav-label">Pregunta al compilador</span><span class="nav-desc">Consulta un símbolo, un tipo o un cambio antes de editar</span></span></a></li>
+                      <li><a href="/llms.txt"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">llms.txt para agentes</span><span class="nav-desc">El lenguaje en un solo archivo que un agente puede leer</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/es/catches/">Qué detecta</a></li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-evidence">Pruebas<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2 has-feature" id="nav-evidence">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Cómo se comprueba</p>
+                    <ul>
+                      <li><a href="/es/evidence/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Cómo se comprueban las afirmaciones</span><span class="nav-desc">Los fixtures y el gate de CI detrás de cada afirmación</span></span></a></li>
+                      <li><a href="/es/hardening/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Endurecimiento</span><span class="nav-desc">Agentes intentando romperlo y lo que encontraron</span></span></a></li>
+                      <li><a href="/es/benchmarks/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="nav-text"><span class="nav-label">Benchmarks</span><span class="nav-desc">Los cuatro pilares en cifras, con sus salvedades</span></span></a></li>
+                      <li><a href="/es/catches/#not-yet"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><span class="nav-text"><span class="nav-label">Lo que aún no detecta</span><span class="nav-desc">Agujeros conocidos, cada uno con su reproducción</span></span></a></li>
+                    </ul>
+                  </div>
+                  <a class="nav-feature" href="/es/catches/"><span class="nav-feature-big">21 de 37</span><span class="nav-feature-text">casos de TypeScript que nada detecta en un proyecto configurado al máximo</span><span class="nav-feature-cta">Ver qué detecta <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/releases/">Versiones</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-cta" href="/playground/">Playground</a>
+            <a class="nav-gh" href="https://github.com/chadetov/glyph"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+          </div>
+        </div>
+        <details class="lang-menu">
+          <summary class="lang-btn" aria-label="Idioma: Español (ES)"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" decoding="async"><span class="lang-cur">Español</span><span class="lang-short" aria-hidden="true">ES</span><span class="nav-chev" aria-hidden="true"></span></summary>
+          <div class="lang-drop">
+            <p class="lang-head">Idioma</p>
+            <ul>
+              <li><a href="/diary/react-19-context-and-custom-hooks/" hreflang="en" lang="en" data-lang="en"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">English</span></a></li>
+              <li><a href="/pt-br/diary/react-19-context-and-custom-hooks/" hreflang="pt-BR" lang="pt-BR" data-lang="pt-br"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Português (Brasil)</span></a></li>
+              <li><a href="/es/diary/react-19-context-and-custom-hooks/" hreflang="es" lang="es" data-lang="es" aria-current="true"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Español</span><span class="lang-tick" aria-hidden="true"></span></a></li>
+              <li><a href="/ja/diary/react-19-context-and-custom-hooks/" hreflang="ja" lang="ja" data-lang="ja"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">日本語</span></a></li>
+              <li><a href="/tr/diary/react-19-context-and-custom-hooks/" hreflang="tr" lang="tr" data-lang="tr"><img class="lang-flag" src="/flags/tr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Türkçe</span></a></li>
+              <li><a href="/zh-cn/diary/react-19-context-and-custom-hooks/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh-cn"><img class="lang-flag" src="/flags/cn.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">简体中文</span></a></li>
+              <li><a href="/ko/diary/react-19-context-and-custom-hooks/" hreflang="ko" lang="ko" data-lang="ko"><img class="lang-flag" src="/flags/kr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">한국어</span></a></li>
+              <li><a href="/de/diary/react-19-context-and-custom-hooks/" hreflang="de" lang="de" data-lang="de"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Deutsch</span></a></li>
+              <li><a href="/ru/diary/react-19-context-and-custom-hooks/" hreflang="ru" lang="ru" data-lang="ru"><img class="lang-flag" src="/flags/ru.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Русский</span></a></li>
+              <li><a href="/th/diary/react-19-context-and-custom-hooks/" hreflang="th" lang="th" data-lang="th"><img class="lang-flag" src="/flags/th.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">ไทย</span></a></li>
+            </ul>
+            <a class="lang-en" href="/diary/react-19-context-and-custom-hooks/" hreflang="en" data-lang="en">Leer en inglés</a>
+          </div>
+        </details>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Tema de color: automático (sigue al sistema). Cambiar a claro.">
+          <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Auto</span>
+        </button>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Abrir el menú">
+          <span class="burger-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var header = document.querySelector(".site-header");
+        if (!header) return;
+        var menus = [].slice.call(header.querySelectorAll("details.nav-menu"));
+        var burger = header.querySelector(".nav-burger");
+        var phone = window.matchMedia("(max-width: 860px)");
+        var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+        function summary(d) {
+          return d.querySelector("summary");
+        }
+        function anyOpen() {
+          return menus.some(function (d) {
+            return d.open;
+          });
+        }
+        function closeMenus(except) {
+          menus.forEach(function (d) {
+            if (d !== except) d.open = false;
+          });
+        }
+        // A pointer press hides the focus ring; the next key brings it back.
+        document.addEventListener("pointerdown", function () {
+          root.classList.add("nav-pointer");
+        });
+        document.addEventListener("keydown", function () {
+          root.classList.remove("nav-pointer");
+        });
+        menus.forEach(function (d) {
+          var s = summary(d);
+          var timer = null;
+          s.setAttribute("aria-expanded", "false");
+          d.addEventListener("toggle", function () {
+            s.setAttribute("aria-expanded", d.open ? "true" : "false");
+            if (phone.matches) return;
+            if (d.open) {
+              closeMenus(d);
+              var drop = d.querySelector(".nav-drop");
+              drop.style.transform = "";
+              var r = drop.getBoundingClientRect();
+              var over = r.right - (window.innerWidth - 8);
+              var under = 8 - r.left;
+              if (over > 0) drop.style.transform = "translateX(" + -over + "px)";
+              else if (under > 0) drop.style.transform = "translateX(" + under + "px)";
+            } else {
+              delete d.dataset.hover;
+            }
+            root.classList.toggle("nav-dim", anyOpen());
+          });
+          s.addEventListener("click", function (e) {
+            // On a phone the groups are always-open sections of the panel.
+            if (phone.matches) return e.preventDefault();
+            // A click on a panel that hover just opened keeps it open.
+            if (d.open && d.dataset.hover) {
+              e.preventDefault();
+              delete d.dataset.hover;
+            }
+          });
+          // Hover intent: open after a short rest, close after a short leave.
+          var li = d.parentNode;
+          li.addEventListener("pointerenter", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (!d.open) {
+                d.dataset.hover = "1";
+                d.open = true;
+              }
+            }, anyOpen() ? 0 : 120);
+          });
+          li.addEventListener("pointerleave", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (d.dataset.hover) d.open = false;
+            }, 220);
+          });
+          d.addEventListener("keydown", function (e) {
+            if (phone.matches || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            var links = [].slice.call(d.querySelectorAll(".nav-drop a"));
+            e.preventDefault();
+            d.open = true;
+            var i = links.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") i = (i + 1) % links.length;
+            else i = i <= 0 ? links.length - 1 : i - 1;
+            links[i].focus();
+          });
+        });
+        function setPanel(open) {
+          // Measure the header before locking the page: the lock must not move
+          // it, and the panel never starts above the top of the screen.
+          if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+          header.classList.toggle("nav-open", open);
+          root.classList.toggle("nav-locked", open);
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+          burger.setAttribute("aria-label", open ? "Cerrar el menú" : "Abrir el menú");
+          // While the panel is open the page behind it is out of reach: Tab
+          // cycles through the header and the panel only.
+          [].forEach.call(document.body.children, function (el) {
+            if (el !== header && el.tagName !== "SCRIPT") el.inert = open;
+          });
+        }
+        burger.addEventListener("click", function () {
+          setPanel(!header.classList.contains("nav-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("focusin", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (phone.matches) {
+            if (header.classList.contains("nav-open")) {
+              setPanel(false);
+              burger.focus();
+            }
+            return;
+          }
+          var open = menus.filter(function (d) {
+            return d.open;
+          });
+          if (!open.length) return;
+          closeMenus();
+          summary(open[0]).focus();
+        });
+        // Leaving the page (a link inside a panel, back/forward) closes everything.
+        window.addEventListener("pagehide", function () {
+          closeMenus();
+          setPanel(false);
+        });
+        function layout() {
+          menus.forEach(function (d) {
+            d.open = phone.matches;
+            if (phone.matches) summary(d).setAttribute("tabindex", "-1");
+            else summary(d).removeAttribute("tabindex");
+          });
+          if (!phone.matches) setPanel(false);
+          root.classList.remove("nav-dim");
+        }
+        if (phone.addEventListener) phone.addEventListener("change", layout);
+        else phone.addListener(layout);
+        layout();
+      })();
+    </script>
+    <script>
+      // A code block wider than its box says so: site/style.css fades the
+      // edge it can scroll toward. A block in a closed <details> has no width
+      // until it opens, so each one is re-measured whenever its size changes.
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.ResizeObserver) return;
+        function edges(p) {
+          var scrolls = p.scrollWidth > p.clientWidth + 1;
+          p.classList.toggle("scrolls", scrolls);
+          p.classList.toggle("at-start", scrolls && p.scrollLeft < 2);
+          p.classList.toggle("at-end", scrolls && p.scrollLeft + p.clientWidth >= p.scrollWidth - 2);
+        }
+        var seen = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            edges(e.target);
+          });
+        });
+        var pres = [].slice.call(document.querySelectorAll("pre"));
+        pres.forEach(function (p) {
+          seen.observe(p);
+          p.addEventListener("scroll", function () {
+            edges(p);
+          }, { passive: true });
+        });
+        // the web font changes how wide a line is without resizing the box
+        if (document.fonts) document.fonts.ready.then(function () {
+          pres.forEach(edges);
+        });
+      });
+    </script>
+    <script>
+      // The answers list: a sidebar on wide screens needs nothing, and on
+      // narrow ones the bar's button opens the same list as a panel.
+      document.addEventListener("DOMContentLoaded", function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".ans-all");
+        var side = document.getElementById("ans-nav");
+        if (!btn || !side) return;
+        var bar = document.querySelector(".ans-bar");
+        var close = side.querySelector(".ans-close");
+        function set(open, fromKey) {
+          if (open) root.style.setProperty("--ans-top", Math.max(0, bar.getBoundingClientRect().bottom) + "px");
+          root.classList.toggle("ans-open", open);
+          root.classList.toggle("nav-dim", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && fromKey) {
+            var cur = side.querySelector('[aria-current="page"]');
+            if (cur) cur.focus();
+          }
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          // a click from the keyboard (detail 0) moves focus into the list
+          set(!root.classList.contains("ans-open"), e.detail === 0);
+        });
+        close.addEventListener("click", function () {
+          set(false);
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (root.classList.contains("ans-open") && !side.contains(e.target)) set(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("ans-open")) {
+            set(false);
+            btn.focus();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (root.classList.contains("ans-open") && window.innerWidth >= 1240) set(false);
+        });
+      });
+    </script>
+    <div class="i18n-auto" role="status" hidden>
+      <p><span>Idioma: Español</span><span class="sep" aria-hidden="true">&middot;</span><a href="/diary/react-19-context-and-custom-hooks/" hreflang="en" data-lang="en">Leer en inglés</a></p>
+      <button class="i18n-x" type="button" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="i18n-note" role="note">
+      <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fdiary%2Freact-19-context-and-custom-hooks%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fdiary%2Freact-19-context-and-custom-hooks%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Freact-19-context-and-custom-hooks%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
+    </div>
+    <script>
+      (function () {
+        var bar = document.querySelector(".i18n-auto");
+        try {
+          if (sessionStorage.getItem("glyph-lang-auto") === "1") bar.hidden = false;
+        } catch (e) {}
+        bar.querySelector(".i18n-x").addEventListener("click", function () {
+          bar.hidden = true;
+          try {
+            sessionStorage.removeItem("glyph-lang-auto");
+          } catch (e) {}
+        });
+      })();
+    </script>
+    <main id="main">
+    <article class="answer-page">
+      <p class="q-eyebrow">Diario &middot; <time datetime="2026-12-11">11 December 2026</time> &middot; Covers 0.1.226, 0.1.227 and 0.1.228</p>
+      <h1 class="q-title">Cómo comprueba Glyph React 19, Context y los hooks propios</h1>
+
+      <p class="short-answer">
+        El checker propio de Glyph no lee archivos <code>.d.ts</code>. Conoce los hooks de React por una tabla pequeña, que se compara con <code>@types/react</code> en CI. Hasta 0.1.226 esa tabla estaba escrita para React 18, así que en un proyecto creado con el React 19 actual los hooks solo los comprobaba <code>tsc</code>. Este post cuenta cómo la tabla creció para cubrir la 19 y seis hooks más, cómo <code>createContext</code> obtuvo un tipo en 0.1.228, por qué <code>Context.Consumer</code> queda fuera a propósito y por qué un hook propio no necesitó sintaxis nueva.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label" id="why-a-table-and-what-falls-outside-it">Por qué una tabla, y qué queda fuera de ella<a class="h-anchor" href="#why-a-table-and-what-falls-outside-it" aria-label="Enlace a esta sección">#</a></h2>
+        <p>
+          Glyph compila a TypeScript, y <code>glyph check</code> ejecuta <code>tsc --strict</code> sobre la salida, así que una llamada a un hook mal hecha siempre se detecta en un build completo. Pero buena parte de la comprobación ocurre sin <code>tsc</code>: <code>glyph check --no-tsc</code>, el servidor de lenguaje de tu editor y las herramientas MCP de Glyph. Todo eso corre sobre el checker propio de Glyph, que no lleva TypeScript dentro. Para React, guarda una tabla de firmas de hooks, igual que guarda los miembros de un array, y la usa cuando el <code>@types/react</code> instalado tiene una versión mayor que la tabla cubre.
+        </p>
+        <p>
+          Cualquier otra versión no recibe nada del checker de Glyph. Aquí hay un setter de <code>useState</code> llamado con el tipo equivocado, con <code>@types/react</code> 17 y la versión actual, 0.1.229:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">counter.glyph</span>
+<pre data-check="needs-react expect-error E0211"><span class="k">module</span> counter
+
+<span class="k">import</span> react { useState }
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Counter</span>() {
+  <span class="k">let</span> [count, set_count] = useState(<span class="n">0</span>)
+  <span class="k">return</span> &lt;<span class="t">button</span> onClick={<span class="k">fn</span>() <span class="op">-&gt;</span> <span class="k">void</span> { set_count(<span class="s">"x"</span>) }}&gt;<span class="ip">{</span>count<span class="ip">}</span>&lt;/<span class="t">button</span>&gt;
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.229, glyph check (exit 1)</span>
+<pre>[<span class="e">TS2345</span>] <span class="e">Error:</span> tsc: Argument of type 'string' is not assignable to parameter of type 'SetStateAction&lt;number&gt;'.
+   <span class="bx">╭─</span>[ counter:7:52 ]
+   <span class="bx">│</span>
+ 7 <span class="bx">│</span>   return &lt;button onClick={fn() -&gt; void { set_count("x") }}&gt;{count}&lt;/button&gt;
+   <span class="bx">│</span>                                                    <span class="bx">─┬─</span>  
+   <span class="bx">│</span>                                                     <span class="bx">╰───</span> Argument of type 'string' is not assignable to parameter of type 'SetStateAction&lt;number&gt;'.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">───╯</span>
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Hasta 0.1.226, React 19 era una de esas otras versiones. Eso importaba más de lo que parece, porque <code>npm install react</code> instala hoy la 19 (19.3.1 en el momento de este post), y también cualquier plantilla que no la fije. Con <code>@types/react</code> 19.3.3, el mismo archivo:
+        </p>
+      </div>
+
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.225, glyph check --no-tsc (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.226, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`SetStateAction&lt;number&gt;`</span>, found <span class="q">`string`</span>: a <span class="q">`string`</span> is neither a <span class="q">`number`</span> nor a <span class="q">`fn(number) -&gt; number`</span>
+   <span class="bx">╭─</span>[ counter:7:52 ]
+   <span class="bx">│</span>
+ 7 <span class="bx">│</span>   return &lt;button onClick={fn() -&gt; void { set_count("x") }}&gt;{count}&lt;/button&gt;
+   <span class="bx">│</span>                                                    <span class="bx">─┬─</span>  
+   <span class="bx">│</span>                                                     <span class="bx">╰───</span> argument type mismatch: expected <span class="q">`SetStateAction&lt;number&gt;`</span>, found <span class="q">`string`</span>: a <span class="q">`string`</span> is neither a <span class="q">`number`</span> nor a <span class="q">`fn(number) -&gt; number`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Pass a value of the expected type, or change the parameter's type.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Con <code>@types/react</code> 18.3.32, 0.1.225 ya daba ese E0211. Los dos proyectos solo se diferenciaban en la versión mayor de <code>@types/react</code> que instalaban.
+        </p>
+
+        <h2 class="block-label" id="one-row-per-major-where-the-declarations-differ">Una fila por versión mayor donde las declaraciones difieren<a class="h-anchor" href="#one-row-per-major-where-the-declarations-differ" aria-label="Enlace a esta sección">#</a></h2>
+        <p>
+          La mayoría de los hooks se declaran igual en la 18 y en la 19, así que la mayoría de las filas listan ambas. Donde la 19 cambió una declaración, la tabla tiene una fila por versión mayor, y cada una se compara en CI con la versión de <code>@types/react</code> que nombra. Si cambias cualquiera de las dos versiones fijadas de una forma que la tabla no refleja, el build falla y nombra la fila. Un ejemplo de diferencia: la 19 ya no declara <code>useRef()</code> sin argumento, así que Glyph lo rechaza ahí (E0213, como hace <code>tsc</code>) y lo acepta con la 18.
+        </p>
+        <p>
+          0.1.227 añadió seis hooks que estaban fuera de la tabla en ambas versiones mayores: <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> y <code>useImperativeHandle</code>. Son trece por versión mayor.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">useid.glyph</span>
+<pre data-check="needs-react expect-error E0204"><span class="k">module</span> useid
+
+<span class="k">import</span> react { useId }
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Field</span>() {
+  <span class="k">let</span> id: <span class="t">number</span> = useId()
+  <span class="k">return</span> &lt;<span class="t">label</span> htmlFor={<span class="s">"</span><span class="ip">${</span>id<span class="ip">}</span><span class="s">"</span>}&gt;name&lt;/<span class="t">label</span>&gt;
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.226, glyph check --no-tsc (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.227, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`number`</span>, found <span class="q">`string`</span>
+   <span class="bx">╭─</span>[ useid:6:20 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   let id: number = useId()
+   <span class="bx">│</span>                    <span class="bx">───┬───</span>  
+   <span class="bx">│</span>                       <span class="bx">╰─────</span> type mismatch: expected <span class="q">`number`</span>, found <span class="q">`string`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Change the value, or the declared type, so the two agree.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="context">Context<a class="h-anchor" href="#context" aria-label="Enlace a esta sección">#</a></h2>
+        <p>
+          En 0.1.227, <code>useContext</code> podía leer un <code>Context&lt;T&gt;</code>, pero <code>createContext</code> no estaba en la tabla. Así que un contexto creado de la forma habitual no tenía un tipo conocido, y leerlo en un tipo equivocado pasaba:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">theme.glyph</span>
+<pre data-check="needs-react expect-error E0204"><span class="k">module</span> theme
+
+<span class="k">import</span> react { createContext, useContext }
+
+<span class="k">const</span> <span class="t">Theme</span> = createContext(<span class="s">"light"</span>)
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Badge</span>() {
+  <span class="k">let</span> size: <span class="t">number</span> = useContext(<span class="t">Theme</span>)
+  <span class="k">return</span> &lt;<span class="t">span</span>&gt;<span class="ip">{</span>size<span class="ip">}</span>&lt;/<span class="t">span</span>&gt;
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.227, glyph check --no-tsc (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`number`</span>, found <span class="q">`string`</span>
+   <span class="bx">╭─</span>[ theme:8:22 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   let size: number = useContext(Theme)
+   <span class="bx">│</span>                      <span class="bx">────────┬────────</span>  
+   <span class="bx">│</span>                              <span class="bx">╰──────────</span> type mismatch: expected <span class="q">`number`</span>, found <span class="q">`string`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Change the value, or the declared type, so the two agree.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.228 tipa <code>createContext(default)</code> como <code>Context&lt;T&gt;</code>, en una tabla propia junto a los hooks. No es un hook, y la regla que impide llamar a hooks dentro de condiciones no debe contarlo como tal. Un valor por defecto literal se amplía igual que lo amplía <code>tsc</code> al inferir <code>T</code>, así que <code>createContext("light")</code> es un <code>Context&lt;string&gt;</code>, no un <code>Context&lt;"light"&gt;</code>. Un argumento de tipo escrito decide <code>T</code>, y un contexto sin un valor por defecto razonable se escribe <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>.
+        </p>
+        <p>
+          Un provider se evalúa como un componente cuyas props son <code>{ value: T, children?: ReactNode }</code>, así que un <code>value</code> equivocado es un error en el valor:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">provider.glyph</span>
+<pre data-check="needs-react expect-error E0211"><span class="k">module</span> provider
+
+<span class="k">import</span> react { createContext, useContext }
+
+<span class="k">const</span> <span class="t">Theme</span> = createContext(<span class="s">"light"</span>)
+
+<span class="k">component</span> <span class="t">Label</span>() {
+  <span class="k">let</span> theme = useContext(<span class="t">Theme</span>)
+  <span class="k">return</span> &lt;<span class="t">span</span>&gt;<span class="ip">{</span>theme<span class="ip">}</span>&lt;/<span class="t">span</span>&gt;
+}
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">App</span>() {
+  <span class="k">return</span> &lt;<span class="t">Theme.Provider</span> value={<span class="n">5</span>}&gt;
+    &lt;<span class="t">Label</span> /&gt;
+  &lt;/<span class="t">Theme.Provider</span>&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.227, glyph check (exit 1)</span>
+<pre>[<span class="e">TS2769</span>] <span class="e">Error:</span> tsc: No overload matches this call.
+    <span class="bx">╭─</span>[ provider:13:10 ]
+    <span class="bx">│</span>
+ 13 <span class="bx">│</span> <span class="bx">╭─</span>▶   return &lt;Theme.Provider value={5}&gt;
+    <span class="bx">┆</span> <span class="bx">┆</span>   
+ 15 <span class="bx">│</span> <span class="bx">├─</span>▶   &lt;/Theme.Provider&gt;
+    <span class="bx">│</span> <span class="bx">│</span>                         
+    <span class="bx">│</span> <span class="bx">╰─────────────────────────</span> No overload matches this call.
+    <span class="bx">│</span>     
+    <span class="bx">│</span>     <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">────╯</span>
+  Overload 1 of 2, '(type: Intrinsic, props: SVGProps&lt;SVGSymbolElement&gt; | DetailedHTMLProps&lt;ObjectHTMLAttributes&lt;HTMLObjectElement&gt;, HTMLObjectElement&gt; | ... 121 more ... | SVGProps&lt;...&gt;, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following <span class="e">error</span>.
+    Argument of type 'Provider&lt;string&gt;' is not assignable to parameter of type 'Intrinsic'.
+  Overload 2 of 2, '(type: JSXElementConstructor&lt;ProviderProps&lt;string&gt;&gt;, props: ProviderProps&lt;string&gt; &amp; { key?: undefined; }, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following <span class="e">error</span>.
+    Type 'number' is not assignable to type 'string'.
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`string`</span>, found <span class="q">`number`</span>
+    <span class="bx">╭─</span>[ provider:13:33 ]
+    <span class="bx">│</span>
+ 13 <span class="bx">│</span>   return &lt;Theme.Provider value={5}&gt;
+    <span class="bx">│</span>                                 <span class="bx">┬</span>  
+    <span class="bx">│</span>                                 <span class="bx">╰──</span> argument type mismatch: expected <span class="q">`string`</span>, found <span class="q">`number`</span>
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> Pass a value of the expected type, or change the parameter's type.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Compara los dos mensajes. <code>tsc</code> tenía razón con 0.1.227, y el motivo está en la última línea de un volcado de sobrecargas. Con React 19, donde un contexto puede renderizarse como su propio provider, <code>&lt;Theme value={5}&gt;</code> se evalúa igual.
+        </p>
+
+        <h2 class="block-label" id="why-consumer-is-left-out">Por qué <code>Consumer</code> queda fuera<a class="h-anchor" href="#why-consumer-is-left-out" aria-label="Enlace a esta sección">#</a></h2>
+        <p>
+          React tiene una segunda forma de leer un contexto: <code>&lt;Theme.Consumer&gt;</code> con una función como hijo. La documentación de React la describe como la forma antigua y recomienda <code>useContext</code>. Decidimos no modelarla. Glyph intenta mantener una sola forma de escribir cada cosa, para que una búsqueda de <code>useContext</code> encuentre cada lugar donde un componente lee un contexto. Tipar <code>Consumer</code> la convertiría en una segunda forma con soporte. Así que se deja a <code>tsc</code>, que sigue detectando un error en un <code>check</code> completo:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">consumer.glyph</span>
+<pre data-check="needs-react expect-error TS2769"><span class="k">module</span> consumer
+
+<span class="k">import</span> react { createContext }
+
+<span class="k">const</span> <span class="t">Theme</span> = createContext(<span class="s">"light"</span>)
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Label</span>() {
+  <span class="k">return</span> &lt;<span class="t">Theme.Consumer</span>&gt;
+    <span class="ip">{</span><span class="k">fn</span>(theme: <span class="t">number</span>) { &lt;<span class="t">span</span>&gt;<span class="ip">{</span>theme<span class="ip">}</span>&lt;/<span class="t">span</span>&gt; }<span class="ip">}</span>
+  &lt;/<span class="t">Theme.Consumer</span>&gt;
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.228, glyph check --no-tsc (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228, glyph check (exit 1)</span>
+<pre>[<span class="e">TS2769</span>] <span class="e">Error:</span> tsc: No overload matches this call.
+    <span class="bx">╭─</span>[ consumer:8:10 ]
+    <span class="bx">│</span>
+  8 <span class="bx">│</span> <span class="bx">╭─</span>▶   return &lt;Theme.Consumer&gt;
+    <span class="bx">┆</span> <span class="bx">┆</span>   
+ 10 <span class="bx">│</span> <span class="bx">├─</span>▶   &lt;/Theme.Consumer&gt;
+    <span class="bx">│</span> <span class="bx">│</span>                         
+    <span class="bx">│</span> <span class="bx">╰─────────────────────────</span> No overload matches this call.
+    <span class="bx">│</span>     
+    <span class="bx">│</span>     <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">────╯</span>
+  Overload 1 of 2, '(type: Intrinsic, props: SVGProps&lt;SVGSymbolElement&gt; | DetailedHTMLProps&lt;ObjectHTMLAttributes&lt;HTMLObjectElement&gt;, HTMLObjectElement&gt; | ... 121 more ... | SVGProps&lt;...&gt;, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following <span class="e">error</span>.
+    Argument of type 'Consumer&lt;string&gt;' is not assignable to parameter of type 'Intrinsic'.
+  Overload 2 of 2, '(type: JSXElementConstructor&lt;ConsumerProps&lt;string&gt;&gt;, props: ConsumerProps&lt;string&gt; &amp; { key?: undefined; }, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following <span class="e">error</span>.
+    Type '(theme: number) =&gt; React.ReactElement&lt;unknown, string | React.JSXElementConstructor&lt;any&gt;&gt;' is not assignable to type '(value: string) =&gt; ReactNode'.
+      Types of parameters 'theme' and 'value' are incompatible.
+        Type 'string' is not assignable to type 'number'.
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="a-custom-hook-is-a-function-that-calls-a-hook">Un hook propio es una función que llama a un hook<a class="h-anchor" href="#a-custom-hook-is-a-function-that-calls-a-hook" aria-label="Enlace a esta sección">#</a></h2>
+        <p>
+          Una de las primeras preguntas que un desarrollador de React hizo sobre Glyph fue cómo funcionaría en él una app grande llena de hooks propios y contextos. La pregunta suponía dos cosas: que Glyph necesitaría una forma de marcar una función como hook, y que una función tenía que estar anotada para que JSX pudiera llamarla. Cuando llegamos a responderla, ninguna de las dos era cierta.
+        </p>
+        <p>
+          La convención de React marca un hook por su nombre: empieza por <code>use</code>. No adoptamos una regla de nombres ni añadimos una palabra clave. Glyph escribe las funciones en <code>snake_case</code>, y un prefijo sería una suposición sobre la intención. Una comprobación cuya respuesta depende de cómo se escribe algo es el tipo de defecto que llevamos varias versiones eliminando. El checker lo deduce de las llamadas: una <code>fn</code> cuyo cuerpo llama a un hook es un hook, con cualquier forma de import y entre módulos. Esa regla ya existía antes de 0.1.228, como parte de la comprobación de que un hook se ejecuta exactamente una vez por render. Este archivo da el mismo error con 0.1.227 y con 0.1.228:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">hook.glyph</span>
+<pre data-check="needs-react expect-error E0262"><span class="k">module</span> hook
+
+<span class="k">import</span> react { useState, <span class="t">Dispatch</span>, <span class="t">SetStateAction</span> }
+
+<span class="k">type</span> <span class="t">Counter</span> = { count: <span class="t">number</span>, set_count: <span class="t">Dispatch</span>&lt;<span class="t">SetStateAction</span>&lt;<span class="t">number</span>&gt;&gt; }
+
+<span class="k">fn</span> counter() <span class="op">-&gt;</span> <span class="t">Counter</span> {
+  <span class="k">let</span> [count, set_count] = useState(<span class="n">0</span>)
+  <span class="k">return</span> { count: count, set_count: set_count }
+}
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Clicks</span>(props: { live: <span class="t">bool</span> }) {
+  <span class="k">let</span> count = <span class="k">match</span> props.live {
+    <span class="k">true</span> <span class="op">=&gt;</span> counter().count,
+    <span class="k">false</span> <span class="op">=&gt;</span> <span class="n">0</span>,
+  }
+  <span class="k">return</span> &lt;<span class="t">span</span>&gt;<span class="ip">{</span>count<span class="ip">}</span>&lt;/<span class="t">span</span>&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0262]</span> <span class="e">Error:</span> typecheck: <span class="q">`counter`</span> calls the hook <span class="q">`useState`</span> and is called inside a <span class="q">`match`</span> arm, so it runs on some renders and not others; React matches hook calls by their order
+    <span class="bx">╭─</span>[ hook:14:13 ]
+    <span class="bx">│</span>
+ 14 <span class="bx">│</span>     true =&gt; counter().count,
+    <span class="bx">│</span>             <span class="bx">────┬────</span>  
+    <span class="bx">│</span>                 <span class="bx">╰──────</span> <span class="q">`counter`</span> calls the hook <span class="q">`useState`</span> and is called inside a <span class="q">`match`</span> arm, so it runs on some renders and not others; React matches hook calls by their order
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> call it at the top of <span class="q">`Clicks`</span> and use its value inside the arm
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0262</span> (or run <span class="q">`glyph --explain E0262`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>counter</code> no tiene ninguna marca, y el error aun así nombra el hook al que llama. Así que 0.1.228 no añadió código para los hooks propios. Escribió la respuesta en la especificación como D100, y quitó una frase que decía que una función tenía que ser <code>@pure</code> para llamarla desde JSX, algo que ninguna regla imponía.
+        </p>
+        <p>
+          Por el camino apareció un gap. Un hook propio que devuelve el par de <code>useState</code> no puede decirlo en su tipo de retorno, porque Glyph aún no tiene tipo tupla. La alternativa es un record, y el setter se sigue comprobando a través de él, en ambas versiones:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">hook2.glyph</span>
+<pre data-check="needs-react expect-error E0211"><span class="k">module</span> hook2
+
+<span class="k">import</span> react { useState, <span class="t">Dispatch</span>, <span class="t">SetStateAction</span> }
+
+<span class="k">type</span> <span class="t">Counter</span> = { count: <span class="t">number</span>, set_count: <span class="t">Dispatch</span>&lt;<span class="t">SetStateAction</span>&lt;<span class="t">number</span>&gt;&gt; }
+
+<span class="k">fn</span> counter() <span class="op">-&gt;</span> <span class="t">Counter</span> {
+  <span class="k">let</span> [count, set_count] = useState(<span class="n">0</span>)
+  <span class="k">return</span> { count: count, set_count: set_count }
+}
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Clicks</span>() {
+  <span class="k">let</span> c = counter()
+  <span class="k">return</span> &lt;<span class="t">button</span> onClick={<span class="k">fn</span>() <span class="op">-&gt;</span> <span class="k">void</span> { c.set_count(<span class="s">"x"</span>) }}&gt;<span class="ip">{</span>c.count<span class="ip">}</span>&lt;/<span class="t">button</span>&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`SetStateAction&lt;number&gt;`</span>, found <span class="q">`string`</span>: a <span class="q">`string`</span> is neither a <span class="q">`number`</span> nor a <span class="q">`fn(number) -&gt; number`</span>
+    <span class="bx">╭─</span>[ hook2:14:54 ]
+    <span class="bx">│</span>
+ 14 <span class="bx">│</span>   return &lt;button onClick={fn() -&gt; void { c.set_count("x") }}&gt;{c.count}&lt;/button&gt;
+    <span class="bx">│</span>                                                      <span class="bx">─┬─</span>  
+    <span class="bx">│</span>                                                       <span class="bx">╰───</span> argument type mismatch: expected <span class="q">`SetStateAction&lt;number&gt;`</span>, found <span class="q">`string`</span>: a <span class="q">`string`</span> is neither a <span class="q">`number`</span> nor a <span class="q">`fn(number) -&gt; number`</span>
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> Pass a value of the expected type, or change the parameter's type.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-it-cost">Lo que costó<a class="h-anchor" href="#what-it-cost" aria-label="Enlace a esta sección">#</a></h2>
+        <p>
+          Las tres versiones están marcadas como Breaking, y casi todos los rechazos nuevos ya los hacía <code>tsc</code>. Un proyecto cuyo build ejecuta <code>tsc</code> ya estaba en rojo con esos programas. Lo que cambió es que el editor y <code>check --no-tsc</code> ahora coinciden con él. <code>counter.glyph</code> con React 19 sale con 0 en el <code>check --no-tsc</code> de 0.1.225 y con 1 en el de 0.1.226, y con 1 en el <code>check</code> completo de ambas. <code>theme.glyph</code> hace lo mismo entre 0.1.227 y 0.1.228.
+        </p>
+        <p>
+          Algunos rechazos son propios de Glyph, y esos pueden poner en rojo un build completo que estaba en verde. En 0.1.226 la regla de refs de elementos llegó a React 19: una ref declarada para un <code>&lt;input&gt;</code> y asignada a un <code>&lt;section&gt;</code> pasa <code>tsc</code>, pero React escribe la sección en ella, y el código que lee <code>.value</code> obtiene <code>undefined</code>.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">ref.glyph</span>
+<pre data-check="needs-react expect-error E0211"><span class="k">module</span> ref
+
+<span class="k">import</span> react { useRef }
+<span class="k">import</span> std/dom
+<span class="k">import</span> std/nullable
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Search</span>() {
+  <span class="k">let</span> input = useRef&lt;<span class="t">Nullable</span>&lt;dom.<span class="t">HtmlElement</span>&lt;<span class="s">"input"</span>&gt;&gt;&gt;(nullable.none())
+  <span class="k">return</span> &lt;<span class="t">section</span> ref={input}&gt;
+    &lt;<span class="t">input</span> /&gt;
+  &lt;/<span class="t">section</span>&gt;
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.225, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.226, glyph check (exit 1)</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;&gt;`</span>, found <span class="q">`RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;`</span>: <span class="q">`&lt;section&gt;`</span> writes an <span class="q">`HTMLElement`</span>; this ref holds an <span class="q">`HTMLInputElement`</span>
+   <span class="bx">╭─</span>[ ref:9:24 ]
+   <span class="bx">│</span>
+ 9 <span class="bx">│</span>   return &lt;section ref={input}&gt;
+   <span class="bx">│</span>                        <span class="bx">──┬──</span>  
+   <span class="bx">│</span>                          <span class="bx">╰────</span> argument type mismatch: expected <span class="q">`RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;&gt;`</span>, found <span class="q">`RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;`</span>: <span class="q">`&lt;section&gt;`</span> writes an <span class="q">`HTMLElement`</span>; this ref holds an <span class="q">`HTMLInputElement`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> React writes the <span class="q">`&lt;section&gt;`</span>'s <span class="q">`HTMLElement`</span> into its ref. Declare the ref for the element it is attached to: <span class="q">`let r = useRef&lt;Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;&gt;(nullable.none())`</span>, then <span class="q">`&lt;section ref={r}&gt;`</span>. A ref declared for another tag that renders an <span class="q">`HTMLElement`</span> fits too, and a callback ref takes a <span class="q">`Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;`</span>. To attach one ref to both elements, name every tag it is attached to: <span class="q">`dom.HtmlElement&lt;"input" | "section"&gt;`</span>.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          La solución es declarar la ref para la etiqueta a la que se asigna, o nombrar ambas etiquetas, <code>dom.HtmlElement&lt;"input" | "section"&gt;</code>. 0.1.227 aplicó las reglas de arrays al par de un hook, así que <code>pair.push(1)</code> sin <code>mut</code> se rechaza. También contó como hooks los <code>useActionState</code>, <code>useOptimistic</code> y <code>useEffectEvent</code> de React 19, así que llamar a uno dentro de un brazo de <code>match</code> se rechaza. El <code>use</code> de React no se cuenta, porque React lo permite dentro de condiciones. El único rechazo exclusivo de Glyph en 0.1.228 es la misma regla de refs, para una ref creada con <code>useRef&lt;T&gt;(nullable.none())</code> con React 19.
+        </p>
+        <p>
+          Para cada versión, las notas registran una ejecución sobre los 404 programas de prueba que el proyecto guarda para esta medición, con los mismos códigos de salida y TypeScript emitido idéntico byte a byte en ambas versiones, y las 32 aplicaciones de ejemplo pasando en ambas.
+        </p>
+
+        <h2 class="block-label" id="what-is-still-open">Lo que sigue abierto<a class="h-anchor" href="#what-is-still-open" aria-label="Enlace a esta sección">#</a></h2>
+        <ul>
+          <li><code>@types/react</code> 17 y anteriores quedan fuera de la tabla, como muestra el primer ejemplo. Ahí solo <code>tsc</code> comprueba los hooks.</li>
+          <li>Con React 18 un contexto no es un componente, y <code>tsc</code> rechaza <code>&lt;Theme value="dark"&gt;</code>. Glyph no tiene un error para un elemento cuya etiqueta no es un componente, así que pasa <code>--no-tsc</code>.</li>
+          <li>Un par de hook no puede escribirse como tipo de retorno hasta que Glyph tenga tipo tupla. Devuelve un record, como arriba.</li>
+          <li>Con <code>const M: Mode = "a"</code>, <code>tsc</code> estrecha <code>M</code> a <code>"a"</code>, así que <code>createContext(M)</code> es un <code>Context&lt;"a"&gt;</code> para <code>tsc</code> y un <code>Context&lt;Mode&gt;</code> para Glyph. Un valor de provider <code>"b"</code> pasa entonces <code>--no-tsc</code> y falla la comprobación completa.</li>
+          <li>Un hook de una biblioteca de npm, como <code>useQuery</code>, no cuenta como hook para la regla de una vez por render. Solo cuentan los hooks de React y las funciones de Glyph.</li>
+        </ul>
+        <p>
+          El primero y el último marcan dónde está la línea por ahora. Los tres del medio son bugs, y cada uno está en el roadmap de versiones. Las reglas son D82 (la tabla), D84 (qué cuenta como hook) y D100 (contextos y hooks propios) en la <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">especificación</a>. Las notas de <a href="/versions/2026-12/#0.1.226">0.1.226</a>, <a href="/versions/2026-12/#0.1.227">0.1.227</a> y <a href="/versions/2026-12/#0.1.228">0.1.228</a> dicen qué cambió cada versión. Cada salida de arriba la produjo el paquete publicado, con <code>npx -y @glyphlang/glyph@0.1.N</code> y <code>tsc</code> 6.0.3, contra <code>@types/react</code> 19.3.3, salvo que un pie de figura o el texto digan otra cosa.
+        </p>
+      </div>
+      <section class="next-steps">
+        <h2 class="block-label" id="where-to-go-next">Adónde ir ahora<a class="h-anchor" href="#where-to-go-next" aria-label="Enlace a esta sección">#</a></h2>
+        <a class="ns-primary" href="/es/start/">
+          <span class="ns-body"><span class="ns-eyebrow">Recomendado</span><span class="ns-title">Instala Glyph y ejecuta un programa</span><span class="ns-desc">Instala, crea el proyecto, ejecútalo, rómpelo a propósito, lee el error. Unos diez minutos.</span><span class="ns-cta">Empieza aquí <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+        </a>
+        <div class="ns-grid">
+          <a class="ns-card span-3" href="/es/diary/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">Más del diario</span><span class="ns-card-desc">Un post por decisión de diseño, del más reciente al más antiguo.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-3" href="/versions/2026-12/#0.1.228"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">Las notas de la versión 0.1.228</span><span class="ns-card-desc">Context, el provider y la medición de cambios incompatibles.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </section>
+    </article>
+    </main>
+    <footer class="site-footer">
+      <div class="foot-inner">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a href="/es/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+            <p>Un lenguaje tipado que compila a TypeScript, pensado para que los agentes puedan cambiar código sin romperlo.</p>
+          </div>
+          <div class="foot-col">
+            <h2>Empezar</h2>
+            <a href="/es/start/">Tu primer programa</a>
+            <a href="/es/from-typescript/">Si vienes de TypeScript</a>
+            <a href="/es/teams/">Para equipos</a>
+            <a href="/playground/">Playground</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md">El recorrido de cinco minutos</a>
+          </div>
+          <div class="foot-col">
+            <h2>Aprender</h2>
+            <a href="/es/answers/">Respuestas</a>
+            <a href="/es/answers/verifiability/">Leer las respuestas en orden</a>
+            <a href="/es/answers/tooling/">Editor y herramientas para agentes</a>
+            <a href="/es/agents/">Para agentes</a>
+            <a href="/es/mcp/">Servidor MCP</a>
+            <a href="/llms-pages.txt">Páginas en Markdown</a>
+            <a href="/es/design/">Diseño</a>
+            <a href="/es/pillars/verifiability/">Los cuatro pilares</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Especificación del lenguaje</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifiesto</a>
+          </div>
+          <div class="foot-col">
+            <h2>Pruebas</h2>
+            <a href="/es/catches/">Lo que detecta</a>
+            <a href="/es/evidence/">Cómo se comprueban las afirmaciones</a>
+            <a href="/es/hardening/">Endurecimiento</a>
+            <a href="/es/benchmarks/">Benchmarks</a>
+            <a href="/versions/">Versiones</a>
+          </div>
+          <div class="foot-col">
+            <h2>Código fuente</h2>
+            <a href="https://github.com/chadetov/glyph">GitHub</a>
+            <a href="https://github.com/chadetov/glyph/issues">Issues</a>
+            <a href="/es/contribute/">Contribuir</a>
+            <a href="/es/maintainers/">Quién lo mantiene</a>
+            <a href="https://github.com/chadetov/glyph/releases">Releases en GitHub</a>
+            <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/es/diary/react-19-context-and-custom-hooks/index.segments.json">Editar esta página</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Glyph: TypeScript que tus agentes no pueden romper sin que te enteres.</span>
+          <span>&copy; 2026 Glyph &middot; MIT o Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var names = { auto: "Auto", light: "Claro", dark: "Oscuro" };
+        var labels = { auto: "Tema de color: automático (sigue al sistema). Cambiar a claro.", light: "Tema de color: claro. Cambiar a oscuro.", dark: "Tema de color: oscuro. Cambiar a automático." };
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-theme-toggle]");
+        if (!btn) return;
+        function current() {
+          var t = root.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function show(mode) {
+          btn.querySelector(".theme-label").textContent = names[mode];
+          btn.setAttribute("data-mode", mode);
+          btn.setAttribute("aria-label", labels[mode]);
+        }
+        btn.addEventListener("click", function () {
+          var mode = order[(order.indexOf(current()) + 1) % order.length];
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          try {
+            if (mode === "auto") localStorage.removeItem("glyph-theme");
+            else localStorage.setItem("glyph-theme", mode);
+          } catch (e) {}
+          show(mode);
+        });
+        show(current());
+      })();
+    </script>
+    <script>
+      // Translated nav labels vary in length and the bar does not grow, so
+      // when its contents overflow it first shortens the language button to
+      // its short label, then tightens the spacing.
+      (function () {
+        var root = document.documentElement;
+        var panel = document.querySelector(".nav-panel");
+        if (!panel) return;
+        var phone = window.matchMedia("(max-width: 860px)");
+        function over() {
+          return panel.scrollWidth > panel.clientWidth + 1;
+        }
+        function fit() {
+          root.classList.remove("nav-fit-1", "nav-fit-2");
+          if (phone.matches) return;
+          if (over()) root.classList.add("nav-fit-1");
+          if (over()) root.classList.add("nav-fit-2");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+      // The language menu closes on a click or tap outside it, and on Escape,
+      // which returns focus to its button.
+      (function () {
+        var menu = document.querySelector("details.lang-menu");
+        if (!menu) return;
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            var s = menu.querySelector("summary");
+            if (s) s.focus();
+          }
+        });
+      })();
+      // A language picked from the menu or a "Read in English" link is the
+      // reader's choice from then on; the first-visit redirect never overrides it.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[data-lang]");
+        if (!a) return;
+        try {
+          localStorage.setItem("glyph-lang", a.getAttribute("data-lang"));
+          sessionStorage.removeItem("glyph-lang-auto");
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>

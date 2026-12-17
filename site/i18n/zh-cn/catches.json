@@ -37,7 +37,7 @@
       },
       "search_description": {
         "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
-        "tr": ""
+        "tr": "Record<string, string> 把每个键都类型化为 string，所以除非开启 noUncheckedIndexedAccess，拼错的字段会打印 undefined。Glyph 把它当作查找来读。"
       }
     },
     "array-covariance": {
@@ -337,11 +337,11 @@
       },
       "search_title": {
         "en": "Record<Plan, number> missing a key gives NaN",
-        "tr": ""
+        "tr": "缺少键的 Record<Plan, number> 得到 NaN"
       },
       "search_description": {
         "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
-        "tr": ""
+        "tr": "强制转换为 Record<Plan, number> 的配置缺少一个计划时会读到 undefined，计算结果打印 NaN。Glyph 要求每个键都存在，并拒绝多余的键。"
       }
     },
     "connection-left-open": {
@@ -1365,7 +1365,7 @@
       },
       "search_description": {
         "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
-        "tr": ""
+        "tr": "JSON.parse 返回 any，所以把结果标注为 User 会接受任何形状的请求体。在 Glyph 中，json.parse<User> 会检查请求体并返回一个 Result。"
       }
     },
     "unverifiable-parse": {

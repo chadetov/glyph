@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-615 entries, 439 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-146 are open. G144, the D28 boundary cast that never reached the returns a
+616 entries, 439 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+147 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19581,6 +19581,20 @@ and is the owner's to confirm.
   offering `number` or a whole number. `3.0`, `1e3` and `1e21` are whole
   and pass, and a `number` value is still accepted. `int15` exits 1 with
   three refusals and `rk_idx` with one, at the key `1.5`.
+
+- **G753. An unannotated `let`, or a lambda's inferred return, does not
+  widen a generic call's literal result inside an object or array
+  literal.** With `fn id<T>(x: T) -> T`, `let ys = [id("a"), id("b")]`
+  then `mut ys.push("c")` is E0211 "expected `"a" | "b"`, found `"c"`", and
+  `let o = { s: id("a"), }` then `mut o.s = "b"` is E0204 "expected `"a"`,
+  found `"b"`". `tsc` widens both and accepts them. The sibling of G744:
+  there the literal is inside the candidate, here the call is inside the
+  literal. Strings only: an integer literal on this path is a `number` since
+  0.1.232 (D31, record 255). Found by record 255 (probes `ar3`, `nests`).
+
+  *Reproduced against 0.1.231 (the published package) and 0.1.232 (the dev
+  build): `ar3` and `nests` exit 1 under `check --no-tsc` with those
+  refusals.*
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first

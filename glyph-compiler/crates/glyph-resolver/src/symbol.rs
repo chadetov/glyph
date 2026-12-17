@@ -164,9 +164,11 @@ pub enum PreludeKind {
     String,
     Number,
     /// `int` — a whole `number`. TypeScript has no integer type, so it emits as
-    /// `number` and is a `number` in Glyph's own checker; its only enforcement is
-    /// a runtime `Number.isInteger` check in a descriptor (so a wire `3.5` fails
-    /// an `int` field's `.parse`). Lets `gen` materialize a JSON-Schema `integer`
+    /// `number`. Glyph's checker holds it as a type of its own, assignable to
+    /// and from `number` in every value position, a key domain of its own, and
+    /// refusing a written non-whole literal (D31 as amended for 0.1.232); its
+    /// run-time enforcement is a `Number.isInteger` check in a descriptor (so
+    /// a wire `3.5` fails an `int` field's `.parse`). Lets `gen` materialize a JSON-Schema `integer`
     /// with real boundary validation instead of collapsing it to `number`.
     Int,
     /// `bigint` — an exact arbitrary-precision integer. Emits as TypeScript

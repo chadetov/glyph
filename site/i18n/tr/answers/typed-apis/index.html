@@ -1,7 +1,7 @@
 ---
 title: Her API için elle validator yazmam gerekiyor mu? · Glyph
 description: Hayır. Glyph'te bir tip kendi çalışma zamanı validator'ıdır; böylece istek ve yanıt gövdeleri hiç validator yazmadan kontrol edilir ve tipler bir OpenAPI spesifikasyonundan ya da bir .d.ts dosyasından gelebilir.
-source_hash: 64d129a6fd44091b
+source_hash: cf12da9984108baf
 prev: /answers/embedding/ | &larr; Önceki | Glyph'i mevcut uygulamamın içinde benimseyebilir miyim, yoksa ya hep ya hiç mi?
 next: /answers/codegen/ | Sonraki &rarr; | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 ---
@@ -249,6 +249,37 @@ type User = { name: string; age: number };
         <p>
           <code>where</code> ile daraltılmış bir anahtar tipi koşulunu her anahtarda çalıştırır ve bir <code>int</code> anahtarın bir tam sayının düz yazımı olması gerekir; bu yüzden <code>"01"</code> ve <code>"1.5"</code> reddedilir. Bir <code>Record&lt;string, V&gt;</code> tam olarak eskisi gibi kontrol edilir. Bir <code>where</code>, bir string-literal union'ı daraltamaz (<code>type T2 = Tier where value != "pro"</code> 0.1.152'den beri <code>E0300</code>); kastettiğiniz üyeleri kendi union'ları olarak yazın, <code>type T2 = "free"</code>, ve bu tip bir <code>Record</code>'u aynı birebir anahtar kontrolüyle anahtarlar. 0.1.153'ten beri Glyph'in kendi checker'ı kodda yazdığınız bir değerin anahtarını da tutar: bir <code>Record&lt;string, int&gt;</code>, bir <code>Record&lt;Tier, int&gt;</code> bildirilen yerde duramaz, tersi de geçerli; bu yüzden geçiş noktası bir <code>json.parse</code> ya da bir <code>is Record&lt;Tier, int&gt;</code> arm'ıdır ve <code>record.set</code> kendisine verilen anahtarı korur. Kendi tip parametresiyle anahtarlanmış generic bir record, o parametre <code>string</code> olmadığı sürece reddedilir.
         </p>
+        <p>
+          0.1.232'den beri checker, kodda da bir <code>int</code> anahtarı bir <code>number</code> anahtarından ayırır. <code>number</code> anahtarlı bir map <code>"1.5"</code> anahtarını tutabilir. <code>int</code> validator'ı bu anahtarı reddeder. Bu yüzden <code>Record&lt;int, int&gt;</code> tanımlanan yere <code>Record&lt;number, int&gt;</code> vermek argümanda <code>E0211</code> olur, bir <code>let</code> ya da <code>return</code>'de <code>E0204</code> olur. Ters yön de aynı şekilde reddedilir.
+        </p>
+        <p>
+          <code>number</code> anahtarlardan <code>int</code> anahtarlara geçmek için map'i bir <code>is Record&lt;int, V&gt;</code> arm'ıyla ya da <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ile kontrol edin. <code>int</code>'ten <code>number</code>'a geçmek için <code>int</code> anahtarı koruyun ya da tip argümanını yazın, örneğin <code>keyed&lt;number&gt;(3)</code>.
+        </p>
+        <p>
+          Tam sayı olmayan yazılı bir literal, tipin <code>int</code> olduğu yerde reddedilir. <code>let a: int = 1.5</code> <code>E0204</code> olur, çünkü bu değeri tutan bir <code>int</code> yoktur. <code>3.0</code> ve <code>1e3</code> tam sayıdır, bu yüzden geçerler.
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre>fn g(r: Record&lt;number, int&gt;) -&gt; number {
+  return 1
+}
+
+pub fn f(r: Record&lt;int, int&gt;) -&gt; number {
+  return g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check, 0.1.232</span>
+<pre>[E0211] Error: typecheck: argument type mismatch:
+  expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+Help: Keep the key `int`: declare this position
+  `Record&lt;int, int&gt;`.
+Note: a `Record`'s key type must match exactly. `int` and
+  `number` are different key types, so a `Record` keyed by
+  one is not a `Record` keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">Bir tarihi parse edersem gerçek bir tarih mi alırım?<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -489,7 +520,7 @@ if (amount &lt; 0) throw new Error(...);
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün kullanılabilir <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün kullanılabilir <span class="count">11</span></h3>
 
           <p class="ak-st-group">Descriptor'lar</p>
           <ul class="ak-list">
@@ -497,6 +528,7 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code>, dilin geri kalanının kullandığı <code>Result</code>'ın aynısını döndürür; böylece <code>map_err</code> ile, <code>?</code> ile ve onu döndüren her fonksiyonla birlikte kullanılabilir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir <code>where</code> daraltması (<code>int where value &gt;= 0</code>), sınırda yalnızca bir şekli değil bir değişmezi doğrular</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code> JSON'u doğrular</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>int</code> anahtarlı bir <code>Record</code> ile <code>number</code> anahtarlı bir tanesi iki ayrı tiptir, hem kodda hem <code>parse</code>'ta</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code>, bir combinator'ın çıktı tipini şeklinden türetir, böylece ikisi ayrışamaz</span></span></li>
           </ul>
 
@@ -527,7 +559,7 @@ if (amount &lt; 0) throw new Error(...);
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Discriminated union'lar bir spesifikasyondan ve bir <code>.d.ts</code>'ten üretiliyor; sırada enum ve mapped type kapsamı var</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
@@ -538,6 +570,11 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir timestamp ve bir süre ikisi de <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
                 <p>Tarihlerde katılık parse'ta biter: <code>parse_iso</code> epoch milisaniyesi verir. Dolayısıyla bir timestamp ve bir süre ikisi de <code>number</code>'dır ve birini diğerine eklemenizi hiçbir şey engellemez. Ayrı bir tarih tipi daha büyük bir karar ve sonraya bırakıldı.</p>
+              </div></details>
+            </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir <code>int</code>, değer konumunda hâlâ bir <code>number</code>'dır</span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
+                <p><code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu sonra bir sınır kontrolü yakalar. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür.</p>
               </div></details>
             </li>
           </ul>

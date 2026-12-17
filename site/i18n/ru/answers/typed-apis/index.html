@@ -1,7 +1,7 @@
 ---
 title: Нужно ли писать валидатор для каждого API вручную? · Glyph
 description: Нет. В Glyph тип сам является своим валидатором во время выполнения, поэтому тела запросов и ответов проверяются без рукописного валидатора, а сами типы можно получить из спецификации OpenAPI или из .d.ts.
-source_hash: 64d129a6fd44091b
+source_hash: cf12da9984108baf
 prev: /answers/embedding/ | &larr; Назад | Можно ли внедрить Glyph в моё существующее приложение, или только всё или ничего?
 next: /answers/codegen/ | Далее &rarr; | Можно ли сгенерировать типизированный клиент и сервер из спецификации API?
 ---
@@ -249,6 +249,37 @@ type User = { name: string; age: number };
         <p>
           Для типа ключа, уточнённого через <code>where</code>, предикат выполняется на каждом ключе, а ключ <code>int</code> должен быть обычной записью целого числа, поэтому <code>"01"</code> и <code>"1.5"</code> отклоняются. <code>Record&lt;string, V&gt;</code> проверяется точно так же, как раньше. <code>where</code> не может уточнить объединение строковых литералов (<code>type T2 = Tier where value != "pro"</code> это <code>E0300</code> начиная с 0.1.152); запишите нужные члены отдельным объединением, <code>type T2 = "free"</code>, и оно станет ключом <code>Record</code> с той же проверкой точного набора ключей. Начиная с 0.1.153 собственная проверка Glyph держит и ключ значения, написанного в коде: <code>Record&lt;string, int&gt;</code> не подставляется туда, где объявлен <code>Record&lt;Tier, int&gt;</code>, и наоборот, поэтому переход идёт через <code>json.parse</code> или ветку <code>is Record&lt;Tier, int&gt;</code>, а <code>record.set</code> сохраняет переданный ему ключ. Обобщённая запись с ключом по собственному параметру типа отклоняется, если этот параметр не <code>string</code>.
         </p>
+        <p>
+          С 0.1.232 проверка различает ключ <code>int</code> и ключ <code>number</code> и в коде. Словарь с ключами <code>number</code> может содержать ключ <code>"1.5"</code>. Валидатор <code>int</code> такой ключ отклоняет. Поэтому <code>Record&lt;number, int&gt;</code>, переданный туда, где объявлен <code>Record&lt;int, int&gt;</code>, даёт <code>E0211</code> на аргументе и <code>E0204</code> в <code>let</code> или <code>return</code>. Обратное направление отклоняется так же.
+        </p>
+        <p>
+          Чтобы перейти от ключей <code>number</code> к ключам <code>int</code>, проверьте словарь веткой <code>is Record&lt;int, V&gt;</code> или через <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Чтобы перейти от <code>int</code> к <code>number</code>, оставьте ключ <code>int</code> или укажите аргумент типа, как в <code>keyed&lt;number&gt;(3)</code>.
+        </p>
+        <p>
+          Записанный литерал, который не является целым, отклоняется там, где тип <code>int</code>. <code>let a: int = 1.5</code> даёт <code>E0204</code>, потому что такое значение не может быть <code>int</code>. <code>3.0</code> и <code>1e3</code> целые, поэтому они проходят.
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre>fn g(r: Record&lt;number, int&gt;) -&gt; number {
+  return 1
+}
+
+pub fn f(r: Record&lt;int, int&gt;) -&gt; number {
+  return g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check, 0.1.232</span>
+<pre>[E0211] Error: typecheck: argument type mismatch:
+  expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+Help: Keep the key `int`: declare this position
+  `Record&lt;int, int&gt;`.
+Note: a `Record`'s key type must match exactly. `int` and
+  `number` are different key types, so a `Record` keyed by
+  one is not a `Record` keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">Если я разбираю дату, получу ли я настоящую дату?<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -489,7 +520,7 @@ if (amount &lt; 0) throw new Error(...);
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает <span class="count">11</span></h3>
 
           <p class="ak-st-group">Дескрипторы</p>
           <ul class="ak-list">
@@ -497,6 +528,7 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code> возвращает тот же <code>Result</code>, что и весь остальной язык, поэтому сочетается с <code>map_err</code>, с <code>?</code> и с любой функцией, которая его возвращает</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Уточнение <code>where</code> (<code>int where value &gt;= 0</code>) проверяет на границе инвариант, а не только форму</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code> проверяет JSON</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>Record</code> с ключами <code>int</code> и с ключами <code>number</code> это два разных типа, и в коде, и при <code>parse</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code> выводит тип результата комбинатора из его формы, поэтому они не могут разойтись</span></span></li>
           </ul>
 
@@ -527,7 +559,7 @@ if (amount &lt; 0) throw new Error(...);
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> В работе <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> В работе <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Размеченные объединения генерируются из спецификации и из <code>.d.ts</code>; следующие на очереди enum и mapped types</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробности</summary><div class="body">
@@ -538,6 +570,11 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Метка времени и длительность обе имеют тип <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробности</summary><div class="body">
                 <p>Для дат строгость заканчивается на разборе: <code>parse_iso</code> возвращает миллисекунды от эпохи, поэтому и метка времени, и длительность имеют тип <code>number</code>, и ничто не мешает сложить одно с другим. Отдельный тип для дат это более крупное решение, оно отложено.</p>
+              </div></details>
+            </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В позиции значения <code>int</code> по-прежнему считается <code>number</code></span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробности</summary><div class="body">
+                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Это позже ловит проверка на границе. Арифметика над <code>int</code> не типизирована до 0.1.233. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
               </div></details>
             </li>
           </ul>

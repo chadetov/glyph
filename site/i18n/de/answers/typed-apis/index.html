@@ -1,7 +1,7 @@
 ---
 title: Muss ich für jede API einen Validator von Hand schreiben? · Glyph
 description: Nein. In Glyph ist ein Typ sein eigener Laufzeitvalidator, also werden Request- und Response-Bodys geprüft, ohne dass du einen Validator schreibst, und die Typen können aus einer OpenAPI-Spezifikation oder einer .d.ts kommen.
-source_hash: 64d129a6fd44091b
+source_hash: cf12da9984108baf
 prev: /answers/embedding/ | &larr; Zurück | Kann ich Glyph in meiner bestehenden App einführen, oder heißt es alles oder nichts?
 next: /answers/codegen/ | Weiter &rarr; | Kann ich aus meiner API-Spezifikation einen typisierten Client und Server generieren?
 ---
@@ -249,6 +249,37 @@ type User = { name: string; age: number };
         <p>
           Ein mit <code>where</code> verfeinerter Schlüsseltyp führt sein Prädikat auf jedem Schlüssel aus, und ein <code>int</code>-Schlüssel muss die einfache Schreibweise einer ganzen Zahl sein, also werden <code>"01"</code> und <code>"1.5"</code> abgelehnt. Ein <code>Record&lt;string, V&gt;</code> wird genau wie vorher geprüft. Ein <code>where</code> kann keine Union aus String-Literalen verfeinern (<code>type T2 = Tier where value != "pro"</code> ist seit 0.1.152 <code>E0300</code>); schreib die gemeinten Mitglieder als eigene Union, <code>type T2 = "free"</code>, und sie dient als Schlüssel eines <code>Record</code> mit derselben Prüfung auf genau diese Schlüssel. Seit 0.1.153 hält Glyphs eigener Checker auch den Schlüssel eines Werts fest, den du im Code schreibst: Ein <code>Record&lt;string, int&gt;</code> steht nicht dort, wo ein <code>Record&lt;Tier, int&gt;</code> deklariert ist, und umgekehrt auch nicht, also führt der Übergang über ein <code>json.parse</code> oder einen <code>is Record&lt;Tier, int&gt;</code>-Arm, und <code>record.set</code> behält den Schlüssel, den es bekommen hat. Ein generischer Record, dessen Schlüssel sein eigener Typparameter ist, wird abgelehnt, es sei denn, dieser Parameter ist <code>string</code>.
         </p>
+        <p>
+          Seit 0.1.232 trennt der Checker auch im Code einen <code>int</code>-Schlüssel von einem <code>number</code>-Schlüssel. Eine Map mit <code>number</code>-Schlüsseln kann den Schlüssel <code>"1.5"</code> enthalten. Der <code>int</code>-Validator lehnt ihn ab. Wer also einen <code>Record&lt;number, int&gt;</code> übergibt, wo <code>Record&lt;int, int&gt;</code> deklariert ist, bekommt <code>E0211</code> am Argument und <code>E0204</code> bei einem <code>let</code> oder einem <code>return</code>. Die andere Richtung wird genauso abgelehnt.
+        </p>
+        <p>
+          Um von <code>number</code>-Schlüsseln zu <code>int</code>-Schlüsseln zu kommen, prüfe die Map mit einem Arm <code>is Record&lt;int, V&gt;</code> oder mit <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Um von <code>int</code> zu <code>number</code> zu kommen, behalte den <code>int</code>-Schlüssel oder schreib das Typargument aus, wie in <code>keyed&lt;number&gt;(3)</code>.
+        </p>
+        <p>
+          Ein geschriebenes Literal, das keine ganze Zahl ist, wird abgelehnt, wo der Typ <code>int</code> ist. <code>let a: int = 1.5</code> ist <code>E0204</code>, weil kein <code>int</code> diesen Wert hält. <code>3.0</code> und <code>1e3</code> sind ganze Zahlen, also gehen sie durch.
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre>fn g(r: Record&lt;number, int&gt;) -&gt; number {
+  return 1
+}
+
+pub fn f(r: Record&lt;int, int&gt;) -&gt; number {
+  return g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check, 0.1.232</span>
+<pre>[E0211] Error: typecheck: argument type mismatch:
+  expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+Help: Keep the key `int`: declare this position
+  `Record&lt;int, int&gt;`.
+Note: a `Record`'s key type must match exactly. `int` and
+  `number` are different key types, so a `Record` keyed by
+  one is not a `Record` keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">Wenn ich ein Datum parse, bekomme ich ein echtes Datum?<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -489,7 +520,7 @@ if (amount &lt; 0) throw new Error(...);
       <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar <span class="count">11</span></h3>
 
           <p class="ak-st-group">Deskriptoren</p>
           <ul class="ak-list">
@@ -497,6 +528,7 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code> gibt dasselbe <code>Result</code> zurück, das der Rest der Sprache verwendet, also lässt es sich mit <code>map_err</code>, mit <code>?</code> und mit jeder Funktion kombinieren, die eins zurückgibt</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Eine <code>where</code>-Verfeinerung (<code>int where value &gt;= 0</code>) validiert eine Invariante an der Grenze, nicht nur eine Form</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code> validiert JSON</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein <code>Record</code> mit <code>int</code>-Schlüsseln und einer mit <code>number</code>-Schlüsseln sind zwei Typen, im Code und bei <code>parse</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code> leitet den Ausgabetyp eines Kombinators aus seiner Form ab, damit die beiden nicht auseinanderlaufen</span></span></li>
           </ul>
 
@@ -527,7 +559,7 @@ if (amount &lt; 0) throw new Error(...);
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> In Arbeit <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> In Arbeit <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Discriminated Unions werden aus einer Spezifikation und aus einer <code>.d.ts</code> generiert; Enums und Mapped Types als Nächstes</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
@@ -538,6 +570,11 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein Zeitstempel und eine Dauer sind beide <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
                 <p>Bei Datumswerten hört die Strenge beim Parsen auf: <code>parse_iso</code> liefert Epoch-Millisekunden, also sind ein Zeitstempel und eine Dauer beide <code>number</code>, und nichts hindert dich daran, das eine zum anderen zu addieren. Ein eigener Datumstyp ist eine größere Entscheidung und kommt später.</p>
+              </div></details>
+            </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein <code>int</code> ist an einer Wertposition immer noch ein <code>number</code></span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
+                <p><code>let x: int = n</code> geht durch, wenn <code>n</code> ein <code>number</code> ist, auch wenn er <code>3.5</code> hält. Eine Prüfung an der Grenze fängt das später ab. Arithmetik auf <code>int</code> ist bis 0.1.233 untypisiert. <code>std/math</code> und <code>number.parse</code> geben <code>number</code> zurück.</p>
               </div></details>
             </li>
           </ul>

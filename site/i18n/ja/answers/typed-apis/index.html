@@ -1,7 +1,7 @@
 ---
 title: API ごとにバリデータを手書きする必要がありますか？ · Glyph
 description: いいえ。Glyph では型がそのまま実行時のバリデータになるので、リクエストとレスポンスのボディはバリデータを書かずに検査されます。型は OpenAPI の仕様や .d.ts から作ることもできます。
-source_hash: 64d129a6fd44091b
+source_hash: cf12da9984108baf
 prev: /answers/embedding/ | &larr; 前へ | 既存のアプリの中で Glyph を導入できるか、それとも全面移行しかないのか
 next: /answers/codegen/ | 次へ &rarr; | API の仕様から型付きのクライアントとサーバーを生成できるか
 ---
@@ -249,6 +249,37 @@ type User = { name: string; age: number };
         <p>
           <code>where</code> で絞り込んだキーの型は、すべてのキーで述語を実行します。<code>int</code> のキーは整数の素直な表記でなければならないので、<code>"01"</code> や <code>"1.5"</code> は拒否されます。<code>Record&lt;string, V&gt;</code> は以前とまったく同じように検査されます。<code>where</code> で文字列リテラルユニオンを絞り込むことはできません（<code>type T2 = Tier where value != "pro"</code> は 0.1.152 から <code>E0300</code> です）。意図するメンバーをそれ自体のユニオンとして <code>type T2 = "free"</code> のように書けば、同じ厳密なキーの検査付きで <code>Record</code> のキーにできます。0.1.153 からは、コード中に書いた値のキーも Glyph 自身のチェッカーが保証します。<code>Record&lt;Tier, int&gt;</code> と宣言された場所に <code>Record&lt;string, int&gt;</code> は置けず、その逆も同じです。そのため境界を越えるには <code>json.parse</code> か <code>is Record&lt;Tier, int&gt;</code> のアームを通ることになり、<code>record.set</code> は渡されたキーをそのまま保ちます。また、自身の型パラメータをキーにしたジェネリックなレコードは、そのパラメータが <code>string</code> でない限り拒否されます。
         </p>
+        <p>
+          0.1.232 から、チェッカーはコード中でも <code>int</code> のキーと <code>number</code> のキーを区別します。<code>number</code> をキーとするマップは <code>"1.5"</code> というキーを持てます。<code>int</code> のバリデータはこのキーを拒否します。そのため、<code>Record&lt;int, int&gt;</code> と宣言された場所に <code>Record&lt;number, int&gt;</code> を渡すと、引数では <code>E0211</code> になり、<code>let</code> や <code>return</code> では <code>E0204</code> になります。逆向きも同じように拒否されます。
+        </p>
+        <p>
+          <code>number</code> のキーから <code>int</code> のキーに移るには、<code>is Record&lt;int, V&gt;</code> のアームか <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> でマップを検査します。<code>int</code> から <code>number</code> に移るには、<code>int</code> のキーのままにするか、<code>keyed&lt;number&gt;(3)</code> のように型引数を書きます。
+        </p>
+        <p>
+          整数でないリテラルは、型が <code>int</code> の場所では拒否されます。<code>let a: int = 1.5</code> は <code>E0204</code> です。この値を持てる <code>int</code> はないからです。<code>3.0</code> と <code>1e3</code> は整数なので通ります。
+        </p>
+        <div class="two-up fit">
+          <div class="code">
+            <span class="cap">main.glyph</span>
+<pre>fn g(r: Record&lt;number, int&gt;) -&gt; number {
+  return 1
+}
+
+pub fn f(r: Record&lt;int, int&gt;) -&gt; number {
+  return g(r)
+}</pre>
+          </div>
+          <div class="code">
+            <span class="cap">glyph check、0.1.232</span>
+<pre>[E0211] Error: typecheck: argument type mismatch:
+  expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+Help: Keep the key `int`: declare this position
+  `Record&lt;int, int&gt;`.
+Note: a `Record`'s key type must match exactly. `int` and
+  `number` are different key types, so a `Record` keyed by
+  one is not a `Record` keyed by the other.</pre>
+          </div>
+        </div>
       </div></details>
 
       <h2 class="ak-h" id="if-i-parse-a-date-do-i-get-a-real-date">日付をパースしたら、正しい日付が得られますか？<a class="ak-anchor" href="#if-i-parse-a-date-do-i-get-a-real-date" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -489,7 +520,7 @@ if (amount &lt; 0) throw new Error(...);
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 現在提供しているもの <span class="count">10</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 現在提供しているもの <span class="count">11</span></h3>
 
           <p class="ak-st-group">ディスクリプタ</p>
           <ul class="ak-list">
@@ -497,6 +528,7 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>.parse</code> は言語のほかの部分と同じ <code>Result</code> を返すので、<code>map_err</code>、<code>?</code>、そして Result を返すどの関数とも組み合わせられる</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>where</code> による絞り込み（<code>int where value &gt;= 0</code>）は、形だけでなく不変条件を境界で検証する</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>json.parse&lt;T&gt;</code> は JSON を検証する</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>int</code> をキーとする <code>Record</code> と <code>number</code> をキーとするものは、コード中でも <code>parse</code> でも別の型</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>infer_output&lt;Shape&gt;</code> はコンビネータの出力の型を形から導出するので、両者がずれることはない</span></span></li>
           </ul>
 
@@ -527,7 +559,7 @@ if (amount &lt; 0) throw new Error(...);
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
-          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 今後の予定 <span class="count">3</span></h3>
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 今後の予定 <span class="count">4</span></h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">判別子付きユニオンは仕様と <code>.d.ts</code> から生成される。次は enum と mapped type への対応</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
@@ -538,6 +570,11 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">タイムスタンプと期間はどちらも <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
                 <p>日付については、厳格さはパースの段階で終わります。<code>parse_iso</code> はエポックからのミリ秒を返すので、タイムスタンプと期間はどちらも <code>number</code> で、一方をもう一方に足すのを止めるものはありません。専用の日付型はより大きな判断で、今後に残しています。</p>
+              </div></details>
+            </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">値の位置では、<code>int</code> は今も <code>number</code> として扱われる</span></span>
+              <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
+                <p><code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。後で境界の検査がこれを捕まえます。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。</p>
               </div></details>
             </li>
           </ul>

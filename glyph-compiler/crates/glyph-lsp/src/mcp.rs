@@ -12711,14 +12711,14 @@ pub fn f() -> number {
                 "orders.glyph",
                 "pub type Order = {",
                 9,
-                json!("{ id: string, status: OrderStatus, total: number }"),
+                json!("{ id: string, status: OrderStatus, total: int }"),
             ),
             (
                 "the record's declaration name, two in",
                 "orders.glyph",
                 "pub type Order = {",
                 11,
-                json!("{ id: string, status: OrderStatus, total: number }"),
+                json!("{ id: string, status: OrderStatus, total: int }"),
             ),
             (
                 "the function's declaration name",
@@ -12827,7 +12827,7 @@ pub fn f() -> number {
                 "checkout.glyph",
                 "import orders { Order",
                 16,
-                json!("{ id: string, status: OrderStatus, total: number }"),
+                json!("{ id: string, status: OrderStatus, total: int }"),
             ),
             (
                 "the `create` binding in the import list",
@@ -12922,9 +12922,9 @@ pub fn f() -> number {
                 0,
                 "Paid({ transaction_id: string })",
             ),
-            ("an annotated const used", "= LIMIT", 2, "number"),
+            ("an annotated const used", "= LIMIT", 2, "int"),
             ("the variant's import binding", "Pending, Paid", 0, "Pending"),
-            ("the const's import binding", "LIMIT }", 0, "number"),
+            ("the const's import binding", "LIMIT }", 0, "int"),
         ] {
             let (line, character) = at(&root, "main.glyph", needle, offset);
             let (got, is_error) = call_on(
@@ -12974,7 +12974,7 @@ pub fn f() -> number {
         };
         // A record field's name answers the field's own declared type.
         assert_eq!(hover(&mut server, "id: string", 0), json!("string"));
-        assert_eq!(hover(&mut server, "total: int", 0), json!("number"));
+        assert_eq!(hover(&mut server, "total: int", 0), json!("int"));
         // A variant payload's field name answers that field, not the payload.
         assert_eq!(
             hover(&mut server, "transaction_id: string", 0),
@@ -12991,7 +12991,7 @@ pub fn f() -> number {
         assert_eq!(hover(&mut server, "id: string", 4), json!("string"));
         assert_eq!(
             hover(&mut server, "pub type Order", 9),
-            json!("{ id: string, total: number }")
+            json!("{ id: string, total: int }")
         );
     }
 
@@ -17718,7 +17718,7 @@ pub fn f() -> number {
         assert_eq!(refused["diagnostic"], "E0211", "{refused}");
         let because = refused["because"].as_str().unwrap_or_default();
         assert!(
-            because.contains("one level in") && because.contains("`number`"),
+            because.contains("one level in") && because.contains("`int`"),
             "the reason does not say the comparison is against `T`: {refused}"
         );
         assert!(because.contains("T | null"), "{refused}");
@@ -19351,7 +19351,7 @@ pub fn f() -> number {
         let annotated = symbol(&root, "k::LIMIT");
         assert_paired(&annotated);
         assert_eq!(annotated["kind"], "const", "{annotated}");
-        assert_eq!(annotated["type"], "number", "{annotated}");
+        assert_eq!(annotated["type"], "int", "{annotated}");
 
         let inferred = symbol(&root, "k::NAMED");
         assert_paired(&inferred);
@@ -20101,10 +20101,10 @@ pub fn f() -> number {
     fn assignable_refuses_a_nullable_where_the_scalar_is_declared() {
         let a = assignable(&assignable_root(), "Nullable<int>", "int");
         assert_eq!(a["verdict"], "WILL_FAIL", "{a}");
-        // The types come back as the compiler read them, which is where `int`
-        // is visibly a `number`.
-        assert_eq!(a["from"]["read_as"], "Nullable<number>", "{a}");
-        assert_eq!(a["to"]["read_as"], "number", "{a}");
+        // The types come back as the compiler read them, `int` by its name
+        // (record 254).
+        assert_eq!(a["from"]["read_as"], "Nullable<int>", "{a}");
+        assert_eq!(a["to"]["read_as"], "int", "{a}");
         let codes: Vec<&str> = a["diagnostics"]
             .as_array()
             .unwrap_or_else(|| panic!("{a}"))

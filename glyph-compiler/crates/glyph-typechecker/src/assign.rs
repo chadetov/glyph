@@ -11935,10 +11935,17 @@ impl Assigner<'_> {
     /// the reader has to compare it against a set.
     fn found_display(&self, read: &Ty, expected: &Ty) -> String {
         if self.declares_string_literal_union(expected) {
-            ty_display(read)
-        } else {
-            ty_display(&widen_literals(read))
+            return ty_display(read);
         }
+        // G750. A `Record` refused for its key shows the key it has: widened,
+        // `keyed("a")` printed "found `Record<string, number>`" against an
+        // expected `Record<string, number>`, naming the same type twice.
+        if let Some((fk, ek)) = self.map_keys(read, expected) {
+            if self.record_keys_differ(&fk, &ek) {
+                return ty_display(read);
+            }
+        }
+        ty_display(&widen_literals(read))
     }
 
     /// The refusal a written array or object literal draws from the declared
@@ -13697,8 +13704,12 @@ impl Assigner<'_> {
             );
         }
         match (&found, &expected) {
-            (Ty::Prim(a), Ty::Prim(b)) if a == b || (a.is_numeric() && b.is_numeric()) => Some(
+            (Ty::Prim(a), Ty::Prim(b)) if a == b => Some(
                 "two primitives are compared, and these are the same primitive",
+            ),
+            (Ty::Prim(a), Ty::Prim(b)) if a.is_numeric() && b.is_numeric() => Some(
+                "an `int` and a `number` stand for each other in every value position (D31); \
+                 only a `Record` key tells them apart",
             ),
             // G216's backward direction. A `string`, a `number` or a `bool`
             // where a prelude container is declared is refused outright for
@@ -26289,7 +26300,7 @@ fn f(a: Answer) -> number {
             "module x\nfn main() -> void {\n  let o: Option<int> = Some(3)\n  let x: string = o\n  print(x)\n}\n",
         );
         assert!(
-            has_type_mismatch(&errs, "string", "Option<number>"),
+            has_type_mismatch(&errs, "string", "Option<int>"),
             "errs: {errs:?}"
         );
     }
@@ -26302,7 +26313,7 @@ fn f(a: Answer) -> number {
             "module x\nfn takes_int(n: int) -> int {\n  return n\n}\nfn main() -> int {\n  let v: Nullable<int> = 3\n  return takes_int(v)\n}\n",
         );
         assert!(
-            has_argument_mismatch(&errs, "number", "Nullable<number>"),
+            has_argument_mismatch(&errs, "int", "Nullable<int>"),
             "errs: {errs:?}"
         );
     }
@@ -26326,7 +26337,7 @@ fn f(a: Answer) -> number {
             "module x\nfn main() -> void {\n  let o: Option<int> = \"three\"\n  print(o)\n}\n",
         );
         assert!(
-            has_type_mismatch(&errs, "Option<number>", "string"),
+            has_type_mismatch(&errs, "Option<int>", "string"),
             "errs: {errs:?}"
         );
     }
@@ -26338,7 +26349,7 @@ fn f(a: Answer) -> number {
             "module x\nfn main() -> void {\n  let v: Nullable<int> = \"three\"\n  print(v)\n}\n",
         );
         assert!(
-            has_type_mismatch(&errs, "Nullable<number>", "string"),
+            has_type_mismatch(&errs, "Nullable<int>", "string"),
             "errs: {errs:?}"
         );
     }
@@ -27108,7 +27119,7 @@ fn f(a: Answer) -> number {
         let errs = errors_of(&src);
         let r = key_refusals(&src);
         assert_eq!(r.len(), 1, "{r:?}");
-        assert!(r[0].1.contains("found `Record<K, number>`"), "{r:?}");
+        assert!(r[0].1.contains("found `Record<K, int>`"), "{r:?}");
         assert_eq!(errs[0].help().unwrap(), "Keep the key `K`: declare this position `Record<K, int>`.");
     }
 

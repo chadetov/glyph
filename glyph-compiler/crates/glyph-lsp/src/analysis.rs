@@ -3040,7 +3040,7 @@ mod tests {
         let text = "module k\npub const LIMIT: int = 10\npub const NAMED = \"x\"\npub const NAMES = [\"x\"]\n";
         assert_eq!(
             hover_at_text(text, "LIMIT", 0),
-            Some("number".to_string())
+            Some("int".to_string())
         );
         assert_eq!(hover_at_text(text, "NAMED", 0), Some("\"x\"".to_string()));
         assert_eq!(

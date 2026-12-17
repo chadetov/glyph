@@ -105,3 +105,62 @@ fn an_int_arm_and_a_number_arm_join_to_number() {
     let ty: Vec<Ty> = tm.iter().filter(|(s, _)| s.start == start).map(|(_, t)| t.clone()).collect();
     assert_eq!(ty, vec![NUMBER]);
 }
+
+/// Every diagnostic prints `int` where the type is `int` (record 254, row 15).
+#[test]
+fn diagnostics_print_int() {
+    let src = "module m\n\
+               pub fn f(a: int, r: Record<int, int>, b: bigint) -> Record<number, string> {\n\
+               \x20 let s: string = a\n\
+               \x20 let c = b + a\n\
+               \x20 return r\n\
+               }\n";
+    let d = diags(src);
+    assert!(d.iter().any(|(c, l, m)| *c == "E0204" && *l == 3 && m.contains("found `int`")), "{d:?}");
+    assert!(d.iter().any(|(c, l, m)| *c == "E0258" && *l == 4 && m.contains("a `bigint` and an `int`")), "{d:?}");
+    assert!(d.iter().any(|(c, l, m)| *c == "E0204" && *l == 5 && m.contains("found `Record<int, int>`")), "{d:?}");
+}
+
+/// The `expected` and `found` of a type-mismatch headline.
+fn sides(message: &str) -> Option<(String, String)> {
+    let rest = message.split("expected `").nth(1)?;
+    let (expected, rest) = rest.split_once("`, found `")?;
+    let found = rest.strip_suffix('`').unwrap_or(rest.split('`').next()?);
+    Some((expected.to_string(), found.to_string()))
+}
+
+/// Programs whose refusals once printed one type on both sides of the
+/// headline: a `Record` refused for its key with the found key widened (G750),
+/// and `int` printed as `number` (record 254). Grown by each step that adds a
+/// refusal of this shape.
+const SAME_SIDE_PROGRAMS: &[&str] = &[
+    // G750: `keyed("a")` is a `Record<"a", number>`.
+    "module m\nimport std/record\n\
+     fn keyed<K: string>(k: K) -> Record<K, number> {\n  let r: Record<K, number> = {}\n  return record.set(r, k, 1)\n}\n\
+     pub fn f() -> number {\n  let r: Record<string, number> = keyed(\"a\")\n  let q = keyed(\"a\")\n  let w: Record<string, number> = q\n  return 1\n}\n",
+    "module m\npub fn f(a: int, r: Record<int, int>) -> Record<number, string> {\n  let b = a\n  return r\n}\n",
+];
+
+/// No E0204 or E0211 headline names the same type as expected and found.
+#[test]
+fn no_mismatch_headline_prints_one_type_twice() {
+    for src in SAME_SIDE_PROGRAMS {
+        let d = diags(src);
+        let mismatches: Vec<_> = d.iter().filter(|(c, _, _)| matches!(*c, "E0204" | "E0211")).collect();
+        assert!(!mismatches.is_empty(), "{src}\n{d:?}");
+        for (_, line, m) in mismatches {
+            let (e, f) = sides(m).unwrap_or_else(|| panic!("no sides in {m}"));
+            assert_ne!(e, f, "line {line}: {m}\n{src}");
+        }
+    }
+}
+
+/// G750: the found side keeps its literal key.
+#[test]
+fn a_record_refused_for_its_key_shows_the_key_it_has() {
+    let d = diags(SAME_SIDE_PROGRAMS[0]);
+    assert!(
+        d.iter().any(|(c, _, m)| *c == "E0204" && m.contains("found `Record<\"a\", number>`")),
+        "{d:?}"
+    );
+}

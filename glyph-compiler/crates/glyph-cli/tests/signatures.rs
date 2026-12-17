@@ -496,7 +496,7 @@ fn a_candidate_signature_is_the_declaration_as_written() {
     let a = answer(&root, &["--type", "fn(number) -> number", "--path", "src/aliases.glyph", "--limit", "1000"]);
     let twice = find(&matches(&a), "aliases::twice").cloned().expect("twice fits");
     assert_eq!(twice["signature"], "fn(int) -> int", "{twice}");
-    assert_eq!(twice["read_as"], "fn(number) -> number", "{twice}");
+    assert_eq!(twice["read_as"], "fn(int) -> int", "{twice}");
     let a = answer(&root, &["--type", "fn(string) -> string", "--path", "src/aliases.glyph", "--limit", "1000"]);
     let loud = find(&matches(&a), "aliases::LOUD").cloned().expect("LOUD fits");
     assert_eq!(loud["signature"], "Fx", "{loud}");

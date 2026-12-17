@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 22 · Before you edit
 
@@ -70,7 +70,7 @@ result, trimmed to the three sites
 }
 ```
 
-Same edit, three sites, three verdicts, and the `because` on each is the actual sentence the compiler produces, not a category label.
+Same edit, three sites, three verdicts, and the `because` on each is the sentence the compiler produces.
 
 **Details the compiler test this mirrors **
 
@@ -98,7 +98,7 @@ The request names an entity by its `module::name` identity and a change from a c
 
 **Details why the change is required, and what each entry holds **
 
-The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an `impact` list: one entry per site, each with the declaration it sits in, a `relation`, a `verdict`, a `because`, and the diagnostic code the compiler raises when there is exactly one.
+The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an `impact` list: one entry per site, each with the declaration it sits in, a `relation`, a `verdict`, a `because`, and the diagnostic code the compiler raises when there is exactly one.
 
 A call inside an `@example`, or inside a `@doc` fence tagged `glyph @run`, is a site too. The build runs those tests, so a rename breaks them like any other caller. Each entry carries `context`: `"example"` or `"doc_run"` for a site in a test, null for one in the program. Renaming `normalize` below lists its own example as well as the two calls in `twice`:
 
@@ -218,7 +218,7 @@ complete: true
 
 `reach` is `CALLED` when every link in the chain is a call the compiler resolved, and `UNDETERMINED` when the chain passes through a place where the function is handed over as a value, as `indirect` does in the walk above. `uncovered` is the list to read before you change what a function returns: here it is `build` and every caller above it, which no test reaches.
 
-Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a `match` inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.
+Some uses are not indexed, and the answer names them. A field read or a `match` inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.
 
 $ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry
 
@@ -233,7 +233,7 @@ gate is what reports it (G547)."
 
 `examples/apps/csvql`, an eleven-file CSV query engine in this repository, has one tagged union, `Value`, with four variants today. Asking `glyph_impact` what adding a fifth (`Blob`) does finds 10 match sites across 4 files: 8 will fail compilation, and 2 contain a catch-all arm that will silently absorb the new variant.
 
-- **Checked by the build** Adding the variant for real, the compiler reports exactly 8 `E0200` failures, at exactly the 8 predicted sites, and says nothing at the 2 `ABSORBS` sites, before or after.
+- **Checked by the build** Adding the variant, the compiler reports exactly 8 `E0200` failures, at exactly the 8 predicted sites, and says nothing at the 2 `ABSORBS` sites, before or after.
 - **A text search instead** A text search for catch-all arms across the same app, the thing you'd do without the tool, finds those same 2 real sites buried in 20 hits (precision 0.10), and says nothing at all about the 8 that fail, because it has no notion of which type a `match` scrutinizes.
 
 ## Where it stands
@@ -265,11 +265,11 @@ gate is what reports it (G547)."
 
   Depth is exact at one hop and empty past it: Glyph never infers a declaration's type from its body, so a callee's type can't reach a caller's signature, and a change to X can only invalidate expressions that name X.
 
-- Ask for depth 2 and the answer comes back with `next_query` naming the exact question instead
+- Ask for depth 2 and the answer comes back with `next_query` naming the next question
 
   **Details**
 
-  Ask for depth 2 and the answer comes back with `next_query` naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.
+  Ask for depth 2 and the answer comes back with `next_query` naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.
 
 - `UNDETERMINED` and `NOT_INDEXED` are different claims
 
@@ -279,6 +279,6 @@ gate is what reports it (G547)."
 
 - `change_behavior` cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under `not_indexed`, and a caller reached only that way is left out of the list.
 - The editor's rename does not reach tests yet, so it leaves an `@example` spelling the old name (G546). A field access or a `match` inside a test is not listed; those searches name the case under `not_indexed` (G547).
-- `ABSORBS` is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.
+- `ABSORBS` is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

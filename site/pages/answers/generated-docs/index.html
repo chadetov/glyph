@@ -65,8 +65,8 @@ head: |
 
       <h2 class="ak-h" id="why-it-matters">Why it matters<a class="ak-anchor" href="#why-it-matters" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        The question is not rhetorical, because the honest answer used to be "written by hand,
-        and yes."
+        Until recently, the answer was "written by hand,
+and yes."
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3.5h10v7H8.5L5.5 13v-2.5H3z"/><path d="M8 5.5v2.2M8 9v.1"/></svg></span><b>The tool list</b>The agent bootstrap said the MCP server "exposes five tools" and listed five. The server served seven. The two the server's own instructions tell an agent to reach for first appeared in it zero times.</li>
@@ -140,7 +140,7 @@ head: |
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how the exports split</span></summary><div class="body">
         <p>
           The exports split three
-          ways and never two: 155 signatures are modeled in every position, 58 carry a
+ways: 155 signatures are modeled in every position, 58 carry a
           <code>?</code> where a parameter type belongs and are counted
           <code>partially_modeled</code> with a line saying how many positions are left, and 154
           have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is
@@ -151,8 +151,7 @@ head: |
         <p>
           <code>duplicate_numbers</code> is there because the generator reads the spec's own list,
           and the first time it ran it found two different decisions both numbered D43 and
-          printed <code>"duplicate_numbers": [43]</code>. It reports a collision rather
-          than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a
+          printed <code>"duplicate_numbers": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a
           D number, so no program was affected; a reader following a citation was. That one is
           fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code>
           is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.
@@ -165,7 +164,7 @@ head: |
         one must draw. It used to be visible only to <code>cargo test</code>.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>An agent learning
-          what a rule refuses is exactly the reader it was written for, so it answers now, and
+          what a rule refuses is the reader it was written for, so it answers now, and
           each case is compiled when you ask so the diagnostic beside it is this compiler's.</p></div>
       <div class="code">
         <span class="cap">glyph llms --negative E0008</span>
@@ -192,7 +191,7 @@ head: |
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">coverage, and the <code>catches/</code> corpus</span></summary><div class="body">
         <p>
           With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that
-          have none rather than leaving you to infer coverage from what came back. A second corpus,
+have none. A second corpus,
           <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph
           that refuses it, and those come back on the same answer where they exist. Both are
           embedded from the directories themselves, so a case added to either is in the answer
@@ -218,7 +217,7 @@ head: |
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">two things compiling the documents found</span></summary><div class="body">
         <p>
-          Compiling the documents found two things reading them was never going to find. An
+          Compiling the documents found two things that reading them had missed. An
           inline triple backtick had read as a fence opener, so 250 lines counted as one snippet
           and nothing inside them was checked. And a worked server in the stdlib reference called
           <code>http.serve</code>, which <code>std/http</code> does not export. The function is
@@ -234,8 +233,7 @@ head: |
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Nothing was deleted. The previous text is held verbatim, keyed by tool name, and
           published inside <code>glyph llms --json</code>, so the contract you need at the moment
-          of the call is in the description and the rest is one command away instead of in every
-          session's first reply.</p></div>
+          of the call is in the description and the rest is one command away.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">the test that holds the count</span></summary><div class="body">
         <p>
           A test reads the tool list and the document together, so a
@@ -289,14 +287,14 @@ head: |
                 <p>Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">154 of the 367 stdlib exports come back with no signature</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
                 <p>154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Of the 175 that do have one, 46 still carry a <code>?</code> where a parameter type belongs.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.</span></span></li>
           </ul>
         </section>
       </div>

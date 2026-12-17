@@ -92,7 +92,7 @@ type        []            expected Signup (an object), got an array</pre>
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>History <span class="hint">where this came up</span></summary><div class="body">
         <p>
-          That is exactly what happened building an auth API in Glyph. A signup with no
+          That happened building an auth API in Glyph. A signup with no
           <code>password</code> key at all came back as <code>weak_password</code>, because
           absent and too-short produced the same string.
         </p>
@@ -173,7 +173,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A module's own type called <code>Issue</code> is refused at the line that names it</span><span class="chip code">E0110</span><span class="chip since">since 0.1.60</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is instead of reading a <code>tsc</code> error about generated code.</p>
+                <p>A module that declares its own type called <code>Issue</code> used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is <code>E0110</code> at the line that names the type, so you find out where the problem is.</p>
               </div></details>
             </li>
           </ul>

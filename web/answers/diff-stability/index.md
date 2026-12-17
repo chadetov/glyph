@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/diff-stability/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/diff-stability/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 02 · Reviewable change
 
 # Will agent edits stay clean, or reformat my whole file?
 
-A one-line change is a **one-line diff**, every time. Glyph has a single canonical layout, so an agent **can't bury a real change under a wall of reformatting**.
+A one-line change is a **one-line diff**, every time. Glyph has a single canonical layout, so an agent **can't bury a change under a wall of reformatting**.
 
 TypeScript: add "/billing"
 
@@ -35,7 +35,7 @@ Add a route. In TypeScript's common style the previous last line has to churn ju
 
 ## Why it matters
 
-When an agent opens a pull request, the diff *is* the review. If a genuine one-line fix arrives as a 200-line reformat, nobody can see what actually changed, and that noise is exactly where a bug slips through.
+When an agent opens a pull request, the diff *is* the review. If a one-line fix arrives as a 200-line reformat, nobody can see what changed, and a bug slips through in the noise.
 
 Diff stability means the diff shows the change and **nothing but the change**.
 
@@ -43,7 +43,7 @@ Two rules do most of the work. Here's each, shown as the diff you'd review.
 
 ## Trailing commas, one item per line
 
-Trailing commas are **required**, and a list that doesn't fit on one line goes one element per line rather than being repacked, so inserting, removing, or reordering an entry never disturbs its neighbors.
+Trailing commas are **required**, and a list that doesn't fit on one line goes one element per line, so inserting, removing, or reordering an entry never disturbs its neighbors.
 
 The same holds for record fields, parameters, match arms, and imports.
 
@@ -64,11 +64,11 @@ user.glyph: change one field, review one line
  }
 ```
 
-Because the layout is fixed, two different agents editing the same file produce **byte-identical** formatting, no reflow churn, no “my formatter vs. yours” noise, and a clean `git blame` that points at the commit that actually changed a line, not the one that reformatted it.
+Because the layout is fixed, two different agents editing the same file produce **byte-identical** formatting, and `git blame` points at the commit that changed a line.
 
 ## One canonical layout, so does the formatter move my comments?
 
-It used to, and that was a bug worth naming. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a `match`.
+It used to, and that was a bug. The rule now: a comment is re-emitted above the item it was written above, inside a record body, a union variant list, an array or object literal, an argument or parameter list, and a `match`.
 
 **History how comments drifted, and the app that surfaced it **
 
@@ -118,14 +118,14 @@ And a construct holding an interior comment always takes the one-element-per-lin
 
 **Details why this counts as a correctness bug **
 
-Why this counts as a correctness bug and not a cosmetic one: nothing failed. The build exited 0, `tsc` passed, and the mangled output was itself a fixed point, so `glyph fmt --check` in CI went green on a file whose comments now said something false. That is the same class of failure Glyph exists to remove, just in the formatter rather than the type system.
+It counts as a correctness bug because nothing failed. The build exited 0, `tsc` passed, and the mangled output was itself a fixed point, so `glyph fmt --check` in CI went green on a file whose comments now said something false. That is the class of failure Glyph exists to remove, in the formatter this time.
 
 ## Can `glyph fmt` break a program that builds?
 
 It could, and one case is still open. A formatter your program has to survive is worse than a missing feature, because it damages code that already worked.
 
 - **Arm bodies** The printer now parenthesizes an arm body whose leftmost token is a `{` that would reparse as a block, which is the empty object and anything built on it (`({}).size` comes back as `({}.size)`).
-- **The fuzzer** The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass instead of waiting for someone to notice.
+- **The fuzzer** The fuzzer now parses the formatted file and compares the tree with the original's, so a layout that changes what a file means fails on the first pass.
 
 **History the empty record that stopped building **
 
@@ -144,7 +144,7 @@ The formatting rules behind this, and the trade they make, are on the [diff stab
 ### Shipping today
 
 - Required trailing commas, one-item-per-line lists, and `glyph fmt`'s single canonical layout, round-tripping and idempotent, with format-on-save in the editor.
-- `glyph fmt` never moves a comment to somewhere it does not belong.
+- `glyph fmt` keeps each comment where it belongs.
 - Comments are kept above the item they were written above
 
   **Details**
@@ -163,10 +163,10 @@ The formatting rules behind this, and the trade they make, are on the [diff stab
 
   **Details**
 
-  A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a `!` or `await` operand, is not moved any more: `glyph fmt` refuses the file, leaves it as it was, and names the line and where to put the comment, and `glyph check` reports the same thing as warning E0500.
+  A comment where the layout has nowhere to put it, such as inside an index, after a call's arguments in the middle of a chain, or before a `!` or `await` operand, stops `glyph fmt`: it refuses the file, leaves it as it was, and names the line and where to put the comment, and `glyph check` reports the same thing as warning E0500.
 
 - A comment between JSX attributes or between the fields of an object pattern is refused too, where a one-per-line layout could place it; those layouts are on the list.
-- The printer also has no rule for breaking a long method or `+` chain yet, so an overlong chain breaks the innermost argument list instead, which is the wrong place.
+- The printer also has no rule for breaking a long method or `+` chain yet, so an overlong chain breaks the innermost argument list, which is the wrong place.
 - We're also building a diff-size benchmark against the same edits in TypeScript, so this pillar is a number you can check.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 21 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

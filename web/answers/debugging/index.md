@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/debugging/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/answers/debugging/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 30 · Operations
 
@@ -10,7 +10,7 @@ Readable TypeScript you own, with a **source map back to your `.glyph`** beside 
 
 Glyph doesn't ship an opaque runtime. It emits ordinary, formatted TypeScript that you commit and deploy like any other TS.
 
-So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript, not a dialect. There's no black box between your source and production.
+So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript. There's no black box between your source and production.
 
 ## 2 · Source maps back to `.glyph`
 
@@ -23,7 +23,7 @@ dist/main.ts (tail)
 //# sourceMappingURL=main.ts.map    // v3 map, .glyph embedded
 ```
 
-Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the `.glyph` line, not the generated one.
+Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the `.glyph` line.
 
 ## 3 · Build and type errors already point at Glyph
 
@@ -57,7 +57,7 @@ glyph run: 0 error(s), 1 warning(s) in the source tree
 
 **Details the run cache **
 
-The run cache carries them, so a second run of unchanged sources says what the first one said rather than falling silent, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.
+The run cache carries them, so a second run of unchanged sources says what the first one said, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.
 
 **History before 0.1.40 **
 
@@ -65,14 +65,14 @@ It compiled the whole directory, took the list of emitted files out of the repor
 
 ## Two current limitations
 
-- **`glyph run` prints frames at the absolute `.glyph` path.** `glyph run` runs Node with `--enable-source-maps`, so an uncaught throw prints `at boom (/home/me/app/src/main.glyph:6:10)` rather than a line in the run cache. Node prints the absolute path it resolved, not one relative to your shell, and frames from the runtime and the run entrypoint have no `.glyph` behind them, so they print as they are.
+- **`glyph run` prints frames at the absolute `.glyph` path.** `glyph run` runs Node with `--enable-source-maps`, so an uncaught throw prints `at boom (/home/me/app/src/main.glyph:6:10)`. Node prints the absolute path it resolved, not one relative to your shell, and frames from the runtime and the run entrypoint have no `.glyph` behind them, so they print as they are.
 - **An error in a sibling module doesn't change `glyph run`'s exit code.** A module that failed to compile is unavailable to import, and a program that never imported it runs anyway. You see the error now, but the process still exits with whatever `main` returned.
 
 **Details production stacks, and why the exit code stays **
 
-In a real deployment you `glyph build` to `.ts`, bundle it with your normal toolchain, and the `.ts.map` chains as usual, so the production stack you actually page on maps back to `.glyph`.
+In a deployment you `glyph build` to `.ts`, bundle it with your normal toolchain, and the `.ts.map` chains as usual, so the production stack you page on maps back to `.glyph`.
 
-Making it exit non-zero would fail trees that run fine today, so it's an open decision rather than an oversight. If you want the tree's health to decide the exit code, that's `glyph build`.
+Making it exit non-zero would fail trees that run fine today, so it's an open decision. If you want the tree's health to decide the exit code, that's `glyph build`.
 
 ## Where it stands
 
@@ -91,4 +91,4 @@ Making it exit non-zero would fail trees that run fine today, so it's an open de
 - A decision on whether a sibling module's error should make `glyph run` exit non-zero.
 - Richer editor debugging via the LSP.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

@@ -51,7 +51,7 @@ head: |
       <p class="ak-lede">
         Editing a language your editor doesn't understand feels like a step backward, and early
         on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties,
-        and the errors are written to teach, not just to reject.
+        and the errors are written to teach.
       </p>
 
       <h2 class="ak-h" id="is-it-a-real-lsp-or-just-a-vs-code-plugin">Is it a real LSP, or just a VS Code plugin?<a class="ak-anchor" href="#is-it-a-real-lsp-or-just-a-vs-code-plugin" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -87,17 +87,14 @@ head: |
         touching anything.
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Two limits worth knowing: the cross-file index is rebuilt on each request
-        rather than cached (fine for a normal project, worth speeding up later), and a file that
-        doesn't currently parse is skipped, so a rename won't reach references inside a file that's
-        itself broken.
+        The cross-file index is rebuilt on each request, which is fine for a normal project.
+A file that doesn't parse is skipped, so a rename won't reach references inside it.
       </p></div>
 
       <h2 class="ak-h" id="error-messages">Error messages<a class="ak-anchor" href="#error-messages" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        We tightened the messages exactly where agents and newcomers stumble most: writing
-        <code>if</code> now points you at <code>match</code> instead of a generic
-        &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive
+        We tightened the messages where agents and newcomers stumble most: writing
+<code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive
         <code>match</code>, or a mistyped variant each get their own coded, fixable error.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
@@ -119,17 +116,15 @@ head: |
         <code>.glyph</code> line numbers.
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        One thing it doesn't cover yet: <code>glyph run</code>'s
-        own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain
+        <code>glyph run</code>'s
+own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain
         the map through its transform. Remapping that stack is next.
       </p></div>
 
       <h2 class="ak-h" id="checking-without-running">Asking &ldquo;does this compile?&rdquo; without running it<a class="ak-anchor" href="#checking-without-running" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>glyph check path.glyph</code> type-checks one file, or a whole directory, and
-        exits. It writes nothing into your tree, which
-        <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all
-        (it refused anything that wasn't a directory).
+        exits. It writes nothing into your tree.
       </p>
       <div class="ak-chips"><span class="chip code">--no-tsc</span><span class="chip code">--json</span><span class="chip code">--no-test</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">what it runs, and the flags</span></summary><div class="body">
@@ -146,7 +141,7 @@ head: |
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="an-honest-transcript">The transcript doesn't lie to you either<a class="ak-anchor" href="#an-honest-transcript" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="an-honest-transcript">The transcript matches the result<a class="ak-anchor" href="#an-honest-transcript" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         The summary
         now prints after every stage that can turn the build red, so a red build never shows a
@@ -174,8 +169,7 @@ head: |
         <code>glyph build --json</code> emits every
         diagnostic as structured JSON: a stable code, severity, message, file, and 1-based
         line/column range, plus the help and note, including <code>tsc</code> errors mapped
-        onto your Glyph source. An agent reads and acts on them directly instead of scraping
-        terminal text.
+        onto your Glyph source. An agent reads and acts on them directly.
       </p>
 
       <h3 class="ak-h3" id="glyph-mcp"><code>glyph mcp</code> for interactive agents<a class="ak-anchor" href="#glyph-mcp" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -190,8 +184,8 @@ head: |
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         It's a
-        thin adapter over the same pure analysis layer, not a second implementation, so it can't
-        drift from what the compiler and editor see.
+        thin adapter over the same analysis layer, so it can't
+drift from what the compiler and editor see.
       </p></div>
 
       <h2 class="ak-h" id="warnings">Not everything is a hard error<a class="ak-anchor" href="#warnings" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -204,8 +198,8 @@ head: |
       </p>
       <div class="ak-chips"><span class="chip code">E0106</span><span class="chip code">E0107</span><span class="chip code">E0108</span></div>
       <p>
-        These keep a module honest: a dead import is exactly the kind of
-        greppability noise that makes a reader hunt for a dependency the code doesn't really have.
+        A dead import is greppability noise: it sends a reader hunting for a dependency the
+code doesn't have.
         Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and
         still emit TypeScript.
       </p>
@@ -234,8 +228,8 @@ head: |
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> On the way</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.</span></span></li>
           </ul>
         </section>
       </div>

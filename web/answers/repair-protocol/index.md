@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/repair-protocol/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/repair-protocol/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 24 · Fixing a red build
 
@@ -74,7 +74,7 @@ Three things are worth pulling out.
 - **`constraints`** `constraints` are not the repair. Each one is something the compiler already enforces, written out so the edit that satisfies the diagnostic does not break the guarantee behind it.
 - **`symbols`** `symbols` is the `glyph_symbol` answer for every symbol the diagnostic names, so the agent's next edit needs no second call.
 
-Every key is always present. A fact the compiler does not hold arrives as an explicit `null`, never as a missing key, so absence has one spelling on every code and on both the CLI and the MCP surface.
+Every key is always present. A fact the compiler does not hold arrives as an explicit `null`, so absence has one spelling on every code and on both the CLI and the MCP surface.
 
 **Details addresses that chain, the else constraint, symbols_absent **
 
@@ -110,13 +110,13 @@ Up to 0.1.128 `glyph fix` wrote that guess: one arm per case whose body printed 
 
 So the rule declines, and names the cases. Everything needed to write the arms is already in the `--agent` answer above: `missing_variants`, and the `construct` spelling of each variant under `symbols`. The arms are yours or your agent's to write, the same as any other code whose behaviour the compiler cannot infer.
 
-What `glyph fix` does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. Two fields a character away from a typo are two, not one, and it says so rather than picking.
+What `glyph fix` does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. When two fields are a character away from a typo, it says so and picks neither.
 
 ## The code's own explanation, as data
 
 `glyph --explain <CODE> --json` answers with the long-form explanation, the one-line `help`, the docs URL, and a wrong program from the compiler's negative corpus paired with the diagnostic this compiler draws for it.
 
-The diagnostic is compiled when you ask, not stored, so it cannot drift from what the compiler actually says.
+The diagnostic is compiled when you ask, so it matches what the compiler says today.
 
 glyph --explain E0200 --json
 
@@ -147,11 +147,11 @@ glyph --explain E0200 --json
 }
 ```
 
-A code the corpus does not cover comes back with `counter_example: null` and a sentence saying the corpus holds no case for it, rather than a made-up example. The corpus claims what it covers and nothing about the rest.
+A code the corpus does not cover comes back with `counter_example: null` and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.
 
 **Details the whole corpus, through glyph llms --negative **
 
-`glyph --explain` hands over one case per code. The whole corpus is readable too: `glyph llms --negative E0200` prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program `tsc --strict` accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none, so coverage is stated rather than inferred from what came back. That and the rest of what the compiler publishes about itself is [its own page](https://glyphlang.io/answers/generated-docs/).
+`glyph --explain` hands over one case per code. The whole corpus is readable too: `glyph llms --negative E0200` prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program `tsc --strict` accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is [its own page](https://glyphlang.io/answers/generated-docs/).
 
 ## Where it stands
 
@@ -161,7 +161,7 @@ A code the corpus does not cover comes back with `counter_example: null` and a s
 
   **Details**
 
-  Every diagnostic carries `expected`, `actual`, `cause`, `alternatives` (with `alternatives_kind` saying whether it lists `fields`, `members`, `variants`, `literals` or `exports`, set where the error is raised), `related`, `module`, `file` and `explain`, populated from the error the compiler raised rather than re-derived, and each is an explicit `null` when the compiler holds no such fact.
+  Every diagnostic carries `expected`, `actual`, `cause`, `alternatives` (with `alternatives_kind` saying whether it lists `fields`, `members`, `variants`, `literals` or `exports`, set where the error is raised), `related`, `module`, `file` and `explain`, populated from the error the compiler raised, and each is an explicit `null` when the compiler holds no such fact.
 
 - `file` is a path relative to the resolution root, and the report names that root in `project_root`, so it opens.
 - `glyph check --agent` adds `constraints` and `symbols` per diagnostic.
@@ -170,9 +170,9 @@ A code the corpus does not cover comes back with `counter_example: null` and a s
 
 ### Where it stops
 
-- `cause` on `E0211` is `null`: the symbol at fault at a call argument is a parameter, and `module::fn.param` is not something the identity vocabulary can spell, so the null is deliberate rather than an omission. E0211
+- `cause` on `E0211` is `null`: the symbol at fault at a call argument is a parameter, and `module::fn.param` is not something the identity vocabulary can spell, so the null is deliberate. E0211
 - `corrected` on a counter-example is always `null`, because the negative corpus pairs no repaired program with a case, and 24 of the 70 codes have no case at all.
-- `glyph fix` writes three rules and nothing else, and it writes no arm for a non-exhaustive `match`: those are left for you or your agent, with the cases and their patterns in the diagnostic.
+- `glyph fix` writes three rules. It writes no arm for a non-exhaustive `match`: those are left for you or your agent, with the cases and their patterns in the diagnostic.
 - Everything it declines, it declines out loud.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

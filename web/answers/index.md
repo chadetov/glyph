@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 Answers
 
@@ -45,7 +45,7 @@ The language and standard library, by the kind of program.
 - [18 Can I serve a web page, or only a JSON API? HTML, redirects, response headers, and form posts, without a hand-written server.](https://glyphlang.io/answers/web-serving/)
 - [19 Can I write a program someone types into? io.read_line answers a line as it arrives instead of waiting for stdin to close, so a REPL or a game loop works.](https://glyphlang.io/answers/interactive-cli/)
 - [20 Can I write a server, or does the process just exit? main sets up and returns; the process stays alive while sockets and timers are pending, the same rule Node uses.](https://glyphlang.io/answers/long-running/)
-- [21 Can I handle binary data, or is everything a string? std/bytes is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.](https://glyphlang.io/answers/binary/)
+- [21 Can I handle binary data, or is everything a string? std/bytes is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.](https://glyphlang.io/answers/binary/)
 
 ## Working with an agent
 
@@ -62,7 +62,7 @@ Questions an agent asks the compiler before and after an edit.
 What you see when something is wrong, from the editor to on-call.
 
 - [27 What's the editor, debugging, and error experience? A language server for any LSP editor, and errors with a stable code that name the fix.](https://glyphlang.io/answers/tooling/)
-- [28 Why does Glyph catch what tsc catches, but earlier? await context, a match arm with no value, and a missing mut, reported against your source instead of the emitted TypeScript.](https://glyphlang.io/answers/early-errors/)
+- [28 Why does Glyph catch what tsc catches, but earlier? await context, a match arm with no value, and a missing mut, reported against your source.](https://glyphlang.io/answers/early-errors/)
 - [29 When a parse fails, do I find out why? Which field, which rule it broke, the where predicate it violated, and a code to branch on.](https://glyphlang.io/answers/parse-errors/)
 - [30 When it breaks in production at 3am, what does on-call see? Readable TS you own, source maps back to your .glyph, and a run that reports what build reports.](https://glyphlang.io/answers/debugging/)
 - [Read them in order →](https://glyphlang.io/answers/verifiability/)

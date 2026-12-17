@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/ai-authoring/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can an AI write a language it has barely seen?","item":"https://glyphlang.io/answers/ai-authoring/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/ai-authoring/#article","headline":"Can an AI write a language it has barely seen?","description":"Glyph reads like TypeScript but is not a subset of it. Most of what a model knows about TypeScript carries over, and the compiler names the places it does not.","url":"https://glyphlang.io/answers/ai-authoring/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/ai-authoring/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/ai-authoring/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can an AI write a language it has barely seen?","item":"https://glyphlang.io/answers/ai-authoring/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/ai-authoring/#article","headline":"Can an AI write a language it has barely seen?","description":"Glyph reads like TypeScript but is not a subset of it. Most of what a model knows about TypeScript carries over, and the compiler names the places it does not.","url":"https://glyphlang.io/answers/ai-authoring/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/ai-authoring/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ai-authoring/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ai-authoring/" />
@@ -514,12 +514,11 @@ if user.admin { grant() }
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>The answer is structural: Glyph isn't alien. It looks like TypeScript, so
         the model already knows most of it; the differences are few, enumerable, and each one
-        fails <em>fast</em> at compile time rather than passing silently.</p></div>
+        fails <em>fast</em> at compile time.</p></div>
 
       <h2 class="ak-h" id="one-edit-away">The fix is one edit away<a class="ak-anchor" href="#one-edit-away" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        The error names the Glyph construct and shows the shape, so the fix is one edit away:
-        no source-diving, no guessing. That tight loop is what compensates for the missing
+        The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing
         training data.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>One document, <a href="/llms.txt">llms.txt</a>, gives an agent the
@@ -544,7 +543,7 @@ if user.admin { grant() }
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-11-21">21 Nov 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-17">17 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/human-value/">
           <span class="dir">&larr; Previous</span>

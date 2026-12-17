@@ -71,7 +71,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
       <h2 class="ak-h" id="why-it-matters">Why it matters<a class="ak-anchor" href="#why-it-matters" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Until 0.1.78 every boundary in the standard library was string-in, string-out, so
-        a PNG could not be read and an HMAC could not be given a real key. Two
+        a PNG could not be read and an HMAC could not be given a raw key. Two
         applications written independently, one a PNG reader and one an authenticator,
         stopped on that in the same week. Neither could be worked around inside the
         language.
@@ -130,17 +130,16 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
 
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">what each codec refuses</span></summary><div class="body">
         <p>
-          Every codec is written out rather than delegated to <code>Buffer</code>, so hex,
+          Every codec is written out by hand, so hex,
           base64, base64url and base32 all refuse a character outside their alphabet, a
           trailing group too short to encode a whole byte, and a final character carrying
           bits past the end of the data. <code>to_text</code> scans to find the first byte
-          that cannot be part of a valid UTF-8 sequence, so you get a position rather than
-          a verdict. <code>from_array</code> rejects anything outside 0..255 for the same
+          that cannot be part of a valid UTF-8 sequence, so you get a position. <code>from_array</code> rejects anything outside 0..255 for the same
           reason: a silent <code>&amp; 0xff</code> turns 256 into 0 and a typo into data.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Writing the codecs out bought something that was not the motive. The module
+        Writing the codecs out had a side benefit. The module
         reaches for no host API at all, only <code>Uint8Array</code>,
         <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches
         only <code>std/bytes</code> still runs in a Web Worker.
@@ -188,7 +187,7 @@ buf.toString("utf8")            // U+FFFD for anything malformed, no error</pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Hex literals still do not parse, which makes a 256-entry CRC32 table written in decimal hard to read.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/websocket</code> still decodes a binary frame as UTF-8 text; the type it needed now exists, and the frames are next.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">And <code>std/encoding</code>'s six older string-to-string functions are still silent on malformed input, so use the <code>std/bytes</code> codecs for anything that has to be right.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The codecs are written in TypeScript rather than delegating to node's <code>Buffer</code>, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The codecs are written in TypeScript without node's <code>Buffer</code>, which lets them run in a Web Worker. They are between 1x and 35x slower than the platform's on a megabyte.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Encoding a key or a token costs nothing you can measure either way; the performance guide has the table if you are moving tens of megabytes.</span></span></li>
           </ul>
         </section>

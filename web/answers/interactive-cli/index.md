@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/interactive-cli/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/interactive-cli/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 19 · Programs you type into
 
@@ -66,12 +66,12 @@ That app shipped as a session replayer over a recorded JSON file, with a comment
 ## The parts that bite in practice
 
 - **CRLF** A trailing `\r` is stripped, so a CRLF file and an LF file give you the same lines and you are not debugging an invisible character on Windows input.
-- **No final newline** Input that ends without a final newline still hands back that last line once before `None`, so the last row of a file with no trailing newline is not silently dropped.
+- **No final newline** Input that ends without a final newline still hands back that last line once before `None`.
 - **Split UTF-8** Multi-byte UTF-8 split across a read boundary is held and completed rather than turning into replacement characters.
 
 ### `read_line`, then `read_to_string`
 
-`read_to_string` drains the same buffer, so the two compose: `read_line` for a header and then `read_to_string` for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.
+`read_to_string` drains the same buffer, so the two compose: `read_line` for a header and then `read_to_string` for the body gives you the rest. Called first, it still returns all of stdin.
 
 A header line, then the body
 
@@ -80,7 +80,7 @@ let header = io.read_line()
 let body = io.read_to_string()
 ```
 
-200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.
+200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.
 
 ## Where it stands
 
@@ -109,4 +109,4 @@ let body = io.read_to_string()
 
   A program that wants to redraw a screen has no cursor control: `std/io` has no cursor or screen functions and no other stdlib module adds them, so a full-screen terminal UI still means writing the escape codes yourself.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

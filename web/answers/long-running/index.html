@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I write a server, or does the process just exit?","item":"https://glyphlang.io/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/long-running/#article","headline":"Can I write a server, or does the process just exit?","description":"A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.","url":"https://glyphlang.io/answers/long-running/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I write a server, or does the process just exit?","item":"https://glyphlang.io/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/long-running/#article","headline":"Can I write a server, or does the process just exit?","description":"A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.","url":"https://glyphlang.io/answers/long-running/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -541,8 +541,8 @@
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>History <span class="hint">how it failed before 0.1.63</span></summary><div class="body">
         <p>
           Until 0.1.63 the runner tore the process down the moment <code>main</code>
-          returned, so a server bound its port and died in the same tick. That failed in
-          the worst possible way, which is quietly.
+          returned, so a server bound its port and died in the same tick. It failed
+quietly, which is the worst way to fail.
           <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line
           inside the <code>listen</code> callback, and exited 0. Nothing in the source
           looked wrong and it type-checked. An agent that hits that has no error to report
@@ -552,7 +552,7 @@
 
       <h2 class="ak-h" id="after-main-returns">After <code>main</code> returns<a class="ak-anchor" href="#after-main-returns" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Two things worth knowing. The <code>return 0</code> runs before the first client
+        The <code>return 0</code> runs before the first client
         ever connects: it is the code the process will eventually leave with, not a
         statement about when it leaves.
       </p>
@@ -572,7 +572,7 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="a-real-one">A real one<a class="ak-anchor" href="#a-real-one" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="a-real-one">A chat server<a class="ak-anchor" href="#a-real-one" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/chat</code> is a chat server holding several TCP clients at
         once. The parts that do not touch the network stay separate and testable: line
@@ -595,7 +595,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
       <p class="ak-lede">
         TCP does not deliver messages, it delivers bytes, so the tail of a chunk is
         usually half a line. That reassembly is a pure function with the awkward cases
-        written down as examples rather than provoked over a socket:
+        written down as examples:
       </p>
       <div class="code">
         <span class="cap">examples/apps/chat/framing.glyph</span>
@@ -621,8 +621,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
         list of actions. One module carries those actions out on a real socket.</p></div>
       <p class="ak-lede">
         That is why the reconnect logic, which is the hard part to get
-        right, is checked by <code>@example</code> rather than by
-        unplugging a network cable:
+        right, is checked by <code>@example</code>:
       </p>
       <div class="code">
         <span class="cap">examples/apps/discord/session.glyph</span>
@@ -652,7 +651,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A program that only computes still exits the moment <code>main</code> returns, with the same code, so nothing about short programs changed.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Node builtins like <code>net</code> are ordinary imports, and a setup throw still terminates</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.</p>
+                <p>Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/timers</code> schedules work (<code>after</code>, <code>every</code>, <code>cancel</code>, <code>unref</code>) and <code>std/websocket</code> opens a connection, so neither needs a hand-written declaration.</span></span></li>
@@ -672,7 +671,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-17">17 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/interactive-cli/">
           <span class="dir">&larr; Previous</span>

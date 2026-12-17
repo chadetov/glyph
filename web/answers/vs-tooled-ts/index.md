@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/vs-tooled-ts/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/vs-tooled-ts/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 05 · The comparison
 
@@ -50,14 +50,14 @@ Strictness the agent cannot config-disable sits at a different enforcement point
 
 **Details what an agent can write past eslint **
 
-Your eslint config only protects code the agent routes *through* it, and the agent can write `as unknown as User`, `@ts-ignore`, `// eslint-disable-next-line`, or simply forget the `.exhaustive()`, and it still compiles and merges.
+Your eslint config only protects code the agent routes *through* it, and the agent can write `as unknown as User`, `@ts-ignore`, `// eslint-disable-next-line`, or forget the `.exhaustive()`, and it still compiles and merges.
 
 ## 02 The type is the validator: no second artifact
 
 In Glyph the type *is* the validator: declaring `type User = {...}` generates `User.parse` alongside it. One artifact, nothing to keep in sync, nothing to forget.
 
 - **zod: schema first** zod inverts your source of truth: you write the *schema*, derive the type from it, and then keep the type, the schema, and any serializer in sync by hand.
-- **Where drift comes in** Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.
+- **Where drift comes in** Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.
 
 ## 03 Greppable mutation
 
@@ -125,4 +125,4 @@ If you are open to leaving TypeScript altogether, the [TypeScript alternatives c
 
 - The claim that agents produce fewer escaped defects in Glyph than in *well-configured* strict TS is the benchmark we're building, against tooled TS, not naive TS. See the [benchmarks](https://glyphlang.io/benchmarks/).
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

@@ -59,7 +59,7 @@ nav: answers
           <a class="a-card" href="/answers/web-serving/"><span class="n">18</span><span class="q">Can I serve a web page, or only a JSON API?</span><p>HTML, redirects, response headers, and form posts, without a hand-written server.</p></a>
           <a class="a-card" href="/answers/interactive-cli/"><span class="n">19</span><span class="q">Can I write a program someone types into?</span><p><code>io.read_line</code> answers a line as it arrives instead of waiting for stdin to close, so a REPL or a game loop works.</p></a>
           <a class="a-card" href="/answers/long-running/"><span class="n">20</span><span class="q">Can I write a server, or does the process just exit?</span><p><code>main</code> sets up and returns; the process stays alive while sockets and timers are pending, the same rule Node uses.</p></a>
-          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">Can I handle binary data, or is everything a string?</span><p><code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.</p></a>
+          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">Can I handle binary data, or is everything a string?</span><p><code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.</p></a>
         </div>
       </div>
 
@@ -80,7 +80,7 @@ nav: answers
         <p class="ans-group-sub">What you see when something is wrong, from the editor to on-call.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/tooling/"><span class="n">27</span><span class="q">What's the editor, debugging, and error experience?</span><p>A language server for any LSP editor, and errors with a stable code that name the fix.</p></a>
-          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">Why does Glyph catch what tsc catches, but earlier?</span><p><code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.</p></a>
+          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">Why does Glyph catch what tsc catches, but earlier?</span><p><code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source.</p></a>
           <a class="a-card" href="/answers/parse-errors/"><span class="n">29</span><span class="q">When a parse fails, do I find out why?</span><p>Which field, which rule it broke, the <code>where</code> predicate it violated, and a <code>code</code> to branch on.</p></a>
           <a class="a-card" href="/answers/debugging/"><span class="n">30</span><span class="q">When it breaks in production at 3am, what does on-call see?</span><p>Readable TS you own, source maps back to your <code>.glyph</code>, and a <code>run</code> that reports what <code>build</code> reports.</p></a>
         </div>

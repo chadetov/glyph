@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/vs-tooled-ts/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Why not tooled TypeScript: tsc, zod, eslint?","item":"https://glyphlang.io/answers/vs-tooled-ts/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/vs-tooled-ts/#article","headline":"Why not tooled TypeScript: tsc, zod, eslint?","description":"Tooled TypeScript gets far, but each guarantee is opt-in and an agent can route around it. In Glyph the strictness is the language, not a config file.","url":"https://glyphlang.io/answers/vs-tooled-ts/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/vs-tooled-ts/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/vs-tooled-ts/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Why not tooled TypeScript: tsc, zod, eslint?","item":"https://glyphlang.io/answers/vs-tooled-ts/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/vs-tooled-ts/#article","headline":"Why not tooled TypeScript: tsc, zod, eslint?","description":"Tooled TypeScript gets far, but each guarantee is opt-in and an agent can route around it. In Glyph the strictness is the language, not a config file.","url":"https://glyphlang.io/answers/vs-tooled-ts/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/vs-tooled-ts/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/vs-tooled-ts/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/vs-tooled-ts/" />
@@ -557,7 +557,7 @@ doThing(user.mispelled);
         <p>
           Your eslint config only protects code the agent routes <em>through</em> it, and the
           agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>,
-          <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>,
+          <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>,
           and it still compiles and merges.
         </p>
       </div></details>
@@ -572,7 +572,7 @@ doThing(user.mispelled);
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>zod: schema first</b>zod inverts your source of truth: you write the <em>schema</em>, derive the type from it,
           and then keep the type, the schema, and any serializer in sync by hand.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Where drift comes in</b>Keeping those
-          aligned is exactly where an agent introduces drift: it renames a field in the type
+          aligned is where an agent introduces drift: it renames a field in the type
           and not the schema, and both still compile.</li>
       </ul>
 
@@ -673,7 +673,7 @@ doThing(user.mispelled);
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-17">17 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/why-typescript/">
           <span class="dir">&larr; Previous</span>

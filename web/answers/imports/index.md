@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/imports/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/imports/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 09 · Adoption
 
@@ -31,13 +31,13 @@ You import packages by name (including hyphenated and npm-scoped ones) and Glyph
 
 Nobody rewrites a codebase to try a language. Because Glyph's output *is* TypeScript, a `.glyph` file drops into the corner of an existing TS/React/Node project, imports the same packages, and exports back to the `.ts` around it.
 
-That gradual path is the whole reason to target TypeScript instead of shipping a new runtime.
+That gradual path is why Glyph targets TypeScript.
 
 ## Installed packages bring their own types
 
 If the package is installed and ships its own types (or has an `@types/...`), that is all you do. No stub, no adapter file.
 
-`glyph build` finds your project's `node_modules` and points the type-checker at it, so the package's real types check your code and a wrong call is a real error.
+`glyph build` finds your project's `node_modules` and points the type-checker at it, so the package's own types check your code and a wrong call is an error.
 
 Here is zod used inline, with nothing hand-written:
 
@@ -72,7 +72,7 @@ pub fn main() -> number {
 //   mapped back onto main.glyph:7
 ```
 
-`glyph run` executes the same program against the installed zod, so it is not only a type-check: the one config entry that resolves the package for the type-checker resolves it for the runtime too.
+`glyph run` executes the same program against the installed zod. The one config entry that resolves the package for the type-checker resolves it for the runtime too.
 
 A package that ships *no* types and has no `@types/...` still needs a declaration you write, which is what the `.types/` folder is for (the same `.d.ts` mechanism TypeScript already uses).
 
@@ -80,7 +80,7 @@ A package that ships *no* types and has no `@types/...` still needs a declaratio
 
 Subpath imports (`pkg/sub`) resolve through the package's `exports` map too, so a subpath's own types are checked.
 
-And when you want a library's shape as a first-class, *validated* Glyph type rather than a type-only import, `glyph gen dts` materializes a `.d.ts` into real descriptor-bearing types: see [do I have to hand-write a validator for every API?](https://glyphlang.io/answers/typed-apis/)
+And when you want a library's shape as a first-class, *validated* Glyph type, `glyph gen dts` materializes a `.d.ts` into descriptor-bearing types: see [do I have to hand-write a validator for every API?](https://glyphlang.io/answers/typed-apis/)
 
 ## Value-derived types, JSX spread, and the escape hatch
 
@@ -88,15 +88,15 @@ Value-derived types are first-class. JSX prop spread (`<input {...register()} />
 
 So a library never forces a hand-written adapter file.
 
-For the rare TypeScript idiom Glyph still can't spell, `extern_ts("...")` is the scoped, greppable escape hatch: `tsc` checks it, but be precise, it is a trust boundary, not a runtime-validated one (opaque to Glyph, a value comes back `unknown` to narrow).
+For the rare TypeScript idiom Glyph still can't spell, `extern_ts("...")` is the scoped, greppable escape hatch: `tsc` checks it, but nothing validates it at run time. A value comes back `unknown` for you to narrow.
 
 **Details how `z.infer<typeof s>` resolves **
 
-`type User = z.infer<typeof user_schema>` works directly: `typeof user_schema` is a type query over a real value reference (a typo is an unresolved-name error), and `z.infer<...>` is an ordinary member-generic type. It emits verbatim and `tsc` reduces it, so `u.name` is a `string`; validation comes from the schema's own `parse`, which is how zod already works.
+`type User = z.infer<typeof user_schema>` works directly: `typeof user_schema` is a type query over a value reference (a typo is an unresolved-name error), and `z.infer<...>` is an ordinary member-generic type. It emits verbatim and `tsc` reduces it, so `u.name` is a `string`; validation comes from the schema's own `parse`, which is how zod already works.
 
 ## When you need whole hand-written TypeScript
 
-Sometimes the escape hatch isn't a type or an expression but real runtime code: a node-stream loop, a `new Promise`, a worker thread. Put the `.ts` under `<src>/extern/` and reach it with `import extern/<name>`.
+Sometimes the escape hatch has to be runtime code: a node-stream loop, a `new Promise`, a worker thread. Put the `.ts` under `<src>/extern/` and reach it with `import extern/<name>`.
 
 ```
 // src/extern/raw_server.ts   (hand-written TypeScript)
@@ -116,7 +116,7 @@ It is the inverse of the easy direction, a `.ts` file importing your compiled Gl
 
 ## Watching a subprocess, with nothing installed
 
-The bundled node declarations carry the async half of `child_process`, not just the blocking one, so a tool that reports a long command's output while it runs is Glyph rather than an extern:
+The bundled node declarations carry the async half of `child_process` too, so a tool that reports a long command's output while it runs can be written in Glyph:
 
 ```
 module main
@@ -142,7 +142,7 @@ pub async fn main(argv: Array<string>) -> number {
 
 `io.print` and not `io.println`: a chunk is a slice of the stream, not a line, and one line can arrive across two of them.
 
-The overloads follow `@types/node`, so the pipes come back non-null from a plain `spawn(command, args)` and nullable once you pass `stdio`. Reading `child.stdout` after `stdio: "inherit"` is `TS18047` here and `TS18047` with the real typings, rather than two different stories about the same value:
+The overloads follow `@types/node`, so the pipes come back non-null from a plain `spawn(command, args)` and nullable once you pass `stdio`. Reading `child.stdout` after `stdio: "inherit"` is `TS18047` here and `TS18047` with the real typings:
 
 ```
 module main
@@ -164,9 +164,9 @@ A shim is a file you iterate on, so it has to count as a source.
 
 **Details what triggers a rebuild **
 
-Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs `tsc`. A symlinked shim is followed, so a `.ts` kept outside the source tree is hashed by what it actually contains.
+Edit one, rename one, add one, delete one, and the next run rebuilds and re-runs `tsc`. A symlinked shim is followed, so a `.ts` kept outside the source tree is hashed by its contents.
 
-That is what lets the shim own a type instead of both files declaring their own copy of it. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:
+That lets the shim own a type both files share. Export the shape from the shim, import it in the Glyph module, and the compiler holds the two together on every run:
 
 src/extern/web.ts
 
@@ -198,7 +198,7 @@ Until 0.1.44 the fingerprint skipped `extern/` entirely, so that rename produced
 
 ## Class-based clients: the database and messaging ones
 
-Most database and messaging clients are class-based: you write `new Kafka(...)`, `new MongoClient(url)`, `new Redis()`, `new Pool(cfg)`. Glyph has `new` for exactly this.
+Most database and messaging clients are class-based: you write `new Kafka(...)`, `new MongoClient(url)`, `new Redis()`, `new Pool(cfg)`. Glyph has `new` for this.
 
 a class-based client (kafkajs)
 
@@ -225,7 +225,7 @@ await client.connect()
 await client.set("k", "v")
 ```
 
-It emits a verbatim TypeScript `new` and `tsc` checks it against the package's real constructor, so a wrong argument is a real error and an undefined callee is caught by name.
+It emits a verbatim TypeScript `new` and `tsc` checks it against the package's own constructor, so a wrong argument is an error and an undefined callee is caught by name.
 
 It stays interop-only: Glyph has no `class` of its own, and `new` only constructs a type that comes from a package, a `.types` declaration, or `extern_ts`.
 
@@ -267,4 +267,4 @@ It stays interop-only: Glyph has no `class` of its own, and `new` only construct
 
   On the `extern/` side, the source root differs between the two commands: `glyph run app.glyph` roots at the file's own directory, `glyph build src/` roots at the directory you name. A program in a subdirectory therefore looks for its shim in two different places, and until we pick one root, a project laid out that way needs the shim reachable from both. It fails loudly when it does not.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 21 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

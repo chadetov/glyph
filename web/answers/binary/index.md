@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/binary/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/binary/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 21 · Binary data
 
@@ -44,7 +44,7 @@ See it: an RFC 6238 authenticator, which needs bytes on both sides of the HMAC. 
 
 ## Why it matters
 
-Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.
+Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a raw key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.
 
 - **A file read as text** A PNG's first byte is `0x89`, which is not valid UTF-8 on its own. Read that file as text and every byte the decoder cannot make sense of becomes U+FFFD, so the file is corrupt before your program sees it and nothing reports an error.
 - **A key routed through a string** The same thing happens to a key: an HMAC secret is arbitrary octets, and routing one through a string changes it, so you compute a different MAC than the specification says and every test you wrote against your own code passes.
@@ -82,9 +82,9 @@ match bytes.from_hex(input) {
 
 **Details what each codec refuses **
 
-Every codec is written out rather than delegated to `Buffer`, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. `to_text` scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position rather than a verdict. `from_array` rejects anything outside 0..255 for the same reason: a silent `& 0xff` turns 256 into 0 and a typo into data.
+Every codec is written out by hand, so hex, base64, base64url and base32 all refuse a character outside their alphabet, a trailing group too short to encode a whole byte, and a final character carrying bits past the end of the data. `to_text` scans to find the first byte that cannot be part of a valid UTF-8 sequence, so you get a position. `from_array` rejects anything outside 0..255 for the same reason: a silent `& 0xff` turns 256 into 0 and a typo into data.
 
-Writing the codecs out bought something that was not the motive. The module reaches for no host API at all, only `Uint8Array`, `TextEncoder` and `TextDecoder`, so a bundle that touches only `std/bytes` still runs in a Web Worker.
+Writing the codecs out had a side benefit. The module reaches for no host API at all, only `Uint8Array`, `TextEncoder` and `TextDecoder`, so a bundle that touches only `std/bytes` still runs in a Web Worker.
 
 ## Which HMAC you pick changes the answer
 
@@ -112,7 +112,7 @@ Verifying an attacker-supplied value against a secret uses `crypto.timing_safe_e
 - Hex literals still do not parse, which makes a 256-entry CRC32 table written in decimal hard to read.
 - `std/websocket` still decodes a binary frame as UTF-8 text; the type it needed now exists, and the frames are next.
 - And `std/encoding`'s six older string-to-string functions are still silent on malformed input, so use the `std/bytes` codecs for anything that has to be right.
-- The codecs are written in TypeScript rather than delegating to node's `Buffer`, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.
+- The codecs are written in TypeScript without node's `Buffer`, which lets them run in a Web Worker. They are between 1x and 35x slower than the platform's on a megabyte.
 - Encoding a key or a token costs nothing you can measure either way; the performance guide has the table if you are moving tens of megabytes.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

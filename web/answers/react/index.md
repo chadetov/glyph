@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-11. -->
+<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 13 · Frontend
 
@@ -32,7 +32,7 @@ React's real `useReducer`, with a reducer over a tagged union. Every action has 
 
 ## Why it matters
 
-A lot of the code agents write is React. Glyph treats it as a first-class target, not a bolt-on: `component` is its own keyword (so `grep "^component "` audits your whole UI).
+A lot of the code agents write is React. Glyph treats it as a first-class target: `component` is its own keyword (so `grep "^component "` audits your whole UI).
 
 React's hooks are imported from `react` and called with their real names. Thirteen of them are typed by Glyph's checker from a table that CI holds to `@types/react` 18.3 and 19.3: `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect`, `useLayoutEffect`, `useContext`, `useId`, `useTransition`, `useDeferredValue`, `useSyncExternalStore` and `useImperativeHandle`. So `let n: number = useId()` is E0204 before `tsc` runs. Everything else from React is checked by `tsc` against React's own declarations.
 
@@ -105,9 +105,9 @@ A hook call on the right of `&&`, `||` or `??` is not checked yet, and neither i
 React **Context** is `createContext`, a provider and `useContext`, as in TypeScript, and Glyph's checker types all three under `@types/react` 18 and 19. `createContext("light")` is a `Context<string>`, so `let n: number = useContext(Theme)` is E0204, and a provider's `value` is checked like any other prop: `<Theme.Provider value={5}>` is E0211. Under 19 you can render the context itself, `<Theme value="dark">`, and it is checked the same way. A custom hook is a plain `fn` that calls hooks, found by what it calls, with no naming rule; it returns state and setter in a record, since Glyph has no tuple type.
 
 - **Prop spread** JSX prop spreading works too: `<input {...register("email")} />` lowers to an object spread in the props, so the react-hook-form idiom needs no adapter.
-- **Zod types** Zod's value-derived types are first-class: `type FormData = z.infer<typeof schema>` works directly, no escape hatch.
+- **Zod types** Zod's value-derived types are first-class: `type FormData = z.infer<typeof schema>` works directly.
 
-The one thing that differs: a component takes a single props record, not multiple positional params. See [using your libraries](https://glyphlang.io/answers/imports/) and the [hardening page](https://glyphlang.io/hardening/) for exactly where that boundary is.
+The one thing that differs: a component takes a single props record. See [using your libraries](https://glyphlang.io/answers/imports/) and the [hardening page](https://glyphlang.io/hardening/) for where that boundary is.
 
 ## Are props checked before tsc?
 
@@ -231,7 +231,7 @@ index.html, next to the two modules
 - Props checked against the component before `tsc` under every import spelling, children written between the tags included
 - React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`) or read by position, and thirteen of them typed by Glyph's checker under `@types/react` 18 and 19: `set_count("a")` on a number state is E0211 before `tsc` runs. An element ref is `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`, emitted as `useRef<HTMLElementTagNameMap["input"] | null>(null)`
 - `useReducer` with exhaustive tagged-union actions
-- An effect that returns a value instead of nothing or a cleanup is `E0261` at that value
+- An effect that returns a value other than a cleanup is `E0261` at that value
 - A hook called inside a `match` arm, a loop or a lambda, or after an early return, is `E0262`, for React's hooks (19's `useActionState`, `useOptimistic` and `useEffectEvent` included) and for Glyph functions that call them. React's `use` may be called conditionally and is not held to it.
 - `<match>`/`<case>` checked and lowered as a `match` with the arm's patterns
 - Context typed by Glyph: `createContext`, the provider's `value` and what `useContext` reads, under both import spellings
@@ -248,4 +248,4 @@ index.html, next to the two modules
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 11 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

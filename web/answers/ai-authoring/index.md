@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/ai-authoring/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/ai-authoring/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 07 · The premise
 
@@ -23,11 +23,11 @@ An agent that guesses wrong doesn't ship the guess. It gets a precise, fixable e
 
 It's the fair skeptic's question: an LLM predicts the next token from the huge body of existing-language code, so a language with almost no training data should be hard to write.
 
-The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails *fast* at compile time rather than passing silently.
+The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails *fast* at compile time.
 
 ## The fix is one edit away
 
-The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.
+The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.
 
 One document, [llms.txt](https://glyphlang.io/llms.txt), gives an agent the program shape, the standard library and every diagnostic with its fix, and `glyph llms` prints the same reference offline.
 
@@ -43,4 +43,4 @@ One document, [llms.txt](https://glyphlang.io/llms.txt), gives an agent the prog
 
 - A success-rate benchmark (tries-to-correct against TypeScript on the same task) to turn “it held up” into a measured number.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 21 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

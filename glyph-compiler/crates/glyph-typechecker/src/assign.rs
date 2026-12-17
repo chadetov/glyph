@@ -16424,14 +16424,20 @@ struct BinderReads<'a> {
     undecided: Box<dyn Fn(&Ty) -> bool + 'a>,
     /// `T` when a type is a `Nullable<T>`, read through second names and
     /// `type` bodies, and `None` for any other type.
-    nullable: Box<dyn Fn(&Ty) -> Option<Ty> + 'a>,
+    nullable: Box<NullableArg<'a>>,
     /// Whether a parameter's bound (D72) refuses a binding.
-    bound_refuses: Box<dyn Fn(&ParamKey, &Ty) -> bool + 'a>,
+    bound_refuses: Box<BoundRefuses<'a>>,
     fits: Box<TypeRelation<'a>>,
     accepts: Box<TypeRelation<'a>>,
 }
 
 type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
+
+/// The argument of a `Nullable`, read through every name it is reached by.
+type NullableArg<'a> = dyn Fn(&Ty) -> Option<Ty> + 'a;
+
+/// Whether a type parameter's bound refuses a binding (D72).
+type BoundRefuses<'a> = dyn Fn(&ParamKey, &Ty) -> bool + 'a;
 
 /// A question about a `found` type where an `expected` one is declared.
 type TypeRelation<'a> = dyn Fn(&Ty, &Ty) -> bool + 'a;

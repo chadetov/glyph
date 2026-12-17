@@ -370,7 +370,7 @@ jobs:
       # The `int` population (record 254): `int` against `number` at whole,
       # array and `Record` key slots, with its own seed, count and known
       # rows. Its count is sized against this timeout: 5,000 programs ran in
-      # 0.86 of the main population's time for 5,000, measured side by side.
+      # 0.41 of the main population's time for 5,000, measured side by side.
       - name: Check int against tsc on generated programs
         timeout-minutes: 5
         env:

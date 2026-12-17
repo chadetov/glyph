@@ -92,7 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
+      "tr": "Mantener ese núcleo en Glyph te da <code>match</code> exhaustivo, ningún cast y fronteras validadas donde compensa. Los componentes de React, los estilos y la infraestructura siguen siendo TypeScript normal.",
       "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
       "was_tr": "Mantener ese núcleo en Glyph te da <code>match</code> exhaustivo, ningún cast y fronteras validadas justo donde compensa, mientras los componentes de React, los estilos y la infraestructura siguen siendo TypeScript normal."
     },
@@ -124,7 +124,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
+      "tr": "Un ingeniero de fuera <a href=\"https://github.com/yildizadem/glyph-kanban\">construyó así un tablero Kanban en React</a>, con la matriz RBAC, las fórmulas de analítica y las transiciones de estado en cuatro módulos de Glyph bajo una UI de React escrita a mano.",
       "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
       "was_tr": "No es una hipótesis: un ingeniero de fuera <a href=\"https://github.com/yildizadem/glyph-kanban\">construyó así un tablero Kanban en React</a>, con la matriz RBAC, las fórmulas de analítica y las transiciones de estado en cuatro módulos de Glyph bajo una UI de React escrita a mano."
     },

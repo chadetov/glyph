@@ -1,7 +1,7 @@
 ---
 title: Glyph: tipado, compila a TypeScript, para agentes de IA
 description: Glyph es un lenguaje de tipado estático que compila a TypeScript, para que el código de un agente de IA se pueda leer, comprobar y modificar sin adivinar.
-source_hash: 8067686638e78b9c
+source_hash: 0945ecae6a06f71a
 head: |
   <meta name="keywords" content="glyph, glyph language, lenguaje de programación, typescript, transpilador, agentes de ia, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -161,7 +161,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
           <li>
             <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">¿Qué llamadores se ven afectados?</a></h3>
             <p class="fq-a">
-              <code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code> en lugar de buscarse, así que una lista vacía ahí significa que se leyeron todos los archivos.
+              <code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code>, así que una lista vacía ahí significa que se leyeron todos los archivos.
             </p>
             <div class="code">
               <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

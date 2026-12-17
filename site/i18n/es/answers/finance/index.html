@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo confiarle dinero y entradas no fiables? · Glyph
 description: El dinero es exacto (decimales y enteros más allá de 2^53), los invariantes son tipos que la frontera hace cumplir, y una entrada no fiable no puede llegar sin sanear a un destino SQL o de shell.
-source_hash: 45366e05e0275432
+source_hash: 7033a6e5e0552838
 prev: /answers/language/ | &larr; Anterior | ¿Es un lenguaje de verdad o un juguete con huecos?
 next: /answers/web-serving/ | Siguiente &rarr; | ¿Puedo servir una página web, o solo una API JSON?
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | Siguiente &rarr; | ¿Puedo servir una página web,
       <h1 class="q-title">¿Puedo confiarle dinero, y entradas que no controlo?</h1>
 
       <p class="short-answer">
-        Sí. En Glyph, el dinero es <strong>exacto</strong>, una invariante como no negativo es un <strong>tipo que la frontera hace cumplir</strong>, y la entrada no confiable <strong>no puede llegar a un destino SQL o de shell</strong> sin sanearse. Cada una de estas cosas es un error de compilación o de parseo si te equivocas, no una convención que alguien tiene que recordar tres funciones más allá.
+        Sí. En Glyph, el dinero es <strong>exacto</strong>, una invariante como no negativo es un <strong>tipo que la frontera hace cumplir</strong>, y la entrada no confiable <strong>no puede llegar a un destino SQL o de shell</strong> sin sanearse. Cada una de estas cosas es un error de compilación o de parseo si te equivocas.
       </p>
 
       <figure class="ak-hero">
@@ -140,7 +140,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Hoy un refinamiento <code>where</code> cubre los tipos base primitivos; los invariantes de records y entre campos (<code>where value.paid &lt;= value.total</code>) son una extensión planificada.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Taint es una disciplina que adoptas al tipar un destino como <code>Trusted</code>, no un análisis de flujo automático</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>Taint es una disciplina que adoptas al tipar un destino como <code>Trusted</code>, no un análisis de flujo automático: el compilador hace cumplir la frontera que declaras, no infiere la contaminación por ti en todo el programa.</p>
+                <p>Taint es una disciplina que adoptas al tipar un destino como <code>Trusted</code>. El compilador hace cumplir la frontera que declaras y no infiere la contaminación en todo el programa.</p>
               </div></details>
             </li>
           </ul>

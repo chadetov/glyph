@@ -170,7 +170,7 @@
       "id": "h-c6656970",
       "kind": "html",
       "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "",
+      "tr": "Tu configuración de eslint solo protege el código que el agente hace pasar <em>por</em> ella, y el agente puede escribir <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, u olvidar el <code>.exhaustive()</code>, y sigue compilando y se mergea.",
       "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
       "was_tr": "Tu configuración de eslint solo protege el código que el agente hace pasar <em>por</em> ella, y el agente puede escribir <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, o simplemente olvidar el <code>.exhaustive()</code>, y sigue compilando y se mergea."
     },
@@ -196,7 +196,7 @@
       "id": "h-5e82ff31",
       "kind": "html",
       "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "",
+      "tr": "<b>Por dónde entra el desajuste</b>Mantenerlos alineados es donde un agente introduce desajustes: renombra un campo en el tipo y no en el schema, y los dos siguen compilando.",
       "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
       "was_tr": "<b>Por dónde entra el desajuste</b>Mantenerlos alineados es justo donde un agente introduce desajustes: renombra un campo en el tipo y no en el schema, y los dos siguen compilando."
     },

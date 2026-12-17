@@ -1,7 +1,7 @@
 ---
 title: Contribuir · cómo está hecho el compilador y cómo ayudar · Glyph
 description: Cómo está hecho el compilador de Glyph (un workspace de Rust: lexer, parser, resolución, comprobación de tipos, generación), cómo compilarlo y probarlo, y cómo funcionan los issues y los pull requests.
-source_hash: 98fd22506cb2f943
+source_hash: 885b9073547cb1d3
 next_steps: |
   Adónde ir ahora
   Empieza aquí | https://github.com/chadetov/glyph | github | El repositorio | Código fuente, issues, discusiones y versiones. | Abrirlo en GitHub
@@ -43,7 +43,7 @@ next_steps: |
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>: un solo formato, conserva los comentarios, idempotente</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">El servidor de lenguaje y el servidor MCP, que comparten una capa de análisis</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does">El binario <code>glyph</code> y todos sus subcomandos</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">El compilador en WebAssembly, que hace funcionar el playground</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">El compilador en WebAssembly, que hace funcionar el <a href="/playground/">playground</a></td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">Un stub; los tests pasan por el emisor y <code>tsx</code></td></tr>
           </tbody>
         </table>
@@ -56,7 +56,7 @@ next_steps: |
 
         <h2 class="block-label">Compilar y probar</h2>
         <p>
-          Rust 1.95 está fijado en <code>rust-toolchain.toml</code>. Algunos tests llaman a <code>tsc</code> y <code>tsx</code>, así que instálalos también. El CI ejecuta clippy con los warnings como errores, y ni <code>cargo build</code> ni <code>cargo test</code> lo ejecutan, así que ejecuta el script antes de hacer push.
+          Rust 1.95 está fijado en <code>rust-toolchain.toml</code>. Algunos tests llaman a <code>tsc</code> y <code>tsx</code>, así que instálalos también. El CI ejecuta clippy con los warnings como errores. <code>cargo build</code> y <code>cargo test</code> no lo ejecutan, así que ejecuta el script antes de hacer push.
         </p>
       </div>
 
@@ -79,12 +79,12 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
 
         <h2 class="block-label">Qué está planificado y qué está roto</h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> es el roadmap de versiones: qué hizo cada versión publicada y para qué son las siguientes. <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> es el registro de gaps, cada limitación encontrada al construir apps reales, numerada (<code>G</code> más un número) y con una marca de estado. Un gap abierto con una reproducción es un buen sitio para empezar.
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> es el roadmap de versiones: qué hizo cada versión publicada y para qué son las siguientes. <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> es el registro de gaps: cada limitación encontrada al construir apps, numerada (<code>G</code> más un número) y con una marca de estado. Un gap abierto con una reproducción es un buen sitio para empezar.
         </p>
 
         <h2 class="block-label">Issues y pull requests</h2>
         <p>
-          Las correcciones del toolchain, diagnósticos, documentación y ejemplos pueden ir directamente a un pull request. Un cambio de sintaxis o semántica empieza con un issue, y los más grandes pasan por el proceso de RFC en <code>docs/rfcs/</code>; un PR que relaja una regla "para ayudar" probablemente se rechazará, porque la restricción es justo lo que se busca. Limita cada pull request a un gap, normalmente de uno a tres commits, y firma cada commit (<code>git commit -s</code>). <code>main</code> está protegida y los merges solo se hacen con rebase. <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> tiene las reglas completas, y los issues con la etiqueta <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> están acotados para un primer cambio.
+          Las correcciones del toolchain, diagnósticos, documentación y ejemplos pueden ir directamente a un pull request. Un cambio de sintaxis o semántica empieza con un issue, y los más grandes pasan por el proceso de RFC en <code>docs/rfcs/</code>. Un PR que relaja una regla "para ayudar" probablemente se rechazará, porque la restricción es lo que se busca. Limita cada pull request a un gap, normalmente de uno a tres commits, y firma cada commit (<code>git commit -s</code>). <code>main</code> está protegida y los merges solo se hacen con rebase. <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> tiene las reglas completas, y los issues con la etiqueta <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> están acotados para un primer cambio.
         </p>
 
         <h2 class="block-label">Licencia</h2>

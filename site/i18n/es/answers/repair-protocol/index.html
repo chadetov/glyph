@@ -1,7 +1,7 @@
 ---
 title: ¿El compilador le dice a mi agente cómo arreglarlo? · Glyph
 description: Cada diagnóstico lleva los tipos, el símbolo culpable y las alternativas válidas, y glyph fix escribe las reparaciones que el compilador puede resolver por su cuenta.
-source_hash: 37346a8df9ab464e
+source_hash: 3198dfa6c2e0c222
 prev: /answers/ask-the-compiler/ | &larr; Anterior | ¿Puede mi agente preguntarle al compilador qué es un símbolo antes de escribir código?
 next: /answers/generated-docs/ | Siguiente &rarr; | ¿La documentación que lee mi agente se genera, o está escrita a mano y desactualizada?
 ---
@@ -88,7 +88,7 @@ next: /answers/generated-docs/ | Siguiente &rarr; | ¿La documentación que lee 
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>constraints</code></b>Las <code>constraints</code> no son la reparación. Cada una es algo que el compilador ya hace cumplir, escrito para que la edición que satisface el diagnóstico no rompa la garantía que hay detrás.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b><code>symbols</code></b><code>symbols</code> es la respuesta de <code>glyph_symbol</code> para cada símbolo que nombra el diagnóstico, así que la siguiente edición del agente no necesita una segunda llamada.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Todas las claves están siempre presentes. Un dato que el compilador no tiene llega como un <code>null</code> explícito, nunca como una clave que falta, así que la ausencia se escribe de una sola forma en todos los códigos y tanto en la CLI como en la superficie MCP.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Todas las claves están siempre presentes. Un dato que el compilador no tiene llega como un <code>null</code> explícito, así que la ausencia se escribe de una sola forma en todos los códigos y tanto en la CLI como en la superficie MCP.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">direcciones que se encadenan, la restricción del else, symbols_absent</span></summary><div class="body">
         <p>
           Las dos son direcciones que aceptan las demás herramientas, así que una respuesta se encadena sin volver a calcular nada.
@@ -126,7 +126,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           Así que la regla se abstiene, y nombra los casos. Todo lo necesario para escribir los brazos ya está en la respuesta de <code>--agent</code> de arriba: <code>missing_variants</code>, y la forma <code>construct</code> de cada variante bajo <code>symbols</code>. Los brazos los escribes tú o tu agente, igual que cualquier otro código cuyo comportamiento el compilador no puede inferir.
         </p>
         <p>
-          Lo que <code>glyph fix</code> sí escribe, lo escribe sin adivinar, y cada regla que no puede resolver una respuesta imprime que se abstiene y el motivo en la misma salida que lo que aplicó. Dos campos a un carácter de una errata son dos, no uno, y lo dice en lugar de elegir.
+          Lo que <code>glyph fix</code> sí escribe, lo escribe sin adivinar, y cada regla que no puede resolver una respuesta imprime que se abstiene y el motivo en la misma salida que lo que aplicó. Cuando dos campos están a un carácter de una errata, lo dice y no elige ninguno.
         </p>
       </div></details>
 
@@ -134,7 +134,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <p class="ak-lede">
         <code>glyph --explain &lt;CODE&gt; --json</code> responde con la explicación larga, la <code>help</code> de una línea, la URL de la documentación y un programa incorrecto del corpus negativo del compilador emparejado con el diagnóstico que este compilador genera para él.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>El diagnóstico se compila cuando lo pides, no se guarda, así que no puede desviarse de lo que dice el compilador de verdad.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>El diagnóstico se compila cuando lo pides, así que coincide con lo que dice hoy el compilador.</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -162,10 +162,10 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
   }
 }</pre>
       </div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Un código que el corpus no cubre vuelve con <code>counter_example: null</code> y una frase que dice que el corpus no tiene ningún caso para él, en lugar de un ejemplo inventado. El corpus afirma lo que cubre y nada sobre el resto.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Un código que el corpus no cubre vuelve con <code>counter_example: null</code> y una frase que dice que el corpus no tiene ningún caso para él. El corpus afirma lo que cubre y nada sobre el resto.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">el corpus entero, con glyph llms --negative</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> entrega un caso por código. El corpus entero también se puede leer: <code>glyph llms --negative E0200</code> imprime cada programa incorrecto que genera el código, cada uno compilado cuando lo pides, y cuando un segundo corpus empareja un programa que <code>tsc --strict</code> acepta con el Glyph que lo rechaza, vuelve a su lado. Sin código, lista 102 casos sobre 46 de los 70 códigos y nombra los 24 que no tienen ninguno, así que la cobertura se declara en lugar de deducirse de lo que vuelve. Eso y el resto de lo que el compilador publica sobre sí mismo está en <a href="/answers/generated-docs/">su propia página</a>.
+          <code>glyph --explain</code> entrega un caso por código. El corpus entero también se puede leer: <code>glyph llms --negative E0200</code> imprime cada programa incorrecto que genera el código, cada uno compilado cuando lo pides, y cuando un segundo corpus empareja un programa que <code>tsc --strict</code> acepta con el Glyph que lo rechaza, vuelve a su lado. Sin código, lista 102 casos sobre 46 de los 70 códigos y nombra los 24 que no tienen ninguno. Eso y el resto de lo que el compilador publica sobre sí mismo está en <a href="/answers/generated-docs/">su propia página</a>.
         </p>
       </div></details>
 
@@ -176,7 +176,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Cada diagnóstico lleva <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>, <code>related</code>, <code>module</code>, <code>file</code> y <code>explain</code>, cada uno un <code>null</code> explícito cuando el compilador no tiene ese dato</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>Cada diagnóstico lleva <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (con <code>alternatives_kind</code> indicando si lista <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> o <code>exports</code>, fijado donde se genera el error), <code>related</code>, <code>module</code>, <code>file</code> y <code>explain</code>, rellenados a partir del error que generó el compilador en lugar de recalculados, y cada uno es un <code>null</code> explícito cuando el compilador no tiene ese dato.</p>
+                <p>Cada diagnóstico lleva <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (con <code>alternatives_kind</code> indicando si lista <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> o <code>exports</code>, fijado donde se genera el error), <code>related</code>, <code>module</code>, <code>file</code> y <code>explain</code>, rellenados a partir del error que generó el compilador. Cada uno es un <code>null</code> explícito cuando el compilador no tiene ese dato.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code> es una ruta relativa a la raíz de resolución, y el informe nombra esa raíz en <code>project_root</code>, así que se puede abrir.</span></span></li>
@@ -189,9 +189,9 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Dónde se detiene</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> en <code>E0211</code> es <code>null</code>: el símbolo culpable en un argumento de llamada es un parámetro, y <code>module::fn.param</code> no es algo que el vocabulario de identidades sepa escribir, así que el null es deliberado y no un descuido.</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> en <code>E0211</code> es <code>null</code>: el símbolo culpable en un argumento de llamada es un parámetro, y <code>module::fn.param</code> no es algo que el vocabulario de identidades sepa escribir, así que el null es deliberado.</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>corrected</code> en un contraejemplo siempre es <code>null</code>, porque el corpus negativo no empareja ningún programa reparado con un caso, y 24 de los 70 códigos no tienen ningún caso.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> escribe tres reglas y nada más, y no escribe ningún brazo para un <code>match</code> no exhaustivo: esos quedan para ti o tu agente, con los casos y sus patrones en el diagnóstico.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> escribe tres reglas. No escribe ningún brazo para un <code>match</code> no exhaustivo: esos quedan para ti o tu agente, con los casos y sus patrones en el diagnóstico.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Todo aquello de lo que se abstiene, lo dice en voz alta.</span></span></li>
           </ul>
         </section>

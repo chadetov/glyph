@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo servir una página web, o solo una API JSON? · Glyph
 description: std/http sirve páginas HTML, redirecciones, cabeceras de respuesta personalizadas y envíos de formularios, no solo JSON, con las cabeceras de respuesta modeladas por el type checker.
-source_hash: 2b27bbc04709f35e
+source_hash: 2da5c9f5f1f193a3
 prev: /answers/finance/ | &larr; Anterior | ¿Puedo confiarle dinero, y entradas que no controlo?
 next: /answers/interactive-cli/ | Siguiente &rarr; | ¿Puedo escribir un programa en el que alguien teclee?
 ---
@@ -80,11 +80,11 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <h2 class="ak-h" id="every-response-carries-headers">Cada respuesta lleva cabeceras<a class="ak-anchor" href="#every-response-carries-headers" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> lleva un <code>headers: Record&lt;string, string&gt;</code> obligatorio. Obligatorio, no opcional: cada constructor lo rellena, así que leer <code>resp.headers</code> nunca necesita comprobar si falta, y el canal no se puede olvidar.
+        <code>Response</code> lleva un <code>headers: Record&lt;string, string&gt;</code> obligatorio. Cada constructor lo rellena, así que leer <code>resp.headers</code> no necesita comprobar si falta.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Una respuesta nueva, no una modificación</b><code>with_header(resp, "cache-control", "no-store")</code> devuelve una respuesta nueva en lugar de modificar una existente, porque Glyph no permite modificar campos de records.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Comprobado en Glyph</b>El type checker sabe que los tres constructores devuelven un <code>Response</code>, así que un handler cuyo tipo de retorno declarado dice <code>Result&lt;Response, string&gt;</code> se comprueba en Glyph, no con <code>tsc</code> sobre la salida generada.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Comprobado en Glyph</b>El type checker sabe que los tres constructores devuelven un <code>Response</code>, así que un handler cuyo tipo de retorno declarado dice <code>Result&lt;Response, string&gt;</code> se comprueba en Glyph.</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">Dos detalles que de otro modo harías mal a mano<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -101,7 +101,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>, <code>redirect</code>, <code>with_header</code>, <code>json</code>, <code>text</code> y <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Cabeceras de respuesta en la red, con el content type inferido solo cuando no has puesto uno</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Cabeceras de la petición, parámetros de la query, segmentos de la ruta y el cuerpo en bruto a la entrada</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">El cliente informa de las cabeceras de respuesta que recibió.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">El cliente es <code>std/fetch</code>, que se carga tanto en una página del navegador como en node, con un plazo límite en cada petición y las cabeceras de respuesta que recibió. <code>std/http</code> mantiene los mismos nombres de cliente para los programas ya escritos con él.</span></span></li>
           </ul>
         </section>
 
@@ -113,7 +113,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
                 <p>La codificación con porcentajes es el hueco que muestra el fragmento de arriba: <code>form</code> decodifica el cuerpo de un formulario, pero no hay <code>encode_component</code> para construir una URL, así que el acortador escribe el suyo.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">También faltan en el lado del cliente: un timeout, una política de redirecciones, <code>head</code> y la URL final a la que llevó una redirección.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Todavía ninguna app de ejemplo lee sus datos con <code>std/fetch</code> en un navegador. La app de referencia de React que lo hará no está en el repositorio.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">No hay servidor de archivos estáticos ni motor de plantillas, y no hay planes para ninguno de los dos.</span></span></li>
           </ul>
         </section>

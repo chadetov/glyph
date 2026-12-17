@@ -1,7 +1,7 @@
 ---
 title: ¿Puede el compilador decirme qué va a romper un cambio? · Glyph
 description: glyph_impact recibe la declaración que vas a cambiar y la edición, y responde con un veredicto y un motivo para cada sitio, antes de que toques el archivo.
-source_hash: b77426a8e3ddebfd
+source_hash: 17d1b41f1bc09994
 prev: /answers/binary/ | &larr; Anterior | ¿Puedo manejar datos binarios, o todo es un string?
 next: /answers/ask-the-compiler/ | Siguiente &rarr; | ¿Puede mi agente preguntarle al compilador qué es un símbolo antes de escribir código?
 ---
@@ -76,7 +76,7 @@ next: /answers/ask-the-compiler/ | Siguiente &rarr; | ¿Puede mi agente pregunta
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador, no una etiqueta de categoría.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">el test del compilador que esto refleja</span></summary><div class="body">
           <p>
             Esto refleja el propio test del compilador para el cambio (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> en <code>glyph-cli/tests/agent_loop.rs</code>): el test hace la edición después y comprueba que E0211 aparece exactamente donde dijo <code>WILL_FAIL</code> y que el compilador no dice nada en el sitio <code>UNDETERMINED</code>. La lectura del valor marcada <code>NOT_INDEXED</code> recibe E0204 del checker desde la 0.1.185, que compara un valor de función con el tipo en el que se guarda; impact todavía no sigue el valor hasta ahí.
@@ -118,7 +118,7 @@ next: /answers/ask-the-compiler/ | Siguiente &rarr; | ¿Puede mi agente pregunta
       </table>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">por qué el cambio es obligatorio, y qué contiene cada entrada</span></summary><div class="body">
         <p>
-          El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia en lugar de como una consecuencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno.
+          El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno.
         </p>
       </div></details>
 
@@ -240,7 +240,7 @@ complete: true</pre>
         <code>reach</code> es <code>CALLED</code> cuando cada eslabón de la cadena es una llamada que el compilador resolvió, y <code>UNDETERMINED</code> cuando la cadena pasa por un sitio donde la función se entrega como valor, como hace <code>indirect</code> en el recorrido de arriba. <code>uncovered</code> es la lista que hay que leer antes de cambiar lo que devuelve una función: aquí es <code>build</code> y todos los llamadores por encima, a los que no llega ningún test.
       </p>
       <p class="ak-lede">
-        Algunos usos no se indexan, y la respuesta los nombra en lugar de dejarlos fuera en silencio. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista.
+        Algunos usos no se indexan, y la respuesta los nombra. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista.
       </p>
       <div class="code">
         <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
@@ -255,7 +255,7 @@ gate is what reports it (G547)."</pre>
         <code>examples/apps/csvql</code>, un motor de consultas CSV de once archivos de este repositorio, tiene una unión etiquetada, <code>Value</code>, con cuatro variantes hoy. Preguntarle a <code>glyph_impact</code> qué pasa al añadir una quinta (<code>Blob</code>) encuentra 10 sitios con match en 4 archivos: 8 dejarán de compilar, y 2 contienen un brazo comodín que absorberá la nueva variante sin avisar.
       </p>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Comprobado por el build</b>Al añadir la variante de verdad, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Comprobado por el build</b>Al añadir la variante, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg></span><b>Con una búsqueda de texto</b>Una búsqueda de texto de brazos comodín en la misma app, lo que harías sin la herramienta, encuentra esos mismos 2 sitios reales enterrados entre 20 resultados (precisión de 0.10), y no dice nada de los 8 que fallan, porque no tiene ni idea de qué tipo examina un <code>match</code>.</li>
       </ul>
 
@@ -289,9 +289,9 @@ gate is what reports it (G547)."</pre>
                 <p>La profundidad es exacta a un salto y vacía más allá: Glyph nunca infiere el tipo de una declaración a partir de su cuerpo, así que el tipo de una función llamada no puede llegar a la firma de quien la llama, y un cambio en X solo puede invalidar expresiones que nombran X.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar, porque lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe.</p>
+                <p>Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta. Lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas</span></span>
@@ -301,7 +301,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> no ve una llamada hecha a través de una función guardada en un campo de record, un parámetro de tipo función o un método de interfaz, ni un callback desde código npm. Cada búsqueda los nombra en <code>not_indexed</code>, y un llamador al que solo se llega así queda fuera de la lista.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">El renombrado del editor todavía no llega a las pruebas, así que deja un <code>@example</code> con el nombre antiguo (G546). Un acceso a campo o un <code>match</code> dentro de una prueba no se lista; esas búsquedas nombran el caso en <code>not_indexed</code> (G547).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, algo que un build en verde nunca te va a mostrar.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, y un build en verde lo oculta.</span></span></li>
           </ul>
         </section>
       </div>

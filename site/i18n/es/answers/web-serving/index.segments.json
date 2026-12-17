@@ -170,7 +170,7 @@
       "id": "h-57e426e9",
       "kind": "html",
       "en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Every constructor fills it in, so reading <code>resp.headers</code> needs no absence check.",
-      "tr": "",
+      "tr": "<code>Response</code> lleva un <code>headers: Record&lt;string, string&gt;</code> obligatorio. Cada constructor lo rellena, así que leer <code>resp.headers</code> no necesita comprobar si falta.",
       "was_en": "<code>Response</code> carries a required <code>headers: Record&lt;string, string&gt;</code>. Required, not optional: every constructor fills it in, so reading <code>resp.headers</code> never needs an absence check, and the channel cannot be forgotten.",
       "was_tr": "<code>Response</code> lleva un <code>headers: Record&lt;string, string&gt;</code> obligatorio. Obligatorio, no opcional: cada constructor lo rellena, así que leer <code>resp.headers</code> nunca necesita comprobar si falta, y el canal no se puede olvidar."
     },
@@ -184,7 +184,7 @@
       "id": "h-a0acc4dd",
       "kind": "html",
       "en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph.",
-      "tr": "",
+      "tr": "<b>Comprobado en Glyph</b>El type checker sabe que los tres constructores devuelven un <code>Response</code>, así que un handler cuyo tipo de retorno declarado dice <code>Result&lt;Response, string&gt;</code> se comprueba en Glyph.",
       "was_en": "<b>Checked in Glyph</b>The type checker knows all three constructors return a <code>Response</code>, so a handler whose declared return type says <code>Result&lt;Response, string&gt;</code> is checked in Glyph, not by <code>tsc</code> on generated output.",
       "was_tr": "<b>Comprobado en Glyph</b>El type checker sabe que los tres constructores devuelven un <code>Response</code>, así que un handler cuyo tipo de retorno declarado dice <code>Result&lt;Response, string&gt;</code> se comprueba en Glyph, no con <code>tsc</code> sobre la salida generada."
     },
@@ -240,7 +240,7 @@
       "id": "h-6e39a08b",
       "kind": "html",
       "en": "The client is <code>std/fetch</code>, which loads in a browser page as well as under node, with a deadline on every request and the response headers it received. <code>std/http</code> keeps the same client names for programs already written against it.",
-      "tr": "",
+      "tr": "El cliente es <code>std/fetch</code>, que se carga tanto en una página del navegador como en node, con un plazo límite en cada petición y las cabeceras de respuesta que recibió. <code>std/http</code> mantiene los mismos nombres de cliente para los programas ya escritos con él.",
       "was_en": "The client reports the response headers it received.",
       "was_tr": "El cliente informa de las cabeceras de respuesta que recibió."
     },
@@ -272,7 +272,7 @@
       "id": "h-60741e90",
       "kind": "html",
       "en": "No example app reads its data through <code>std/fetch</code> in a browser yet. The React reference app that will is not in the repository.",
-      "tr": "",
+      "tr": "Todavía ninguna app de ejemplo lee sus datos con <code>std/fetch</code> en un navegador. La app de referencia de React que lo hará no está en el repositorio.",
       "was_en": "Also missing on the client side: a timeout, a redirect policy, <code>head</code>, and the final URL a redirect landed on.",
       "was_tr": "También faltan en el lado del cliente: un timeout, una política de redirecciones, <code>head</code> y la URL final a la que llevó una redirección."
     },

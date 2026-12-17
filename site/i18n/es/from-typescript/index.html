@@ -1,7 +1,7 @@
 ---
 title: Si vienes de TypeScript · qué cambia en Glyph · Glyph
 description: Glyph se lee casi como TypeScript y compila a TypeScript. Lo que cambia: unas pocas diferencias de sintaxis, sin any, as ni !, una única vía de escape que se puede buscar con grep, y cómo funciona npm.
-source_hash: dd93c7cb3ad4c85c
+source_hash: 17e6d8e4dba8de56
 next_steps: |
   Adónde ir ahora
   Recomendado | /catches/ | catches | Mira lo que TypeScript deja pasar | Cada caso ejecutado con <code>tsc --strict</code> y con Glyph, con el error. | Ver los casos
@@ -122,7 +122,7 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           La mitad en Glyph es más larga, sobre todo porque cada rama es su propio elemento. Un <code>&lt;match&gt;</code> tiene que cubrir todos los valores: quita aquí el <code>&lt;case else&gt;</code> y el build se detiene con <code>E0218</code>. Sobre una unión tiene que cubrir todas las variantes (<code>E0200</code>), y ahí es donde las líneas de más se pagan: <a href="/answers/react/">¿Funciona con React?</a> muestra uno, con hooks y Context.
         </p>
         <p>
-          El soporte de editor y la depuración tienen sus propias respuestas: <a href="/answers/tooling/">la respuesta sobre herramientas</a> cubre el language server y la extensión de VS Code, y <a href="/answers/debugging/">la respuesta sobre depuración</a> cubre los source maps que vuelven al archivo <code>.glyph</code>. Para el ciclo de desarrollo, <code>glyph build --watch</code> recompila el TypeScript cada vez que guardas un archivo <code>.glyph</code>. Un servidor de desarrollo de Vite que importa esa salida recarga la página entera después de cada recompilación en lugar de reemplazar el componente en caliente, así que el estado del componente se pierde; tus propios archivos <code>.tsx</code> conservan el hot reload de Vite. Escribe la salida fuera del directorio de build de Vite (<code>dist/</code> por defecto), porque su servidor de desarrollo no vigila ese directorio.
+          El soporte de editor y la depuración tienen sus propias respuestas: <a href="/answers/tooling/">la respuesta sobre herramientas</a> cubre el language server y la extensión de VS Code, y <a href="/answers/debugging/">la respuesta sobre depuración</a> cubre los source maps que vuelven al archivo <code>.glyph</code>. Para el ciclo de desarrollo, <code>glyph build --watch</code> recompila el TypeScript cada vez que guardas un archivo <code>.glyph</code>. Un servidor de desarrollo de Vite que importa esa salida recarga la página entera después de cada recompilación, así que el estado del componente se pierde. Tus propios archivos <code>.tsx</code> conservan el hot reload de Vite. Escribe la salida fuera del directorio de build de Vite (<code>dist/</code> por defecto), porque su servidor de desarrollo no vigila ese directorio.
         </p>
       </div>
 
@@ -166,10 +166,10 @@ match verbose {
 
       <div class="detail">
         <p>
-          El motivo es la decisión D3 de la especificación: una sola construcción para bifurcar según un valor, así que hay una sola forma que leer, escribir y buscar. Un valor que sale de una bifurcación siempre sale de un <code>match</code>, cuyo tipo de resultado calcula el checker propio de Glyph en lugar de dejárselo a <code>tsc</code>. Para una unión, esa misma construcción es la que tiene que cubrir todos los casos (<code>E0200</code>). Para un booleano aporta poco, ya que <code>false =&gt; {}</code> no dice más que omitir un <code>else</code>.
+          El motivo es la decisión D3 de la especificación: una sola construcción para bifurcar según un valor, así que hay una sola forma que leer, escribir y buscar. Un valor que sale de una bifurcación siempre sale de un <code>match</code>, y el checker propio de Glyph calcula su tipo de resultado. Para una unión, esa misma construcción es la que tiene que cubrir todos los casos (<code>E0200</code>). Para un booleano aporta poco, ya que <code>false =&gt; {}</code> no dice más que omitir un <code>else</code>.
         </p>
         <p>
-          Tiene un coste. Un ternario de una línea se convierte en un <code>match</code> de cuatro, un return anticipado según una condición es un <code>match</code> con un brazo vacío, y es lo primero que le parece raro a quien lee TypeScript. La especificación recoge la verbosidad como un coste aceptado. Escribir <code>if</code> de todos modos da el error <code>E0006</code>, cuya ayuda muestra la forma con <code>match</code>; un ternario da <code>E0013</code> con la misma ayuda.
+          Tiene un coste. Un ternario de una línea se convierte en un <code>match</code> de cuatro. Un return anticipado según una condición es un <code>match</code> con un brazo vacío. Y es lo primero que le parece raro a quien lee TypeScript. La especificación recoge la verbosidad como un coste aceptado. Escribir <code>if</code> de todos modos da el error <code>E0006</code>, cuya ayuda muestra la forma con <code>match</code>; un ternario da <code>E0013</code> con la misma ayuda.
         </p>
 
         <h2 class="block-label">El peaje que ya pagas</h2>

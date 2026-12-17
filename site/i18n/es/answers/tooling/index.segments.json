@@ -152,7 +152,7 @@
       "id": "h-48234111",
       "kind": "html",
       "en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.",
-      "tr": "",
+      "tr": "Editar en un lenguaje que tu editor no entiende se siente como un paso atrás, y al principio era una queja justa. Ya no lo es: tu editor te da las comodidades modernas, y los errores están escritos para enseñar.",
       "was_en": "Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.",
       "was_tr": "Editar en un lenguaje que tu editor no entiende se siente como un paso atrás, y al principio era una queja justa. Ya no lo es: tu editor te da las comodidades modernas, y los errores están escritos para enseñar, no solo para rechazar."
     },
@@ -202,7 +202,7 @@
       "id": "h-566728ca",
       "kind": "html",
       "en": "The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.",
-      "tr": "",
+      "tr": "El índice entre archivos se reconstruye en cada petición, lo cual está bien para un proyecto normal. Un archivo que no se puede parsear se salta, así que un renombrado no llegará a las referencias que haya dentro.",
       "was_en": "Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.",
       "was_tr": "Dos límites que conviene conocer: el índice entre archivos se reconstruye en cada petición en lugar de guardarse en caché (bien para un proyecto normal, merecerá la pena acelerarlo más adelante), y un archivo que en ese momento no se puede parsear se salta, así que un renombrado no llegará a las referencias dentro de un archivo que esté roto."
     },
@@ -216,7 +216,7 @@
       "id": "h-d7122f79",
       "kind": "html",
       "en": "We tightened the messages where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code>, and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
-      "tr": "",
+      "tr": "Ajustamos los mensajes donde más tropiezan los agentes y quienes empiezan: escribir <code>if</code> ahora te remite a <code>match</code>, y un número de argumentos incorrecto, un <code>match</code> no exhaustivo o una variante mal escrita tienen cada uno su propio error con código y arreglable.",
       "was_en": "We tightened the messages exactly where agents and newcomers stumble most: writing <code>if</code> now points you at <code>match</code> instead of a generic &ldquo;unexpected token,&rdquo; and a wrong argument count, a non-exhaustive <code>match</code>, or a mistyped variant each get their own coded, fixable error.",
       "was_tr": "Ajustamos los mensajes justo donde más tropiezan los agentes y quienes empiezan: escribir <code>if</code> ahora te remite a <code>match</code> en lugar de dar un &ldquo;token inesperado&rdquo; genérico, y un número de argumentos incorrecto, un <code>match</code> no exhaustivo o una variante mal escrita tienen cada uno su propio error con código y arreglable."
     },
@@ -248,7 +248,7 @@
       "id": "h-c70409c8",
       "kind": "html",
       "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "",
+      "tr": "La traza de un fallo del propio <code>glyph run</code> sigue mostrando líneas de <code>.ts</code>, porque <code>tsx</code> no encadena el mapa a través de su transformación. Reasignar esa traza es lo siguiente.",
       "was_en": "One thing it doesn't cover yet: <code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
       "was_tr": "Una cosa que todavía no cubre: la traza de un fallo del propio <code>glyph run</code> sigue mostrando líneas de <code>.ts</code>, porque <code>tsx</code> no encadena el mapa a través de su transformación. Reasignar esa traza es lo siguiente."
     },
@@ -262,7 +262,7 @@
       "id": "h-3f38b725",
       "kind": "html",
       "en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree.",
-      "tr": "",
+      "tr": "<code>glyph check path.glyph</code> comprueba los tipos de un archivo, o de un directorio entero, y termina. No escribe nada en tu árbol.",
       "was_en": "<code>glyph check path.glyph</code> type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which <code>glyph run</code> could not promise and <code>glyph build</code> would not do at all (it refused anything that wasn't a directory).",
       "was_tr": "<code>glyph check path.glyph</code> comprueba los tipos de un archivo, o de un directorio entero, y termina. No escribe nada en tu árbol, algo que <code>glyph run</code> no podía prometer y que <code>glyph build</code> no hacía en absoluto (rechazaba todo lo que no fuera un directorio)."
     },
@@ -300,7 +300,7 @@
       "id": "h-306703ec",
       "kind": "html",
       "en": "The transcript matches the result",
-      "tr": "",
+      "tr": "La transcripción coincide con el resultado",
       "was_en": "The transcript doesn't lie to you either",
       "was_tr": "La transcripción tampoco te engaña"
     },
@@ -344,7 +344,7 @@
       "id": "h-c791437a",
       "kind": "html",
       "en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly.",
-      "tr": "",
+      "tr": "<code>glyph build --json</code> emite cada diagnóstico como JSON estructurado: un código estable, severidad, mensaje, archivo y rango de línea/columna empezando en 1, además de la ayuda y la nota, incluidos los errores de <code>tsc</code> trasladados a tu código Glyph. Un agente los lee y actúa sobre ellos directamente.",
       "was_en": "<code>glyph build --json</code> emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including <code>tsc</code> errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.",
       "was_tr": "<code>glyph build --json</code> emite cada diagnóstico como JSON estructurado: un código estable, severidad, mensaje, archivo y rango de línea/columna empezando en 1, además de la ayuda y la nota, incluidos los errores de <code>tsc</code> trasladados a tu código Glyph. Un agente los lee y actúa sobre ellos directamente en lugar de rascar texto de la terminal."
     },
@@ -364,7 +364,7 @@
       "id": "h-304432b5",
       "kind": "html",
       "en": "It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.",
-      "tr": "",
+      "tr": "Es un adaptador ligero sobre la misma capa de análisis, así que no puede divergir de lo que ven el compilador y el editor.",
       "was_en": "It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.",
       "was_tr": "Es un adaptador ligero sobre la misma capa de análisis pura, no una segunda implementación, así que no puede divergir de lo que ven el compilador y el editor."
     },
@@ -384,7 +384,7 @@
       "id": "h-52c22967",
       "kind": "html",
       "en": "A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
-      "tr": "",
+      "tr": "Un import muerto es ruido para la buscabilidad: hace que quien lee busque una dependencia que el código no tiene. Los avisos aparecen en la misma salida renderizada y en <code>--json</code>, marcados por severidad, y aun así se genera TypeScript.",
       "was_en": "These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and <code>--json</code> output, marked by severity, and still emit TypeScript.",
       "was_tr": "Mantienen honesto un módulo: un import muerto es justo el tipo de ruido que perjudica la buscabilidad y hace que quien lee busque una dependencia que el código no tiene de verdad. Los avisos aparecen en la misma salida renderizada y en <code>--json</code>, marcados por severidad, y aun así se genera TypeScript."
     },
@@ -458,7 +458,7 @@
       "id": "h-5e5b598d",
       "kind": "html",
       "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
-      "tr": "",
+      "tr": "Guardar en caché el índice entre archivos, que hoy se reconstruye en cada petición (una mejora de velocidad en árboles grandes).",
       "was_en": "Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).",
       "was_tr": "Guardar en caché el índice entre archivos en lugar de reconstruirlo en cada petición (una mejora de velocidad en árboles grandes)."
     },
@@ -466,7 +466,7 @@
       "id": "h-7b5f904b",
       "kind": "html",
       "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
-      "tr": "",
+      "tr": "Reasignar la traza de los fallos del propio <code>glyph run</code>. <code>tsx</code> no encadena el mapa generado a través de su transformación, así que esa traza sigue nombrando el <code>.ts</code> generado.",
       "was_en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code> rather than your <code>.glyph</code>.",
       "was_tr": "Reasignar la traza de los fallos del propio <code>glyph run</code>, ya que <code>tsx</code> no encadena el mapa generado a través de su transformación, así que esa traza sigue nombrando el <code>.ts</code> generado en lugar de tu <code>.glyph</code>."
     }

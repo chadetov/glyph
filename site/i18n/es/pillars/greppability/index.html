@@ -1,7 +1,7 @@
 ---
 title: Buscabilidad · un nombre, un sitio · Glyph
 description: El segundo pilar de Glyph: cada símbolo tiene una sola forma en su declaración. Sin sobrecargas, decoradores, fusión de namespaces ni re-exports en barrel files, así que grep lo encuentra.
-source_hash: 9c3cf289350d83ef
+source_hash: a1e5810755729a98
 prev: /pillars/verifiability/ | &larr; Pilar anterior | Verificabilidad: cierta en tiempo de ejecución
 next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs: un cambio de una línea es un diff de una línea
 ---
@@ -9,7 +9,7 @@ next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs:
       <h1 class="q-title">Buscabilidad</h1>
 
       <p class="short-answer">
-        <strong>Un nombre, un sitio.</strong> Cada símbolo tiene exactamente una forma sintáctica en el lugar donde se declara, así que un <code>grep</code> normal encuentra la definición, siempre, sin índice, sin servidor de lenguaje y sin necesidad de suerte.
+        <strong>Un nombre, un sitio.</strong> Cada símbolo tiene exactamente una forma sintáctica en el lugar donde se declara, así que un <code>grep</code> normal encuentra la definición sin índice ni servidor de lenguaje.
       </p>
 
       <figure class="ak-hero">
@@ -51,14 +51,14 @@ next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs:
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">sobrecargas, decoradores, fusión, ampliación, barrels</span></summary><div class="body">
         <p>
-          El lenguaje ofrece media docena de formas de repartir un símbolo por muchos sitios: las sobrecargas dividen una función en varias firmas, los decoradores la envuelven en otra cosa, la fusión de <code>namespace</code> e <code>interface</code> dispersa un tipo entre archivos, <code>declare module</code> amplía código que no es tuyo, y los barrel files <code>index.ts</code> lo reexportan todo, así que la ruta desde la que importas no es donde vive realmente nada.
+          El lenguaje ofrece media docena de formas de repartir un símbolo por muchos sitios: las sobrecargas dividen una función en varias firmas, los decoradores la envuelven en otra cosa, la fusión de <code>namespace</code> e <code>interface</code> dispersa un tipo entre archivos, <code>declare module</code> amplía código que no es tuyo, y los barrel files <code>index.ts</code> lo reexportan todo, así que la ruta desde la que importas no es donde vive nada.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           Una persona se apaña con un LSP y la memoria muscular. Un <strong>agente</strong> hace grep: lee el repositorio como texto, y cada una de esas construcciones es un sitio donde el texto miente sobre dónde está el código.
       </p></div>
       <p class="ak-lede">
-          Glyph las elimina. El resultado es un lenguaje donde la búsqueda es una primitiva fiable, no una heurística.
+          Glyph las elimina, así que en Glyph la búsqueda es fiable.
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> Una declaración, una forma<a class="ak-anchor" href="#one-declaration-one-form" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -82,7 +82,7 @@ next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs:
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Así que un import nombra el módulo donde vive realmente el símbolo: la ruta <em>es</em> la dirección.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Así que un import nombra el módulo donde vive el símbolo: la ruta <em>es</em> la dirección.</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> Sin formas ocultas de añadir comportamiento<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -92,7 +92,7 @@ next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs:
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> Hasta las mutaciones se encuentran con grep<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          La buscabilidad no consiste solo en encontrar definiciones, también en encontrar <em>efectos</em>. El estado compartido vive en un <code>std/store</code>, y cada cambio sobre él es una llamada literal a <code>.set(</code> o <code>.update(</code>.
+          La buscabilidad cubre tanto <em>efectos</em> como definiciones. El estado compartido vive en un <code>std/store</code>, y cada cambio sobre él es una llamada literal a <code>.set(</code> o <code>.update(</code>.
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -101,17 +101,17 @@ next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs:
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Así que una sola búsqueda enumera toda la superficie de escritura de un estado, en lugar de ir a la caza de asignaciones repartidas por el archivo.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Así que una sola búsqueda enumera toda la superficie de escritura de un estado.</p></div>
 
         <p class="pull-quote">
-          Un código se puede buscar con grep cuando su <strong>texto dice la verdad sobre su estructura.</strong> Cada restricción de aquí (una forma por nombre, sin re-exports, sin fusiones) existe para que una búsqueda devuelva la respuesta, no una pista.
+          Un código se puede buscar con grep cuando su <strong>texto dice la verdad sobre su estructura.</strong> Cada restricción de aquí (una forma por nombre, sin re-exports, sin fusiones) existe para que una búsqueda devuelva la respuesta.
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">El benchmark: en camino<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          La versión medible de esta afirmación es la precisión: para un símbolo dado, ¿qué fracción de las coincidencias de un grep normal son lo que realmente buscabas, y cuántos pasos necesita un agente para llegar a una definición?
+          La versión medible de esta afirmación es la precisión: para un símbolo dado, ¿qué fracción de las coincidencias de un grep normal son lo que buscabas, y cuántos pasos necesita un agente para llegar a una definición?
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph todavía no se usa en el mundo real, así que el gráfico de abajo es un marcador de posición, y se rellenará con cifras reales cuando haya un código real que medir.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph todavía no se usa en producción, así que el gráfico de abajo es un marcador de posición hasta que haya un código Glyph que medir.</p></div>
       <div class="chart">
         <span class="label">Precisión de grep para una definición &middot; más es mejor</span>
         <h3>TypeScript frente a Glyph</h3>
@@ -124,11 +124,11 @@ next: /pillars/abstraction/ | Siguiente pilar &rarr; | Estabilidad de los diffs:
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">pendiente</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">Todavía sin medir</span> Informaremos de la precisión de grep y de los pasos hasta la definición en un código Glyph real en cuanto exista uno, y publicaremos aquí las cifras sean cuales sean.
+          <span class="h">Todavía sin medir</span> Publicaremos aquí la precisión de grep y los pasos hasta la definición en cuanto exista un código Glyph en producción, sean cuales sean las cifras.
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          La ventaja crece con la escala y con la autonomía. Una persona aprende los escondites de un código; un agente que empieza de cero no. La buscabilidad es lo que permite a una herramienta (o a un compañero nuevo) orientarse leyendo, tal como es realmente el repositorio.
+          La ventaja crece con la escala y con la autonomía. Una persona aprende los escondites de un código; un agente que empieza de cero no. La buscabilidad es lo que permite a una herramienta (o a un compañero nuevo) orientarse en el repositorio leyéndolo.
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">"Una regla de lint puede prohibir las sobrecargas y los decoradores"<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

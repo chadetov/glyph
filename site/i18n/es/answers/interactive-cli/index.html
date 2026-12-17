@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo escribir un programa en el que alguien teclee? · Glyph
 description: io.read_line retorna en cuanto llega una línea en lugar de esperar a que se cierre stdin, así que un REPL, un bucle de juego o un cliente de chat responden mientras escribes.
-source_hash: e3726eb5da2a3849
+source_hash: 2a928e4ad9ab03bb
 prev: /answers/web-serving/ | &larr; Anterior | ¿Puedo servir una página web, o solo una API JSON?
 next: /answers/long-running/ | Siguiente &rarr; | ¿Puedo escribir un servidor, o el proceso simplemente termina?
 ---
@@ -74,13 +74,13 @@ next: /answers/long-running/ | Siguiente &rarr; | ¿Puedo escribir un servidor, 
       <h2 class="ak-h" id="the-parts-that-bite-in-practice">Las partes que dan problemas en la práctica<a class="ak-anchor" href="#the-parts-that-bite-in-practice" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>CRLF</b>Se elimina el <code>\r</code> final, así que un archivo CRLF y uno LF te dan las mismas líneas y no acabas depurando un carácter invisible en una entrada de Windows.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Sin salto de línea final</b>Una entrada que termina sin salto de línea final sigue devolviendo esa última línea una vez antes de <code>None</code>, así que la última fila de un archivo sin salto de línea final no se pierde sin avisar.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Sin salto de línea final</b>Una entrada que termina sin salto de línea final sigue devolviendo esa última línea una vez antes de <code>None</code>.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>UTF-8 partido</b>Un carácter UTF-8 multibyte partido entre dos lecturas se retiene y se completa en lugar de convertirse en caracteres de reemplazo.</li>
       </ul>
 
       <h3 class="ak-h3" id="one-buffer"><code>read_line</code>, y luego <code>read_to_string</code><a class="ak-anchor" href="#one-buffer" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>read_to_string</code> vacía el mismo buffer, así que los dos se combinan: <code>read_line</code> para una cabecera y luego <code>read_to_string</code> para el cuerpo te da el resto, no una segunda copia ni un string vacío. Si se llama primero, sigue devolviendo todo stdin.
+        <code>read_to_string</code> vacía el mismo buffer, así que los dos se combinan: <code>read_line</code> para una cabecera y luego <code>read_to_string</code> para el cuerpo te da el resto. Si se llama primero, sigue devolviendo todo stdin.
       </p>
       <div class="code">
         <span class="cap">Una línea de cabecera, luego el cuerpo</span>
@@ -88,7 +88,7 @@ next: /answers/long-running/ | Siguiente &rarr; | ¿Puedo escribir un servidor, 
 let body = io.read_to_string()</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        200,000 líneas por un pipe se cuentan en unos 20ms, así que leer línea a línea no sacrifica rendimiento.
+        200,000 líneas por un pipe se cuentan en unos 20ms, así que leer línea a línea no cuesta rendimiento.
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

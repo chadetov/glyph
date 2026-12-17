@@ -1,7 +1,7 @@
 ---
 title: ¿Cómo es la experiencia con el editor, la depuración y los errores? · Glyph
 description: Un servidor de lenguaje para cualquier editor, una extensión de VS Code, mensajes de error con códigos estables y glyph --explain. Depuras el TypeScript legible que genera.
-source_hash: 70d5051a79f9a8b6
+source_hash: 85e7284a81c3934f
 prev: /answers/banned-imports/ | &larr; Anterior | ¿Puedo impedir que un agente importe la librería directamente cuando tenemos un wrapper para ella?
 next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mismo que tsc, pero antes?
 ---
@@ -40,7 +40,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
 
       <h2 class="ak-h" id="why-it-matters">Por qué importa<a class="ak-anchor" href="#why-it-matters" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Editar en un lenguaje que tu editor no entiende se siente como un paso atrás, y al principio era una queja justa. Ya no lo es: tu editor te da las comodidades modernas, y los errores están escritos para enseñar, no solo para rechazar.
+        Editar en un lenguaje que tu editor no entiende se siente como un paso atrás, y al principio era una queja justa. Ya no lo es: tu editor te da las comodidades modernas, y los errores están escritos para enseñar.
       </p>
 
       <h2 class="ak-h" id="is-it-a-real-lsp-or-just-a-vs-code-plugin">¿Es un LSP de verdad, o solo un plugin de VS Code?<a class="ak-anchor" href="#is-it-a-real-lsp-or-just-a-vs-code-plugin" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -62,12 +62,12 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
         El renombrado es completo: renombrar una declaración de nivel de módulo edita su definición, cada referencia y el binding de <code>import</code> de cada módulo que la importa en todo el workspace, y comprueba el nombre nuevo (un identificador válido, no una palabra clave) antes de tocar nada.
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Dos límites que conviene conocer: el índice entre archivos se reconstruye en cada petición en lugar de guardarse en caché (bien para un proyecto normal, merecerá la pena acelerarlo más adelante), y un archivo que en ese momento no se puede parsear se salta, así que un renombrado no llegará a las referencias dentro de un archivo que esté roto.
+        El índice entre archivos se reconstruye en cada petición, lo cual está bien para un proyecto normal. Un archivo que no se puede parsear se salta, así que un renombrado no llegará a las referencias que haya dentro.
       </p></div>
 
       <h2 class="ak-h" id="error-messages">Mensajes de error<a class="ak-anchor" href="#error-messages" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Ajustamos los mensajes justo donde más tropiezan los agentes y quienes empiezan: escribir <code>if</code> ahora te remite a <code>match</code> en lugar de dar un &ldquo;token inesperado&rdquo; genérico, y un número de argumentos incorrecto, un <code>match</code> no exhaustivo o una variante mal escrita tienen cada uno su propio error con código y arreglable.
+        Ajustamos los mensajes donde más tropiezan los agentes y quienes empiezan: escribir <code>if</code> ahora te remite a <code>match</code>, y un número de argumentos incorrecto, un <code>match</code> no exhaustivo o una variante mal escrita tienen cada uno su propio error con código y arreglable.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Los errores de tipos que solo puede detectar el back-end de TypeScript antes apuntaban al <code>.ts</code> generado. Ahora se trasladan de vuelta a tu <code>.glyph</code> (el mismo indicador de ariadne, el mismo código estable), así que un error de <code>tsc</code> se lee como uno nativo de Glyph.
@@ -81,12 +81,12 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
         Cada build incluye un source map v3 estándar junto a cada <code>.ts</code> (con el código fuente de Glyph incrustado), así que un depurador o un bundler que encadena mapas te lleva de vuelta a los números de línea de tu <code>.glyph</code>.
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Una cosa que todavía no cubre: la traza de un fallo del propio <code>glyph run</code> sigue mostrando líneas de <code>.ts</code>, porque <code>tsx</code> no encadena el mapa a través de su transformación. Reasignar esa traza es lo siguiente.
+        La traza de un fallo del propio <code>glyph run</code> sigue mostrando líneas de <code>.ts</code>, porque <code>tsx</code> no encadena el mapa a través de su transformación. Reasignar esa traza es lo siguiente.
       </p></div>
 
       <h2 class="ak-h" id="checking-without-running">Preguntar &ldquo;¿esto compila?&rdquo; sin ejecutarlo<a class="ak-anchor" href="#checking-without-running" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph check path.glyph</code> comprueba los tipos de un archivo, o de un directorio entero, y termina. No escribe nada en tu árbol, algo que <code>glyph run</code> no podía prometer y que <code>glyph build</code> no hacía en absoluto (rechazaba todo lo que no fuera un directorio).
+        <code>glyph check path.glyph</code> comprueba los tipos de un archivo, o de un directorio entero, y termina. No escribe nada en tu árbol.
       </p>
       <div class="ak-chips"><span class="chip code">--no-tsc</span><span class="chip code">--json</span><span class="chip code">--no-test</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">qué ejecuta, y los flags</span></summary><div class="body">
@@ -95,7 +95,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="an-honest-transcript">La transcripción tampoco te engaña<a class="ak-anchor" href="#an-honest-transcript" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="an-honest-transcript">La transcripción coincide con el resultado<a class="ak-anchor" href="#an-honest-transcript" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Ahora el resumen se imprime después de cada etapa que puede poner el build en rojo, así que un build en rojo nunca muestra una línea en verde.
       </p>
@@ -113,7 +113,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
 
       <h2 class="ak-h" id="for-the-agent-in-the-loop">Y para el agente del ciclo<a class="ak-anchor" href="#for-the-agent-in-the-loop" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph build --json</code> emite cada diagnóstico como JSON estructurado: un código estable, severidad, mensaje, archivo y rango de línea/columna empezando en 1, además de la ayuda y la nota, incluidos los errores de <code>tsc</code> trasladados a tu código Glyph. Un agente los lee y actúa sobre ellos directamente en lugar de rascar texto de la terminal.
+        <code>glyph build --json</code> emite cada diagnóstico como JSON estructurado: un código estable, severidad, mensaje, archivo y rango de línea/columna empezando en 1, además de la ayuda y la nota, incluidos los errores de <code>tsc</code> trasladados a tu código Glyph. Un agente los lee y actúa sobre ellos directamente.
       </p>
 
       <h3 class="ak-h3" id="glyph-mcp"><code>glyph mcp</code> para agentes interactivos<a class="ak-anchor" href="#glyph-mcp" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -121,7 +121,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
         Para los agentes interactivos hay más que diagnósticos por lotes: <a href="/mcp/"><code>glyph mcp</code></a> ejecuta un servidor de Model Context Protocol por stdio (el mismo binario, el mismo análisis que usa el editor), que expone las consultas del servidor de lenguaje como herramientas MCP. Un agente puede pedir los diagnósticos de un archivo, el tipo en una posición, dónde está definido un nombre (siguiendo los imports), cada referencia a un símbolo en todo el proyecto o una búsqueda de símbolos, sin ejecutar un build completo ni leer todos los archivos.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Es un adaptador ligero sobre la misma capa de análisis pura, no una segunda implementación, así que no puede divergir de lo que ven el compilador y el editor.
+        Es un adaptador ligero sobre la misma capa de análisis, así que no puede divergir de lo que ven el compilador y el editor.
       </p></div>
 
       <h2 class="ak-h" id="warnings">No todo es un error que bloquea<a class="ak-anchor" href="#warnings" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
       </p>
       <div class="ak-chips"><span class="chip code">E0106</span><span class="chip code">E0107</span><span class="chip code">E0108</span></div>
       <p>
-        Mantienen honesto un módulo: un import muerto es justo el tipo de ruido que perjudica la buscabilidad y hace que quien lee busque una dependencia que el código no tiene de verdad. Los avisos aparecen en la misma salida renderizada y en <code>--json</code>, marcados por severidad, y aun así se genera TypeScript.
+        Un import muerto es ruido para la buscabilidad: hace que quien lee busque una dependencia que el código no tiene. Los avisos aparecen en la misma salida renderizada y en <code>--json</code>, marcados por severidad, y aun así se genera TypeScript.
       </p>
 
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -157,8 +157,8 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> En camino</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Guardar en caché el índice entre archivos en lugar de reconstruirlo en cada petición (una mejora de velocidad en árboles grandes).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Reasignar la traza de los fallos del propio <code>glyph run</code>, ya que <code>tsx</code> no encadena el mapa generado a través de su transformación, así que esa traza sigue nombrando el <code>.ts</code> generado en lugar de tu <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Guardar en caché el índice entre archivos, que hoy se reconstruye en cada petición (una mejora de velocidad en árboles grandes).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Reasignar la traza de los fallos del propio <code>glyph run</code>. <code>tsx</code> no encadena el mapa generado a través de su transformación, así que esa traza sigue nombrando el <code>.ts</code> generado.</span></span></li>
           </ul>
         </section>
       </div>

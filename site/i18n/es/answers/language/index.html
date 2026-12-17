@@ -1,7 +1,7 @@
 ---
 title: ¿Es un lenguaje de verdad o un juguete con huecos? · Glyph
 description: Visibilidad de módulos, interfaces estructurales para restricciones de genéricos, defer, concurrencia estructurada y match como valor, y la semántica de JavaScript que hereda.
-source_hash: a87e5bb902e58e74
+source_hash: 66278eaa4c8c6ac7
 prev: /answers/state/ | &larr; Anterior | ¿Cómo comparto estado mutable entre funciones?
 next: /answers/finance/ | Siguiente &rarr; | ¿Puedo confiarle dinero, y entradas que no controlo?
 ---
@@ -9,7 +9,7 @@ next: /answers/finance/ | Siguiente &rarr; | ¿Puedo confiarle dinero, y entrada
       <h1 class="q-title">¿Es un lenguaje de verdad o un juguete con huecos?</h1>
 
       <p class="short-answer">
-        Glyph tiene lo que buscas en una base de código real: <strong>visibilidad de módulos</strong>, <strong>interfaces</strong> para restringir genéricos, <strong>defer</strong> para la limpieza y utilidades de <strong>concurrencia</strong>. Donde se apoya en JavaScript, lo dice en lugar de fingir lo contrario.
+        Glyph tiene lo que buscas en una base de código real: <strong>visibilidad de módulos</strong>, <strong>interfaces</strong> para restringir genéricos, <strong>defer</strong> para la limpieza y utilidades de <strong>concurrencia</strong>. Donde se apoya en JavaScript, lo dice.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -19,7 +19,7 @@ next: /answers/finance/ | Siguiente &rarr; | ¿Puedo confiarle dinero, y entrada
 
 <span class="dim">fn</span> validate(cents: int) -&gt; Result&lt;int, string&gt; { ... }  <span class="cm"># module-private; importing it elsewhere is an error</span></pre>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Las declaraciones son privadas de su módulo hasta que las marcas como <code>pub</code>, así que la superficie pública es una sola búsqueda (<code>grep '^pub'</code>) y un helper nunca se filtra por accidente.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Las declaraciones son privadas de su módulo hasta que las marcas como <code>pub</code>, así que la superficie pública es una sola búsqueda (<code>grep '^pub'</code>).</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="En esta página">
@@ -52,7 +52,7 @@ next: /answers/finance/ | Siguiente &rarr; | ¿Puedo confiarle dinero, y entrada
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Limpieza</b>¿Puedo liberar un handle de archivo en cada camino de salida?</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>Concurrencia</b>¿Puedo ejecutar dos cosas a la vez y esperar a las dos?</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph responde a esas cuatro, y lo hace sin reabrir la dirección cargada de anotaciones que abandonó a propósito.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph responde a esas cuatro.</p></div>
 
       <h2 class="ak-h" id="interfaces">Las interfaces restringen genéricos<a class="ak-anchor" href="#interfaces" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -71,7 +71,7 @@ pub fn label&lt;T: <span class="add">Named</span>&gt;(x: T) -&gt; string {
 
       <h2 class="ak-h" id="defer"><code>defer</code> y concurrencia estructurada<a class="ak-anchor" href="#defer" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>defer</code> ejecuta la limpieza cuando el bloque termina, por cualquier camino, incluidos un return anticipado o un error lanzado. Y <code>std/task</code> une trabajo concurrente con un único tiempo de vida en lugar de dejar promesas sueltas.
+        <code>defer</code> ejecuta la limpieza cuando el bloque termina, por cualquier camino, incluidos un return anticipado o un error lanzado. Y <code>std/task</code> une trabajo concurrente bajo un único tiempo de vida.
       </p>
       <div class="code">
         <span class="cap">defer + concurrencia estructurada</span>
@@ -87,14 +87,14 @@ let both = await task.<span class="add">all</span>([fn() { fetch_a() }, fn() { f
 
       <h2 class="ak-h" id="javascript">Lo que hereda de JavaScript<a class="ak-anchor" href="#javascript" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Glyph compila a TypeScript y se ejecuta en un motor de JavaScript, así que hereda el orden de evaluación, la semántica de referencia para la mutación y el modelo de un solo hilo con recolección de basura. La especificación lo establece como garantías en lugar de dejar que lo descubras tú.
+        Glyph compila a TypeScript y se ejecuta en un motor de JavaScript, así que hereda el orden de evaluación, la semántica de referencia para la mutación y el modelo de un solo hilo con recolección de basura. La especificación lo establece como garantías.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>La igualdad es donde se diferencia: <code>==</code> compara valores, los records campo por campo, mientras que el <code>===</code> de JavaScript compara referencias.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>La memoria manual y un modelo sin recolección de basura no están en el roadmap; quedan fuera de lo que es un lenguaje que transpila a TypeScript.</p></div>
 
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything">No hay <code>if</code>, así que <code>match</code> tiene que cargar con todo<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Lo primero que pregunta un desarrollador de TypeScript después de oír lo de la exhaustividad es si <code>match</code> es de verdad un condicional de propósito general o solo una forma bonita de desestructurar una unión. Es lo primero, y donde se demuestra es en la asignación.
+        Lo primero que pregunta un desarrollador de TypeScript después de oír lo de la exhaustividad es si <code>match</code> es un condicional de propósito general o solo una forma cómoda de desestructurar una unión. Es lo primero, y donde se demuestra es en la asignación.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Un <code>match</code> que es el valor entero de un <code>let</code> o un <code>mut</code> acepta todo lo que acepta una sentencia: un brazo puede ser un bloque, un brazo puede hacer <code>await</code>, un brazo puede hacer <code>break</code> del bucle que lo rodea y un brazo puede leer el binding que está asignando, que es como acumulas estado a lo largo de un bucle sin un <code>if</code>.</p></div>
       <div class="code">
@@ -140,20 +140,20 @@ match t {
           Hasta la 0.1.90 la posición de un campo aceptaba un nombre y nada más: podías renombrarlo, y eso era todo. Hacer match de una etiqueta ahí era un error de compilación, y un constructor anidado se le escapaba al parser. La solución era enlazar cada campo y escribir un <code>match</code> anidado por nivel, lo que para algo como el rebalanceo de un árbol rojo-negro es otro programa: los brazos dejan de alinearse con los casos y cada nivel vuelve a pasar los bindings del nivel superior.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Hay una consecuencia que conviene conocer antes de escribir uno. Un campo que comprueba un valor puede fallar, así que el brazo ya no cuenta como cobertura de su variante, y un match cuyo único brazo <code>Node</code> es <code>Node({ color: Red, ... })</code> se informa como no exhaustivo hasta que otro brazo o un <code>else</code> se ocupe del resto.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Un campo que comprueba un valor puede fallar, así que el brazo ya no cuenta como cobertura de su variante. Un match cuyo único brazo <code>Node</code> es <code>Node({ color: Red, ... })</code> se informa como no exhaustivo hasta que otro brazo o un <code>else</code> se ocupe del resto.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">por qué pide el comodín, y la posición de array</span></summary><div class="body">
         <p>
           El checker demuestra la cobertura sobre un conjunto de etiquetas, no sobre un producto de campos, así que no deducirá que un brazo <code>Red</code> y un brazo <code>Black</code> juntos agotan <code>Node</code>. Pedir el comodín es la interpretación que no puede dejar que un match se quede sin brazo en tiempo de ejecución. Lo mismo pasa donde no hay variantes que contar: un match sobre un record normal en el que cada brazo comprueba un campo necesita un <code>else</code> detrás.
         </p>
         <p>
-          Un sitio al que llega esto y que quizá no esperas es la posición de array. <code>[Black]</code> como brazo entero contaba antes como match de cualquier array de un elemento, así que un match que se apoyaba en él se certificaba como exhaustivo y luego tomaba ese brazo también para <code>[Red]</code>. Aquí un elemento en PascalCase también es una referencia a una variante, así que un match así es ahora <code>E0208</code> en arrays de longitud 1. Enlaza el elemento y haz match sobre él por separado. La traducción de debajo sigue siendo la antigua, y por eso la comprobación es la mitad que salió primero.
+          También llega a la posición de array. <code>[Black]</code> como brazo entero contaba antes como match de cualquier array de un elemento, así que un match que se apoyaba en él se certificaba como exhaustivo y luego tomaba ese brazo también para <code>[Red]</code>. Aquí un elemento en PascalCase también es una referencia a una variante, así que un match así es ahora <code>E0208</code> en arrays de longitud 1. Enlaza el elemento y haz match sobre él por separado. La traducción de debajo sigue siendo la antigua, y por eso la comprobación es la mitad que salió primero.
         </p>
       </div></details>
       <div class="ak-chips"><span class="chip code">E0208</span></div>
 
       <h2 class="ak-h" id="and-the-compiler-knows-what-the-match-produced">Y el compilador sabe qué ha producido el <code>match</code><a class="ak-anchor" href="#and-the-compiler-knows-what-the-match-produced" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        La siguiente pregunta es la que decide si algo de esto sostiene peso: una vez que enlazas un valor que sale de una bifurcación, ¿Glyph conoce su tipo, o se encoge de hombros y deja que <code>tsc</code> lo resuelva después? Ahora un <code>match</code> toma el tipo de sus brazos cuando coinciden, y se sabe que <code>T.parse</code> devuelve <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>, que es la forma sobre la que bifurca la mayoría del código real.
+        La siguiente pregunta es la que decide si algo de esto sostiene peso: una vez que enlazas un valor que sale de una bifurcación, ¿Glyph conoce su tipo, o se encoge de hombros y deja que <code>tsc</code> lo resuelva después? Ahora un <code>match</code> toma el tipo de sus brazos cuando coinciden, y se sabe que <code>T.parse</code> devuelve <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>, que es la forma sobre la que bifurca la mayoría del código.
       </p>
       <div class="code">
         <span class="cap">del repartidor de gastos: sin anotación, e <code>i</code> es un número</span>
@@ -175,10 +175,10 @@ for i, w in wire.expenses {        <span class="cm"># i is 0, 1, 2 ... not "0", 
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">qué fallaba sin avisar, y cómo funciona la unión de tipos</span></summary><div class="body">
         <p>
-          Las dos mitades de esto son cosas que antes fallaban sin avisar. El bucle genera <code>wire.expenses.entries()</code>; cuando el tipo de lo que se itera es desconocido, genera <code>Object.entries(...)</code> en su lugar e <code>i</code> es el <em>string</em> <code>"0"</code>, lo cual es TypeScript válido, así que el build salía limpio y el programa imprimía <code>01:a</code> donde quería decir <code>1:a</code>. Y <code>wire.expensez</code> es ahora <code>[E0210] type WireLedger has no field expensez</code> desde Glyph, en la línea del <code>.glyph</code>, en lugar de un <code>TS2339</code> sobre el TypeScript generado.
+          Las dos mitades de esto son cosas que antes fallaban sin avisar. El bucle genera <code>wire.expenses.entries()</code>. Cuando el tipo de lo que se itera es desconocido, genera <code>Object.entries(...)</code> en su lugar e <code>i</code> es el <em>string</em> <code>"0"</code>. Eso es TypeScript válido, así que el build salía limpio y el programa imprimía <code>01:a</code> donde quería decir <code>1:a</code>. Y <code>wire.expensez</code> es ahora <code>[E0210] type WireLedger has no field expensez</code> desde Glyph, en la línea del <code>.glyph</code>.
         </p>
         <p>
-          La unión de tipos es igualdad en la cabeza: un brazo que termina en <code>return</code> no vota, y los brazos cuyos tipos no coinciden dejan el resultado desconocido como antes. Solo mira un nivel más abajo en un argumento de tipo, así que <code>None =&gt; []</code> coincide con un brazo <code>Array&lt;string&gt;</code> en lugar de hundir el <code>match</code> entero, y el bucle siguiente sigue enlazando un número. La misma cadena sobre <code>record.get</code> funciona por el mismo motivo: las seis funciones de <code>std/record</code> toman el tipo del valor del record que pasas. El fragmento es de <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>, que llevaba la anotación que esto eliminó.
+          La unión de tipos es igualdad en la cabeza: un brazo que termina en <code>return</code> no vota, y los brazos cuyos tipos no coinciden dejan el resultado desconocido como antes. Solo mira un nivel más abajo en un argumento de tipo, así que <code>None =&gt; []</code> coincide con un brazo <code>Array&lt;string&gt;</code>, y el bucle siguiente sigue enlazando un número. La misma cadena sobre <code>record.get</code> funciona por el mismo motivo: las seis funciones de <code>std/record</code> toman el tipo del valor del record que pasas. El fragmento es de <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>, que llevaba la anotación que esto eliminó.
         </p>
       </div></details>
 
@@ -206,7 +206,7 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">¿Tengo que escribir <code>pad_start</code> yo mismo?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        El primer hueco con el que te topas en un programa real no es una característica del sistema de tipos. Es ir a por <code>string.slice</code> y no encontrar nada.
+        El primer hueco con el que te topas en un programa no está en el sistema de tipos. Es ir a por <code>string.slice</code> y no encontrar nada.
       </p>
       <div class="code">
         <span class="cap">lo que llegó</span>
@@ -236,12 +236,12 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </ul>
       <h3 class="ak-h3" id="fold">Por qué importa <code>fold</code><a class="ak-anchor" href="#fold" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code> es el que aporta a un pilar en lugar de ahorrar tecleo. <code>mut</code> es el registro, buscable con grep, de cada sitio donde cambia el estado, y sin fold, <code>grep mut</code> devuelve un montón de bucles de conteo que no modifican nada que le importe a quien revisa.
+        <code>fold</code> es el que aporta a un pilar. <code>mut</code> es el registro, buscable con grep, de cada sitio donde cambia el estado, y sin fold, <code>grep mut</code> devuelve un montón de bucles de conteo que no modifican nada que le importe a quien revisa.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Borrar las versiones hechas a mano bajó <code>examples/apps/</code> de 192 sitios de mutación a 161.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">cómo se comprobó la reescritura</span></summary><div class="body">
         <p>
-          La reescritura se comprobó por la salida, no revisando: las siete apps se ejecutaron con entradas fijas antes y después, 26 archivos de stdout, códigos de salida y respuestas HTTP, todos idénticos byte a byte.
+          La reescritura se comprobó por la salida: las siete apps se ejecutaron con entradas fijas antes y después, 26 archivos de stdout, códigos de salida y respuestas HTTP, todos idénticos byte a byte.
         </p>
       </div></details>
 
@@ -262,7 +262,7 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </div></details>
       <h3 class="ak-h3" id="fs-errors">Los fallos tienen nombre<a class="ak-anchor" href="#fs-errors" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        El lado de los fallos cambió más. Ahora los cinco tipos de los que un programa se recupera de verdad tienen nombre, y un errno sin nombre llega intacto en la cola <code>Other</code>.
+        El lado de los fallos cambió más. Ahora los cinco tipos de los que un programa se recupera tienen nombre, y un errno sin nombre llega intacto en la cola <code>Other</code>.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>El checker sabe que esa clasificación es cerrada, así que un <code>match</code> sobre <code>err.kind</code> se mide con el mismo listón que una unión que declaraste tú: cubre los seis y no necesitas <code>else</code>, deja uno fuera y el build falla con <code>E0200</code> nombrando <code>fs.ErrorKind</code>.</p></div>
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0210</span></div>
@@ -294,7 +294,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
           <code>FsError.kind</code> era <code>{ tag: string }</code> con <code>NotFound</code> como única categoría, así que distinguir &ldquo;esa ruta es un directorio&rdquo; de &ldquo;esa ruta no existe&rdquo; significaba comparar un string de errno.
         </p>
         <p>
-          <code>fs.FsError</code> y <code>fs.FileInfo</code> también tienen campos comprobados, así que <code>err.mesage</code> es <code>E0210</code> sobre tu código Glyph en lugar de un error de <code>tsc</code> sobre el TypeScript generado.
+          <code>fs.FsError</code> y <code>fs.FileInfo</code> también tienen campos comprobados, así que <code>err.mesage</code> es <code>E0210</code> sobre tu código Glyph.
         </p>
         <p>
           Esa comprobación está activa. Borra el brazo <code>PermissionDenied</code> del <code>match</code> de arriba y <code>glyph check --no-tsc</code> se detiene con <code>E0200</code>: match no exhaustivo sobre <code>fs.ErrorKind</code>, faltan las variantes <code>PermissionDenied</code>. Cuando se escribió el modelo de la librería estándar solo cubría los tipos de retorno, y un match como este compilaba sin errores y lanzaba una excepción en tiempo de ejecución; ahora están modeladas las formas de los campos y las variantes de <code>fs.FsError</code>, <code>fs.FileInfo</code> y <code>fs.ErrorKind</code>.
@@ -316,7 +316,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Una función de biblioteca que se publica y un rodeo que sobrevive a ella son afirmaciones distintas, así que el mismo cambio que añadió estas cuatro borró las copias del comprobador de enlaces: el import de <code>readdirSync</code>, las dos comparaciones de strings de <code>errno</code>, 97 líneas de escáner hecho a mano y el pool que fallaba al primer error. Salieron 122 líneas.</p></div>
       <h3 class="ak-h3" id="measured">Dos cambios de comportamiento, medidos<a class="ak-anchor" href="#measured" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Dos de esos borrados cambiaron lo que hace el programa, y la diferencia se midió en lugar de discutirse.
+        Dos de esos borrados cambiaron lo que hace el programa, y medimos la diferencia.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>Un directorio ilegible</b>Apunta la versión antigua y la nueva a un árbol que contiene un directorio que no puedes leer: la nueva imprime <code>permission denied</code> y cuenta la ruta como ilegible, y la antigua, que solo podía preguntar si el errno era <code>EISDIR</code>, la dejaba fuera del informe por completo.</li>
@@ -369,14 +369,14 @@ async fn dispatch(routes: Record&lt;string, Handler&gt;, name: string, arg: stri
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">cómo distingue Glyph las funciones normales de las async</span></summary><div class="body">
         <p>
-          Glyph distingue los dos por su cuenta en lugar de dejárselo a <code>tsc</code>: una función normal donde se espera una async es <code>E0204</code> en un return y <code>E0211</code> en un argumento de una llamada, y el mensaje nombra los dos lados.
+          Glyph distingue los dos por su cuenta: una función normal donde se espera una async es <code>E0204</code> en un return y <code>E0211</code> en un argumento de una llamada, y el mensaje nombra los dos lados.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>El único caso que no juzga es un retorno <code>void</code>, donde TypeScript acepta cualquier función.</p></div>
 
       <h2 class="ak-h" id="a-recursive-type-matched-all-the-way-down">Un tipo recursivo, con match hasta el fondo<a class="ak-anchor" href="#a-recursive-type-matched-all-the-way-down" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Una unión puede nombrarse a sí misma dentro de su propio payload, con sus parámetros de tipo, y un brazo de match puede anidar un patrón de constructor dentro del campo de otro patrón de constructor. Junta las dos cosas y las reglas de equilibrado de un árbol rojo-negro son cuatro brazos: cada uno nombra exactamente la forma que reescribe, y es el compilador quien comprueba la forma, no un comentario encima que la afirma.
+        Una unión puede nombrarse a sí misma dentro de su propio payload, con sus parámetros de tipo, y un brazo de match puede anidar un patrón de constructor dentro del campo de otro patrón de constructor. Junta las dos cosas y las reglas de equilibrado de un árbol rojo-negro son cuatro brazos: cada uno nombra exactamente la forma que reescribe, y el compilador comprueba la forma.
       </p>
       <div class="code">
         <span class="cap">uno de los cuatro casos de rotación</span>
@@ -398,7 +398,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
   }
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> es el programa completo, una clasificación que guarda cada puntuación en el árbol y responde consultas de posición, top-N y rangos recorriéndolo en lugar de reordenar un log.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> es el programa completo, una clasificación que guarda cada puntuación en el árbol y responde consultas de posición, top-N y rangos recorriéndolo.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -461,7 +461,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Un valor privado leído a través de un namespace es un error de <code>tsc</code>, no de Glyph</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>La visibilidad se comprueba en las anotaciones de tipo, no en los valores leídos a través de un namespace: <code>lib.helper()</code> con <code>helper</code> privado sigue siendo un error de <code>tsc</code> y no de Glyph.</p>
+                <p>La visibilidad se comprueba en las anotaciones de tipo. Leer un valor privado a través de un namespace, como en <code>lib.helper()</code>, sigue siendo un error de <code>tsc</code>.</p>
               </div></details>
             </li>
           </ul>
@@ -490,7 +490,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Los miembros y el número de argumentos sobre un valor al que el checker no pudo dar tipo no se comprueban</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>Los miembros y el número de argumentos sobre un valor al que el checker no pudo dar tipo siguen sin comprobarse en esa frontera en lugar de ser un error.</p>
+                <p>Los miembros y el número de argumentos sobre un valor al que el checker no pudo dar tipo siguen sin comprobarse en esa frontera.</p>
               </div></details>
             </li>
           </ul>
@@ -524,7 +524,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">La cobertura de una unión importada nunca comprueba los payloads de sus variantes</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>Hay una cosa sobre la cobertura de una unión importada que conviene saber antes de apoyarse en ella: los payloads de sus variantes tampoco se comprueban nunca, así que <code>B(X)</code>, siendo <code>X</code> una variante de la propia unión del payload, hace match con cualquier <code>B</code> en lugar de informar de que falta <code>Y</code>, y eso no tiene nada que ver con los genéricos.</p>
+                <p>La cobertura de una unión importada no comprueba los payloads de sus variantes. <code>B(X)</code>, siendo <code>X</code> una variante de la propia unión del payload, hace match con cualquier <code>B</code>, así que la <code>Y</code> que falta no se informa. Eso no tiene nada que ver con los genéricos.</p>
                 <p>Enlazar un campo, o hacer match de una etiqueta sin payload en él, funciona en todos los casos.</p>
               </div></details>
             </li>

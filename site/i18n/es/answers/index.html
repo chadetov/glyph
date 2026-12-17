@@ -1,7 +1,7 @@
 ---
 title: Respuestas · lo que preguntan los ingenieros sobre Glyph · Glyph
 description: Respuestas concretas a lo que preguntan los ingenieros sobre Glyph: qué impide las roturas silenciosas, React y npm, por qué no TypeScript con herramientas y la depuración en producción.
-source_hash: 1265c3636f4c1daf
+source_hash: 167c9cf0dc71e92d
 ---
       <header class="page-hero">
         <p class="eyebrow">Respuestas</p>
@@ -56,7 +56,7 @@ source_hash: 1265c3636f4c1daf
           <a class="a-card" href="/answers/web-serving/"><span class="n">18</span><span class="q">¿Puedo servir una página web, o solo una API JSON?</span><p>HTML, redirecciones, cabeceras de respuesta y envíos de formularios, sin un servidor escrito a mano.</p></a>
           <a class="a-card" href="/answers/interactive-cli/"><span class="n">19</span><span class="q">¿Puedo escribir un programa en el que alguien teclee?</span><p><code>io.read_line</code> responde a cada línea según llega en lugar de esperar a que se cierre stdin, así que un REPL o un bucle de juego funcionan.</p></a>
           <a class="a-card" href="/answers/long-running/"><span class="n">20</span><span class="q">¿Puedo escribir un servidor, o el proceso simplemente termina?</span><p><code>main</code> prepara todo y retorna; el proceso sigue vivo mientras haya sockets y timers pendientes, la misma regla que usa Node.</p></a>
-          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">¿Puedo manejar datos binarios, o todo es un string?</span><p><code>std/bytes</code> es una secuencia de octetos, con codecs que rechazan la entrada mal formada en lugar de saltársela, y HMACs que reciben una clave de verdad.</p></a>
+          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">¿Puedo manejar datos binarios, o todo es un string?</span><p><code>std/bytes</code> es una secuencia de octetos, con codecs que rechazan la entrada mal formada en lugar de saltársela, y HMACs que reciben una clave en bruto.</p></a>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ source_hash: 1265c3636f4c1daf
         <p class="ans-group-sub">Lo que ves cuando algo va mal, desde el editor hasta la guardia.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/tooling/"><span class="n">27</span><span class="q">¿Cómo es la experiencia con el editor, la depuración y los errores?</span><p>Un servidor de lenguaje para cualquier editor con LSP, y errores con un código estable que nombran el arreglo.</p></a>
-          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">¿Por qué Glyph detecta lo mismo que tsc, pero antes?</span><p>El contexto de <code>await</code>, un brazo de <code>match</code> sin valor y un <code>mut</code> que falta, informados sobre tu código fuente en lugar de sobre el TypeScript generado.</p></a>
+          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">¿Por qué Glyph detecta lo mismo que tsc, pero antes?</span><p>El contexto de <code>await</code>, un brazo de <code>match</code> sin valor y un <code>mut</code> que falta, informados sobre tu código fuente.</p></a>
           <a class="a-card" href="/answers/parse-errors/"><span class="n">29</span><span class="q">Cuando falla un parseo, ¿me entero de por qué?</span><p>Qué campo, qué regla incumplió, el predicado <code>where</code> que violó y un <code>code</code> sobre el que bifurcar.</p></a>
           <a class="a-card" href="/answers/debugging/"><span class="n">30</span><span class="q">Cuando se rompe en producción a las 3 de la mañana, ¿qué ve la guardia?</span><p>TS legible que es tuyo, source maps que apuntan a tu <code>.glyph</code> y un <code>run</code> que informa de lo mismo que <code>build</code>.</p></a>
         </div>

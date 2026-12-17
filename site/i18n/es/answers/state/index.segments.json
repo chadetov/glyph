@@ -92,7 +92,7 @@
       "id": "h-200562eb",
       "kind": "html",
       "en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is what makes state hard to reason about and hard to <em>find</em>.",
-      "tr": "",
+      "tr": "Es una decisión de diseño deliberada. Glyph restringe <code>mut</code> a las asignaciones locales y hace que los bindings de módulo sean <code>const</code>, porque un conjunto disperso de globales modificables es lo que hace que el estado sea difícil de razonar y difícil de <em>encontrar</em>.",
       "was_en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is exactly what makes state hard to reason about and hard to <em>find</em>.",
       "was_tr": "Es una decisión de diseño deliberada. Glyph restringe <code>mut</code> a las asignaciones locales y hace que los bindings de módulo sean <code>const</code>, porque un conjunto disperso de globales modificables es justo lo que hace que el estado sea difícil de razonar y difícil de <em>encontrar</em>."
     },
@@ -106,7 +106,7 @@
       "id": "h-882cd20a",
       "kind": "html",
       "en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library</strong>, and the mutation lives in one audited place.",
-      "tr": "",
+      "tr": "<b>Una biblioteca, no sintaxis</b>Así que el estado compartido llega como una <strong>biblioteca</strong>, y la mutación vive en un único sitio auditado.",
       "was_en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library, not new syntax</strong> (no linear types, no weakened mutation rules), and the mutation lives in exactly one audited place instead of spread across your program.",
       "was_tr": "<b>Una biblioteca, no sintaxis</b>Así que el estado compartido llega como una <strong>biblioteca, no como sintaxis nueva</strong> (sin tipos lineales, sin reglas de mutación más laxas), y la mutación vive en un único sitio auditado en lugar de repartida por todo el programa."
     },

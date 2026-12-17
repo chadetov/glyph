@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-612 entries, 436 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+615 entries, 439 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 146 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -14612,6 +14612,10 @@ and is the owner's to confirm.
   pair is still printed as `number`: that is G395, planned as G373b.
   E0224 is unchanged and waits for G372.
 
+  G373b shipped in 0.1.232 with G395 (record 254, D31 as amended): `int`
+  and `number` are two key domains, so `c/u` is E0204 at the `let` and
+  prints `Record<int, int>`.
+
 - **G374. A generic record whose `Record` field is keyed by a type parameter
   cannot be checked.** With `type Idx<K: string> = { m: Record<K, int>, }`,
   0.1.147 returned `Ok` for `json.parse<Idx<Tier>>` on `{"m":{"zzz":1}}`;
@@ -15487,7 +15491,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.227 (the release build) with the 0.1.161 minimal probe: `mut wide.push("zzz")` through `let wide: Array<string> = xs` leaves `["a","zzz"]` in the `Array<Tier>`, and `mut rw["k"] = "zzz"` through a widened `Record` alias prints `{"k":"zzz"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push("zzz")` is E0240 whose help writes `mut wide.push("zzz")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })`.*
 
-- **G395. `int` is erased to `number` in the checker.** The lowerer maps
+- **G395. [FIXED] `int` is erased to `number` in the checker.** The lowerer maps
   `int` to `Primitive::Number`, so `Record<number, int>` passes where
   `Record<int, int>` is declared, and after `mut half[1.5] = 7` the
   `Record<int, int>` holds `{"1.5":7}`, which `json.parse<Record<int, int>>`
@@ -15497,6 +15501,20 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.149 (the published package) by record 119's probe
   `c/u`: no diagnostics, `{"1.5":7}` printed, the re-parse `Err`.*
+
+  Fixed in 0.1.232 (record 254, D31 as amended, with G373b). `int` lowers
+  to `Primitive::Int`, its own type, assignable to and from `number` in
+  every value position and printed `int` in every diagnostic, hover,
+  signature and agent answer. As a `Record` key `int` and `number` are two
+  domains, so `Record<number, int>` where `Record<int, int>` is declared is
+  E0204 (E0211 at an argument), in either direction and across a module
+  edge. A literal in integer form is an `int` and widens to `number` where a
+  string literal widens to `string`, and among a type parameter's
+  candidates `int` and `number` join to `number`. Probe `c/u` (record 254's
+  `rk_let`) exits 1 on this build, with one E0204 at the `let` and nothing
+  at `mut wide[1.5]`; the `{"1.5":7}` it wrote can no longer be reached
+  through a declared `Record<int, int>`. Arithmetic on `int` is still
+  untyped (G723).
 
   *Reproduced against 0.1.155 (the release build) by record 119's probe `c/u`: no diagnostics, `{"1.5":7}` printed, the re-parse `Err`; a mismatch on `Record<int, int>` still prints it as `Record<number, number>`.*
 
@@ -19480,6 +19498,45 @@ and is the owner's to confirm.
   `Nullable<Nullable<..>>` and not a binding the checker infers, and its
   builder probes `json.parse`, `is` and a record field reached through an
   inferred `Nullable<Option<..>>` before it ships.
+
+- **G750. [FIXED] E0204's headline printed a literal-keyed `Record` with its
+  key widened.** With `fn keyed<K: string>(k: K) -> Record<K, number>`,
+  `let r: Record<string, number> = keyed("a")` read "expected
+  `Record<string, number>`, found `Record<string, number>`": the found side
+  went through the literal widening every found type gets, though hover
+  shows `Record<"a", number>`. Found by record 254 (probe `keyed_s`).
+
+  *Reproduced against 0.1.231 (the published package): `keyed_s` exits 1
+  with that headline twice.*
+
+  Fixed in 0.1.232: a `Record` refused for its key prints the key it has,
+  "found `Record<"a", number>`". A test holds every E0204 and E0211
+  headline in its programs to two different types.
+
+- **G751. E0224 names a key that is not a string literal as `that key`.**
+  `return r[3] + r[k]` with `r: Record<int, number>` and `k: int` reads
+  "`Record<int, number>` is a map, so `that key` may not be there", and its
+  help writes `record.get(map, "key")` even for an `int` key. A text fix for
+  a later message pass. Found by record 254 (probes `e224`, `e224s`).
+
+  *Reproduced against 0.1.232 (the dev build): `e224` exits 1 with "`that
+  key`" twice and the string-key help.*
+
+- **G752. [FIXED] A non-whole literal where `int` is declared is not
+  refused.** `let a: int = 1.5`, `take(-0.5)` with `take(i: int)` and
+  `return 1.5` under `-> int` all passed, and the `int` then held a
+  fraction every `int` descriptor refuses. `tsc` accepts all three, since
+  `int` is `number` to it. Found by record 254 (probes `int15`, `rk_idx`).
+
+  *Reproduced against 0.1.231 (the published package): `int15` and
+  `rk_idx` exit 0 under `check --no-tsc` and full `check`.*
+
+  Fixed in 0.1.232 (D31 as amended): a numeric literal whose value is not
+  whole, where the position's type is `int`, is E0204, and E0211 at an
+  argument, with a note that an `int` holds only whole numbers and a help
+  offering `number` or a whole number. `3.0`, `1e3` and `1e21` are whole
+  and pass, and a `number` value is still accepted. `int15` exits 1 with
+  three refusals and `rk_idx` with one, at the key `1.5`.
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first

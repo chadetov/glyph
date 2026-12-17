@@ -443,7 +443,7 @@
           holds <code>ts.ts</code>, <code>glyph.glyph</code> and a <code>case.toml</code> saying
           what each one does. <code>scripts/check_catches.py</code> runs in CI. It requires
           every <code>ts.ts</code> to pass <code>tsc --strict</code>, since a TypeScript program
-          that doesn't compile proves nothing, and checks the Glyph half according to the case's
+          that doesn't compile proves nothing. It checks the Glyph half according to the case's
           kind. There are 43 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 1 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps). By the kind the gate checks:
         </p>
       </div>
@@ -465,7 +465,7 @@
 
       <div class="detail">
         <p>
-          A case that stops being demonstrable is deleted rather than softened, and the
+          A case that stops being demonstrable is deleted. The
           <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a>
           lists the six that were deleted and why. One of them turned out to be caught by
           <code>tsc</code> too; another only worked because its TypeScript took a value as
@@ -478,8 +478,8 @@
           mistake, which is where the "would TypeScript catch it" tag comes from. "Fully
           configured" is <code>tsc --strict</code> plus every option that makes it stricter, and a
           typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6,
-          eslint 9, typescript-eslint 8, tsx 4 and the latest <code>@types/node</code>) and fails,
-          rather than skips, without the network.
+          eslint 9, typescript-eslint 8, tsx 4 and the latest <code>@types/node</code>). Without
+          the network, it fails.
         </p>
       </div>
 
@@ -567,17 +567,16 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           something), plus the ones in the docs and <code>llms.txt</code>. A snippet that is meant
           to fail has to name the error it draws, and it has to draw exactly that one. Snippets
           that need React or an npm package are compiled against those packages' real types.
-          Fragments are counted and skipped, and the count is printed so the skipped share stays
-          visible.
+          Fragments are skipped, and the script prints how many it skipped.
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">What it does not catch yet<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="Link to this section">#</a></h2>
         <p>
           The 1 <code>gap</code> cases are on <a href="/catches/#not-yet">the catches page</a>,
           each with its gap number. Every gap found by building apps in Glyph is in the ledger,
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>,
-          where a bracketed marker is the only live status (<code>[FIXED]</code>,
-          <code>[HALF FIXED]</code>, or none for open) and
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>.
+          A bracketed marker on each entry is its status: <code>[FIXED]</code>,
+          <code>[HALF FIXED]</code>, or none for open.
           <code>scripts/check_gaps.py</code> fails CI when an open entry was last reproduced more
           than five releases ago.
         </p>

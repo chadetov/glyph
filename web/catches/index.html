@@ -1478,8 +1478,8 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
         <h2 class="group-head">5 JavaScript traps that do not exist in Glyph</h2>
         <p class="group-sub">
           Older traps that agents still hit now and then. Glyph refuses each
-          program, but not by spotting the mistake: the feature behind it is not
-          in the language, and the replacement is named.
+          program because the feature behind it is not in the language. The
+          error names the replacement.
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code> is <code>[10, NaN, NaN]</code>, because <code>map</code> passes the index as the number base. Glyph has <code>number.parse</code>, which returns a <code>Result</code>. <a class="c-play" href="/playground/#example=trap-map-parseint">Open in playground</a></li>
@@ -1496,8 +1496,8 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
         <p class="group-sub">
           1 holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as
           in TypeScript. Every one has a reproduction in <code>catches/</code>
-          and an open gap number, and the gate fails when a fix lands so the
-          entry cannot outlive the hole.
+          and an open gap number. When a fix lands, the gate fails until the
+          entry moves.
         </p>
       <ul class="c-gaps">
         <li><code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it. <span>G382</span></li>
@@ -1505,8 +1505,8 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
 
         <p class="group-sub c-after">
           Logic errors are the largest class in every study of agent-written
-          code, and no type checker sees them: a wrong formula, or a task that
-          was misread, compiles in Glyph as it does in TypeScript.
+          code, and no type checker sees them. A wrong formula or a misread task
+          compiles in Glyph as it does in TypeScript.
         </p>
         <p class="group-sub">
           Glyph has one escape hatch, <code>extern_ts</code>, for TypeScript it

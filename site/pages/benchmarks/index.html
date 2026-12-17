@@ -10,10 +10,9 @@ nav: evidence
         <p class="lede">
           There are two questions worth measuring, and we keep them separate. <strong>Structural:</strong>
           what does Glyph reject by construction that TypeScript accepts? That's provable today, shown
-          below. <strong>Reliability:</strong> do agents actually ship fewer defects in Glyph than in a
+          below. <strong>Reliability:</strong> do agents ship fewer defects in Glyph than in a
           <em>well-configured</em> strict-TypeScript setup? That's the number that decides adoption, and
-          we don't have it yet. It's a study we're building, and we won't dress up a proxy as if
-          it were that answer. (The real comparison isn't Glyph vs naive TS; it's Glyph vs
+          we don't have it yet. We are building the study. (The baseline is
           <a href="/answers/vs-tooled-ts/">strict TS + zod + eslint + ts-pattern</a>.)
         </p>
       </header>
@@ -21,7 +20,7 @@ nav: evidence
       <section>
         <h2 class="section-head" style="text-align:left;">Structural: provable by construction</h2>
         <p class="friction-intro" style="text-align:left; margin: 0 0 24px;">
-          Not a statistic: paired demonstrations. Each is a case Glyph rejects and
+          These are paired demonstrations. Each is a case Glyph rejects and
           <code>tsc --strict</code> accepts, reproducible from the
           <a href="https://github.com/chadetov/glyph/tree/main/benchmarks">benchmarks</a> directory.
         </p>
@@ -35,7 +34,7 @@ nav: evidence
               <code>tsc --strict</code>. Both are checked cases in <code>catches/</code>
               (<code>non-exhaustive-match</code>, <code>E0200</code>; <code>as-unknown-as</code>,
               <code>E0013</code>), re-run by the build gate.
-              Wrong code that compiles is the expensive failure. Glyph won't let it.
+              Wrong code that compiles is the expensive failure.
             </p>
           </div>
           <div class="card stat">
@@ -55,7 +54,7 @@ nav: evidence
             <div class="big"><span class="accent">1 line &rarr; 1 line</span></div>
             <p>
               A one-line Glyph edit produces a one-line TypeScript diff through the transpiler, and
-              <code>glyph fmt</code> adds no churn. The diff is the change, not the noise around it.
+              <code>glyph fmt</code> adds no churn.
             </p>
           </div>
         </div>
@@ -70,11 +69,11 @@ nav: evidence
           <div class="bar-row"><span class="bar-lang">Rust</span><div class="bar-track"><div class="bar-fill other" style="width: 100%">620</div></div></div>
           <p class="bench-note">
             Safety usually costs length: Go and Rust, the other rows with static types and
-            explicit error handling, are the longest. Glyph has both and is not longer for it:
-            436 tokens to TypeScript's 478, about 9% fewer, level with Python, about 23% fewer
-            than Go and 30% fewer than Rust, on real <code>cl100k_base</code> counts of programs
-            that pass <code>glyph check</code> with <code>tsc</code>. The lead is in the function
-            with real control flow (<code>parse_user</code>, 132 to 174); on the one-line
+            explicit error handling, are the longest. Glyph has both and comes in at 436 tokens. That is about
+            9% fewer than TypeScript's 478, level with Python, and about 23% fewer than Go and 30%
+            fewer than Rust. The counts are <code>cl100k_base</code> tokens of programs that pass
+            <code>glyph check</code> with <code>tsc</code>. The lead comes from
+            <code>parse_user</code>, the function with control flow (132 to 174). On the one-line
             <code>slugify</code> Glyph is longer (67 to 47) because it has no regex literal.
             Three functions, a small sample. An earlier figure of 341 was measured on fixtures the
             compiler did not accept and is withdrawn.
@@ -87,13 +86,12 @@ nav: evidence
       <section>
         <h2 class="section-head" style="text-align:left;">Reliability: the study we're building</h2>
         <p class="friction-intro" style="text-align:left; margin: 0 0 22px;">
-          The structural results above are <em>reasons to expect</em> Glyph helps; they are not proof
-          that it does. The proof is a differential study: the same agent, the same realistic tasks,
+          The structural results above are <em>reasons to expect</em> Glyph helps. The proof is a differential study: the same agent, the same realistic tasks,
           written once in Glyph and once in a fully-tooled strict-TypeScript setup
           (<code>tsconfig strict</code> + typescript-eslint + ts-pattern + zod), scored on
-          <strong>escaped semantic defects</strong> and one-shot green-build rate. That's the number
-          five different reviewers told us would move them, so we're building it, and until it
-          exists these bars are a placeholder, not a claim.
+          <strong>escaped semantic defects</strong> and one-shot green-build rate. Five reviewers
+          told us that number would move them, so we're building it. Until it exists, these bars
+          are placeholders.
         </p>
         <div class="chart">
           <span class="label">Escaped defects per task &middot; lower is better &middot; <span style="color:var(--amber)">not measured yet</span></span>
@@ -101,10 +99,10 @@ nav: evidence
           <div class="bar-row"><span class="bar-lang">Glyph</span><div class="bar-track"><div class="bar-fill pending" style="width: 30%">pending</div></div></div>
           <div class="bar-row"><span class="bar-lang">tooled TS</span><div class="bar-track"><div class="bar-fill pending" style="width: 55%">pending</div></div></div>
           <p class="bench-note">
-            The apparatus (a task corpus, a run/replay harness, and the pinned strongest-honest
-            TS baseline) is in the <a href="https://github.com/chadetov/glyph/tree/main/benchmarks">benchmarks</a>
-            directory; the first real pilot (with its <em>n</em>, the model, and the cost stated on the
-            label) publishes here the moment it runs. Whatever it shows.
+            The apparatus is in the <a href="https://github.com/chadetov/glyph/tree/main/benchmarks">benchmarks</a>
+            directory: a task corpus, a run/replay harness, and the pinned strongest TS baseline.
+            The first pilot publishes here when it runs, whatever it shows, with its <em>n</em>,
+            the model and the cost on the label.
           </p>
         </div>
 

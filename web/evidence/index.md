@@ -8,7 +8,7 @@ A claim that Glyph catches something is a pair of programs in the repository, on
 
 ## The fixtures
 
-Each directory under [catches/](https://github.com/chadetov/glyph/tree/main/catches) holds `ts.ts`, `glyph.glyph` and a `case.toml` saying what each one does. `scripts/check_catches.py` runs in CI. It requires every `ts.ts` to pass `tsc --strict`, since a TypeScript program that doesn't compile proves nothing, and checks the Glyph half according to the case's kind. There are 43 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 1 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps). By the kind the gate checks:
+Each directory under [catches/](https://github.com/chadetov/glyph/tree/main/catches) holds `ts.ts`, `glyph.glyph` and a `case.toml` saying what each one does. `scripts/check_catches.py` runs in CI. It requires every `ts.ts` to pass `tsc --strict`, since a TypeScript program that doesn't compile proves nothing. It checks the Glyph half according to the case's kind. There are 43 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 1 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps). By the kind the gate checks:
 
 | Kind | Cases | What the gate requires of the Glyph |
 
@@ -20,11 +20,11 @@ Each directory under [catches/](https://github.com/chadetov/glyph/tree/main/catc
 | `runtime` | 2 | The program builds, then stops when it runs, with the stated output |
 | `gap` | 1 | Glyph accepts the program and it does the wrong thing. When the hole closes, the gate fails and says to move the case |
 
-A case that stops being demonstrable is deleted rather than softened, and the [catches README](https://github.com/chadetov/glyph/blob/main/catches/README.md) lists the six that were deleted and why. One of them turned out to be caught by `tsc` too; another only worked because its TypeScript took a value as `any`.
+A case that stops being demonstrable is deleted. The [catches README](https://github.com/chadetov/glyph/blob/main/catches/README.md) lists the six that were deleted and why. One of them turned out to be caught by `tsc` too; another only worked because its TypeScript took a value as `any`.
 
 ## The TypeScript it is compared against
 
-Each case also says whether a fully configured TypeScript project would have caught the mistake, which is where the "would TypeScript catch it" tag comes from. "Fully configured" is `tsc --strict` plus every option that makes it stricter, and a typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 and the latest `@types/node`) and fails, rather than skips, without the network.
+Each case also says whether a fully configured TypeScript project would have caught the mistake, which is where the "would TypeScript catch it" tag comes from. "Fully configured" is `tsc --strict` plus every option that makes it stricter, and a typescript-eslint run. The gate installs the packages fresh on each run (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 and the latest `@types/node`). Without the network, it fails.
 
 tsconfig options on top of strict
 
@@ -96,11 +96,11 @@ glyph check: 1 error(s) across 1 module(s)
 
 ## The snippets on this site compile
 
-`scripts/check_docs_compile.py` runs in CI and compiles every Glyph snippet on the site that stands on its own (it opens with `module` and declares something), plus the ones in the docs and `llms.txt`. A snippet that is meant to fail has to name the error it draws, and it has to draw exactly that one. Snippets that need React or an npm package are compiled against those packages' real types. Fragments are counted and skipped, and the count is printed so the skipped share stays visible.
+`scripts/check_docs_compile.py` runs in CI and compiles every Glyph snippet on the site that stands on its own (it opens with `module` and declares something), plus the ones in the docs and `llms.txt`. A snippet that is meant to fail has to name the error it draws, and it has to draw exactly that one. Snippets that need React or an npm package are compiled against those packages' real types. Fragments are skipped, and the script prints how many it skipped.
 
 ## What it does not catch yet
 
-The 1 `gap` cases are on [the catches page](https://glyphlang.io/catches/#not-yet), each with its gap number. Every gap found by building apps in Glyph is in the ledger, [docs/dogfooding-gaps.md](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md), where a bracketed marker is the only live status (`[FIXED]`, `[HALF FIXED]`, or none for open) and `scripts/check_gaps.py` fails CI when an open entry was last reproduced more than five releases ago.
+The 1 `gap` cases are on [the catches page](https://glyphlang.io/catches/#not-yet), each with its gap number. Every gap found by building apps in Glyph is in the ledger, [docs/dogfooding-gaps.md](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md). A bracketed marker on each entry is its status: `[FIXED]`, `[HALF FIXED]`, or none for open. `scripts/check_gaps.py` fails CI when an open entry was last reproduced more than five releases ago.
 
 ## How a release is marked Breaking
 

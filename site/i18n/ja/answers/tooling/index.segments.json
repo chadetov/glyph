@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "ja",
-  "source_hash": "85e7284a81c3934f",
+  "source_hash": "0cfea194a7761c1e",
   "segments": [
     {
       "id": "title",
@@ -239,10 +239,10 @@
       "tr": "どのビルドでも、各 <code>.ts</code> の横に標準の v3 ソースマップ（Glyph のソースを埋め込んだもの）を出力するので、マップを連鎖させるデバッガやバンドラなら <code>.glyph</code> の行番号に戻れます。"
     },
     {
-      "id": "h-c70409c8",
+      "id": "h-b18c0fbd",
       "kind": "html",
-      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "<code>glyph run</code> 自身のクラッシュ時のスタックは、まだ <code>.ts</code> の行を表示します。<code>tsx</code> が変換の際にマップを連鎖させないためです。このスタックの対応付けが次の作業です。"
+      "en": "A crash under <code>glyph run</code> prints a stack with <code>.glyph</code> line numbers too.",
+      "tr": "<code>glyph run</code> の下でクラッシュしたときも、スタックには <code>.glyph</code> の行番号が表示されます。"
     },
     {
       "id": "h-9ee5583f",
@@ -441,12 +441,6 @@
       "kind": "html",
       "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
       "tr": "今はリクエストごとに再構築しているファイルをまたぐインデックスのキャッシュ（大きなツリーで速くなります）。"
-    },
-    {
-      "id": "h-7b5f904b",
-      "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
-      "tr": "<code>glyph run</code> 自身のクラッシュ時のスタックの対応付け。<code>tsx</code> は出力されたマップを変換の際に連鎖させないので、そのスタックはまだ出力された <code>.ts</code> を示します。"
     }
   ]
 }

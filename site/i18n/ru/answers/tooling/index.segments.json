@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "ru",
-  "source_hash": "85e7284a81c3934f",
+  "source_hash": "0cfea194a7761c1e",
   "segments": [
     {
       "id": "title",
@@ -239,10 +239,10 @@
       "tr": "Каждая сборка кладёт рядом с каждым <code>.ts</code> стандартную source map v3 (с встроенным исходником на Glyph), так что отладчик или бандлер, который сцепляет карты, возвращается к номерам строк вашего <code>.glyph</code>."
     },
     {
-      "id": "h-c70409c8",
+      "id": "h-b18c0fbd",
       "kind": "html",
-      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "Собственный стек падения <code>glyph run</code> всё ещё печатает строки <code>.ts</code>, потому что <code>tsx</code> не протягивает карту через своё преобразование. Перенос этого стека следующий на очереди."
+      "en": "A crash under <code>glyph run</code> prints a stack with <code>.glyph</code> line numbers too.",
+      "tr": "При падении под <code>glyph run</code> стек тоже печатается с номерами строк <code>.glyph</code>."
     },
     {
       "id": "h-9ee5583f",
@@ -441,12 +441,6 @@
       "kind": "html",
       "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
       "tr": "Кэширование межфайлового индекса, который сегодня перестраивается на каждый запрос (выигрыш в скорости на больших деревьях)."
-    },
-    {
-      "id": "h-7b5f904b",
-      "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
-      "tr": "Перенос собственного стека падения <code>glyph run</code>: <code>tsx</code> не протягивает сгенерированную карту через своё преобразование, поэтому этот стек всё ещё называет сгенерированный <code>.ts</code>."
     }
   ]
 }

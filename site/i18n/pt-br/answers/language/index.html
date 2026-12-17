@@ -1,7 +1,7 @@
 ---
 title: Isto é uma linguagem de verdade, ou um brinquedo cheio de buracos? · Glyph
 description: Visibilidade de módulos, interfaces estruturais para restringir genéricos, defer, concorrência estruturada e match como valor, e a semântica de JavaScript que ela herda.
-source_hash: 66278eaa4c8c6ac7
+source_hash: 561a54c36bd578d5
 prev: /answers/state/ | &larr; Anterior | Como compartilho estado mutável entre funções?
 next: /answers/finance/ | Próxima &rarr; | Posso confiar nele com dinheiro, e com entrada que eu não controlo?
 ---
@@ -497,9 +497,9 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Biblioteca</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> indexa unidades de código UTF-16, e nenhum <code>chars</code> ou <code>char_at</code> está planejado</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> indexa unidades de código UTF-16, e não existe <code>chars</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Do lado da biblioteca, <code>string</code> indexa unidades de código UTF-16, como <code>len</code> e <code>split</code> sempre fizeram, e isso está decidido: não existe <code>chars</code> nem <code>char_at</code> e nenhum está planejado, porque uma metade de par substituto devolvida parece um caractere até o momento em que é escrita. Codifique com <code>encoding.hex_encode</code> e leia dois dígitos hex por vez.</p>
+                <p>Do lado da biblioteca, <code>string</code> indexa unidades de código UTF-16, como <code>len</code> e <code>split</code> sempre fizeram. <code>string.char_at</code> e <code>string.code_point_at</code> devolvem o code point inteiro que começa num índice, ou <code>None</code> quando o índice cai dentro de um par substituto. Assim, nenhum acessor devolve metade de um par. Codifique com <code>encoding.hex_encode</code> e leia dois dígitos hex por vez.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> não dá offsets; <code>fs.read_dir</code> mantém a ordem do sistema operacional</span></span>

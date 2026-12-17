@@ -1,7 +1,7 @@
 ---
 title: Ist das eine echte Sprache oder ein Spielzeug mit Lücken? · Glyph
 description: Modul-Sichtbarkeit, strukturelle Interfaces für generische Bounds, defer, strukturierte Nebenläufigkeit und match als Wert, und die JavaScript-Semantik, die es erbt.
-source_hash: 66278eaa4c8c6ac7
+source_hash: 561a54c36bd578d5
 prev: /answers/state/ | &larr; Zurück | Wie teile ich veränderlichen Zustand zwischen Funktionen?
 next: /answers/finance/ | Weiter &rarr; | Kann ich ihm Geld anvertrauen und Eingaben, die ich nicht kontrolliere?
 ---
@@ -497,9 +497,9 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Bibliothek</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> indiziert UTF-16-Codeeinheiten, und kein <code>chars</code> oder <code>char_at</code> ist geplant</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> indiziert UTF-16-Codeeinheiten, und es gibt kein <code>chars</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Auf der Bibliotheksseite indiziert <code>string</code> UTF-16-Codeeinheiten, wie es <code>len</code> und <code>split</code> immer getan haben, und das ist entschieden: Es gibt kein <code>chars</code> oder <code>char_at</code>, und keins ist geplant, weil eine zurückgegebene Surrogat-Hälfte bis zu dem Moment wie ein Zeichen aussieht, in dem sie ausgegeben wird. Kodier mit <code>encoding.hex_encode</code> und lies jeweils zwei Hex-Ziffern.</p>
+                <p>Auf der Bibliotheksseite indiziert <code>string</code> UTF-16-Codeeinheiten, wie es <code>len</code> und <code>split</code> immer getan haben. <code>string.char_at</code> und <code>string.code_point_at</code> geben den ganzen Codepoint zurück, der an einem Index beginnt, oder <code>None</code>, wenn der Index in ein Surrogatpaar fällt. So gibt kein Accessor ein halbes Paar zurück. Kodier mit <code>encoding.hex_encode</code> und lies jeweils zwei Hex-Ziffern.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> liefert keine Offsets; <code>fs.read_dir</code> behält die Reihenfolge des Betriebssystems</span></span>

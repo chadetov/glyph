@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "th",
-  "source_hash": "85e7284a81c3934f",
+  "source_hash": "0cfea194a7761c1e",
   "segments": [
     {
       "id": "title",
@@ -239,10 +239,10 @@
       "tr": "ทุก build มี source map มาตรฐาน v3 ข้างแต่ละ <code>.ts</code> (พร้อมฝังซอร์ส Glyph) debugger หรือ bundler ที่ไล่ map ต่อกันจึงก้าวกลับไปยังเลขบรรทัดใน <code>.glyph</code> ได้"
     },
     {
-      "id": "h-c70409c8",
+      "id": "h-b18c0fbd",
       "kind": "html",
-      "en": "<code>glyph run</code>'s own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain the map through its transform. Remapping that stack is next.",
-      "tr": "stack ตอน crash ของ <code>glyph run</code> เองยังพิมพ์บรรทัดของ <code>.ts</code> เพราะ <code>tsx</code> ไม่ได้ไล่ map ต่อผ่านการแปลงของมัน การ remap stack นั้นคือสิ่งถัดไป"
+      "en": "A crash under <code>glyph run</code> prints a stack with <code>.glyph</code> line numbers too.",
+      "tr": "เมื่อ crash ภายใต้ <code>glyph run</code> ก็จะพิมพ์ stack ที่มีเลขบรรทัดของ <code>.glyph</code> เช่นกัน"
     },
     {
       "id": "h-9ee5583f",
@@ -441,12 +441,6 @@
       "kind": "html",
       "en": "Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).",
       "tr": "cache index ข้ามไฟล์ ซึ่งวันนี้สร้างใหม่ทุก request (เร็วขึ้นบน tree ขนาดใหญ่)"
-    },
-    {
-      "id": "h-7b5f904b",
-      "kind": "html",
-      "en": "Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.",
-      "tr": "remap stack ตอน crash ของ <code>glyph run</code> เอง เพราะ <code>tsx</code> ไม่ได้ไล่ map ที่ emit ต่อผ่านการแปลงของมัน stack นั้นจึงยังอ้างถึง <code>.ts</code> ที่ emit"
     }
   ]
 }

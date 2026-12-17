@@ -1,7 +1,7 @@
 ---
 title: นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่? · Glyph
 description: การมองเห็นของ module, interface เชิงโครงสร้างสำหรับข้อจำกัดของ generic, defer, structured concurrency และ match ที่เป็นค่า พร้อม semantics ของ JavaScript ที่มันสืบทอดมา
-source_hash: 66278eaa4c8c6ac7
+source_hash: 561a54c36bd578d5
 prev: /answers/state/ | &larr; ก่อนหน้า | จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?
 next: /answers/finance/ | ถัดไป &rarr; | ไว้ใจมันกับเรื่องเงิน และกับ input ที่ควบคุมไม่ได้ได้ไหม?
 ---
@@ -497,9 +497,9 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">ไลบรารี</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 และไม่มีแผนจะทำ <code>chars</code> หรือ <code>char_at</code></span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 และไม่มี <code>chars</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>ฝั่งไลบรารี <code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 แบบเดียวกับที่ <code>len</code> และ <code>split</code> ใช้มาตลอด และเรื่องนี้ตัดสินแล้ว: ไม่มี <code>chars</code> หรือ <code>char_at</code> และไม่มีแผนจะทำ เพราะครึ่งหนึ่งของ surrogate ที่ถูกคืนมาดูเหมือนอักขระจนกระทั่งถูกเขียนออกไป ให้เข้ารหัสด้วย <code>encoding.hex_encode</code> แล้วอ่านทีละสองหลัก hex</p>
+                <p>ฝั่งไลบรารี <code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 แบบเดียวกับที่ <code>len</code> และ <code>split</code> ใช้มาตลอด <code>string.char_at</code> และ <code>string.code_point_at</code> คืน code point ทั้งตัวที่เริ่มที่ index นั้น หรือคืน <code>None</code> เมื่อ index ตกอยู่กลาง surrogate pair จึงไม่มีตัวเข้าถึงไหนคืนครึ่งหนึ่งของคู่ ให้เข้ารหัสด้วย <code>encoding.hex_encode</code> แล้วอ่านทีละสองหลัก hex</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> ไม่ให้ offset และ <code>fs.read_dir</code> คงลำดับของ OS</span></span>

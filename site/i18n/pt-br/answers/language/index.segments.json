@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "pt-br",
-  "source_hash": "66278eaa4c8c6ac7",
+  "source_hash": "561a54c36bd578d5",
   "segments": [
     {
       "id": "title",
@@ -1079,16 +1079,16 @@
       "tr": "Biblioteca"
     },
     {
-      "id": "h-0c73dd1c",
+      "id": "h-ac6894ca",
       "kind": "html",
-      "en": "<code>string</code> indexes UTF-16 code units, and no <code>chars</code> or <code>char_at</code> is planned",
-      "tr": "<code>string</code> indexa unidades de código UTF-16, e nenhum <code>chars</code> ou <code>char_at</code> está planejado"
+      "en": "<code>string</code> indexes UTF-16 code units, and there is no <code>chars</code>",
+      "tr": "<code>string</code> indexa unidades de código UTF-16, e não existe <code>chars</code>"
     },
     {
-      "id": "h-556b463a",
+      "id": "h-f52ce9a3",
       "kind": "html",
-      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have, and that is settled: there is no <code>chars</code> or <code>char_at</code> and none is planned, because a returned surrogate half looks like a character right up to the point where it's written out. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
-      "tr": "Do lado da biblioteca, <code>string</code> indexa unidades de código UTF-16, como <code>len</code> e <code>split</code> sempre fizeram, e isso está decidido: não existe <code>chars</code> nem <code>char_at</code> e nenhum está planejado, porque uma metade de par substituto devolvida parece um caractere até o momento em que é escrita. Codifique com <code>encoding.hex_encode</code> e leia dois dígitos hex por vez."
+      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
+      "tr": "Do lado da biblioteca, <code>string</code> indexa unidades de código UTF-16, como <code>len</code> e <code>split</code> sempre fizeram. <code>string.char_at</code> e <code>string.code_point_at</code> devolvem o code point inteiro que começa num índice, ou <code>None</code> quando o índice cai dentro de um par substituto. Assim, nenhum acessor devolve metade de um par. Codifique com <code>encoding.hex_encode</code> e leia dois dígitos hex por vez."
     },
     {
       "id": "h-fc1dae74",

@@ -1,7 +1,7 @@
 ---
 title: Wie sieht es mit Editor, Debugging und Fehlermeldungen aus? · Glyph
 description: Ein Language Server für jeden Editor, eine VS-Code-Erweiterung, Fehlermeldungen mit stabilen Codes und glyph --explain. Debuggt wird das lesbare TypeScript, das es erzeugt.
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; Zurück | Kann ich verhindern, dass ein Agent die rohe Bibliothek importiert, wenn wir einen Wrapper dafür haben?
 next: /answers/early-errors/ | Weiter &rarr; | Warum findet Glyph, was tsc findet, nur früher?
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | Weiter &rarr; | Warum findet Glyph, was tsc finde
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Jeder Build liefert neben jeder <code>.ts</code> eine Standard-v3-Source-Map (mit eingebettetem Glyph-Quellcode), also führt ein Debugger oder ein Bundler, der Maps verkettet, zurück zu den Zeilennummern deiner <code>.glyph</code>.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Der eigene Absturz-Stack von <code>glyph run</code> gibt weiterhin <code>.ts</code>-Zeilen aus, weil <code>tsx</code> die Map nicht durch seine Transformation verkettet. Diesen Stack umzurechnen kommt als Nächstes.
-      </p></div>
+      <p>
+        Auch ein Absturz unter <code>glyph run</code> gibt einen Stack mit <code>.glyph</code>-Zeilennummern aus.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">Fragen, &ldquo;kompiliert das?&rdquo;, ohne es auszuführen<a class="ak-anchor" href="#checking-without-running" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | Weiter &rarr; | Warum findet Glyph, was tsc finde
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> In Arbeit</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Den dateiübergreifenden Index cachen, der heute pro Anfrage neu aufgebaut wird (ein Geschwindigkeitsgewinn bei großen Bäumen).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Den eigenen Absturz-Stack von <code>glyph run</code> umrechnen. <code>tsx</code> verkettet die erzeugte Map nicht durch seine Transformation, also nennt dieser Stack weiterhin die erzeugte <code>.ts</code>.</span></span></li>
           </ul>
         </section>
       </div>

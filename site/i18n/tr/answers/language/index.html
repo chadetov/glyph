@@ -1,7 +1,7 @@
 ---
 title: Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı? · Glyph
 description: Modül görünürlüğü, generic sınırları için yapısal interface'ler, defer, yapılandırılmış eşzamanlılık, bir değer olarak match ve JavaScript'ten devraldığı semantik.
-source_hash: 66278eaa4c8c6ac7
+source_hash: 561a54c36bd578d5
 prev: /answers/state/ | &larr; Önceki | Değiştirilebilir durumu fonksiyonlar arasında nasıl paylaşırım?
 next: /answers/finance/ | Sonraki &rarr; | Ona parayla ve kontrol etmediğim girdilerle güvenebilir miyim?
 ---
@@ -497,9 +497,9 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Kütüphane</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> UTF-16 kod birimlerini indeksler ve <code>chars</code> ya da <code>char_at</code> planlanmıyor</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> UTF-16 kod birimlerini indeksler ve <code>chars</code> yok</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Kütüphane tarafında <code>string</code>, <code>len</code> ve <code>split</code>'in her zaman yaptığı gibi UTF-16 kod birimlerini indeksler ve bu karara bağlandı: <code>chars</code> ya da <code>char_at</code> yok ve planlanmıyor, çünkü döndürülen bir surrogate yarısı tam yazdırıldığı ana kadar bir karakter gibi görünür. <code>encoding.hex_encode</code> ile kodlayın ve iki hex basamağı birden okuyun.</p>
+                <p>Kütüphane tarafında <code>string</code>, <code>len</code> ve <code>split</code>'in her zaman yaptığı gibi UTF-16 kod birimlerini indeksler. <code>string.char_at</code> ve <code>string.code_point_at</code>, bir indekste başlayan code point'in tamamını döndürür. İndeks bir surrogate çiftinin ortasına düşerse <code>None</code> döndürür. Böylece hiçbir erişimci yarım bir çift döndürmez. <code>encoding.hex_encode</code> ile kodlayın ve iki hex basamağı birden okuyun.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> offset vermez; <code>fs.read_dir</code> işletim sisteminin sırasını korur</span></span>

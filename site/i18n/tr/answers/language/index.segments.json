@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "tr",
-  "source_hash": "66278eaa4c8c6ac7",
+  "source_hash": "561a54c36bd578d5",
   "segments": [
     {
       "id": "title",
@@ -1079,16 +1079,16 @@
       "tr": "Kütüphane"
     },
     {
-      "id": "h-0c73dd1c",
+      "id": "h-ac6894ca",
       "kind": "html",
-      "en": "<code>string</code> indexes UTF-16 code units, and no <code>chars</code> or <code>char_at</code> is planned",
-      "tr": "<code>string</code> UTF-16 kod birimlerini indeksler ve <code>chars</code> ya da <code>char_at</code> planlanmıyor"
+      "en": "<code>string</code> indexes UTF-16 code units, and there is no <code>chars</code>",
+      "tr": "<code>string</code> UTF-16 kod birimlerini indeksler ve <code>chars</code> yok"
     },
     {
-      "id": "h-556b463a",
+      "id": "h-f52ce9a3",
       "kind": "html",
-      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have, and that is settled: there is no <code>chars</code> or <code>char_at</code> and none is planned, because a returned surrogate half looks like a character right up to the point where it's written out. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
-      "tr": "Kütüphane tarafında <code>string</code>, <code>len</code> ve <code>split</code>'in her zaman yaptığı gibi UTF-16 kod birimlerini indeksler ve bu karara bağlandı: <code>chars</code> ya da <code>char_at</code> yok ve planlanmıyor, çünkü döndürülen bir surrogate yarısı tam yazdırıldığı ana kadar bir karakter gibi görünür. <code>encoding.hex_encode</code> ile kodlayın ve iki hex basamağı birden okuyun."
+      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
+      "tr": "Kütüphane tarafında <code>string</code>, <code>len</code> ve <code>split</code>'in her zaman yaptığı gibi UTF-16 kod birimlerini indeksler. <code>string.char_at</code> ve <code>string.code_point_at</code>, bir indekste başlayan code point'in tamamını döndürür. İndeks bir surrogate çiftinin ortasına düşerse <code>None</code> döndürür. Böylece hiçbir erişimci yarım bir çift döndürmez. <code>encoding.hex_encode</code> ile kodlayın ve iki hex basamağı birden okuyun."
     },
     {
       "id": "h-fc1dae74",

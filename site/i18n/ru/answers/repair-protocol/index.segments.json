@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/repair-protocol/index.html",
   "locale": "ru",
-  "source_hash": "3198dfa6c2e0c222",
+  "source_hash": "681f141f27d292f0",
   "segments": [
     {
       "id": "title",
@@ -323,10 +323,10 @@
       "tr": "Подробнее <span class=\"hint\">весь корпус через glyph llms --negative</span>"
     },
     {
-      "id": "h-feb82068",
+      "id": "h-85bc713d",
       "kind": "html",
-      "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "<code>glyph --explain</code> отдаёт один случай на код. Весь корпус тоже можно прочитать: <code>glyph llms --negative E0200</code> печатает все неправильные программы, на которые выдаётся этот код, каждая компилируется в момент запроса. Если второй корпус сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, она возвращается рядом. Без кода команда перечисляет 102 случая по 46 из 70 кодов и называет 24 кода, у которых случаев нет. Об этом и обо всём остальном, что компилятор публикует о себе, рассказывает <a href=\"/answers/generated-docs/\">отдельная страница</a>."
+      "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 172 cases over 65 of the 97 codes and names the 32 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
+      "tr": "<code>glyph --explain</code> отдаёт один случай на код. Весь корпус тоже можно прочитать: <code>glyph llms --negative E0200</code> печатает все неправильные программы, на которые выдаётся этот код, каждая компилируется в момент запроса. Если второй корпус сопоставляет программу, которую принимает <code>tsc --strict</code>, с кодом на Glyph, который её отклоняет, она возвращается рядом. Без кода команда перечисляет 172 случая по 65 из 97 кодов и называет 32 кода, у которых случаев нет. Об этом и обо всём остальном, что компилятор публикует о себе, рассказывает <a href=\"/answers/generated-docs/\">отдельная страница</a>."
     },
     {
       "id": "h-b55f380c",

@@ -1,7 +1,7 @@
 ---
 title: ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร? · Glyph
 description: language server สำหรับทุก editor, extension ของ VS Code, ข้อความ error ที่มีรหัสคงที่ และ glyph --explain คุณดีบัก TypeScript ที่อ่านได้ซึ่งมัน emit ออกมา
-source_hash: 85e7284a81c3934f
+source_hash: 0cfea194a7761c1e
 prev: /answers/banned-imports/ | &larr; ก่อนหน้า | ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?
 next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?
 ---
@@ -80,9 +80,9 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         ทุก build มี source map มาตรฐาน v3 ข้างแต่ละ <code>.ts</code> (พร้อมฝังซอร์ส Glyph) debugger หรือ bundler ที่ไล่ map ต่อกันจึงก้าวกลับไปยังเลขบรรทัดใน <code>.glyph</code> ได้
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        stack ตอน crash ของ <code>glyph run</code> เองยังพิมพ์บรรทัดของ <code>.ts</code> เพราะ <code>tsx</code> ไม่ได้ไล่ map ต่อผ่านการแปลงของมัน การ remap stack นั้นคือสิ่งถัดไป
-      </p></div>
+      <p>
+        เมื่อ crash ภายใต้ <code>glyph run</code> ก็จะพิมพ์ stack ที่มีเลขบรรทัดของ <code>.glyph</code> เช่นกัน
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">ถามว่า &ldquo;มันคอมไพล์ผ่านไหม?&rdquo; โดยไม่ต้องรัน<a class="ak-anchor" href="#checking-without-running" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -158,7 +158,6 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> กำลังมา</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">cache index ข้ามไฟล์ ซึ่งวันนี้สร้างใหม่ทุก request (เร็วขึ้นบน tree ขนาดใหญ่)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">remap stack ตอน crash ของ <code>glyph run</code> เอง เพราะ <code>tsx</code> ไม่ได้ไล่ map ที่ emit ต่อผ่านการแปลงของมัน stack นั้นจึงยังอ้างถึง <code>.ts</code> ที่ emit</span></span></li>
           </ul>
         </section>
       </div>

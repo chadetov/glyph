@@ -1,7 +1,7 @@
 ---
 title: คอมไพเลอร์บอกเอเจนต์ไหมว่าต้องแก้อย่างไร? · Glyph
 description: แต่ละ diagnostic มี type สัญลักษณ์ที่ผิด และทางเลือกที่ถูกต้อง และ glyph fix เขียนการแก้ที่คอมไพเลอร์ตัดสินได้เอง
-source_hash: 3198dfa6c2e0c222
+source_hash: 681f141f27d292f0
 prev: /answers/ask-the-compiler/ | &larr; ก่อนหน้า | เอเจนต์ของฉันถามคอมไพเลอร์ได้ไหมว่าสัญลักษณ์คืออะไร ก่อนเขียนโค้ด?
 next: /answers/generated-docs/ | ถัดไป &rarr; | เอกสารที่เอเจนต์อ่านถูก generate ขึ้นมา หรือเขียนด้วยมือและล้าสมัย?
 ---
@@ -165,7 +165,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>รหัสที่ชุดตัวอย่างไม่ครอบคลุมจะกลับมาพร้อม <code>counter_example: null</code> และประโยคที่บอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน ชุดตัวอย่างอ้างเฉพาะสิ่งที่มันครอบคลุม และไม่อ้างอะไรเกี่ยวกับส่วนที่เหลือ</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">ชุดตัวอย่างทั้งหมด ผ่าน glyph llms --negative</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> ให้หนึ่งกรณีต่อรหัส ชุดตัวอย่างทั้งหมดก็อ่านได้: <code>glyph llms --negative E0200</code> พิมพ์ทุกโปรแกรมที่ผิดที่ได้รหัสนั้น แต่ละตัวคอมไพล์เมื่อคุณถาม และในกรณีที่ชุดที่สองจับคู่โปรแกรมที่ <code>tsc --strict</code> ยอมรับกับ Glyph ที่ปฏิเสธมัน คู่นั้นก็จะกลับมาข้างๆ ถ้าไม่ระบุรหัส มันแสดง 102 กรณีบน 46 จาก 70 รหัส และระบุชื่อ 24 รหัสที่ไม่มี เรื่องนั้นและส่วนที่เหลือที่คอมไพเลอร์เผยแพร่เกี่ยวกับตัวเองอยู่ใน<a href="/answers/generated-docs/">หน้าของมันเอง</a>
+          <code>glyph --explain</code> ให้หนึ่งกรณีต่อรหัส ชุดตัวอย่างทั้งหมดก็อ่านได้: <code>glyph llms --negative E0200</code> พิมพ์ทุกโปรแกรมที่ผิดที่ได้รหัสนั้น แต่ละตัวคอมไพล์เมื่อคุณถาม และในกรณีที่ชุดที่สองจับคู่โปรแกรมที่ <code>tsc --strict</code> ยอมรับกับ Glyph ที่ปฏิเสธมัน คู่นั้นก็จะกลับมาข้างๆ ถ้าไม่ระบุรหัส มันแสดง 172 กรณีบน 65 จาก 97 รหัส และระบุชื่อ 32 รหัสที่ไม่มี เรื่องนั้นและส่วนที่เหลือที่คอมไพเลอร์เผยแพร่เกี่ยวกับตัวเองอยู่ใน<a href="/answers/generated-docs/">หน้าของมันเอง</a>
         </p>
       </div></details>
 

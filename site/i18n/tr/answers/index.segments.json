@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/index.html",
   "locale": "tr",
-  "source_hash": "167c9cf0dc71e92d",
+  "source_hash": "78b9ec0ecccf9427",
   "segments": [
     {
       "id": "title",
@@ -365,10 +365,10 @@
       "tr": "Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?"
     },
     {
-      "id": "h-e85a7e3e",
+      "id": "h-0fd7d1b2",
       "kind": "html",
-      "en": "<code>glyph_symbol</code>: a union's variants with the syntax that constructs each, in one call. Eleven tools, each with a <code>glyph query</code> verb.",
-      "tr": "<code>glyph_symbol</code>: bir union'ın variant'ları, her birini oluşturan sözdizimiyle, tek çağrıda. On bir araç, her biri bir <code>glyph query</code> fiiliyle."
+      "en": "<code>glyph_symbol</code>: a union's variants with the syntax that constructs each, in one call. Twelve tools, each with a <code>glyph query</code> verb.",
+      "tr": "<code>glyph_symbol</code>: bir union'ın variant'ları, her birini oluşturan sözdizimiyle, tek çağrıda. On iki araç, her biri bir <code>glyph query</code> fiiliyle."
     },
     {
       "id": "h-e2d1e436",

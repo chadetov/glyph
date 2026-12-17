@@ -1,7 +1,7 @@
 ---
 title: Derleyici ajanıma nasıl düzelteceğini söylüyor mu? · Glyph
 description: Her diagnostic tipleri, hatalı sembolü ve geçerli alternatifleri taşır; glyph fix de derleyicinin kendi başına karara bağlayabildiği onarımları yazar.
-source_hash: 3198dfa6c2e0c222
+source_hash: 681f141f27d292f0
 prev: /answers/ask-the-compiler/ | &larr; Önceki | Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?
 next: /answers/generated-docs/ | Sonraki &rarr; | Ajanımın okuduğu dokümantasyon üretiliyor mu, yoksa elle yazılmış ve güncelliğini yitirmiş mi?
 ---
@@ -165,7 +165,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Derlemin kapsamadığı bir kod, <code>counter_example: null</code> ve derlemde onun için bir durum olmadığını söyleyen bir cümleyle döner. Derlem kapsadığı şeyler hakkında iddiada bulunur, gerisi hakkında hiçbir şey söylemez.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">glyph llms --negative ile tüm derlem</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> kod başına bir durum verir. Derlemin tamamı da okunabilir: <code>glyph llms --negative E0200</code> o kodu tetikleyen her yanlış programı, her birini siz sorduğunuzda derleyerek yazdırır. İkinci bir derlemin <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirdiği yerde o da yanında gelir. Kod verilmezse 70 kodun 46'sı üzerinde 102 durum listeler ve hiç durumu olmayan 24 kodu adıyla söyler. Bu ve derleyicinin kendisi hakkında yayımladığı geri kalan her şey <a href="/answers/generated-docs/">ayrı bir sayfada</a>.
+          <code>glyph --explain</code> kod başına bir durum verir. Derlemin tamamı da okunabilir: <code>glyph llms --negative E0200</code> o kodu tetikleyen her yanlış programı, her birini siz sorduğunuzda derleyerek yazdırır. İkinci bir derlemin <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirdiği yerde o da yanında gelir. Kod verilmezse 97 kodun 65'i üzerinde 172 durum listeler ve hiç durumu olmayan 32 kodu adıyla söyler. Bu ve derleyicinin kendisi hakkında yayımladığı geri kalan her şey <a href="/answers/generated-docs/">ayrı bir sayfada</a>.
         </p>
       </div></details>
 

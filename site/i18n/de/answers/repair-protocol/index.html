@@ -1,7 +1,7 @@
 ---
 title: Sagt der Compiler meinem Agenten, wie er es behebt? · Glyph
 description: Jede Diagnose enthält die Typen, das schuldige Symbol und die zulässigen Alternativen, und glyph fix schreibt die Reparaturen, die der Compiler selbst entscheiden kann.
-source_hash: 3198dfa6c2e0c222
+source_hash: 681f141f27d292f0
 prev: /answers/ask-the-compiler/ | &larr; Zurück | Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?
 next: /answers/generated-docs/ | Weiter &rarr; | Ist die Dokumentation, die mein Agent liest, generiert oder von Hand geschrieben und veraltet?
 ---
@@ -165,7 +165,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Ein Code, den der Korpus nicht abdeckt, kommt mit <code>counter_example: null</code> und einem Satz zurück, der sagt, dass der Korpus keinen Fall dafür enthält. Der Korpus behauptet, was er abdeckt, und nichts über den Rest.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">der ganze Korpus, über glyph llms --negative</span></summary><div class="body">
         <p>
-          <code>glyph --explain</code> liefert einen Fall pro Code. Der ganze Korpus ist ebenfalls lesbar: <code>glyph llms --negative E0200</code> gibt jedes fehlerhafte Programm aus, das den Code auslöst, jedes kompiliert, wenn du fragst. Wo ein zweiter Korpus ein Programm, das <code>tsc --strict</code> akzeptiert, mit dem Glyph paart, das es ablehnt, kommt das daneben zurück. Ohne Code listet es 102 Fälle über 46 der 70 Codes und nennt die 24, die keinen haben. Das und der Rest dessen, was der Compiler über sich selbst veröffentlicht, steht auf <a href="/answers/generated-docs/">einer eigenen Seite</a>.
+          <code>glyph --explain</code> liefert einen Fall pro Code. Der ganze Korpus ist ebenfalls lesbar: <code>glyph llms --negative E0200</code> gibt jedes fehlerhafte Programm aus, das den Code auslöst, jedes kompiliert, wenn du fragst. Wo ein zweiter Korpus ein Programm, das <code>tsc --strict</code> akzeptiert, mit dem Glyph paart, das es ablehnt, kommt das daneben zurück. Ohne Code listet es 172 Fälle über 65 der 97 Codes und nennt die 32, die keinen haben. Das und der Rest dessen, was der Compiler über sich selbst veröffentlicht, steht auf <a href="/answers/generated-docs/">einer eigenen Seite</a>.
         </p>
       </div></details>
 

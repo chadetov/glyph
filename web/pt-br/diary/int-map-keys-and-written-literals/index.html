@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Por que int é um tipo próprio só em chaves de map e literais · Glyph</title>
+    <meta name="description" content="O TypeScript não tem tipo inteiro. Por que o verificador do Glyph agora separa int de number em chaves de map e literais escritos, e por que para por aí." />
+    <link rel="canonical" href="https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glyph" />
+    <meta property="og:url" content="https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/" />
+    <meta property="og:title" content="Por que int é um tipo próprio só em chaves de map e literais" />
+    <meta property="og:description" content="O TypeScript não tem tipo inteiro. Por que o verificador do Glyph agora separa int de number em chaves de map e literais escritos, e por que para por aí." />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="th_TH" />
+    <meta property="og:image" content="https://glyphlang.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Glyph. Your AI agent writes it. The compiler checks it. Compiles to TypeScript." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("glyph-theme");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d1424" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/css/site.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Diário","item":"https://glyphlang.io/pt-br/diary/"},{"@type":"ListItem","position":3,"name":"Por que int é um tipo próprio só em chaves de map e literais","item":"https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/#article","headline":"Por que int é um tipo próprio só em chaves de map e literais","description":"O TypeScript não tem tipo inteiro. Por que o verificador do Glyph agora separa int de number em chaves de map e literais escritos, e por que para por aí.","url":"https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/","inLanguage":"pt-BR","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/#breadcrumb"}}]}</script>
+
+    <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/int-map-keys-and-written-literals/" />
+    <link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/int-map-keys-and-written-literals/" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Pular para o conteúdo</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Principal">
+        <div class="nav-brand">
+          <a href="/pt-br/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+          <a href="/versions/" class="nav-version" title="Notas de versão">v0.1.232</a>
+        </div>
+        <div class="nav-panel" id="nav-panel">
+          <ul class="nav-links">
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top active" aria-controls="nav-why">Por que Glyph<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-why">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Para quem é</p>
+                    <ul>
+                      <li><a href="/pt-br/agents/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">Para quem constrói agentes</span><span class="nav-desc">O servidor MCP e as consultas que ele responde</span></span></a></li>
+                      <li><a href="/pt-br/from-typescript/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="nav-text"><span class="nav-label">Para quem vem do TypeScript</span><span class="nav-desc">O que muda e o que continua igual</span></span></a></li>
+                      <li><a href="/pt-br/teams/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span><span class="nav-text"><span class="nav-label">Para times</span><span class="nav-desc">O que garante e quanto custa adotar</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">O design</p>
+                    <ul>
+                      <li><a href="/pt-br/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">O design</span><span class="nav-desc">Os quatro pilares e o que ficou de fora de propósito</span></span></a></li>
+                      <li><a href="/pt-br/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">Os quatro pilares</span><span class="nav-desc">Verificabilidade, buscabilidade, abstração, diffs estáveis</span></span></a></li>
+                      <li><a href="/pt-br/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs Effect</span><span class="nav-desc">Uma linguagem e uma biblioteca, comparadas</span></span></a></li>
+                      <li><a href="/pt-br/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Alternativas ao TypeScript comparadas</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart e outras, lado a lado</span></span></a></li>
+                      <li><a href="/pt-br/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diário</span><span class="nav-desc">Como cada decisão foi tomada, e quanto custou</span></span></a></li>
+                      <li><a href="/pt-br/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs TypeScript com todo o ferramental</span><span class="nav-desc">O que tsc estrito, zod e eslint ainda deixam passar</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-learn">Aprender<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-learn">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Primeiros passos</p>
+                    <ul>
+                      <li><a href="/pt-br/start/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="nav-text"><span class="nav-label">Comece em 10 minutos</span><span class="nav-desc">Instale, escreva um programa e rode</span></span></a></li>
+                      <li><a href="/pt-br/answers/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9.5L4 20V5z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.6M12 14v.01"/></svg></span><span class="nav-text"><span class="nav-label">Respostas <span class="nav-count">30</span></span><span class="nav-desc">Perguntas que engenheiros fazem, com exemplos resolvidos</span></span></a></li>
+                      <li><a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 016.5 3H20v15H6.5A1.5 1.5 0 005 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H20v-3M9 7.5h7"/></svg></span><span class="nav-text"><span class="nav-label">Referência da linguagem</span><span class="nav-desc">A especificação completa, no GitHub</span></span></a></li>
+                      <li><a href="/pt-br/contribute/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></svg></span><span class="nav-text"><span class="nav-label">Contribuir</span><span class="nav-desc">Como o compilador é feito e como ajudar</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">Conecte seu agente</p>
+                    <ul>
+                      <li><a href="/pt-br/mcp/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">Servidor MCP</span><span class="nav-desc">Ligue seu agente às consultas do compilador</span></span></a></li>
+                      <li><a href="/pt-br/answers/ask-the-compiler/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="nav-text"><span class="nav-label">Pergunte ao compilador</span><span class="nav-desc">Consulte um símbolo, um tipo ou uma mudança antes de editar</span></span></a></li>
+                      <li><a href="/llms.txt"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">llms.txt para agentes</span><span class="nav-desc">A linguagem em um único arquivo que um agente consegue ler</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/pt-br/catches/">O que detecta</a></li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-evidence">Evidências<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2 has-feature" id="nav-evidence">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Como é verificado</p>
+                    <ul>
+                      <li><a href="/pt-br/evidence/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Como as afirmações são verificadas</span><span class="nav-desc">As fixtures e o gate de CI por trás de cada afirmação</span></span></a></li>
+                      <li><a href="/pt-br/hardening/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Hardening</span><span class="nav-desc">Agentes tentando quebrá-lo e o que encontraram</span></span></a></li>
+                      <li><a href="/pt-br/benchmarks/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="nav-text"><span class="nav-label">Benchmarks</span><span class="nav-desc">Os quatro pilares em números, com ressalvas</span></span></a></li>
+                      <li><a href="/pt-br/catches/#not-yet"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><span class="nav-text"><span class="nav-label">O que ainda não detecta</span><span class="nav-desc">Falhas conhecidas, cada uma com sua reprodução</span></span></a></li>
+                    </ul>
+                  </div>
+                  <a class="nav-feature" href="/pt-br/catches/"><span class="nav-feature-big">21 de 37</span><span class="nav-feature-text">casos de TypeScript que nada detecta em um projeto configurado no máximo</span><span class="nav-feature-cta">Veja o que detecta <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/releases/">Versões</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-cta" href="/playground/">Playground</a>
+            <a class="nav-gh" href="https://github.com/chadetov/glyph"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+          </div>
+        </div>
+        <details class="lang-menu">
+          <summary class="lang-btn" aria-label="Idioma: Português (Brasil) (PT)"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" decoding="async"><span class="lang-cur">Português (Brasil)</span><span class="lang-short" aria-hidden="true">PT</span><span class="nav-chev" aria-hidden="true"></span></summary>
+          <div class="lang-drop">
+            <p class="lang-head">Idioma</p>
+            <ul>
+              <li><a href="/diary/int-map-keys-and-written-literals/" hreflang="en" lang="en" data-lang="en"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">English</span></a></li>
+              <li><a href="/pt-br/diary/int-map-keys-and-written-literals/" hreflang="pt-BR" lang="pt-BR" data-lang="pt-br" aria-current="true"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Português (Brasil)</span><span class="lang-tick" aria-hidden="true"></span></a></li>
+              <li><a href="/es/diary/int-map-keys-and-written-literals/" hreflang="es" lang="es" data-lang="es"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Español</span></a></li>
+              <li><a href="/ja/diary/int-map-keys-and-written-literals/" hreflang="ja" lang="ja" data-lang="ja"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">日本語</span></a></li>
+              <li><a href="/tr/diary/int-map-keys-and-written-literals/" hreflang="tr" lang="tr" data-lang="tr"><img class="lang-flag" src="/flags/tr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Türkçe</span></a></li>
+              <li><a href="/zh-cn/diary/int-map-keys-and-written-literals/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh-cn"><img class="lang-flag" src="/flags/cn.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">简体中文</span></a></li>
+              <li><a href="/ko/diary/int-map-keys-and-written-literals/" hreflang="ko" lang="ko" data-lang="ko"><img class="lang-flag" src="/flags/kr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">한국어</span></a></li>
+              <li><a href="/de/diary/int-map-keys-and-written-literals/" hreflang="de" lang="de" data-lang="de"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Deutsch</span></a></li>
+              <li><a href="/ru/diary/int-map-keys-and-written-literals/" hreflang="ru" lang="ru" data-lang="ru"><img class="lang-flag" src="/flags/ru.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Русский</span></a></li>
+              <li><a href="/th/diary/int-map-keys-and-written-literals/" hreflang="th" lang="th" data-lang="th"><img class="lang-flag" src="/flags/th.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">ไทย</span></a></li>
+            </ul>
+            <a class="lang-en" href="/diary/int-map-keys-and-written-literals/" hreflang="en" data-lang="en">Ler em inglês</a>
+          </div>
+        </details>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Tema de cores: automático (segue o sistema). Mudar para claro.">
+          <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Auto</span>
+        </button>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Abrir o menu">
+          <span class="burger-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var header = document.querySelector(".site-header");
+        if (!header) return;
+        var menus = [].slice.call(header.querySelectorAll("details.nav-menu"));
+        var burger = header.querySelector(".nav-burger");
+        var phone = window.matchMedia("(max-width: 860px)");
+        var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+        function summary(d) {
+          return d.querySelector("summary");
+        }
+        function anyOpen() {
+          return menus.some(function (d) {
+            return d.open;
+          });
+        }
+        function closeMenus(except) {
+          menus.forEach(function (d) {
+            if (d !== except) d.open = false;
+          });
+        }
+        // A pointer press hides the focus ring; the next key brings it back.
+        document.addEventListener("pointerdown", function () {
+          root.classList.add("nav-pointer");
+        });
+        document.addEventListener("keydown", function () {
+          root.classList.remove("nav-pointer");
+        });
+        menus.forEach(function (d) {
+          var s = summary(d);
+          var timer = null;
+          s.setAttribute("aria-expanded", "false");
+          d.addEventListener("toggle", function () {
+            s.setAttribute("aria-expanded", d.open ? "true" : "false");
+            if (phone.matches) return;
+            if (d.open) {
+              closeMenus(d);
+              var drop = d.querySelector(".nav-drop");
+              drop.style.transform = "";
+              var r = drop.getBoundingClientRect();
+              var over = r.right - (window.innerWidth - 8);
+              var under = 8 - r.left;
+              if (over > 0) drop.style.transform = "translateX(" + -over + "px)";
+              else if (under > 0) drop.style.transform = "translateX(" + under + "px)";
+            } else {
+              delete d.dataset.hover;
+            }
+            root.classList.toggle("nav-dim", anyOpen());
+          });
+          s.addEventListener("click", function (e) {
+            // On a phone the groups are always-open sections of the panel.
+            if (phone.matches) return e.preventDefault();
+            // A click on a panel that hover just opened keeps it open.
+            if (d.open && d.dataset.hover) {
+              e.preventDefault();
+              delete d.dataset.hover;
+            }
+          });
+          // Hover intent: open after a short rest, close after a short leave.
+          var li = d.parentNode;
+          li.addEventListener("pointerenter", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (!d.open) {
+                d.dataset.hover = "1";
+                d.open = true;
+              }
+            }, anyOpen() ? 0 : 120);
+          });
+          li.addEventListener("pointerleave", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (d.dataset.hover) d.open = false;
+            }, 220);
+          });
+          d.addEventListener("keydown", function (e) {
+            if (phone.matches || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            var links = [].slice.call(d.querySelectorAll(".nav-drop a"));
+            e.preventDefault();
+            d.open = true;
+            var i = links.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") i = (i + 1) % links.length;
+            else i = i <= 0 ? links.length - 1 : i - 1;
+            links[i].focus();
+          });
+        });
+        function setPanel(open) {
+          // Measure the header before locking the page: the lock must not move
+          // it, and the panel never starts above the top of the screen.
+          if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+          header.classList.toggle("nav-open", open);
+          // On a phone the groups are sections of the panel, so they open and
+          // close with it; their summaries do not toggle them.
+          if (phone.matches) menus.forEach(function (d) {
+            d.open = open;
+          });
+          root.classList.toggle("nav-locked", open);
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+          burger.setAttribute("aria-label", open ? "Fechar o menu" : "Abrir o menu");
+          // While the panel is open the page behind it is out of reach: Tab
+          // cycles through the header and the panel only.
+          [].forEach.call(document.body.children, function (el) {
+            if (el !== header && el.tagName !== "SCRIPT") el.inert = open;
+          });
+        }
+        burger.addEventListener("click", function () {
+          setPanel(!header.classList.contains("nav-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("focusin", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (phone.matches) {
+            if (header.classList.contains("nav-open")) {
+              setPanel(false);
+              burger.focus();
+            }
+            return;
+          }
+          var open = menus.filter(function (d) {
+            return d.open;
+          });
+          if (!open.length) return;
+          closeMenus();
+          summary(open[0]).focus();
+        });
+        // Leaving the page (a link inside a panel, back/forward) closes everything.
+        window.addEventListener("pagehide", function () {
+          closeMenus();
+          setPanel(false);
+        });
+        function layout() {
+          menus.forEach(function (d) {
+            d.open = phone.matches;
+            if (phone.matches) summary(d).setAttribute("tabindex", "-1");
+            else summary(d).removeAttribute("tabindex");
+          });
+          if (!phone.matches) setPanel(false);
+          root.classList.remove("nav-dim");
+        }
+        // A page restored from the back/forward cache comes back with the
+        // groups pagehide closed, so it is laid out again.
+        window.addEventListener("pageshow", function (e) {
+          if (e.persisted) layout();
+        });
+        if (phone.addEventListener) phone.addEventListener("change", layout);
+        else phone.addListener(layout);
+        layout();
+      })();
+    </script>
+    <script>
+      // A code block wider than its box says so: site/style.css fades the
+      // edge it can scroll toward. A block in a closed <details> has no width
+      // until it opens, so each one is re-measured whenever its size changes.
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.ResizeObserver) return;
+        function edges(p) {
+          var scrolls = p.scrollWidth > p.clientWidth + 1;
+          p.classList.toggle("scrolls", scrolls);
+          p.classList.toggle("at-start", scrolls && p.scrollLeft < 2);
+          p.classList.toggle("at-end", scrolls && p.scrollLeft + p.clientWidth >= p.scrollWidth - 2);
+        }
+        var seen = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            edges(e.target);
+          });
+        });
+        var pres = [].slice.call(document.querySelectorAll("pre"));
+        pres.forEach(function (p) {
+          seen.observe(p);
+          p.addEventListener("scroll", function () {
+            edges(p);
+          }, { passive: true });
+        });
+        // the web font changes how wide a line is without resizing the box
+        if (document.fonts) document.fonts.ready.then(function () {
+          pres.forEach(edges);
+        });
+      });
+    </script>
+    <script>
+      // The answers list: a sidebar on wide screens needs nothing, and on
+      // narrow ones the bar's button opens the same list as a panel.
+      document.addEventListener("DOMContentLoaded", function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".ans-all");
+        var side = document.getElementById("ans-nav");
+        if (!btn || !side) return;
+        var bar = document.querySelector(".ans-bar");
+        var close = side.querySelector(".ans-close");
+        function set(open, fromKey) {
+          if (open) root.style.setProperty("--ans-top", Math.max(0, bar.getBoundingClientRect().bottom) + "px");
+          root.classList.toggle("ans-open", open);
+          root.classList.toggle("nav-dim", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && fromKey) {
+            var cur = side.querySelector('[aria-current="page"]');
+            if (cur) cur.focus();
+          }
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          // a click from the keyboard (detail 0) moves focus into the list
+          set(!root.classList.contains("ans-open"), e.detail === 0);
+        });
+        close.addEventListener("click", function () {
+          set(false);
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (root.classList.contains("ans-open") && !side.contains(e.target)) set(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("ans-open")) {
+            set(false);
+            btn.focus();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (root.classList.contains("ans-open") && window.innerWidth >= 1240) set(false);
+        });
+      });
+    </script>
+    <div class="i18n-auto" role="status" hidden>
+      <p><span>Idioma: Português (Brasil)</span><span class="sep" aria-hidden="true">&middot;</span><a href="/diary/int-map-keys-and-written-literals/" hreflang="en" data-lang="en">Ler em inglês</a></p>
+      <button class="i18n-x" type="button" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="i18n-note" role="note">
+      <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fdiary%2Fint-map-keys-and-written-literals%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fdiary%2Fint-map-keys-and-written-literals%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Fint-map-keys-and-written-literals%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
+    </div>
+    <script>
+      (function () {
+        var bar = document.querySelector(".i18n-auto");
+        try {
+          if (sessionStorage.getItem("glyph-lang-auto") === "1") bar.hidden = false;
+        } catch (e) {}
+        bar.querySelector(".i18n-x").addEventListener("click", function () {
+          bar.hidden = true;
+          try {
+            sessionStorage.removeItem("glyph-lang-auto");
+          } catch (e) {}
+        });
+      })();
+    </script>
+    <main id="main">
+    <article class="answer-page">
+      <p class="q-eyebrow">Diário &middot; <time datetime="2026-12-18">18 December 2026</time> &middot; Covers 0.1.232</p>
+      <h1 class="q-title">Por que <code>int</code> é um tipo próprio só em chaves de map e literais escritos</h1>
+
+      <p class="short-answer">
+        O TypeScript tem um tipo numérico. O Glyph tem dois, <code>number</code> e <code>int</code>, e os dois compilam para o <code>number</code> do TypeScript. Até a 0.1.232 o Glyph verificava <code>int</code> só em tempo de execução, onde os dados entram no programa. Desde a 0.1.232 o verificador separa <code>int</code> de <code>number</code> em dois lugares: chaves de map e números que você escreve no código. Este post conta o bug que nos levou a isso, o design mais estrito que recusamos, um bug que voltou três vezes durante a revisão e o que a mudança quebrou.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label" id="an-integer-type-on-top-of-typescript">Um tipo inteiro em cima do TypeScript<a class="h-anchor" href="#an-integer-type-on-top-of-typescript" aria-label="Link para esta seção">#</a></h2>
+        <p>
+          <code>int</code> existe no Glyph para que um <code>integer</code> de JSON Schema mantenha o seu significado. Ele é imposto onde os dados entram. <code>json.parse&lt;T&gt;</code> e uma verificação <code>is</code> recusam <code>1.5</code> onde <code>T</code> diz <code>int</code>. Num map com chaves <code>int</code>, eles também recusam uma chave como <code>"1.5"</code>.
+        </p>
+        <p>
+          O verificador não via nada disso. Para ele, <code>int</code> era outro nome para <code>number</code>. Então um map com chaves <code>int</code> podia ser passado a uma função que recebe chaves <code>number</code>, e essa função podia escrever uma chave que a verificação de <code>int</code> recusa:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">levels.glyph</span>
+<pre data-check="expect-error E0211"><span class="k">module</span> levels
+
+<span class="k">import</span> std/io
+<span class="k">import</span> std/json
+
+<span class="k">fn</span> add_bonus(scores: <span class="t">Record</span>&lt;<span class="t">number</span>, <span class="t">int</span>&gt;) <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">mut</span> scores[<span class="n">1.5</span>] = <span class="n">7</span>
+}
+
+<span class="k">fn</span> reload(text: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> <span class="k">match</span> json.parse&lt;<span class="t">Record</span>&lt;<span class="t">int</span>, <span class="t">int</span>&gt;&gt;(text) {
+    <span class="t">Ok</span>(scores) <span class="op">=&gt;</span> <span class="s">"ok"</span>,
+    <span class="t">Err</span>(issues) <span class="op">=&gt;</span> <span class="s">"refused: </span><span class="ip">${</span>text<span class="ip">}</span><span class="s">"</span>,
+  }
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> text = <span class="s">"{\"1\":10,\"2\":20}"</span>
+  <span class="k">match</span> json.parse&lt;<span class="t">Record</span>&lt;<span class="t">int</span>, <span class="t">int</span>&gt;&gt;(text) {
+    <span class="t">Ok</span>(scores) <span class="op">=&gt;</span> {
+      add_bonus(scores)
+      io.println(reload(json.stringify(scores)))
+    },
+    <span class="t">Err</span>(issues) <span class="op">=&gt;</span> io.println(<span class="s">"bad input"</span>),
+  }
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph run (exit 0)</span>
+<pre>refused: {"1":10,"2":20,"1.5":7}</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          O map era válido quando foi parseado. <code>add_bonus</code> escreveu nele a chave <code>1.5</code>, e as duas verificações passaram. A falha aparece na próxima vez que os dados são validados, e isso pode ser em outro processo, em outro dia. Essa era a lacuna G395.
+        </p>
+        <p>
+          As mensagens tinham um problema menor. Elas imprimiam <code>int</code> como <code>number</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">page.glyph</span>
+<pre data-check="expect-error E0204"><span class="k">module</span> page
+
+<span class="k">fn</span> page_size() <span class="op">-&gt;</span> <span class="t">int</span> {
+  <span class="k">return</span> <span class="n">20</span>
+}
+
+<span class="k">pub</span> <span class="k">fn</span> header() <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">let</span> size: <span class="t">string</span> = page_size()
+  <span class="k">return</span> size
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`string`</span>, found <span class="q">`number`</span>
+   <span class="bx">╭─</span>[ page:8:22 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   let size: string = page_size()
+   <span class="bx">│</span>                      <span class="bx">─────┬─────</span>  
+   <span class="bx">│</span>                           <span class="bx">╰───────</span> type mismatch: expected <span class="q">`string`</span>, found <span class="q">`number`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Change the value, or the declared type, so the two agree.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`string`</span>, found <span class="q">`int`</span>
+   <span class="bx">╭─</span>[ page:8:22 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   let size: string = page_size()
+   <span class="bx">│</span>                      <span class="bx">─────┬─────</span>  
+   <span class="bx">│</span>                           <span class="bx">╰───────</span> type mismatch: expected <span class="q">`string`</span>, found <span class="q">`int`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Change the value, or the declared type, so the two agree.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Aqui isso é só estranho. Com dois maps era inútil: uma mensagem podia dizer "expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>".
+        </p>
+
+        <h2 class="block-label" id="the-options">As opções<a class="h-anchor" href="#the-options" aria-label="Link para esta seção">#</a></h2>
+        <p>
+          Quando <code>int</code> tem identidade própria no verificador, a pergunta é onde ele pode diferir de <code>number</code>. Consideramos três respostas.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Opção</th><th>O que o verificador recusa</th><th>O que custa</th></tr></thead>
+            <tbody>
+              <tr><td>Manter <code>int</code> como nome para <code>number</code></td><td>Nada novo</td><td>O bug do <code>levels.glyph</code> fica, e as mensagens continuam dizendo <code>number</code></td></tr>
+              <tr><td>Fazer de <code>int</code> uma prova estática</td><td>Qualquer <code>number</code> onde um <code>int</code> é declarado</td><td>Código comum é recusado, e a prova é falsa nas bordas</td></tr>
+              <tr><td>Estrito onde o verificador tem certeza</td><td>Um map com chaves <code>int</code> contra um com chaves <code>number</code>, e um número escrito que não é inteiro</td><td>Duas recusas novas que o <code>tsc</code> não faz</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A prova estática é o que a maioria das pessoas espera de um tipo chamado <code>int</code>. Recusamos por dois motivos. O primeiro é que a prova seria falsa. Um <code>int</code> vezes um <code>int</code> pode estourar para <code>Infinity</code>, e um <code>int</code> módulo zero é <code>NaN</code>. Nenhum dos dois é um número inteiro:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">edges.glyph</span>
+<pre><span class="k">module</span> edges
+
+<span class="k">import</span> std/io
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> big: <span class="t">int</span> = <span class="n">1e200</span>
+  <span class="k">let</span> zero: <span class="t">int</span> = <span class="n">0</span>
+  <span class="k">let</span> seven: <span class="t">int</span> = <span class="n">7</span>
+  io.println(<span class="s">"</span><span class="ip">${</span>big * big<span class="ip">}</span><span class="s">"</span>)
+  io.println(<span class="s">"</span><span class="ip">${</span>seven % zero<span class="ip">}</span><span class="s">"</span>)
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph run (exit 0)</span>
+<pre>Infinity
+NaN</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Um verificador que prometesse "isto é inteiro" estaria errado aqui, então as recusas dele também estariam erradas. O segundo motivo é que ela recusa código correto. <code>math.floor</code> e <code>number.parse</code> devolvem <code>number</code>, porque <code>NaN</code> e <code>Infinity</code> passam por eles. Então <code>let n: int = math.floor(items / per_page)</code> precisaria de uma conversão que o Glyph não tem. Isso passa na 0.1.232, como antes.
+        </p>
+        <p>
+          Então ficamos com a terceira linha. <code>int</code> continua atribuível de e para <code>number</code> em toda posição de valor: um <code>let</code>, um argumento, um retorno, um campo, um elemento de array. Ele difere nos dois lugares em que o verificador sabe a resposta. Uma chave de map é um, porque a verificação em tempo de execução já a impõe. Um literal é o outro, porque o valor dele está ali no código. A D31 na spec agora diz isso.
+        </p>
+
+        <h2 class="block-label" id="what-0-1-232-checks">O que a 0.1.232 verifica<a class="h-anchor" href="#what-0-1-232-checks" aria-label="Link para esta seção">#</a></h2>
+        <p>
+          Como chave de map, <code>int</code> e <code>number</code> são dois tipos diferentes. O map do <code>levels.glyph</code> não consegue mais chegar a <code>add_bonus</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`Record&lt;number, int&gt;`</span>, found <span class="q">`Record&lt;int, int&gt;`</span>
+    <span class="bx">╭─</span>[ levels:21:17 ]
+    <span class="bx">│</span>
+ 21 <span class="bx">│</span>       add_bonus(scores)
+    <span class="bx">│</span>                 <span class="bx">───┬──</span>  
+    <span class="bx">│</span>                    <span class="bx">╰────</span> argument type mismatch: expected <span class="q">`Record&lt;number, int&gt;`</span>, found <span class="q">`Record&lt;int, int&gt;`</span>
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> Keep the key <span class="q">`int`</span>: declare this position <span class="q">`Record&lt;int, int&gt;`</span>.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> a <span class="q">`Record`</span>'s key type must match exactly. <span class="q">`int`</span> and <span class="q">`number`</span> are different key types, so a <span class="q">`Record`</span> keyed by one is not a <span class="q">`Record`</span> keyed by the other.
+    <span class="bx">│</span>       docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          No outro sentido, de chaves <code>number</code> para chaves <code>int</code>, o help oferece uma verificação <code>is Record&lt;int, int&gt;</code> ou um <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Qualquer um dos dois roda a mesma verificação que os dados recebem na fronteira. Uma chave de índice como <code>scores[n]</code> é uma posição de valor, então é aceita.
+        </p>
+        <p>
+          Um número escrito que não é inteiro é recusado onde um <code>int</code> é declarado:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">retries.glyph</span>
+<pre data-check="expect-error E0204"><span class="k">module</span> retries
+
+<span class="k">pub</span> <span class="k">fn</span> retries() <span class="op">-&gt;</span> <span class="t">int</span> {
+  <span class="k">let</span> limit: <span class="t">int</span> = <span class="n">2.5</span>
+  <span class="k">return</span> limit
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`int`</span>, found <span class="q">`number`</span>
+   <span class="bx">╭─</span>[ retries:4:20 ]
+   <span class="bx">│</span>
+ 4 <span class="bx">│</span>   let limit: int = 2.5
+   <span class="bx">│</span>                    <span class="bx">─┬─</span>  
+   <span class="bx">│</span>                     <span class="bx">╰───</span> type mismatch: expected <span class="q">`int`</span>, found <span class="q">`number`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Declare the position <span class="q">`number`</span>, or write a whole number.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> <span class="q">`2.5`</span> is not a whole number, and an <span class="q">`int`</span> holds only whole numbers (D31)
+   <span class="bx">│</span>       docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          A regra vai pelo valor. <code>3.0</code> e <code>1e3</code> são inteiros, então passam. Um número inteiro que você escreve, como <code>3</code>, agora tem o tipo <code>int</code>. Um <code>let</code> sem anotação o alarga para <code>number</code>, do mesmo jeito que alarga uma string escrita para <code>string</code>. Então isto ainda compila:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widen.glyph</span>
+<pre><span class="k">module</span> widen
+
+<span class="k">pub</span> <span class="k">fn</span> ratio() <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> i = <span class="n">0</span>
+  <span class="k">mut</span> i = <span class="n">0.5</span>
+  <span class="k">return</span> i
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="the-same-bug-three-times">O mesmo bug, três vezes<a class="h-anchor" href="#the-same-bug-three-times" aria-label="Link para esta seção">#</a></h2>
+        <p>
+          A regra de alargamento tem uma metade mais difícil. Um literal inteiro dentro de um object literal ou array literal também precisa virar <code>number</code>, porque é isso que o <code>tsc</code> infere ali. Cada uma destas linhas compila na 0.1.231, e o <code>tsc</code> aceita o código emitido:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre><span class="k">module</span> rows
+
+<span class="k">fn</span> id&lt;<span class="t">T</span>&gt;(x: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> x
+}
+
+<span class="k">pub</span> <span class="k">fn</span> rows() <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> r = id({ name: <span class="s">"x"</span>, n: <span class="n">2</span>, })
+  <span class="k">mut</span> r.n = <span class="n">0.5</span>
+  <span class="k">let</span> a = [{ n: id(<span class="n">1</span>), s: <span class="s">"a"</span>, }, { n: id(<span class="n">2</span>), s: <span class="s">"b"</span>, }]
+  <span class="k">mut</span> a.push({ n: <span class="n">0.5</span>, s: <span class="s">"c"</span>, })
+  <span class="k">return</span> r.n
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          O primeiro build da 0.1.232 recusava o primeiro par de linhas. O <code>2</code> passava por <code>id</code> como <code>int</code>, e a nova regra de literais então recusava <code>0.5</code>. Antes da 0.1.232 o tipo mantido aparecia como <code>number</code> e não recusava nada, então esse caminho não fazia mal.
+        </p>
+        <p>
+          A revisão achou o bug três vezes. A primeira correção alargava o literal num <code>let</code> e num argumento. A segunda revisão achou a mesma recusa num <code>const</code> sem anotação e através dos braços de um <code>match</code>. A terceira a achou em linhas de records que diferem num campo string, que é o segundo par de linhas acima. Ela também a achou num braço de <code>match</code> escrito como bloco, e num <code>match</code> dentro de um literal. Cada correção estava certa para as formas que nomeava, e cada uma deixava outro caminho aberto.
+        </p>
+        <p>
+          Então o gerador que compara o Glyph com o <code>tsc</code> ganhou uma segunda população de programas para <code>int</code>. Ela roda na CI, 5.000 programas por execução. 589 deles passam um literal que contém um literal inteiro a uma chamada genérica e depois escrevem <code>0.5</code> no resultado. O primeiro build recusa todos os 589, então o primeiro caso teria sido pego. A população também constrói valores nas formas que a terceira revisão achou, e escreve neles.
+        </p>
+        <p>
+          A correção precisa manter estrito um <code>int</code> declarado. Aqui o <code>n</code> de cada linha vem de um parâmetro declarado <code>int</code>, então o <code>0.5</code> é recusado:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">declared.glyph</span>
+<pre data-check="expect-error E0211"><span class="k">module</span> declared
+
+<span class="k">pub</span> <span class="k">fn</span> rows(i: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> a = [{ n: i, s: <span class="s">"a"</span>, }, { n: i, s: <span class="s">"b"</span>, }]
+  <span class="k">mut</span> a.push({ n: <span class="n">0.5</span>, s: <span class="s">"c"</span>, })
+  <span class="k">return</span> <span class="n">0</span>
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`int`</span>, found <span class="q">`number`</span>
+   <span class="bx">╭─</span>[ declared:5:19 ]
+   <span class="bx">│</span>
+ 5 <span class="bx">│</span>   mut a.push({ n: 0.5, s: "c", })
+   <span class="bx">│</span>                   <span class="bx">─┬─</span>  
+   <span class="bx">│</span>                    <span class="bx">╰───</span> argument type mismatch: expected <span class="q">`int`</span>, found <span class="q">`number`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Declare the position <span class="q">`number`</span>, or write a whole number.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> <span class="q">`0.5`</span> is not a whole number, and an <span class="q">`int`</span> holds only whole numbers (D31)
+   <span class="bx">│</span>       docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-it-cost">Quanto custou<a class="h-anchor" href="#what-it-cost" aria-label="Link para esta seção">#</a></h2>
+        <p>
+          A 0.1.232 é marcada como Breaking, no <code>check --no-tsc</code> e no <code>check</code> completo. Dois tipos de programa saem com 0 na 0.1.231 e com 1 na 0.1.232, nos dois modos. Um passa um map com chaves <code>int</code> onde um com chaves <code>number</code> é declarado, ou o contrário, como faz o <code>levels.glyph</code>. O outro escreve um número que não é inteiro onde um <code>int</code> é declarado, como fazem o <code>retries.glyph</code> e o <code>declared.glyph</code>. O <code>tsc</code> aceita os dois, então essas são regras do próprio Glyph, e um build verde pode ficar vermelho na atualização.
+        </p>
+        <p>
+          Mais uma mudança aparece só no <code>--no-tsc</code>. Um <code>-3</code> escrito agora tem tipo, então um erro que o <code>tsc</code> já relatava sobre ele agora aparece ali também.
+        </p>
+        <p>
+          Fora de <code>int</code>, nada mudou. Numa execução de 50.000 programas gerados, nenhum resultado mudou em relação à 0.1.231. Os 404 programas de teste que o projeto mantém para essa medição dão os mesmos códigos de saída e o mesmo TypeScript emitido, byte a byte. As mensagens de 15 deles mudam, e cada uma agora diz <code>int</code> onde o código escrevia <code>int</code> ou um literal inteiro. As 32 aplicações de exemplo dão o mesmo resultado e o mesmo código emitido. Se um script seu procura o texto "found <code>number</code>", ele vai ver "found <code>int</code>" para um <code>int</code>.
+        </p>
+
+        <h2 class="block-label" id="what-is-next">O que vem a seguir<a class="h-anchor" href="#what-is-next" aria-label="Link para esta seção">#</a></h2>
+        <p>
+          A aritmética está decidida, mas não construída. O verificador do Glyph ainda não tipa o resultado de <code>*</code> ou <code>+</code>, então só o <code>tsc</code> pega isto:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre data-check="expect-error TS2322"><span class="k">module</span> arith
+
+<span class="k">pub</span> <span class="k">fn</span> label(a: <span class="t">int</span>, b: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">let</span> product = a * b
+  <span class="k">let</span> s: <span class="t">string</span> = product
+  <span class="k">return</span> s
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (exit 1)</span>
+<pre>[<span class="e">TS2322</span>] <span class="e">Error:</span> tsc: Type 'number' is not assignable to type 'string'.
+   <span class="bx">╭─</span>[ arith:5:3 ]
+   <span class="bx">│</span>
+ 5 <span class="bx">│</span>   let s: string = product
+   <span class="bx">│</span>   <span class="bx">───────────┬───────────</span>  
+   <span class="bx">│</span>              <span class="bx">╰─────────────</span> Type 'number' is not assignable to type 'string'.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated <span class="q">`.ts`</span> in the build output.
+<span class="bx">───╯</span>
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          A partir da 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> e <code>%</code> sobre dois operandos <code>int</code> dão um <code>int</code>, e um <code>-</code> unário também. A divisão, e qualquer operador com um operando <code>number</code>, dá um <code>number</code>. Fechamos essa tabela antes de construir a 0.1.232, para que a release da aritmética não a reabra.
+        </p>
+        <ul>
+          <li>G753: uma chamada genérica dentro de um literal mantém um resultado string literal onde o <code>tsc</code> o alarga, então <code>let ys = [id("a"), id("b")]</code> seguido de um push de <code>"c"</code> é recusado. A 0.1.232 corrigiu a metade disso que envolve inteiros.</li>
+          <li>G394: um <code>Array&lt;int&gt;</code> e um <code>Array&lt;number&gt;</code> são aceitos um no lugar do outro nos dois sentidos, então um <code>1.5</code> pode entrar por push através do alias mais amplo.</li>
+          <li>Nenhuma função da biblioteca padrão do Glyph devolve <code>int</code> no verificador ainda.</li>
+        </ul>
+        <p>
+          As regras são a D31 (<code>int</code>), a D30 (chaves de map) e a D92 (como candidatos <code>int</code> e <code>number</code> se juntam numa chamada genérica) na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>. A <a href="/pt-br/answers/typed-apis/">resposta sobre APIs tipadas</a> cobre o que a verificação em tempo de execução faz com cada tipo de chave. As <a href="/releases/0.1.232/">notas da release 0.1.232</a> listam cada passo de migração. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3.
+        </p>
+      </div>
+      <section class="next-steps">
+        <h2 class="block-label" id="where-to-go-next">Por onde seguir<a class="h-anchor" href="#where-to-go-next" aria-label="Link para esta seção">#</a></h2>
+        <a class="ns-primary" href="/pt-br/start/">
+          <span class="ns-body"><span class="ns-eyebrow">Recomendado</span><span class="ns-title">Instale o Glyph e rode um programa</span><span class="ns-desc">Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos.</span><span class="ns-cta">Comece aqui <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+        </a>
+        <div class="ns-grid">
+          <a class="ns-card span-3" href="/pt-br/diary/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">Mais do diário</span><span class="ns-card-desc">Um post por decisão de design, do mais novo ao mais antigo.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-3" href="/releases/0.1.232/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">As notas da release 0.1.232</span><span class="ns-card-desc">As duas recusas novas, os passos de migração e a medição de breaking change.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </section>
+    </article>
+    </main>
+    <footer class="site-footer">
+      <div class="foot-inner">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a href="/pt-br/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+            <p>Uma linguagem tipada que compila para TypeScript, feita para que agentes possam mudar código sem quebrá-lo.</p>
+          </div>
+          <div class="foot-col">
+            <h2>Começar</h2>
+            <a href="/pt-br/start/">Seu primeiro programa</a>
+            <a href="/pt-br/from-typescript/">Para quem vem do TypeScript</a>
+            <a href="/pt-br/teams/">Para times</a>
+            <a href="/playground/">Playground</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md">O tour de cinco minutos</a>
+          </div>
+          <div class="foot-col">
+            <h2>Aprender</h2>
+            <a href="/pt-br/answers/">Respostas</a>
+            <a href="/pt-br/answers/verifiability/">Ler as respostas em ordem</a>
+            <a href="/pt-br/answers/tooling/">Editor e ferramentas para agentes</a>
+            <a href="/pt-br/agents/">Para agentes</a>
+            <a href="/pt-br/mcp/">Servidor MCP</a>
+            <a href="/llms-pages.txt">Páginas em Markdown</a>
+            <a href="/pt-br/design/">Design</a>
+            <a href="/pt-br/pillars/verifiability/">Os quatro pilares</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Especificação da linguagem</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifesto</a>
+          </div>
+          <div class="foot-col">
+            <h2>Evidências</h2>
+            <a href="/pt-br/catches/">O que detecta</a>
+            <a href="/pt-br/evidence/">Como as afirmações são verificadas</a>
+            <a href="/pt-br/hardening/">Hardening</a>
+            <a href="/pt-br/benchmarks/">Benchmarks</a>
+            <a href="/versions/">Versões</a>
+          </div>
+          <div class="foot-col">
+            <h2>Código-fonte</h2>
+            <a href="https://github.com/chadetov/glyph">GitHub</a>
+            <a href="https://github.com/chadetov/glyph/issues">Issues</a>
+            <a href="/pt-br/contribute/">Contribuir</a>
+            <a href="/pt-br/maintainers/">Quem mantém o Glyph</a>
+            <a href="https://github.com/chadetov/glyph/releases">Releases no GitHub</a>
+            <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/pt-br/diary/int-map-keys-and-written-literals/index.segments.json">Editar esta página</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Glyph: TypeScript que seus agentes não conseguem quebrar sem você perceber.</span>
+          <span>&copy; 2026 Glyph &middot; MIT ou Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var names = { auto: "Auto", light: "Claro", dark: "Escuro" };
+        var labels = { auto: "Tema de cores: automático (segue o sistema). Mudar para claro.", light: "Tema de cores: claro. Mudar para escuro.", dark: "Tema de cores: escuro. Mudar para automático." };
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-theme-toggle]");
+        if (!btn) return;
+        function current() {
+          var t = root.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function show(mode) {
+          btn.querySelector(".theme-label").textContent = names[mode];
+          btn.setAttribute("data-mode", mode);
+          btn.setAttribute("aria-label", labels[mode]);
+        }
+        btn.addEventListener("click", function () {
+          var mode = order[(order.indexOf(current()) + 1) % order.length];
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          try {
+            if (mode === "auto") localStorage.removeItem("glyph-theme");
+            else localStorage.setItem("glyph-theme", mode);
+          } catch (e) {}
+          show(mode);
+        });
+        show(current());
+      })();
+    </script>
+    <script>
+      // Translated nav labels vary in length and the bar does not grow, so
+      // when its contents overflow it first shortens the language button to
+      // its short label, then tightens the spacing.
+      (function () {
+        var root = document.documentElement;
+        var panel = document.querySelector(".nav-panel");
+        if (!panel) return;
+        var phone = window.matchMedia("(max-width: 860px)");
+        function over() {
+          return panel.scrollWidth > panel.clientWidth + 1;
+        }
+        function fit() {
+          root.classList.remove("nav-fit-1", "nav-fit-2");
+          if (phone.matches) return;
+          if (over()) root.classList.add("nav-fit-1");
+          if (over()) root.classList.add("nav-fit-2");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+      // The language menu closes on a click or tap outside it, and on Escape,
+      // which returns focus to its button.
+      (function () {
+        var menu = document.querySelector("details.lang-menu");
+        if (!menu) return;
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            var s = menu.querySelector("summary");
+            if (s) s.focus();
+          }
+        });
+      })();
+      // A language picked from the menu or a "Read in English" link is the
+      // reader's choice from then on; the first-visit redirect never overrides it.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[data-lang]");
+        if (!a) return;
+        try {
+          localStorage.setItem("glyph-lang", a.getAttribute("data-lang"));
+          sessionStorage.removeItem("glyph-lang-auto");
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>

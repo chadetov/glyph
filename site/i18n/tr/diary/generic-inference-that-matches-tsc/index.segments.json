@@ -1,0 +1,392 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/generic-inference-that-matches-tsc/index.html",
+  "locale": "tr",
+  "source_hash": "d7fc4937df84de61",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "How Glyph's generic inference came to match tsc · Glyph",
+      "tr": "Glyph'in generic çıkarımı nasıl tsc ile eşleşti · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Glyph bound a type parameter from its first candidate, so it refused generic calls tsc accepts. How it moved to tsc's rule, and the two refusals it kept.",
+      "tr": "Glyph bir tip parametresini ilk adaydan bağlıyordu, bu yüzden tsc'nin kabul ettiği generic çağrıları reddetti. tsc'nin kuralına geçişi ve kalan iki ret."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Buradan sonra nereye"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Önerilen"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Glyph'i kurun ve bir program çalıştırın"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "Buradan başlayın"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "Günlükten daha fazlası"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "Her tasarım kararı için bir yazı, en yenisi önce."
+    },
+    {
+      "id": "ns./releases/0.1.231/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.231 release notes",
+      "tr": "0.1.231 sürüm notları"
+    },
+    {
+      "id": "ns./releases/0.1.231/.desc",
+      "kind": "ns.desc",
+      "en": "The Nullable slot, the two refusals that stayed, and the breaking-change list.",
+      "tr": "Nullable yuvası, kalan iki ret ve breaking değişiklik listesi."
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "Günlük &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-7d600a3b",
+      "kind": "html",
+      "en": "How Glyph's generic inference came to match <code>tsc</code>",
+      "tr": "Glyph'in generic çıkarımı nasıl <code>tsc</code> ile eşleşti"
+    },
+    {
+      "id": "h-28ecc5a3",
+      "kind": "html",
+      "en": "When a generic call gives a type parameter several candidates, TypeScript looks for the type they all fit. Glyph used to take the first one and judge the rest against it. So Glyph refused calls that <code>tsc</code> accepts. 0.1.230 moved Glyph to <code>tsc</code>'s rule, and 0.1.231 extended it to <code>Nullable&lt;T&gt;</code> parameters. This post covers how we measured the gap, two refusals we kept on purpose, and the test we used to decide whether a new refusal was a new rule.",
+      "tr": "Bir generic çağrı bir tip parametresine birkaç aday verdiğinde TypeScript hepsinin uyduğu tipi arar. Glyph eskiden ilk adayı alıp diğerlerini ona göre değerlendiriyordu. Bu yüzden Glyph, <code>tsc</code>'nin kabul ettiği çağrıları reddediyordu. 0.1.230 Glyph'i <code>tsc</code>'nin kuralına taşıdı. 0.1.231 bu kuralı <code>Nullable&lt;T&gt;</code> parametrelerine genişletti. Bu yazı farkı nasıl ölçtüğümüzü, bilerek tuttuğumuz iki reddi ve yeni bir reddin yeni bir kural olup olmadığına karar vermek için kullandığımız testi anlatıyor."
+    },
+    {
+      "id": "h-abfb220b",
+      "kind": "html",
+      "en": "What TypeScript does with two candidates",
+      "tr": "TypeScript iki adayla ne yapar"
+    },
+    {
+      "id": "h-eae6f6de",
+      "kind": "html",
+      "en": "Here is a generic function called with a string literal and an <code>unknown</code>:",
+      "tr": "İşte bir string literal ve bir <code>unknown</code> ile çağrılan bir generic fonksiyon:"
+    },
+    {
+      "id": "h-63690612",
+      "kind": "html",
+      "en": "<code>tsc --strict</code> accepts it. <code>T</code> gets two candidates, <code>\"none\"</code> and <code>unknown</code>. TypeScript picks the one the other is assignable to, which is <code>unknown</code>. The same function in Glyph:",
+      "tr": "<code>tsc --strict</code> bunu kabul eder. <code>T</code> iki aday alır: <code>\"none\"</code> ve <code>unknown</code>. TypeScript, diğerinin kendisine atanabildiği adayı seçer. Bu <code>unknown</code>'dur. Aynı fonksiyon Glyph'te:"
+    },
+    {
+      "id": "h-397f2e85",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.229, glyph check --no-tsc (çıkış 1)"
+    },
+    {
+      "id": "h-05802d54",
+      "kind": "html",
+      "en": "0.1.230, glyph check (exit 0)",
+      "tr": "0.1.230, glyph check (çıkış 0)"
+    },
+    {
+      "id": "h-3ea5f587",
+      "kind": "html",
+      "en": "0.1.229 bound <code>T</code> to <code>\"none\"</code>, because it came first. Then it judged <code>input</code> against <code>\"none\"</code> and refused it.",
+      "tr": "0.1.229 <code>T</code>'yi <code>\"none\"</code>'a bağladı, çünkü önce o geldi. Sonra <code>input</code>'u <code>\"none\"</code>'a göre değerlendirdi ve reddetti."
+    },
+    {
+      "id": "h-93aa9fba",
+      "kind": "html",
+      "en": "Glyph compiles to TypeScript, and a full <code>glyph check</code> runs <code>tsc --strict</code> on the output. But Glyph also checks the program with its own rules first. Those rules are what run in your editor and under <code>glyph check --no-tsc</code>. When they bind a different type than <code>tsc</code>, a correct call gets refused. Every check after the call then judges a type the program does not have.",
+      "tr": "Glyph TypeScript'e derlenir ve tam bir <code>glyph check</code> çıktı üzerinde <code>tsc --strict</code> çalıştırır. Ama Glyph programı önce kendi kurallarıyla da kontrol eder. Editörünüzde ve <code>glyph check --no-tsc</code> altında çalışan bu kurallardır. Bu kurallar <code>tsc</code>'den farklı bir tip bağladığında doğru bir çağrı reddedilir. Çağrıdan sonraki her kontrol de programın sahip olmadığı bir tipi değerlendirir."
+    },
+    {
+      "id": "h-b2233ddc",
+      "kind": "html",
+      "en": "We measure this with a generator. It writes random Glyph programs full of generic calls, runs each one through Glyph's checker and through <code>tsc</code>, and counts the disagreements. A false refusal is a program Glyph refuses and <code>tsc</code> accepts. On one run of 50,000 programs, 0.1.229 had 1,029 of them.",
+      "tr": "Bunu bir üreteçle ölçüyoruz. Üreteç generic çağrılarla dolu rastgele Glyph programları yazar, her birini Glyph'in checker'ından ve <code>tsc</code>'den geçirir ve anlaşmazlıkları sayar. Yanlış ret, Glyph'in reddettiği ve <code>tsc</code>'nin kabul ettiği bir programdır. 50.000 programlık bir çalıştırmada 0.1.229'da bunlardan 1.029 tane vardı."
+    },
+    {
+      "id": "h-1405bb6d",
+      "kind": "html",
+      "en": "Binding from every candidate at once",
+      "tr": "Tüm adaylardan aynı anda bağlamak"
+    },
+    {
+      "id": "h-1aad7140",
+      "kind": "html",
+      "en": "From 0.1.230 a type parameter binds from all of its candidates together. The binding is the leftmost candidate that every other candidate is assignable to. String literals still join into a union of literals, and a <code>string</code> candidate absorbs them. When the arguments have no common type, a callback's parameter type decides. A lambda whose parameter has no written type is typed last, from all the other arguments. That is the order <code>tsc</code> uses, and D55 now says so.",
+      "tr": "0.1.230'dan itibaren bir tip parametresi tüm adaylarından birlikte bağlanır. Bağlanan tip, diğer her adayın atanabildiği en soldaki adaydır. String literal'ler hâlâ literal'lerden oluşan bir union'da birleşir ve bir <code>string</code> adayı onları içine alır. Argümanların ortak bir tipi olmadığında bir callback'in parametre tipi karar verir. Parametresinin tipi yazılmamış bir lambda en son, diğer tüm argümanlardan tiplenir. <code>tsc</code>'nin kullandığı sıra budur ve D55 artık bunu söylüyor."
+    },
+    {
+      "id": "h-aa52a87e",
+      "kind": "html",
+      "en": "There was one place we could not follow <code>tsc</code>. Given two unrelated object literals, <code>tsc</code> binds their union. Glyph has no inferred union of record types. We could have made one up for the binding. We turned that down, because an error message would then name a type you cannot write in Glyph. So Glyph leaves that parameter undecided, and <code>tsc</code> judges the call in a full check. That edge is G746.",
+      "tr": "<code>tsc</code>'yi izleyemediğimiz bir yer vardı. Birbiriyle ilgisiz iki nesne literal'i verildiğinde <code>tsc</code> onların union'ını bağlar. Glyph'te kayıt tiplerinin çıkarılmış bir union'ı yok. Bağlama için bir tane uydurabilirdik. Bunu reddettik, çünkü o zaman bir hata mesajı Glyph'te yazamayacağınız bir tipin adını verirdi. Bu yüzden Glyph o parametreyi belirsiz bırakır ve tam bir kontrolde çağrıyı <code>tsc</code> değerlendirir. Bu sınır G746'dır."
+    },
+    {
+      "id": "h-8526e5af",
+      "kind": "html",
+      "en": "We also learned to run <code>tsc</code> before writing a rule down. Twice during 0.1.230 we wrote a rule from a reading of TypeScript's checker, and <code>tsc</code> 6.0.3 disagreed when we ran the programs. Each time we followed <code>tsc</code>. D92 now cites the version it was measured against.",
+      "tr": "Bir kuralı yazmadan önce <code>tsc</code>'yi çalıştırmayı da öğrendik. 0.1.230 sırasında iki kez TypeScript'in checker'ını okuyarak bir kural yazdık ve programları çalıştırdığımızda <code>tsc</code> 6.0.3 aynı fikirde değildi. Her seferinde <code>tsc</code>'yi izledik. D92 artık ölçüldüğü sürümü belirtiyor."
+    },
+    {
+      "id": "h-6f1bada2",
+      "kind": "html",
+      "en": "False refusals in the 50,000-program run fell from 1,029 to 842. None was new.",
+      "tr": "50.000 programlık çalıştırmadaki yanlış retler 1.029'dan 842'ye düştü. Hiçbiri yeni değildi."
+    },
+    {
+      "id": "h-836837f7",
+      "kind": "html",
+      "en": "The <code>Nullable&lt;T&gt;</code> slot",
+      "tr": "<code>Nullable&lt;T&gt;</code> yuvası"
+    },
+    {
+      "id": "h-ab318620",
+      "kind": "html",
+      "en": "<code>Nullable&lt;T&gt;</code> is Glyph's spelling of <code>T | null</code>. Before 0.1.231, a plain value passed to a <code>Nullable&lt;T&gt;</code> parameter told the checker nothing about <code>T</code>. Another argument decided <code>T</code>, and the plain value was refused against it:",
+      "tr": "<code>Nullable&lt;T&gt;</code>, Glyph'te <code>T | null</code>'ın yazılışıdır. 0.1.231'den önce, bir <code>Nullable&lt;T&gt;</code> parametresine verilen düz bir değer checker'a <code>T</code> hakkında hiçbir şey söylemiyordu. <code>T</code>'ye başka bir argüman karar veriyordu ve düz değer ona göre reddediliyordu:"
+    },
+    {
+      "id": "h-16096e43",
+      "kind": "html",
+      "en": "0.1.230, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230, glyph check --no-tsc (çıkış 1)"
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231, glyph check (çıkış 0)"
+    },
+    {
+      "id": "h-543bf7ef",
+      "kind": "html",
+      "en": "<code>tsc</code> matches <code>null</code> first and infers the rest of the argument to <code>T</code>. From 0.1.231 Glyph does the same: the whole value in a <code>Nullable&lt;T&gt;</code> slot is a candidate for <code>T</code>. Here <code>T</code> is <code>string</code>, and the call passes.",
+      "tr": "<code>tsc</code> önce <code>null</code>'ı eşler ve argümanın geri kalanını <code>T</code>'ye çıkarır. 0.1.231'den itibaren Glyph da aynısını yapar: bir <code>Nullable&lt;T&gt;</code> yuvasındaki değerin tamamı <code>T</code> için bir adaydır. Burada <code>T</code> <code>string</code>'dir ve çağrı geçer."
+    },
+    {
+      "id": "h-747550d8",
+      "kind": "html",
+      "en": "The same slot caused the opposite problem too. When it was the only slot that could bind <code>T</code>, nothing bound it, and Glyph judged nothing at the call. On the 50,000-program run, 0.1.231 took the false refusals from 842 to 322, and the calls Glyph left unbound from 1,107 to 541.",
+      "tr": "Aynı yuva ters bir soruna da yol açtı. <code>T</code>'yi bağlayabilecek tek yuva o olduğunda hiçbir şey onu bağlamıyordu ve Glyph çağrıda hiçbir şey değerlendirmiyordu. 50.000 programlık çalıştırmada 0.1.231 yanlış retleri 842'den 322'ye, Glyph'in bağlamadan bıraktığı çağrıları 1.107'den 541'e indirdi."
+    },
+    {
+      "id": "h-caee2f6d",
+      "kind": "html",
+      "en": "Two refusals we kept",
+      "tr": "Tuttuğumuz iki ret"
+    },
+    {
+      "id": "h-abf2016c",
+      "kind": "html",
+      "en": "Two gaps on the list for 0.1.231 looked like false refusals. Both turned out to be right. The first is G727, a field read through a <code>Nullable</code> whose inner type is undecided:",
+      "tr": "0.1.231 listesindeki iki gap yanlış ret gibi görünüyordu. İkisinin de doğru olduğu ortaya çıktı. İlki G727: iç tipi belirsiz bir <code>Nullable</code> üzerinden okunan bir alan:"
+    },
+    {
+      "id": "h-5f9902cf",
+      "kind": "html",
+      "en": "0.1.230 and 0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230 ve 0.1.231, glyph check --no-tsc (çıkış 1)"
+    },
+    {
+      "id": "h-d06db8aa",
+      "kind": "html",
+      "en": "<code>Loose</code> is an <code>extern_ts(\"any\")</code>, a type Glyph does not look inside. <code>tsc</code> accepts the read, because it treats <code>any | null</code> as <code>any</code>. But <code>g</code> declares that it returns a <code>Nullable</code>, so the value may be null whatever its inner type is. Glyph already refuses the same read on a parameter declared <code>Nullable&lt;Loose&gt;</code>. Dropping the refusal at the call would make the guarantee depend on how the value was reached. So E0235 stays, and <code>g(l, u)?.name ?? \"x\"</code> passes.",
+      "tr": "<code>Loose</code> bir <code>extern_ts(\"any\")</code>, yani Glyph'in içine bakmadığı bir tip. <code>tsc</code> okumayı kabul eder, çünkü <code>any | null</code>'ı <code>any</code> olarak ele alır. Ama <code>g</code> bir <code>Nullable</code> döndürdüğünü bildirir. Bu yüzden değer, iç tipi ne olursa olsun null olabilir. Glyph aynı okumayı <code>Nullable&lt;Loose&gt;</code> olarak bildirilmiş bir parametrede zaten reddediyor. Çağrıdaki reddi kaldırmak, garantiyi değere nasıl ulaşıldığına bağlı kılardı. Bu yüzden E0235 kalıyor ve <code>g(l, u)?.name ?? \"x\"</code> geçiyor."
+    },
+    {
+      "id": "h-5f14fa1d",
+      "kind": "html",
+      "en": "The second is G734, a <code>match</code> with only literal arms over the same kind of value. Glyph compiles a <code>match</code> to a <code>switch</code> whose default throws. No set of string arms covers <code>null</code>, so this one can throw at run time. The refusal was right. Its message was wrong:",
+      "tr": "İkincisi G734: aynı türden bir değer üzerinde yalnızca literal kollara sahip bir <code>match</code>. Glyph bir <code>match</code>'i default'u hata fırlatan bir <code>switch</code>'e derler. Hiçbir string kol kümesi <code>null</code>'ı kapsamaz. Bu yüzden bu kod çalışma zamanında hata fırlatabilir. Ret doğruydu. Mesajı yanlıştı:"
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231, glyph check --no-tsc (çıkış 1)"
+    },
+    {
+      "id": "h-d0c4629a",
+      "kind": "html",
+      "en": "The call is not a <code>string</code>, and hover never said it was. 0.1.231 names the type the value has, and mentions <code>null</code>. The verdict is the same in both releases. An <code>else</code> arm makes it pass.",
+      "tr": "Çağrı bir <code>string</code> değil ve hover hiçbir zaman öyle demedi. 0.1.231 değerin sahip olduğu tipin adını verir ve <code>null</code>'dan bahseder. Karar iki sürümde de aynı. Bir <code>else</code> kolu onu geçirir."
+    },
+    {
+      "id": "h-b28f2bc7",
+      "kind": "html",
+      "en": "A new refusal that was an old one",
+      "tr": "Eski bir ret olan yeni bir ret"
+    },
+    {
+      "id": "h-35a07b1c",
+      "kind": "html",
+      "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
+      "tr": "<code>Nullable&lt;T&gt;</code> yuvasını bağlamak, eskiden geçen birkaç programı başarısız yaptı. Bu program 0.1.230 altında tam bir kontrolden geçer ve <code>tsc</code> onu kabul eder:"
+    },
+    {
+      "id": "h-0c9d6461",
+      "kind": "html",
+      "en": "Our rule is that a new refusal <code>tsc</code> does not make stops a release. This looked like one. Before deciding, we asked a narrower question: is this a new rule, or an old gap reached by a new path?",
+      "tr": "Kuralımız şu: <code>tsc</code>'nin yapmadığı yeni bir ret bir sürümü durdurur. Bu öyle bir ret gibi görünüyordu. Karar vermeden önce daha dar bir soru sorduk: bu yeni bir kural mı, yoksa yeni bir yoldan ulaşılan eski bir gap mi?"
+    },
+    {
+      "id": "h-c41b5920",
+      "kind": "html",
+      "en": "The test is mechanical. Rewrite the changed construct in the spelling the previous release already handled. Here that means writing <code>Nullable&lt;T&gt;</code> as plain <code>T</code>:",
+      "tr": "Test mekaniktir. Değişen yapıyı, önceki sürümün zaten ele aldığı yazılışla yeniden yazın. Burada bu, <code>Nullable&lt;T&gt;</code>'yi düz <code>T</code> olarak yazmak demek:"
+    },
+    {
+      "id": "h-016c098c",
+      "kind": "html",
+      "en": "box.glyph, the twin: one line changed",
+      "tr": "box.glyph, ikizi: bir satır değişti"
+    },
+    {
+      "id": "h-8a4542da",
+      "kind": "html",
+      "en": "0.1.230 on the twin, glyph check --no-tsc (exit 1)",
+      "tr": "İkiz üzerinde 0.1.230, glyph check --no-tsc (çıkış 1)"
+    },
+    {
+      "id": "h-050e4d01",
+      "kind": "html",
+      "en": "Then run the previous release on the twin. 0.1.230 refuses it with the same code, on the same line, with the same message that 0.1.231 gives the original. <code>tsc</code> accepts both spellings. So 0.1.231 adds no refusal rule. It removes a split: before, a <code>Nullable&lt;T&gt;</code> slot bound nothing where a <code>T</code> slot binds. The refusal itself is an old gap, G724. A field of a <code>Box&lt;T&gt;</code> gives no candidate, but it is still judged against what the other slots bind.",
+      "tr": "Sonra önceki sürümü ikiz üzerinde çalıştırın. 0.1.230 onu, 0.1.231'in orijinale verdiği aynı kodla, aynı satırda, aynı mesajla reddeder. <code>tsc</code> iki yazılışı da kabul eder. Yani 0.1.231 hiçbir ret kuralı eklemiyor. Bir ayrımı kaldırıyor: önceden bir <code>Nullable&lt;T&gt;</code> yuvası, bir <code>T</code> yuvasının bağladığı yerde hiçbir şey bağlamıyordu. Reddin kendisi eski bir gap: G724. Bir <code>Box&lt;T&gt;</code>'nin alanı aday vermez, ama yine de diğer yuvaların bağladığı tipe göre değerlendirilir."
+    },
+    {
+      "id": "h-5f18bd86",
+      "kind": "html",
+      "en": "We ran the twin test on every program in the 50,000-program run whose result moved and whose callee has a <code>Nullable</code> slot. That was 1,212 programs. 1,180 matched their twin exactly. The other 32 differ for reasons we checked one by one. In most, the twin also rewrites a <code>-&gt; Nullable&lt;T&gt;</code> return, which changes what the program means. None was a lost guarantee.",
+      "tr": "İkiz testini 50.000 programlık çalıştırmada sonucu değişen ve çağrılan fonksiyonu bir <code>Nullable</code> yuvasına sahip olan her programda çalıştırdık. Bunlar 1.212 programdı. 1.180'i ikiziyle tam olarak eşleşti. Diğer 32'si tek tek kontrol ettiğimiz nedenlerle farklı. Çoğunda ikiz bir <code>-&gt; Nullable&lt;T&gt;</code> dönüşünü de yeniden yazıyor ve bu programın anlamını değiştiriyor. Hiçbiri kaybedilmiş bir garanti değildi."
+    },
+    {
+      "id": "h-12d876f7",
+      "kind": "html",
+      "en": "We had two other options. We could hold the change until G724 was fixed. That would keep 520 false refusals and 566 unjudged calls in place for a release, and G724 is a release of its own. Or we could skip the field when it sits beside a <code>Nullable</code> slot. We turned that down: the <code>T</code>-spelled twin would still be refused, so the verdict would depend on spelling again. It would also drop a refusal <code>tsc</code> makes, at <code>g({ v: n, }, m)</code> with <code>n: number</code>. So 0.1.231 shipped with these programs listed as known instances of G724 and G721. The repair is the type argument <code>tsc</code> infers:",
+      "tr": "İki seçeneğimiz daha vardı. Değişikliği G724 düzelene kadar bekletebilirdik. Bu, bir sürüm boyunca 520 yanlış reddi ve 566 değerlendirilmemiş çağrıyı yerinde tutardı. G724 ise başlı başına bir sürüm. Ya da alan bir <code>Nullable</code> yuvasının yanında durduğunda onu atlayabilirdik. Bunu reddettik: <code>T</code> ile yazılmış ikiz yine reddedilirdi, yani karar yine yazılışa bağlı olurdu. Ayrıca <code>tsc</code>'nin yaptığı bir reddi de düşürürdü: <code>n: number</code> ile <code>g({ v: n, }, m)</code>'de. Bu yüzden 0.1.231 bu programlar G724 ve G721'in bilinen örnekleri olarak listelenmiş hâlde yayımlandı. Onarım, <code>tsc</code>'nin çıkardığı tip argümanıdır:"
+    },
+    {
+      "id": "h-6e3c8492",
+      "kind": "html",
+      "en": "box.glyph, with the type argument written: <code>g&lt;unknown&gt;({ v: u, }, jn(m, \"c\"))</code>",
+      "tr": "box.glyph, tip argümanı yazılmış hâlde: <code>g&lt;unknown&gt;({ v: u, }, jn(m, \"c\"))</code>"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "Bedeli"
+    },
+    {
+      "id": "h-f96c5031",
+      "kind": "html",
+      "en": "0.1.230 is marked Breaking under <code>check --no-tsc</code> only. A binding that now matches <code>tsc</code>'s can expose an error <code>tsc</code> already reported:",
+      "tr": "0.1.230 yalnızca <code>check --no-tsc</code> altında Breaking olarak işaretli. Artık <code>tsc</code>'ninkiyle eşleşen bir bağlama, <code>tsc</code>'nin zaten bildirdiği bir hatayı ortaya çıkarabilir:"
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229, glyph check --no-tsc (çıkış 0)"
+    },
+    {
+      "id": "h-651d7386",
+      "kind": "html",
+      "en": "Under full <code>check</code>, 0.1.229 already refused it, through <code>tsc</code>:",
+      "tr": "Tam <code>check</code> altında 0.1.229 onu zaten <code>tsc</code> aracılığıyla reddediyordu:"
+    },
+    {
+      "id": "h-932194c3",
+      "kind": "html",
+      "en": "0.1.229, glyph check (exit 1)",
+      "tr": "0.1.229, glyph check (çıkış 1)"
+    },
+    {
+      "id": "h-6d0fb7e6",
+      "kind": "html",
+      "en": "So a build that runs full <code>check</code> had no new failures from 0.1.230.",
+      "tr": "Yani tam <code>check</code> çalıştıran bir build'de 0.1.230'dan gelen yeni bir başarısızlık olmadı."
+    },
+    {
+      "id": "h-4928b0d3",
+      "kind": "html",
+      "en": "0.1.231 is marked Breaking under full <code>check</code> as well, for the family above. <code>box.glyph</code> exits 0 under 0.1.230 and 1 under 0.1.231, in both modes. That family is two programs of the generator's 5,000-program CI run and 17 of the 50,000-program run. Its other new refusals under <code>--no-tsc</code> are ones <code>tsc</code> makes too.",
+      "tr": "0.1.231, yukarıdaki aile için tam <code>check</code> altında da Breaking olarak işaretli. <code>box.glyph</code>, iki modda da 0.1.230 altında 0 ile, 0.1.231 altında 1 ile çıkar. Bu aile, üretecin 5.000 programlık CI çalıştırmasında iki, 50.000 programlık çalıştırmasında 17 program. <code>--no-tsc</code> altındaki diğer yeni retleri <code>tsc</code>'nin de yaptığı retler."
+    },
+    {
+      "id": "h-113e4499",
+      "kind": "html",
+      "en": "For both releases, the 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte, under the old and new versions. All 32 example applications pass under both.",
+      "tr": "İki sürüm için de projenin bu ölçüm için tuttuğu 404 test programı, eski ve yeni sürümler altında aynı çıkış kodlarını ve bayt bayt aynı emit edilen TypeScript'i verir. 32 örnek uygulamanın hepsi ikisi altında da geçer."
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "Hâlâ açık olanlar"
+    },
+    {
+      "id": "h-36e15fa1",
+      "kind": "html",
+      "en": "G724: a <code>Box&lt;T&gt;</code> field gives no candidate. It is the cause of the new refusals above, and it is a release of its own.",
+      "tr": "G724: bir <code>Box&lt;T&gt;</code> alanı aday vermez. Yukarıdaki yeni retlerin nedeni bu ve başlı başına bir sürüm."
+    },
+    {
+      "id": "h-5191ea7e",
+      "kind": "html",
+      "en": "G721: a type parameter nested in the return, as in <code>-&gt; Array&lt;T&gt;</code>, keeps a written literal that <code>tsc</code> widens. So <code>let xs = wrap(\"a\")</code> then <code>mut xs = wrap(\"b\")</code> is refused.",
+      "tr": "G721: dönüş tipinde iç içe geçmiş bir tip parametresi, <code>-&gt; Array&lt;T&gt;</code>'deki gibi, <code>tsc</code>'nin genişlettiği yazılmış bir literal'i korur. Bu yüzden <code>let xs = wrap(\"a\")</code> ve ardından <code>mut xs = wrap(\"b\")</code> reddedilir."
+    },
+    {
+      "id": "h-0df284cb",
+      "kind": "html",
+      "en": "G744: a literal inside an object or array literal is kept while inferring. <code>tsc</code> widens <code>g({ name: \"x\", n: 2, })</code> to <code>{ name: string; n: number }</code>, and Glyph keeps <code>\"x\"</code>.",
+      "tr": "G744: bir nesne ya da array literal'inin içindeki literal, çıkarım sırasında korunur. <code>tsc</code> <code>g({ name: \"x\", n: 2, })</code>'yi <code>{ name: string; n: number }</code>'a genişletir, Glyph ise <code>\"x\"</code>'i korur."
+    },
+    {
+      "id": "h-ed5b0a56",
+      "kind": "html",
+      "en": "G753: the same thing the other way round. A generic call inside a literal keeps its string literal result, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused.",
+      "tr": "G753: aynı şeyin tersi. Bir literal'in içindeki generic çağrı string literal sonucunu korur. Bu yüzden <code>let ys = [id(\"a\"), id(\"b\")]</code> ve ardından bir <code>\"c\"</code> push'u reddedilir."
+    },
+    {
+      "id": "h-76bc34b0",
+      "kind": "html",
+      "en": "Each is a false refusal, and each is in the release roadmap. The rules are D92 (how a type parameter binds) and D55 (the order arguments are typed in) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/inference.md\">inference page</a> shows each rule with a compiled example and <code>tsc</code>'s verdict. The release notes for <a href=\"/releases/0.1.230/\">0.1.230</a> and <a href=\"/releases/0.1.231/\">0.1.231</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "Her biri bir yanlış ret ve her biri sürüm yol haritasında. Kurallar <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spesifikasyonda</a> D92 (bir tip parametresinin nasıl bağlandığı) ve D55'tir (argümanların hangi sırayla tiplendiği). <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/inference.md\">Çıkarım sayfası</a> her kuralı derlenmiş bir örnek ve <code>tsc</code>'nin kararıyla gösterir. <a href=\"/releases/0.1.230/\">0.1.230</a> ve <a href=\"/releases/0.1.231/\">0.1.231</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi."
+    }
+  ]
+}

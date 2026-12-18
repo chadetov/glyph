@@ -1,0 +1,469 @@
+---
+title: Glyph'in generic çıkarımı nasıl tsc ile eşleşti · Glyph
+description: Glyph bir tip parametresini ilk adaydan bağlıyordu, bu yüzden tsc'nin kabul ettiği generic çağrıları reddetti. tsc'nin kuralına geçişi ve kalan iki ret.
+source_hash: d7fc4937df84de61
+next_steps: |
+  Buradan sonra nereye
+  Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
+  /diary/ | file | Günlükten daha fazlası | Her tasarım kararı için bir yazı, en yenisi önce.
+  /releases/0.1.231/ | file | 0.1.231 sürüm notları | Nullable yuvası, kalan iki ret ve breaking değişiklik listesi.
+---
+      <p class="q-eyebrow">Günlük &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Glyph'in generic çıkarımı nasıl <code>tsc</code> ile eşleşti</h1>
+
+      <p class="short-answer">
+        Bir generic çağrı bir tip parametresine birkaç aday verdiğinde TypeScript hepsinin uyduğu tipi arar. Glyph eskiden ilk adayı alıp diğerlerini ona göre değerlendiriyordu. Bu yüzden Glyph, <code>tsc</code>'nin kabul ettiği çağrıları reddediyordu. 0.1.230 Glyph'i <code>tsc</code>'nin kuralına taşıdı. 0.1.231 bu kuralı <code>Nullable&lt;T&gt;</code> parametrelerine genişletti. Bu yazı farkı nasıl ölçtüğümüzü, bilerek tuttuğumuz iki reddi ve yeni bir reddin yeni bir kural olup olmadığına karar vermek için kullandığımız testi anlatıyor.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">TypeScript iki adayla ne yapar</h2>
+        <p>
+          İşte bir string literal ve bir <code>unknown</code> ile çağrılan bir generic fonksiyon:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.ts</span>
+<pre>function pick&lt;T&gt;(a: T, b: T): T {
+  return a;
+}
+
+export function label(input: unknown): unknown {
+  return pick("none", input);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc --strict</code> bunu kabul eder. <code>T</code> iki aday alır: <code>"none"</code> ve <code>unknown</code>. TypeScript, diğerinin kendisine atanabildiği adayı seçer. Bu <code>unknown</code>'dur. Aynı fonksiyon Glyph'te:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.glyph</span>
+<pre>module pick
+
+fn pick&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+pub fn label(input: unknown) -&gt; unknown {
+  return pick("none", input)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `"none"`, found `unknown`
+   ╭─[ pick:8:23 ]
+   │
+ 8 │   return pick("none", input)
+   │                       ──┬──  
+   │                         ╰──── argument type mismatch: expected `"none"`, found `unknown`
+   │ 
+   │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.229 <code>T</code>'yi <code>"none"</code>'a bağladı, çünkü önce o geldi. Sonra <code>input</code>'u <code>"none"</code>'a göre değerlendirdi ve reddetti.
+        </p>
+        <p>
+          Glyph TypeScript'e derlenir ve tam bir <code>glyph check</code> çıktı üzerinde <code>tsc --strict</code> çalıştırır. Ama Glyph programı önce kendi kurallarıyla da kontrol eder. Editörünüzde ve <code>glyph check --no-tsc</code> altında çalışan bu kurallardır. Bu kurallar <code>tsc</code>'den farklı bir tip bağladığında doğru bir çağrı reddedilir. Çağrıdan sonraki her kontrol de programın sahip olmadığı bir tipi değerlendirir.
+        </p>
+        <p>
+          Bunu bir üreteçle ölçüyoruz. Üreteç generic çağrılarla dolu rastgele Glyph programları yazar, her birini Glyph'in checker'ından ve <code>tsc</code>'den geçirir ve anlaşmazlıkları sayar. Yanlış ret, Glyph'in reddettiği ve <code>tsc</code>'nin kabul ettiği bir programdır. 50.000 programlık bir çalıştırmada 0.1.229'da bunlardan 1.029 tane vardı.
+        </p>
+
+        <h2 class="block-label">Tüm adaylardan aynı anda bağlamak</h2>
+        <p>
+          0.1.230'dan itibaren bir tip parametresi tüm adaylarından birlikte bağlanır. Bağlanan tip, diğer her adayın atanabildiği en soldaki adaydır. String literal'ler hâlâ literal'lerden oluşan bir union'da birleşir ve bir <code>string</code> adayı onları içine alır. Argümanların ortak bir tipi olmadığında bir callback'in parametre tipi karar verir. Parametresinin tipi yazılmamış bir lambda en son, diğer tüm argümanlardan tiplenir. <code>tsc</code>'nin kullandığı sıra budur ve D55 artık bunu söylüyor.
+        </p>
+        <p>
+          <code>tsc</code>'yi izleyemediğimiz bir yer vardı. Birbiriyle ilgisiz iki nesne literal'i verildiğinde <code>tsc</code> onların union'ını bağlar. Glyph'te kayıt tiplerinin çıkarılmış bir union'ı yok. Bağlama için bir tane uydurabilirdik. Bunu reddettik, çünkü o zaman bir hata mesajı Glyph'te yazamayacağınız bir tipin adını verirdi. Bu yüzden Glyph o parametreyi belirsiz bırakır ve tam bir kontrolde çağrıyı <code>tsc</code> değerlendirir. Bu sınır G746'dır.
+        </p>
+        <p>
+          Bir kuralı yazmadan önce <code>tsc</code>'yi çalıştırmayı da öğrendik. 0.1.230 sırasında iki kez TypeScript'in checker'ını okuyarak bir kural yazdık ve programları çalıştırdığımızda <code>tsc</code> 6.0.3 aynı fikirde değildi. Her seferinde <code>tsc</code>'yi izledik. D92 artık ölçüldüğü sürümü belirtiyor.
+        </p>
+        <p>
+          50.000 programlık çalıştırmadaki yanlış retler 1.029'dan 842'ye düştü. Hiçbiri yeni değildi.
+        </p>
+
+        <h2 class="block-label"><code>Nullable&lt;T&gt;</code> yuvası</h2>
+        <p>
+          <code>Nullable&lt;T&gt;</code>, Glyph'te <code>T | null</code>'ın yazılışıdır. 0.1.231'den önce, bir <code>Nullable&lt;T&gt;</code> parametresine verilen düz bir değer checker'a <code>T</code> hakkında hiçbir şey söylemiyordu. <code>T</code>'ye başka bir argüman karar veriyordu ve düz değer ona göre reddediliyordu:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">theme.glyph</span>
+<pre>module theme
+
+type Mode = "light" | "dark"
+
+fn or_default&lt;T&gt;(value: Nullable&lt;T&gt;, fallback: T) -&gt; T {
+  return value ?? fallback
+}
+
+pub fn theme(saved: string, fallback: Mode) -&gt; string {
+  return or_default(saved, fallback)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Nullable&lt;Mode&gt;`, found `string`
+    ╭─[ theme:10:21 ]
+    │
+ 10 │   return or_default(saved, fallback)
+    │                     ──┬──  
+    │                       ╰──── argument type mismatch: expected `Nullable&lt;Mode&gt;`, found `string`
+    │ 
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> önce <code>null</code>'ı eşler ve argümanın geri kalanını <code>T</code>'ye çıkarır. 0.1.231'den itibaren Glyph da aynısını yapar: bir <code>Nullable&lt;T&gt;</code> yuvasındaki değerin tamamı <code>T</code> için bir adaydır. Burada <code>T</code> <code>string</code>'dir ve çağrı geçer.
+        </p>
+        <p>
+          Aynı yuva ters bir soruna da yol açtı. <code>T</code>'yi bağlayabilecek tek yuva o olduğunda hiçbir şey onu bağlamıyordu ve Glyph çağrıda hiçbir şey değerlendirmiyordu. 50.000 programlık çalıştırmada 0.1.231 yanlış retleri 842'den 322'ye, Glyph'in bağlamadan bıraktığı çağrıları 1.107'den 541'e indirdi.
+        </p>
+
+        <h2 class="block-label">Tuttuğumuz iki ret</h2>
+        <p>
+          0.1.231 listesindeki iki gap yanlış ret gibi görünüyordu. İkisinin de doğru olduğu ortaya çıktı. İlki G727: iç tipi belirsiz bir <code>Nullable</code> üzerinden okunan bir alan:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">read.glyph</span>
+<pre data-check="expect-error E0235">module read
+
+type Loose = extern_ts("any")
+type User = { name: string, }
+
+fn g&lt;T&gt;(p0: T, p1: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return p1
+}
+
+pub fn call(l: Loose, u: User) -&gt; unknown {
+  return g(l, u).name
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230 ve 0.1.231, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0235] Error: typecheck: `.name` reads through a `Nullable&lt;?&gt;`, which may be null
+    ╭─[ read:11:10 ]
+    │
+ 11 │   return g(l, u).name
+    │          ──────┬─────  
+    │                ╰─────── `.name` reads through a `Nullable&lt;?&gt;`, which may be null
+    │ 
+    │ Help: Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? "none"`), or convert the whole value with `nullable.to_option(n)` and `match` on it.
+    │ 
+    │ Note: `Nullable&lt;T&gt;` is `T | null` (D45), and `?.` over a null value gives JavaScript's `undefined`, which Glyph has no type for. The chain may stand only where the absence is handled on the spot: the left of `??`, or an operand of `==` or `!=`.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0235 (or run `glyph --explain E0235`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>Loose</code> bir <code>extern_ts("any")</code>, yani Glyph'in içine bakmadığı bir tip. <code>tsc</code> okumayı kabul eder, çünkü <code>any | null</code>'ı <code>any</code> olarak ele alır. Ama <code>g</code> bir <code>Nullable</code> döndürdüğünü bildirir. Bu yüzden değer, iç tipi ne olursa olsun null olabilir. Glyph aynı okumayı <code>Nullable&lt;Loose&gt;</code> olarak bildirilmiş bir parametrede zaten reddediyor. Çağrıdaki reddi kaldırmak, garantiyi değere nasıl ulaşıldığına bağlı kılardı. Bu yüzden E0235 kalıyor ve <code>g(l, u)?.name ?? "x"</code> geçiyor.
+        </p>
+        <p>
+          İkincisi G734: aynı türden bir değer üzerinde yalnızca literal kollara sahip bir <code>match</code>. Glyph bir <code>match</code>'i default'u hata fırlatan bir <code>switch</code>'e derler. Hiçbir string kol kümesi <code>null</code>'ı kapsamaz. Bu yüzden bu kod çalışma zamanında hata fırlatabilir. Ret doğruydu. Mesajı yanlıştı:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pickm.glyph</span>
+<pre data-check="expect-error E0218">module pickm
+
+const SEED = "a"
+type Seed = typeof SEED
+
+fn g&lt;T&gt;(p0: T, p1: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return p1
+}
+
+pub fn pick(sd: Seed, s: Nullable&lt;string&gt;) -&gt; number {
+  return match g(sd, s) {
+    "a" =&gt; 1,
+    "b" =&gt; 2,
+    "c" =&gt; 3,
+  }
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `string`: no catch-all for the other values
+    ╭─[ pickm:11:10 ]
+    │
+ 11 │ ╭─▶   return match g(sd, s) {
+    ┆ ┆   
+ 15 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `string`: no catch-all for the other values
+    │     
+    │     Help: Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values
+    ╭─[ pickm:11:10 ]
+    │
+ 11 │ ╭─▶   return match g(sd, s) {
+    ┆ ┆   
+ 15 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values
+    │     
+    │     Help: Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Çağrı bir <code>string</code> değil ve hover hiçbir zaman öyle demedi. 0.1.231 değerin sahip olduğu tipin adını verir ve <code>null</code>'dan bahseder. Karar iki sürümde de aynı. Bir <code>else</code> kolu onu geçirir.
+        </p>
+
+        <h2 class="block-label">Eski bir ret olan yeni bir ret</h2>
+        <p>
+          <code>Nullable&lt;T&gt;</code> yuvasını bağlamak, eskiden geçen birkaç programı başarısız yaptı. Bu program 0.1.230 altında tam bir kontrolden geçer ve <code>tsc</code> onu kabul eder:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph</span>
+<pre data-check="expect-error E0211">module box
+
+type Mode = "a" | "b"
+type Box&lt;T&gt; = { v: T, }
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -&gt; unknown {
+  let x: unknown = g({ v: u, }, jn(m, "c"))
+  return x
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Mode | "c"`, found `unknown`
+    ╭─[ box:15:27 ]
+    │
+ 15 │   let x: unknown = g({ v: u, }, jn(m, "c"))
+    │                           ┬  
+    │                           ╰── argument type mismatch: expected `Mode | "c"`, found `unknown`
+    │ 
+    │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Kuralımız şu: <code>tsc</code>'nin yapmadığı yeni bir ret bir sürümü durdurur. Bu öyle bir ret gibi görünüyordu. Karar vermeden önce daha dar bir soru sorduk: bu yeni bir kural mı, yoksa yeni bir yoldan ulaşılan eski bir gap mi?
+        </p>
+        <p>
+          Test mekaniktir. Değişen yapıyı, önceki sürümün zaten ele aldığı yazılışla yeniden yazın. Burada bu, <code>Nullable&lt;T&gt;</code>'yi düz <code>T</code> olarak yazmak demek:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph, ikizi: bir satır değişti</span>
+<pre>fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: T) -&gt; T {</pre>
+      </div>
+      <div class="code">
+        <span class="cap">İkiz üzerinde 0.1.230, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Mode | "c"`, found `unknown`
+    ╭─[ box:15:27 ]
+    │
+ 15 │   let x: unknown = g({ v: u, }, jn(m, "c"))
+    │                           ┬  
+    │                           ╰── argument type mismatch: expected `Mode | "c"`, found `unknown`
+    │ 
+    │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Sonra önceki sürümü ikiz üzerinde çalıştırın. 0.1.230 onu, 0.1.231'in orijinale verdiği aynı kodla, aynı satırda, aynı mesajla reddeder. <code>tsc</code> iki yazılışı da kabul eder. Yani 0.1.231 hiçbir ret kuralı eklemiyor. Bir ayrımı kaldırıyor: önceden bir <code>Nullable&lt;T&gt;</code> yuvası, bir <code>T</code> yuvasının bağladığı yerde hiçbir şey bağlamıyordu. Reddin kendisi eski bir gap: G724. Bir <code>Box&lt;T&gt;</code>'nin alanı aday vermez, ama yine de diğer yuvaların bağladığı tipe göre değerlendirilir.
+        </p>
+        <p>
+          İkiz testini 50.000 programlık çalıştırmada sonucu değişen ve çağrılan fonksiyonu bir <code>Nullable</code> yuvasına sahip olan her programda çalıştırdık. Bunlar 1.212 programdı. 1.180'i ikiziyle tam olarak eşleşti. Diğer 32'si tek tek kontrol ettiğimiz nedenlerle farklı. Çoğunda ikiz bir <code>-&gt; Nullable&lt;T&gt;</code> dönüşünü de yeniden yazıyor ve bu programın anlamını değiştiriyor. Hiçbiri kaybedilmiş bir garanti değildi.
+        </p>
+        <p>
+          İki seçeneğimiz daha vardı. Değişikliği G724 düzelene kadar bekletebilirdik. Bu, bir sürüm boyunca 520 yanlış reddi ve 566 değerlendirilmemiş çağrıyı yerinde tutardı. G724 ise başlı başına bir sürüm. Ya da alan bir <code>Nullable</code> yuvasının yanında durduğunda onu atlayabilirdik. Bunu reddettik: <code>T</code> ile yazılmış ikiz yine reddedilirdi, yani karar yine yazılışa bağlı olurdu. Ayrıca <code>tsc</code>'nin yaptığı bir reddi de düşürürdü: <code>n: number</code> ile <code>g({ v: n, }, m)</code>'de. Bu yüzden 0.1.231 bu programlar G724 ve G721'in bilinen örnekleri olarak listelenmiş hâlde yayımlandı. Onarım, <code>tsc</code>'nin çıkardığı tip argümanıdır:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph, tip argümanı yazılmış hâlde: <code>g&lt;unknown&gt;({ v: u, }, jn(m, "c"))</code></span>
+<pre>module box
+
+type Mode = "a" | "b"
+type Box&lt;T&gt; = { v: T, }
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -&gt; unknown {
+  let x: unknown = g&lt;unknown&gt;({ v: u, }, jn(m, "c"))
+  return x
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Bedeli</h2>
+        <p>
+          0.1.230 yalnızca <code>check --no-tsc</code> altında Breaking olarak işaretli. Artık <code>tsc</code>'ninkiyle eşleşen bir bağlama, <code>tsc</code>'nin zaten bildirdiği bir hatayı ortaya çıkarabilir:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+fn both&lt;T&gt;(first: fn(T) -&gt; void, second: fn(T) -&gt; void) -&gt; T {
+  return extern_ts("undefined as never")
+}
+
+pub fn count() -&gt; number {
+  return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `Array&lt;string&gt;`
+   ╭─[ both:8:10 ]
+   │
+ 8 │   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   │          ────────────────────┬────────────────────  
+   │                              ╰────────────────────── type mismatch: expected `number`, found `Array&lt;string&gt;`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Tam <code>check</code> altında 0.1.229 onu zaten <code>tsc</code> aracılığıyla reddediyordu:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.229, glyph check (çıkış 1)</span>
+<pre>[TS2322] Error: tsc: Type 'string[]' is not assignable to type 'number'.
+   ╭─[ both:8:3 ]
+   │
+ 8 │   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   │   ────────────────────────┬───────────────────────  
+   │                           ╰───────────────────────── Type 'string[]' is not assignable to type 'number'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Yani tam <code>check</code> çalıştıran bir build'de 0.1.230'dan gelen yeni bir başarısızlık olmadı.
+        </p>
+        <p>
+          0.1.231, yukarıdaki aile için tam <code>check</code> altında da Breaking olarak işaretli. <code>box.glyph</code>, iki modda da 0.1.230 altında 0 ile, 0.1.231 altında 1 ile çıkar. Bu aile, üretecin 5.000 programlık CI çalıştırmasında iki, 50.000 programlık çalıştırmasında 17 program. <code>--no-tsc</code> altındaki diğer yeni retleri <code>tsc</code>'nin de yaptığı retler.
+        </p>
+        <p>
+          İki sürüm için de projenin bu ölçüm için tuttuğu 404 test programı, eski ve yeni sürümler altında aynı çıkış kodlarını ve bayt bayt aynı emit edilen TypeScript'i verir. 32 örnek uygulamanın hepsi ikisi altında da geçer.
+        </p>
+
+        <h2 class="block-label">Hâlâ açık olanlar</h2>
+        <ul>
+          <li>G724: bir <code>Box&lt;T&gt;</code> alanı aday vermez. Yukarıdaki yeni retlerin nedeni bu ve başlı başına bir sürüm.</li>
+          <li>G721: dönüş tipinde iç içe geçmiş bir tip parametresi, <code>-&gt; Array&lt;T&gt;</code>'deki gibi, <code>tsc</code>'nin genişlettiği yazılmış bir literal'i korur. Bu yüzden <code>let xs = wrap("a")</code> ve ardından <code>mut xs = wrap("b")</code> reddedilir.</li>
+          <li>G744: bir nesne ya da array literal'inin içindeki literal, çıkarım sırasında korunur. <code>tsc</code> <code>g({ name: "x", n: 2, })</code>'yi <code>{ name: string; n: number }</code>'a genişletir, Glyph ise <code>"x"</code>'i korur.</li>
+          <li>G753: aynı şeyin tersi. Bir literal'in içindeki generic çağrı string literal sonucunu korur. Bu yüzden <code>let ys = [id("a"), id("b")]</code> ve ardından bir <code>"c"</code> push'u reddedilir.</li>
+        </ul>
+        <p>
+          Her biri bir yanlış ret ve her biri sürüm yol haritasında. Kurallar <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D92 (bir tip parametresinin nasıl bağlandığı) ve D55'tir (argümanların hangi sırayla tiplendiği). <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">Çıkarım sayfası</a> her kuralı derlenmiş bir örnek ve <code>tsc</code>'nin kararıyla gösterir. <a href="/releases/0.1.230/">0.1.230</a> ve <a href="/releases/0.1.231/">0.1.231</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi.
+        </p>
+      </div>

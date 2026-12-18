@@ -1,0 +1,469 @@
+---
+title: Glyph 的泛型推断如何与 tsc 一致 · Glyph
+description: Glyph 过去用第一个候选来绑定类型参数，所以会拒绝 tsc 接受的泛型调用。本文讲它如何改用 tsc 的规则，以及它保留的两个拒绝。
+source_hash: d7fc4937df84de61
+next_steps: |
+  接下来去哪里
+  推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
+  /diary/ | file | 日志里的更多文章 | 每个设计决策一篇文章，最新的在前。
+  /releases/0.1.231/ | file | 0.1.231 版本说明 | Nullable 位置、保留下来的两个拒绝，以及破坏性变更清单。
+---
+      <p class="q-eyebrow">日志 &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Glyph 的泛型推断如何与 <code>tsc</code> 一致</h1>
+
+      <p class="short-answer">
+        当一个泛型调用给某个类型参数提供了多个候选时，TypeScript 会寻找所有候选都适合的类型。Glyph 过去取第一个候选，再拿其余的候选和它比较。所以 Glyph 会拒绝 <code>tsc</code> 接受的调用。0.1.230 让 Glyph 改用 <code>tsc</code> 的规则，0.1.231 把它扩展到 <code>Nullable&lt;T&gt;</code> 参数。本文讲我们如何测量这个差距，我们有意保留的两个拒绝，以及我们用来判断一个新拒绝是否是新规则的测试。
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">有两个候选时 TypeScript 怎么做</h2>
+        <p>
+          下面是一个用字符串字面量和 <code>unknown</code> 调用的泛型函数：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.ts</span>
+<pre>function pick&lt;T&gt;(a: T, b: T): T {
+  return a;
+}
+
+export function label(input: unknown): unknown {
+  return pick("none", input);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc --strict</code> 接受它。<code>T</code> 有两个候选，<code>"none"</code> 和 <code>unknown</code>。TypeScript 选出另一个候选可以赋值给它的那个，也就是 <code>unknown</code>。同一个函数在 Glyph 中：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.glyph</span>
+<pre>module pick
+
+fn pick&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+pub fn label(input: unknown) -&gt; unknown {
+  return pick("none", input)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `"none"`, found `unknown`
+   ╭─[ pick:8:23 ]
+   │
+ 8 │   return pick("none", input)
+   │                       ──┬──  
+   │                         ╰──── argument type mismatch: expected `"none"`, found `unknown`
+   │ 
+   │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.229 把 <code>T</code> 绑定为 <code>"none"</code>，因为它排在前面。然后它拿 <code>"none"</code> 来判定 <code>input</code>，并拒绝了它。
+        </p>
+        <p>
+          Glyph 编译成 TypeScript，完整的 <code>glyph check</code> 会对输出运行 <code>tsc --strict</code>。但 Glyph 也会先用自己的规则检查程序。在编辑器里和 <code>glyph check --no-tsc</code> 下运行的就是这些规则。当它们绑定的类型和 <code>tsc</code> 不同时，正确的调用会被拒绝。调用之后的每一项检查，判定的都是程序并不具有的类型。
+        </p>
+        <p>
+          我们用一个生成器来测量这一点。它编写充满泛型调用的随机 Glyph 程序，把每个程序分别交给 Glyph 的检查器和 <code>tsc</code>，然后统计不一致的地方。误拒是指 Glyph 拒绝而 <code>tsc</code> 接受的程序。在一次 50,000 个程序的运行中，0.1.229 有 1,029 个误拒。
+        </p>
+
+        <h2 class="block-label">一次从所有候选绑定</h2>
+        <p>
+          从 0.1.230 起，类型参数同时根据它的所有候选来绑定。绑定结果是最左边的、其他每个候选都能赋值给它的候选。字符串字面量仍然合并成字面量的联合类型，<code>string</code> 候选会吸收它们。当参数没有共同类型时，由回调的参数类型决定。参数没有写类型的 lambda 最后确定类型，依据是其他所有参数。这就是 <code>tsc</code> 使用的顺序，现在 D55 也这样写明了。
+        </p>
+        <p>
+          有一个地方我们没法跟随 <code>tsc</code>。给定两个不相关的对象字面量，<code>tsc</code> 会绑定它们的联合类型。Glyph 没有推断出来的记录类型联合。我们本可以为这次绑定造一个出来。我们否决了这个做法，因为那样错误信息会提到一个你在 Glyph 里写不出来的类型。所以 Glyph 让这个参数保持未定，在完整检查中由 <code>tsc</code> 判定这个调用。这个边界是 G746。
+        </p>
+        <p>
+          我们还学会了先运行 <code>tsc</code>，再把规则写下来。在 0.1.230 期间，我们有两次根据对 TypeScript 检查器的阅读写下规则，而实际运行程序时 <code>tsc</code> 6.0.3 给出了不同的结论。两次我们都跟随了 <code>tsc</code>。现在 D92 注明了测量时用的版本。
+        </p>
+        <p>
+          在 50,000 个程序的运行中，误拒从 1,029 个降到 842 个。没有新的误拒。
+        </p>
+
+        <h2 class="block-label"><code>Nullable&lt;T&gt;</code> 位置</h2>
+        <p>
+          <code>Nullable&lt;T&gt;</code> 是 Glyph 对 <code>T | null</code> 的写法。在 0.1.231 之前，传给 <code>Nullable&lt;T&gt;</code> 参数的普通值不会告诉检查器任何关于 <code>T</code> 的信息。<code>T</code> 由另一个参数决定，而这个普通值会因为不符合它而被拒绝：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">theme.glyph</span>
+<pre>module theme
+
+type Mode = "light" | "dark"
+
+fn or_default&lt;T&gt;(value: Nullable&lt;T&gt;, fallback: T) -&gt; T {
+  return value ?? fallback
+}
+
+pub fn theme(saved: string, fallback: Mode) -&gt; string {
+  return or_default(saved, fallback)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Nullable&lt;Mode&gt;`, found `string`
+    ╭─[ theme:10:21 ]
+    │
+ 10 │   return or_default(saved, fallback)
+    │                     ──┬──  
+    │                       ╰──── argument type mismatch: expected `Nullable&lt;Mode&gt;`, found `string`
+    │ 
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> 先匹配 <code>null</code>，再把参数的其余部分推断给 <code>T</code>。从 0.1.231 起 Glyph 也这样做：<code>Nullable&lt;T&gt;</code> 位置上的整个值都是 <code>T</code> 的候选。这里 <code>T</code> 是 <code>string</code>，调用通过。
+        </p>
+        <p>
+          同一个位置还造成了相反的问题。当它是唯一能绑定 <code>T</code> 的位置时，没有任何东西绑定它，Glyph 在这个调用上什么也不判定。在 50,000 个程序的运行中，0.1.231 把误拒从 842 个降到 322 个，把 Glyph 未绑定的调用从 1,107 个降到 541 个。
+        </p>
+
+        <h2 class="block-label">我们保留的两个拒绝</h2>
+        <p>
+          0.1.231 清单上有两个缺口看起来像误拒。结果两个都是对的。第一个是 G727，通过内部类型未定的 <code>Nullable</code> 读取字段：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">read.glyph</span>
+<pre data-check="expect-error E0235">module read
+
+type Loose = extern_ts("any")
+type User = { name: string, }
+
+fn g&lt;T&gt;(p0: T, p1: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return p1
+}
+
+pub fn call(l: Loose, u: User) -&gt; unknown {
+  return g(l, u).name
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230 和 0.1.231，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0235] Error: typecheck: `.name` reads through a `Nullable&lt;?&gt;`, which may be null
+    ╭─[ read:11:10 ]
+    │
+ 11 │   return g(l, u).name
+    │          ──────┬─────  
+    │                ╰─────── `.name` reads through a `Nullable&lt;?&gt;`, which may be null
+    │ 
+    │ Help: Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? "none"`), or convert the whole value with `nullable.to_option(n)` and `match` on it.
+    │ 
+    │ Note: `Nullable&lt;T&gt;` is `T | null` (D45), and `?.` over a null value gives JavaScript's `undefined`, which Glyph has no type for. The chain may stand only where the absence is handled on the spot: the left of `??`, or an operand of `==` or `!=`.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0235 (or run `glyph --explain E0235`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>Loose</code> 是一个 <code>extern_ts("any")</code>，是 Glyph 不查看内部的类型。<code>tsc</code> 接受这次读取，因为它把 <code>any | null</code> 当作 <code>any</code>。但 <code>g</code> 声明它返回 <code>Nullable</code>，所以不管内部类型是什么，这个值都可能是 null。对于声明为 <code>Nullable&lt;Loose&gt;</code> 的参数，Glyph 已经拒绝同样的读取。在调用处去掉这个拒绝，会让保证取决于值是怎么得到的。所以 E0235 保留，<code>g(l, u)?.name ?? "x"</code> 可以通过。
+        </p>
+        <p>
+          第二个是 G734，对同一类值只写了字面量分支的 <code>match</code>。Glyph 把 <code>match</code> 编译成 default 分支会抛出异常的 <code>switch</code>。任何一组字符串分支都覆盖不了 <code>null</code>，所以这段代码可能在运行时抛出异常。拒绝是对的。错的是它的信息：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pickm.glyph</span>
+<pre data-check="expect-error E0218">module pickm
+
+const SEED = "a"
+type Seed = typeof SEED
+
+fn g&lt;T&gt;(p0: T, p1: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return p1
+}
+
+pub fn pick(sd: Seed, s: Nullable&lt;string&gt;) -&gt; number {
+  return match g(sd, s) {
+    "a" =&gt; 1,
+    "b" =&gt; 2,
+    "c" =&gt; 3,
+  }
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `string`: no catch-all for the other values
+    ╭─[ pickm:11:10 ]
+    │
+ 11 │ ╭─▶   return match g(sd, s) {
+    ┆ ┆   
+ 15 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `string`: no catch-all for the other values
+    │     
+    │     Help: Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values
+    ╭─[ pickm:11:10 ]
+    │
+ 11 │ ╭─▶   return match g(sd, s) {
+    ┆ ┆   
+ 15 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values
+    │     
+    │     Help: Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          这个调用不是 <code>string</code>，悬停信息也从没说过它是。0.1.231 写出这个值具有的类型，并提到 <code>null</code>。两个版本的判定相同。加一个 <code>else</code> 分支就能通过。
+        </p>
+
+        <h2 class="block-label">一个其实是旧拒绝的新拒绝</h2>
+        <p>
+          绑定 <code>Nullable&lt;T&gt;</code> 位置后，有少数以前通过的程序失败了。下面这个程序在 0.1.230 下能通过完整检查，<code>tsc</code> 也接受它：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph</span>
+<pre data-check="expect-error E0211">module box
+
+type Mode = "a" | "b"
+type Box&lt;T&gt; = { v: T, }
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -&gt; unknown {
+  let x: unknown = g({ v: u, }, jn(m, "c"))
+  return x
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Mode | "c"`, found `unknown`
+    ╭─[ box:15:27 ]
+    │
+ 15 │   let x: unknown = g({ v: u, }, jn(m, "c"))
+    │                           ┬  
+    │                           ╰── argument type mismatch: expected `Mode | "c"`, found `unknown`
+    │ 
+    │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          我们的规则是：出现 <code>tsc</code> 不会给出的新拒绝，就停止发布。这看起来就是一个。在做决定之前，我们问了一个更窄的问题：这是一条新规则，还是一个旧缺口通过新路径被触发？
+        </p>
+        <p>
+          这个测试是机械的。把改动过的结构改写成上一个版本已经能处理的写法。这里就是把 <code>Nullable&lt;T&gt;</code> 写成普通的 <code>T</code>：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph 的孪生程序：只改了一行</span>
+<pre>fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: T) -&gt; T {</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230 运行孪生程序，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Mode | "c"`, found `unknown`
+    ╭─[ box:15:27 ]
+    │
+ 15 │   let x: unknown = g({ v: u, }, jn(m, "c"))
+    │                           ┬  
+    │                           ╰── argument type mismatch: expected `Mode | "c"`, found `unknown`
+    │ 
+    │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          然后用上一个版本运行孪生程序。0.1.230 拒绝它，用的错误码、行号和信息，都和 0.1.231 对原程序给出的一样。<code>tsc</code> 接受两种写法。所以 0.1.231 没有增加拒绝规则。它消除了一处分裂：以前在 <code>T</code> 位置会绑定的地方，<code>Nullable&lt;T&gt;</code> 位置什么也不绑定。这个拒绝本身是一个旧缺口 G724。<code>Box&lt;T&gt;</code> 的字段不提供候选，但仍然会拿其他位置绑定的结果来判定它。
+        </p>
+        <p>
+          在 50,000 个程序的运行中，凡是结果有变化、被调用函数有 <code>Nullable</code> 位置的程序，我们都做了孪生测试。一共 1,212 个程序。其中 1,180 个和孪生程序完全一致。另外 32 个有差异，我们逐个检查了原因。大多数情况下，孪生程序还改写了 <code>-&gt; Nullable&lt;T&gt;</code> 返回类型，这改变了程序的含义。没有一个是丢失的保证。
+        </p>
+        <p>
+          我们还有两个选项。一是推迟这个改动，直到 G724 修好。那样会让 520 个误拒和 566 个未判定的调用再保留一个版本，而 G724 本身就需要一个版本。二是当字段挨着 <code>Nullable</code> 位置时跳过它。我们否决了这个做法：用 <code>T</code> 写的孪生程序仍会被拒绝，判定又会取决于写法。它还会去掉 <code>tsc</code> 给出的一个拒绝，即 <code>n: number</code> 时的 <code>g({ v: n, }, m)</code>。所以 0.1.231 发布时，把这些程序列为 G724 和 G721 的已知实例。修复方法是写出 <code>tsc</code> 推断的类型参数：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph，写出类型参数：<code>g&lt;unknown&gt;({ v: u, }, jn(m, "c"))</code></span>
+<pre>module box
+
+type Mode = "a" | "b"
+type Box&lt;T&gt; = { v: T, }
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -&gt; unknown {
+  let x: unknown = g&lt;unknown&gt;({ v: u, }, jn(m, "c"))
+  return x
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">代价</h2>
+        <p>
+          0.1.230 只在 <code>check --no-tsc</code> 下标记为 Breaking。绑定结果现在和 <code>tsc</code> 一致，可能会暴露 <code>tsc</code> 已经报告过的错误：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+fn both&lt;T&gt;(first: fn(T) -&gt; void, second: fn(T) -&gt; void) -&gt; T {
+  return extern_ts("undefined as never")
+}
+
+pub fn count() -&gt; number {
+  return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229，glyph check --no-tsc（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `Array&lt;string&gt;`
+   ╭─[ both:8:10 ]
+   │
+ 8 │   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   │          ────────────────────┬────────────────────  
+   │                              ╰────────────────────── type mismatch: expected `number`, found `Array&lt;string&gt;`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          在完整 <code>check</code> 下，0.1.229 已经通过 <code>tsc</code> 拒绝了它：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.229，glyph check（退出码 1）</span>
+<pre>[TS2322] Error: tsc: Type 'string[]' is not assignable to type 'number'.
+   ╭─[ both:8:3 ]
+   │
+ 8 │   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   │   ────────────────────────┬───────────────────────  
+   │                           ╰───────────────────────── Type 'string[]' is not assignable to type 'number'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          所以运行完整 <code>check</code> 的构建，没有因 0.1.230 出现新的失败。
+        </p>
+        <p>
+          因为上面那一类程序，0.1.231 在完整 <code>check</code> 下也标记为 Breaking。<code>box.glyph</code> 在两种模式下，0.1.230 的退出码都是 0，0.1.231 都是 1。这一类程序在生成器 5,000 个程序的 CI 运行中有 2 个，在 50,000 个程序的运行中有 17 个。它在 <code>--no-tsc</code> 下的其他新拒绝，<code>tsc</code> 也会给出。
+        </p>
+        <p>
+          对这两个版本，项目为这项测量保留的 404 个测试程序，在新旧版本下退出码相同，生成的 TypeScript 逐字节一致。32 个示例应用在两个版本下都通过。
+        </p>
+
+        <h2 class="block-label">还没有解决的问题</h2>
+        <ul>
+          <li>G724：<code>Box&lt;T&gt;</code> 的字段不提供候选。它是上面那些新拒绝的原因，本身就需要一个版本。</li>
+          <li>G721：嵌在返回类型里的类型参数，例如 <code>-&gt; Array&lt;T&gt;</code>，会保留 <code>tsc</code> 会放宽的书写字面量。所以先写 <code>let xs = wrap("a")</code>，再写 <code>mut xs = wrap("b")</code>，会被拒绝。</li>
+          <li>G744：推断时，对象字面量或数组字面量里的字面量会被保留。<code>tsc</code> 把 <code>g({ name: "x", n: 2, })</code> 放宽为 <code>{ name: string; n: number }</code>，Glyph 则保留 <code>"x"</code>。</li>
+          <li>G753：同一件事反过来。字面量里的泛型调用会保留字符串字面量结果，所以先写 <code>let ys = [id("a"), id("b")]</code>，再 push 一个 <code>"c"</code>，会被拒绝。</li>
+        </ul>
+        <p>
+          每一个都是误拒，每一个都在版本路线图里。相关规则是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D92（类型参数如何绑定）和 D55（参数确定类型的顺序）。<a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">推断页面</a>给每条规则配了一个编译过的例子和 <code>tsc</code> 的判定。<a href="/releases/0.1.230/">0.1.230</a> 和 <a href="/releases/0.1.231/">0.1.231</a> 的版本说明写明了每个版本的改动。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3。
+        </p>
+      </div>

@@ -1,0 +1,508 @@
+---
+title: Why int is its own type only for map keys and literals · Glyph
+description: TypeScript has no integer type. Why Glyph's checker now keeps int apart from number for map keys and written literals, and why it stops there.
+layout: article
+nav: diary
+date: 2026-12-18
+covers: 0.1.232
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.232/ | file | The 0.1.232 release notes | The two new refusals, the migration steps and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why <code>int</code> is its own type only for map keys and written literals</h1>
+
+      <p class="short-answer">
+        TypeScript has one number type. Glyph has two, <code>number</code> and
+        <code>int</code>, and both compile to TypeScript's <code>number</code>. Until 0.1.232
+        Glyph checked <code>int</code> only at run time, where data enters the program. Since
+        0.1.232 its checker holds <code>int</code> apart from <code>number</code> in two places:
+        map keys, and numbers you write in the source. This post covers the bug that made us do
+        it, the stricter design we turned down, a bug that came back three times during review,
+        and what the change broke.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">An integer type on top of TypeScript</h2>
+        <p>
+          <code>int</code> is in Glyph so that a JSON Schema <code>integer</code> keeps its
+          meaning. It is enforced where data comes in. <code>json.parse&lt;T&gt;</code> and an
+          <code>is</code> check refuse <code>1.5</code> where <code>T</code> says
+          <code>int</code>. In a map keyed by <code>int</code>, they also refuse a key such as
+          <code>"1.5"</code>.
+        </p>
+        <p>
+          The checker did not see any of this. To it, <code>int</code> was another name for
+          <code>number</code>. So a map with <code>int</code> keys could be handed to a function
+          that takes <code>number</code> keys, and that function could write a key the
+          <code>int</code> check refuses:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">levels.glyph</span>
+<pre data-check="expect-error E0211">module levels
+
+import std/io
+import std/json
+
+fn add_bonus(scores: Record&lt;number, int&gt;) -&gt; void {
+  mut scores[1.5] = 7
+}
+
+fn reload(text: string) -&gt; string {
+  return match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; "ok",
+    Err(issues) =&gt; "refused: ${text}",
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let text = "{\"1\":10,\"2\":20}"
+  match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; {
+      add_bonus(scores)
+      io.println(reload(json.stringify(scores)))
+    },
+    Err(issues) =&gt; io.println("bad input"),
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph run (exit 0)</span>
+<pre>refused: {"1":10,"2":20,"1.5":7}</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The map was valid when it was parsed. <code>add_bonus</code> wrote the key
+          <code>1.5</code> into it, and both checks passed. The failure shows up the next time
+          the data is validated, which may be in another process on another day. That was gap
+          G395.
+        </p>
+        <p>
+          The messages had a smaller problem. They printed <code>int</code> as
+          <code>number</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">page.glyph</span>
+<pre data-check="expect-error E0204">module page
+
+fn page_size() -&gt; int {
+  return 20
+}
+
+pub fn header() -&gt; string {
+  let size: string = page_size()
+  return size
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `number`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `number`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `int`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Here that is only odd. With two maps it was useless: a message could say "expected
+          <code>Record&lt;number, number&gt;</code>, found
+          <code>Record&lt;number, number&gt;</code>".
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          Once <code>int</code> has its own identity in the checker, the question is where it
+          may differ from <code>number</code>. We considered three answers.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What the checker refuses</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Keep <code>int</code> a name for <code>number</code></td><td>Nothing new</td><td>The <code>levels.glyph</code> bug stays, and messages keep saying <code>number</code></td></tr>
+              <tr><td>Make <code>int</code> a static proof</td><td>Any <code>number</code> where an <code>int</code> is declared</td><td>Ordinary code is refused, and the proof is false at the edges</td></tr>
+              <tr><td>Strict where the checker is certain</td><td>An <code>int</code>-keyed map against a <code>number</code>-keyed one, and a written number that is not whole</td><td>Two new refusals that <code>tsc</code> does not make</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The static proof is what most people expect from a type called <code>int</code>. We
+          turned it down for two reasons. The first is that the proof would be false. An
+          <code>int</code> times an <code>int</code> can overflow to <code>Infinity</code>, and an
+          <code>int</code> modulo zero is <code>NaN</code>. Neither is a whole number:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">edges.glyph</span>
+<pre>module edges
+
+import std/io
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let big: int = 1e200
+  let zero: int = 0
+  let seven: int = 7
+  io.println("${big * big}")
+  io.println("${seven % zero}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph run (exit 0)</span>
+<pre>Infinity
+NaN</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A checker that promised "this is whole" would be wrong here, so its refusals would be
+          wrong too. The second reason is that it refuses correct code.
+          <code>math.floor</code> and <code>number.parse</code> return <code>number</code>,
+          because <code>NaN</code> and <code>Infinity</code> pass through them. So
+          <code>let n: int = math.floor(items / per_page)</code> would need a conversion Glyph
+          does not have. It passes under 0.1.232, as it did before.
+        </p>
+        <p>
+          So we took the third row. <code>int</code> stays assignable to and from
+          <code>number</code> in every value position: a <code>let</code>, an argument, a return,
+          a field, an array element. It differs in the two places where the checker knows the
+          answer. A map key is one, because the run-time check already enforces it. A literal is
+          the other, because its value is right there in the source. D31 in the spec says this
+          now.
+        </p>
+
+        <h2 class="block-label">What 0.1.232 checks</h2>
+        <p>
+          As a map key, <code>int</code> and <code>number</code> are two different types. The
+          map from <code>levels.glyph</code> can no longer reach <code>add_bonus</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    ╭─[ levels:21:17 ]
+    │
+ 21 │       add_bonus(scores)
+    │                 ───┬──  
+    │                    ╰──── argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    │ 
+    │ Help: Keep the key `int`: declare this position `Record&lt;int, int&gt;`.
+    │ 
+    │ Note: a `Record`'s key type must match exactly. `int` and `number` are different key types, so a `Record` keyed by one is not a `Record` keyed by the other.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Going the other way, from <code>number</code> keys to <code>int</code> keys, the help
+          offers an <code>is Record&lt;int, int&gt;</code> check or a
+          <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Either one runs the same check
+          the data gets at the boundary. An index key such as <code>scores[n]</code> is a value
+          position, so it is accepted.
+        </p>
+        <p>
+          A written number that is not whole is refused where an <code>int</code> is declared:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">retries.glyph</span>
+<pre data-check="expect-error E0204">module retries
+
+pub fn retries() -&gt; int {
+  let limit: int = 2.5
+  return limit
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `int`, found `number`
+   ╭─[ retries:4:20 ]
+   │
+ 4 │   let limit: int = 2.5
+   │                    ─┬─  
+   │                     ╰─── type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `2.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rule goes by value. <code>3.0</code> and <code>1e3</code> are whole, so they
+          pass. A whole number you write, such as <code>3</code>, now has the type
+          <code>int</code>. An unannotated <code>let</code> widens it to <code>number</code>, the
+          way it widens a written string to <code>string</code>. So this still compiles:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widen.glyph</span>
+<pre>module widen
+
+pub fn ratio() -&gt; number {
+  let i = 0
+  mut i = 0.5
+  return i
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">The same bug, three times</h2>
+        <p>
+          The widening rule has a harder half. An integer literal inside an object or array
+          literal must also become a <code>number</code>, because that is what
+          <code>tsc</code> infers there. Each of these lines compiles under 0.1.231, and
+          <code>tsc</code> accepts the emitted code:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn rows() -&gt; number {
+  let r = id({ name: "x", n: 2, })
+  mut r.n = 0.5
+  let a = [{ n: id(1), s: "a", }, { n: id(2), s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return r.n
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The first build of 0.1.232 refused the first pair of lines. The <code>2</code> went
+          through <code>id</code> as an <code>int</code>, and the new literal rule then refused
+          <code>0.5</code>. Before 0.1.232 the kept type printed as
+          <code>number</code> and refused nothing, so the path did no harm.
+        </p>
+        <p>
+          Review found the bug three times. The first fix widened the literal at a
+          <code>let</code> and at an argument. The second review found the same refusal at an
+          unannotated <code>const</code> and through the arms of a <code>match</code>. The third
+          found it in rows of records that differ in a string field, which is the second pair of
+          lines above. It also found it in a <code>match</code> arm written as a block, and in a
+          <code>match</code> inside a literal. Each fix was right for the shapes it named, and
+          each left another path open.
+        </p>
+        <p>
+          So the generator that compares Glyph with <code>tsc</code> got a second population of
+          programs for <code>int</code>. It runs in CI, 5,000 programs per run. 589 of them pass
+          a literal that holds an integer literal to a generic call and then write
+          <code>0.5</code> into the result. The first build refuses all 589, so the first
+          instance would have been caught. The population also builds values in the shapes the
+          third review found, and writes into them.
+        </p>
+        <p>
+          The fix has to keep a declared <code>int</code> strict. Here every row's
+          <code>n</code> comes from a parameter declared <code>int</code>, so the
+          <code>0.5</code> is refused:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">declared.glyph</span>
+<pre data-check="expect-error E0211">module declared
+
+pub fn rows(i: int) -&gt; number {
+  let a = [{ n: i, s: "a", }, { n: i, s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `int`, found `number`
+   ╭─[ declared:5:19 ]
+   │
+ 5 │   mut a.push({ n: 0.5, s: "c", })
+   │                   ─┬─  
+   │                    ╰─── argument type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `0.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          0.1.232 is marked Breaking, under <code>check --no-tsc</code> and under full
+          <code>check</code>. Two kinds of program exit 0 under 0.1.231 and 1 under 0.1.232, in
+          both modes. One passes an <code>int</code>-keyed map where a
+          <code>number</code>-keyed one is declared, or the reverse, as
+          <code>levels.glyph</code> does. The other writes a number that is not whole where an
+          <code>int</code> is declared, as <code>retries.glyph</code> and
+          <code>declared.glyph</code> do. <code>tsc</code> accepts both, so these are Glyph's own
+          rules, and a green build can go red on upgrade.
+        </p>
+        <p>
+          One more change shows only under <code>--no-tsc</code>. A written <code>-3</code> now
+          has a type, so an error <code>tsc</code> already reported about it now appears there
+          too.
+        </p>
+        <p>
+          Outside <code>int</code>, nothing moved. On a run of 50,000 generated programs, no
+          result changed against 0.1.231. The 404 test programs the project keeps for this
+          measurement give the same exit codes and the same emitted TypeScript, byte for byte.
+          The messages of 15 of them change, each one now saying <code>int</code> where the
+          source wrote <code>int</code> or an integer literal. All 32 example applications give
+          the same result and the same emitted code. If a script of yours matches the text
+          "found <code>number</code>", it will see "found <code>int</code>" for an
+          <code>int</code>.
+        </p>
+
+        <h2 class="block-label">What is next</h2>
+        <p>
+          Arithmetic is decided but not built. Glyph's checker does not type the result of
+          <code>*</code> or <code>+</code> yet, so only <code>tsc</code> catches this:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre data-check="expect-error TS2322">module arith
+
+pub fn label(a: int, b: int) -&gt; string {
+  let product = a * b
+  let s: string = product
+  return s
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'number' is not assignable to type 'string'.
+   ╭─[ arith:5:3 ]
+   │
+ 5 │   let s: string = product
+   │   ───────────┬───────────  
+   │              ╰───────────── Type 'number' is not assignable to type 'string'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          From 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> and
+          <code>%</code> on two <code>int</code> operands give an <code>int</code>, and so does a
+          unary <code>-</code>. Division, and any operator with a <code>number</code> operand,
+          gives a <code>number</code>. We settled that table before building 0.1.232, so that
+          the arithmetic release does not reopen it.
+        </p>
+        <ul>
+          <li>G753: a generic call inside a literal keeps a string literal result where
+            <code>tsc</code> widens it, so <code>let ys = [id("a"), id("b")]</code> then a push
+            of <code>"c"</code> is refused. 0.1.232 fixed the integer half of this.</li>
+          <li>G394: an <code>Array&lt;int&gt;</code> and an <code>Array&lt;number&gt;</code>
+            stand for each other both ways, so a <code>1.5</code> can be pushed through the
+            wider alias.</li>
+          <li>No function in Glyph's standard library returns <code>int</code> in the checker
+            yet.</li>
+        </ul>
+        <p>
+          The rules are D31 (<code>int</code>), D30 (map keys) and D92 (how
+          <code>int</code> and <code>number</code> candidates join in a generic call) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          The <a href="/answers/typed-apis/">typed APIs answer</a> covers what the run-time check
+          does with each key type. The <a href="/releases/0.1.232/">0.1.232 release notes</a>
+          list every migration step. Every output above was produced by the published package,
+          with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.
+        </p>
+      </div>

@@ -5,8 +5,24 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/diary/feed.xml" />
   <id>https://glyphlang.io/diary/</id>
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-18T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Why int is its own type only for map keys and literals</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/int-map-keys-and-written-literals/" />
+    <id>https://glyphlang.io/diary/int-map-keys-and-written-literals/</id>
+    <published>2026-12-18T00:00:00Z</published>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary>TypeScript has no integer type. Why Glyph's checker now keeps int apart from number for map keys and written literals, and why it stops there. Covers 0.1.232.</summary>
+  </entry>
+  <entry>
+    <title>How Glyph's generic inference came to match tsc</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/generic-inference-that-matches-tsc/" />
+    <id>https://glyphlang.io/diary/generic-inference-that-matches-tsc/</id>
+    <published>2026-12-18T00:00:00Z</published>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary>Glyph bound a type parameter from its first candidate, so it refused generic calls tsc accepts. How it moved to tsc's rule, and the two refusals it kept. Covers 0.1.230 and 0.1.231.</summary>
+  </entry>
   <entry>
     <title>Why Glyph refuses requested || 3 and a stray 0 in JSX</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />

@@ -586,6 +586,10 @@
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>
+    <loc>https://glyphlang.io/diary/generic-inference-that-matches-tsc/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
     <loc>https://glyphlang.io/diary/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/" />
@@ -598,6 +602,10 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/" />
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/diary/int-map-keys-and-written-literals/</loc>
     <lastmod>2026-12-18</lastmod>
   </url>
   <url>

@@ -133,6 +133,8 @@ leaves this list when its post is published.
 Published 2026-12-06: "Why TypeScript accepts `v["1e+21"]` and rejects
 `v["1e21"]`" (0.1.184, 0.1.199, 0.1.200, 0.1.202; G439, G511, G576, G425, D79).
 
+Published 2026-12-18: "How Glyph's generic inference came to match tsc" (0.1.230, 0.1.231; G725, G726, G736, G737, G680, G738, G745, G727, G734, D92, D55), and "Why int is its own type only for map keys and literals" (0.1.232; G395, G373, G750, G752, D30, D31, D92).
+
 Published 2026-12-12: "Why Glyph refuses
 `requested || 3` and a stray `0` in JSX" (0.1.220, 0.1.223, 0.1.224; G386,
 G442, G431, G678, D99, E0264), and "How Glyph checks React 19, Context and

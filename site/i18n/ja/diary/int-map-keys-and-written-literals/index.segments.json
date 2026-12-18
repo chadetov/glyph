@@ -1,0 +1,410 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/int-map-keys-and-written-literals/index.html",
+  "locale": "ja",
+  "source_hash": "a82fd427fbe01268",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why int is its own type only for map keys and literals · Glyph",
+      "tr": "Glyph で int がマップのキーとリテラルでだけ独立した型である理由 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "TypeScript has no integer type. Why Glyph's checker now keeps int apart from number for map keys and written literals, and why it stops there.",
+      "tr": "TypeScript には整数型がありません。Glyph のチェッカーがマップのキーと書かれたリテラルで int を number と区別するようになった理由と、そこで止めた理由を説明します。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "次に読むもの"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "おすすめ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Glyph をインストールしてプログラムを動かす"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "ここから始める"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日記の他の記事"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "設計判断ごとに 1 本、新しい順。"
+    },
+    {
+      "id": "ns./releases/0.1.232/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.232 release notes",
+      "tr": "0.1.232 のリリースノート"
+    },
+    {
+      "id": "ns./releases/0.1.232/.desc",
+      "kind": "ns.desc",
+      "en": "The two new refusals, the migration steps and the breaking-change measurement.",
+      "tr": "2 つの新しい拒否、移行の手順、破壊的変更の測定。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日記 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-0a74ee64",
+      "kind": "html",
+      "en": "Why <code>int</code> is its own type only for map keys and written literals",
+      "tr": "<code>int</code> がマップのキーと書かれたリテラルでだけ独立した型である理由"
+    },
+    {
+      "id": "h-acb3e916",
+      "kind": "html",
+      "en": "TypeScript has one number type. Glyph has two, <code>number</code> and <code>int</code>, and both compile to TypeScript's <code>number</code>. Until 0.1.232 Glyph checked <code>int</code> only at run time, where data enters the program. Since 0.1.232 its checker holds <code>int</code> apart from <code>number</code> in two places: map keys, and numbers you write in the source. This post covers the bug that made us do it, the stricter design we turned down, a bug that came back three times during review, and what the change broke.",
+      "tr": "TypeScript の数値型は 1 つです。Glyph には <code>number</code> と <code>int</code> の 2 つがあり、どちらも TypeScript の <code>number</code> にコンパイルされます。0.1.232 まで、Glyph は <code>int</code> を実行時にだけチェックしていました。データがプログラムに入る場所です。0.1.232 から、チェッカーは 2 つの場所で <code>int</code> を <code>number</code> と区別します。マップのキーと、ソースに書いた数値です。この記事では、そうするきっかけになったバグ、却下したもっと厳しい設計、レビュー中に 3 回戻ってきたバグ、この変更が壊したものを説明します。"
+    },
+    {
+      "id": "h-31e18cc8",
+      "kind": "html",
+      "en": "An integer type on top of TypeScript",
+      "tr": "TypeScript の上に整数型を置く"
+    },
+    {
+      "id": "h-e3fba47d",
+      "kind": "html",
+      "en": "<code>int</code> is in Glyph so that a JSON Schema <code>integer</code> keeps its meaning. It is enforced where data comes in. <code>json.parse&lt;T&gt;</code> and an <code>is</code> check refuse <code>1.5</code> where <code>T</code> says <code>int</code>. In a map keyed by <code>int</code>, they also refuse a key such as <code>\"1.5\"</code>.",
+      "tr": "Glyph に <code>int</code> があるのは、JSON Schema の <code>integer</code> の意味を保つためです。これはデータが入ってくる場所で強制されます。<code>T</code> が <code>int</code> と言っている場所では、<code>json.parse&lt;T&gt;</code> と <code>is</code> チェックは <code>1.5</code> を拒否します。<code>int</code> をキーにしたマップでは、<code>\"1.5\"</code> のようなキーも拒否します。"
+    },
+    {
+      "id": "h-ae2ea68c",
+      "kind": "html",
+      "en": "The checker did not see any of this. To it, <code>int</code> was another name for <code>number</code>. So a map with <code>int</code> keys could be handed to a function that takes <code>number</code> keys, and that function could write a key the <code>int</code> check refuses:",
+      "tr": "チェッカーにはこれが何も見えていませんでした。チェッカーにとって <code>int</code> は <code>number</code> の別名でした。そのため <code>int</code> キーのマップを、<code>number</code> キーを受け取る関数に渡せました。その関数は、<code>int</code> チェックが拒否するキーを書き込めました。"
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231、glyph check（exit 0）"
+    },
+    {
+      "id": "h-c44dfe14",
+      "kind": "html",
+      "en": "0.1.231, glyph run (exit 0)",
+      "tr": "0.1.231、glyph run（exit 0）"
+    },
+    {
+      "id": "h-72675402",
+      "kind": "html",
+      "en": "The map was valid when it was parsed. <code>add_bonus</code> wrote the key <code>1.5</code> into it, and both checks passed. The failure shows up the next time the data is validated, which may be in another process on another day. That was gap G395.",
+      "tr": "パースした時点では、マップは正しいものでした。<code>add_bonus</code> がそこにキー <code>1.5</code> を書き込み、どちらのチェックも通りました。失敗が表に出るのは、次にデータが検証されるときです。それは別のプロセスで、別の日かもしれません。これがギャップ G395 でした。"
+    },
+    {
+      "id": "h-38f6d68a",
+      "kind": "html",
+      "en": "The messages had a smaller problem. They printed <code>int</code> as <code>number</code>:",
+      "tr": "メッセージには、もっと小さな問題がありました。<code>int</code> を <code>number</code> と表示していました。"
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-f9158c10",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.232、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-1b64bc83",
+      "kind": "html",
+      "en": "Here that is only odd. With two maps it was useless: a message could say \"expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>\".",
+      "tr": "ここでは少し奇妙なだけです。マップが 2 つあると、役に立ちませんでした。メッセージが「expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>」と言うことがありました。"
+    },
+    {
+      "id": "h-f2ab685e",
+      "kind": "html",
+      "en": "The options",
+      "tr": "選択肢"
+    },
+    {
+      "id": "h-ca86f5d6",
+      "kind": "html",
+      "en": "Once <code>int</code> has its own identity in the checker, the question is where it may differ from <code>number</code>. We considered three answers.",
+      "tr": "チェッカーの中で <code>int</code> が独自の型になると、問題は <code>number</code> とどこで違ってよいかです。3 つの答えを検討しました。"
+    },
+    {
+      "id": "h-45aaacba",
+      "kind": "html",
+      "en": "Option",
+      "tr": "選択肢"
+    },
+    {
+      "id": "h-feeb3193",
+      "kind": "html",
+      "en": "What the checker refuses",
+      "tr": "チェッカーが拒否するもの"
+    },
+    {
+      "id": "h-00499529",
+      "kind": "html",
+      "en": "What it costs",
+      "tr": "コスト"
+    },
+    {
+      "id": "h-62d38bd4",
+      "kind": "html",
+      "en": "Keep <code>int</code> a name for <code>number</code>",
+      "tr": "<code>int</code> を <code>number</code> の別名のままにする"
+    },
+    {
+      "id": "h-cb239d61",
+      "kind": "html",
+      "en": "Nothing new",
+      "tr": "新しいものはない"
+    },
+    {
+      "id": "h-eb086f88",
+      "kind": "html",
+      "en": "The <code>levels.glyph</code> bug stays, and messages keep saying <code>number</code>",
+      "tr": "<code>levels.glyph</code> のバグが残り、メッセージは <code>number</code> と言い続ける"
+    },
+    {
+      "id": "h-f6f8d0a7",
+      "kind": "html",
+      "en": "Make <code>int</code> a static proof",
+      "tr": "<code>int</code> を静的な証明にする"
+    },
+    {
+      "id": "h-50b22291",
+      "kind": "html",
+      "en": "Any <code>number</code> where an <code>int</code> is declared",
+      "tr": "<code>int</code> と宣言された場所にあるすべての <code>number</code>"
+    },
+    {
+      "id": "h-5efecf78",
+      "kind": "html",
+      "en": "Ordinary code is refused, and the proof is false at the edges",
+      "tr": "普通のコードが拒否され、端のケースでは証明が成り立たない"
+    },
+    {
+      "id": "h-ad593b92",
+      "kind": "html",
+      "en": "Strict where the checker is certain",
+      "tr": "チェッカーが確実にわかる場所では厳しくする"
+    },
+    {
+      "id": "h-2816619e",
+      "kind": "html",
+      "en": "An <code>int</code>-keyed map against a <code>number</code>-keyed one, and a written number that is not whole",
+      "tr": "<code>number</code> キーのマップに対する <code>int</code> キーのマップと、整数でない書かれた数値"
+    },
+    {
+      "id": "h-d1fc41e0",
+      "kind": "html",
+      "en": "Two new refusals that <code>tsc</code> does not make",
+      "tr": "<code>tsc</code> がしない新しい拒否が 2 つ"
+    },
+    {
+      "id": "h-3caa5632",
+      "kind": "html",
+      "en": "The static proof is what most people expect from a type called <code>int</code>. We turned it down for two reasons. The first is that the proof would be false. An <code>int</code> times an <code>int</code> can overflow to <code>Infinity</code>, and an <code>int</code> modulo zero is <code>NaN</code>. Neither is a whole number:",
+      "tr": "静的な証明は、<code>int</code> という名前の型にたいていの人が期待するものです。2 つの理由で却下しました。1 つ目は、証明が偽になることです。<code>int</code> と <code>int</code> の積は <code>Infinity</code> にオーバーフローすることがあります。<code>int</code> を 0 で割った余りは <code>NaN</code> です。どちらも整数ではありません。"
+    },
+    {
+      "id": "h-be5875c4",
+      "kind": "html",
+      "en": "0.1.232, glyph run (exit 0)",
+      "tr": "0.1.232、glyph run（exit 0）"
+    },
+    {
+      "id": "h-65f79e99",
+      "kind": "html",
+      "en": "A checker that promised \"this is whole\" would be wrong here, so its refusals would be wrong too. The second reason is that it refuses correct code. <code>math.floor</code> and <code>number.parse</code> return <code>number</code>, because <code>NaN</code> and <code>Infinity</code> pass through them. So <code>let n: int = math.floor(items / per_page)</code> would need a conversion Glyph does not have. It passes under 0.1.232, as it did before.",
+      "tr": "「これは整数だ」と約束するチェッカーはここで間違うので、その拒否も間違うことになります。2 つ目の理由は、正しいコードを拒否することです。<code>math.floor</code> と <code>number.parse</code> は <code>number</code> を返します。<code>NaN</code> と <code>Infinity</code> がそのまま通り抜けるからです。そのため <code>let n: int = math.floor(items / per_page)</code> には、Glyph にない変換が必要になります。これは以前と同じく、0.1.232 でも通ります。"
+    },
+    {
+      "id": "h-fc9ff57d",
+      "kind": "html",
+      "en": "So we took the third row. <code>int</code> stays assignable to and from <code>number</code> in every value position: a <code>let</code>, an argument, a return, a field, an array element. It differs in the two places where the checker knows the answer. A map key is one, because the run-time check already enforces it. A literal is the other, because its value is right there in the source. D31 in the spec says this now.",
+      "tr": "そこで 3 行目を選びました。値の位置ではどこでも、<code>int</code> は <code>number</code> との間で、どちらの向きにも代入できるままです。<code>let</code>、引数、戻り値、フィールド、配列の要素です。違いが出るのは、チェッカーが答えを知っている 2 つの場所です。1 つはマップのキーです。実行時のチェックがすでにそれを強制しています。もう 1 つはリテラルです。その値がソースにそのまま書いてあります。今は仕様の D31 にそう書いてあります。"
+    },
+    {
+      "id": "h-93b46532",
+      "kind": "html",
+      "en": "What 0.1.232 checks",
+      "tr": "0.1.232 がチェックするもの"
+    },
+    {
+      "id": "h-ab1f0176",
+      "kind": "html",
+      "en": "As a map key, <code>int</code> and <code>number</code> are two different types. The map from <code>levels.glyph</code> can no longer reach <code>add_bonus</code>:",
+      "tr": "マップのキーとしては、<code>int</code> と <code>number</code> は別の型です。<code>levels.glyph</code> のマップは、もう <code>add_bonus</code> に届きません。"
+    },
+    {
+      "id": "h-280b785d",
+      "kind": "html",
+      "en": "Going the other way, from <code>number</code> keys to <code>int</code> keys, the help offers an <code>is Record&lt;int, int&gt;</code> check or a <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Either one runs the same check the data gets at the boundary. An index key such as <code>scores[n]</code> is a value position, so it is accepted.",
+      "tr": "逆向き、つまり <code>number</code> キーから <code>int</code> キーへは、help が <code>is Record&lt;int, int&gt;</code> チェックか <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code> を勧めます。どちらも、データが境界で受けるのと同じチェックを実行します。<code>scores[n]</code> のようなインデックスのキーは値の位置なので、受け入れられます。"
+    },
+    {
+      "id": "h-21e5a0d4",
+      "kind": "html",
+      "en": "A written number that is not whole is refused where an <code>int</code> is declared:",
+      "tr": "<code>int</code> と宣言された場所では、整数でない書かれた数値は拒否されます。"
+    },
+    {
+      "id": "h-60e90bad",
+      "kind": "html",
+      "en": "The rule goes by value. <code>3.0</code> and <code>1e3</code> are whole, so they pass. A whole number you write, such as <code>3</code>, now has the type <code>int</code>. An unannotated <code>let</code> widens it to <code>number</code>, the way it widens a written string to <code>string</code>. So this still compiles:",
+      "tr": "このルールは値で判断します。<code>3.0</code> と <code>1e3</code> は整数なので通ります。<code>3</code> のように書いた整数は、今は <code>int</code> 型を持ちます。注釈のない <code>let</code> はそれを <code>number</code> に広げます。書いた文字列を <code>string</code> に広げるのと同じです。そのため次のコードは今もコンパイルできます。"
+    },
+    {
+      "id": "h-be1349f2",
+      "kind": "html",
+      "en": "The same bug, three times",
+      "tr": "同じバグが 3 回"
+    },
+    {
+      "id": "h-08e1ebd1",
+      "kind": "html",
+      "en": "The widening rule has a harder half. An integer literal inside an object or array literal must also become a <code>number</code>, because that is what <code>tsc</code> infers there. Each of these lines compiles under 0.1.231, and <code>tsc</code> accepts the emitted code:",
+      "tr": "広げるルールには、もっと難しい半分があります。オブジェクトリテラルや配列リテラルの中の整数リテラルも <code>number</code> にならなければなりません。<code>tsc</code> がそこで推論するのがそれだからです。次の各行は 0.1.231 でコンパイルでき、<code>tsc</code> も出力されたコードを受け入れます。"
+    },
+    {
+      "id": "h-5f17fe6c",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 0)",
+      "tr": "0.1.232、glyph check（exit 0）"
+    },
+    {
+      "id": "h-36ab02d7",
+      "kind": "html",
+      "en": "The first build of 0.1.232 refused the first pair of lines. The <code>2</code> went through <code>id</code> as an <code>int</code>, and the new literal rule then refused <code>0.5</code>. Before 0.1.232 the kept type printed as <code>number</code> and refused nothing, so the path did no harm.",
+      "tr": "0.1.232 の最初のビルドは、最初の 2 行を拒否しました。<code>2</code> が <code>int</code> のまま <code>id</code> を通り、新しいリテラルのルールが <code>0.5</code> を拒否しました。0.1.232 より前は、保たれた型は <code>number</code> と表示され、何も拒否しませんでした。そのため、この経路は害がありませんでした。"
+    },
+    {
+      "id": "h-d3ecb3b4",
+      "kind": "html",
+      "en": "Review found the bug three times. The first fix widened the literal at a <code>let</code> and at an argument. The second review found the same refusal at an unannotated <code>const</code> and through the arms of a <code>match</code>. The third found it in rows of records that differ in a string field, which is the second pair of lines above. It also found it in a <code>match</code> arm written as a block, and in a <code>match</code> inside a literal. Each fix was right for the shapes it named, and each left another path open.",
+      "tr": "レビューはこのバグを 3 回見つけました。最初の修正は、<code>let</code> と引数のところでリテラルを広げました。2 回目のレビューは、注釈のない <code>const</code> と <code>match</code> のアームを通る経路で、同じ拒否を見つけました。3 回目は、文字列フィールドが異なるレコードの行で見つけました。上の 2 組目の行がそれです。<code>match</code> のアームをブロックで書いた場合と、リテラルの中の <code>match</code> でも見つけました。どの修正も、挙げた形については正しいものでした。そしてどの修正も、別の経路を開いたままにしていました。"
+    },
+    {
+      "id": "h-1cea2427",
+      "kind": "html",
+      "en": "So the generator that compares Glyph with <code>tsc</code> got a second population of programs for <code>int</code>. It runs in CI, 5,000 programs per run. 589 of them pass a literal that holds an integer literal to a generic call and then write <code>0.5</code> into the result. The first build refuses all 589, so the first instance would have been caught. The population also builds values in the shapes the third review found, and writes into them.",
+      "tr": "そこで、Glyph と <code>tsc</code> を比べるジェネレータに、<code>int</code> 用のプログラムの 2 つ目の集団を加えました。これは CI で動き、1 回の実行で 5,000 個のプログラムです。そのうち 589 個は、整数リテラルを含むリテラルをジェネリック呼び出しに渡し、その結果に <code>0.5</code> を書き込みます。最初のビルドは 589 個すべてを拒否します。つまり最初の例はこれで捕まったはずです。この集団は、3 回目のレビューが見つけた形の値も作り、そこに書き込みます。"
+    },
+    {
+      "id": "h-07e6fba1",
+      "kind": "html",
+      "en": "The fix has to keep a declared <code>int</code> strict. Here every row's <code>n</code> comes from a parameter declared <code>int</code>, so the <code>0.5</code> is refused:",
+      "tr": "修正では、宣言された <code>int</code> を厳しいまま保つ必要があります。ここでは各行の <code>n</code> が <code>int</code> と宣言されたパラメータから来るので、<code>0.5</code> は拒否されます。"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "コスト"
+    },
+    {
+      "id": "h-a2354f98",
+      "kind": "html",
+      "en": "0.1.232 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. Two kinds of program exit 0 under 0.1.231 and 1 under 0.1.232, in both modes. One passes an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, or the reverse, as <code>levels.glyph</code> does. The other writes a number that is not whole where an <code>int</code> is declared, as <code>retries.glyph</code> and <code>declared.glyph</code> do. <code>tsc</code> accepts both, so these are Glyph's own rules, and a green build can go red on upgrade.",
+      "tr": "0.1.232 は、<code>check --no-tsc</code> でもフルの <code>check</code> でも Breaking と記しています。2 種類のプログラムが、どちらのモードでも 0.1.231 では exit 0、0.1.232 では exit 1 になります。1 つは、<code>levels.glyph</code> のように、<code>number</code> キーのマップが宣言された場所に <code>int</code> キーのマップを渡すもの、またはその逆です。もう 1 つは、<code>retries.glyph</code> や <code>declared.glyph</code> のように、<code>int</code> と宣言された場所に整数でない数値を書くものです。<code>tsc</code> はどちらも受け入れます。つまりこれらは Glyph 独自のルールで、アップグレードで成功していたビルドが失敗することがあります。"
+    },
+    {
+      "id": "h-31314be4",
+      "kind": "html",
+      "en": "One more change shows only under <code>--no-tsc</code>. A written <code>-3</code> now has a type, so an error <code>tsc</code> already reported about it now appears there too.",
+      "tr": "もう 1 つの変更は <code>--no-tsc</code> でだけ見えます。書かれた <code>-3</code> が型を持つようになりました。そのため、<code>tsc</code> がそれについてすでに報告していたエラーが、そこにも出るようになりました。"
+    },
+    {
+      "id": "h-6b78e3e0",
+      "kind": "html",
+      "en": "Outside <code>int</code>, nothing moved. On a run of 50,000 generated programs, no result changed against 0.1.231. The 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte. The messages of 15 of them change, each one now saying <code>int</code> where the source wrote <code>int</code> or an integer literal. All 32 example applications give the same result and the same emitted code. If a script of yours matches the text \"found <code>number</code>\", it will see \"found <code>int</code>\" for an <code>int</code>.",
+      "tr": "<code>int</code> の外では何も変わっていません。生成した 50,000 個のプログラムの実行で、0.1.231 と比べて結果が変わったものはありませんでした。この測定のためにプロジェクトが持つ 404 個のテストプログラムは、exit コードが同じで、出力される TypeScript もバイト単位で同一です。そのうち 15 個はメッセージが変わりました。どれも、ソースが <code>int</code> か整数リテラルを書いた場所で <code>int</code> と言うようになりました。32 個のサンプルアプリケーションはすべて同じ結果になり、出力されるコードも同じです。スクリプトで「found <code>number</code>」というテキストを照合している場合、<code>int</code> については「found <code>int</code>」になります。"
+    },
+    {
+      "id": "h-8cfb34ce",
+      "kind": "html",
+      "en": "What is next",
+      "tr": "次にやること"
+    },
+    {
+      "id": "h-3d99f983",
+      "kind": "html",
+      "en": "Arithmetic is decided but not built. Glyph's checker does not type the result of <code>*</code> or <code>+</code> yet, so only <code>tsc</code> catches this:",
+      "tr": "算術は決まっていますが、まだ作っていません。Glyph のチェッカーはまだ <code>*</code> や <code>+</code> の結果を型付けしません。そのため次の例は <code>tsc</code> だけが捕まえます。"
+    },
+    {
+      "id": "h-c73c5248",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.232、glyph check --no-tsc（exit 0）"
+    },
+    {
+      "id": "h-2dfad1aa",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 1)",
+      "tr": "0.1.232、glyph check（exit 1）"
+    },
+    {
+      "id": "h-a9d5fbe6",
+      "kind": "html",
+      "en": "From 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code> operands give an <code>int</code>, and so does a unary <code>-</code>. Division, and any operator with a <code>number</code> operand, gives a <code>number</code>. We settled that table before building 0.1.232, so that the arithmetic release does not reopen it.",
+      "tr": "0.1.233（G723）からは、2 つの <code>int</code> オペランドに対する <code>+</code>、<code>-</code>、<code>*</code>、<code>%</code> は <code>int</code> になります。単項の <code>-</code> も同じです。除算と、<code>number</code> のオペランドを持つ演算子は <code>number</code> になります。この表は 0.1.232 を作る前に決めました。算術のリリースでこれを蒸し返さないためです。"
+    },
+    {
+      "id": "h-fad627d9",
+      "kind": "html",
+      "en": "G753: a generic call inside a literal keeps a string literal result where <code>tsc</code> widens it, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused. 0.1.232 fixed the integer half of this.",
+      "tr": "G753：リテラルの中のジェネリック呼び出しは、<code>tsc</code> が広げる文字列リテラルの結果を保ちます。そのため <code>let ys = [id(\"a\"), id(\"b\")]</code> の後に <code>\"c\"</code> を push すると拒否されます。この問題の整数の半分は 0.1.232 で直しました。"
+    },
+    {
+      "id": "h-7fe9ce75",
+      "kind": "html",
+      "en": "G394: an <code>Array&lt;int&gt;</code> and an <code>Array&lt;number&gt;</code> stand for each other both ways, so a <code>1.5</code> can be pushed through the wider alias.",
+      "tr": "G394：<code>Array&lt;int&gt;</code> と <code>Array&lt;number&gt;</code> は双方向に互いの代わりになります。そのため広い方の別名を通して <code>1.5</code> を push できます。"
+    },
+    {
+      "id": "h-1ba47cf0",
+      "kind": "html",
+      "en": "No function in Glyph's standard library returns <code>int</code> in the checker yet.",
+      "tr": "Glyph の標準ライブラリには、チェッカー上で <code>int</code> を返す関数がまだありません。"
+    },
+    {
+      "id": "h-fffe7a98",
+      "kind": "html",
+      "en": "The rules are D31 (<code>int</code>), D30 (map keys) and D92 (how <code>int</code> and <code>number</code> candidates join in a generic call) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"/answers/typed-apis/\">typed APIs answer</a> covers what the run-time check does with each key type. The <a href=\"/releases/0.1.232/\">0.1.232 release notes</a> list every migration step. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "ルールは<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">仕様</a>の D31（<code>int</code>）、D30（マップのキー）、D92（ジェネリック呼び出しで <code>int</code> と <code>number</code> の候補がどうまとまるか）です。<a href=\"/answers/typed-apis/\">型付き API の回答</a>は、実行時のチェックが各キー型で何をするかを説明しています。<a href=\"/releases/0.1.232/\">0.1.232 のリリースノート</a>には、移行の手順がすべて載っています。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。"
+    }
+  ]
+}

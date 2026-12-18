@@ -1,0 +1,392 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/generic-inference-that-matches-tsc/index.html",
+  "locale": "ja",
+  "source_hash": "d7fc4937df84de61",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "How Glyph's generic inference came to match tsc · Glyph",
+      "tr": "Glyph のジェネリック推論が tsc と一致するまで · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Glyph bound a type parameter from its first candidate, so it refused generic calls tsc accepts. How it moved to tsc's rule, and the two refusals it kept.",
+      "tr": "Glyph は型パラメータを最初の候補から決めていたので、tsc が受け入れるジェネリック呼び出しを拒否していました。tsc のルールに移った経緯と、残した 2 つの拒否を説明します。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "次に読むもの"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "おすすめ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Glyph をインストールしてプログラムを動かす"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "ここから始める"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日記の他の記事"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "設計判断ごとに 1 本、新しい順。"
+    },
+    {
+      "id": "ns./releases/0.1.231/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.231 release notes",
+      "tr": "0.1.231 のリリースノート"
+    },
+    {
+      "id": "ns./releases/0.1.231/.desc",
+      "kind": "ns.desc",
+      "en": "The Nullable slot, the two refusals that stayed, and the breaking-change list.",
+      "tr": "Nullable のスロット、残った 2 つの拒否、破壊的変更の一覧。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日記 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-7d600a3b",
+      "kind": "html",
+      "en": "How Glyph's generic inference came to match <code>tsc</code>",
+      "tr": "Glyph のジェネリック推論が <code>tsc</code> と一致するまで"
+    },
+    {
+      "id": "h-28ecc5a3",
+      "kind": "html",
+      "en": "When a generic call gives a type parameter several candidates, TypeScript looks for the type they all fit. Glyph used to take the first one and judge the rest against it. So Glyph refused calls that <code>tsc</code> accepts. 0.1.230 moved Glyph to <code>tsc</code>'s rule, and 0.1.231 extended it to <code>Nullable&lt;T&gt;</code> parameters. This post covers how we measured the gap, two refusals we kept on purpose, and the test we used to decide whether a new refusal was a new rule.",
+      "tr": "ジェネリック呼び出しで型パラメータに複数の候補があるとき、TypeScript はすべての候補が当てはまる型を探します。Glyph は以前、最初の候補を取り、残りをそれと照らして判定していました。そのため Glyph は <code>tsc</code> が受け入れる呼び出しを拒否していました。0.1.230 で Glyph は <code>tsc</code> のルールに移り、0.1.231 でそれを <code>Nullable&lt;T&gt;</code> パラメータに広げました。この記事では、差をどう測ったか、意図して残した 2 つの拒否、新しい拒否が新しいルールかどうかを決めるのに使ったテストを説明します。"
+    },
+    {
+      "id": "h-abfb220b",
+      "kind": "html",
+      "en": "What TypeScript does with two candidates",
+      "tr": "候補が 2 つあるとき TypeScript がすること"
+    },
+    {
+      "id": "h-eae6f6de",
+      "kind": "html",
+      "en": "Here is a generic function called with a string literal and an <code>unknown</code>:",
+      "tr": "文字列リテラルと <code>unknown</code> で呼び出すジェネリック関数です。"
+    },
+    {
+      "id": "h-63690612",
+      "kind": "html",
+      "en": "<code>tsc --strict</code> accepts it. <code>T</code> gets two candidates, <code>\"none\"</code> and <code>unknown</code>. TypeScript picks the one the other is assignable to, which is <code>unknown</code>. The same function in Glyph:",
+      "tr": "<code>tsc --strict</code> はこれを受け入れます。<code>T</code> には <code>\"none\"</code> と <code>unknown</code> の 2 つの候補があります。TypeScript は、もう一方を代入できる候補を選びます。それは <code>unknown</code> です。同じ関数を Glyph で書くと次のようになります。"
+    },
+    {
+      "id": "h-397f2e85",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.229、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-05802d54",
+      "kind": "html",
+      "en": "0.1.230, glyph check (exit 0)",
+      "tr": "0.1.230、glyph check（exit 0）"
+    },
+    {
+      "id": "h-3ea5f587",
+      "kind": "html",
+      "en": "0.1.229 bound <code>T</code> to <code>\"none\"</code>, because it came first. Then it judged <code>input</code> against <code>\"none\"</code> and refused it.",
+      "tr": "0.1.229 は、先に来たという理由で <code>T</code> を <code>\"none\"</code> に束縛しました。そのうえで <code>input</code> を <code>\"none\"</code> と照らして判定し、拒否しました。"
+    },
+    {
+      "id": "h-93aa9fba",
+      "kind": "html",
+      "en": "Glyph compiles to TypeScript, and a full <code>glyph check</code> runs <code>tsc --strict</code> on the output. But Glyph also checks the program with its own rules first. Those rules are what run in your editor and under <code>glyph check --no-tsc</code>. When they bind a different type than <code>tsc</code>, a correct call gets refused. Every check after the call then judges a type the program does not have.",
+      "tr": "Glyph は TypeScript にコンパイルされ、フルの <code>glyph check</code> は出力に対して <code>tsc --strict</code> を実行します。しかし Glyph は、その前に自分のルールでもプログラムをチェックします。エディタや <code>glyph check --no-tsc</code> で動くのはこのルールです。このルールが <code>tsc</code> と違う型を束縛すると、正しい呼び出しが拒否されます。その呼び出しより後のチェックも、プログラムが持たない型を判定することになります。"
+    },
+    {
+      "id": "h-b2233ddc",
+      "kind": "html",
+      "en": "We measure this with a generator. It writes random Glyph programs full of generic calls, runs each one through Glyph's checker and through <code>tsc</code>, and counts the disagreements. A false refusal is a program Glyph refuses and <code>tsc</code> accepts. On one run of 50,000 programs, 0.1.229 had 1,029 of them.",
+      "tr": "これはジェネレータで測ります。ジェネレータはジェネリック呼び出しをたくさん含むランダムな Glyph プログラムを書きます。それぞれを Glyph のチェッカーと <code>tsc</code> にかけて、食い違いを数えます。誤った拒否とは、Glyph が拒否し、<code>tsc</code> が受け入れるプログラムです。50,000 個のプログラムでのある実行では、0.1.229 に 1,029 個ありました。"
+    },
+    {
+      "id": "h-1405bb6d",
+      "kind": "html",
+      "en": "Binding from every candidate at once",
+      "tr": "すべての候補から一度に束縛する"
+    },
+    {
+      "id": "h-1aad7140",
+      "kind": "html",
+      "en": "From 0.1.230 a type parameter binds from all of its candidates together. The binding is the leftmost candidate that every other candidate is assignable to. String literals still join into a union of literals, and a <code>string</code> candidate absorbs them. When the arguments have no common type, a callback's parameter type decides. A lambda whose parameter has no written type is typed last, from all the other arguments. That is the order <code>tsc</code> uses, and D55 now says so.",
+      "tr": "0.1.230 からは、型パラメータはすべての候補をまとめて見て束縛されます。束縛されるのは、他のすべての候補を代入できる一番左の候補です。文字列リテラルは引き続きリテラルのユニオンにまとまり、<code>string</code> の候補はそれらを吸収します。引数に共通の型がないときは、コールバックのパラメータの型が決めます。パラメータに型が書かれていないラムダは最後に、他のすべての引数から型付けされます。これは <code>tsc</code> が使う順序で、今は D55 にそう書いてあります。"
+    },
+    {
+      "id": "h-aa52a87e",
+      "kind": "html",
+      "en": "There was one place we could not follow <code>tsc</code>. Given two unrelated object literals, <code>tsc</code> binds their union. Glyph has no inferred union of record types. We could have made one up for the binding. We turned that down, because an error message would then name a type you cannot write in Glyph. So Glyph leaves that parameter undecided, and <code>tsc</code> judges the call in a full check. That edge is G746.",
+      "tr": "<code>tsc</code> に従えない場所が 1 つありました。関係のない 2 つのオブジェクトリテラルが与えられると、<code>tsc</code> はそのユニオンを束縛します。Glyph には推論されたレコード型のユニオンがありません。束縛のためにそれを作ることもできました。それは却下しました。エラーメッセージが Glyph で書けない型を示すことになるからです。そのため Glyph はそのパラメータを未決定のままにし、フルチェックでは <code>tsc</code> が呼び出しを判定します。この限界は G746 です。"
+    },
+    {
+      "id": "h-8526e5af",
+      "kind": "html",
+      "en": "We also learned to run <code>tsc</code> before writing a rule down. Twice during 0.1.230 we wrote a rule from a reading of TypeScript's checker, and <code>tsc</code> 6.0.3 disagreed when we ran the programs. Each time we followed <code>tsc</code>. D92 now cites the version it was measured against.",
+      "tr": "ルールを書く前に <code>tsc</code> を実行することも学びました。0.1.230 の間に 2 回、TypeScript のチェッカーを読んだ理解からルールを書きました。プログラムを実行すると、<code>tsc</code> 6.0.3 は違う判定をしました。どちらのときも <code>tsc</code> に従いました。今の D92 には、測定に使ったバージョンが書いてあります。"
+    },
+    {
+      "id": "h-6f1bada2",
+      "kind": "html",
+      "en": "False refusals in the 50,000-program run fell from 1,029 to 842. None was new.",
+      "tr": "50,000 個のプログラムの実行で、誤った拒否は 1,029 個から 842 個に減りました。新しいものはありませんでした。"
+    },
+    {
+      "id": "h-836837f7",
+      "kind": "html",
+      "en": "The <code>Nullable&lt;T&gt;</code> slot",
+      "tr": "<code>Nullable&lt;T&gt;</code> のスロット"
+    },
+    {
+      "id": "h-ab318620",
+      "kind": "html",
+      "en": "<code>Nullable&lt;T&gt;</code> is Glyph's spelling of <code>T | null</code>. Before 0.1.231, a plain value passed to a <code>Nullable&lt;T&gt;</code> parameter told the checker nothing about <code>T</code>. Another argument decided <code>T</code>, and the plain value was refused against it:",
+      "tr": "<code>Nullable&lt;T&gt;</code> は Glyph での <code>T | null</code> の書き方です。0.1.231 より前は、<code>Nullable&lt;T&gt;</code> パラメータに渡した普通の値は、チェッカーに <code>T</code> について何も伝えませんでした。<code>T</code> は別の引数が決め、普通の値はそれと照らして拒否されました。"
+    },
+    {
+      "id": "h-16096e43",
+      "kind": "html",
+      "en": "0.1.230, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231、glyph check（exit 0）"
+    },
+    {
+      "id": "h-543bf7ef",
+      "kind": "html",
+      "en": "<code>tsc</code> matches <code>null</code> first and infers the rest of the argument to <code>T</code>. From 0.1.231 Glyph does the same: the whole value in a <code>Nullable&lt;T&gt;</code> slot is a candidate for <code>T</code>. Here <code>T</code> is <code>string</code>, and the call passes.",
+      "tr": "<code>tsc</code> はまず <code>null</code> と照合し、引数の残りから <code>T</code> を推論します。0.1.231 からは Glyph も同じことをします。<code>Nullable&lt;T&gt;</code> スロットにある値全体が <code>T</code> の候補になります。ここでは <code>T</code> は <code>string</code> で、呼び出しは通ります。"
+    },
+    {
+      "id": "h-747550d8",
+      "kind": "html",
+      "en": "The same slot caused the opposite problem too. When it was the only slot that could bind <code>T</code>, nothing bound it, and Glyph judged nothing at the call. On the 50,000-program run, 0.1.231 took the false refusals from 842 to 322, and the calls Glyph left unbound from 1,107 to 541.",
+      "tr": "同じスロットは逆の問題も起こしていました。<code>T</code> を束縛できるスロットがそれだけのときは何も束縛せず、Glyph はその呼び出しで何も判定しませんでした。50,000 個のプログラムの実行で、0.1.231 は誤った拒否を 842 個から 322 個に、Glyph が未束縛のまま残した呼び出しを 1,107 個から 541 個に減らしました。"
+    },
+    {
+      "id": "h-caee2f6d",
+      "kind": "html",
+      "en": "Two refusals we kept",
+      "tr": "残した 2 つの拒否"
+    },
+    {
+      "id": "h-abf2016c",
+      "kind": "html",
+      "en": "Two gaps on the list for 0.1.231 looked like false refusals. Both turned out to be right. The first is G727, a field read through a <code>Nullable</code> whose inner type is undecided:",
+      "tr": "0.1.231 の一覧にあった 2 つのギャップは、誤った拒否に見えました。どちらも正しい拒否でした。1 つ目は G727 で、内側の型が未決定の <code>Nullable</code> を通したフィールドの読み取りです。"
+    },
+    {
+      "id": "h-5f9902cf",
+      "kind": "html",
+      "en": "0.1.230 and 0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230 と 0.1.231、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-d06db8aa",
+      "kind": "html",
+      "en": "<code>Loose</code> is an <code>extern_ts(\"any\")</code>, a type Glyph does not look inside. <code>tsc</code> accepts the read, because it treats <code>any | null</code> as <code>any</code>. But <code>g</code> declares that it returns a <code>Nullable</code>, so the value may be null whatever its inner type is. Glyph already refuses the same read on a parameter declared <code>Nullable&lt;Loose&gt;</code>. Dropping the refusal at the call would make the guarantee depend on how the value was reached. So E0235 stays, and <code>g(l, u)?.name ?? \"x\"</code> passes.",
+      "tr": "<code>Loose</code> は <code>extern_ts(\"any\")</code> で、Glyph が中を見ない型です。<code>tsc</code> はこの読み取りを受け入れます。<code>any | null</code> を <code>any</code> として扱うからです。しかし <code>g</code> は <code>Nullable</code> を返すと宣言しているので、内側の型が何であれ、値は null かもしれません。Glyph は、<code>Nullable&lt;Loose&gt;</code> と宣言されたパラメータでの同じ読み取りをすでに拒否しています。呼び出しで拒否をやめると、保証が値へのたどり着き方で変わることになります。そのため E0235 は残り、<code>g(l, u)?.name ?? \"x\"</code> は通ります。"
+    },
+    {
+      "id": "h-5f14fa1d",
+      "kind": "html",
+      "en": "The second is G734, a <code>match</code> with only literal arms over the same kind of value. Glyph compiles a <code>match</code> to a <code>switch</code> whose default throws. No set of string arms covers <code>null</code>, so this one can throw at run time. The refusal was right. Its message was wrong:",
+      "tr": "2 つ目は G734 で、同じ種類の値に対する、リテラルのアームだけの <code>match</code> です。Glyph は <code>match</code> を、default が例外を投げる <code>switch</code> にコンパイルします。文字列のアームをどう並べても <code>null</code> はカバーできないので、これは実行時に例外を投げることがあります。拒否は正しいものでした。メッセージが間違っていました。"
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-d0c4629a",
+      "kind": "html",
+      "en": "The call is not a <code>string</code>, and hover never said it was. 0.1.231 names the type the value has, and mentions <code>null</code>. The verdict is the same in both releases. An <code>else</code> arm makes it pass.",
+      "tr": "この呼び出しは <code>string</code> ではなく、hover もそうは示していませんでした。0.1.231 は値が持つ型を示し、<code>null</code> にも触れます。判定はどちらのリリースでも同じです。<code>else</code> アームを足すと通ります。"
+    },
+    {
+      "id": "h-b28f2bc7",
+      "kind": "html",
+      "en": "A new refusal that was an old one",
+      "tr": "古い拒否だった新しい拒否"
+    },
+    {
+      "id": "h-35a07b1c",
+      "kind": "html",
+      "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
+      "tr": "<code>Nullable&lt;T&gt;</code> スロットを束縛するようにしたことで、以前は通っていたいくつかのプログラムが失敗するようになりました。次のプログラムは 0.1.230 ではフルチェックを通り、<code>tsc</code> も受け入れます。"
+    },
+    {
+      "id": "h-0c9d6461",
+      "kind": "html",
+      "en": "Our rule is that a new refusal <code>tsc</code> does not make stops a release. This looked like one. Before deciding, we asked a narrower question: is this a new rule, or an old gap reached by a new path?",
+      "tr": "私たちのルールでは、<code>tsc</code> がしない新しい拒否はリリースを止めます。これはそれに見えました。決める前に、もっと狭い問いを立てました。これは新しいルールなのか、それとも古いギャップに新しい経路でたどり着いたのか。"
+    },
+    {
+      "id": "h-c41b5920",
+      "kind": "html",
+      "en": "The test is mechanical. Rewrite the changed construct in the spelling the previous release already handled. Here that means writing <code>Nullable&lt;T&gt;</code> as plain <code>T</code>:",
+      "tr": "テストは機械的です。変更した構文を、前のリリースがすでに扱えていた書き方に書き直します。ここでは <code>Nullable&lt;T&gt;</code> を普通の <code>T</code> と書くことです。"
+    },
+    {
+      "id": "h-016c098c",
+      "kind": "html",
+      "en": "box.glyph, the twin: one line changed",
+      "tr": "box.glyph の双子：1 行だけ変更"
+    },
+    {
+      "id": "h-8a4542da",
+      "kind": "html",
+      "en": "0.1.230 on the twin, glyph check --no-tsc (exit 1)",
+      "tr": "双子に対する 0.1.230、glyph check --no-tsc（exit 1）"
+    },
+    {
+      "id": "h-050e4d01",
+      "kind": "html",
+      "en": "Then run the previous release on the twin. 0.1.230 refuses it with the same code, on the same line, with the same message that 0.1.231 gives the original. <code>tsc</code> accepts both spellings. So 0.1.231 adds no refusal rule. It removes a split: before, a <code>Nullable&lt;T&gt;</code> slot bound nothing where a <code>T</code> slot binds. The refusal itself is an old gap, G724. A field of a <code>Box&lt;T&gt;</code> gives no candidate, but it is still judged against what the other slots bind.",
+      "tr": "次に、前のリリースを双子に対して実行します。0.1.230 は、0.1.231 が元のプログラムに出すのと同じコード、同じ行、同じメッセージで双子を拒否します。<code>tsc</code> はどちらの書き方も受け入れます。つまり 0.1.231 は拒否のルールを追加していません。分裂を取り除いています。以前は、<code>T</code> スロットなら束縛する場面で、<code>Nullable&lt;T&gt;</code> スロットは何も束縛しませんでした。拒否そのものは古いギャップ G724 です。<code>Box&lt;T&gt;</code> のフィールドは候補を出しませんが、他のスロットが束縛したものと照らして判定はされます。"
+    },
+    {
+      "id": "h-5f18bd86",
+      "kind": "html",
+      "en": "We ran the twin test on every program in the 50,000-program run whose result moved and whose callee has a <code>Nullable</code> slot. That was 1,212 programs. 1,180 matched their twin exactly. The other 32 differ for reasons we checked one by one. In most, the twin also rewrites a <code>-&gt; Nullable&lt;T&gt;</code> return, which changes what the program means. None was a lost guarantee.",
+      "tr": "50,000 個のプログラムの実行のうち、結果が変わり、呼び出し先に <code>Nullable</code> スロットがあるプログラムすべてに双子テストをかけました。1,212 個でした。1,180 個は双子と完全に一致しました。残りの 32 個は違いがあり、その理由を 1 つずつ確認しました。ほとんどは、双子が <code>-&gt; Nullable&lt;T&gt;</code> の戻り値も書き換えていて、それでプログラムの意味が変わるものでした。失われた保証は 1 つもありませんでした。"
+    },
+    {
+      "id": "h-12d876f7",
+      "kind": "html",
+      "en": "We had two other options. We could hold the change until G724 was fixed. That would keep 520 false refusals and 566 unjudged calls in place for a release, and G724 is a release of its own. Or we could skip the field when it sits beside a <code>Nullable</code> slot. We turned that down: the <code>T</code>-spelled twin would still be refused, so the verdict would depend on spelling again. It would also drop a refusal <code>tsc</code> makes, at <code>g({ v: n, }, m)</code> with <code>n: number</code>. So 0.1.231 shipped with these programs listed as known instances of G724 and G721. The repair is the type argument <code>tsc</code> infers:",
+      "tr": "選択肢は他に 2 つありました。1 つは、G724 が直るまで変更を保留することです。それだと 1 リリースの間、520 個の誤った拒否と 566 個の判定されない呼び出しが残ります。それに G724 はそれだけで 1 リリース分の作業です。もう 1 つは、<code>Nullable</code> スロットの隣にあるフィールドを飛ばすことです。それは却下しました。<code>T</code> で書いた双子は拒否されたままなので、判定がまた書き方に左右されるからです。さらに、<code>n: number</code> のときの <code>g({ v: n, }, m)</code> で <code>tsc</code> がする拒否もなくなります。そのため 0.1.231 は、これらのプログラムを G724 と G721 の既知の例として記録して出荷しました。直し方は、<code>tsc</code> が推論する型引数を書くことです。"
+    },
+    {
+      "id": "h-6e3c8492",
+      "kind": "html",
+      "en": "box.glyph, with the type argument written: <code>g&lt;unknown&gt;({ v: u, }, jn(m, \"c\"))</code>",
+      "tr": "box.glyph（型引数を書いたもの）：<code>g&lt;unknown&gt;({ v: u, }, jn(m, \"c\"))</code>"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "コスト"
+    },
+    {
+      "id": "h-f96c5031",
+      "kind": "html",
+      "en": "0.1.230 is marked Breaking under <code>check --no-tsc</code> only. A binding that now matches <code>tsc</code>'s can expose an error <code>tsc</code> already reported:",
+      "tr": "0.1.230 は <code>check --no-tsc</code> でだけ Breaking と記しています。束縛が <code>tsc</code> と一致するようになると、<code>tsc</code> がすでに報告していたエラーが表に出ることがあります。"
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229、glyph check --no-tsc（exit 0）"
+    },
+    {
+      "id": "h-651d7386",
+      "kind": "html",
+      "en": "Under full <code>check</code>, 0.1.229 already refused it, through <code>tsc</code>:",
+      "tr": "フルの <code>check</code> では、0.1.229 も <code>tsc</code> を通してすでに拒否していました。"
+    },
+    {
+      "id": "h-932194c3",
+      "kind": "html",
+      "en": "0.1.229, glyph check (exit 1)",
+      "tr": "0.1.229、glyph check（exit 1）"
+    },
+    {
+      "id": "h-6d0fb7e6",
+      "kind": "html",
+      "en": "So a build that runs full <code>check</code> had no new failures from 0.1.230.",
+      "tr": "つまり、フルの <code>check</code> を実行するビルドには、0.1.230 による新しい失敗はありませんでした。"
+    },
+    {
+      "id": "h-4928b0d3",
+      "kind": "html",
+      "en": "0.1.231 is marked Breaking under full <code>check</code> as well, for the family above. <code>box.glyph</code> exits 0 under 0.1.230 and 1 under 0.1.231, in both modes. That family is two programs of the generator's 5,000-program CI run and 17 of the 50,000-program run. Its other new refusals under <code>--no-tsc</code> are ones <code>tsc</code> makes too.",
+      "tr": "0.1.231 は、上のファミリーのため、フルの <code>check</code> でも Breaking と記しています。<code>box.glyph</code> はどちらのモードでも、0.1.230 では exit 0、0.1.231 では exit 1 です。このファミリーは、ジェネレータの 5,000 個のプログラムの CI 実行では 2 個、50,000 個のプログラムの実行では 17 個です。<code>--no-tsc</code> でのそれ以外の新しい拒否は、<code>tsc</code> もする拒否です。"
+    },
+    {
+      "id": "h-113e4499",
+      "kind": "html",
+      "en": "For both releases, the 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte, under the old and new versions. All 32 example applications pass under both.",
+      "tr": "どちらのリリースでも、この測定のためにプロジェクトが持つ 404 個のテストプログラムは、旧バージョンと新バージョンで exit コードが同じで、出力される TypeScript もバイト単位で同一です。32 個のサンプルアプリケーションはすべて、どちらでも通ります。"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "まだ残っている課題"
+    },
+    {
+      "id": "h-36e15fa1",
+      "kind": "html",
+      "en": "G724: a <code>Box&lt;T&gt;</code> field gives no candidate. It is the cause of the new refusals above, and it is a release of its own.",
+      "tr": "G724：<code>Box&lt;T&gt;</code> のフィールドは候補を出しません。上の新しい拒否の原因で、それだけで 1 リリース分の作業です。"
+    },
+    {
+      "id": "h-5191ea7e",
+      "kind": "html",
+      "en": "G721: a type parameter nested in the return, as in <code>-&gt; Array&lt;T&gt;</code>, keeps a written literal that <code>tsc</code> widens. So <code>let xs = wrap(\"a\")</code> then <code>mut xs = wrap(\"b\")</code> is refused.",
+      "tr": "G721：<code>-&gt; Array&lt;T&gt;</code> のように戻り値の中に入れ子になった型パラメータは、<code>tsc</code> が広げる書かれたリテラルを保ちます。そのため <code>let xs = wrap(\"a\")</code> の後の <code>mut xs = wrap(\"b\")</code> が拒否されます。"
+    },
+    {
+      "id": "h-0df284cb",
+      "kind": "html",
+      "en": "G744: a literal inside an object or array literal is kept while inferring. <code>tsc</code> widens <code>g({ name: \"x\", n: 2, })</code> to <code>{ name: string; n: number }</code>, and Glyph keeps <code>\"x\"</code>.",
+      "tr": "G744：推論の間、オブジェクトリテラルや配列リテラルの中のリテラルが保たれます。<code>tsc</code> は <code>g({ name: \"x\", n: 2, })</code> を <code>{ name: string; n: number }</code> に広げ、Glyph は <code>\"x\"</code> を保ちます。"
+    },
+    {
+      "id": "h-ed5b0a56",
+      "kind": "html",
+      "en": "G753: the same thing the other way round. A generic call inside a literal keeps its string literal result, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused.",
+      "tr": "G753：同じことの逆向きです。リテラルの中のジェネリック呼び出しは文字列リテラルの結果を保ちます。そのため <code>let ys = [id(\"a\"), id(\"b\")]</code> の後に <code>\"c\"</code> を push すると拒否されます。"
+    },
+    {
+      "id": "h-76bc34b0",
+      "kind": "html",
+      "en": "Each is a false refusal, and each is in the release roadmap. The rules are D92 (how a type parameter binds) and D55 (the order arguments are typed in) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/inference.md\">inference page</a> shows each rule with a compiled example and <code>tsc</code>'s verdict. The release notes for <a href=\"/releases/0.1.230/\">0.1.230</a> and <a href=\"/releases/0.1.231/\">0.1.231</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "どれも誤った拒否で、どれもリリースロードマップに載っています。ルールは<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">仕様</a>の D92（型パラメータの束縛のしかた）と D55（引数が型付けされる順序）です。<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/inference.md\">推論のページ</a>は、各ルールをコンパイルした例と <code>tsc</code> の判定付きで示しています。<a href=\"/releases/0.1.230/\">0.1.230</a> と <a href=\"/releases/0.1.231/\">0.1.231</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。"
+    }
+  ]
+}

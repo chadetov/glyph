@@ -1,0 +1,410 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/int-map-keys-and-written-literals/index.html",
+  "locale": "ru",
+  "source_hash": "a82fd427fbe01268",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why int is its own type only for map keys and literals · Glyph",
+      "tr": "Почему int отдельный тип только для ключей словаря и литералов · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "TypeScript has no integer type. Why Glyph's checker now keeps int apart from number for map keys and written literals, and why it stops there.",
+      "tr": "В TypeScript нет целочисленного типа. Почему проверка Glyph теперь отличает int от number в ключах словаря и записанных литералах и почему только там."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Куда дальше"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Рекомендуем"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Установите Glyph и запустите программу"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "Начать здесь"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "Ещё из дневника"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "По посту на каждое проектное решение, сначала новые."
+    },
+    {
+      "id": "ns./releases/0.1.232/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.232 release notes",
+      "tr": "Заметки к выпуску 0.1.232"
+    },
+    {
+      "id": "ns./releases/0.1.232/.desc",
+      "kind": "ns.desc",
+      "en": "The two new refusals, the migration steps and the breaking-change measurement.",
+      "tr": "Два новых отказа, шаги миграции и измерение ломающих изменений."
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "Дневник &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-0a74ee64",
+      "kind": "html",
+      "en": "Why <code>int</code> is its own type only for map keys and written literals",
+      "tr": "Почему <code>int</code> отдельный тип только для ключей словаря и записанных литералов"
+    },
+    {
+      "id": "h-acb3e916",
+      "kind": "html",
+      "en": "TypeScript has one number type. Glyph has two, <code>number</code> and <code>int</code>, and both compile to TypeScript's <code>number</code>. Until 0.1.232 Glyph checked <code>int</code> only at run time, where data enters the program. Since 0.1.232 its checker holds <code>int</code> apart from <code>number</code> in two places: map keys, and numbers you write in the source. This post covers the bug that made us do it, the stricter design we turned down, a bug that came back three times during review, and what the change broke.",
+      "tr": "В TypeScript один числовой тип. В Glyph их два, <code>number</code> и <code>int</code>, и оба компилируются в <code>number</code> TypeScript. До 0.1.232 Glyph проверял <code>int</code> только во время выполнения, там, где данные входят в программу. С 0.1.232 его проверка отличает <code>int</code> от <code>number</code> в двух местах: в ключах словаря и в числах, которые вы пишете в исходнике. Этот пост о баге, который нас к этому привёл, о более строгом дизайне, от которого мы отказались, о баге, который трижды возвращался во время ревью, и о том, что сломало изменение."
+    },
+    {
+      "id": "h-31e18cc8",
+      "kind": "html",
+      "en": "An integer type on top of TypeScript",
+      "tr": "Целочисленный тип поверх TypeScript"
+    },
+    {
+      "id": "h-e3fba47d",
+      "kind": "html",
+      "en": "<code>int</code> is in Glyph so that a JSON Schema <code>integer</code> keeps its meaning. It is enforced where data comes in. <code>json.parse&lt;T&gt;</code> and an <code>is</code> check refuse <code>1.5</code> where <code>T</code> says <code>int</code>. In a map keyed by <code>int</code>, they also refuse a key such as <code>\"1.5\"</code>.",
+      "tr": "<code>int</code> есть в Glyph, чтобы <code>integer</code> из JSON Schema сохранял свой смысл. Он проверяется там, где входят данные. <code>json.parse&lt;T&gt;</code> и проверка <code>is</code> отклоняют <code>1.5</code>, где <code>T</code> говорит <code>int</code>. В словаре с ключами <code>int</code> они отклоняют и ключ вроде <code>\"1.5\"</code>."
+    },
+    {
+      "id": "h-ae2ea68c",
+      "kind": "html",
+      "en": "The checker did not see any of this. To it, <code>int</code> was another name for <code>number</code>. So a map with <code>int</code> keys could be handed to a function that takes <code>number</code> keys, and that function could write a key the <code>int</code> check refuses:",
+      "tr": "Проверка типов ничего из этого не видела. Для неё <code>int</code> был другим именем <code>number</code>. Поэтому словарь с ключами <code>int</code> можно было передать функции, которая принимает ключи <code>number</code>, и эта функция могла записать ключ, который проверка <code>int</code> отклоняет:"
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231, glyph check (код выхода 0)"
+    },
+    {
+      "id": "h-c44dfe14",
+      "kind": "html",
+      "en": "0.1.231, glyph run (exit 0)",
+      "tr": "0.1.231, glyph run (код выхода 0)"
+    },
+    {
+      "id": "h-72675402",
+      "kind": "html",
+      "en": "The map was valid when it was parsed. <code>add_bonus</code> wrote the key <code>1.5</code> into it, and both checks passed. The failure shows up the next time the data is validated, which may be in another process on another day. That was gap G395.",
+      "tr": "При разборе словарь был корректным. <code>add_bonus</code> записала в него ключ <code>1.5</code>, и обе проверки прошли. Сбой проявится при следующей проверке данных, а она может быть в другом процессе и в другой день. Это была дыра G395."
+    },
+    {
+      "id": "h-38f6d68a",
+      "kind": "html",
+      "en": "The messages had a smaller problem. They printed <code>int</code> as <code>number</code>:",
+      "tr": "У сообщений была проблема поменьше. Они печатали <code>int</code> как <code>number</code>:"
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231, glyph check --no-tsc (код выхода 1)"
+    },
+    {
+      "id": "h-f9158c10",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.232, glyph check --no-tsc (код выхода 1)"
+    },
+    {
+      "id": "h-1b64bc83",
+      "kind": "html",
+      "en": "Here that is only odd. With two maps it was useless: a message could say \"expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>\".",
+      "tr": "Здесь это только странно. С двумя словарями это было бесполезно: сообщение могло сказать «expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>»."
+    },
+    {
+      "id": "h-f2ab685e",
+      "kind": "html",
+      "en": "The options",
+      "tr": "Варианты"
+    },
+    {
+      "id": "h-ca86f5d6",
+      "kind": "html",
+      "en": "Once <code>int</code> has its own identity in the checker, the question is where it may differ from <code>number</code>. We considered three answers.",
+      "tr": "Когда у <code>int</code> появляется своя идентичность в проверке типов, вопрос в том, где он может отличаться от <code>number</code>. Мы рассмотрели три ответа."
+    },
+    {
+      "id": "h-45aaacba",
+      "kind": "html",
+      "en": "Option",
+      "tr": "Вариант"
+    },
+    {
+      "id": "h-feeb3193",
+      "kind": "html",
+      "en": "What the checker refuses",
+      "tr": "Что отклоняет проверка"
+    },
+    {
+      "id": "h-00499529",
+      "kind": "html",
+      "en": "What it costs",
+      "tr": "Чего это стоит"
+    },
+    {
+      "id": "h-62d38bd4",
+      "kind": "html",
+      "en": "Keep <code>int</code> a name for <code>number</code>",
+      "tr": "Оставить <code>int</code> именем для <code>number</code>"
+    },
+    {
+      "id": "h-cb239d61",
+      "kind": "html",
+      "en": "Nothing new",
+      "tr": "Ничего нового"
+    },
+    {
+      "id": "h-eb086f88",
+      "kind": "html",
+      "en": "The <code>levels.glyph</code> bug stays, and messages keep saying <code>number</code>",
+      "tr": "Баг <code>levels.glyph</code> остаётся, а сообщения по-прежнему говорят <code>number</code>"
+    },
+    {
+      "id": "h-f6f8d0a7",
+      "kind": "html",
+      "en": "Make <code>int</code> a static proof",
+      "tr": "Сделать <code>int</code> статическим доказательством"
+    },
+    {
+      "id": "h-50b22291",
+      "kind": "html",
+      "en": "Any <code>number</code> where an <code>int</code> is declared",
+      "tr": "Любой <code>number</code> там, где объявлен <code>int</code>"
+    },
+    {
+      "id": "h-5efecf78",
+      "kind": "html",
+      "en": "Ordinary code is refused, and the proof is false at the edges",
+      "tr": "Обычный код отклоняется, а доказательство неверно на краях"
+    },
+    {
+      "id": "h-ad593b92",
+      "kind": "html",
+      "en": "Strict where the checker is certain",
+      "tr": "Строгость там, где проверка уверена"
+    },
+    {
+      "id": "h-2816619e",
+      "kind": "html",
+      "en": "An <code>int</code>-keyed map against a <code>number</code>-keyed one, and a written number that is not whole",
+      "tr": "Словарь с ключами <code>int</code> против словаря с ключами <code>number</code> и записанное нецелое число"
+    },
+    {
+      "id": "h-d1fc41e0",
+      "kind": "html",
+      "en": "Two new refusals that <code>tsc</code> does not make",
+      "tr": "Два новых отказа, которых не делает <code>tsc</code>"
+    },
+    {
+      "id": "h-3caa5632",
+      "kind": "html",
+      "en": "The static proof is what most people expect from a type called <code>int</code>. We turned it down for two reasons. The first is that the proof would be false. An <code>int</code> times an <code>int</code> can overflow to <code>Infinity</code>, and an <code>int</code> modulo zero is <code>NaN</code>. Neither is a whole number:",
+      "tr": "Статического доказательства большинство и ждёт от типа с именем <code>int</code>. Мы отказались от него по двум причинам. Первая: доказательство было бы ложным. <code>int</code>, умноженный на <code>int</code>, может переполниться до <code>Infinity</code>, а <code>int</code> по модулю ноль даёт <code>NaN</code>. Ни то, ни другое не целое число:"
+    },
+    {
+      "id": "h-be5875c4",
+      "kind": "html",
+      "en": "0.1.232, glyph run (exit 0)",
+      "tr": "0.1.232, glyph run (код выхода 0)"
+    },
+    {
+      "id": "h-65f79e99",
+      "kind": "html",
+      "en": "A checker that promised \"this is whole\" would be wrong here, so its refusals would be wrong too. The second reason is that it refuses correct code. <code>math.floor</code> and <code>number.parse</code> return <code>number</code>, because <code>NaN</code> and <code>Infinity</code> pass through them. So <code>let n: int = math.floor(items / per_page)</code> would need a conversion Glyph does not have. It passes under 0.1.232, as it did before.",
+      "tr": "Проверка, которая обещает «это целое», здесь ошиблась бы, поэтому ошибались бы и её отказы. Вторая причина: она отклоняет правильный код. <code>math.floor</code> и <code>number.parse</code> возвращают <code>number</code>, потому что <code>NaN</code> и <code>Infinity</code> проходят через них. Поэтому <code>let n: int = math.floor(items / per_page)</code> потребовал бы преобразования, которого в Glyph нет. В 0.1.232 он проходит, как и раньше."
+    },
+    {
+      "id": "h-fc9ff57d",
+      "kind": "html",
+      "en": "So we took the third row. <code>int</code> stays assignable to and from <code>number</code> in every value position: a <code>let</code>, an argument, a return, a field, an array element. It differs in the two places where the checker knows the answer. A map key is one, because the run-time check already enforces it. A literal is the other, because its value is right there in the source. D31 in the spec says this now.",
+      "tr": "Поэтому мы выбрали третью строку. <code>int</code> по-прежнему присваивается <code>number</code> в обе стороны в любой позиции значения: в <code>let</code>, аргументе, возврате, поле, элементе массива. Он отличается в двух местах, где проверка знает ответ. Первое это ключ словаря, потому что проверка во время выполнения его уже обеспечивает. Второе это литерал, потому что его значение прямо в исходнике. Теперь это фиксирует D31 в спецификации."
+    },
+    {
+      "id": "h-93b46532",
+      "kind": "html",
+      "en": "What 0.1.232 checks",
+      "tr": "Что проверяет 0.1.232"
+    },
+    {
+      "id": "h-ab1f0176",
+      "kind": "html",
+      "en": "As a map key, <code>int</code> and <code>number</code> are two different types. The map from <code>levels.glyph</code> can no longer reach <code>add_bonus</code>:",
+      "tr": "В ключе словаря <code>int</code> и <code>number</code> это два разных типа. Словарь из <code>levels.glyph</code> больше не может попасть в <code>add_bonus</code>:"
+    },
+    {
+      "id": "h-280b785d",
+      "kind": "html",
+      "en": "Going the other way, from <code>number</code> keys to <code>int</code> keys, the help offers an <code>is Record&lt;int, int&gt;</code> check or a <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Either one runs the same check the data gets at the boundary. An index key such as <code>scores[n]</code> is a value position, so it is accepted.",
+      "tr": "В обратную сторону, от ключей <code>number</code> к ключам <code>int</code>, подсказка предлагает проверку <code>is Record&lt;int, int&gt;</code> или <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Любая из них выполняет ту же проверку, которую данные проходят на границе. Ключ индекса вроде <code>scores[n]</code> это позиция значения, поэтому он принимается."
+    },
+    {
+      "id": "h-21e5a0d4",
+      "kind": "html",
+      "en": "A written number that is not whole is refused where an <code>int</code> is declared:",
+      "tr": "Записанное нецелое число отклоняется там, где объявлен <code>int</code>:"
+    },
+    {
+      "id": "h-60e90bad",
+      "kind": "html",
+      "en": "The rule goes by value. <code>3.0</code> and <code>1e3</code> are whole, so they pass. A whole number you write, such as <code>3</code>, now has the type <code>int</code>. An unannotated <code>let</code> widens it to <code>number</code>, the way it widens a written string to <code>string</code>. So this still compiles:",
+      "tr": "Правило смотрит на значение. <code>3.0</code> и <code>1e3</code> целые, поэтому они проходят. Записанное вами целое число, например <code>3</code>, теперь имеет тип <code>int</code>. <code>let</code> без аннотации расширяет его до <code>number</code>, так же как расширяет записанную строку до <code>string</code>. Поэтому это по-прежнему компилируется:"
+    },
+    {
+      "id": "h-be1349f2",
+      "kind": "html",
+      "en": "The same bug, three times",
+      "tr": "Один и тот же баг, трижды"
+    },
+    {
+      "id": "h-08e1ebd1",
+      "kind": "html",
+      "en": "The widening rule has a harder half. An integer literal inside an object or array literal must also become a <code>number</code>, because that is what <code>tsc</code> infers there. Each of these lines compiles under 0.1.231, and <code>tsc</code> accepts the emitted code:",
+      "tr": "У правила расширения есть более трудная половина. Целочисленный литерал внутри объектного литерала или литерала массива тоже должен стать <code>number</code>, потому что именно это там выводит <code>tsc</code>. Каждая из этих строк компилируется в 0.1.231, и <code>tsc</code> принимает сгенерированный код:"
+    },
+    {
+      "id": "h-5f17fe6c",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 0)",
+      "tr": "0.1.232, glyph check (код выхода 0)"
+    },
+    {
+      "id": "h-36ab02d7",
+      "kind": "html",
+      "en": "The first build of 0.1.232 refused the first pair of lines. The <code>2</code> went through <code>id</code> as an <code>int</code>, and the new literal rule then refused <code>0.5</code>. Before 0.1.232 the kept type printed as <code>number</code> and refused nothing, so the path did no harm.",
+      "tr": "Первая сборка 0.1.232 отклонила первую пару строк. <code>2</code> прошло через <code>id</code> как <code>int</code>, и новое правило литералов затем отклонило <code>0.5</code>. До 0.1.232 сохранённый тип печатался как <code>number</code> и ничего не отклонял, поэтому этот путь не вредил."
+    },
+    {
+      "id": "h-d3ecb3b4",
+      "kind": "html",
+      "en": "Review found the bug three times. The first fix widened the literal at a <code>let</code> and at an argument. The second review found the same refusal at an unannotated <code>const</code> and through the arms of a <code>match</code>. The third found it in rows of records that differ in a string field, which is the second pair of lines above. It also found it in a <code>match</code> arm written as a block, and in a <code>match</code> inside a literal. Each fix was right for the shapes it named, and each left another path open.",
+      "tr": "Ревью находило баг трижды. Первое исправление расширяло литерал в <code>let</code> и в аргументе. Второе ревью нашло тот же отказ в <code>const</code> без аннотации и в ветках <code>match</code>. Третье нашло его в строках записей, которые отличаются строковым полем. Это вторая пара строк выше. Ещё оно нашло его в ветке <code>match</code>, записанной блоком, и в <code>match</code> внутри литерала. Каждое исправление было верным для форм, которые оно называло, и каждое оставляло открытым другой путь."
+    },
+    {
+      "id": "h-1cea2427",
+      "kind": "html",
+      "en": "So the generator that compares Glyph with <code>tsc</code> got a second population of programs for <code>int</code>. It runs in CI, 5,000 programs per run. 589 of them pass a literal that holds an integer literal to a generic call and then write <code>0.5</code> into the result. The first build refuses all 589, so the first instance would have been caught. The population also builds values in the shapes the third review found, and writes into them.",
+      "tr": "Поэтому генератор, который сравнивает Glyph с <code>tsc</code>, получил вторую популяцию программ для <code>int</code>. Она работает в CI, по 5 000 программ за прогон. 589 из них передают литерал с целочисленным литералом внутри в обобщённый вызов, а затем записывают <code>0.5</code> в результат. Первая сборка отклоняет все 589, так что первый случай был бы пойман. Популяция также строит значения в формах, которые нашло третье ревью, и записывает в них."
+    },
+    {
+      "id": "h-07e6fba1",
+      "kind": "html",
+      "en": "The fix has to keep a declared <code>int</code> strict. Here every row's <code>n</code> comes from a parameter declared <code>int</code>, so the <code>0.5</code> is refused:",
+      "tr": "Исправление должно сохранять строгость объявленного <code>int</code>. Здесь <code>n</code> каждой строки приходит из параметра, объявленного как <code>int</code>, поэтому <code>0.5</code> отклоняется:"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "Чего это стоило"
+    },
+    {
+      "id": "h-a2354f98",
+      "kind": "html",
+      "en": "0.1.232 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. Two kinds of program exit 0 under 0.1.231 and 1 under 0.1.232, in both modes. One passes an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, or the reverse, as <code>levels.glyph</code> does. The other writes a number that is not whole where an <code>int</code> is declared, as <code>retries.glyph</code> and <code>declared.glyph</code> do. <code>tsc</code> accepts both, so these are Glyph's own rules, and a green build can go red on upgrade.",
+      "tr": "0.1.232 помечен Breaking и в <code>check --no-tsc</code>, и в полном <code>check</code>. Два вида программ завершаются с кодом 0 в 0.1.231 и с кодом 1 в 0.1.232, в обоих режимах. Первый передаёт словарь с ключами <code>int</code> туда, где объявлен словарь с ключами <code>number</code>, или наоборот, как делает <code>levels.glyph</code>. Второй записывает нецелое число там, где объявлен <code>int</code>, как делают <code>retries.glyph</code> и <code>declared.glyph</code>. <code>tsc</code> принимает оба. Значит, это собственные правила Glyph, и зелёная сборка может покраснеть после обновления."
+    },
+    {
+      "id": "h-31314be4",
+      "kind": "html",
+      "en": "One more change shows only under <code>--no-tsc</code>. A written <code>-3</code> now has a type, so an error <code>tsc</code> already reported about it now appears there too.",
+      "tr": "Ещё одно изменение видно только в <code>--no-tsc</code>. Записанное <code>-3</code> теперь имеет тип, поэтому ошибка о нём, о которой <code>tsc</code> уже сообщал, теперь появляется и там."
+    },
+    {
+      "id": "h-6b78e3e0",
+      "kind": "html",
+      "en": "Outside <code>int</code>, nothing moved. On a run of 50,000 generated programs, no result changed against 0.1.231. The 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte. The messages of 15 of them change, each one now saying <code>int</code> where the source wrote <code>int</code> or an integer literal. All 32 example applications give the same result and the same emitted code. If a script of yours matches the text \"found <code>number</code>\", it will see \"found <code>int</code>\" for an <code>int</code>.",
+      "tr": "За пределами <code>int</code> ничего не сдвинулось. В прогоне на 50 000 сгенерированных программ ни один результат не изменился по сравнению с 0.1.231. 404 тестовые программы, которые проект держит для этого измерения, дают те же коды выхода и байт в байт тот же сгенерированный TypeScript. У 15 из них меняются сообщения: каждое теперь говорит <code>int</code> там, где в исходнике был <code>int</code> или целочисленный литерал. Все 32 примера приложений дают тот же результат и тот же сгенерированный код. Если ваш скрипт ищет текст «found <code>number</code>», для <code>int</code> он увидит «found <code>int</code>»."
+    },
+    {
+      "id": "h-8cfb34ce",
+      "kind": "html",
+      "en": "What is next",
+      "tr": "Что дальше"
+    },
+    {
+      "id": "h-3d99f983",
+      "kind": "html",
+      "en": "Arithmetic is decided but not built. Glyph's checker does not type the result of <code>*</code> or <code>+</code> yet, so only <code>tsc</code> catches this:",
+      "tr": "Арифметика решена, но не реализована. Проверка Glyph пока не типизирует результат <code>*</code> или <code>+</code>, поэтому это ловит только <code>tsc</code>:"
+    },
+    {
+      "id": "h-c73c5248",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.232, glyph check --no-tsc (код выхода 0)"
+    },
+    {
+      "id": "h-2dfad1aa",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 1)",
+      "tr": "0.1.232, glyph check (код выхода 1)"
+    },
+    {
+      "id": "h-a9d5fbe6",
+      "kind": "html",
+      "en": "From 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code> operands give an <code>int</code>, and so does a unary <code>-</code>. Division, and any operator with a <code>number</code> operand, gives a <code>number</code>. We settled that table before building 0.1.232, so that the arithmetic release does not reopen it.",
+      "tr": "С 0.1.233 (G723) <code>+</code>, <code>-</code>, <code>*</code> и <code>%</code> над двумя операндами <code>int</code> дают <code>int</code>, как и унарный <code>-</code>. Деление и любой оператор с операндом <code>number</code> дают <code>number</code>. Мы утвердили эту таблицу до сборки 0.1.232, чтобы выпуск с арифметикой её не пересматривал."
+    },
+    {
+      "id": "h-fad627d9",
+      "kind": "html",
+      "en": "G753: a generic call inside a literal keeps a string literal result where <code>tsc</code> widens it, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused. 0.1.232 fixed the integer half of this.",
+      "tr": "G753: обобщённый вызов внутри литерала сохраняет результат в виде строкового литерала там, где <code>tsc</code> его расширяет. Поэтому <code>let ys = [id(\"a\"), id(\"b\")]</code> и затем push <code>\"c\"</code> отклоняется. 0.1.232 исправил целочисленную половину этого."
+    },
+    {
+      "id": "h-7fe9ce75",
+      "kind": "html",
+      "en": "G394: an <code>Array&lt;int&gt;</code> and an <code>Array&lt;number&gt;</code> stand for each other both ways, so a <code>1.5</code> can be pushed through the wider alias.",
+      "tr": "G394: <code>Array&lt;int&gt;</code> и <code>Array&lt;number&gt;</code> заменяют друг друга в обе стороны, поэтому через более широкий псевдоним можно добавить <code>1.5</code>."
+    },
+    {
+      "id": "h-1ba47cf0",
+      "kind": "html",
+      "en": "No function in Glyph's standard library returns <code>int</code> in the checker yet.",
+      "tr": "Ни одна функция стандартной библиотеки Glyph пока не возвращает <code>int</code> в проверке типов."
+    },
+    {
+      "id": "h-fffe7a98",
+      "kind": "html",
+      "en": "The rules are D31 (<code>int</code>), D30 (map keys) and D92 (how <code>int</code> and <code>number</code> candidates join in a generic call) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"/answers/typed-apis/\">typed APIs answer</a> covers what the run-time check does with each key type. The <a href=\"/releases/0.1.232/\">0.1.232 release notes</a> list every migration step. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "Правила описаны как D31 (<code>int</code>), D30 (ключи словаря) и D92 (как объединяются кандидаты <code>int</code> и <code>number</code> в обобщённом вызове) в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">спецификации</a>. <a href=\"/answers/typed-apis/\">Ответ о типизированных API</a> описывает, что делает проверка во время выполнения с каждым типом ключа. <a href=\"/releases/0.1.232/\">Заметки к выпуску 0.1.232</a> перечисляют все шаги миграции. Весь вывод выше получен опубликованным пакетом через <code>npx -y @glyphlang/glyph@0.1.N</code> и <code>tsc</code> 6.0.3."
+    }
+  ]
+}

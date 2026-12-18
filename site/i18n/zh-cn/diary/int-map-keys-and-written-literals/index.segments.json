@@ -1,0 +1,410 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/int-map-keys-and-written-literals/index.html",
+  "locale": "zh-cn",
+  "source_hash": "a82fd427fbe01268",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why int is its own type only for map keys and literals · Glyph",
+      "tr": "为什么 int 只在映射键和字面量上是独立的类型 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "TypeScript has no integer type. Why Glyph's checker now keeps int apart from number for map keys and written literals, and why it stops there.",
+      "tr": "TypeScript 没有整数类型。本文讲 Glyph 的检查器为什么现在在映射键和书写的字面量上把 int 和 number 区分开，以及为什么只做到这一步。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "接下来去哪里"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "推荐"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "安装 Glyph 并运行一个程序"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "安装、创建项目、运行、故意改错、读报错。大约十分钟。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "从这里开始"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日志里的更多文章"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "每个设计决策一篇文章，最新的在前。"
+    },
+    {
+      "id": "ns./releases/0.1.232/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.232 release notes",
+      "tr": "0.1.232 版本说明"
+    },
+    {
+      "id": "ns./releases/0.1.232/.desc",
+      "kind": "ns.desc",
+      "en": "The two new refusals, the migration steps and the breaking-change measurement.",
+      "tr": "两个新拒绝、迁移步骤，以及破坏性变更的测量。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日志 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-0a74ee64",
+      "kind": "html",
+      "en": "Why <code>int</code> is its own type only for map keys and written literals",
+      "tr": "为什么 <code>int</code> 只在映射键和书写的字面量上是独立的类型"
+    },
+    {
+      "id": "h-acb3e916",
+      "kind": "html",
+      "en": "TypeScript has one number type. Glyph has two, <code>number</code> and <code>int</code>, and both compile to TypeScript's <code>number</code>. Until 0.1.232 Glyph checked <code>int</code> only at run time, where data enters the program. Since 0.1.232 its checker holds <code>int</code> apart from <code>number</code> in two places: map keys, and numbers you write in the source. This post covers the bug that made us do it, the stricter design we turned down, a bug that came back three times during review, and what the change broke.",
+      "tr": "TypeScript 只有一种数字类型。Glyph 有两种，<code>number</code> 和 <code>int</code>，两者都编译成 TypeScript 的 <code>number</code>。在 0.1.232 之前，Glyph 只在运行时检查 <code>int</code>，也就是数据进入程序的地方。从 0.1.232 起，它的检查器在两个地方把 <code>int</code> 和 <code>number</code> 区分开：映射键，以及你在源码里写的数字。本文讲促使我们这样做的 bug，我们否决的更严格的设计，一个在审查中反复出现三次的 bug，以及这次改动破坏了什么。"
+    },
+    {
+      "id": "h-31e18cc8",
+      "kind": "html",
+      "en": "An integer type on top of TypeScript",
+      "tr": "在 TypeScript 之上的整数类型"
+    },
+    {
+      "id": "h-e3fba47d",
+      "kind": "html",
+      "en": "<code>int</code> is in Glyph so that a JSON Schema <code>integer</code> keeps its meaning. It is enforced where data comes in. <code>json.parse&lt;T&gt;</code> and an <code>is</code> check refuse <code>1.5</code> where <code>T</code> says <code>int</code>. In a map keyed by <code>int</code>, they also refuse a key such as <code>\"1.5\"</code>.",
+      "tr": "Glyph 有 <code>int</code>，是为了让 JSON Schema 的 <code>integer</code> 保持它的含义。它在数据进入的地方强制执行。在 <code>T</code> 写明 <code>int</code> 的地方，<code>json.parse&lt;T&gt;</code> 和 <code>is</code> 检查会拒绝 <code>1.5</code>。在以 <code>int</code> 为键的映射中，它们还会拒绝 <code>\"1.5\"</code> 这样的键。"
+    },
+    {
+      "id": "h-ae2ea68c",
+      "kind": "html",
+      "en": "The checker did not see any of this. To it, <code>int</code> was another name for <code>number</code>. So a map with <code>int</code> keys could be handed to a function that takes <code>number</code> keys, and that function could write a key the <code>int</code> check refuses:",
+      "tr": "检查器看不到这些。对它来说，<code>int</code> 只是 <code>number</code> 的另一个名字。所以一个 <code>int</code> 键的映射可以交给一个接受 <code>number</code> 键的函数，而这个函数可以写入一个 <code>int</code> 检查会拒绝的键："
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231，glyph check（退出码 0）"
+    },
+    {
+      "id": "h-c44dfe14",
+      "kind": "html",
+      "en": "0.1.231, glyph run (exit 0)",
+      "tr": "0.1.231，glyph run（退出码 0）"
+    },
+    {
+      "id": "h-72675402",
+      "kind": "html",
+      "en": "The map was valid when it was parsed. <code>add_bonus</code> wrote the key <code>1.5</code> into it, and both checks passed. The failure shows up the next time the data is validated, which may be in another process on another day. That was gap G395.",
+      "tr": "这个映射在解析时是有效的。<code>add_bonus</code> 往里写了键 <code>1.5</code>，两项检查都通过了。失败要等到下一次验证这些数据时才出现，那可能是在另一个进程里，另一天。这就是缺口 G395。"
+    },
+    {
+      "id": "h-38f6d68a",
+      "kind": "html",
+      "en": "The messages had a smaller problem. They printed <code>int</code> as <code>number</code>:",
+      "tr": "错误信息有一个小一些的问题。它们把 <code>int</code> 打印成 <code>number</code>："
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-f9158c10",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.232，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-1b64bc83",
+      "kind": "html",
+      "en": "Here that is only odd. With two maps it was useless: a message could say \"expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>\".",
+      "tr": "在这里只是有点奇怪。有两个映射时，它就没用了：一条信息可能写着“expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>”。"
+    },
+    {
+      "id": "h-f2ab685e",
+      "kind": "html",
+      "en": "The options",
+      "tr": "可选方案"
+    },
+    {
+      "id": "h-ca86f5d6",
+      "kind": "html",
+      "en": "Once <code>int</code> has its own identity in the checker, the question is where it may differ from <code>number</code>. We considered three answers.",
+      "tr": "一旦 <code>int</code> 在检查器中有了自己的身份，问题就是它在哪里可以和 <code>number</code> 不同。我们考虑了三个答案。"
+    },
+    {
+      "id": "h-45aaacba",
+      "kind": "html",
+      "en": "Option",
+      "tr": "方案"
+    },
+    {
+      "id": "h-feeb3193",
+      "kind": "html",
+      "en": "What the checker refuses",
+      "tr": "检查器拒绝什么"
+    },
+    {
+      "id": "h-00499529",
+      "kind": "html",
+      "en": "What it costs",
+      "tr": "代价"
+    },
+    {
+      "id": "h-62d38bd4",
+      "kind": "html",
+      "en": "Keep <code>int</code> a name for <code>number</code>",
+      "tr": "让 <code>int</code> 继续作为 <code>number</code> 的别名"
+    },
+    {
+      "id": "h-cb239d61",
+      "kind": "html",
+      "en": "Nothing new",
+      "tr": "没有新的拒绝"
+    },
+    {
+      "id": "h-eb086f88",
+      "kind": "html",
+      "en": "The <code>levels.glyph</code> bug stays, and messages keep saying <code>number</code>",
+      "tr": "<code>levels.glyph</code> 的 bug 依然存在，信息仍然写 <code>number</code>"
+    },
+    {
+      "id": "h-f6f8d0a7",
+      "kind": "html",
+      "en": "Make <code>int</code> a static proof",
+      "tr": "让 <code>int</code> 成为静态证明"
+    },
+    {
+      "id": "h-50b22291",
+      "kind": "html",
+      "en": "Any <code>number</code> where an <code>int</code> is declared",
+      "tr": "在声明为 <code>int</code> 的地方出现的任何 <code>number</code>"
+    },
+    {
+      "id": "h-5efecf78",
+      "kind": "html",
+      "en": "Ordinary code is refused, and the proof is false at the edges",
+      "tr": "普通代码被拒绝，而且这个证明在边界情况下不成立"
+    },
+    {
+      "id": "h-ad593b92",
+      "kind": "html",
+      "en": "Strict where the checker is certain",
+      "tr": "在检查器确定的地方严格"
+    },
+    {
+      "id": "h-2816619e",
+      "kind": "html",
+      "en": "An <code>int</code>-keyed map against a <code>number</code>-keyed one, and a written number that is not whole",
+      "tr": "<code>int</code> 键的映射对上 <code>number</code> 键的映射，以及书写的非整数数字"
+    },
+    {
+      "id": "h-d1fc41e0",
+      "kind": "html",
+      "en": "Two new refusals that <code>tsc</code> does not make",
+      "tr": "两个 <code>tsc</code> 不会给出的新拒绝"
+    },
+    {
+      "id": "h-3caa5632",
+      "kind": "html",
+      "en": "The static proof is what most people expect from a type called <code>int</code>. We turned it down for two reasons. The first is that the proof would be false. An <code>int</code> times an <code>int</code> can overflow to <code>Infinity</code>, and an <code>int</code> modulo zero is <code>NaN</code>. Neither is a whole number:",
+      "tr": "静态证明是大多数人对一个叫 <code>int</code> 的类型的期望。我们出于两个原因否决了它。第一，这个证明会是错的。<code>int</code> 乘以 <code>int</code> 可能溢出成 <code>Infinity</code>，<code>int</code> 对零取模是 <code>NaN</code>。两者都不是整数："
+    },
+    {
+      "id": "h-be5875c4",
+      "kind": "html",
+      "en": "0.1.232, glyph run (exit 0)",
+      "tr": "0.1.232，glyph run（退出码 0）"
+    },
+    {
+      "id": "h-65f79e99",
+      "kind": "html",
+      "en": "A checker that promised \"this is whole\" would be wrong here, so its refusals would be wrong too. The second reason is that it refuses correct code. <code>math.floor</code> and <code>number.parse</code> return <code>number</code>, because <code>NaN</code> and <code>Infinity</code> pass through them. So <code>let n: int = math.floor(items / per_page)</code> would need a conversion Glyph does not have. It passes under 0.1.232, as it did before.",
+      "tr": "一个承诺“这是整数”的检查器在这里会出错，所以它的拒绝也会出错。第二个原因是它会拒绝正确的代码。<code>math.floor</code> 和 <code>number.parse</code> 返回 <code>number</code>，因为 <code>NaN</code> 和 <code>Infinity</code> 会穿过它们。所以 <code>let n: int = math.floor(items / per_page)</code> 会需要一个 Glyph 没有的转换。它在 0.1.232 下能通过，和以前一样。"
+    },
+    {
+      "id": "h-fc9ff57d",
+      "kind": "html",
+      "en": "So we took the third row. <code>int</code> stays assignable to and from <code>number</code> in every value position: a <code>let</code>, an argument, a return, a field, an array element. It differs in the two places where the checker knows the answer. A map key is one, because the run-time check already enforces it. A literal is the other, because its value is right there in the source. D31 in the spec says this now.",
+      "tr": "所以我们选了第三行。在每个值位置上，<code>int</code> 和 <code>number</code> 仍然可以互相赋值：<code>let</code>、参数、返回值、字段、数组元素。它只在检查器知道答案的两个地方有所不同。一个是映射键，因为运行时检查已经在强制执行它。另一个是字面量，因为它的值就写在源码里。规范中的 D31 现在这样写明了。"
+    },
+    {
+      "id": "h-93b46532",
+      "kind": "html",
+      "en": "What 0.1.232 checks",
+      "tr": "0.1.232 检查什么"
+    },
+    {
+      "id": "h-ab1f0176",
+      "kind": "html",
+      "en": "As a map key, <code>int</code> and <code>number</code> are two different types. The map from <code>levels.glyph</code> can no longer reach <code>add_bonus</code>:",
+      "tr": "作为映射键，<code>int</code> 和 <code>number</code> 是两个不同的类型。<code>levels.glyph</code> 里的映射不能再传给 <code>add_bonus</code>："
+    },
+    {
+      "id": "h-280b785d",
+      "kind": "html",
+      "en": "Going the other way, from <code>number</code> keys to <code>int</code> keys, the help offers an <code>is Record&lt;int, int&gt;</code> check or a <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Either one runs the same check the data gets at the boundary. An index key such as <code>scores[n]</code> is a value position, so it is accepted.",
+      "tr": "反方向，从 <code>number</code> 键到 <code>int</code> 键，help 会建议用 <code>is Record&lt;int, int&gt;</code> 检查或 <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>。两者运行的都是数据在边界处接受的同一项检查。<code>scores[n]</code> 这样的索引键是值位置，所以会被接受。"
+    },
+    {
+      "id": "h-21e5a0d4",
+      "kind": "html",
+      "en": "A written number that is not whole is refused where an <code>int</code> is declared:",
+      "tr": "在声明为 <code>int</code> 的地方，书写的非整数数字会被拒绝："
+    },
+    {
+      "id": "h-60e90bad",
+      "kind": "html",
+      "en": "The rule goes by value. <code>3.0</code> and <code>1e3</code> are whole, so they pass. A whole number you write, such as <code>3</code>, now has the type <code>int</code>. An unannotated <code>let</code> widens it to <code>number</code>, the way it widens a written string to <code>string</code>. So this still compiles:",
+      "tr": "这条规则按值判断。<code>3.0</code> 和 <code>1e3</code> 是整数，所以能通过。你写的整数，比如 <code>3</code>，现在的类型是 <code>int</code>。没有类型注解的 <code>let</code> 会把它放宽成 <code>number</code>，就像把书写的字符串放宽成 <code>string</code> 一样。所以下面的代码仍然能编译："
+    },
+    {
+      "id": "h-be1349f2",
+      "kind": "html",
+      "en": "The same bug, three times",
+      "tr": "同一个 bug，三次"
+    },
+    {
+      "id": "h-08e1ebd1",
+      "kind": "html",
+      "en": "The widening rule has a harder half. An integer literal inside an object or array literal must also become a <code>number</code>, because that is what <code>tsc</code> infers there. Each of these lines compiles under 0.1.231, and <code>tsc</code> accepts the emitted code:",
+      "tr": "放宽规则有更难的另一半。对象字面量或数组字面量里的整数字面量也必须变成 <code>number</code>，因为 <code>tsc</code> 在那里推断的就是它。下面每一行在 0.1.231 下都能编译，<code>tsc</code> 也接受生成的代码："
+    },
+    {
+      "id": "h-5f17fe6c",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 0)",
+      "tr": "0.1.232，glyph check（退出码 0）"
+    },
+    {
+      "id": "h-36ab02d7",
+      "kind": "html",
+      "en": "The first build of 0.1.232 refused the first pair of lines. The <code>2</code> went through <code>id</code> as an <code>int</code>, and the new literal rule then refused <code>0.5</code>. Before 0.1.232 the kept type printed as <code>number</code> and refused nothing, so the path did no harm.",
+      "tr": "0.1.232 的第一个构建拒绝了第一组两行。<code>2</code> 以 <code>int</code> 的身份穿过了 <code>id</code>，然后新的字面量规则拒绝了 <code>0.5</code>。在 0.1.232 之前，保留下来的类型打印为 <code>number</code>，不拒绝任何东西，所以这条路径没有造成危害。"
+    },
+    {
+      "id": "h-d3ecb3b4",
+      "kind": "html",
+      "en": "Review found the bug three times. The first fix widened the literal at a <code>let</code> and at an argument. The second review found the same refusal at an unannotated <code>const</code> and through the arms of a <code>match</code>. The third found it in rows of records that differ in a string field, which is the second pair of lines above. It also found it in a <code>match</code> arm written as a block, and in a <code>match</code> inside a literal. Each fix was right for the shapes it named, and each left another path open.",
+      "tr": "审查三次发现了这个 bug。第一次修复在 <code>let</code> 和参数处放宽了字面量。第二次审查在没有类型注解的 <code>const</code> 处和穿过 <code>match</code> 分支的地方发现了同样的拒绝。第三次在字符串字段不同的记录行里发现了它，也就是上面的第二组两行。它还在写成代码块的 <code>match</code> 分支里，以及字面量里的 <code>match</code> 中发现了它。每次修复对它点名的形态都是对的，但每次都留下了另一条路径。"
+    },
+    {
+      "id": "h-1cea2427",
+      "kind": "html",
+      "en": "So the generator that compares Glyph with <code>tsc</code> got a second population of programs for <code>int</code>. It runs in CI, 5,000 programs per run. 589 of them pass a literal that holds an integer literal to a generic call and then write <code>0.5</code> into the result. The first build refuses all 589, so the first instance would have been caught. The population also builds values in the shapes the third review found, and writes into them.",
+      "tr": "所以，比较 Glyph 和 <code>tsc</code> 的生成器为 <code>int</code> 增加了第二组程序。它在 CI 中运行，每次 5,000 个程序。其中 589 个把包含整数字面量的字面量传给泛型调用，然后往结果里写 <code>0.5</code>。第一个构建拒绝了全部 589 个，所以第一个实例本来是能被发现的。这组程序还会按第三次审查发现的形态构造值，并往里写入。"
+    },
+    {
+      "id": "h-07e6fba1",
+      "kind": "html",
+      "en": "The fix has to keep a declared <code>int</code> strict. Here every row's <code>n</code> comes from a parameter declared <code>int</code>, so the <code>0.5</code> is refused:",
+      "tr": "修复必须让声明的 <code>int</code> 保持严格。这里每一行的 <code>n</code> 都来自一个声明为 <code>int</code> 的参数，所以 <code>0.5</code> 被拒绝："
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "代价"
+    },
+    {
+      "id": "h-a2354f98",
+      "kind": "html",
+      "en": "0.1.232 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. Two kinds of program exit 0 under 0.1.231 and 1 under 0.1.232, in both modes. One passes an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, or the reverse, as <code>levels.glyph</code> does. The other writes a number that is not whole where an <code>int</code> is declared, as <code>retries.glyph</code> and <code>declared.glyph</code> do. <code>tsc</code> accepts both, so these are Glyph's own rules, and a green build can go red on upgrade.",
+      "tr": "0.1.232 在 <code>check --no-tsc</code> 和完整 <code>check</code> 下都标记为 Breaking。有两类程序在两种模式下，0.1.231 的退出码都是 0，0.1.232 都是 1。一类是在声明了 <code>number</code> 键映射的地方传入 <code>int</code> 键映射，或者反过来，就像 <code>levels.glyph</code>。另一类是在声明为 <code>int</code> 的地方写了非整数的数字，就像 <code>retries.glyph</code> 和 <code>declared.glyph</code>。<code>tsc</code> 两者都接受，所以这些是 Glyph 自己的规则，升级后原本通过的构建可能会失败。"
+    },
+    {
+      "id": "h-31314be4",
+      "kind": "html",
+      "en": "One more change shows only under <code>--no-tsc</code>. A written <code>-3</code> now has a type, so an error <code>tsc</code> already reported about it now appears there too.",
+      "tr": "还有一个变化只在 <code>--no-tsc</code> 下可见。书写的 <code>-3</code> 现在有了类型，所以 <code>tsc</code> 已经对它报告过的错误，现在在那里也会出现。"
+    },
+    {
+      "id": "h-6b78e3e0",
+      "kind": "html",
+      "en": "Outside <code>int</code>, nothing moved. On a run of 50,000 generated programs, no result changed against 0.1.231. The 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte. The messages of 15 of them change, each one now saying <code>int</code> where the source wrote <code>int</code> or an integer literal. All 32 example applications give the same result and the same emitted code. If a script of yours matches the text \"found <code>number</code>\", it will see \"found <code>int</code>\" for an <code>int</code>.",
+      "tr": "在 <code>int</code> 之外，什么都没变。在一次 50,000 个生成程序的运行中，和 0.1.231 相比没有任何结果变化。项目为这项测量保留的 404 个测试程序，退出码相同，生成的 TypeScript 逐字节一致。其中 15 个的信息有变化，每一个现在都在源码写了 <code>int</code> 或整数字面量的地方写 <code>int</code>。32 个示例应用的结果和生成的代码都相同。如果你的脚本匹配文本“found <code>number</code>”，对于 <code>int</code> 它会看到“found <code>int</code>”。"
+    },
+    {
+      "id": "h-8cfb34ce",
+      "kind": "html",
+      "en": "What is next",
+      "tr": "接下来"
+    },
+    {
+      "id": "h-3d99f983",
+      "kind": "html",
+      "en": "Arithmetic is decided but not built. Glyph's checker does not type the result of <code>*</code> or <code>+</code> yet, so only <code>tsc</code> catches this:",
+      "tr": "算术已经确定，但还没有实现。Glyph 的检查器还不给 <code>*</code> 或 <code>+</code> 的结果确定类型，所以下面的错误只有 <code>tsc</code> 能发现："
+    },
+    {
+      "id": "h-c73c5248",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.232，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-2dfad1aa",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 1)",
+      "tr": "0.1.232，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-a9d5fbe6",
+      "kind": "html",
+      "en": "From 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code> operands give an <code>int</code>, and so does a unary <code>-</code>. Division, and any operator with a <code>number</code> operand, gives a <code>number</code>. We settled that table before building 0.1.232, so that the arithmetic release does not reopen it.",
+      "tr": "从 0.1.233（G723）起，两个 <code>int</code> 操作数的 <code>+</code>、<code>-</code>、<code>*</code> 和 <code>%</code> 得到 <code>int</code>，一元 <code>-</code> 也一样。除法，以及任何有 <code>number</code> 操作数的运算符，得到 <code>number</code>。我们在构建 0.1.232 之前就定下了这张表，这样算术那个版本就不会重新讨论它。"
+    },
+    {
+      "id": "h-fad627d9",
+      "kind": "html",
+      "en": "G753: a generic call inside a literal keeps a string literal result where <code>tsc</code> widens it, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused. 0.1.232 fixed the integer half of this.",
+      "tr": "G753：字面量里的泛型调用会保留字符串字面量结果，而 <code>tsc</code> 会放宽它，所以先写 <code>let ys = [id(\"a\"), id(\"b\")]</code>，再 push 一个 <code>\"c\"</code>，会被拒绝。0.1.232 修复了其中整数的那一半。"
+    },
+    {
+      "id": "h-7fe9ce75",
+      "kind": "html",
+      "en": "G394: an <code>Array&lt;int&gt;</code> and an <code>Array&lt;number&gt;</code> stand for each other both ways, so a <code>1.5</code> can be pushed through the wider alias.",
+      "tr": "G394：<code>Array&lt;int&gt;</code> 和 <code>Array&lt;number&gt;</code> 在两个方向上都可以互相替代，所以可以通过更宽的别名 push 一个 <code>1.5</code>。"
+    },
+    {
+      "id": "h-1ba47cf0",
+      "kind": "html",
+      "en": "No function in Glyph's standard library returns <code>int</code> in the checker yet.",
+      "tr": "Glyph 标准库中还没有哪个函数在检查器里返回 <code>int</code>。"
+    },
+    {
+      "id": "h-fffe7a98",
+      "kind": "html",
+      "en": "The rules are D31 (<code>int</code>), D30 (map keys) and D92 (how <code>int</code> and <code>number</code> candidates join in a generic call) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"/answers/typed-apis/\">typed APIs answer</a> covers what the run-time check does with each key type. The <a href=\"/releases/0.1.232/\">0.1.232 release notes</a> list every migration step. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "相关规则是<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">规范</a>中的 D31（<code>int</code>）、D30（映射键）和 D92（泛型调用中 <code>int</code> 和 <code>number</code> 候选如何合并）。<a href=\"/answers/typed-apis/\">类型化的 API 这篇解答</a>讲了运行时检查对每种键类型做什么。<a href=\"/releases/0.1.232/\">0.1.232 版本说明</a>列出了每个迁移步骤。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3。"
+    }
+  ]
+}

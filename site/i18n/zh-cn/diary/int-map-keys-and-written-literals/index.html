@@ -1,0 +1,413 @@
+---
+title: 为什么 int 只在映射键和字面量上是独立的类型 · Glyph
+description: TypeScript 没有整数类型。本文讲 Glyph 的检查器为什么现在在映射键和书写的字面量上把 int 和 number 区分开，以及为什么只做到这一步。
+source_hash: a82fd427fbe01268
+next_steps: |
+  接下来去哪里
+  推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
+  /diary/ | file | 日志里的更多文章 | 每个设计决策一篇文章，最新的在前。
+  /releases/0.1.232/ | file | 0.1.232 版本说明 | 两个新拒绝、迁移步骤，以及破坏性变更的测量。
+---
+      <p class="q-eyebrow">日志 &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">为什么 <code>int</code> 只在映射键和书写的字面量上是独立的类型</h1>
+
+      <p class="short-answer">
+        TypeScript 只有一种数字类型。Glyph 有两种，<code>number</code> 和 <code>int</code>，两者都编译成 TypeScript 的 <code>number</code>。在 0.1.232 之前，Glyph 只在运行时检查 <code>int</code>，也就是数据进入程序的地方。从 0.1.232 起，它的检查器在两个地方把 <code>int</code> 和 <code>number</code> 区分开：映射键，以及你在源码里写的数字。本文讲促使我们这样做的 bug，我们否决的更严格的设计，一个在审查中反复出现三次的 bug，以及这次改动破坏了什么。
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">在 TypeScript 之上的整数类型</h2>
+        <p>
+          Glyph 有 <code>int</code>，是为了让 JSON Schema 的 <code>integer</code> 保持它的含义。它在数据进入的地方强制执行。在 <code>T</code> 写明 <code>int</code> 的地方，<code>json.parse&lt;T&gt;</code> 和 <code>is</code> 检查会拒绝 <code>1.5</code>。在以 <code>int</code> 为键的映射中，它们还会拒绝 <code>"1.5"</code> 这样的键。
+        </p>
+        <p>
+          检查器看不到这些。对它来说，<code>int</code> 只是 <code>number</code> 的另一个名字。所以一个 <code>int</code> 键的映射可以交给一个接受 <code>number</code> 键的函数，而这个函数可以写入一个 <code>int</code> 检查会拒绝的键：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">levels.glyph</span>
+<pre data-check="expect-error E0211">module levels
+
+import std/io
+import std/json
+
+fn add_bonus(scores: Record&lt;number, int&gt;) -&gt; void {
+  mut scores[1.5] = 7
+}
+
+fn reload(text: string) -&gt; string {
+  return match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; "ok",
+    Err(issues) =&gt; "refused: ${text}",
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let text = "{\"1\":10,\"2\":20}"
+  match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; {
+      add_bonus(scores)
+      io.println(reload(json.stringify(scores)))
+    },
+    Err(issues) =&gt; io.println("bad input"),
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231，glyph run（退出码 0）</span>
+<pre>refused: {"1":10,"2":20,"1.5":7}</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          这个映射在解析时是有效的。<code>add_bonus</code> 往里写了键 <code>1.5</code>，两项检查都通过了。失败要等到下一次验证这些数据时才出现，那可能是在另一个进程里，另一天。这就是缺口 G395。
+        </p>
+        <p>
+          错误信息有一个小一些的问题。它们把 <code>int</code> 打印成 <code>number</code>：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">page.glyph</span>
+<pre data-check="expect-error E0204">module page
+
+fn page_size() -&gt; int {
+  return 20
+}
+
+pub fn header() -&gt; string {
+  let size: string = page_size()
+  return size
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `number`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `number`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `int`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          在这里只是有点奇怪。有两个映射时，它就没用了：一条信息可能写着“expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>”。
+        </p>
+
+        <h2 class="block-label">可选方案</h2>
+        <p>
+          一旦 <code>int</code> 在检查器中有了自己的身份，问题就是它在哪里可以和 <code>number</code> 不同。我们考虑了三个答案。
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>方案</th><th>检查器拒绝什么</th><th>代价</th></tr></thead>
+            <tbody>
+              <tr><td>让 <code>int</code> 继续作为 <code>number</code> 的别名</td><td>没有新的拒绝</td><td><code>levels.glyph</code> 的 bug 依然存在，信息仍然写 <code>number</code></td></tr>
+              <tr><td>让 <code>int</code> 成为静态证明</td><td>在声明为 <code>int</code> 的地方出现的任何 <code>number</code></td><td>普通代码被拒绝，而且这个证明在边界情况下不成立</td></tr>
+              <tr><td>在检查器确定的地方严格</td><td><code>int</code> 键的映射对上 <code>number</code> 键的映射，以及书写的非整数数字</td><td>两个 <code>tsc</code> 不会给出的新拒绝</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          静态证明是大多数人对一个叫 <code>int</code> 的类型的期望。我们出于两个原因否决了它。第一，这个证明会是错的。<code>int</code> 乘以 <code>int</code> 可能溢出成 <code>Infinity</code>，<code>int</code> 对零取模是 <code>NaN</code>。两者都不是整数：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">edges.glyph</span>
+<pre>module edges
+
+import std/io
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let big: int = 1e200
+  let zero: int = 0
+  let seven: int = 7
+  io.println("${big * big}")
+  io.println("${seven % zero}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232，glyph run（退出码 0）</span>
+<pre>Infinity
+NaN</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          一个承诺“这是整数”的检查器在这里会出错，所以它的拒绝也会出错。第二个原因是它会拒绝正确的代码。<code>math.floor</code> 和 <code>number.parse</code> 返回 <code>number</code>，因为 <code>NaN</code> 和 <code>Infinity</code> 会穿过它们。所以 <code>let n: int = math.floor(items / per_page)</code> 会需要一个 Glyph 没有的转换。它在 0.1.232 下能通过，和以前一样。
+        </p>
+        <p>
+          所以我们选了第三行。在每个值位置上，<code>int</code> 和 <code>number</code> 仍然可以互相赋值：<code>let</code>、参数、返回值、字段、数组元素。它只在检查器知道答案的两个地方有所不同。一个是映射键，因为运行时检查已经在强制执行它。另一个是字面量，因为它的值就写在源码里。规范中的 D31 现在这样写明了。
+        </p>
+
+        <h2 class="block-label">0.1.232 检查什么</h2>
+        <p>
+          作为映射键，<code>int</code> 和 <code>number</code> 是两个不同的类型。<code>levels.glyph</code> 里的映射不能再传给 <code>add_bonus</code>：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.232，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    ╭─[ levels:21:17 ]
+    │
+ 21 │       add_bonus(scores)
+    │                 ───┬──  
+    │                    ╰──── argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    │ 
+    │ Help: Keep the key `int`: declare this position `Record&lt;int, int&gt;`.
+    │ 
+    │ Note: a `Record`'s key type must match exactly. `int` and `number` are different key types, so a `Record` keyed by one is not a `Record` keyed by the other.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          反方向，从 <code>number</code> 键到 <code>int</code> 键，help 会建议用 <code>is Record&lt;int, int&gt;</code> 检查或 <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>。两者运行的都是数据在边界处接受的同一项检查。<code>scores[n]</code> 这样的索引键是值位置，所以会被接受。
+        </p>
+        <p>
+          在声明为 <code>int</code> 的地方，书写的非整数数字会被拒绝：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">retries.glyph</span>
+<pre data-check="expect-error E0204">module retries
+
+pub fn retries() -&gt; int {
+  let limit: int = 2.5
+  return limit
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `int`, found `number`
+   ╭─[ retries:4:20 ]
+   │
+ 4 │   let limit: int = 2.5
+   │                    ─┬─  
+   │                     ╰─── type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `2.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          这条规则按值判断。<code>3.0</code> 和 <code>1e3</code> 是整数，所以能通过。你写的整数，比如 <code>3</code>，现在的类型是 <code>int</code>。没有类型注解的 <code>let</code> 会把它放宽成 <code>number</code>，就像把书写的字符串放宽成 <code>string</code> 一样。所以下面的代码仍然能编译：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widen.glyph</span>
+<pre>module widen
+
+pub fn ratio() -&gt; number {
+  let i = 0
+  mut i = 0.5
+  return i
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">同一个 bug，三次</h2>
+        <p>
+          放宽规则有更难的另一半。对象字面量或数组字面量里的整数字面量也必须变成 <code>number</code>，因为 <code>tsc</code> 在那里推断的就是它。下面每一行在 0.1.231 下都能编译，<code>tsc</code> 也接受生成的代码：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn rows() -&gt; number {
+  let r = id({ name: "x", n: 2, })
+  mut r.n = 0.5
+  let a = [{ n: id(1), s: "a", }, { n: id(2), s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return r.n
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.232 的第一个构建拒绝了第一组两行。<code>2</code> 以 <code>int</code> 的身份穿过了 <code>id</code>，然后新的字面量规则拒绝了 <code>0.5</code>。在 0.1.232 之前，保留下来的类型打印为 <code>number</code>，不拒绝任何东西，所以这条路径没有造成危害。
+        </p>
+        <p>
+          审查三次发现了这个 bug。第一次修复在 <code>let</code> 和参数处放宽了字面量。第二次审查在没有类型注解的 <code>const</code> 处和穿过 <code>match</code> 分支的地方发现了同样的拒绝。第三次在字符串字段不同的记录行里发现了它，也就是上面的第二组两行。它还在写成代码块的 <code>match</code> 分支里，以及字面量里的 <code>match</code> 中发现了它。每次修复对它点名的形态都是对的，但每次都留下了另一条路径。
+        </p>
+        <p>
+          所以，比较 Glyph 和 <code>tsc</code> 的生成器为 <code>int</code> 增加了第二组程序。它在 CI 中运行，每次 5,000 个程序。其中 589 个把包含整数字面量的字面量传给泛型调用，然后往结果里写 <code>0.5</code>。第一个构建拒绝了全部 589 个，所以第一个实例本来是能被发现的。这组程序还会按第三次审查发现的形态构造值，并往里写入。
+        </p>
+        <p>
+          修复必须让声明的 <code>int</code> 保持严格。这里每一行的 <code>n</code> 都来自一个声明为 <code>int</code> 的参数，所以 <code>0.5</code> 被拒绝：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">declared.glyph</span>
+<pre data-check="expect-error E0211">module declared
+
+pub fn rows(i: int) -&gt; number {
+  let a = [{ n: i, s: "a", }, { n: i, s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `int`, found `number`
+   ╭─[ declared:5:19 ]
+   │
+ 5 │   mut a.push({ n: 0.5, s: "c", })
+   │                   ─┬─  
+   │                    ╰─── argument type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `0.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">代价</h2>
+        <p>
+          0.1.232 在 <code>check --no-tsc</code> 和完整 <code>check</code> 下都标记为 Breaking。有两类程序在两种模式下，0.1.231 的退出码都是 0，0.1.232 都是 1。一类是在声明了 <code>number</code> 键映射的地方传入 <code>int</code> 键映射，或者反过来，就像 <code>levels.glyph</code>。另一类是在声明为 <code>int</code> 的地方写了非整数的数字，就像 <code>retries.glyph</code> 和 <code>declared.glyph</code>。<code>tsc</code> 两者都接受，所以这些是 Glyph 自己的规则，升级后原本通过的构建可能会失败。
+        </p>
+        <p>
+          还有一个变化只在 <code>--no-tsc</code> 下可见。书写的 <code>-3</code> 现在有了类型，所以 <code>tsc</code> 已经对它报告过的错误，现在在那里也会出现。
+        </p>
+        <p>
+          在 <code>int</code> 之外，什么都没变。在一次 50,000 个生成程序的运行中，和 0.1.231 相比没有任何结果变化。项目为这项测量保留的 404 个测试程序，退出码相同，生成的 TypeScript 逐字节一致。其中 15 个的信息有变化，每一个现在都在源码写了 <code>int</code> 或整数字面量的地方写 <code>int</code>。32 个示例应用的结果和生成的代码都相同。如果你的脚本匹配文本“found <code>number</code>”，对于 <code>int</code> 它会看到“found <code>int</code>”。
+        </p>
+
+        <h2 class="block-label">接下来</h2>
+        <p>
+          算术已经确定，但还没有实现。Glyph 的检查器还不给 <code>*</code> 或 <code>+</code> 的结果确定类型，所以下面的错误只有 <code>tsc</code> 能发现：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre data-check="expect-error TS2322">module arith
+
+pub fn label(a: int, b: int) -&gt; string {
+  let product = a * b
+  let s: string = product
+  return s
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.232，glyph check --no-tsc（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232，glyph check（退出码 1）</span>
+<pre>[TS2322] Error: tsc: Type 'number' is not assignable to type 'string'.
+   ╭─[ arith:5:3 ]
+   │
+ 5 │   let s: string = product
+   │   ───────────┬───────────  
+   │              ╰───────────── Type 'number' is not assignable to type 'string'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          从 0.1.233（G723）起，两个 <code>int</code> 操作数的 <code>+</code>、<code>-</code>、<code>*</code> 和 <code>%</code> 得到 <code>int</code>，一元 <code>-</code> 也一样。除法，以及任何有 <code>number</code> 操作数的运算符，得到 <code>number</code>。我们在构建 0.1.232 之前就定下了这张表，这样算术那个版本就不会重新讨论它。
+        </p>
+        <ul>
+          <li>G753：字面量里的泛型调用会保留字符串字面量结果，而 <code>tsc</code> 会放宽它，所以先写 <code>let ys = [id("a"), id("b")]</code>，再 push 一个 <code>"c"</code>，会被拒绝。0.1.232 修复了其中整数的那一半。</li>
+          <li>G394：<code>Array&lt;int&gt;</code> 和 <code>Array&lt;number&gt;</code> 在两个方向上都可以互相替代，所以可以通过更宽的别名 push 一个 <code>1.5</code>。</li>
+          <li>Glyph 标准库中还没有哪个函数在检查器里返回 <code>int</code>。</li>
+        </ul>
+        <p>
+          相关规则是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D31（<code>int</code>）、D30（映射键）和 D92（泛型调用中 <code>int</code> 和 <code>number</code> 候选如何合并）。<a href="/answers/typed-apis/">类型化的 API 这篇解答</a>讲了运行时检查对每种键类型做什么。<a href="/releases/0.1.232/">0.1.232 版本说明</a>列出了每个迁移步骤。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3。
+        </p>
+      </div>

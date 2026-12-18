@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/truthiness-and-bool-conditions/index.html",
   "locale": "ja",
-  "source_hash": "f3dad55ccaa873fe",
+  "source_hash": "a7a206e63711503e",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "設計判断ごとに 1 本、新しい順。"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.220.title",
+      "id": "ns./releases/0.1.220/.title",
       "kind": "ns.title",
       "en": "The 0.1.220 release notes",
       "tr": "0.1.220 のリリースノート"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.220.desc",
+      "id": "ns./releases/0.1.220/.desc",
       "kind": "ns.desc",
       "en": "The rule, the migration table and the breaking-change measurement.",
       "tr": "ルール、移行の対応表、破壊的変更の測定。"
@@ -305,10 +305,10 @@
       "tr": "整数なら正しい答えになります。しかしこれはまさに、ルールが <code>n % 2 == 0</code> と書かせるための形です。<code>let rest = n % 2</code> の後に <code>!rest</code> と書いても通ります。算術演算の型付けはリリースロードマップに予定されています。<code>n % 2</code> が <code>number</code> だとチェッカーが知れば、オペランドのルールは他と同じようにそれにも適用されます。"
     },
     {
-      "id": "h-1ae2027b",
+      "id": "h-80b3f22f",
       "kind": "html",
-      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> and <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
-      "tr": "例外を含むルールそのものは<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">仕様</a>の D99 で、E0264 は<a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">エラーリファレンス</a>にあります。<a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>、<a href=\"/versions/2026-12/#0.1.223\">0.1.223</a>、<a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。JSX の例は <code>@types/react</code> 18.3.32 に対して実行しました。"
+      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/releases/0.1.220/\">0.1.220</a>, <a href=\"/releases/0.1.223/\">0.1.223</a> and <a href=\"/releases/0.1.224/\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
+      "tr": "例外を含むルールそのものは<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">仕様</a>の D99 で、E0264 は<a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">エラーリファレンス</a>にあります。<a href=\"/releases/0.1.220/\">0.1.220</a>、<a href=\"/releases/0.1.223/\">0.1.223</a>、<a href=\"/releases/0.1.224/\">0.1.224</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。JSX の例は <code>@types/react</code> 18.3.32 に対して実行しました。"
     }
   ]
 }

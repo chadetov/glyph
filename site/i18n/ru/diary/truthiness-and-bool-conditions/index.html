@@ -1,12 +1,12 @@
 ---
 title: Почему Glyph отклоняет requested || 3 и случайный 0 в JSX · Glyph
 description: В JavaScript || и ! проверяют истинность, поэтому 0 заменяется значением по умолчанию, а None проходит проверку. Почему Glyph требует bool и что это значит в JSX.
-source_hash: f3dad55ccaa873fe
+source_hash: a7a206e63711503e
 next_steps: |
   Куда дальше
   Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
   /diary/ | file | Ещё из дневника | По посту на каждое проектное решение, сначала новые.
-  /versions/2026-12/#0.1.220 | file | Заметки к выпуску 0.1.220 | Правило, таблица миграции и измерение ломающих изменений.
+  /releases/0.1.220/ | file | Заметки к выпуску 0.1.220 | Правило, таблица миграции и измерение ломающих изменений.
 ---
       <p class="q-eyebrow">Дневник &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Почему Glyph отклоняет <code>requested || 3</code> и случайный <code>0</code> в JSX</h1>
@@ -444,6 +444,6 @@ pub fn is_even_direct(n: number) -&gt; bool {
           Для целого числа она даёт правильный ответ. Но это именно та форма, которую правило требует записывать явно, как <code>n % 2 == 0</code>. <code>let rest = n % 2</code> и затем <code>!rest</code> тоже проходят. Типизация арифметики запланирована в дорожной карте выпусков. Когда проверка узнает, что <code>n % 2</code> это <code>number</code>, правило операндов будет применяться к нему как к любому другому.
         </p>
         <p>
-          Само правило с исключениями описано как D99 в <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">спецификации</a>, а E0264 есть в <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">справочнике ошибок</a>. Заметки к выпускам <a href="/versions/2026-12/#0.1.220">0.1.220</a>, <a href="/versions/2026-12/#0.1.223">0.1.223</a> и <a href="/versions/2026-12/#0.1.224">0.1.224</a> говорят, что изменил каждый выпуск. Весь вывод выше получен опубликованным пакетом через <code>npx -y @glyphlang/glyph@0.1.N</code> и <code>tsc</code> 6.0.3. Примеры JSX запускались с <code>@types/react</code> 18.3.32.
+          Само правило с исключениями описано как D99 в <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">спецификации</a>, а E0264 есть в <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">справочнике ошибок</a>. Заметки к выпускам <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> и <a href="/releases/0.1.224/">0.1.224</a> говорят, что изменил каждый выпуск. Весь вывод выше получен опубликованным пакетом через <code>npx -y @glyphlang/glyph@0.1.N</code> и <code>tsc</code> 6.0.3. Примеры JSX запускались с <code>@types/react</code> 18.3.32.
         </p>
       </div>

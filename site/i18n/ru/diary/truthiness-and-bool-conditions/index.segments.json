@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/truthiness-and-bool-conditions/index.html",
   "locale": "ru",
-  "source_hash": "f3dad55ccaa873fe",
+  "source_hash": "a7a206e63711503e",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "По посту на каждое проектное решение, сначала новые."
     },
     {
-      "id": "ns./versions/2026-12/#0.1.220.title",
+      "id": "ns./releases/0.1.220/.title",
       "kind": "ns.title",
       "en": "The 0.1.220 release notes",
       "tr": "Заметки к выпуску 0.1.220"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.220.desc",
+      "id": "ns./releases/0.1.220/.desc",
       "kind": "ns.desc",
       "en": "The rule, the migration table and the breaking-change measurement.",
       "tr": "Правило, таблица миграции и измерение ломающих изменений."
@@ -305,10 +305,10 @@
       "tr": "Для целого числа она даёт правильный ответ. Но это именно та форма, которую правило требует записывать явно, как <code>n % 2 == 0</code>. <code>let rest = n % 2</code> и затем <code>!rest</code> тоже проходят. Типизация арифметики запланирована в дорожной карте выпусков. Когда проверка узнает, что <code>n % 2</code> это <code>number</code>, правило операндов будет применяться к нему как к любому другому."
     },
     {
-      "id": "h-1ae2027b",
+      "id": "h-80b3f22f",
       "kind": "html",
-      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> and <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
-      "tr": "Само правило с исключениями описано как D99 в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">спецификации</a>, а E0264 есть в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">справочнике ошибок</a>. Заметки к выпускам <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> и <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> говорят, что изменил каждый выпуск. Весь вывод выше получен опубликованным пакетом через <code>npx -y @glyphlang/glyph@0.1.N</code> и <code>tsc</code> 6.0.3. Примеры JSX запускались с <code>@types/react</code> 18.3.32."
+      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/releases/0.1.220/\">0.1.220</a>, <a href=\"/releases/0.1.223/\">0.1.223</a> and <a href=\"/releases/0.1.224/\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
+      "tr": "Само правило с исключениями описано как D99 в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">спецификации</a>, а E0264 есть в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">справочнике ошибок</a>. Заметки к выпускам <a href=\"/releases/0.1.220/\">0.1.220</a>, <a href=\"/releases/0.1.223/\">0.1.223</a> и <a href=\"/releases/0.1.224/\">0.1.224</a> говорят, что изменил каждый выпуск. Весь вывод выше получен опубликованным пакетом через <code>npx -y @glyphlang/glyph@0.1.N</code> и <code>tsc</code> 6.0.3. Примеры JSX запускались с <code>@types/react</code> 18.3.32."
     }
   ]
 }

@@ -1,12 +1,12 @@
 ---
 title: Glyph React 19'u, Context'i ve custom hook'ları nasıl kontrol ediyor · Glyph
 description: Glyph React hook'larını bir tablodan tanır. Bir React 19 projesi neden kontrol edilmedi, Context tipini nasıl aldı, custom hook neden anahtar kelime istemez.
-source_hash: 1e5d28ac698ca38c
+source_hash: 7e96f62faa3c493b
 next_steps: |
   Buradan sonra nereye
   Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
   /diary/ | file | Günlükten daha fazlası | Her tasarım kararı için bir yazı, en yenisi önce.
-  /versions/2026-12/#0.1.228 | file | 0.1.228 sürüm notları | Context, provider ve breaking değişiklik ölçümü.
+  /releases/0.1.228/ | file | 0.1.228 sürüm notları | Context, provider ve breaking değişiklik ölçümü.
 ---
       <p class="q-eyebrow">Günlük &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph React 19'u, Context'i ve custom hook'ları nasıl kontrol ediyor</h1>
@@ -451,6 +451,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <li><code>useQuery</code> gibi bir npm kütüphanesinden gelen hook'u render başına bir kez kuralı hook saymaz. Yalnızca React'in kendi hook'ları ve Glyph fonksiyonları sayılır.</li>
         </ul>
         <p>
-          İlki ve sonuncusu şimdilik çizginin çekildiği yer. Ortadaki üçü bug ve her biri sürüm yol haritasında. Kurallar <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D82 (tablo), D84 (neyin hook sayıldığı) ve D100 (context'ler ve custom hook'lar). <a href="/versions/2026-12/#0.1.226">0.1.226</a>, <a href="/versions/2026-12/#0.1.227">0.1.227</a> ve <a href="/versions/2026-12/#0.1.228">0.1.228</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. Bir başlık ya da metin aksini söylemedikçe <code>@types/react</code> 19.3.3'e karşı çalıştırıldı.
+          İlki ve sonuncusu şimdilik çizginin çekildiği yer. Ortadaki üçü bug ve her biri sürüm yol haritasında. Kurallar <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D82 (tablo), D84 (neyin hook sayıldığı) ve D100 (context'ler ve custom hook'lar). <a href="/releases/0.1.226/">0.1.226</a>, <a href="/releases/0.1.227/">0.1.227</a> ve <a href="/releases/0.1.228/">0.1.228</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. Bir başlık ya da metin aksini söylemedikçe <code>@types/react</code> 19.3.3'e karşı çalıştırıldı.
         </p>
       </div>

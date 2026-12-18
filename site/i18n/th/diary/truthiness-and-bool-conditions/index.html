@@ -1,12 +1,12 @@
 ---
 title: ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX · Glyph
 description: ใน JavaScript || และ ! ทดสอบความเป็น truthy ค่า 0 จึงกลายเป็นค่า default และ None ผ่านการทดสอบ ทำไม Glyph บังคับให้เป็น bool และสิ่งนี้หมายถึงอะไรใน JSX
-source_hash: f3dad55ccaa873fe
+source_hash: a7a206e63711503e
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
   /diary/ | file | บันทึกเรื่องอื่น | หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน
-  /versions/2026-12/#0.1.220 | file | บันทึกรุ่น 0.1.220 | กฎ ตารางการย้าย และการวัดการเปลี่ยนแปลงที่ breaking
+  /releases/0.1.220/ | file | บันทึกรุ่น 0.1.220 | กฎ ตารางการย้าย และการวัดการเปลี่ยนแปลงที่ breaking
 ---
       <p class="q-eyebrow">บันทึก &middot; {{diary:dateline}}</p>
       <h1 class="q-title">ทำไม Glyph ปฏิเสธ <code>requested || 3</code> และเลข <code>0</code> ที่หลุดใน JSX</h1>
@@ -444,6 +444,6 @@ pub fn is_even_direct(n: number) -&gt; bool {
           สำหรับจำนวนเต็มมันให้คำตอบที่ถูก แต่มันเป็นรูปแบบที่กฎนี้มีไว้ให้เขียนออกมาชัดๆ เป็น <code>n % 2 == 0</code> และ <code>let rest = n % 2</code> ตามด้วย <code>!rest</code> ก็ผ่านเช่นกัน การกำหนดชนิดให้การคำนวณเลขอยู่ในตารางของ release roadmap เมื่อตัวตรวจรู้ว่า <code>n % 2</code> เป็น <code>number</code> กฎเรื่อง operand จะใช้กับมันเหมือนตัวอื่น
         </p>
         <p>
-          ตัวกฎและข้อยกเว้นคือ D99 ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a> และ E0264 อยู่ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">คู่มือ error</a> บันทึกรุ่นของ <a href="/versions/2026-12/#0.1.220">0.1.220</a>, <a href="/versions/2026-12/#0.1.223">0.1.223</a> และ <a href="/versions/2026-12/#0.1.224">0.1.224</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 ตัวอย่าง JSX รันกับ <code>@types/react</code> 18.3.32
+          ตัวกฎและข้อยกเว้นคือ D99 ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a> และ E0264 อยู่ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">คู่มือ error</a> บันทึกรุ่นของ <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> และ <a href="/releases/0.1.224/">0.1.224</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 ตัวอย่าง JSX รันกับ <code>@types/react</code> 18.3.32
         </p>
       </div>

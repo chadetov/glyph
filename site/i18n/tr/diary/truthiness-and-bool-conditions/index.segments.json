@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/truthiness-and-bool-conditions/index.html",
   "locale": "tr",
-  "source_hash": "f3dad55ccaa873fe",
+  "source_hash": "a7a206e63711503e",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "Her tasarım kararı için bir yazı, en yenisi önce."
     },
     {
-      "id": "ns./versions/2026-12/#0.1.220.title",
+      "id": "ns./releases/0.1.220/.title",
       "kind": "ns.title",
       "en": "The 0.1.220 release notes",
       "tr": "0.1.220 sürüm notları"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.220.desc",
+      "id": "ns./releases/0.1.220/.desc",
       "kind": "ns.desc",
       "en": "The rule, the migration table and the breaking-change measurement.",
       "tr": "Kural, geçiş tablosu ve breaking değişiklik ölçümü."
@@ -305,10 +305,10 @@
       "tr": "Bir tam sayı için doğru yanıtı verir. Ama kuralın <code>n % 2 == 0</code> olarak açıkça yazdırmak için var olduğu biçim budur. <code>let rest = n % 2</code> ve ardından <code>!rest</code> da geçer. Aritmetiğin tipini belirlemek sürüm yol haritasında planlı. Checker <code>n % 2</code>'nin bir <code>number</code> olduğunu bildiğinde, operand kuralı ona da diğerleri gibi uygulanır."
     },
     {
-      "id": "h-1ae2027b",
+      "id": "h-80b3f22f",
       "kind": "html",
-      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> and <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
-      "tr": "Kuralın kendisi, istisnalarıyla birlikte, <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spesifikasyonda</a> D99'dur. E0264 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">hata referansında</a>. <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> ve <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. JSX örnekleri <code>@types/react</code> 18.3.32'ye karşı çalıştırıldı."
+      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/releases/0.1.220/\">0.1.220</a>, <a href=\"/releases/0.1.223/\">0.1.223</a> and <a href=\"/releases/0.1.224/\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
+      "tr": "Kuralın kendisi, istisnalarıyla birlikte, <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spesifikasyonda</a> D99'dur. E0264 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">hata referansında</a>. <a href=\"/releases/0.1.220/\">0.1.220</a>, <a href=\"/releases/0.1.223/\">0.1.223</a> ve <a href=\"/releases/0.1.224/\">0.1.224</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. JSX örnekleri <code>@types/react</code> 18.3.32'ye karşı çalıştırıldı."
     }
   ]
 }

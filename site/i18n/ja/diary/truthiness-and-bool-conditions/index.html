@@ -1,12 +1,12 @@
 ---
 title: Glyph が requested || 3 と JSX に紛れ込む 0 を拒否する理由 · Glyph
 description: JavaScript の || と ! は truthiness を判定するので、0 が既定値に置き換わり、None が判定を通ります。Glyph が bool を要求する理由と、JSX での意味を説明します。
-source_hash: f3dad55ccaa873fe
+source_hash: a7a206e63711503e
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
   /diary/ | file | 日記の他の記事 | 設計判断ごとに 1 本、新しい順。
-  /versions/2026-12/#0.1.220 | file | 0.1.220 のリリースノート | ルール、移行の対応表、破壊的変更の測定。
+  /releases/0.1.220/ | file | 0.1.220 のリリースノート | ルール、移行の対応表、破壊的変更の測定。
 ---
       <p class="q-eyebrow">日記 &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph が <code>requested || 3</code> と JSX に紛れ込む <code>0</code> を拒否する理由</h1>
@@ -444,6 +444,6 @@ pub fn is_even_direct(n: number) -&gt; bool {
           整数なら正しい答えになります。しかしこれはまさに、ルールが <code>n % 2 == 0</code> と書かせるための形です。<code>let rest = n % 2</code> の後に <code>!rest</code> と書いても通ります。算術演算の型付けはリリースロードマップに予定されています。<code>n % 2</code> が <code>number</code> だとチェッカーが知れば、オペランドのルールは他と同じようにそれにも適用されます。
         </p>
         <p>
-          例外を含むルールそのものは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D99 で、E0264 は<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">エラーリファレンス</a>にあります。<a href="/versions/2026-12/#0.1.220">0.1.220</a>、<a href="/versions/2026-12/#0.1.223">0.1.223</a>、<a href="/versions/2026-12/#0.1.224">0.1.224</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。JSX の例は <code>@types/react</code> 18.3.32 に対して実行しました。
+          例外を含むルールそのものは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D99 で、E0264 は<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">エラーリファレンス</a>にあります。<a href="/releases/0.1.220/">0.1.220</a>、<a href="/releases/0.1.223/">0.1.223</a>、<a href="/releases/0.1.224/">0.1.224</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。JSX の例は <code>@types/react</code> 18.3.32 に対して実行しました。
         </p>
       </div>

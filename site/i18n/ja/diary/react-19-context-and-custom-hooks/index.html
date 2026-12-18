@@ -1,12 +1,12 @@
 ---
 title: Glyph は React 19、Context、カスタムフックをどうチェックするか · Glyph
 description: Glyph は React のフックを表で知っています。React 19 のプロジェクトがチェックされなかった理由、Context に型が付いた経緯、カスタムフックにキーワードが要らない理由を説明します。
-source_hash: 1e5d28ac698ca38c
+source_hash: 7e96f62faa3c493b
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
   /diary/ | file | 日記の他の記事 | 設計判断ごとに 1 本、新しい順。
-  /versions/2026-12/#0.1.228 | file | 0.1.228 のリリースノート | Context、プロバイダ、破壊的変更の測定。
+  /releases/0.1.228/ | file | 0.1.228 のリリースノート | Context、プロバイダ、破壊的変更の測定。
 ---
       <p class="q-eyebrow">日記 &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph は React 19、Context、カスタムフックをどうチェックするか</h1>
@@ -451,6 +451,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <li><code>useQuery</code> のような npm ライブラリのフックは、1 回の描画で 1 回のルールではフックと数えられません。数えられるのは React 自身のフックと Glyph の関数だけです。</li>
         </ul>
         <p>
-          最初と最後の項目は、現時点で線を引いている場所です。真ん中の 3 つはバグで、それぞれリリースロードマップに載っています。ルールは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D82（表）、D84（何をフックと数えるか）、D100（context とカスタムフック）です。<a href="/versions/2026-12/#0.1.226">0.1.226</a>、<a href="/versions/2026-12/#0.1.227">0.1.227</a>、<a href="/versions/2026-12/#0.1.228">0.1.228</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。キャプションや本文に断りがない限り、<code>@types/react</code> 19.3.3 に対して実行しました。
+          最初と最後の項目は、現時点で線を引いている場所です。真ん中の 3 つはバグで、それぞれリリースロードマップに載っています。ルールは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D82（表）、D84（何をフックと数えるか）、D100（context とカスタムフック）です。<a href="/releases/0.1.226/">0.1.226</a>、<a href="/releases/0.1.227/">0.1.227</a>、<a href="/releases/0.1.228/">0.1.228</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。キャプションや本文に断りがない限り、<code>@types/react</code> 19.3.3 に対して実行しました。
         </p>
       </div>

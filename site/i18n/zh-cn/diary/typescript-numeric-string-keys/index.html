@@ -1,12 +1,12 @@
 ---
 title: 为什么 TypeScript 接受 v["1e+21"] 却拒绝 v["1e21"] · Glyph
 description: 在 TypeScript 中，只有当 String(Number(s)) === s 时，数组才接受字符串键。本文讲 Glyph 如何自己检查索引键，以及它否决的只读拒绝方案。
-source_hash: efdce863a3ca1b3d
+source_hash: fa5d08aa3ba323e4
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
   /diary/ | file | 日志里的更多文章 | 每个设计决策一篇文章，最新的在前。
-  /versions/2026-12/#0.1.199 | file | 0.1.199 版本说明 | 发布的内容，附带探测程序和破坏性变更的测量。
+  /releases/0.1.199/ | file | 0.1.199 版本说明 | 发布的内容，附带探测程序和破坏性变更的测量。
 ---
       <p class="q-eyebrow">日志 &middot; {{diary:dateline}}</p>
       <h1 class="q-title">为什么 TypeScript 接受 <code>v["1e+21"]</code> 却拒绝 <code>v["1e21"]</code></h1>
@@ -589,6 +589,6 @@ glyph run: build failed; 1 diagnostic(s)</pre>
 
       <div class="detail">
         <p>
-          <code>glyph run</code> 需要安装 <code>tsx</code> 和 <code>typescript</code>，安装步骤见<a href="/start/">从这里开始</a>。<a href="/versions/2026-11/#0.1.184">0.1.184</a>、<a href="/versions/2026-12/#0.1.199">0.1.199</a>、<a href="/versions/2026-12/#0.1.200">0.1.200</a> 和 <a href="/versions/2026-12/#0.1.202">0.1.202</a> 的版本说明写明了每个版本的改动。规则本身是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D79。
+          <code>glyph run</code> 需要安装 <code>tsx</code> 和 <code>typescript</code>，安装步骤见<a href="/start/">从这里开始</a>。<a href="/releases/0.1.184/">0.1.184</a>、<a href="/releases/0.1.199/">0.1.199</a>、<a href="/releases/0.1.200/">0.1.200</a> 和 <a href="/releases/0.1.202/">0.1.202</a> 的版本说明写明了每个版本的改动。规则本身是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D79。
         </p>
       </div>

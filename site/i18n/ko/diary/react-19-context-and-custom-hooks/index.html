@@ -1,12 +1,12 @@
 ---
 title: Glyph가 React 19, Context, 커스텀 훅을 검사하는 방법 · Glyph
 description: Glyph는 React 훅을 테이블로 압니다. React 19 프로젝트가 검사되지 않았던 이유, Context가 타입을 얻은 방법, 커스텀 훅에 키워드가 필요 없는 이유를 다룹니다.
-source_hash: 1e5d28ac698ca38c
+source_hash: 7e96f62faa3c493b
 next_steps: |
   다음으로 볼 곳
   추천 | /start/ | start | Glyph를 설치하고 프로그램 실행하기 | 설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분. | 여기서 시작하기
   /diary/ | file | 일지의 다른 글 | 설계 결정마다 글 한 편, 최신순.
-  /versions/2026-12/#0.1.228 | file | 0.1.228 릴리스 노트 | Context, provider, 하위 호환성을 깨는 변경의 측정.
+  /releases/0.1.228/ | file | 0.1.228 릴리스 노트 | Context, provider, 하위 호환성을 깨는 변경의 측정.
 ---
       <p class="q-eyebrow">일지 &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph가 React 19, Context, 커스텀 훅을 검사하는 방법</h1>
@@ -451,6 +451,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <li><code>useQuery</code> 같은 npm 라이브러리의 훅은 렌더마다 한 번 규칙에서 훅으로 세지 않습니다. React 자체 훅과 Glyph 함수만 셉니다.</li>
         </ul>
         <p>
-          첫 번째와 마지막 항목은 지금 선을 그은 곳입니다. 가운데 세 항목은 버그이며, 각각 릴리스 로드맵에 있습니다. 규칙은 <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">명세</a>의 D82(테이블), D84(무엇을 훅으로 세는가), D100(context와 커스텀 훅)입니다. <a href="/versions/2026-12/#0.1.226">0.1.226</a>, <a href="/versions/2026-12/#0.1.227">0.1.227</a>, <a href="/versions/2026-12/#0.1.228">0.1.228</a>의 릴리스 노트에 각 릴리스가 바꾼 것이 있습니다. 위의 출력은 모두 공개 패키지로 만들었습니다. <code>npx -y @glyphlang/glyph@0.1.N</code>과 <code>tsc</code> 6.0.3을 썼고, 캡션이나 본문에 따로 적지 않은 한 <code>@types/react</code> 19.3.3 기준입니다.
+          첫 번째와 마지막 항목은 지금 선을 그은 곳입니다. 가운데 세 항목은 버그이며, 각각 릴리스 로드맵에 있습니다. 규칙은 <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">명세</a>의 D82(테이블), D84(무엇을 훅으로 세는가), D100(context와 커스텀 훅)입니다. <a href="/releases/0.1.226/">0.1.226</a>, <a href="/releases/0.1.227/">0.1.227</a>, <a href="/releases/0.1.228/">0.1.228</a>의 릴리스 노트에 각 릴리스가 바꾼 것이 있습니다. 위의 출력은 모두 공개 패키지로 만들었습니다. <code>npx -y @glyphlang/glyph@0.1.N</code>과 <code>tsc</code> 6.0.3을 썼고, 캡션이나 본문에 따로 적지 않은 한 <code>@types/react</code> 19.3.3 기준입니다.
         </p>
       </div>

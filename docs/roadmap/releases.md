@@ -133,7 +133,7 @@ leaves this list when its post is published.
 Published 2026-12-06: "Why TypeScript accepts `v["1e+21"]` and rejects
 `v["1e21"]`" (0.1.184, 0.1.199, 0.1.200, 0.1.202; G439, G511, G576, G425, D79).
 
-Written 2026-12-11, waiting for review before publication: "Why Glyph refuses
+Published 2026-12-12: "Why Glyph refuses
 `requested || 3` and a stray `0` in JSX" (0.1.220, 0.1.223, 0.1.224; G386,
 G442, G431, G678, D99, E0264), and "How Glyph checks React 19, Context and
 custom hooks" (0.1.226, 0.1.227, 0.1.228; G637, G636, G689, G635, G742, D82,
@@ -145,7 +145,6 @@ D84, D100).
 - `==` on records: `===` silently meant reference equality, and what value equality on every type costs (0.1.66; D42).
 - One exception to "no linear types": the `owned` modifier for resource handles, and why it stays narrow (0.1.63, 0.1.72; D25).
 - An escape hatch in a language with no `any`: `extern_ts`, and why a name whose body is one is not judged (0.1.14, 0.1.189; D29).
-- `int` when TypeScript has no integer type: a runtime check at the boundary instead of a second number type in the checker (0.1.14; D31).
 - `z.infer<typeof schema>` without writing the type twice: `typeof` value-derived types (0.1.14, 0.1.189; D32).
 - `bigint` is its own type: refusing `number` where `bigint` is declared, then `std/bigint` conversions that return a `Result` where `BigInt(1.5)` throws and `Number(b)` loses precision (0.1.29, 0.1.183, 0.1.198; D38, G500, G571).
 - An interface across a module boundary: one interface, judged the same however its type is spelled or imported (0.1.190, 0.1.197; G536, G541).

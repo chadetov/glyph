@@ -1,12 +1,12 @@
 ---
 title: Como o Glyph verifica React 19, Context e hooks customizados · Glyph
 description: O Glyph conhece os hooks do React por uma tabela. Por que o React 19 ficava sem verificação, como o Context ganhou tipos e por que um hook dispensa keyword.
-source_hash: 1e5d28ac698ca38c
+source_hash: 7e96f62faa3c493b
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
   /diary/ | file | Mais do diário | Um post por decisão de design, do mais novo ao mais antigo.
-  /versions/2026-12/#0.1.228 | file | As notas da release 0.1.228 | Context, o provider e a medição de breaking change.
+  /releases/0.1.228/ | file | As notas da release 0.1.228 | Context, o provider e a medição de breaking change.
 ---
       <p class="q-eyebrow">Diário &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Como o Glyph verifica React 19, Context e hooks customizados</h1>
@@ -451,6 +451,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <li>Um hook de uma biblioteca npm, como <code>useQuery</code>, não é contado como hook pela regra de uma vez por render. Só os hooks do próprio React e as funções Glyph são.</li>
         </ul>
         <p>
-          O primeiro e o último são onde a linha está traçada por enquanto. Os três do meio são bugs, e cada um está no roadmap de releases. As regras são D82 (a tabela), D84 (o que conta como hook) e D100 (contexts e hooks customizados), na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>. As notas das releases <a href="/versions/2026-12/#0.1.226">0.1.226</a>, <a href="/versions/2026-12/#0.1.227">0.1.227</a> e <a href="/versions/2026-12/#0.1.228">0.1.228</a> dizem o que cada uma mudou. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3, contra <code>@types/react</code> 19.3.3, salvo quando uma legenda ou o texto diz outra coisa.
+          O primeiro e o último são onde a linha está traçada por enquanto. Os três do meio são bugs, e cada um está no roadmap de releases. As regras são D82 (a tabela), D84 (o que conta como hook) e D100 (contexts e hooks customizados), na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>. As notas das releases <a href="/releases/0.1.226/">0.1.226</a>, <a href="/releases/0.1.227/">0.1.227</a> e <a href="/releases/0.1.228/">0.1.228</a> dizem o que cada uma mudou. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3, contra <code>@types/react</code> 19.3.3, salvo quando uma legenda ou o texto diz outra coisa.
         </p>
       </div>

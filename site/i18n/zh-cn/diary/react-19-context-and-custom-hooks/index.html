@@ -1,12 +1,12 @@
 ---
 title: Glyph 如何检查 React 19、Context 和自定义 hooks · Glyph
 description: Glyph 通过一张表了解 React 的 hooks。为什么一个 React 19 项目没有得到检查，Context 怎么有了类型，以及为什么自定义 hook 不需要关键字。
-source_hash: 1e5d28ac698ca38c
+source_hash: 7e96f62faa3c493b
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
   /diary/ | file | 日志里的更多文章 | 每个设计决策一篇文章，最新的在前。
-  /versions/2026-12/#0.1.228 | file | 0.1.228 版本说明 | Context、provider，以及破坏性变更的测量。
+  /releases/0.1.228/ | file | 0.1.228 版本说明 | Context、provider，以及破坏性变更的测量。
 ---
       <p class="q-eyebrow">日志 &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph 如何检查 React 19、Context 和自定义 hooks</h1>
@@ -451,6 +451,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <li>来自 npm 库的 hook，例如 <code>useQuery</code>，不会被“每次渲染只运行一次”规则算作 hook。只有 React 自己的 hooks 和 Glyph 函数算。</li>
         </ul>
         <p>
-          第一条和最后一条是目前划定的界线。中间三条是 bug，每一条都在版本路线图里。相关规则是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D82（这张表）、D84（什么算 hook）和 D100（contexts 和自定义 hooks）。<a href="/versions/2026-12/#0.1.226">0.1.226</a>、<a href="/versions/2026-12/#0.1.227">0.1.227</a> 和 <a href="/versions/2026-12/#0.1.228">0.1.228</a> 的版本说明写明了每个版本的改动。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3，除非标题或正文另有说明，都针对 <code>@types/react</code> 19.3.3。
+          第一条和最后一条是目前划定的界线。中间三条是 bug，每一条都在版本路线图里。相关规则是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D82（这张表）、D84（什么算 hook）和 D100（contexts 和自定义 hooks）。<a href="/releases/0.1.226/">0.1.226</a>、<a href="/releases/0.1.227/">0.1.227</a> 和 <a href="/releases/0.1.228/">0.1.228</a> 的版本说明写明了每个版本的改动。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3，除非标题或正文另有说明，都针对 <code>@types/react</code> 19.3.3。
         </p>
       </div>

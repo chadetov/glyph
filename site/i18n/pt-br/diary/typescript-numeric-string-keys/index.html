@@ -1,12 +1,12 @@
 ---
 title: Por que o TypeScript aceita v["1e+21"] e rejeita v["1e21"] · Glyph
 description: No TypeScript, um array só aceita chave string quando String(Number(s)) === s. Como o Glyph verifica chaves de índice, e a recusa em leituras que ele rejeitou.
-source_hash: efdce863a3ca1b3d
+source_hash: fa5d08aa3ba323e4
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
   /diary/ | file | Mais do diário | Um post por decisão de design, do mais novo ao mais antigo.
-  /versions/2026-12/#0.1.199 | file | As notas da release 0.1.199 | O que foi lançado, com os testes e a medição de breaking change.
+  /releases/0.1.199/ | file | As notas da release 0.1.199 | O que foi lançado, com os testes e a medição de breaking change.
 ---
       <p class="q-eyebrow">Diário &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Por que o TypeScript aceita <code>v["1e+21"]</code> e rejeita <code>v["1e21"]</code></h1>
@@ -589,6 +589,6 @@ glyph run: build failed; 1 diagnostic(s)</pre>
 
       <div class="detail">
         <p>
-          O <code>glyph run</code> precisa de <code>tsx</code> e <code>typescript</code> instalados; o <a href="/start/">Comece aqui</a> tem os passos de instalação. As notas das releases <a href="/versions/2026-11/#0.1.184">0.1.184</a>, <a href="/versions/2026-12/#0.1.199">0.1.199</a>, <a href="/versions/2026-12/#0.1.200">0.1.200</a> e <a href="/versions/2026-12/#0.1.202">0.1.202</a> dizem o que cada uma mudou. A regra é a D79 na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          O <code>glyph run</code> precisa de <code>tsx</code> e <code>typescript</code> instalados; o <a href="/start/">Comece aqui</a> tem os passos de instalação. As notas das releases <a href="/releases/0.1.184/">0.1.184</a>, <a href="/releases/0.1.199/">0.1.199</a>, <a href="/releases/0.1.200/">0.1.200</a> e <a href="/releases/0.1.202/">0.1.202</a> dizem o que cada uma mudou. A regra é a D79 na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
         </p>
       </div>

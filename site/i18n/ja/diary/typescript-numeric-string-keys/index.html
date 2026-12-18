@@ -1,12 +1,12 @@
 ---
 title: TypeScript が v["1e+21"] を受け入れ、v["1e21"] を拒否する理由 · Glyph
 description: TypeScript の配列が文字列のキーを受け入れるのは String(Number(s)) === s のときだけです。Glyph がインデックスのキーを自分でチェックする方法と、却下した読み取り専用の拒否を説明します。
-source_hash: efdce863a3ca1b3d
+source_hash: fa5d08aa3ba323e4
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
   /diary/ | file | 日記の他の記事 | 設計判断ごとに 1 本、新しい順。
-  /versions/2026-12/#0.1.199 | file | 0.1.199 のリリースノート | リリースした内容と、検証用のプログラムと、破壊的変更の測定。
+  /releases/0.1.199/ | file | 0.1.199 のリリースノート | リリースした内容と、検証用のプログラムと、破壊的変更の測定。
 ---
       <p class="q-eyebrow">日記 &middot; {{diary:dateline}}</p>
       <h1 class="q-title">TypeScript が <code>v["1e+21"]</code> を受け入れ、<code>v["1e21"]</code> を拒否する理由</h1>
@@ -589,6 +589,6 @@ glyph run: build failed; 1 diagnostic(s)</pre>
 
       <div class="detail">
         <p>
-          <code>glyph run</code> には <code>tsx</code> と <code>typescript</code> のインストールが必要です。インストール手順は<a href="/start/">ここから始める</a>にあります。<a href="/versions/2026-11/#0.1.184">0.1.184</a>、<a href="/versions/2026-12/#0.1.199">0.1.199</a>、<a href="/versions/2026-12/#0.1.200">0.1.200</a>、<a href="/versions/2026-12/#0.1.202">0.1.202</a> のリリースノートに、各リリースで変わったことが書いてあります。ルールそのものは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D79 です。
+          <code>glyph run</code> には <code>tsx</code> と <code>typescript</code> のインストールが必要です。インストール手順は<a href="/start/">ここから始める</a>にあります。<a href="/releases/0.1.184/">0.1.184</a>、<a href="/releases/0.1.199/">0.1.199</a>、<a href="/releases/0.1.200/">0.1.200</a>、<a href="/releases/0.1.202/">0.1.202</a> のリリースノートに、各リリースで変わったことが書いてあります。ルールそのものは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D79 です。
         </p>
       </div>

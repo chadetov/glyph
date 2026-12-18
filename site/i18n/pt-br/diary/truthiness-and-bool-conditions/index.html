@@ -1,12 +1,12 @@
 ---
 title: Por que o Glyph recusa requested || 3 e um 0 perdido no JSX · Glyph
 description: Em JavaScript, || e ! testam se um valor é truthy, então um 0 vira default e um None passa num teste. Por que o Glyph exige um bool, e o que isso muda no JSX.
-source_hash: f3dad55ccaa873fe
+source_hash: a7a206e63711503e
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
   /diary/ | file | Mais do diário | Um post por decisão de design, do mais novo ao mais antigo.
-  /versions/2026-12/#0.1.220 | file | As notas da release 0.1.220 | A regra, a tabela de migração e a medição de breaking change.
+  /releases/0.1.220/ | file | As notas da release 0.1.220 | A regra, a tabela de migração e a medição de breaking change.
 ---
       <p class="q-eyebrow">Diário &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Por que o Glyph recusa <code>requested || 3</code> e um <code>0</code> perdido no JSX</h1>
@@ -444,6 +444,6 @@ pub fn is_even_direct(n: number) -&gt; bool {
           Para um inteiro, ele dá a resposta certa. Mas é exatamente a forma que a regra existe para explicitar, como <code>n % 2 == 0</code>, e um <code>let rest = n % 2</code> seguido de <code>!rest</code> também passa. Tipar aritmética está agendado no roadmap de releases. Quando o verificador souber que <code>n % 2</code> é um <code>number</code>, a regra dos operandos vai se aplicar a ele como a qualquer outro.
         </p>
         <p>
-          A regra, com suas exceções, é a D99 na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>, e o E0264 está na <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">referência de erros</a>. As notas das releases <a href="/versions/2026-12/#0.1.220">0.1.220</a>, <a href="/versions/2026-12/#0.1.223">0.1.223</a> e <a href="/versions/2026-12/#0.1.224">0.1.224</a> dizem o que cada uma mudou. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3; os exemplos de JSX rodaram contra <code>@types/react</code> 18.3.32.
+          A regra, com suas exceções, é a D99 na <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>, e o E0264 está na <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">referência de erros</a>. As notas das releases <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> e <a href="/releases/0.1.224/">0.1.224</a> dizem o que cada uma mudou. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3; os exemplos de JSX rodaram contra <code>@types/react</code> 18.3.32.
         </p>
       </div>

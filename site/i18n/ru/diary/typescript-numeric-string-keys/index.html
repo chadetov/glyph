@@ -1,12 +1,12 @@
 ---
 title: Почему TypeScript принимает v["1e+21"] и отклоняет v["1e21"] · Glyph
 description: Массив в TypeScript принимает строковый ключ, только если String(Number(s)) === s. Как Glyph сам проверяет ключи индекса и от какого отказа на чтение он отказался.
-source_hash: efdce863a3ca1b3d
+source_hash: fa5d08aa3ba323e4
 next_steps: |
   Куда дальше
   Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
   /diary/ | file | Ещё из дневника | По посту на каждое проектное решение, сначала новые.
-  /versions/2026-12/#0.1.199 | file | Заметки к выпуску 0.1.199 | Что вышло, с пробами и измерением ломающих изменений.
+  /releases/0.1.199/ | file | Заметки к выпуску 0.1.199 | Что вышло, с пробами и измерением ломающих изменений.
 ---
       <p class="q-eyebrow">Дневник &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Почему TypeScript принимает <code>v["1e+21"]</code> и отклоняет <code>v["1e21"]</code></h1>
@@ -589,6 +589,6 @@ glyph run: build failed; 1 diagnostic(s)</pre>
 
       <div class="detail">
         <p>
-          <code>glyph run</code> требует установленных <code>tsx</code> и <code>typescript</code>. Шаги установки есть на странице <a href="/start/">Начать здесь</a>. Заметки к выпускам <a href="/versions/2026-11/#0.1.184">0.1.184</a>, <a href="/versions/2026-12/#0.1.199">0.1.199</a>, <a href="/versions/2026-12/#0.1.200">0.1.200</a> и <a href="/versions/2026-12/#0.1.202">0.1.202</a> говорят, что изменил каждый выпуск. Само правило описано как D79 в <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">спецификации</a>.
+          <code>glyph run</code> требует установленных <code>tsx</code> и <code>typescript</code>. Шаги установки есть на странице <a href="/start/">Начать здесь</a>. Заметки к выпускам <a href="/releases/0.1.184/">0.1.184</a>, <a href="/releases/0.1.199/">0.1.199</a>, <a href="/releases/0.1.200/">0.1.200</a> и <a href="/releases/0.1.202/">0.1.202</a> говорят, что изменил каждый выпуск. Само правило описано как D79 в <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">спецификации</a>.
         </p>
       </div>

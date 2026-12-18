@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/index.html",
   "locale": "ja",
-  "source_hash": "1184def4e3b94387",
+  "source_hash": "d6b7dbfedba609d3",
   "segments": [
     {
       "id": "title",
@@ -35,10 +35,10 @@
       "tr": "各記事は一つの判断を、出発点となる TypeScript の挙動からリリースされたものまで追います。取りうる選択肢、却下したものとその理由、誰かのビルドを壊したかどうか、まだ残っている課題を書きます。1 本の記事が複数のリリースにまたがることもあり、その場合はどのリリースかを書きます。Glyph を知らなくても読めます。"
     },
     {
-      "id": "h-64fc284e",
+      "id": "h-fc732f0d",
       "kind": "html",
-      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
-      "tr": "リリースごとの記録は<a href=\"/versions/\">バージョン</a>にあります。記事は <a href=\"/diary/feed.xml\">Atom フィード</a>でも配信しています。"
+      "en": "Every release has its own page on <a href=\"/releases/\">Releases</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "各リリースには<a href=\"/releases/\">バージョン</a>に専用のページがあります。記事は <a href=\"/diary/feed.xml\">Atom フィード</a>でも配信しています。"
     },
     {
       "id": "h-89a55f4d",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/index.html",
   "locale": "de",
-  "source_hash": "1184def4e3b94387",
+  "source_hash": "d6b7dbfedba609d3",
   "segments": [
     {
       "id": "title",
@@ -35,10 +35,10 @@
       "tr": "Jeder Beitrag verfolgt eine Entscheidung vom TypeScript-Verhalten, von dem sie ausgeht, bis zu dem, was ausgeliefert wurde: die Optionen, die wir hatten, die Option, die wir abgelehnt haben, und warum, ob sie jemandes Build gebrochen hat und was noch offen ist. Ein Beitrag kann mehrere Releases umfassen. Er sagt, welche. Du musst Glyph nicht kennen, um sie zu lesen."
     },
     {
-      "id": "h-64fc284e",
+      "id": "h-fc732f0d",
       "kind": "html",
-      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
-      "tr": "Die Aufzeichnung Release für Release steht unter <a href=\"/versions/\">Versionen</a>. Die Beiträge gibt es auch als <a href=\"/diary/feed.xml\">Atom-Feed</a>."
+      "en": "Every release has its own page on <a href=\"/releases/\">Releases</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "Jedes Release hat eine eigene Seite unter <a href=\"/releases/\">Versionen</a>. Die Beiträge gibt es auch als <a href=\"/diary/feed.xml\">Atom-Feed</a>."
     },
     {
       "id": "h-89a55f4d",

@@ -1,12 +1,12 @@
 ---
 title: Glyph ตรวจ React 19, Context และ custom hook อย่างไร · Glyph
 description: Glyph รู้จัก hook ของ React จากตาราง ทำไมโปรเจกต์ React 19 ถึงไม่ถูกตรวจ Context ได้ชนิดมาอย่างไร และทำไม custom hook ไม่ต้องมี keyword
-source_hash: 1e5d28ac698ca38c
+source_hash: 7e96f62faa3c493b
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
   /diary/ | file | บันทึกเรื่องอื่น | หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน
-  /versions/2026-12/#0.1.228 | file | บันทึกรุ่น 0.1.228 | Context, provider และการวัดการเปลี่ยนแปลงที่ breaking
+  /releases/0.1.228/ | file | บันทึกรุ่น 0.1.228 | Context, provider และการวัดการเปลี่ยนแปลงที่ breaking
 ---
       <p class="q-eyebrow">บันทึก &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph ตรวจ React 19, Context และ custom hook อย่างไร</h1>
@@ -451,6 +451,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <li>hook จากไลบรารี npm เช่น <code>useQuery</code> ไม่ถูกนับเป็น hook โดยกฎหนึ่งครั้งต่อการ render มีแค่ hook ของ React เองและ function ของ Glyph ที่ถูกนับ</li>
         </ul>
         <p>
-          ข้อแรกและข้อสุดท้ายคือเส้นที่ขีดไว้ในตอนนี้ สามข้อตรงกลางเป็นบั๊ก และแต่ละข้ออยู่ใน release roadmap กฎคือ D82 (ตาราง), D84 (อะไรนับเป็น hook) และ D100 (context และ custom hook) ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a> บันทึกรุ่นของ <a href="/versions/2026-12/#0.1.226">0.1.226</a>, <a href="/versions/2026-12/#0.1.227">0.1.227</a> และ <a href="/versions/2026-12/#0.1.228">0.1.228</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 กับ <code>@types/react</code> 19.3.3 เว้นแต่คำบรรยายหรือเนื้อหาจะระบุไว้เป็นอย่างอื่น
+          ข้อแรกและข้อสุดท้ายคือเส้นที่ขีดไว้ในตอนนี้ สามข้อตรงกลางเป็นบั๊ก และแต่ละข้ออยู่ใน release roadmap กฎคือ D82 (ตาราง), D84 (อะไรนับเป็น hook) และ D100 (context และ custom hook) ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a> บันทึกรุ่นของ <a href="/releases/0.1.226/">0.1.226</a>, <a href="/releases/0.1.227/">0.1.227</a> และ <a href="/releases/0.1.228/">0.1.228</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 กับ <code>@types/react</code> 19.3.3 เว้นแต่คำบรรยายหรือเนื้อหาจะระบุไว้เป็นอย่างอื่น
         </p>
       </div>

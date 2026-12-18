@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/typescript-numeric-string-keys/index.html",
   "locale": "de",
-  "source_hash": "efdce863a3ca1b3d",
+  "source_hash": "fa5d08aa3ba323e4",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "Ein Beitrag pro Designentscheidung, neueste zuerst."
     },
     {
-      "id": "ns./versions/2026-12/#0.1.199.title",
+      "id": "ns./releases/0.1.199/.title",
       "kind": "ns.title",
       "en": "The 0.1.199 release notes",
       "tr": "Die Release Notes zu 0.1.199"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "id": "ns./releases/0.1.199/.desc",
       "kind": "ns.desc",
       "en": "What shipped, with the probes and the breaking-change measurement.",
       "tr": "Was ausgeliefert wurde, mit den Proben und der Messung der Breaking Changes."
@@ -431,10 +431,10 @@
       "tr": "Füge <code>mut counts[\"exec\"] = 1</code> nach der Zeile mit <code>\"read\"</code> ein und führe es erneut aus:"
     },
     {
-      "id": "h-f0e42520",
+      "id": "h-e41d7540",
       "kind": "html",
-      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
-      "tr": "<code>glyph run</code> braucht installiertes <code>tsx</code> und <code>typescript</code>. <a href=\"/start/\">Loslegen</a> enthält die Installationsschritte. Die Release Notes zu <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> und <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> sagen, was jedes Release geändert hat. Die Regel selbst ist D79 in der <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">Spezifikation</a>."
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/releases/0.1.184/\">0.1.184</a>, <a href=\"/releases/0.1.199/\">0.1.199</a>, <a href=\"/releases/0.1.200/\">0.1.200</a> and <a href=\"/releases/0.1.202/\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "<code>glyph run</code> braucht installiertes <code>tsx</code> und <code>typescript</code>. <a href=\"/start/\">Loslegen</a> enthält die Installationsschritte. Die Release Notes zu <a href=\"/releases/0.1.184/\">0.1.184</a>, <a href=\"/releases/0.1.199/\">0.1.199</a>, <a href=\"/releases/0.1.200/\">0.1.200</a> und <a href=\"/releases/0.1.202/\">0.1.202</a> sagen, was jedes Release geändert hat. Die Regel selbst ist D79 in der <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">Spezifikation</a>."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/react-19-context-and-custom-hooks/index.html",
   "locale": "pt-br",
-  "source_hash": "1e5d28ac698ca38c",
+  "source_hash": "7e96f62faa3c493b",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "Um post por decisão de design, do mais novo ao mais antigo."
     },
     {
-      "id": "ns./versions/2026-12/#0.1.228.title",
+      "id": "ns./releases/0.1.228/.title",
       "kind": "ns.title",
       "en": "The 0.1.228 release notes",
       "tr": "As notas da release 0.1.228"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.228.desc",
+      "id": "ns./releases/0.1.228/.desc",
       "kind": "ns.desc",
       "en": "Context, the provider, and the breaking-change measurement.",
       "tr": "Context, o provider e a medição de breaking change."
@@ -353,10 +353,10 @@
       "tr": "Um hook de uma biblioteca npm, como <code>useQuery</code>, não é contado como hook pela regra de uma vez por render. Só os hooks do próprio React e as funções Glyph são."
     },
     {
-      "id": "h-ecee9dc2",
+      "id": "h-c2edf4de",
       "kind": "html",
-      "en": "The first and last are where the line is drawn for now. The middle three are bugs, and each is in the release roadmap. The rules are D82 (the table), D84 (what counts as a hook) and D100 (contexts and custom hooks) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The release notes for <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> and <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3, against <code>@types/react</code> 19.3.3 unless a caption or the text says otherwise.",
-      "tr": "O primeiro e o último são onde a linha está traçada por enquanto. Os três do meio são bugs, e cada um está no roadmap de releases. As regras são D82 (a tabela), D84 (o que conta como hook) e D100 (contexts e hooks customizados), na <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. As notas das releases <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> e <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> dizem o que cada uma mudou. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3, contra <code>@types/react</code> 19.3.3, salvo quando uma legenda ou o texto diz outra coisa."
+      "en": "The first and last are where the line is drawn for now. The middle three are bugs, and each is in the release roadmap. The rules are D82 (the table), D84 (what counts as a hook) and D100 (contexts and custom hooks) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The release notes for <a href=\"/releases/0.1.226/\">0.1.226</a>, <a href=\"/releases/0.1.227/\">0.1.227</a> and <a href=\"/releases/0.1.228/\">0.1.228</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3, against <code>@types/react</code> 19.3.3 unless a caption or the text says otherwise.",
+      "tr": "O primeiro e o último são onde a linha está traçada por enquanto. Os três do meio são bugs, e cada um está no roadmap de releases. As regras são D82 (a tabela), D84 (o que conta como hook) e D100 (contexts e hooks customizados), na <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. As notas das releases <a href=\"/releases/0.1.226/\">0.1.226</a>, <a href=\"/releases/0.1.227/\">0.1.227</a> e <a href=\"/releases/0.1.228/\">0.1.228</a> dizem o que cada uma mudou. Toda saída acima foi produzida pelo pacote publicado, com <code>npx -y @glyphlang/glyph@0.1.N</code> e <code>tsc</code> 6.0.3, contra <code>@types/react</code> 19.3.3, salvo quando uma legenda ou o texto diz outra coisa."
     }
   ]
 }

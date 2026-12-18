@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/typescript-numeric-string-keys/index.html",
   "locale": "th",
-  "source_hash": "efdce863a3ca1b3d",
+  "source_hash": "fa5d08aa3ba323e4",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.199.title",
+      "id": "ns./releases/0.1.199/.title",
       "kind": "ns.title",
       "en": "The 0.1.199 release notes",
       "tr": "บันทึกรุ่น 0.1.199"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "id": "ns./releases/0.1.199/.desc",
       "kind": "ns.desc",
       "en": "What shipped, with the probes and the breaking-change measurement.",
       "tr": "สิ่งที่ปล่อยออกไป พร้อมการทดสอบและการวัดการเปลี่ยนแปลงที่ breaking"
@@ -431,10 +431,10 @@
       "tr": "เพิ่ม <code>mut counts[\"exec\"] = 1</code> หลังบรรทัด <code>\"read\"</code> แล้วรันอีกครั้ง:"
     },
     {
-      "id": "h-f0e42520",
+      "id": "h-e41d7540",
       "kind": "html",
-      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
-      "tr": "<code>glyph run</code> ต้องติดตั้ง <code>tsx</code> และ <code>typescript</code> <a href=\"/start/\">เริ่มที่นี่</a>มีขั้นตอนการติดตั้ง บันทึกรุ่นของ <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> และ <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ตัวกฎคือ D79 ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">สเปก</a>"
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/releases/0.1.184/\">0.1.184</a>, <a href=\"/releases/0.1.199/\">0.1.199</a>, <a href=\"/releases/0.1.200/\">0.1.200</a> and <a href=\"/releases/0.1.202/\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "<code>glyph run</code> ต้องติดตั้ง <code>tsx</code> และ <code>typescript</code> <a href=\"/start/\">เริ่มที่นี่</a>มีขั้นตอนการติดตั้ง บันทึกรุ่นของ <a href=\"/releases/0.1.184/\">0.1.184</a>, <a href=\"/releases/0.1.199/\">0.1.199</a>, <a href=\"/releases/0.1.200/\">0.1.200</a> และ <a href=\"/releases/0.1.202/\">0.1.202</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ตัวกฎคือ D79 ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">สเปก</a>"
     }
   ]
 }

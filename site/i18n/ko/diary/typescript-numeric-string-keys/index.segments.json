@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/typescript-numeric-string-keys/index.html",
   "locale": "ko",
-  "source_hash": "efdce863a3ca1b3d",
+  "source_hash": "fa5d08aa3ba323e4",
   "segments": [
     {
       "id": "title",
@@ -59,13 +59,13 @@
       "tr": "설계 결정마다 글 한 편, 최신순."
     },
     {
-      "id": "ns./versions/2026-12/#0.1.199.title",
+      "id": "ns./releases/0.1.199/.title",
       "kind": "ns.title",
       "en": "The 0.1.199 release notes",
       "tr": "0.1.199 릴리스 노트"
     },
     {
-      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "id": "ns./releases/0.1.199/.desc",
       "kind": "ns.desc",
       "en": "What shipped, with the probes and the breaking-change measurement.",
       "tr": "배포된 내용, 검증 결과, 하위 호환성을 깨는 변경의 측정."
@@ -431,10 +431,10 @@
       "tr": "<code>\"read\"</code> 줄 다음에 <code>mut counts[\"exec\"] = 1</code>을 추가하고 다시 실행하세요."
     },
     {
-      "id": "h-f0e42520",
+      "id": "h-e41d7540",
       "kind": "html",
-      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
-      "tr": "<code>glyph run</code>에는 <code>tsx</code>와 <code>typescript</code>가 설치되어 있어야 합니다. 설치 방법은 <a href=\"/start/\">시작하기</a>에 있습니다. <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a>, <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a>의 릴리스 노트에 각 릴리스가 바꾼 것이 있습니다. 규칙 자체는 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">명세</a>의 D79입니다."
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/releases/0.1.184/\">0.1.184</a>, <a href=\"/releases/0.1.199/\">0.1.199</a>, <a href=\"/releases/0.1.200/\">0.1.200</a> and <a href=\"/releases/0.1.202/\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "<code>glyph run</code>에는 <code>tsx</code>와 <code>typescript</code>가 설치되어 있어야 합니다. 설치 방법은 <a href=\"/start/\">시작하기</a>에 있습니다. <a href=\"/releases/0.1.184/\">0.1.184</a>, <a href=\"/releases/0.1.199/\">0.1.199</a>, <a href=\"/releases/0.1.200/\">0.1.200</a>, <a href=\"/releases/0.1.202/\">0.1.202</a>의 릴리스 노트에 각 릴리스가 바꾼 것이 있습니다. 규칙 자체는 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">명세</a>의 D79입니다."
     }
   ]
 }

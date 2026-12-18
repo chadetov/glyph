@@ -1,12 +1,12 @@
 ---
 title: Glyph neden requested || 3'ü ve JSX'teki başıboş bir 0'ı reddediyor · Glyph
 description: JavaScript'te || ve ! truthiness'i test eder: bir 0 varsayılana dönüşür, bir None testi geçer. Glyph neden bir bool istiyor ve bu JSX'te ne anlama geliyor.
-source_hash: f3dad55ccaa873fe
+source_hash: a7a206e63711503e
 next_steps: |
   Buradan sonra nereye
   Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
   /diary/ | file | Günlükten daha fazlası | Her tasarım kararı için bir yazı, en yenisi önce.
-  /versions/2026-12/#0.1.220 | file | 0.1.220 sürüm notları | Kural, geçiş tablosu ve breaking değişiklik ölçümü.
+  /releases/0.1.220/ | file | 0.1.220 sürüm notları | Kural, geçiş tablosu ve breaking değişiklik ölçümü.
 ---
       <p class="q-eyebrow">Günlük &middot; {{diary:dateline}}</p>
       <h1 class="q-title">Glyph neden <code>requested || 3</code>'ü ve JSX'teki başıboş bir <code>0</code>'ı reddediyor</h1>
@@ -444,6 +444,6 @@ pub fn is_even_direct(n: number) -&gt; bool {
           Bir tam sayı için doğru yanıtı verir. Ama kuralın <code>n % 2 == 0</code> olarak açıkça yazdırmak için var olduğu biçim budur. <code>let rest = n % 2</code> ve ardından <code>!rest</code> da geçer. Aritmetiğin tipini belirlemek sürüm yol haritasında planlı. Checker <code>n % 2</code>'nin bir <code>number</code> olduğunu bildiğinde, operand kuralı ona da diğerleri gibi uygulanır.
         </p>
         <p>
-          Kuralın kendisi, istisnalarıyla birlikte, <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D99'dur. E0264 <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">hata referansında</a>. <a href="/versions/2026-12/#0.1.220">0.1.220</a>, <a href="/versions/2026-12/#0.1.223">0.1.223</a> ve <a href="/versions/2026-12/#0.1.224">0.1.224</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. JSX örnekleri <code>@types/react</code> 18.3.32'ye karşı çalıştırıldı.
+          Kuralın kendisi, istisnalarıyla birlikte, <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D99'dur. E0264 <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">hata referansında</a>. <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> ve <a href="/releases/0.1.224/">0.1.224</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. JSX örnekleri <code>@types/react</code> 18.3.32'ye karşı çalıştırıldı.
         </p>
       </div>

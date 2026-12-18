@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glyph のジェネリック推論が tsc と一致するまで · Glyph</title>
+    <meta name="description" content="Glyph は型パラメータを最初の候補から決めていたので、tsc が受け入れるジェネリック呼び出しを拒否していました。tsc のルールに移った経緯と、残した 2 つの拒否を説明します。" />
+    <link rel="canonical" href="https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glyph" />
+    <meta property="og:url" content="https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/" />
+    <meta property="og:title" content="Glyph のジェネリック推論が tsc と一致するまで" />
+    <meta property="og:description" content="Glyph は型パラメータを最初の候補から決めていたので、tsc が受け入れるジェネリック呼び出しを拒否していました。tsc のルールに移った経緯と、残した 2 つの拒否を説明します。" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="th_TH" />
+    <meta property="og:image" content="https://glyphlang.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Glyph. Your AI agent writes it. The compiler checks it. Compiles to TypeScript." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("glyph-theme");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d1424" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/css/site.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"日記","item":"https://glyphlang.io/ja/diary/"},{"@type":"ListItem","position":3,"name":"Glyph のジェネリック推論が tsc と一致するまで","item":"https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/#article","headline":"Glyph のジェネリック推論が tsc と一致するまで","description":"Glyph は型パラメータを最初の候補から決めていたので、tsc が受け入れるジェネリック呼び出しを拒否していました。tsc のルールに移った経緯と、残した 2 つの拒否を説明します。","url":"https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/","inLanguage":"ja","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/#breadcrumb"}}]}</script>
+
+    <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="es" href="https://glyphlang.io/es/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="de" href="https://glyphlang.io/de/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/generic-inference-that-matches-tsc/" />
+    <link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/generic-inference-that-matches-tsc/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="メイン">
+        <div class="nav-brand">
+          <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.232</a>
+        </div>
+        <div class="nav-panel" id="nav-panel">
+          <ul class="nav-links">
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top active" aria-controls="nav-why">なぜ Glyph か<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-why">
+                  <div class="nav-col">
+                    <p class="nav-col-title">対象となる人</p>
+                    <ul>
+                      <li><a href="/ja/agents/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">エージェント開発者向け</span><span class="nav-desc">MCP サーバーと、それが答えるクエリ</span></span></a></li>
+                      <li><a href="/ja/from-typescript/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript から来た人へ</span><span class="nav-desc">変わること、変わらないこと</span></span></a></li>
+                      <li><a href="/ja/teams/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span><span class="nav-text"><span class="nav-label">チーム向け</span><span class="nav-desc">何を保証し、導入にどれだけのコストがかかるか</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">設計</p>
+                    <ul>
+                      <li><a href="/ja/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">設計</span><span class="nav-desc">4 つの柱と、意図的に入れなかったもの</span></span></a></li>
+                      <li><a href="/ja/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">4 つの柱</span><span class="nav-desc">検証可能性、grep しやすさ、抽象化、差分の安定性</span></span></a></li>
+                      <li><a href="/ja/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph と Effect の比較</span><span class="nav-desc">言語とライブラリの比較</span></span></a></li>
+                      <li><a href="/ja/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript の代替言語の比較</span><span class="nav-desc">JSDoc、Flow、ReScript、Elm、Dart などを並べて比較</span></span></a></li>
+                      <li><a href="/ja/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">日記</span><span class="nav-desc">各判断がどう下されたか、そのコストは何だったか</span></span></a></li>
+                      <li><a href="/ja/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph とツールを揃えた TypeScript の比較</span><span class="nav-desc">strict な tsc、zod、eslint でも通ってしまうもの</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-learn">学ぶ<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-learn">
+                  <div class="nav-col">
+                    <p class="nav-col-title">はじめよう</p>
+                    <ul>
+                      <li><a href="/ja/start/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="nav-text"><span class="nav-label">10 分で始める</span><span class="nav-desc">インストールし、プログラムを書いて、実行する</span></span></a></li>
+                      <li><a href="/ja/answers/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9.5L4 20V5z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.6M12 14v.01"/></svg></span><span class="nav-text"><span class="nav-label">Q&A <span class="nav-count">30</span></span><span class="nav-desc">エンジニアがよく聞く質問と、実例付きの回答</span></span></a></li>
+                      <li><a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 016.5 3H20v15H6.5A1.5 1.5 0 005 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H20v-3M9 7.5h7"/></svg></span><span class="nav-text"><span class="nav-label">言語リファレンス</span><span class="nav-desc">GitHub にある完全な仕様</span></span></a></li>
+                      <li><a href="/ja/contribute/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></svg></span><span class="nav-text"><span class="nav-label">コントリビュート</span><span class="nav-desc">コンパイラの作りと、貢献の方法</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">エージェントをつなぐ</p>
+                    <ul>
+                      <li><a href="/ja/mcp/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">MCP サーバー</span><span class="nav-desc">エージェントをコンパイラのクエリにつなぐ</span></span></a></li>
+                      <li><a href="/ja/answers/ask-the-compiler/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="nav-text"><span class="nav-label">コンパイラに聞く</span><span class="nav-desc">編集の前にシンボル、型、変更の影響を調べる</span></span></a></li>
+                      <li><a href="/llms.txt"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">エージェント向けの llms.txt</span><span class="nav-desc">エージェントが読める 1 ファイルにまとめた言語仕様</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/ja/catches/">何を検出できるか</a></li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-evidence">根拠<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2 has-feature" id="nav-evidence">
+                  <div class="nav-col">
+                    <p class="nav-col-title">検証の方法</p>
+                    <ul>
+                      <li><a href="/ja/evidence/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">主張の検証方法</span><span class="nav-desc">各主張を支える fixture と CI のゲート</span></span></a></li>
+                      <li><a href="/ja/hardening/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">堅牢化</span><span class="nav-desc">エージェントが壊そうとして見つけたもの</span></span></a></li>
+                      <li><a href="/ja/benchmarks/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="nav-text"><span class="nav-label">ベンチマーク</span><span class="nav-desc">4 つの柱を数値で、注意点とともに</span></span></a></li>
+                      <li><a href="/ja/catches/#not-yet"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><span class="nav-text"><span class="nav-label">まだ検出できないもの</span><span class="nav-desc">既知の穴と、それぞれの再現コード</span></span></a></li>
+                    </ul>
+                  </div>
+                  <a class="nav-feature" href="/ja/catches/"><span class="nav-feature-big">37 件中 21 件</span><span class="nav-feature-text">最も厳しく設定した環境でも何も検出できない TypeScript のケース</span><span class="nav-feature-cta">検出できるものを見る <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/releases/">バージョン</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-cta" href="/playground/">Playground</a>
+            <a class="nav-gh" href="https://github.com/chadetov/glyph"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+          </div>
+        </div>
+        <details class="lang-menu">
+          <summary class="lang-btn" aria-label="言語: 日本語 (日本)"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" decoding="async"><span class="lang-cur">日本語</span><span class="lang-short" aria-hidden="true">日本</span><span class="nav-chev" aria-hidden="true"></span></summary>
+          <div class="lang-drop">
+            <p class="lang-head">言語</p>
+            <ul>
+              <li><a href="/diary/generic-inference-that-matches-tsc/" hreflang="en" lang="en" data-lang="en"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">English</span></a></li>
+              <li><a href="/pt-br/diary/generic-inference-that-matches-tsc/" hreflang="pt-BR" lang="pt-BR" data-lang="pt-br"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Português (Brasil)</span></a></li>
+              <li><a href="/es/diary/generic-inference-that-matches-tsc/" hreflang="es" lang="es" data-lang="es"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Español</span></a></li>
+              <li><a href="/ja/diary/generic-inference-that-matches-tsc/" hreflang="ja" lang="ja" data-lang="ja" aria-current="true"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">日本語</span><span class="lang-tick" aria-hidden="true"></span></a></li>
+              <li><a href="/tr/diary/generic-inference-that-matches-tsc/" hreflang="tr" lang="tr" data-lang="tr"><img class="lang-flag" src="/flags/tr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Türkçe</span></a></li>
+              <li><a href="/zh-cn/diary/generic-inference-that-matches-tsc/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh-cn"><img class="lang-flag" src="/flags/cn.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">简体中文</span></a></li>
+              <li><a href="/ko/diary/generic-inference-that-matches-tsc/" hreflang="ko" lang="ko" data-lang="ko"><img class="lang-flag" src="/flags/kr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">한국어</span></a></li>
+              <li><a href="/de/diary/generic-inference-that-matches-tsc/" hreflang="de" lang="de" data-lang="de"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Deutsch</span></a></li>
+              <li><a href="/ru/diary/generic-inference-that-matches-tsc/" hreflang="ru" lang="ru" data-lang="ru"><img class="lang-flag" src="/flags/ru.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">Русский</span></a></li>
+              <li><a href="/th/diary/generic-inference-that-matches-tsc/" hreflang="th" lang="th" data-lang="th"><img class="lang-flag" src="/flags/th.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">ไทย</span></a></li>
+            </ul>
+            <a class="lang-en" href="/diary/generic-inference-that-matches-tsc/" hreflang="en" data-lang="en">英語で読む</a>
+          </div>
+        </details>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="カラーテーマ: 自動 (システム設定に従う)。ライトに切り替えます。">
+          <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">自動</span>
+        </button>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="メニューを開く">
+          <span class="burger-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var header = document.querySelector(".site-header");
+        if (!header) return;
+        var menus = [].slice.call(header.querySelectorAll("details.nav-menu"));
+        var burger = header.querySelector(".nav-burger");
+        var phone = window.matchMedia("(max-width: 860px)");
+        var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+        function summary(d) {
+          return d.querySelector("summary");
+        }
+        function anyOpen() {
+          return menus.some(function (d) {
+            return d.open;
+          });
+        }
+        function closeMenus(except) {
+          menus.forEach(function (d) {
+            if (d !== except) d.open = false;
+          });
+        }
+        // A pointer press hides the focus ring; the next key brings it back.
+        document.addEventListener("pointerdown", function () {
+          root.classList.add("nav-pointer");
+        });
+        document.addEventListener("keydown", function () {
+          root.classList.remove("nav-pointer");
+        });
+        menus.forEach(function (d) {
+          var s = summary(d);
+          var timer = null;
+          s.setAttribute("aria-expanded", "false");
+          d.addEventListener("toggle", function () {
+            s.setAttribute("aria-expanded", d.open ? "true" : "false");
+            if (phone.matches) return;
+            if (d.open) {
+              closeMenus(d);
+              var drop = d.querySelector(".nav-drop");
+              drop.style.transform = "";
+              var r = drop.getBoundingClientRect();
+              var over = r.right - (window.innerWidth - 8);
+              var under = 8 - r.left;
+              if (over > 0) drop.style.transform = "translateX(" + -over + "px)";
+              else if (under > 0) drop.style.transform = "translateX(" + under + "px)";
+            } else {
+              delete d.dataset.hover;
+            }
+            root.classList.toggle("nav-dim", anyOpen());
+          });
+          s.addEventListener("click", function (e) {
+            // On a phone the groups are always-open sections of the panel.
+            if (phone.matches) return e.preventDefault();
+            // A click on a panel that hover just opened keeps it open.
+            if (d.open && d.dataset.hover) {
+              e.preventDefault();
+              delete d.dataset.hover;
+            }
+          });
+          // Hover intent: open after a short rest, close after a short leave.
+          var li = d.parentNode;
+          li.addEventListener("pointerenter", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (!d.open) {
+                d.dataset.hover = "1";
+                d.open = true;
+              }
+            }, anyOpen() ? 0 : 120);
+          });
+          li.addEventListener("pointerleave", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (d.dataset.hover) d.open = false;
+            }, 220);
+          });
+          d.addEventListener("keydown", function (e) {
+            if (phone.matches || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            var links = [].slice.call(d.querySelectorAll(".nav-drop a"));
+            e.preventDefault();
+            d.open = true;
+            var i = links.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") i = (i + 1) % links.length;
+            else i = i <= 0 ? links.length - 1 : i - 1;
+            links[i].focus();
+          });
+        });
+        function setPanel(open) {
+          // Measure the header before locking the page: the lock must not move
+          // it, and the panel never starts above the top of the screen.
+          if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+          header.classList.toggle("nav-open", open);
+          // On a phone the groups are sections of the panel, so they open and
+          // close with it; their summaries do not toggle them.
+          if (phone.matches) menus.forEach(function (d) {
+            d.open = open;
+          });
+          root.classList.toggle("nav-locked", open);
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+          burger.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
+          // While the panel is open the page behind it is out of reach: Tab
+          // cycles through the header and the panel only.
+          [].forEach.call(document.body.children, function (el) {
+            if (el !== header && el.tagName !== "SCRIPT") el.inert = open;
+          });
+        }
+        burger.addEventListener("click", function () {
+          setPanel(!header.classList.contains("nav-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("focusin", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (phone.matches) {
+            if (header.classList.contains("nav-open")) {
+              setPanel(false);
+              burger.focus();
+            }
+            return;
+          }
+          var open = menus.filter(function (d) {
+            return d.open;
+          });
+          if (!open.length) return;
+          closeMenus();
+          summary(open[0]).focus();
+        });
+        // Leaving the page (a link inside a panel, back/forward) closes everything.
+        window.addEventListener("pagehide", function () {
+          closeMenus();
+          setPanel(false);
+        });
+        function layout() {
+          menus.forEach(function (d) {
+            d.open = phone.matches;
+            if (phone.matches) summary(d).setAttribute("tabindex", "-1");
+            else summary(d).removeAttribute("tabindex");
+          });
+          if (!phone.matches) setPanel(false);
+          root.classList.remove("nav-dim");
+        }
+        // A page restored from the back/forward cache comes back with the
+        // groups pagehide closed, so it is laid out again.
+        window.addEventListener("pageshow", function (e) {
+          if (e.persisted) layout();
+        });
+        if (phone.addEventListener) phone.addEventListener("change", layout);
+        else phone.addListener(layout);
+        layout();
+      })();
+    </script>
+    <script>
+      // A code block wider than its box says so: site/style.css fades the
+      // edge it can scroll toward. A block in a closed <details> has no width
+      // until it opens, so each one is re-measured whenever its size changes.
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.ResizeObserver) return;
+        function edges(p) {
+          var scrolls = p.scrollWidth > p.clientWidth + 1;
+          p.classList.toggle("scrolls", scrolls);
+          p.classList.toggle("at-start", scrolls && p.scrollLeft < 2);
+          p.classList.toggle("at-end", scrolls && p.scrollLeft + p.clientWidth >= p.scrollWidth - 2);
+        }
+        var seen = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            edges(e.target);
+          });
+        });
+        var pres = [].slice.call(document.querySelectorAll("pre"));
+        pres.forEach(function (p) {
+          seen.observe(p);
+          p.addEventListener("scroll", function () {
+            edges(p);
+          }, { passive: true });
+        });
+        // the web font changes how wide a line is without resizing the box
+        if (document.fonts) document.fonts.ready.then(function () {
+          pres.forEach(edges);
+        });
+      });
+    </script>
+    <script>
+      // The answers list: a sidebar on wide screens needs nothing, and on
+      // narrow ones the bar's button opens the same list as a panel.
+      document.addEventListener("DOMContentLoaded", function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".ans-all");
+        var side = document.getElementById("ans-nav");
+        if (!btn || !side) return;
+        var bar = document.querySelector(".ans-bar");
+        var close = side.querySelector(".ans-close");
+        function set(open, fromKey) {
+          if (open) root.style.setProperty("--ans-top", Math.max(0, bar.getBoundingClientRect().bottom) + "px");
+          root.classList.toggle("ans-open", open);
+          root.classList.toggle("nav-dim", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && fromKey) {
+            var cur = side.querySelector('[aria-current="page"]');
+            if (cur) cur.focus();
+          }
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          // a click from the keyboard (detail 0) moves focus into the list
+          set(!root.classList.contains("ans-open"), e.detail === 0);
+        });
+        close.addEventListener("click", function () {
+          set(false);
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (root.classList.contains("ans-open") && !side.contains(e.target)) set(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("ans-open")) {
+            set(false);
+            btn.focus();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (root.classList.contains("ans-open") && window.innerWidth >= 1240) set(false);
+        });
+      });
+    </script>
+    <div class="i18n-auto" role="status" hidden>
+      <p><span>表示言語: 日本語</span><span class="sep" aria-hidden="true">&middot;</span><a href="/diary/generic-inference-that-matches-tsc/" hreflang="en" data-lang="en">英語で読む</a></p>
+      <button class="i18n-x" type="button" aria-label="閉じる"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="i18n-note" role="note">
+      <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
+    </div>
+    <script>
+      (function () {
+        var bar = document.querySelector(".i18n-auto");
+        try {
+          if (sessionStorage.getItem("glyph-lang-auto") === "1") bar.hidden = false;
+        } catch (e) {}
+        bar.querySelector(".i18n-x").addEventListener("click", function () {
+          bar.hidden = true;
+          try {
+            sessionStorage.removeItem("glyph-lang-auto");
+          } catch (e) {}
+        });
+      })();
+    </script>
+    <main id="main">
+    <article class="answer-page">
+      <p class="q-eyebrow">日記 &middot; <time datetime="2026-12-18">18 December 2026</time> &middot; Covers 0.1.230 and 0.1.231</p>
+      <h1 class="q-title">Glyph のジェネリック推論が <code>tsc</code> と一致するまで</h1>
+
+      <p class="short-answer">
+        ジェネリック呼び出しで型パラメータに複数の候補があるとき、TypeScript はすべての候補が当てはまる型を探します。Glyph は以前、最初の候補を取り、残りをそれと照らして判定していました。そのため Glyph は <code>tsc</code> が受け入れる呼び出しを拒否していました。0.1.230 で Glyph は <code>tsc</code> のルールに移り、0.1.231 でそれを <code>Nullable&lt;T&gt;</code> パラメータに広げました。この記事では、差をどう測ったか、意図して残した 2 つの拒否、新しい拒否が新しいルールかどうかを決めるのに使ったテストを説明します。
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-typescript-does-with-two-candidates">候補が 2 つあるとき TypeScript がすること<a class="h-anchor" href="#what-typescript-does-with-two-candidates" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          文字列リテラルと <code>unknown</code> で呼び出すジェネリック関数です。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.ts</span>
+<pre><span class="k">function</span> pick&lt;<span class="t">T</span>&gt;(a: <span class="t">T</span>, b: <span class="t">T</span>): <span class="t">T</span> {
+  <span class="k">return</span> a;
+}
+
+<span class="k">export</span> <span class="k">function</span> label(input: <span class="t">unknown</span>): <span class="t">unknown</span> {
+  <span class="k">return</span> pick(<span class="s">"none"</span>, input);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc --strict</code> はこれを受け入れます。<code>T</code> には <code>"none"</code> と <code>unknown</code> の 2 つの候補があります。TypeScript は、もう一方を代入できる候補を選びます。それは <code>unknown</code> です。同じ関数を Glyph で書くと次のようになります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.glyph</span>
+<pre><span class="k">module</span> pick
+
+<span class="k">fn</span> pick&lt;<span class="t">T</span>&gt;(a: <span class="t">T</span>, b: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> a
+}
+
+<span class="k">pub</span> <span class="k">fn</span> label(input: <span class="t">unknown</span>) <span class="op">-&gt;</span> <span class="t">unknown</span> {
+  <span class="k">return</span> pick(<span class="s">"none"</span>, input)
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.229、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`"none"`</span>, found <span class="q">`unknown`</span>
+   <span class="bx">╭─</span>[ pick:8:23 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   return pick("none", input)
+   <span class="bx">│</span>                       <span class="bx">──┬──</span>  
+   <span class="bx">│</span>                         <span class="bx">╰────</span> argument type mismatch: expected <span class="q">`"none"`</span>, found <span class="q">`unknown`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> An <span class="q">`unknown`</span> stands only where <span class="q">`unknown`</span> is declared. Check it first: <span class="q">`json.parse&lt;T&gt;(text)`</span> or <span class="q">`T.parse(value)`</span> gives a <span class="q">`Result&lt;T, Array&lt;Issue&gt;&gt;`</span>, and a <span class="q">`match`</span> arm with an <span class="q">`is`</span> pattern (<span class="q">`is string =&gt; …`</span>) narrows it.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230、glyph check（exit 0）</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.229 は、先に来たという理由で <code>T</code> を <code>"none"</code> に束縛しました。そのうえで <code>input</code> を <code>"none"</code> と照らして判定し、拒否しました。
+        </p>
+        <p>
+          Glyph は TypeScript にコンパイルされ、フルの <code>glyph check</code> は出力に対して <code>tsc --strict</code> を実行します。しかし Glyph は、その前に自分のルールでもプログラムをチェックします。エディタや <code>glyph check --no-tsc</code> で動くのはこのルールです。このルールが <code>tsc</code> と違う型を束縛すると、正しい呼び出しが拒否されます。その呼び出しより後のチェックも、プログラムが持たない型を判定することになります。
+        </p>
+        <p>
+          これはジェネレータで測ります。ジェネレータはジェネリック呼び出しをたくさん含むランダムな Glyph プログラムを書きます。それぞれを Glyph のチェッカーと <code>tsc</code> にかけて、食い違いを数えます。誤った拒否とは、Glyph が拒否し、<code>tsc</code> が受け入れるプログラムです。50,000 個のプログラムでのある実行では、0.1.229 に 1,029 個ありました。
+        </p>
+
+        <h2 class="block-label" id="binding-from-every-candidate-at-once">すべての候補から一度に束縛する<a class="h-anchor" href="#binding-from-every-candidate-at-once" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          0.1.230 からは、型パラメータはすべての候補をまとめて見て束縛されます。束縛されるのは、他のすべての候補を代入できる一番左の候補です。文字列リテラルは引き続きリテラルのユニオンにまとまり、<code>string</code> の候補はそれらを吸収します。引数に共通の型がないときは、コールバックのパラメータの型が決めます。パラメータに型が書かれていないラムダは最後に、他のすべての引数から型付けされます。これは <code>tsc</code> が使う順序で、今は D55 にそう書いてあります。
+        </p>
+        <p>
+          <code>tsc</code> に従えない場所が 1 つありました。関係のない 2 つのオブジェクトリテラルが与えられると、<code>tsc</code> はそのユニオンを束縛します。Glyph には推論されたレコード型のユニオンがありません。束縛のためにそれを作ることもできました。それは却下しました。エラーメッセージが Glyph で書けない型を示すことになるからです。そのため Glyph はそのパラメータを未決定のままにし、フルチェックでは <code>tsc</code> が呼び出しを判定します。この限界は G746 です。
+        </p>
+        <p>
+          ルールを書く前に <code>tsc</code> を実行することも学びました。0.1.230 の間に 2 回、TypeScript のチェッカーを読んだ理解からルールを書きました。プログラムを実行すると、<code>tsc</code> 6.0.3 は違う判定をしました。どちらのときも <code>tsc</code> に従いました。今の D92 には、測定に使ったバージョンが書いてあります。
+        </p>
+        <p>
+          50,000 個のプログラムの実行で、誤った拒否は 1,029 個から 842 個に減りました。新しいものはありませんでした。
+        </p>
+
+        <h2 class="block-label" id="the-nullable-t-slot"><code>Nullable&lt;T&gt;</code> のスロット<a class="h-anchor" href="#the-nullable-t-slot" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          <code>Nullable&lt;T&gt;</code> は Glyph での <code>T | null</code> の書き方です。0.1.231 より前は、<code>Nullable&lt;T&gt;</code> パラメータに渡した普通の値は、チェッカーに <code>T</code> について何も伝えませんでした。<code>T</code> は別の引数が決め、普通の値はそれと照らして拒否されました。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">theme.glyph</span>
+<pre><span class="k">module</span> theme
+
+<span class="k">type</span> <span class="t">Mode</span> = <span class="s">"light"</span> | <span class="s">"dark"</span>
+
+<span class="k">fn</span> or_default&lt;<span class="t">T</span>&gt;(value: <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt;, fallback: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> value <span class="op">??</span> fallback
+}
+
+<span class="k">pub</span> <span class="k">fn</span> theme(saved: <span class="t">string</span>, fallback: <span class="t">Mode</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> or_default(saved, fallback)
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.230、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`Nullable&lt;Mode&gt;`</span>, found <span class="q">`string`</span>
+    <span class="bx">╭─</span>[ theme:10:21 ]
+    <span class="bx">│</span>
+ 10 <span class="bx">│</span>   return or_default(saved, fallback)
+    <span class="bx">│</span>                     <span class="bx">──┬──</span>  
+    <span class="bx">│</span>                       <span class="bx">╰────</span> argument type mismatch: expected <span class="q">`Nullable&lt;Mode&gt;`</span>, found <span class="q">`string`</span>
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> Pass a value of the expected type, or change the parameter's type.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231、glyph check（exit 0）</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> はまず <code>null</code> と照合し、引数の残りから <code>T</code> を推論します。0.1.231 からは Glyph も同じことをします。<code>Nullable&lt;T&gt;</code> スロットにある値全体が <code>T</code> の候補になります。ここでは <code>T</code> は <code>string</code> で、呼び出しは通ります。
+        </p>
+        <p>
+          同じスロットは逆の問題も起こしていました。<code>T</code> を束縛できるスロットがそれだけのときは何も束縛せず、Glyph はその呼び出しで何も判定しませんでした。50,000 個のプログラムの実行で、0.1.231 は誤った拒否を 842 個から 322 個に、Glyph が未束縛のまま残した呼び出しを 1,107 個から 541 個に減らしました。
+        </p>
+
+        <h2 class="block-label" id="two-refusals-we-kept">残した 2 つの拒否<a class="h-anchor" href="#two-refusals-we-kept" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          0.1.231 の一覧にあった 2 つのギャップは、誤った拒否に見えました。どちらも正しい拒否でした。1 つ目は G727 で、内側の型が未決定の <code>Nullable</code> を通したフィールドの読み取りです。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">read.glyph</span>
+<pre data-check="expect-error E0235"><span class="k">module</span> read
+
+<span class="k">type</span> <span class="t">Loose</span> = extern_ts(<span class="s">"any"</span>)
+<span class="k">type</span> <span class="t">User</span> = { name: <span class="t">string</span>, }
+
+<span class="k">fn</span> g&lt;<span class="t">T</span>&gt;(p0: <span class="t">T</span>, p1: <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt;) <span class="op">-&gt;</span> <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt; {
+  <span class="k">return</span> p1
+}
+
+<span class="k">pub</span> <span class="k">fn</span> call(l: <span class="t">Loose</span>, u: <span class="t">User</span>) <span class="op">-&gt;</span> <span class="t">unknown</span> {
+  <span class="k">return</span> g(l, u).name
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230 と 0.1.231、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0235]</span> <span class="e">Error:</span> typecheck: <span class="q">`.name`</span> reads through a <span class="q">`Nullable&lt;?&gt;`</span>, which may be null
+    <span class="bx">╭─</span>[ read:11:10 ]
+    <span class="bx">│</span>
+ 11 <span class="bx">│</span>   return g(l, u).name
+    <span class="bx">│</span>          <span class="bx">──────┬─────</span>  
+    <span class="bx">│</span>                <span class="bx">╰───────</span> <span class="q">`.name`</span> reads through a <span class="q">`Nullable&lt;?&gt;`</span>, which may be null
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> Read the field with <span class="q">`?.`</span> and give the absent case a value with <span class="q">`??`</span> (<span class="q">`n?.name ?? "none"`</span>), or convert the whole value with <span class="q">`nullable.to_option(n)`</span> and <span class="q">`match`</span> on it.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> <span class="q">`Nullable&lt;T&gt;`</span> is <span class="q">`T | null`</span> (D45), and <span class="q">`?.`</span> over a null value gives JavaScript's <span class="q">`undefined`</span>, which Glyph has no type for. The chain may stand only where the absence is handled on the spot: the left of <span class="q">`??`</span>, or an operand of <span class="q">`==`</span> or <span class="q">`!=`</span>.
+    <span class="bx">│</span>       docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0235</span> (or run <span class="q">`glyph --explain E0235`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>Loose</code> は <code>extern_ts("any")</code> で、Glyph が中を見ない型です。<code>tsc</code> はこの読み取りを受け入れます。<code>any | null</code> を <code>any</code> として扱うからです。しかし <code>g</code> は <code>Nullable</code> を返すと宣言しているので、内側の型が何であれ、値は null かもしれません。Glyph は、<code>Nullable&lt;Loose&gt;</code> と宣言されたパラメータでの同じ読み取りをすでに拒否しています。呼び出しで拒否をやめると、保証が値へのたどり着き方で変わることになります。そのため E0235 は残り、<code>g(l, u)?.name ?? "x"</code> は通ります。
+        </p>
+        <p>
+          2 つ目は G734 で、同じ種類の値に対する、リテラルのアームだけの <code>match</code> です。Glyph は <code>match</code> を、default が例外を投げる <code>switch</code> にコンパイルします。文字列のアームをどう並べても <code>null</code> はカバーできないので、これは実行時に例外を投げることがあります。拒否は正しいものでした。メッセージが間違っていました。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pickm.glyph</span>
+<pre data-check="expect-error E0218"><span class="k">module</span> pickm
+
+<span class="k">const</span> <span class="t">SEED</span> = <span class="s">"a"</span>
+<span class="k">type</span> <span class="t">Seed</span> = typeof <span class="t">SEED</span>
+
+<span class="k">fn</span> g&lt;<span class="t">T</span>&gt;(p0: <span class="t">T</span>, p1: <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt;) <span class="op">-&gt;</span> <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt; {
+  <span class="k">return</span> p1
+}
+
+<span class="k">pub</span> <span class="k">fn</span> pick(sd: <span class="t">Seed</span>, s: <span class="t">Nullable</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="k">match</span> g(sd, s) {
+    <span class="s">"a"</span> <span class="op">=&gt;</span> <span class="n">1</span>,
+    <span class="s">"b"</span> <span class="op">=&gt;</span> <span class="n">2</span>,
+    <span class="s">"c"</span> <span class="op">=&gt;</span> <span class="n">3</span>,
+  }
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.230、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0218]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`string`</span>: no catch-all for the other values
+    <span class="bx">╭─</span>[ pickm:11:10 ]
+    <span class="bx">│</span>
+ 11 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match g(sd, s) {
+    <span class="bx">┆</span> <span class="bx">┆</span>   
+ 15 <span class="bx">│</span> <span class="bx">├─</span>▶   }
+    <span class="bx">│</span> <span class="bx">│</span>         
+    <span class="bx">│</span> <span class="bx">╰─────────</span> non-exhaustive match on <span class="q">`string`</span>: no catch-all for the other values
+    <span class="bx">│</span>     
+    <span class="bx">│</span>     <span class="f">Help:</span> Add an <span class="q">`else`</span> arm. A <span class="q">`number`</span>/<span class="q">`string`</span> match with only literal arms can never be exhaustive.
+    <span class="bx">│</span>     
+    <span class="bx">│</span>     <span class="f">Note:</span> <span class="q">`number`</span> and <span class="q">`string`</span> are unbounded, so literal arms can never cover every value; the emitted <span class="q">`switch`</span> <span class="q">`default`</span> throws at runtime.
+    <span class="bx">│</span>           docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218</span> (or run <span class="q">`glyph --explain E0218`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0218]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Nullable&lt;?&gt;`</span>: no catch-all for null and the other values
+    <span class="bx">╭─</span>[ pickm:11:10 ]
+    <span class="bx">│</span>
+ 11 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match g(sd, s) {
+    <span class="bx">┆</span> <span class="bx">┆</span>   
+ 15 <span class="bx">│</span> <span class="bx">├─</span>▶   }
+    <span class="bx">│</span> <span class="bx">│</span>         
+    <span class="bx">│</span> <span class="bx">╰─────────</span> non-exhaustive match on <span class="q">`Nullable&lt;?&gt;`</span>: no catch-all for null and the other values
+    <span class="bx">│</span>     
+    <span class="bx">│</span>     <span class="f">Help:</span> Add an <span class="q">`else`</span> arm. A <span class="q">`number`</span>/<span class="q">`string`</span> match with only literal arms can never be exhaustive.
+    <span class="bx">│</span>     
+    <span class="bx">│</span>     <span class="f">Note:</span> <span class="q">`number`</span> and <span class="q">`string`</span> are unbounded, so literal arms can never cover every value; the emitted <span class="q">`switch`</span> <span class="q">`default`</span> throws at runtime.
+    <span class="bx">│</span>           docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218</span> (or run <span class="q">`glyph --explain E0218`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          この呼び出しは <code>string</code> ではなく、hover もそうは示していませんでした。0.1.231 は値が持つ型を示し、<code>null</code> にも触れます。判定はどちらのリリースでも同じです。<code>else</code> アームを足すと通ります。
+        </p>
+
+        <h2 class="block-label" id="a-new-refusal-that-was-an-old-one">古い拒否だった新しい拒否<a class="h-anchor" href="#a-new-refusal-that-was-an-old-one" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          <code>Nullable&lt;T&gt;</code> スロットを束縛するようにしたことで、以前は通っていたいくつかのプログラムが失敗するようになりました。次のプログラムは 0.1.230 ではフルチェックを通り、<code>tsc</code> も受け入れます。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph</span>
+<pre data-check="expect-error E0211"><span class="k">module</span> box
+
+<span class="k">type</span> <span class="t">Mode</span> = <span class="s">"a"</span> | <span class="s">"b"</span>
+<span class="k">type</span> <span class="t">Box</span>&lt;<span class="t">T</span>&gt; = { v: <span class="t">T</span>, }
+
+<span class="k">fn</span> jn&lt;<span class="t">T</span>&gt;(a: <span class="t">T</span>, b: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> a
+}
+
+<span class="k">fn</span> g&lt;<span class="t">T</span>&gt;(p0: <span class="t">Box</span>&lt;<span class="t">T</span>&gt;, p1: <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt;) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> p0.v
+}
+
+<span class="k">pub</span> <span class="k">fn</span> call(u: <span class="t">unknown</span>, m: <span class="t">Mode</span>) <span class="op">-&gt;</span> <span class="t">unknown</span> {
+  <span class="k">let</span> x: <span class="t">unknown</span> = g({ v: u, }, jn(m, <span class="s">"c"</span>))
+  <span class="k">return</span> x
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.230、glyph check（exit 0）</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`Mode | "c"`</span>, found <span class="q">`unknown`</span>
+    <span class="bx">╭─</span>[ box:15:27 ]
+    <span class="bx">│</span>
+ 15 <span class="bx">│</span>   let x: unknown = g({ v: u, }, jn(m, "c"))
+    <span class="bx">│</span>                           <span class="bx">┬</span>  
+    <span class="bx">│</span>                           <span class="bx">╰──</span> argument type mismatch: expected <span class="q">`Mode | "c"`</span>, found <span class="q">`unknown`</span>
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> An <span class="q">`unknown`</span> stands only where <span class="q">`unknown`</span> is declared. Check it first: <span class="q">`json.parse&lt;T&gt;(text)`</span> or <span class="q">`T.parse(value)`</span> gives a <span class="q">`Result&lt;T, Array&lt;Issue&gt;&gt;`</span>, and a <span class="q">`match`</span> arm with an <span class="q">`is`</span> pattern (<span class="q">`is string =&gt; …`</span>) narrows it.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          私たちのルールでは、<code>tsc</code> がしない新しい拒否はリリースを止めます。これはそれに見えました。決める前に、もっと狭い問いを立てました。これは新しいルールなのか、それとも古いギャップに新しい経路でたどり着いたのか。
+        </p>
+        <p>
+          テストは機械的です。変更した構文を、前のリリースがすでに扱えていた書き方に書き直します。ここでは <code>Nullable&lt;T&gt;</code> を普通の <code>T</code> と書くことです。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph の双子：1 行だけ変更</span>
+<pre><span class="k">fn</span> g&lt;<span class="t">T</span>&gt;(p0: <span class="t">Box</span>&lt;<span class="t">T</span>&gt;, p1: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {</pre>
+      </div>
+      <div class="code">
+        <span class="cap">双子に対する 0.1.230、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`Mode | "c"`</span>, found <span class="q">`unknown`</span>
+    <span class="bx">╭─</span>[ box:15:27 ]
+    <span class="bx">│</span>
+ 15 <span class="bx">│</span>   let x: unknown = g({ v: u, }, jn(m, "c"))
+    <span class="bx">│</span>                           <span class="bx">┬</span>  
+    <span class="bx">│</span>                           <span class="bx">╰──</span> argument type mismatch: expected <span class="q">`Mode | "c"`</span>, found <span class="q">`unknown`</span>
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Help:</span> An <span class="q">`unknown`</span> stands only where <span class="q">`unknown`</span> is declared. Check it first: <span class="q">`json.parse&lt;T&gt;(text)`</span> or <span class="q">`T.parse(value)`</span> gives a <span class="q">`Result&lt;T, Array&lt;Issue&gt;&gt;`</span>, and a <span class="q">`match`</span> arm with an <span class="q">`is`</span> pattern (<span class="q">`is string =&gt; …`</span>) narrows it.
+    <span class="bx">│</span> 
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211</span> (or run <span class="q">`glyph --explain E0211`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          次に、前のリリースを双子に対して実行します。0.1.230 は、0.1.231 が元のプログラムに出すのと同じコード、同じ行、同じメッセージで双子を拒否します。<code>tsc</code> はどちらの書き方も受け入れます。つまり 0.1.231 は拒否のルールを追加していません。分裂を取り除いています。以前は、<code>T</code> スロットなら束縛する場面で、<code>Nullable&lt;T&gt;</code> スロットは何も束縛しませんでした。拒否そのものは古いギャップ G724 です。<code>Box&lt;T&gt;</code> のフィールドは候補を出しませんが、他のスロットが束縛したものと照らして判定はされます。
+        </p>
+        <p>
+          50,000 個のプログラムの実行のうち、結果が変わり、呼び出し先に <code>Nullable</code> スロットがあるプログラムすべてに双子テストをかけました。1,212 個でした。1,180 個は双子と完全に一致しました。残りの 32 個は違いがあり、その理由を 1 つずつ確認しました。ほとんどは、双子が <code>-&gt; Nullable&lt;T&gt;</code> の戻り値も書き換えていて、それでプログラムの意味が変わるものでした。失われた保証は 1 つもありませんでした。
+        </p>
+        <p>
+          選択肢は他に 2 つありました。1 つは、G724 が直るまで変更を保留することです。それだと 1 リリースの間、520 個の誤った拒否と 566 個の判定されない呼び出しが残ります。それに G724 はそれだけで 1 リリース分の作業です。もう 1 つは、<code>Nullable</code> スロットの隣にあるフィールドを飛ばすことです。それは却下しました。<code>T</code> で書いた双子は拒否されたままなので、判定がまた書き方に左右されるからです。さらに、<code>n: number</code> のときの <code>g({ v: n, }, m)</code> で <code>tsc</code> がする拒否もなくなります。そのため 0.1.231 は、これらのプログラムを G724 と G721 の既知の例として記録して出荷しました。直し方は、<code>tsc</code> が推論する型引数を書くことです。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph（型引数を書いたもの）：<code>g&lt;unknown&gt;({ v: u, }, jn(m, "c"))</code></span>
+<pre><span class="k">module</span> box
+
+<span class="k">type</span> <span class="t">Mode</span> = <span class="s">"a"</span> | <span class="s">"b"</span>
+<span class="k">type</span> <span class="t">Box</span>&lt;<span class="t">T</span>&gt; = { v: <span class="t">T</span>, }
+
+<span class="k">fn</span> jn&lt;<span class="t">T</span>&gt;(a: <span class="t">T</span>, b: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> a
+}
+
+<span class="k">fn</span> g&lt;<span class="t">T</span>&gt;(p0: <span class="t">Box</span>&lt;<span class="t">T</span>&gt;, p1: <span class="t">Nullable</span>&lt;<span class="t">T</span>&gt;) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> p0.v
+}
+
+<span class="k">pub</span> <span class="k">fn</span> call(u: <span class="t">unknown</span>, m: <span class="t">Mode</span>) <span class="op">-&gt;</span> <span class="t">unknown</span> {
+  <span class="k">let</span> x: <span class="t">unknown</span> = g&lt;<span class="t">unknown</span>&gt;({ v: u, }, jn(m, <span class="s">"c"</span>))
+  <span class="k">return</span> x
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231、glyph check（exit 0）</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-it-cost">コスト<a class="h-anchor" href="#what-it-cost" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          0.1.230 は <code>check --no-tsc</code> でだけ Breaking と記しています。束縛が <code>tsc</code> と一致するようになると、<code>tsc</code> がすでに報告していたエラーが表に出ることがあります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204"><span class="k">module</span> both
+
+<span class="k">fn</span> both&lt;<span class="t">T</span>&gt;(first: <span class="k">fn</span>(<span class="t">T</span>) <span class="op">-&gt;</span> <span class="k">void</span>, second: <span class="k">fn</span>(<span class="t">T</span>) <span class="op">-&gt;</span> <span class="k">void</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> extern_ts(<span class="s">"undefined as never"</span>)
+}
+
+<span class="k">pub</span> <span class="k">fn</span> count() <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> both(<span class="k">fn</span>(x) { }, <span class="k">fn</span>(x: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) { })
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.229、glyph check --no-tsc（exit 0）</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230、glyph check --no-tsc（exit 1）</span>
+<pre class="wraps"><span class="e">[E0204]</span> <span class="e">Error:</span> typecheck: type mismatch: expected <span class="q">`number`</span>, found <span class="q">`Array&lt;string&gt;`</span>
+   <span class="bx">╭─</span>[ both:8:10 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   <span class="bx">│</span>          <span class="bx">────────────────────┬────────────────────</span>  
+   <span class="bx">│</span>                              <span class="bx">╰──────────────────────</span> type mismatch: expected <span class="q">`number`</span>, found <span class="q">`Array&lt;string&gt;`</span>
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> Change the value, or the declared type, so the two agree.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204</span> (or run <span class="q">`glyph --explain E0204`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          フルの <code>check</code> では、0.1.229 も <code>tsc</code> を通してすでに拒否していました。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.229、glyph check（exit 1）</span>
+<pre>[<span class="e">TS2322</span>] <span class="e">Error:</span> tsc: Type 'string[]' is not assignable to type 'number'.
+   <span class="bx">╭─</span>[ both:8:3 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   <span class="bx">│</span>   <span class="bx">────────────────────────┬───────────────────────</span>  
+   <span class="bx">│</span>                           <span class="bx">╰─────────────────────────</span> Type 'string[]' is not assignable to type 'number'.
+   <span class="bx">│</span> 
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated <span class="q">`.ts`</span> in the build output.
+<span class="bx">───╯</span>
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          つまり、フルの <code>check</code> を実行するビルドには、0.1.230 による新しい失敗はありませんでした。
+        </p>
+        <p>
+          0.1.231 は、上のファミリーのため、フルの <code>check</code> でも Breaking と記しています。<code>box.glyph</code> はどちらのモードでも、0.1.230 では exit 0、0.1.231 では exit 1 です。このファミリーは、ジェネレータの 5,000 個のプログラムの CI 実行では 2 個、50,000 個のプログラムの実行では 17 個です。<code>--no-tsc</code> でのそれ以外の新しい拒否は、<code>tsc</code> もする拒否です。
+        </p>
+        <p>
+          どちらのリリースでも、この測定のためにプロジェクトが持つ 404 個のテストプログラムは、旧バージョンと新バージョンで exit コードが同じで、出力される TypeScript もバイト単位で同一です。32 個のサンプルアプリケーションはすべて、どちらでも通ります。
+        </p>
+
+        <h2 class="block-label" id="what-is-still-open">まだ残っている課題<a class="h-anchor" href="#what-is-still-open" aria-label="このセクションへのリンク">#</a></h2>
+        <ul>
+          <li>G724：<code>Box&lt;T&gt;</code> のフィールドは候補を出しません。上の新しい拒否の原因で、それだけで 1 リリース分の作業です。</li>
+          <li>G721：<code>-&gt; Array&lt;T&gt;</code> のように戻り値の中に入れ子になった型パラメータは、<code>tsc</code> が広げる書かれたリテラルを保ちます。そのため <code>let xs = wrap("a")</code> の後の <code>mut xs = wrap("b")</code> が拒否されます。</li>
+          <li>G744：推論の間、オブジェクトリテラルや配列リテラルの中のリテラルが保たれます。<code>tsc</code> は <code>g({ name: "x", n: 2, })</code> を <code>{ name: string; n: number }</code> に広げ、Glyph は <code>"x"</code> を保ちます。</li>
+          <li>G753：同じことの逆向きです。リテラルの中のジェネリック呼び出しは文字列リテラルの結果を保ちます。そのため <code>let ys = [id("a"), id("b")]</code> の後に <code>"c"</code> を push すると拒否されます。</li>
+        </ul>
+        <p>
+          どれも誤った拒否で、どれもリリースロードマップに載っています。ルールは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D92（型パラメータの束縛のしかた）と D55（引数が型付けされる順序）です。<a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">推論のページ</a>は、各ルールをコンパイルした例と <code>tsc</code> の判定付きで示しています。<a href="/releases/0.1.230/">0.1.230</a> と <a href="/releases/0.1.231/">0.1.231</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。
+        </p>
+      </div>
+      <section class="next-steps">
+        <h2 class="block-label" id="where-to-go-next">次に読むもの<a class="h-anchor" href="#where-to-go-next" aria-label="このセクションへのリンク">#</a></h2>
+        <a class="ns-primary" href="/ja/start/">
+          <span class="ns-body"><span class="ns-eyebrow">おすすめ</span><span class="ns-title">Glyph をインストールしてプログラムを動かす</span><span class="ns-desc">インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。</span><span class="ns-cta">ここから始める <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+        </a>
+        <div class="ns-grid">
+          <a class="ns-card span-3" href="/ja/diary/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">日記の他の記事</span><span class="ns-card-desc">設計判断ごとに 1 本、新しい順。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-3" href="/releases/0.1.231/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">0.1.231 のリリースノート</span><span class="ns-card-desc">Nullable のスロット、残った 2 つの拒否、破壊的変更の一覧。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </section>
+    </article>
+    </main>
+    <footer class="site-footer">
+      <div class="foot-inner">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+            <p>TypeScript にトランスパイルされる型付き言語。エージェントがコードを壊さずに変更できるように作られています。</p>
+          </div>
+          <div class="foot-col">
+            <h2>はじめる</h2>
+            <a href="/ja/start/">最初のプログラム</a>
+            <a href="/ja/from-typescript/">TypeScript から来た人へ</a>
+            <a href="/ja/teams/">チーム向け</a>
+            <a href="/playground/">Playground</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md">5 分でわかるツアー</a>
+          </div>
+          <div class="foot-col">
+            <h2>学ぶ</h2>
+            <a href="/ja/answers/">Q&amp;A</a>
+            <a href="/ja/answers/verifiability/">Q&amp;A を順番に読む</a>
+            <a href="/ja/answers/tooling/">エディタとエージェント向けツール</a>
+            <a href="/ja/agents/">エージェント向け</a>
+            <a href="/ja/mcp/">MCP サーバー</a>
+            <a href="/llms-pages.txt">Markdown 版のページ</a>
+            <a href="/ja/design/">設計</a>
+            <a href="/ja/pillars/verifiability/">4 つの柱</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">言語仕様</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">マニフェスト</a>
+          </div>
+          <div class="foot-col">
+            <h2>根拠</h2>
+            <a href="/ja/catches/">検出できるもの</a>
+            <a href="/ja/evidence/">主張の検証方法</a>
+            <a href="/ja/hardening/">堅牢化</a>
+            <a href="/ja/benchmarks/">ベンチマーク</a>
+            <a href="/versions/">バージョン</a>
+          </div>
+          <div class="foot-col">
+            <h2>ソースコード</h2>
+            <a href="https://github.com/chadetov/glyph">GitHub</a>
+            <a href="https://github.com/chadetov/glyph/issues">Issues</a>
+            <a href="/ja/contribute/">コントリビュート</a>
+            <a href="/ja/maintainers/">メンテナー</a>
+            <a href="https://github.com/chadetov/glyph/releases">GitHub のリリース</a>
+            <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/site/i18n/ja/diary/generic-inference-that-matches-tsc/index.segments.json">このページを編集する</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Glyph: エージェントが気づかれずに壊すことのできない TypeScript。</span>
+          <span>&copy; 2026 Glyph &middot; MIT または Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var names = { auto: "自動", light: "ライト", dark: "ダーク" };
+        var labels = { auto: "カラーテーマ: 自動 (システム設定に従う)。ライトに切り替えます。", light: "カラーテーマ: ライト。ダークに切り替えます。", dark: "カラーテーマ: ダーク。自動に切り替えます。" };
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-theme-toggle]");
+        if (!btn) return;
+        function current() {
+          var t = root.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function show(mode) {
+          btn.querySelector(".theme-label").textContent = names[mode];
+          btn.setAttribute("data-mode", mode);
+          btn.setAttribute("aria-label", labels[mode]);
+        }
+        btn.addEventListener("click", function () {
+          var mode = order[(order.indexOf(current()) + 1) % order.length];
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          try {
+            if (mode === "auto") localStorage.removeItem("glyph-theme");
+            else localStorage.setItem("glyph-theme", mode);
+          } catch (e) {}
+          show(mode);
+        });
+        show(current());
+      })();
+    </script>
+    <script>
+      // Translated nav labels vary in length and the bar does not grow, so
+      // when its contents overflow it first shortens the language button to
+      // its short label, then tightens the spacing.
+      (function () {
+        var root = document.documentElement;
+        var panel = document.querySelector(".nav-panel");
+        if (!panel) return;
+        var phone = window.matchMedia("(max-width: 860px)");
+        function over() {
+          return panel.scrollWidth > panel.clientWidth + 1;
+        }
+        function fit() {
+          root.classList.remove("nav-fit-1", "nav-fit-2");
+          if (phone.matches) return;
+          if (over()) root.classList.add("nav-fit-1");
+          if (over()) root.classList.add("nav-fit-2");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+      // The language menu closes on a click or tap outside it, and on Escape,
+      // which returns focus to its button.
+      (function () {
+        var menu = document.querySelector("details.lang-menu");
+        if (!menu) return;
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            var s = menu.querySelector("summary");
+            if (s) s.focus();
+          }
+        });
+      })();
+      // A language picked from the menu or a "Read in English" link is the
+      // reader's choice from then on; the first-visit redirect never overrides it.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[data-lang]");
+        if (!a) return;
+        try {
+          localStorage.setItem("glyph-lang", a.getAttribute("data-lang"));
+          sessionStorage.removeItem("glyph-lang-auto");
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>

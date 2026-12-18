@@ -1,0 +1,413 @@
+---
+title: int neden yalnızca map anahtarları ve literal'ler için ayrı bir tip · Glyph
+description: TypeScript'te tam sayı tipi yok. Glyph'in checker'ı artık map anahtarları ve yazılmış literal'ler için int'i number'dan ayrı tutuyor. Neden orada duruyor?
+source_hash: a82fd427fbe01268
+next_steps: |
+  Buradan sonra nereye
+  Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
+  /diary/ | file | Günlükten daha fazlası | Her tasarım kararı için bir yazı, en yenisi önce.
+  /releases/0.1.232/ | file | 0.1.232 sürüm notları | İki yeni ret, geçiş adımları ve breaking değişiklik ölçümü.
+---
+      <p class="q-eyebrow">Günlük &middot; {{diary:dateline}}</p>
+      <h1 class="q-title"><code>int</code> neden yalnızca map anahtarları ve yazılmış literal'ler için ayrı bir tip</h1>
+
+      <p class="short-answer">
+        TypeScript'te tek bir sayı tipi var. Glyph'te iki tane var: <code>number</code> ve <code>int</code>. İkisi de TypeScript'in <code>number</code>'ına derlenir. 0.1.232'ye kadar Glyph <code>int</code>'i yalnızca çalışma zamanında, verinin programa girdiği yerde kontrol ediyordu. 0.1.232'den beri checker'ı <code>int</code>'i iki yerde <code>number</code>'dan ayrı tutuyor: map anahtarlarında ve kaynakta yazdığınız sayılarda. Bu yazı bizi buna iten bug'ı, reddettiğimiz daha katı tasarımı, review sırasında üç kez geri gelen bir bug'ı ve değişikliğin neyi bozduğunu anlatıyor.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">TypeScript'in üzerinde bir tam sayı tipi</h2>
+        <p>
+          <code>int</code>, bir JSON Schema <code>integer</code>'ı anlamını korusun diye Glyph'te var. Verinin girdiği yerde uygulanır. <code>T</code> <code>int</code> dediğinde <code>json.parse&lt;T&gt;</code> ve bir <code>is</code> kontrolü <code>1.5</code>'i reddeder. <code>int</code> anahtarlı bir map'te <code>"1.5"</code> gibi bir anahtarı da reddederler.
+        </p>
+        <p>
+          Checker bunların hiçbirini görmüyordu. Onun için <code>int</code>, <code>number</code>'ın başka bir adıydı. Bu yüzden <code>int</code> anahtarlı bir map, <code>number</code> anahtarları alan bir fonksiyona verilebiliyordu. O fonksiyon da <code>int</code> kontrolünün reddettiği bir anahtarı yazabiliyordu:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">levels.glyph</span>
+<pre data-check="expect-error E0211">module levels
+
+import std/io
+import std/json
+
+fn add_bonus(scores: Record&lt;number, int&gt;) -&gt; void {
+  mut scores[1.5] = 7
+}
+
+fn reload(text: string) -&gt; string {
+  return match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; "ok",
+    Err(issues) =&gt; "refused: ${text}",
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let text = "{\"1\":10,\"2\":20}"
+  match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; {
+      add_bonus(scores)
+      io.println(reload(json.stringify(scores)))
+    },
+    Err(issues) =&gt; io.println("bad input"),
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph run (çıkış 0)</span>
+<pre>refused: {"1":10,"2":20,"1.5":7}</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Map parse edildiğinde geçerliydi. <code>add_bonus</code> içine <code>1.5</code> anahtarını yazdı ve iki kontrol de geçti. Başarısızlık, veri bir sonraki kez doğrulandığında ortaya çıkar. Bu başka bir süreçte, başka bir günde olabilir. Bu G395 gap'iydi.
+        </p>
+        <p>
+          Mesajlarda daha küçük bir sorun vardı. <code>int</code>'i <code>number</code> olarak yazdırıyorlardı:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">page.glyph</span>
+<pre data-check="expect-error E0204">module page
+
+fn page_size() -&gt; int {
+  return 20
+}
+
+pub fn header() -&gt; string {
+  let size: string = page_size()
+  return size
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `number`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `number`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `int`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Burada bu yalnızca tuhaf. İki map ile işe yaramazdı: bir mesaj "expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>" diyebiliyordu.
+        </p>
+
+        <h2 class="block-label">Seçenekler</h2>
+        <p>
+          <code>int</code> checker'da kendi kimliğine kavuşunca soru şu olur: <code>number</code>'dan nerede farklı olabilir? Üç yanıtı değerlendirdik.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Seçenek</th><th>Checker neyi reddeder</th><th>Bedeli</th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code>'i <code>number</code> için bir ad olarak tutmak</td><td>Yeni hiçbir şey</td><td><code>levels.glyph</code> bug'ı kalır ve mesajlar <code>number</code> demeye devam eder</td></tr>
+              <tr><td><code>int</code>'i statik bir kanıt yapmak</td><td>Bir <code>int</code> bildirilen yerdeki her <code>number</code></td><td>Sıradan kod reddedilir ve kanıt sınırlarda yanlıştır</td></tr>
+              <tr><td>Checker'ın emin olduğu yerde katı</td><td><code>number</code> anahtarlı bir map'e karşı <code>int</code> anahtarlı bir map ve tam olmayan yazılmış bir sayı</td><td><code>tsc</code>'nin yapmadığı iki yeni ret</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Statik kanıt, çoğu kişinin <code>int</code> adlı bir tipten beklediği şeydir. Onu iki nedenle reddettik. İlki, kanıtın yanlış olacağı. Bir <code>int</code> çarpı bir <code>int</code> <code>Infinity</code>'ye taşabilir ve bir <code>int</code>'in sıfıra göre modu <code>NaN</code>'dır. İkisi de tam sayı değil:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">edges.glyph</span>
+<pre>module edges
+
+import std/io
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let big: int = 1e200
+  let zero: int = 0
+  let seven: int = 7
+  io.println("${big * big}")
+  io.println("${seven % zero}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph run (çıkış 0)</span>
+<pre>Infinity
+NaN</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          "Bu tam sayıdır" diye söz veren bir checker burada yanılırdı, bu yüzden retleri de yanlış olurdu. İkinci neden, doğru kodu reddetmesi. <code>math.floor</code> ve <code>number.parse</code> <code>number</code> döndürür, çünkü <code>NaN</code> ve <code>Infinity</code> onlardan geçer. Bu yüzden <code>let n: int = math.floor(items / per_page)</code>, Glyph'te olmayan bir dönüşüme ihtiyaç duyardı. 0.1.232 altında önceden olduğu gibi geçer.
+        </p>
+        <p>
+          Bu yüzden üçüncü satırı seçtik. <code>int</code> her değer konumunda <code>number</code> ile iki yönde de atanabilir kalır: bir <code>let</code>, bir argüman, bir dönüş, bir alan, bir array elemanı. Checker'ın yanıtı bildiği iki yerde farklıdır. Biri map anahtarı, çünkü çalışma zamanı kontrolü onu zaten uyguluyor. Diğeri literal, çünkü değeri kaynakta hemen orada. Spesifikasyondaki D31 artık bunu söylüyor.
+        </p>
+
+        <h2 class="block-label">0.1.232 neyi kontrol ediyor</h2>
+        <p>
+          Map anahtarı olarak <code>int</code> ve <code>number</code> iki farklı tiptir. <code>levels.glyph</code>'teki map artık <code>add_bonus</code>'a ulaşamaz:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    ╭─[ levels:21:17 ]
+    │
+ 21 │       add_bonus(scores)
+    │                 ───┬──  
+    │                    ╰──── argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    │ 
+    │ Help: Keep the key `int`: declare this position `Record&lt;int, int&gt;`.
+    │ 
+    │ Note: a `Record`'s key type must match exactly. `int` and `number` are different key types, so a `Record` keyed by one is not a `Record` keyed by the other.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Diğer yönde, <code>number</code> anahtarlardan <code>int</code> anahtarlara giderken, yardım metni bir <code>is Record&lt;int, int&gt;</code> kontrolü ya da bir <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code> önerir. İkisi de verinin sınırda geçtiği kontrolün aynısını çalıştırır. <code>scores[n]</code> gibi bir index anahtarı bir değer konumudur, bu yüzden kabul edilir.
+        </p>
+        <p>
+          Tam olmayan yazılmış bir sayı, bir <code>int</code> bildirilen yerde reddedilir:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">retries.glyph</span>
+<pre data-check="expect-error E0204">module retries
+
+pub fn retries() -&gt; int {
+  let limit: int = 2.5
+  return limit
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `int`, found `number`
+   ╭─[ retries:4:20 ]
+   │
+ 4 │   let limit: int = 2.5
+   │                    ─┬─  
+   │                     ╰─── type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `2.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Kural değere göre işler. <code>3.0</code> ve <code>1e3</code> tam sayıdır, bu yüzden geçerler. <code>3</code> gibi yazdığınız bir tam sayının tipi artık <code>int</code>. Tip yazılmamış bir <code>let</code> onu <code>number</code>'a genişletir, tıpkı yazılmış bir string'i <code>string</code>'e genişlettiği gibi. Bu yüzden bu hâlâ derlenir:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widen.glyph</span>
+<pre>module widen
+
+pub fn ratio() -&gt; number {
+  let i = 0
+  mut i = 0.5
+  return i
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Aynı bug, üç kez</h2>
+        <p>
+          Genişletme kuralının daha zor bir yarısı var. Bir nesne ya da array literal'inin içindeki tam sayı literal'i de <code>number</code> olmalı, çünkü <code>tsc</code> orada bunu çıkarır. Bu satırların her biri 0.1.231 altında derlenir ve <code>tsc</code> emit edilen kodu kabul eder:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn rows() -&gt; number {
+  let r = id({ name: "x", n: 2, })
+  mut r.n = 0.5
+  let a = [{ n: id(1), s: "a", }, { n: id(2), s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return r.n
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.232'nin ilk build'i ilk satır çiftini reddetti. <code>2</code>, <code>id</code>'den bir <code>int</code> olarak geçti ve yeni literal kuralı ardından <code>0.5</code>'i reddetti. 0.1.232'den önce korunan tip <code>number</code> olarak yazdırılıyordu ve hiçbir şeyi reddetmiyordu, bu yüzden bu yol zarar vermiyordu.
+        </p>
+        <p>
+          Review bug'ı üç kez buldu. İlk düzeltme literal'i bir <code>let</code>'te ve bir argümanda genişletti. İkinci review aynı reddi tip yazılmamış bir <code>const</code>'ta ve bir <code>match</code>'in kollarında buldu. Üçüncüsü onu bir string alanında farklılaşan kayıt satırlarında buldu. Bu, yukarıdaki ikinci satır çiftidir. Onu ayrıca blok olarak yazılmış bir <code>match</code> kolunda ve bir literal içindeki bir <code>match</code>'te de buldu. Her düzeltme adını verdiği biçimler için doğruydu ve her biri başka bir yolu açık bıraktı.
+        </p>
+        <p>
+          Bu yüzden Glyph'i <code>tsc</code> ile karşılaştıran üreteç, <code>int</code> için ikinci bir program popülasyonu aldı. CI'da çalışır, çalıştırma başına 5.000 program. Bunların 589'u bir tam sayı literal'i içeren bir literal'i generic bir çağrıya verir ve sonra sonuca <code>0.5</code> yazar. İlk build 589'unun hepsini reddeder, yani ilk örnek yakalanırdı. Popülasyon üçüncü review'un bulduğu biçimlerde de değerler kurar ve onlara yazar.
+        </p>
+        <p>
+          Düzeltme, bildirilmiş bir <code>int</code>'i katı tutmalı. Burada her satırın <code>n</code>'i <code>int</code> olarak bildirilmiş bir parametreden gelir, bu yüzden <code>0.5</code> reddedilir:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">declared.glyph</span>
+<pre data-check="expect-error E0211">module declared
+
+pub fn rows(i: int) -&gt; number {
+  let a = [{ n: i, s: "a", }, { n: i, s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (çıkış 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `int`, found `number`
+   ╭─[ declared:5:19 ]
+   │
+ 5 │   mut a.push({ n: 0.5, s: "c", })
+   │                   ─┬─  
+   │                    ╰─── argument type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `0.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Bedeli</h2>
+        <p>
+          0.1.232, <code>check --no-tsc</code> altında ve tam <code>check</code> altında Breaking olarak işaretli. İki tür program iki modda da 0.1.231 altında 0 ile, 0.1.232 altında 1 ile çıkar. Biri, <code>levels.glyph</code>'in yaptığı gibi, <code>number</code> anahtarlı bir map bildirilen yere <code>int</code> anahtarlı bir map verir ya da tersini yapar. Diğeri, <code>retries.glyph</code> ve <code>declared.glyph</code>'in yaptığı gibi, bir <code>int</code> bildirilen yere tam olmayan bir sayı yazar. <code>tsc</code> ikisini de kabul eder. Yani bunlar Glyph'in kendi kuralları ve yeşil bir build yükseltmede kırmızıya dönebilir.
+        </p>
+        <p>
+          Bir değişiklik daha yalnızca <code>--no-tsc</code> altında görünür. Yazılmış bir <code>-3</code>'ün artık bir tipi var. Bu yüzden <code>tsc</code>'nin onun hakkında zaten bildirdiği bir hata artık orada da görünür.
+        </p>
+        <p>
+          <code>int</code> dışında hiçbir şey değişmedi. 50.000 üretilmiş programlık bir çalıştırmada 0.1.231'e göre hiçbir sonuç değişmedi. Projenin bu ölçüm için tuttuğu 404 test programı aynı çıkış kodlarını ve bayt bayt aynı emit edilen TypeScript'i verir. Bunların 15'inin mesajları değişir. Her biri artık kaynağın <code>int</code> ya da bir tam sayı literal'i yazdığı yerde <code>int</code> diyor. 32 örnek uygulamanın hepsi aynı sonucu ve aynı emit edilen kodu verir. Bir script'iniz "found <code>number</code>" metnini eşliyorsa, bir <code>int</code> için "found <code>int</code>" görecek.
+        </p>
+
+        <h2 class="block-label">Sırada ne var</h2>
+        <p>
+          Aritmetiğe karar verildi ama henüz yapılmadı. Glyph'in checker'ı <code>*</code> ya da <code>+</code>'nın sonucunun tipini henüz belirlemiyor. Bu yüzden bunu yalnızca <code>tsc</code> yakalar:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre data-check="expect-error TS2322">module arith
+
+pub fn label(a: int, b: int) -&gt; string {
+  let product = a * b
+  let s: string = product
+  return s
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (çıkış 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (çıkış 1)</span>
+<pre>[TS2322] Error: tsc: Type 'number' is not assignable to type 'string'.
+   ╭─[ arith:5:3 ]
+   │
+ 5 │   let s: string = product
+   │   ───────────┬───────────  
+   │              ╰───────────── Type 'number' is not assignable to type 'string'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.233'ten (G723) itibaren iki <code>int</code> operand üzerindeki <code>+</code>, <code>-</code>, <code>*</code> ve <code>%</code> bir <code>int</code> verir. Tekli <code>-</code> de öyle. Bölme ve bir <code>number</code> operand'ı olan her operatör bir <code>number</code> verir. Bu tabloyu 0.1.232'yi yapmadan önce belirledik, böylece aritmetik sürümü onu yeniden açmayacak.
+        </p>
+        <ul>
+          <li>G753: bir literal'in içindeki generic çağrı, <code>tsc</code>'nin genişlettiği yerde string literal sonucunu korur. Bu yüzden <code>let ys = [id("a"), id("b")]</code> ve ardından bir <code>"c"</code> push'u reddedilir. 0.1.232 bunun tam sayı yarısını düzeltti.</li>
+          <li>G394: bir <code>Array&lt;int&gt;</code> ve bir <code>Array&lt;number&gt;</code> iki yönde de birbirinin yerine geçer. Bu yüzden daha geniş takma ad üzerinden bir <code>1.5</code> push edilebilir.</li>
+          <li>Glyph'in standart kütüphanesindeki hiçbir fonksiyon checker'da henüz <code>int</code> döndürmüyor.</li>
+        </ul>
+        <p>
+          Kurallar <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D31 (<code>int</code>), D30 (map anahtarları) ve D92'dir (generic bir çağrıda <code>int</code> ve <code>number</code> adaylarının nasıl birleştiği). <a href="/answers/typed-apis/">Tipli API'ler yanıtı</a>, çalışma zamanı kontrolünün her anahtar tipiyle ne yaptığını anlatır. <a href="/releases/0.1.232/">0.1.232 sürüm notları</a> her geçiş adımını listeler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi.
+        </p>
+      </div>

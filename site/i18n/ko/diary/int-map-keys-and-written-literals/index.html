@@ -1,0 +1,413 @@
+---
+title: int가 맵 키와 리터럴에서만 별개의 타입인 이유 · Glyph
+description: TypeScript에는 정수 타입이 없습니다. Glyph 체커가 이제 맵 키와 직접 쓴 리터럴에서 int를 number와 구분하는 이유와, 거기서 멈춘 이유를 다룹니다.
+source_hash: a82fd427fbe01268
+next_steps: |
+  다음으로 볼 곳
+  추천 | /start/ | start | Glyph를 설치하고 프로그램 실행하기 | 설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분. | 여기서 시작하기
+  /diary/ | file | 일지의 다른 글 | 설계 결정마다 글 한 편, 최신순.
+  /releases/0.1.232/ | file | 0.1.232 릴리스 노트 | 새 거부 두 가지, 마이그레이션 단계, 하위 호환성을 깨는 변경의 측정.
+---
+      <p class="q-eyebrow">일지 &middot; {{diary:dateline}}</p>
+      <h1 class="q-title"><code>int</code>가 맵 키와 직접 쓴 리터럴에서만 별개의 타입인 이유</h1>
+
+      <p class="short-answer">
+        TypeScript에는 숫자 타입이 하나 있습니다. Glyph에는 <code>number</code>와 <code>int</code> 두 개가 있고, 둘 다 TypeScript의 <code>number</code>로 컴파일됩니다. 0.1.232 전까지 Glyph는 <code>int</code>를 런타임에만 검사했습니다. 데이터가 프로그램에 들어오는 곳입니다. 0.1.232부터 체커는 두 곳에서 <code>int</code>를 <code>number</code>와 구분합니다. 맵 키, 그리고 소스에 직접 쓴 숫자입니다. 이 글은 그렇게 하게 만든 버그, 거절한 더 엄격한 설계, 리뷰 중에 세 번 되돌아온 버그, 그리고 이 변경이 깨뜨린 것을 다룹니다.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">TypeScript 위의 정수 타입</h2>
+        <p>
+          Glyph에 <code>int</code>가 있는 것은 JSON Schema의 <code>integer</code>가 그 뜻을 유지하게 하기 위해서입니다. 이는 데이터가 들어오는 곳에서 강제됩니다. <code>T</code>가 <code>int</code>라고 하는 곳에서 <code>json.parse&lt;T&gt;</code>와 <code>is</code> 검사는 <code>1.5</code>를 거부합니다. <code>int</code>를 키로 하는 맵에서는 <code>"1.5"</code> 같은 키도 거부합니다.
+        </p>
+        <p>
+          체커는 이 중 어느 것도 보지 못했습니다. 체커에게 <code>int</code>는 <code>number</code>의 다른 이름이었습니다. 그래서 <code>int</code> 키 맵을 <code>number</code> 키를 받는 함수에 넘길 수 있었고, 그 함수는 <code>int</code> 검사가 거부하는 키를 쓸 수 있었습니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">levels.glyph</span>
+<pre data-check="expect-error E0211">module levels
+
+import std/io
+import std/json
+
+fn add_bonus(scores: Record&lt;number, int&gt;) -&gt; void {
+  mut scores[1.5] = 7
+}
+
+fn reload(text: string) -&gt; string {
+  return match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; "ok",
+    Err(issues) =&gt; "refused: ${text}",
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let text = "{\"1\":10,\"2\":20}"
+  match json.parse&lt;Record&lt;int, int&gt;&gt;(text) {
+    Ok(scores) =&gt; {
+      add_bonus(scores)
+      io.println(reload(json.stringify(scores)))
+    },
+    Err(issues) =&gt; io.println("bad input"),
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (종료 코드 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph run (종료 코드 0)</span>
+<pre>refused: {"1":10,"2":20,"1.5":7}</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          맵은 파싱했을 때는 유효했습니다. <code>add_bonus</code>가 거기에 키 <code>1.5</code>를 썼고, 두 검사 모두 통과했습니다. 실패는 다음에 데이터를 검증할 때 드러납니다. 그것은 다른 프로세스에서, 다른 날일 수 있습니다. 이것이 갭 G395였습니다.
+        </p>
+        <p>
+          메시지에는 더 작은 문제가 있었습니다. <code>int</code>를 <code>number</code>로 출력했습니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">page.glyph</span>
+<pre data-check="expect-error E0204">module page
+
+fn page_size() -&gt; int {
+  return 20
+}
+
+pub fn header() -&gt; string {
+  let size: string = page_size()
+  return size
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (종료 코드 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `number`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `number`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (종료 코드 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `int`
+   ╭─[ page:8:22 ]
+   │
+ 8 │   let size: string = page_size()
+   │                      ─────┬─────  
+   │                           ╰─────── type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          여기서는 조금 이상할 뿐입니다. 맵이 두 개면 쓸모가 없었습니다. 메시지가 "expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>"라고 말할 수 있었습니다.
+        </p>
+
+        <h2 class="block-label">선택지</h2>
+        <p>
+          <code>int</code>가 체커 안에서 자기 정체성을 갖게 되면, 질문은 어디서 <code>number</code>와 달라도 되는가입니다. 세 가지 답을 검토했습니다.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>선택지</th><th>체커가 거부하는 것</th><th>비용</th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code>를 <code>number</code>의 다른 이름으로 유지</td><td>새로운 것 없음</td><td><code>levels.glyph</code> 버그가 남고, 메시지는 계속 <code>number</code>라고 말함</td></tr>
+              <tr><td><code>int</code>를 정적 증명으로 만들기</td><td><code>int</code>로 선언된 곳에 오는 모든 <code>number</code></td><td>평범한 코드가 거부되고, 경계 사례에서 증명이 거짓이 됨</td></tr>
+              <tr><td>체커가 확실한 곳에서만 엄격하게</td><td><code>number</code> 키 맵 자리에 온 <code>int</code> 키 맵, 그리고 정수가 아닌 직접 쓴 숫자</td><td><code>tsc</code>가 하지 않는 새 거부 두 가지</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          정적 증명은 <code>int</code>라는 타입에서 대부분의 사람이 기대하는 것입니다. 두 가지 이유로 거절했습니다. 첫째, 그 증명은 거짓입니다. <code>int</code> 곱하기 <code>int</code>는 <code>Infinity</code>로 오버플로할 수 있고, <code>int</code>를 0으로 나눈 나머지는 <code>NaN</code>입니다. 둘 다 정수가 아닙니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">edges.glyph</span>
+<pre>module edges
+
+import std/io
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let big: int = 1e200
+  let zero: int = 0
+  let seven: int = 7
+  io.println("${big * big}")
+  io.println("${seven % zero}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph run (종료 코드 0)</span>
+<pre>Infinity
+NaN</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          "이것은 정수다"라고 약속하는 체커는 여기서 틀리므로, 그 거부도 틀리게 됩니다. 둘째, 올바른 코드를 거부합니다. <code>math.floor</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다. <code>NaN</code>과 <code>Infinity</code>가 그대로 통과하기 때문입니다. 그래서 <code>let n: int = math.floor(items / per_page)</code>에는 Glyph에 없는 변환이 필요해집니다. 이 코드는 전과 마찬가지로 0.1.232에서도 통과합니다.
+        </p>
+        <p>
+          그래서 세 번째 행을 택했습니다. 모든 값 위치에서 <code>int</code>와 <code>number</code>는 여전히 서로 대입할 수 있습니다. <code>let</code>, 인수, 반환값, 필드, 배열 요소입니다. 차이는 체커가 답을 아는 두 곳에서만 생깁니다. 하나는 맵 키입니다. 런타임 검사가 이미 이를 강제하기 때문입니다. 다른 하나는 리터럴입니다. 그 값이 소스에 그대로 있기 때문입니다. 이제 명세의 D31에 그렇게 적혀 있습니다.
+        </p>
+
+        <h2 class="block-label">0.1.232가 검사하는 것</h2>
+        <p>
+          맵 키로서 <code>int</code>와 <code>number</code>는 서로 다른 타입입니다. <code>levels.glyph</code>의 맵은 더 이상 <code>add_bonus</code>에 닿을 수 없습니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (종료 코드 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    ╭─[ levels:21:17 ]
+    │
+ 21 │       add_bonus(scores)
+    │                 ───┬──  
+    │                    ╰──── argument type mismatch: expected `Record&lt;number, int&gt;`, found `Record&lt;int, int&gt;`
+    │ 
+    │ Help: Keep the key `int`: declare this position `Record&lt;int, int&gt;`.
+    │ 
+    │ Note: a `Record`'s key type must match exactly. `int` and `number` are different key types, so a `Record` keyed by one is not a `Record` keyed by the other.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          반대 방향, 즉 <code>number</code> 키에서 <code>int</code> 키로 갈 때는 help가 <code>is Record&lt;int, int&gt;</code> 검사나 <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>를 제안합니다. 둘 다 데이터가 경계에서 받는 것과 같은 검사를 실행합니다. <code>scores[n]</code> 같은 인덱스 키는 값 위치이므로 받아들여집니다.
+        </p>
+        <p>
+          <code>int</code>로 선언된 곳에서는 정수가 아닌 직접 쓴 숫자가 거부됩니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">retries.glyph</span>
+<pre data-check="expect-error E0204">module retries
+
+pub fn retries() -&gt; int {
+  let limit: int = 2.5
+  return limit
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (종료 코드 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (종료 코드 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `int`, found `number`
+   ╭─[ retries:4:20 ]
+   │
+ 4 │   let limit: int = 2.5
+   │                    ─┬─  
+   │                     ╰─── type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `2.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          이 규칙은 값으로 판단합니다. <code>3.0</code>과 <code>1e3</code>은 정수이므로 통과합니다. <code>3</code>처럼 직접 쓴 정수는 이제 <code>int</code> 타입을 가집니다. 타입 표기가 없는 <code>let</code>은 이를 <code>number</code>로 넓힙니다. 직접 쓴 문자열을 <code>string</code>으로 넓히는 것과 같습니다. 그래서 다음 코드는 여전히 컴파일됩니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widen.glyph</span>
+<pre>module widen
+
+pub fn ratio() -&gt; number {
+  let i = 0
+  mut i = 0.5
+  return i
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">같은 버그, 세 번</h2>
+        <p>
+          넓히기 규칙에는 더 어려운 절반이 있습니다. 객체 리터럴이나 배열 리터럴 안의 정수 리터럴도 <code>number</code>가 되어야 합니다. <code>tsc</code>가 거기서 추론하는 것이 그것이기 때문입니다. 다음 각 줄은 0.1.231에서 컴파일되고, <code>tsc</code>도 생성된 코드를 받아들입니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn rows() -&gt; number {
+  let r = id({ name: "x", n: 2, })
+  mut r.n = 0.5
+  let a = [{ n: id(1), s: "a", }, { n: id(2), s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return r.n
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (종료 코드 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (종료 코드 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.232의 첫 빌드는 첫 번째 두 줄을 거부했습니다. <code>2</code>가 <code>int</code>인 채로 <code>id</code>를 통과했고, 새 리터럴 규칙이 <code>0.5</code>를 거부했습니다. 0.1.232 전에는 유지된 타입이 <code>number</code>로 출력되고 아무것도 거부하지 않았습니다. 그래서 이 경로는 해가 없었습니다.
+        </p>
+        <p>
+          리뷰는 이 버그를 세 번 찾았습니다. 첫 수정은 <code>let</code>과 인수에서 리터럴을 넓혔습니다. 두 번째 리뷰는 타입 표기가 없는 <code>const</code>와 <code>match</code>의 arm을 거치는 경로에서 같은 거부를 찾았습니다. 세 번째는 문자열 필드가 서로 다른 record 행에서 찾았습니다. 위의 두 번째 두 줄이 그것입니다. 블록으로 쓴 <code>match</code> arm과 리터럴 안의 <code>match</code>에서도 찾았습니다. 각 수정은 그것이 지목한 형태에 대해서는 옳았습니다. 그리고 각 수정은 다른 경로를 열어 둔 채였습니다.
+        </p>
+        <p>
+          그래서 Glyph와 <code>tsc</code>를 비교하는 생성기에 <code>int</code>용 두 번째 프로그램 모집단을 추가했습니다. 이는 CI에서 실행되며, 한 번에 프로그램 5,000개입니다. 그중 589개는 정수 리터럴을 담은 리터럴을 제네릭 호출에 넘기고, 그 결과에 <code>0.5</code>를 씁니다. 첫 빌드는 589개 모두를 거부합니다. 따라서 첫 번째 사례는 잡혔을 것입니다. 이 모집단은 세 번째 리뷰가 찾은 형태로도 값을 만들고, 거기에 씁니다.
+        </p>
+        <p>
+          수정은 선언된 <code>int</code>를 엄격하게 유지해야 합니다. 여기서는 모든 행의 <code>n</code>이 <code>int</code>로 선언된 매개변수에서 오므로, <code>0.5</code>가 거부됩니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">declared.glyph</span>
+<pre data-check="expect-error E0211">module declared
+
+pub fn rows(i: int) -&gt; number {
+  let a = [{ n: i, s: "a", }, { n: i, s: "b", }]
+  mut a.push({ n: 0.5, s: "c", })
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (종료 코드 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (종료 코드 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `int`, found `number`
+   ╭─[ declared:5:19 ]
+   │
+ 5 │   mut a.push({ n: 0.5, s: "c", })
+   │                   ─┬─  
+   │                    ╰─── argument type mismatch: expected `int`, found `number`
+   │ 
+   │ Help: Declare the position `number`, or write a whole number.
+   │ 
+   │ Note: `0.5` is not a whole number, and an `int` holds only whole numbers (D31)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">치른 비용</h2>
+        <p>
+          0.1.232는 <code>check --no-tsc</code>와 전체 <code>check</code> 모두에서 Breaking으로 표시했습니다. 두 종류의 프로그램이 두 모드 모두에서 0.1.231이면 0, 0.1.232이면 1로 종료합니다. 하나는 <code>levels.glyph</code>처럼 <code>number</code> 키 맵이 선언된 곳에 <code>int</code> 키 맵을 넘기거나, 그 반대로 하는 프로그램입니다. 다른 하나는 <code>retries.glyph</code>와 <code>declared.glyph</code>처럼 <code>int</code>로 선언된 곳에 정수가 아닌 숫자를 쓰는 프로그램입니다. <code>tsc</code>는 둘 다 받아들입니다. 따라서 이것은 Glyph 자체의 규칙이고, 업그레이드하면 통과하던 빌드가 실패할 수 있습니다.
+        </p>
+        <p>
+          변경이 하나 더 있는데, <code>--no-tsc</code>에서만 보입니다. 직접 쓴 <code>-3</code>이 이제 타입을 가지므로, <code>tsc</code>가 이미 보고하던 그에 관한 오류가 이제 거기에도 나타납니다.
+        </p>
+        <p>
+          <code>int</code> 밖에서는 아무것도 바뀌지 않았습니다. 생성한 프로그램 50,000개 실행에서 0.1.231과 비교해 결과가 바뀐 것은 없었습니다. 이 측정을 위해 프로젝트가 유지하는 테스트 프로그램 404개는 종료 코드가 같고 생성된 TypeScript가 바이트 단위로 같습니다. 그중 15개는 메시지가 바뀌었습니다. 모두 소스에 <code>int</code>나 정수 리터럴을 쓴 곳에서 이제 <code>int</code>라고 말합니다. 예제 애플리케이션 32개는 모두 결과와 생성된 코드가 같습니다. 스크립트가 "found <code>number</code>"라는 텍스트를 찾는다면, <code>int</code>에 대해서는 "found <code>int</code>"를 보게 됩니다.
+        </p>
+
+        <h2 class="block-label">다음 할 일</h2>
+        <p>
+          산술은 정했지만 아직 만들지 않았습니다. Glyph 체커는 아직 <code>*</code>나 <code>+</code>의 결과에 타입을 정하지 않습니다. 그래서 다음 경우는 <code>tsc</code>만 잡습니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre data-check="expect-error TS2322">module arith
+
+pub fn label(a: int, b: int) -&gt; string {
+  let product = a * b
+  let s: string = product
+  return s
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.232, glyph check --no-tsc (종료 코드 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.232, glyph check (종료 코드 1)</span>
+<pre>[TS2322] Error: tsc: Type 'number' is not assignable to type 'string'.
+   ╭─[ arith:5:3 ]
+   │
+ 5 │   let s: string = product
+   │   ───────────┬───────────  
+   │              ╰───────────── Type 'number' is not assignable to type 'string'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.233(G723)부터 두 <code>int</code> 피연산자에 대한 <code>+</code>, <code>-</code>, <code>*</code>, <code>%</code>는 <code>int</code>를 내고, 단항 <code>-</code>도 마찬가지입니다. 나눗셈과, <code>number</code> 피연산자가 있는 모든 연산자는 <code>number</code>를 냅니다. 이 표는 0.1.232를 만들기 전에 정했습니다. 산술 릴리스에서 다시 논의하지 않기 위해서입니다.
+        </p>
+        <ul>
+          <li>G753: 리터럴 안의 제네릭 호출은 <code>tsc</code>가 넓히는 문자열 리터럴 결과를 유지합니다. 그래서 <code>let ys = [id("a"), id("b")]</code> 다음에 <code>"c"</code>를 push하면 거부됩니다. 0.1.232는 이 문제의 정수 쪽 절반을 고쳤습니다.</li>
+          <li>G394: <code>Array&lt;int&gt;</code>와 <code>Array&lt;number&gt;</code>는 양방향으로 서로를 대신합니다. 그래서 더 넓은 별칭을 통해 <code>1.5</code>를 push할 수 있습니다.</li>
+          <li>Glyph 표준 라이브러리에는 아직 체커에서 <code>int</code>를 반환하는 함수가 없습니다.</li>
+        </ul>
+        <p>
+          규칙은 <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">명세</a>의 D31(<code>int</code>), D30(맵 키), D92(제네릭 호출에서 <code>int</code>와 <code>number</code> 후보가 합쳐지는 방식)입니다. <a href="/answers/typed-apis/">타입이 있는 API 답변</a>은 런타임 검사가 각 키 타입에 대해 하는 일을 다룹니다. <a href="/releases/0.1.232/">0.1.232 릴리스 노트</a>에 모든 마이그레이션 단계가 있습니다. 위의 출력은 모두 공개 패키지로 만들었습니다. <code>npx -y @glyphlang/glyph@0.1.N</code>과 <code>tsc</code> 6.0.3을 썼습니다.
+        </p>
+      </div>

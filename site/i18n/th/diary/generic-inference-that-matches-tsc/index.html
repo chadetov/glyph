@@ -1,0 +1,469 @@
+---
+title: การอนุมาน generic ของ Glyph มาตรงกับ tsc ได้อย่างไร · Glyph
+description: Glyph เคยผูก type parameter จากตัวเลือกแรก จึงปฏิเสธการเรียก generic ที่ tsc ยอมรับ เล่าการย้ายไปใช้กฎของ tsc และการปฏิเสธสองกรณีที่ยังคงไว้
+source_hash: d7fc4937df84de61
+next_steps: |
+  ไปต่อที่ไหน
+  แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
+  /diary/ | file | บันทึกเรื่องอื่น | หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน
+  /releases/0.1.231/ | file | บันทึกรุ่น 0.1.231 | ช่อง Nullable การปฏิเสธสองกรณีที่ยังอยู่ และรายการการเปลี่ยนแปลงที่ breaking
+---
+      <p class="q-eyebrow">บันทึก &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">การอนุมาน generic ของ Glyph มาตรงกับ <code>tsc</code> ได้อย่างไร</h1>
+
+      <p class="short-answer">
+        เมื่อการเรียก generic ให้ตัวเลือกหลายตัวแก่ type parameter หนึ่งตัว TypeScript จะหา type ที่ทุกตัวเข้ากันได้ Glyph เคยเลือกตัวแรกแล้วตัดสินตัวที่เหลือเทียบกับมัน Glyph จึงปฏิเสธการเรียกที่ <code>tsc</code> ยอมรับ 0.1.230 ย้าย Glyph ไปใช้กฎของ <code>tsc</code> และ 0.1.231 ขยายกฎนี้ไปถึง parameter แบบ <code>Nullable&lt;T&gt;</code> โพสต์นี้เล่าว่าเราวัดความต่างอย่างไร การปฏิเสธสองกรณีที่เราตั้งใจคงไว้ และการทดสอบที่เราใช้ตัดสินว่าการปฏิเสธใหม่เป็นกฎใหม่หรือไม่
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">TypeScript ทำอะไรเมื่อมีตัวเลือกสองตัว</h2>
+        <p>
+          นี่คือฟังก์ชัน generic ที่ถูกเรียกด้วย string literal และ <code>unknown</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.ts</span>
+<pre>function pick&lt;T&gt;(a: T, b: T): T {
+  return a;
+}
+
+export function label(input: unknown): unknown {
+  return pick("none", input);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc --strict</code> ยอมรับ <code>T</code> ได้ตัวเลือกสองตัว คือ <code>"none"</code> และ <code>unknown</code> TypeScript เลือกตัวที่อีกตัว assign เข้าไปได้ ซึ่งคือ <code>unknown</code> ฟังก์ชันเดียวกันใน Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pick.glyph</span>
+<pre>module pick
+
+fn pick&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+pub fn label(input: unknown) -&gt; unknown {
+  return pick("none", input)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `"none"`, found `unknown`
+   ╭─[ pick:8:23 ]
+   │
+ 8 │   return pick("none", input)
+   │                       ──┬──  
+   │                         ╰──── argument type mismatch: expected `"none"`, found `unknown`
+   │ 
+   │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.229 ผูก <code>T</code> กับ <code>"none"</code> เพราะมันมาก่อน จากนั้นตัดสิน <code>input</code> เทียบกับ <code>"none"</code> แล้วปฏิเสธ
+        </p>
+        <p>
+          Glyph คอมไพล์เป็น TypeScript และ <code>glyph check</code> เต็มจะรัน <code>tsc --strict</code> กับผลลัพธ์ แต่ Glyph ก็ตรวจโปรแกรมด้วยกฎของตัวเองก่อนด้วย กฎเหล่านี้คือสิ่งที่รันใน editor ของคุณและภายใต้ <code>glyph check --no-tsc</code> เมื่อกฎเหล่านี้ผูก type ต่างจาก <code>tsc</code> การเรียกที่ถูกต้องจะถูกปฏิเสธ และทุกการตรวจหลังการเรียกจะตัดสิน type ที่โปรแกรมไม่ได้มี
+        </p>
+        <p>
+          เราวัดเรื่องนี้ด้วยตัวสร้างโปรแกรม มันเขียนโปรแกรม Glyph แบบสุ่มที่เต็มไปด้วยการเรียก generic รันแต่ละโปรแกรมผ่านตัวตรวจของ Glyph และผ่าน <code>tsc</code> แล้วนับจำนวนที่เห็นไม่ตรงกัน การปฏิเสธผิดคือโปรแกรมที่ Glyph ปฏิเสธแต่ <code>tsc</code> ยอมรับ ในการรันหนึ่งครั้งกับ 50,000 โปรแกรม 0.1.229 มีการปฏิเสธผิด 1,029 ครั้ง
+        </p>
+
+        <h2 class="block-label">ผูกจากตัวเลือกทุกตัวพร้อมกัน</h2>
+        <p>
+          ตั้งแต่ 0.1.230 type parameter ผูกจากตัวเลือกทุกตัวของมันพร้อมกัน ผลที่ได้คือตัวเลือกซ้ายสุดที่ตัวเลือกอื่นทุกตัว assign เข้าไปได้ string literal ยังรวมกันเป็น union ของ literal และตัวเลือก <code>string</code> จะรวมพวกมันเข้าไป เมื่อ argument ไม่มี type ร่วมกัน type ของ parameter ของ callback จะเป็นตัวตัดสิน lambda ที่ parameter ไม่ได้เขียน type ไว้จะถูกกำหนด type เป็นลำดับสุดท้าย จาก argument อื่นทั้งหมด นี่คือลำดับที่ <code>tsc</code> ใช้ และตอนนี้ D55 ระบุไว้แล้ว
+        </p>
+        <p>
+          มีจุดหนึ่งที่เราตาม <code>tsc</code> ไม่ได้ เมื่อมี object literal สองตัวที่ไม่เกี่ยวกัน <code>tsc</code> ผูก union ของทั้งสอง Glyph ไม่มี union ของ record type ที่อนุมานได้ เราอาจสร้างขึ้นมาเพื่อการผูกได้ เราไม่เลือกทางนั้น เพราะข้อความ error จะต้องเอ่ยชื่อ type ที่คุณเขียนใน Glyph ไม่ได้ Glyph จึงปล่อย parameter นั้นไว้โดยไม่ตัดสิน และใน check เต็ม <code>tsc</code> จะตัดสินการเรียกนั้น ขอบนี้คือ G746
+        </p>
+        <p>
+          เรายังได้เรียนรู้ว่าต้องรัน <code>tsc</code> ก่อนเขียนกฎลงไป ระหว่าง 0.1.230 เราเขียนกฎจากการอ่านตัวตรวจของ TypeScript สองครั้ง และเมื่อรันโปรแกรมจริง <code>tsc</code> 6.0.3 ให้ผลไม่ตรงกัน ทุกครั้งเราทำตาม <code>tsc</code> ตอนนี้ D92 ระบุรุ่นที่ใช้วัด
+        </p>
+        <p>
+          การปฏิเสธผิดในการรัน 50,000 โปรแกรมลดลงจาก 1,029 เหลือ 842 ไม่มีตัวไหนเป็นของใหม่
+        </p>
+
+        <h2 class="block-label">ช่อง <code>Nullable&lt;T&gt;</code></h2>
+        <p>
+          <code>Nullable&lt;T&gt;</code> คือวิธีเขียน <code>T | null</code> ของ Glyph ก่อน 0.1.231 ค่าธรรมดาที่ส่งให้ parameter แบบ <code>Nullable&lt;T&gt;</code> ไม่ได้บอกอะไรเกี่ยวกับ <code>T</code> แก่ตัวตรวจ argument อื่นเป็นตัวกำหนด <code>T</code> และค่าธรรมดาถูกปฏิเสธเมื่อเทียบกับมัน:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">theme.glyph</span>
+<pre>module theme
+
+type Mode = "light" | "dark"
+
+fn or_default&lt;T&gt;(value: Nullable&lt;T&gt;, fallback: T) -&gt; T {
+  return value ?? fallback
+}
+
+pub fn theme(saved: string, fallback: Mode) -&gt; string {
+  return or_default(saved, fallback)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Nullable&lt;Mode&gt;`, found `string`
+    ╭─[ theme:10:21 ]
+    │
+ 10 │   return or_default(saved, fallback)
+    │                     ──┬──  
+    │                       ╰──── argument type mismatch: expected `Nullable&lt;Mode&gt;`, found `string`
+    │ 
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> จับคู่ <code>null</code> ก่อน แล้วอนุมานส่วนที่เหลือของ argument ให้ <code>T</code> ตั้งแต่ 0.1.231 Glyph ทำแบบเดียวกัน: ค่าทั้งหมดในช่อง <code>Nullable&lt;T&gt;</code> เป็นตัวเลือกของ <code>T</code> ในที่นี้ <code>T</code> คือ <code>string</code> และการเรียกผ่าน
+        </p>
+        <p>
+          ช่องเดียวกันนี้ยังทำให้เกิดปัญหาในทางกลับกันด้วย เมื่อมันเป็นช่องเดียวที่ผูก <code>T</code> ได้ ก็ไม่มีอะไรผูกมันเลย และ Glyph ไม่ได้ตัดสินอะไรที่การเรียกนั้น ในการรัน 50,000 โปรแกรม 0.1.231 ลดการปฏิเสธผิดจาก 842 เหลือ 322 และลดการเรียกที่ Glyph ปล่อยไว้โดยไม่ผูกจาก 1,107 เหลือ 541
+        </p>
+
+        <h2 class="block-label">การปฏิเสธสองกรณีที่เราคงไว้</h2>
+        <p>
+          gap สองข้อในรายการของ 0.1.231 ดูเหมือนการปฏิเสธผิด ปรากฏว่าทั้งสองถูกต้อง ข้อแรกคือ G727 การอ่าน field ผ่าน <code>Nullable</code> ที่ type ด้านในยังไม่ถูกตัดสิน:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">read.glyph</span>
+<pre data-check="expect-error E0235">module read
+
+type Loose = extern_ts("any")
+type User = { name: string, }
+
+fn g&lt;T&gt;(p0: T, p1: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return p1
+}
+
+pub fn call(l: Loose, u: User) -&gt; unknown {
+  return g(l, u).name
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230 และ 0.1.231, glyph check --no-tsc (exit 1)</span>
+<pre>[E0235] Error: typecheck: `.name` reads through a `Nullable&lt;?&gt;`, which may be null
+    ╭─[ read:11:10 ]
+    │
+ 11 │   return g(l, u).name
+    │          ──────┬─────  
+    │                ╰─────── `.name` reads through a `Nullable&lt;?&gt;`, which may be null
+    │ 
+    │ Help: Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? "none"`), or convert the whole value with `nullable.to_option(n)` and `match` on it.
+    │ 
+    │ Note: `Nullable&lt;T&gt;` is `T | null` (D45), and `?.` over a null value gives JavaScript's `undefined`, which Glyph has no type for. The chain may stand only where the absence is handled on the spot: the left of `??`, or an operand of `==` or `!=`.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0235 (or run `glyph --explain E0235`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>Loose</code> เป็น <code>extern_ts("any")</code> ซึ่งเป็น type ที่ Glyph ไม่มองเข้าไปข้างใน <code>tsc</code> ยอมรับการอ่านนี้ เพราะมันถือว่า <code>any | null</code> คือ <code>any</code> แต่ <code>g</code> ประกาศว่าคืน <code>Nullable</code> ค่าจึงอาจเป็น null ได้ไม่ว่า type ด้านในจะเป็นอะไร Glyph ปฏิเสธการอ่านแบบเดียวกันบน parameter ที่ประกาศเป็น <code>Nullable&lt;Loose&gt;</code> อยู่แล้ว ถ้าเลิกปฏิเสธที่การเรียก การรับประกันจะขึ้นอยู่กับว่าได้ค่ามาทางไหน E0235 จึงยังอยู่ และ <code>g(l, u)?.name ?? "x"</code> ผ่าน
+        </p>
+        <p>
+          ข้อที่สองคือ G734 <code>match</code> ที่มีแต่ arm แบบ literal บนค่าชนิดเดียวกัน Glyph คอมไพล์ <code>match</code> เป็น <code>switch</code> ที่ default จะ throw ไม่มีชุด arm แบบ string ใดครอบคลุม <code>null</code> โค้ดนี้จึง throw ได้ตอนรัน การปฏิเสธถูกต้อง แต่ข้อความผิด:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pickm.glyph</span>
+<pre data-check="expect-error E0218">module pickm
+
+const SEED = "a"
+type Seed = typeof SEED
+
+fn g&lt;T&gt;(p0: T, p1: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return p1
+}
+
+pub fn pick(sd: Seed, s: Nullable&lt;string&gt;) -&gt; number {
+  return match g(sd, s) {
+    "a" =&gt; 1,
+    "b" =&gt; 2,
+    "c" =&gt; 3,
+  }
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230, glyph check --no-tsc (exit 1)</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `string`: no catch-all for the other values
+    ╭─[ pickm:11:10 ]
+    │
+ 11 │ ╭─▶   return match g(sd, s) {
+    ┆ ┆   
+ 15 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `string`: no catch-all for the other values
+    │     
+    │     Help: Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (exit 1)</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values
+    ╭─[ pickm:11:10 ]
+    │
+ 11 │ ╭─▶   return match g(sd, s) {
+    ┆ ┆   
+ 15 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values
+    │     
+    │     Help: Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          การเรียกนี้ไม่ใช่ <code>string</code> และ hover ก็ไม่เคยบอกว่าใช่ 0.1.231 บอกชื่อ type ที่ค่านั้นมีจริง และพูดถึง <code>null</code> คำตัดสินเหมือนกันทั้งสองรุ่น arm <code>else</code> ทำให้ผ่าน
+        </p>
+
+        <h2 class="block-label">การปฏิเสธใหม่ที่เป็นของเก่า</h2>
+        <p>
+          การผูกช่อง <code>Nullable&lt;T&gt;</code> ทำให้บางโปรแกรมที่เคยผ่านกลับไม่ผ่าน โปรแกรมนี้ผ่าน check เต็มภายใต้ 0.1.230 และ <code>tsc</code> ยอมรับ:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph</span>
+<pre data-check="expect-error E0211">module box
+
+type Mode = "a" | "b"
+type Box&lt;T&gt; = { v: T, }
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -&gt; unknown {
+  let x: unknown = g({ v: u, }, jn(m, "c"))
+  return x
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.230, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Mode | "c"`, found `unknown`
+    ╭─[ box:15:27 ]
+    │
+ 15 │   let x: unknown = g({ v: u, }, jn(m, "c"))
+    │                           ┬  
+    │                           ╰── argument type mismatch: expected `Mode | "c"`, found `unknown`
+    │ 
+    │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          กฎของเราคือ การปฏิเสธใหม่ที่ <code>tsc</code> ไม่ได้ปฏิเสธจะหยุดรุ่นนั้นไว้ กรณีนี้ดูเหมือนเป็นแบบนั้น ก่อนตัดสินใจ เราถามคำถามที่แคบกว่า: นี่เป็นกฎใหม่ หรือเป็น gap เก่าที่เข้าถึงจากเส้นทางใหม่?
+        </p>
+        <p>
+          การทดสอบเป็นแบบกลไก เขียนโครงสร้างที่เปลี่ยนใหม่ด้วยรูปแบบที่รุ่นก่อนรองรับอยู่แล้ว ในที่นี้คือเขียน <code>Nullable&lt;T&gt;</code> เป็น <code>T</code> ธรรมดา:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph ฝาแฝด: เปลี่ยนหนึ่งบรรทัด</span>
+<pre>fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: T) -&gt; T {</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230 กับฝาแฝด, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Mode | "c"`, found `unknown`
+    ╭─[ box:15:27 ]
+    │
+ 15 │   let x: unknown = g({ v: u, }, jn(m, "c"))
+    │                           ┬  
+    │                           ╰── argument type mismatch: expected `Mode | "c"`, found `unknown`
+    │ 
+    │ Help: An `unknown` stands only where `unknown` is declared. Check it first: `json.parse&lt;T&gt;(text)` or `T.parse(value)` gives a `Result&lt;T, Array&lt;Issue&gt;&gt;`, and a `match` arm with an `is` pattern (`is string =&gt; …`) narrows it.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          จากนั้นรันรุ่นก่อนกับฝาแฝด 0.1.230 ปฏิเสธด้วยรหัสเดียวกัน ที่บรรทัดเดียวกัน ด้วยข้อความเดียวกับที่ 0.1.231 ให้กับโปรแกรมต้นฉบับ <code>tsc</code> ยอมรับทั้งสองรูปแบบ ดังนั้น 0.1.231 ไม่ได้เพิ่มกฎการปฏิเสธ มันลบความแตกต่าง: ก่อนหน้านี้ช่อง <code>Nullable&lt;T&gt;</code> ไม่ผูกอะไรเลยในที่ที่ช่อง <code>T</code> ผูก ตัวการปฏิเสธเองเป็น gap เก่า คือ G724 field ของ <code>Box&lt;T&gt;</code> ไม่ให้ตัวเลือก แต่ยังถูกตัดสินเทียบกับสิ่งที่ช่องอื่นผูก
+        </p>
+        <p>
+          เรารันการทดสอบฝาแฝดกับทุกโปรแกรมในการรัน 50,000 โปรแกรมที่ผลเปลี่ยนและฟังก์ชันที่ถูกเรียกมีช่อง <code>Nullable</code> ได้ 1,212 โปรแกรม 1,180 โปรแกรมตรงกับฝาแฝดพอดี อีก 32 โปรแกรมต่างกันด้วยเหตุผลที่เราตรวจทีละตัว ส่วนใหญ่ฝาแฝดเขียนการคืนค่าแบบ <code>-&gt; Nullable&lt;T&gt;</code> ใหม่ด้วย ซึ่งเปลี่ยนความหมายของโปรแกรม ไม่มีตัวไหนเป็นการรับประกันที่หายไป
+        </p>
+        <p>
+          เรามีทางเลือกอีกสองทาง ทางแรกคือรอการเปลี่ยนแปลงไว้จนกว่า G724 จะแก้ ซึ่งจะคงการปฏิเสธผิด 520 ครั้งและการเรียกที่ไม่ถูกตัดสิน 566 ครั้งไว้อีกหนึ่งรุ่น และ G724 ก็เป็นงานขนาดหนึ่งรุ่นของมันเอง ทางที่สองคือข้าม field เมื่อมันอยู่ข้างช่อง <code>Nullable</code> เราไม่เลือกทางนั้น: ฝาแฝดที่เขียนด้วย <code>T</code> ยังจะถูกปฏิเสธ คำตัดสินจึงขึ้นอยู่กับรูปแบบการเขียนอีก และยังทำให้การปฏิเสธที่ <code>tsc</code> ทำหายไป ที่ <code>g({ v: n, }, m)</code> เมื่อ <code>n: number</code> 0.1.231 จึงออกพร้อมรายการโปรแกรมเหล่านี้ในฐานะกรณีที่รู้แล้วของ G724 และ G721 วิธีแก้คือ type argument ที่ <code>tsc</code> อนุมาน:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">box.glyph เมื่อเขียน type argument: <code>g&lt;unknown&gt;({ v: u, }, jn(m, "c"))</code></span>
+<pre>module box
+
+type Mode = "a" | "b"
+type Box&lt;T&gt; = { v: T, }
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn g&lt;T&gt;(p0: Box&lt;T&gt;, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn call(u: unknown, m: Mode) -&gt; unknown {
+  let x: unknown = g&lt;unknown&gt;({ v: u, }, jn(m, "c"))
+  return x
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.231, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">ต้นทุน</h2>
+        <p>
+          0.1.230 ถูกระบุเป็น Breaking ภายใต้ <code>check --no-tsc</code> เท่านั้น การผูกที่ตอนนี้ตรงกับของ <code>tsc</code> อาจเผย error ที่ <code>tsc</code> รายงานอยู่แล้ว:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+fn both&lt;T&gt;(first: fn(T) -&gt; void, second: fn(T) -&gt; void) -&gt; T {
+  return extern_ts("undefined as never")
+}
+
+pub fn count() -&gt; number {
+  return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.230, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `Array&lt;string&gt;`
+   ╭─[ both:8:10 ]
+   │
+ 8 │   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   │          ────────────────────┬────────────────────  
+   │                              ╰────────────────────── type mismatch: expected `number`, found `Array&lt;string&gt;`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          ภายใต้ <code>check</code> เต็ม 0.1.229 ปฏิเสธอยู่แล้วผ่าน <code>tsc</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.229, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'string[]' is not assignable to type 'number'.
+   ╭─[ both:8:3 ]
+   │
+ 8 │   return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+   │   ────────────────────────┬───────────────────────  
+   │                           ╰───────────────────────── Type 'string[]' is not assignable to type 'number'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          ดังนั้น build ที่รัน <code>check</code> เต็มไม่มีความล้มเหลวใหม่จาก 0.1.230
+        </p>
+        <p>
+          0.1.231 ถูกระบุเป็น Breaking ภายใต้ <code>check</code> เต็มด้วย จากกลุ่มโปรแกรมข้างต้น <code>box.glyph</code> จบด้วย exit 0 ภายใต้ 0.1.230 และ 1 ภายใต้ 0.1.231 ทั้งสองโหมด กลุ่มนี้มีสองโปรแกรมในการรัน CI 5,000 โปรแกรมของตัวสร้างโปรแกรม และ 17 โปรแกรมในการรัน 50,000 โปรแกรม การปฏิเสธใหม่อื่นๆ ภายใต้ <code>--no-tsc</code> เป็นสิ่งที่ <code>tsc</code> ปฏิเสธเช่นกัน
+        </p>
+        <p>
+          ในทั้งสองรุ่น โปรแกรมทดสอบ 404 ตัวที่โปรเจกต์เก็บไว้สำหรับการวัดนี้ให้ exit code เหมือนกัน และ TypeScript ที่ emit ออกมาเหมือนกันทุกไบต์ ทั้งภายใต้รุ่นเก่าและรุ่นใหม่ แอปพลิเคชันตัวอย่างทั้ง 32 ตัวผ่านทั้งสองรุ่น
+        </p>
+
+        <h2 class="block-label">สิ่งที่ยังเปิดอยู่</h2>
+        <ul>
+          <li>G724: field ของ <code>Box&lt;T&gt;</code> ไม่ให้ตัวเลือก นี่คือสาเหตุของการปฏิเสธใหม่ข้างต้น และเป็นงานขนาดหนึ่งรุ่นของมันเอง</li>
+          <li>G721: type parameter ที่ซ้อนอยู่ใน return type เช่นใน <code>-&gt; Array&lt;T&gt;</code> จะคง literal ที่เขียนไว้ซึ่ง <code>tsc</code> ขยายออก ดังนั้น <code>let xs = wrap("a")</code> ตามด้วย <code>mut xs = wrap("b")</code> จะถูกปฏิเสธ</li>
+          <li>G744: literal ภายใน object literal หรือ array literal ถูกคงไว้ระหว่างการอนุมาน <code>tsc</code> ขยาย <code>g({ name: "x", n: 2, })</code> เป็น <code>{ name: string; n: number }</code> แต่ Glyph คง <code>"x"</code> ไว้</li>
+          <li>G753: เรื่องเดียวกันในทางกลับกัน การเรียก generic ภายใน literal จะคงผลลัพธ์ที่เป็น string literal ไว้ ดังนั้น <code>let ys = [id("a"), id("b")]</code> ตามด้วยการ push <code>"c"</code> จะถูกปฏิเสธ</li>
+        </ul>
+        <p>
+          แต่ละข้อเป็นการปฏิเสธผิด และแต่ละข้ออยู่ใน release roadmap กฎคือ D92 (type parameter ผูกอย่างไร) และ D55 (ลำดับที่ argument ถูกกำหนด type) ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a> <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">หน้าการอนุมาน</a>แสดงแต่ละกฎพร้อมตัวอย่างที่คอมไพล์แล้วและคำตัดสินของ <code>tsc</code> บันทึกรุ่นของ <a href="/releases/0.1.230/">0.1.230</a> และ <a href="/releases/0.1.231/">0.1.231</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3
+        </p>
+      </div>

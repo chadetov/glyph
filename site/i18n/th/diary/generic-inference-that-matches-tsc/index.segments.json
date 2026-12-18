@@ -1,0 +1,392 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/generic-inference-that-matches-tsc/index.html",
+  "locale": "th",
+  "source_hash": "d7fc4937df84de61",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "How Glyph's generic inference came to match tsc · Glyph",
+      "tr": "การอนุมาน generic ของ Glyph มาตรงกับ tsc ได้อย่างไร · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Glyph bound a type parameter from its first candidate, so it refused generic calls tsc accepts. How it moved to tsc's rule, and the two refusals it kept.",
+      "tr": "Glyph เคยผูก type parameter จากตัวเลือกแรก จึงปฏิเสธการเรียก generic ที่ tsc ยอมรับ เล่าการย้ายไปใช้กฎของ tsc และการปฏิเสธสองกรณีที่ยังคงไว้"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "ไปต่อที่ไหน"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "แนะนำ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "ติดตั้ง Glyph และรันโปรแกรม"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "เริ่มที่นี่"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "บันทึกเรื่องอื่น"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน"
+    },
+    {
+      "id": "ns./releases/0.1.231/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.231 release notes",
+      "tr": "บันทึกรุ่น 0.1.231"
+    },
+    {
+      "id": "ns./releases/0.1.231/.desc",
+      "kind": "ns.desc",
+      "en": "The Nullable slot, the two refusals that stayed, and the breaking-change list.",
+      "tr": "ช่อง Nullable การปฏิเสธสองกรณีที่ยังอยู่ และรายการการเปลี่ยนแปลงที่ breaking"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "บันทึก &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-7d600a3b",
+      "kind": "html",
+      "en": "How Glyph's generic inference came to match <code>tsc</code>",
+      "tr": "การอนุมาน generic ของ Glyph มาตรงกับ <code>tsc</code> ได้อย่างไร"
+    },
+    {
+      "id": "h-28ecc5a3",
+      "kind": "html",
+      "en": "When a generic call gives a type parameter several candidates, TypeScript looks for the type they all fit. Glyph used to take the first one and judge the rest against it. So Glyph refused calls that <code>tsc</code> accepts. 0.1.230 moved Glyph to <code>tsc</code>'s rule, and 0.1.231 extended it to <code>Nullable&lt;T&gt;</code> parameters. This post covers how we measured the gap, two refusals we kept on purpose, and the test we used to decide whether a new refusal was a new rule.",
+      "tr": "เมื่อการเรียก generic ให้ตัวเลือกหลายตัวแก่ type parameter หนึ่งตัว TypeScript จะหา type ที่ทุกตัวเข้ากันได้ Glyph เคยเลือกตัวแรกแล้วตัดสินตัวที่เหลือเทียบกับมัน Glyph จึงปฏิเสธการเรียกที่ <code>tsc</code> ยอมรับ 0.1.230 ย้าย Glyph ไปใช้กฎของ <code>tsc</code> และ 0.1.231 ขยายกฎนี้ไปถึง parameter แบบ <code>Nullable&lt;T&gt;</code> โพสต์นี้เล่าว่าเราวัดความต่างอย่างไร การปฏิเสธสองกรณีที่เราตั้งใจคงไว้ และการทดสอบที่เราใช้ตัดสินว่าการปฏิเสธใหม่เป็นกฎใหม่หรือไม่"
+    },
+    {
+      "id": "h-abfb220b",
+      "kind": "html",
+      "en": "What TypeScript does with two candidates",
+      "tr": "TypeScript ทำอะไรเมื่อมีตัวเลือกสองตัว"
+    },
+    {
+      "id": "h-eae6f6de",
+      "kind": "html",
+      "en": "Here is a generic function called with a string literal and an <code>unknown</code>:",
+      "tr": "นี่คือฟังก์ชัน generic ที่ถูกเรียกด้วย string literal และ <code>unknown</code>:"
+    },
+    {
+      "id": "h-63690612",
+      "kind": "html",
+      "en": "<code>tsc --strict</code> accepts it. <code>T</code> gets two candidates, <code>\"none\"</code> and <code>unknown</code>. TypeScript picks the one the other is assignable to, which is <code>unknown</code>. The same function in Glyph:",
+      "tr": "<code>tsc --strict</code> ยอมรับ <code>T</code> ได้ตัวเลือกสองตัว คือ <code>\"none\"</code> และ <code>unknown</code> TypeScript เลือกตัวที่อีกตัว assign เข้าไปได้ ซึ่งคือ <code>unknown</code> ฟังก์ชันเดียวกันใน Glyph:"
+    },
+    {
+      "id": "h-397f2e85",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.229, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-05802d54",
+      "kind": "html",
+      "en": "0.1.230, glyph check (exit 0)",
+      "tr": "0.1.230, glyph check (exit 0)"
+    },
+    {
+      "id": "h-3ea5f587",
+      "kind": "html",
+      "en": "0.1.229 bound <code>T</code> to <code>\"none\"</code>, because it came first. Then it judged <code>input</code> against <code>\"none\"</code> and refused it.",
+      "tr": "0.1.229 ผูก <code>T</code> กับ <code>\"none\"</code> เพราะมันมาก่อน จากนั้นตัดสิน <code>input</code> เทียบกับ <code>\"none\"</code> แล้วปฏิเสธ"
+    },
+    {
+      "id": "h-93aa9fba",
+      "kind": "html",
+      "en": "Glyph compiles to TypeScript, and a full <code>glyph check</code> runs <code>tsc --strict</code> on the output. But Glyph also checks the program with its own rules first. Those rules are what run in your editor and under <code>glyph check --no-tsc</code>. When they bind a different type than <code>tsc</code>, a correct call gets refused. Every check after the call then judges a type the program does not have.",
+      "tr": "Glyph คอมไพล์เป็น TypeScript และ <code>glyph check</code> เต็มจะรัน <code>tsc --strict</code> กับผลลัพธ์ แต่ Glyph ก็ตรวจโปรแกรมด้วยกฎของตัวเองก่อนด้วย กฎเหล่านี้คือสิ่งที่รันใน editor ของคุณและภายใต้ <code>glyph check --no-tsc</code> เมื่อกฎเหล่านี้ผูก type ต่างจาก <code>tsc</code> การเรียกที่ถูกต้องจะถูกปฏิเสธ และทุกการตรวจหลังการเรียกจะตัดสิน type ที่โปรแกรมไม่ได้มี"
+    },
+    {
+      "id": "h-b2233ddc",
+      "kind": "html",
+      "en": "We measure this with a generator. It writes random Glyph programs full of generic calls, runs each one through Glyph's checker and through <code>tsc</code>, and counts the disagreements. A false refusal is a program Glyph refuses and <code>tsc</code> accepts. On one run of 50,000 programs, 0.1.229 had 1,029 of them.",
+      "tr": "เราวัดเรื่องนี้ด้วยตัวสร้างโปรแกรม มันเขียนโปรแกรม Glyph แบบสุ่มที่เต็มไปด้วยการเรียก generic รันแต่ละโปรแกรมผ่านตัวตรวจของ Glyph และผ่าน <code>tsc</code> แล้วนับจำนวนที่เห็นไม่ตรงกัน การปฏิเสธผิดคือโปรแกรมที่ Glyph ปฏิเสธแต่ <code>tsc</code> ยอมรับ ในการรันหนึ่งครั้งกับ 50,000 โปรแกรม 0.1.229 มีการปฏิเสธผิด 1,029 ครั้ง"
+    },
+    {
+      "id": "h-1405bb6d",
+      "kind": "html",
+      "en": "Binding from every candidate at once",
+      "tr": "ผูกจากตัวเลือกทุกตัวพร้อมกัน"
+    },
+    {
+      "id": "h-1aad7140",
+      "kind": "html",
+      "en": "From 0.1.230 a type parameter binds from all of its candidates together. The binding is the leftmost candidate that every other candidate is assignable to. String literals still join into a union of literals, and a <code>string</code> candidate absorbs them. When the arguments have no common type, a callback's parameter type decides. A lambda whose parameter has no written type is typed last, from all the other arguments. That is the order <code>tsc</code> uses, and D55 now says so.",
+      "tr": "ตั้งแต่ 0.1.230 type parameter ผูกจากตัวเลือกทุกตัวของมันพร้อมกัน ผลที่ได้คือตัวเลือกซ้ายสุดที่ตัวเลือกอื่นทุกตัว assign เข้าไปได้ string literal ยังรวมกันเป็น union ของ literal และตัวเลือก <code>string</code> จะรวมพวกมันเข้าไป เมื่อ argument ไม่มี type ร่วมกัน type ของ parameter ของ callback จะเป็นตัวตัดสิน lambda ที่ parameter ไม่ได้เขียน type ไว้จะถูกกำหนด type เป็นลำดับสุดท้าย จาก argument อื่นทั้งหมด นี่คือลำดับที่ <code>tsc</code> ใช้ และตอนนี้ D55 ระบุไว้แล้ว"
+    },
+    {
+      "id": "h-aa52a87e",
+      "kind": "html",
+      "en": "There was one place we could not follow <code>tsc</code>. Given two unrelated object literals, <code>tsc</code> binds their union. Glyph has no inferred union of record types. We could have made one up for the binding. We turned that down, because an error message would then name a type you cannot write in Glyph. So Glyph leaves that parameter undecided, and <code>tsc</code> judges the call in a full check. That edge is G746.",
+      "tr": "มีจุดหนึ่งที่เราตาม <code>tsc</code> ไม่ได้ เมื่อมี object literal สองตัวที่ไม่เกี่ยวกัน <code>tsc</code> ผูก union ของทั้งสอง Glyph ไม่มี union ของ record type ที่อนุมานได้ เราอาจสร้างขึ้นมาเพื่อการผูกได้ เราไม่เลือกทางนั้น เพราะข้อความ error จะต้องเอ่ยชื่อ type ที่คุณเขียนใน Glyph ไม่ได้ Glyph จึงปล่อย parameter นั้นไว้โดยไม่ตัดสิน และใน check เต็ม <code>tsc</code> จะตัดสินการเรียกนั้น ขอบนี้คือ G746"
+    },
+    {
+      "id": "h-8526e5af",
+      "kind": "html",
+      "en": "We also learned to run <code>tsc</code> before writing a rule down. Twice during 0.1.230 we wrote a rule from a reading of TypeScript's checker, and <code>tsc</code> 6.0.3 disagreed when we ran the programs. Each time we followed <code>tsc</code>. D92 now cites the version it was measured against.",
+      "tr": "เรายังได้เรียนรู้ว่าต้องรัน <code>tsc</code> ก่อนเขียนกฎลงไป ระหว่าง 0.1.230 เราเขียนกฎจากการอ่านตัวตรวจของ TypeScript สองครั้ง และเมื่อรันโปรแกรมจริง <code>tsc</code> 6.0.3 ให้ผลไม่ตรงกัน ทุกครั้งเราทำตาม <code>tsc</code> ตอนนี้ D92 ระบุรุ่นที่ใช้วัด"
+    },
+    {
+      "id": "h-6f1bada2",
+      "kind": "html",
+      "en": "False refusals in the 50,000-program run fell from 1,029 to 842. None was new.",
+      "tr": "การปฏิเสธผิดในการรัน 50,000 โปรแกรมลดลงจาก 1,029 เหลือ 842 ไม่มีตัวไหนเป็นของใหม่"
+    },
+    {
+      "id": "h-836837f7",
+      "kind": "html",
+      "en": "The <code>Nullable&lt;T&gt;</code> slot",
+      "tr": "ช่อง <code>Nullable&lt;T&gt;</code>"
+    },
+    {
+      "id": "h-ab318620",
+      "kind": "html",
+      "en": "<code>Nullable&lt;T&gt;</code> is Glyph's spelling of <code>T | null</code>. Before 0.1.231, a plain value passed to a <code>Nullable&lt;T&gt;</code> parameter told the checker nothing about <code>T</code>. Another argument decided <code>T</code>, and the plain value was refused against it:",
+      "tr": "<code>Nullable&lt;T&gt;</code> คือวิธีเขียน <code>T | null</code> ของ Glyph ก่อน 0.1.231 ค่าธรรมดาที่ส่งให้ parameter แบบ <code>Nullable&lt;T&gt;</code> ไม่ได้บอกอะไรเกี่ยวกับ <code>T</code> แก่ตัวตรวจ argument อื่นเป็นตัวกำหนด <code>T</code> และค่าธรรมดาถูกปฏิเสธเมื่อเทียบกับมัน:"
+    },
+    {
+      "id": "h-16096e43",
+      "kind": "html",
+      "en": "0.1.230, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231, glyph check (exit 0)"
+    },
+    {
+      "id": "h-543bf7ef",
+      "kind": "html",
+      "en": "<code>tsc</code> matches <code>null</code> first and infers the rest of the argument to <code>T</code>. From 0.1.231 Glyph does the same: the whole value in a <code>Nullable&lt;T&gt;</code> slot is a candidate for <code>T</code>. Here <code>T</code> is <code>string</code>, and the call passes.",
+      "tr": "<code>tsc</code> จับคู่ <code>null</code> ก่อน แล้วอนุมานส่วนที่เหลือของ argument ให้ <code>T</code> ตั้งแต่ 0.1.231 Glyph ทำแบบเดียวกัน: ค่าทั้งหมดในช่อง <code>Nullable&lt;T&gt;</code> เป็นตัวเลือกของ <code>T</code> ในที่นี้ <code>T</code> คือ <code>string</code> และการเรียกผ่าน"
+    },
+    {
+      "id": "h-747550d8",
+      "kind": "html",
+      "en": "The same slot caused the opposite problem too. When it was the only slot that could bind <code>T</code>, nothing bound it, and Glyph judged nothing at the call. On the 50,000-program run, 0.1.231 took the false refusals from 842 to 322, and the calls Glyph left unbound from 1,107 to 541.",
+      "tr": "ช่องเดียวกันนี้ยังทำให้เกิดปัญหาในทางกลับกันด้วย เมื่อมันเป็นช่องเดียวที่ผูก <code>T</code> ได้ ก็ไม่มีอะไรผูกมันเลย และ Glyph ไม่ได้ตัดสินอะไรที่การเรียกนั้น ในการรัน 50,000 โปรแกรม 0.1.231 ลดการปฏิเสธผิดจาก 842 เหลือ 322 และลดการเรียกที่ Glyph ปล่อยไว้โดยไม่ผูกจาก 1,107 เหลือ 541"
+    },
+    {
+      "id": "h-caee2f6d",
+      "kind": "html",
+      "en": "Two refusals we kept",
+      "tr": "การปฏิเสธสองกรณีที่เราคงไว้"
+    },
+    {
+      "id": "h-abf2016c",
+      "kind": "html",
+      "en": "Two gaps on the list for 0.1.231 looked like false refusals. Both turned out to be right. The first is G727, a field read through a <code>Nullable</code> whose inner type is undecided:",
+      "tr": "gap สองข้อในรายการของ 0.1.231 ดูเหมือนการปฏิเสธผิด ปรากฏว่าทั้งสองถูกต้อง ข้อแรกคือ G727 การอ่าน field ผ่าน <code>Nullable</code> ที่ type ด้านในยังไม่ถูกตัดสิน:"
+    },
+    {
+      "id": "h-5f9902cf",
+      "kind": "html",
+      "en": "0.1.230 and 0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230 และ 0.1.231, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-d06db8aa",
+      "kind": "html",
+      "en": "<code>Loose</code> is an <code>extern_ts(\"any\")</code>, a type Glyph does not look inside. <code>tsc</code> accepts the read, because it treats <code>any | null</code> as <code>any</code>. But <code>g</code> declares that it returns a <code>Nullable</code>, so the value may be null whatever its inner type is. Glyph already refuses the same read on a parameter declared <code>Nullable&lt;Loose&gt;</code>. Dropping the refusal at the call would make the guarantee depend on how the value was reached. So E0235 stays, and <code>g(l, u)?.name ?? \"x\"</code> passes.",
+      "tr": "<code>Loose</code> เป็น <code>extern_ts(\"any\")</code> ซึ่งเป็น type ที่ Glyph ไม่มองเข้าไปข้างใน <code>tsc</code> ยอมรับการอ่านนี้ เพราะมันถือว่า <code>any | null</code> คือ <code>any</code> แต่ <code>g</code> ประกาศว่าคืน <code>Nullable</code> ค่าจึงอาจเป็น null ได้ไม่ว่า type ด้านในจะเป็นอะไร Glyph ปฏิเสธการอ่านแบบเดียวกันบน parameter ที่ประกาศเป็น <code>Nullable&lt;Loose&gt;</code> อยู่แล้ว ถ้าเลิกปฏิเสธที่การเรียก การรับประกันจะขึ้นอยู่กับว่าได้ค่ามาทางไหน E0235 จึงยังอยู่ และ <code>g(l, u)?.name ?? \"x\"</code> ผ่าน"
+    },
+    {
+      "id": "h-5f14fa1d",
+      "kind": "html",
+      "en": "The second is G734, a <code>match</code> with only literal arms over the same kind of value. Glyph compiles a <code>match</code> to a <code>switch</code> whose default throws. No set of string arms covers <code>null</code>, so this one can throw at run time. The refusal was right. Its message was wrong:",
+      "tr": "ข้อที่สองคือ G734 <code>match</code> ที่มีแต่ arm แบบ literal บนค่าชนิดเดียวกัน Glyph คอมไพล์ <code>match</code> เป็น <code>switch</code> ที่ default จะ throw ไม่มีชุด arm แบบ string ใดครอบคลุม <code>null</code> โค้ดนี้จึง throw ได้ตอนรัน การปฏิเสธถูกต้อง แต่ข้อความผิด:"
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-d0c4629a",
+      "kind": "html",
+      "en": "The call is not a <code>string</code>, and hover never said it was. 0.1.231 names the type the value has, and mentions <code>null</code>. The verdict is the same in both releases. An <code>else</code> arm makes it pass.",
+      "tr": "การเรียกนี้ไม่ใช่ <code>string</code> และ hover ก็ไม่เคยบอกว่าใช่ 0.1.231 บอกชื่อ type ที่ค่านั้นมีจริง และพูดถึง <code>null</code> คำตัดสินเหมือนกันทั้งสองรุ่น arm <code>else</code> ทำให้ผ่าน"
+    },
+    {
+      "id": "h-b28f2bc7",
+      "kind": "html",
+      "en": "A new refusal that was an old one",
+      "tr": "การปฏิเสธใหม่ที่เป็นของเก่า"
+    },
+    {
+      "id": "h-35a07b1c",
+      "kind": "html",
+      "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
+      "tr": "การผูกช่อง <code>Nullable&lt;T&gt;</code> ทำให้บางโปรแกรมที่เคยผ่านกลับไม่ผ่าน โปรแกรมนี้ผ่าน check เต็มภายใต้ 0.1.230 และ <code>tsc</code> ยอมรับ:"
+    },
+    {
+      "id": "h-0c9d6461",
+      "kind": "html",
+      "en": "Our rule is that a new refusal <code>tsc</code> does not make stops a release. This looked like one. Before deciding, we asked a narrower question: is this a new rule, or an old gap reached by a new path?",
+      "tr": "กฎของเราคือ การปฏิเสธใหม่ที่ <code>tsc</code> ไม่ได้ปฏิเสธจะหยุดรุ่นนั้นไว้ กรณีนี้ดูเหมือนเป็นแบบนั้น ก่อนตัดสินใจ เราถามคำถามที่แคบกว่า: นี่เป็นกฎใหม่ หรือเป็น gap เก่าที่เข้าถึงจากเส้นทางใหม่?"
+    },
+    {
+      "id": "h-c41b5920",
+      "kind": "html",
+      "en": "The test is mechanical. Rewrite the changed construct in the spelling the previous release already handled. Here that means writing <code>Nullable&lt;T&gt;</code> as plain <code>T</code>:",
+      "tr": "การทดสอบเป็นแบบกลไก เขียนโครงสร้างที่เปลี่ยนใหม่ด้วยรูปแบบที่รุ่นก่อนรองรับอยู่แล้ว ในที่นี้คือเขียน <code>Nullable&lt;T&gt;</code> เป็น <code>T</code> ธรรมดา:"
+    },
+    {
+      "id": "h-016c098c",
+      "kind": "html",
+      "en": "box.glyph, the twin: one line changed",
+      "tr": "box.glyph ฝาแฝด: เปลี่ยนหนึ่งบรรทัด"
+    },
+    {
+      "id": "h-8a4542da",
+      "kind": "html",
+      "en": "0.1.230 on the twin, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.230 กับฝาแฝด, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-050e4d01",
+      "kind": "html",
+      "en": "Then run the previous release on the twin. 0.1.230 refuses it with the same code, on the same line, with the same message that 0.1.231 gives the original. <code>tsc</code> accepts both spellings. So 0.1.231 adds no refusal rule. It removes a split: before, a <code>Nullable&lt;T&gt;</code> slot bound nothing where a <code>T</code> slot binds. The refusal itself is an old gap, G724. A field of a <code>Box&lt;T&gt;</code> gives no candidate, but it is still judged against what the other slots bind.",
+      "tr": "จากนั้นรันรุ่นก่อนกับฝาแฝด 0.1.230 ปฏิเสธด้วยรหัสเดียวกัน ที่บรรทัดเดียวกัน ด้วยข้อความเดียวกับที่ 0.1.231 ให้กับโปรแกรมต้นฉบับ <code>tsc</code> ยอมรับทั้งสองรูปแบบ ดังนั้น 0.1.231 ไม่ได้เพิ่มกฎการปฏิเสธ มันลบความแตกต่าง: ก่อนหน้านี้ช่อง <code>Nullable&lt;T&gt;</code> ไม่ผูกอะไรเลยในที่ที่ช่อง <code>T</code> ผูก ตัวการปฏิเสธเองเป็น gap เก่า คือ G724 field ของ <code>Box&lt;T&gt;</code> ไม่ให้ตัวเลือก แต่ยังถูกตัดสินเทียบกับสิ่งที่ช่องอื่นผูก"
+    },
+    {
+      "id": "h-5f18bd86",
+      "kind": "html",
+      "en": "We ran the twin test on every program in the 50,000-program run whose result moved and whose callee has a <code>Nullable</code> slot. That was 1,212 programs. 1,180 matched their twin exactly. The other 32 differ for reasons we checked one by one. In most, the twin also rewrites a <code>-&gt; Nullable&lt;T&gt;</code> return, which changes what the program means. None was a lost guarantee.",
+      "tr": "เรารันการทดสอบฝาแฝดกับทุกโปรแกรมในการรัน 50,000 โปรแกรมที่ผลเปลี่ยนและฟังก์ชันที่ถูกเรียกมีช่อง <code>Nullable</code> ได้ 1,212 โปรแกรม 1,180 โปรแกรมตรงกับฝาแฝดพอดี อีก 32 โปรแกรมต่างกันด้วยเหตุผลที่เราตรวจทีละตัว ส่วนใหญ่ฝาแฝดเขียนการคืนค่าแบบ <code>-&gt; Nullable&lt;T&gt;</code> ใหม่ด้วย ซึ่งเปลี่ยนความหมายของโปรแกรม ไม่มีตัวไหนเป็นการรับประกันที่หายไป"
+    },
+    {
+      "id": "h-12d876f7",
+      "kind": "html",
+      "en": "We had two other options. We could hold the change until G724 was fixed. That would keep 520 false refusals and 566 unjudged calls in place for a release, and G724 is a release of its own. Or we could skip the field when it sits beside a <code>Nullable</code> slot. We turned that down: the <code>T</code>-spelled twin would still be refused, so the verdict would depend on spelling again. It would also drop a refusal <code>tsc</code> makes, at <code>g({ v: n, }, m)</code> with <code>n: number</code>. So 0.1.231 shipped with these programs listed as known instances of G724 and G721. The repair is the type argument <code>tsc</code> infers:",
+      "tr": "เรามีทางเลือกอีกสองทาง ทางแรกคือรอการเปลี่ยนแปลงไว้จนกว่า G724 จะแก้ ซึ่งจะคงการปฏิเสธผิด 520 ครั้งและการเรียกที่ไม่ถูกตัดสิน 566 ครั้งไว้อีกหนึ่งรุ่น และ G724 ก็เป็นงานขนาดหนึ่งรุ่นของมันเอง ทางที่สองคือข้าม field เมื่อมันอยู่ข้างช่อง <code>Nullable</code> เราไม่เลือกทางนั้น: ฝาแฝดที่เขียนด้วย <code>T</code> ยังจะถูกปฏิเสธ คำตัดสินจึงขึ้นอยู่กับรูปแบบการเขียนอีก และยังทำให้การปฏิเสธที่ <code>tsc</code> ทำหายไป ที่ <code>g({ v: n, }, m)</code> เมื่อ <code>n: number</code> 0.1.231 จึงออกพร้อมรายการโปรแกรมเหล่านี้ในฐานะกรณีที่รู้แล้วของ G724 และ G721 วิธีแก้คือ type argument ที่ <code>tsc</code> อนุมาน:"
+    },
+    {
+      "id": "h-6e3c8492",
+      "kind": "html",
+      "en": "box.glyph, with the type argument written: <code>g&lt;unknown&gt;({ v: u, }, jn(m, \"c\"))</code>",
+      "tr": "box.glyph เมื่อเขียน type argument: <code>g&lt;unknown&gt;({ v: u, }, jn(m, \"c\"))</code>"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "ต้นทุน"
+    },
+    {
+      "id": "h-f96c5031",
+      "kind": "html",
+      "en": "0.1.230 is marked Breaking under <code>check --no-tsc</code> only. A binding that now matches <code>tsc</code>'s can expose an error <code>tsc</code> already reported:",
+      "tr": "0.1.230 ถูกระบุเป็น Breaking ภายใต้ <code>check --no-tsc</code> เท่านั้น การผูกที่ตอนนี้ตรงกับของ <code>tsc</code> อาจเผย error ที่ <code>tsc</code> รายงานอยู่แล้ว:"
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-651d7386",
+      "kind": "html",
+      "en": "Under full <code>check</code>, 0.1.229 already refused it, through <code>tsc</code>:",
+      "tr": "ภายใต้ <code>check</code> เต็ม 0.1.229 ปฏิเสธอยู่แล้วผ่าน <code>tsc</code>:"
+    },
+    {
+      "id": "h-932194c3",
+      "kind": "html",
+      "en": "0.1.229, glyph check (exit 1)",
+      "tr": "0.1.229, glyph check (exit 1)"
+    },
+    {
+      "id": "h-6d0fb7e6",
+      "kind": "html",
+      "en": "So a build that runs full <code>check</code> had no new failures from 0.1.230.",
+      "tr": "ดังนั้น build ที่รัน <code>check</code> เต็มไม่มีความล้มเหลวใหม่จาก 0.1.230"
+    },
+    {
+      "id": "h-4928b0d3",
+      "kind": "html",
+      "en": "0.1.231 is marked Breaking under full <code>check</code> as well, for the family above. <code>box.glyph</code> exits 0 under 0.1.230 and 1 under 0.1.231, in both modes. That family is two programs of the generator's 5,000-program CI run and 17 of the 50,000-program run. Its other new refusals under <code>--no-tsc</code> are ones <code>tsc</code> makes too.",
+      "tr": "0.1.231 ถูกระบุเป็น Breaking ภายใต้ <code>check</code> เต็มด้วย จากกลุ่มโปรแกรมข้างต้น <code>box.glyph</code> จบด้วย exit 0 ภายใต้ 0.1.230 และ 1 ภายใต้ 0.1.231 ทั้งสองโหมด กลุ่มนี้มีสองโปรแกรมในการรัน CI 5,000 โปรแกรมของตัวสร้างโปรแกรม และ 17 โปรแกรมในการรัน 50,000 โปรแกรม การปฏิเสธใหม่อื่นๆ ภายใต้ <code>--no-tsc</code> เป็นสิ่งที่ <code>tsc</code> ปฏิเสธเช่นกัน"
+    },
+    {
+      "id": "h-113e4499",
+      "kind": "html",
+      "en": "For both releases, the 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte, under the old and new versions. All 32 example applications pass under both.",
+      "tr": "ในทั้งสองรุ่น โปรแกรมทดสอบ 404 ตัวที่โปรเจกต์เก็บไว้สำหรับการวัดนี้ให้ exit code เหมือนกัน และ TypeScript ที่ emit ออกมาเหมือนกันทุกไบต์ ทั้งภายใต้รุ่นเก่าและรุ่นใหม่ แอปพลิเคชันตัวอย่างทั้ง 32 ตัวผ่านทั้งสองรุ่น"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "สิ่งที่ยังเปิดอยู่"
+    },
+    {
+      "id": "h-36e15fa1",
+      "kind": "html",
+      "en": "G724: a <code>Box&lt;T&gt;</code> field gives no candidate. It is the cause of the new refusals above, and it is a release of its own.",
+      "tr": "G724: field ของ <code>Box&lt;T&gt;</code> ไม่ให้ตัวเลือก นี่คือสาเหตุของการปฏิเสธใหม่ข้างต้น และเป็นงานขนาดหนึ่งรุ่นของมันเอง"
+    },
+    {
+      "id": "h-5191ea7e",
+      "kind": "html",
+      "en": "G721: a type parameter nested in the return, as in <code>-&gt; Array&lt;T&gt;</code>, keeps a written literal that <code>tsc</code> widens. So <code>let xs = wrap(\"a\")</code> then <code>mut xs = wrap(\"b\")</code> is refused.",
+      "tr": "G721: type parameter ที่ซ้อนอยู่ใน return type เช่นใน <code>-&gt; Array&lt;T&gt;</code> จะคง literal ที่เขียนไว้ซึ่ง <code>tsc</code> ขยายออก ดังนั้น <code>let xs = wrap(\"a\")</code> ตามด้วย <code>mut xs = wrap(\"b\")</code> จะถูกปฏิเสธ"
+    },
+    {
+      "id": "h-0df284cb",
+      "kind": "html",
+      "en": "G744: a literal inside an object or array literal is kept while inferring. <code>tsc</code> widens <code>g({ name: \"x\", n: 2, })</code> to <code>{ name: string; n: number }</code>, and Glyph keeps <code>\"x\"</code>.",
+      "tr": "G744: literal ภายใน object literal หรือ array literal ถูกคงไว้ระหว่างการอนุมาน <code>tsc</code> ขยาย <code>g({ name: \"x\", n: 2, })</code> เป็น <code>{ name: string; n: number }</code> แต่ Glyph คง <code>\"x\"</code> ไว้"
+    },
+    {
+      "id": "h-ed5b0a56",
+      "kind": "html",
+      "en": "G753: the same thing the other way round. A generic call inside a literal keeps its string literal result, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused.",
+      "tr": "G753: เรื่องเดียวกันในทางกลับกัน การเรียก generic ภายใน literal จะคงผลลัพธ์ที่เป็น string literal ไว้ ดังนั้น <code>let ys = [id(\"a\"), id(\"b\")]</code> ตามด้วยการ push <code>\"c\"</code> จะถูกปฏิเสธ"
+    },
+    {
+      "id": "h-76bc34b0",
+      "kind": "html",
+      "en": "Each is a false refusal, and each is in the release roadmap. The rules are D92 (how a type parameter binds) and D55 (the order arguments are typed in) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/inference.md\">inference page</a> shows each rule with a compiled example and <code>tsc</code>'s verdict. The release notes for <a href=\"/releases/0.1.230/\">0.1.230</a> and <a href=\"/releases/0.1.231/\">0.1.231</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "แต่ละข้อเป็นการปฏิเสธผิด และแต่ละข้ออยู่ใน release roadmap กฎคือ D92 (type parameter ผูกอย่างไร) และ D55 (ลำดับที่ argument ถูกกำหนด type) ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">สเปก</a> <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/inference.md\">หน้าการอนุมาน</a>แสดงแต่ละกฎพร้อมตัวอย่างที่คอมไพล์แล้วและคำตัดสินของ <code>tsc</code> บันทึกรุ่นของ <a href=\"/releases/0.1.230/\">0.1.230</a> และ <a href=\"/releases/0.1.231/\">0.1.231</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3"
+    }
+  ]
+}

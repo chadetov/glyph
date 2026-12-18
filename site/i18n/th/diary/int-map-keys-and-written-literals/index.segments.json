@@ -1,0 +1,410 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/int-map-keys-and-written-literals/index.html",
+  "locale": "th",
+  "source_hash": "a82fd427fbe01268",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why int is its own type only for map keys and literals · Glyph",
+      "tr": "ทำไม int เป็น type แยกเฉพาะกับ key ของ map และ literal · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "TypeScript has no integer type. Why Glyph's checker now keeps int apart from number for map keys and written literals, and why it stops there.",
+      "tr": "TypeScript ไม่มี type จำนวนเต็ม ทำไมตอนนี้ตัวตรวจของ Glyph แยก int ออกจาก number สำหรับ key ของ map และ literal ที่เขียนไว้ และทำไมจึงหยุดแค่นั้น"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "ไปต่อที่ไหน"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "แนะนำ"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "ติดตั้ง Glyph และรันโปรแกรม"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "เริ่มที่นี่"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "บันทึกเรื่องอื่น"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "หนึ่งโพสต์ต่อหนึ่งการตัดสินใจด้านการออกแบบ ใหม่สุดก่อน"
+    },
+    {
+      "id": "ns./releases/0.1.232/.title",
+      "kind": "ns.title",
+      "en": "The 0.1.232 release notes",
+      "tr": "บันทึกรุ่น 0.1.232"
+    },
+    {
+      "id": "ns./releases/0.1.232/.desc",
+      "kind": "ns.desc",
+      "en": "The two new refusals, the migration steps and the breaking-change measurement.",
+      "tr": "การปฏิเสธใหม่สองแบบ ขั้นตอนการย้าย และการวัดการเปลี่ยนแปลงที่ breaking"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "บันทึก &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-0a74ee64",
+      "kind": "html",
+      "en": "Why <code>int</code> is its own type only for map keys and written literals",
+      "tr": "ทำไม <code>int</code> เป็น type แยกเฉพาะกับ key ของ map และ literal ที่เขียนไว้"
+    },
+    {
+      "id": "h-acb3e916",
+      "kind": "html",
+      "en": "TypeScript has one number type. Glyph has two, <code>number</code> and <code>int</code>, and both compile to TypeScript's <code>number</code>. Until 0.1.232 Glyph checked <code>int</code> only at run time, where data enters the program. Since 0.1.232 its checker holds <code>int</code> apart from <code>number</code> in two places: map keys, and numbers you write in the source. This post covers the bug that made us do it, the stricter design we turned down, a bug that came back three times during review, and what the change broke.",
+      "tr": "TypeScript มี type ตัวเลขแบบเดียว Glyph มีสองแบบ คือ <code>number</code> และ <code>int</code> และทั้งสองคอมไพล์เป็น <code>number</code> ของ TypeScript จนถึง 0.1.232 Glyph ตรวจ <code>int</code> เฉพาะตอนรัน ณ จุดที่ข้อมูลเข้าสู่โปรแกรม ตั้งแต่ 0.1.232 ตัวตรวจของมันแยก <code>int</code> ออกจาก <code>number</code> ในสองที่: key ของ map และตัวเลขที่คุณเขียนในซอร์ส โพสต์นี้เล่าถึงบั๊กที่ทำให้เราต้องทำเรื่องนี้ การออกแบบที่เข้มกว่าซึ่งเราไม่เลือก บั๊กที่กลับมาสามครั้งระหว่างการรีวิว และสิ่งที่การเปลี่ยนแปลงนี้ทำให้พัง"
+    },
+    {
+      "id": "h-31e18cc8",
+      "kind": "html",
+      "en": "An integer type on top of TypeScript",
+      "tr": "type จำนวนเต็มบน TypeScript"
+    },
+    {
+      "id": "h-e3fba47d",
+      "kind": "html",
+      "en": "<code>int</code> is in Glyph so that a JSON Schema <code>integer</code> keeps its meaning. It is enforced where data comes in. <code>json.parse&lt;T&gt;</code> and an <code>is</code> check refuse <code>1.5</code> where <code>T</code> says <code>int</code>. In a map keyed by <code>int</code>, they also refuse a key such as <code>\"1.5\"</code>.",
+      "tr": "<code>int</code> มีอยู่ใน Glyph เพื่อให้ <code>integer</code> ของ JSON Schema คงความหมายไว้ มันถูกบังคับ ณ จุดที่ข้อมูลเข้ามา <code>json.parse&lt;T&gt;</code> และการตรวจ <code>is</code> ปฏิเสธ <code>1.5</code> ในที่ที่ <code>T</code> บอกว่าเป็น <code>int</code> ใน map ที่ใช้ key เป็น <code>int</code> มันยังปฏิเสธ key อย่าง <code>\"1.5\"</code> ด้วย"
+    },
+    {
+      "id": "h-ae2ea68c",
+      "kind": "html",
+      "en": "The checker did not see any of this. To it, <code>int</code> was another name for <code>number</code>. So a map with <code>int</code> keys could be handed to a function that takes <code>number</code> keys, and that function could write a key the <code>int</code> check refuses:",
+      "tr": "ตัวตรวจไม่เห็นเรื่องเหล่านี้เลย สำหรับมัน <code>int</code> เป็นอีกชื่อหนึ่งของ <code>number</code> ดังนั้น map ที่มี key เป็น <code>int</code> จึงส่งให้ฟังก์ชันที่รับ key เป็น <code>number</code> ได้ และฟังก์ชันนั้นเขียน key ที่การตรวจ <code>int</code> ปฏิเสธได้:"
+    },
+    {
+      "id": "h-1baedcdf",
+      "kind": "html",
+      "en": "0.1.231, glyph check (exit 0)",
+      "tr": "0.1.231, glyph check (exit 0)"
+    },
+    {
+      "id": "h-c44dfe14",
+      "kind": "html",
+      "en": "0.1.231, glyph run (exit 0)",
+      "tr": "0.1.231, glyph run (exit 0)"
+    },
+    {
+      "id": "h-72675402",
+      "kind": "html",
+      "en": "The map was valid when it was parsed. <code>add_bonus</code> wrote the key <code>1.5</code> into it, and both checks passed. The failure shows up the next time the data is validated, which may be in another process on another day. That was gap G395.",
+      "tr": "map ถูกต้องตอนที่ parse <code>add_bonus</code> เขียน key <code>1.5</code> ลงไป และการตรวจทั้งสองผ่าน ความล้มเหลวจะปรากฏตอนที่ข้อมูลถูกตรวจครั้งถัดไป ซึ่งอาจอยู่ในอีก process หนึ่งในอีกวันหนึ่ง นั่นคือ gap G395"
+    },
+    {
+      "id": "h-38f6d68a",
+      "kind": "html",
+      "en": "The messages had a smaller problem. They printed <code>int</code> as <code>number</code>:",
+      "tr": "ข้อความ error มีปัญหาที่เล็กกว่า มันพิมพ์ <code>int</code> เป็น <code>number</code>:"
+    },
+    {
+      "id": "h-3b69005f",
+      "kind": "html",
+      "en": "0.1.231, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.231, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-f9158c10",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.232, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-1b64bc83",
+      "kind": "html",
+      "en": "Here that is only odd. With two maps it was useless: a message could say \"expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>\".",
+      "tr": "ตรงนี้มันแค่แปลก แต่เมื่อมี map สองตัว มันใช้ไม่ได้เลย: ข้อความอาจบอกว่า \"expected <code>Record&lt;number, number&gt;</code>, found <code>Record&lt;number, number&gt;</code>\""
+    },
+    {
+      "id": "h-f2ab685e",
+      "kind": "html",
+      "en": "The options",
+      "tr": "ทางเลือก"
+    },
+    {
+      "id": "h-ca86f5d6",
+      "kind": "html",
+      "en": "Once <code>int</code> has its own identity in the checker, the question is where it may differ from <code>number</code>. We considered three answers.",
+      "tr": "เมื่อ <code>int</code> มีตัวตนของตัวเองในตัวตรวจ คำถามคือมันต่างจาก <code>number</code> ได้ที่ไหน เราพิจารณาคำตอบสามแบบ"
+    },
+    {
+      "id": "h-45aaacba",
+      "kind": "html",
+      "en": "Option",
+      "tr": "ทางเลือก"
+    },
+    {
+      "id": "h-feeb3193",
+      "kind": "html",
+      "en": "What the checker refuses",
+      "tr": "ตัวตรวจปฏิเสธอะไร"
+    },
+    {
+      "id": "h-00499529",
+      "kind": "html",
+      "en": "What it costs",
+      "tr": "ต้นทุน"
+    },
+    {
+      "id": "h-62d38bd4",
+      "kind": "html",
+      "en": "Keep <code>int</code> a name for <code>number</code>",
+      "tr": "ให้ <code>int</code> เป็นชื่อหนึ่งของ <code>number</code> ต่อไป"
+    },
+    {
+      "id": "h-cb239d61",
+      "kind": "html",
+      "en": "Nothing new",
+      "tr": "ไม่มีอะไรใหม่"
+    },
+    {
+      "id": "h-eb086f88",
+      "kind": "html",
+      "en": "The <code>levels.glyph</code> bug stays, and messages keep saying <code>number</code>",
+      "tr": "บั๊กของ <code>levels.glyph</code> ยังอยู่ และข้อความยังบอกว่า <code>number</code>"
+    },
+    {
+      "id": "h-f6f8d0a7",
+      "kind": "html",
+      "en": "Make <code>int</code> a static proof",
+      "tr": "ทำให้ <code>int</code> เป็นการพิสูจน์แบบ static"
+    },
+    {
+      "id": "h-50b22291",
+      "kind": "html",
+      "en": "Any <code>number</code> where an <code>int</code> is declared",
+      "tr": "ทุก <code>number</code> ในที่ที่ประกาศ <code>int</code>"
+    },
+    {
+      "id": "h-5efecf78",
+      "kind": "html",
+      "en": "Ordinary code is refused, and the proof is false at the edges",
+      "tr": "โค้ดธรรมดาถูกปฏิเสธ และการพิสูจน์ผิดที่ขอบ"
+    },
+    {
+      "id": "h-ad593b92",
+      "kind": "html",
+      "en": "Strict where the checker is certain",
+      "tr": "เข้มในที่ที่ตัวตรวจแน่ใจ"
+    },
+    {
+      "id": "h-2816619e",
+      "kind": "html",
+      "en": "An <code>int</code>-keyed map against a <code>number</code>-keyed one, and a written number that is not whole",
+      "tr": "map ที่ key เป็น <code>int</code> เทียบกับ map ที่ key เป็น <code>number</code> และตัวเลขที่เขียนไว้ซึ่งไม่ใช่จำนวนเต็ม"
+    },
+    {
+      "id": "h-d1fc41e0",
+      "kind": "html",
+      "en": "Two new refusals that <code>tsc</code> does not make",
+      "tr": "การปฏิเสธใหม่สองแบบที่ <code>tsc</code> ไม่ได้ปฏิเสธ"
+    },
+    {
+      "id": "h-3caa5632",
+      "kind": "html",
+      "en": "The static proof is what most people expect from a type called <code>int</code>. We turned it down for two reasons. The first is that the proof would be false. An <code>int</code> times an <code>int</code> can overflow to <code>Infinity</code>, and an <code>int</code> modulo zero is <code>NaN</code>. Neither is a whole number:",
+      "tr": "การพิสูจน์แบบ static คือสิ่งที่คนส่วนใหญ่คาดหวังจาก type ที่ชื่อ <code>int</code> เราไม่เลือกด้วยเหตุผลสองข้อ ข้อแรกคือการพิสูจน์นั้นจะผิด <code>int</code> คูณ <code>int</code> อาจล้นเป็น <code>Infinity</code> และ <code>int</code> mod ศูนย์ได้ <code>NaN</code> ทั้งสองไม่ใช่จำนวนเต็ม:"
+    },
+    {
+      "id": "h-be5875c4",
+      "kind": "html",
+      "en": "0.1.232, glyph run (exit 0)",
+      "tr": "0.1.232, glyph run (exit 0)"
+    },
+    {
+      "id": "h-65f79e99",
+      "kind": "html",
+      "en": "A checker that promised \"this is whole\" would be wrong here, so its refusals would be wrong too. The second reason is that it refuses correct code. <code>math.floor</code> and <code>number.parse</code> return <code>number</code>, because <code>NaN</code> and <code>Infinity</code> pass through them. So <code>let n: int = math.floor(items / per_page)</code> would need a conversion Glyph does not have. It passes under 0.1.232, as it did before.",
+      "tr": "ตัวตรวจที่สัญญาว่า \"นี่เป็นจำนวนเต็ม\" จะผิดตรงนี้ การปฏิเสธของมันจึงผิดด้วย เหตุผลข้อที่สองคือมันปฏิเสธโค้ดที่ถูกต้อง <code>math.floor</code> และ <code>number.parse</code> คืน <code>number</code> เพราะ <code>NaN</code> และ <code>Infinity</code> ผ่านพวกมันได้ ดังนั้น <code>let n: int = math.floor(items / per_page)</code> จะต้องใช้การแปลงที่ Glyph ไม่มี ภายใต้ 0.1.232 มันผ่านเหมือนเดิม"
+    },
+    {
+      "id": "h-fc9ff57d",
+      "kind": "html",
+      "en": "So we took the third row. <code>int</code> stays assignable to and from <code>number</code> in every value position: a <code>let</code>, an argument, a return, a field, an array element. It differs in the two places where the checker knows the answer. A map key is one, because the run-time check already enforces it. A literal is the other, because its value is right there in the source. D31 in the spec says this now.",
+      "tr": "เราจึงเลือกแถวที่สาม <code>int</code> ยัง assign กับ <code>number</code> ได้ทั้งสองทางในทุกตำแหน่งของค่า: <code>let</code> argument การคืนค่า field และสมาชิกของ array มันต่างกันในสองที่ที่ตัวตรวจรู้คำตอบ ที่แรกคือ key ของ map เพราะการตรวจตอนรันบังคับเรื่องนี้อยู่แล้ว ที่สองคือ literal เพราะค่าของมันอยู่ตรงนั้นในซอร์ส ตอนนี้ D31 ในสเปกระบุเรื่องนี้แล้ว"
+    },
+    {
+      "id": "h-93b46532",
+      "kind": "html",
+      "en": "What 0.1.232 checks",
+      "tr": "สิ่งที่ 0.1.232 ตรวจ"
+    },
+    {
+      "id": "h-ab1f0176",
+      "kind": "html",
+      "en": "As a map key, <code>int</code> and <code>number</code> are two different types. The map from <code>levels.glyph</code> can no longer reach <code>add_bonus</code>:",
+      "tr": "ในฐานะ key ของ map <code>int</code> และ <code>number</code> เป็นสอง type ที่ต่างกัน map จาก <code>levels.glyph</code> ไปถึง <code>add_bonus</code> ไม่ได้อีกแล้ว:"
+    },
+    {
+      "id": "h-280b785d",
+      "kind": "html",
+      "en": "Going the other way, from <code>number</code> keys to <code>int</code> keys, the help offers an <code>is Record&lt;int, int&gt;</code> check or a <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code>. Either one runs the same check the data gets at the boundary. An index key such as <code>scores[n]</code> is a value position, so it is accepted.",
+      "tr": "ในทางกลับกัน จาก key แบบ <code>number</code> ไปเป็น key แบบ <code>int</code> ข้อความ help เสนอการตรวจ <code>is Record&lt;int, int&gt;</code> หรือ <code>json.parse&lt;Record&lt;int, int&gt;&gt;</code> ทั้งสองแบบรันการตรวจเดียวกับที่ข้อมูลได้รับที่ขอบเขต key ของ index อย่าง <code>scores[n]</code> เป็นตำแหน่งของค่า จึงถูกยอมรับ"
+    },
+    {
+      "id": "h-21e5a0d4",
+      "kind": "html",
+      "en": "A written number that is not whole is refused where an <code>int</code> is declared:",
+      "tr": "ตัวเลขที่เขียนไว้ซึ่งไม่ใช่จำนวนเต็มถูกปฏิเสธในที่ที่ประกาศ <code>int</code>:"
+    },
+    {
+      "id": "h-60e90bad",
+      "kind": "html",
+      "en": "The rule goes by value. <code>3.0</code> and <code>1e3</code> are whole, so they pass. A whole number you write, such as <code>3</code>, now has the type <code>int</code>. An unannotated <code>let</code> widens it to <code>number</code>, the way it widens a written string to <code>string</code>. So this still compiles:",
+      "tr": "กฎนี้ดูที่ค่า <code>3.0</code> และ <code>1e3</code> เป็นจำนวนเต็ม จึงผ่าน จำนวนเต็มที่คุณเขียน เช่น <code>3</code> ตอนนี้มี type เป็น <code>int</code> <code>let</code> ที่ไม่มี annotation ขยายมันเป็น <code>number</code> แบบเดียวกับที่ขยาย string ที่เขียนไว้เป็น <code>string</code> ดังนั้นโค้ดนี้ยังคอมไพล์ผ่าน:"
+    },
+    {
+      "id": "h-be1349f2",
+      "kind": "html",
+      "en": "The same bug, three times",
+      "tr": "บั๊กเดิม สามครั้ง"
+    },
+    {
+      "id": "h-08e1ebd1",
+      "kind": "html",
+      "en": "The widening rule has a harder half. An integer literal inside an object or array literal must also become a <code>number</code>, because that is what <code>tsc</code> infers there. Each of these lines compiles under 0.1.231, and <code>tsc</code> accepts the emitted code:",
+      "tr": "กฎการขยายมีครึ่งที่ยากกว่า integer literal ภายใน object literal หรือ array literal ต้องกลายเป็น <code>number</code> ด้วย เพราะนั่นคือสิ่งที่ <code>tsc</code> อนุมานตรงนั้น แต่ละบรรทัดนี้คอมไพล์ผ่านภายใต้ 0.1.231 และ <code>tsc</code> ยอมรับโค้ดที่ emit ออกมา:"
+    },
+    {
+      "id": "h-5f17fe6c",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 0)",
+      "tr": "0.1.232, glyph check (exit 0)"
+    },
+    {
+      "id": "h-36ab02d7",
+      "kind": "html",
+      "en": "The first build of 0.1.232 refused the first pair of lines. The <code>2</code> went through <code>id</code> as an <code>int</code>, and the new literal rule then refused <code>0.5</code>. Before 0.1.232 the kept type printed as <code>number</code> and refused nothing, so the path did no harm.",
+      "tr": "build แรกของ 0.1.232 ปฏิเสธบรรทัดคู่แรก <code>2</code> ผ่าน <code>id</code> ไปในฐานะ <code>int</code> แล้วกฎ literal ใหม่ก็ปฏิเสธ <code>0.5</code> ก่อน 0.1.232 type ที่ถูกคงไว้พิมพ์เป็น <code>number</code> และไม่ได้ปฏิเสธอะไร เส้นทางนี้จึงไม่ก่อปัญหา"
+    },
+    {
+      "id": "h-d3ecb3b4",
+      "kind": "html",
+      "en": "Review found the bug three times. The first fix widened the literal at a <code>let</code> and at an argument. The second review found the same refusal at an unannotated <code>const</code> and through the arms of a <code>match</code>. The third found it in rows of records that differ in a string field, which is the second pair of lines above. It also found it in a <code>match</code> arm written as a block, and in a <code>match</code> inside a literal. Each fix was right for the shapes it named, and each left another path open.",
+      "tr": "การรีวิวพบบั๊กนี้สามครั้ง การแก้ครั้งแรกขยาย literal ที่ <code>let</code> และที่ argument การรีวิวครั้งที่สองพบการปฏิเสธเดียวกันที่ <code>const</code> ที่ไม่มี annotation และผ่าน arm ของ <code>match</code> ครั้งที่สามพบมันในแถวของ record ที่ต่างกันที่ field แบบ string ซึ่งคือบรรทัดคู่ที่สองข้างต้น มันยังพบใน arm ของ <code>match</code> ที่เขียนเป็น block และใน <code>match</code> ภายใน literal การแก้แต่ละครั้งถูกต้องสำหรับรูปแบบที่ระบุ และแต่ละครั้งก็เหลือเส้นทางอื่นเปิดไว้"
+    },
+    {
+      "id": "h-1cea2427",
+      "kind": "html",
+      "en": "So the generator that compares Glyph with <code>tsc</code> got a second population of programs for <code>int</code>. It runs in CI, 5,000 programs per run. 589 of them pass a literal that holds an integer literal to a generic call and then write <code>0.5</code> into the result. The first build refuses all 589, so the first instance would have been caught. The population also builds values in the shapes the third review found, and writes into them.",
+      "tr": "ตัวสร้างโปรแกรมที่เปรียบเทียบ Glyph กับ <code>tsc</code> จึงได้กลุ่มโปรแกรมชุดที่สองสำหรับ <code>int</code> มันรันใน CI ครั้งละ 5,000 โปรแกรม 589 โปรแกรมในนั้นส่ง literal ที่มี integer literal อยู่ข้างในให้การเรียก generic แล้วเขียน <code>0.5</code> ลงในผลลัพธ์ build แรกปฏิเสธทั้ง 589 โปรแกรม กรณีแรกจึงจะถูกจับได้ กลุ่มนี้ยังสร้างค่าในรูปแบบที่การรีวิวครั้งที่สามพบ แล้วเขียนลงไปในค่าเหล่านั้น"
+    },
+    {
+      "id": "h-07e6fba1",
+      "kind": "html",
+      "en": "The fix has to keep a declared <code>int</code> strict. Here every row's <code>n</code> comes from a parameter declared <code>int</code>, so the <code>0.5</code> is refused:",
+      "tr": "การแก้ต้องคง <code>int</code> ที่ประกาศไว้ให้เข้มเหมือนเดิม ในที่นี้ <code>n</code> ของทุกแถวมาจาก parameter ที่ประกาศเป็น <code>int</code> <code>0.5</code> จึงถูกปฏิเสธ:"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "ต้นทุน"
+    },
+    {
+      "id": "h-a2354f98",
+      "kind": "html",
+      "en": "0.1.232 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. Two kinds of program exit 0 under 0.1.231 and 1 under 0.1.232, in both modes. One passes an <code>int</code>-keyed map where a <code>number</code>-keyed one is declared, or the reverse, as <code>levels.glyph</code> does. The other writes a number that is not whole where an <code>int</code> is declared, as <code>retries.glyph</code> and <code>declared.glyph</code> do. <code>tsc</code> accepts both, so these are Glyph's own rules, and a green build can go red on upgrade.",
+      "tr": "0.1.232 ถูกระบุเป็น Breaking ทั้งภายใต้ <code>check --no-tsc</code> และ <code>check</code> เต็ม โปรแกรมสองแบบจบด้วย exit 0 ภายใต้ 0.1.231 และ 1 ภายใต้ 0.1.232 ทั้งสองโหมด แบบแรกส่ง map ที่ key เป็น <code>int</code> ไปในที่ที่ประกาศ map ที่ key เป็น <code>number</code> หรือกลับกัน เหมือนที่ <code>levels.glyph</code> ทำ แบบที่สองเขียนตัวเลขที่ไม่ใช่จำนวนเต็มในที่ที่ประกาศ <code>int</code> เหมือนที่ <code>retries.glyph</code> และ <code>declared.glyph</code> ทำ <code>tsc</code> ยอมรับทั้งสองแบบ นี่จึงเป็นกฎของ Glyph เอง และ build ที่เขียวอาจแดงได้เมื่ออัปเกรด"
+    },
+    {
+      "id": "h-31314be4",
+      "kind": "html",
+      "en": "One more change shows only under <code>--no-tsc</code>. A written <code>-3</code> now has a type, so an error <code>tsc</code> already reported about it now appears there too.",
+      "tr": "มีอีกการเปลี่ยนแปลงหนึ่งที่เห็นเฉพาะภายใต้ <code>--no-tsc</code> <code>-3</code> ที่เขียนไว้ตอนนี้มี type แล้ว error ที่ <code>tsc</code> รายงานเกี่ยวกับมันอยู่แล้วจึงปรากฏตรงนั้นด้วย"
+    },
+    {
+      "id": "h-6b78e3e0",
+      "kind": "html",
+      "en": "Outside <code>int</code>, nothing moved. On a run of 50,000 generated programs, no result changed against 0.1.231. The 404 test programs the project keeps for this measurement give the same exit codes and the same emitted TypeScript, byte for byte. The messages of 15 of them change, each one now saying <code>int</code> where the source wrote <code>int</code> or an integer literal. All 32 example applications give the same result and the same emitted code. If a script of yours matches the text \"found <code>number</code>\", it will see \"found <code>int</code>\" for an <code>int</code>.",
+      "tr": "นอกจาก <code>int</code> ไม่มีอะไรเปลี่ยน ในการรันกับโปรแกรมที่สร้างขึ้น 50,000 โปรแกรม ไม่มีผลใดเปลี่ยนเมื่อเทียบกับ 0.1.231 โปรแกรมทดสอบ 404 ตัวที่โปรเจกต์เก็บไว้สำหรับการวัดนี้ให้ exit code เหมือนกัน และ TypeScript ที่ emit ออกมาเหมือนกันทุกไบต์ ข้อความของ 15 ตัวในนั้นเปลี่ยน แต่ละตัวตอนนี้บอกว่า <code>int</code> ในที่ที่ซอร์สเขียน <code>int</code> หรือ integer literal แอปพลิเคชันตัวอย่างทั้ง 32 ตัวให้ผลเหมือนเดิมและโค้ดที่ emit เหมือนเดิม ถ้า script ของคุณจับข้อความ \"found <code>number</code>\" มันจะเห็น \"found <code>int</code>\" สำหรับ <code>int</code>"
+    },
+    {
+      "id": "h-8cfb34ce",
+      "kind": "html",
+      "en": "What is next",
+      "tr": "ต่อไปคืออะไร"
+    },
+    {
+      "id": "h-3d99f983",
+      "kind": "html",
+      "en": "Arithmetic is decided but not built. Glyph's checker does not type the result of <code>*</code> or <code>+</code> yet, so only <code>tsc</code> catches this:",
+      "tr": "เรื่องการคำนวณเลขตัดสินแล้วแต่ยังไม่ได้สร้าง ตัวตรวจของ Glyph ยังไม่กำหนด type ให้ผลของ <code>*</code> หรือ <code>+</code> จึงมีแค่ <code>tsc</code> ที่จับกรณีนี้ได้:"
+    },
+    {
+      "id": "h-c73c5248",
+      "kind": "html",
+      "en": "0.1.232, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.232, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-2dfad1aa",
+      "kind": "html",
+      "en": "0.1.232, glyph check (exit 1)",
+      "tr": "0.1.232, glyph check (exit 1)"
+    },
+    {
+      "id": "h-a9d5fbe6",
+      "kind": "html",
+      "en": "From 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code> operands give an <code>int</code>, and so does a unary <code>-</code>. Division, and any operator with a <code>number</code> operand, gives a <code>number</code>. We settled that table before building 0.1.232, so that the arithmetic release does not reopen it.",
+      "tr": "ตั้งแต่ 0.1.233 (G723) <code>+</code>, <code>-</code>, <code>*</code> และ <code>%</code> บน operand แบบ <code>int</code> สองตัวให้ผลเป็น <code>int</code> และ <code>-</code> แบบ unary ก็เช่นกัน การหาร และตัวดำเนินการใดที่มี operand เป็น <code>number</code> ให้ผลเป็น <code>number</code> เรากำหนดตารางนี้ก่อนสร้าง 0.1.232 เพื่อให้รุ่นที่ทำเรื่องการคำนวณเลขไม่ต้องเปิดเรื่องนี้ใหม่"
+    },
+    {
+      "id": "h-fad627d9",
+      "kind": "html",
+      "en": "G753: a generic call inside a literal keeps a string literal result where <code>tsc</code> widens it, so <code>let ys = [id(\"a\"), id(\"b\")]</code> then a push of <code>\"c\"</code> is refused. 0.1.232 fixed the integer half of this.",
+      "tr": "G753: การเรียก generic ภายใน literal จะคงผลลัพธ์ที่เป็น string literal ในที่ที่ <code>tsc</code> ขยายมัน ดังนั้น <code>let ys = [id(\"a\"), id(\"b\")]</code> ตามด้วยการ push <code>\"c\"</code> จะถูกปฏิเสธ 0.1.232 แก้ครึ่งที่เป็นจำนวนเต็มของเรื่องนี้แล้ว"
+    },
+    {
+      "id": "h-7fe9ce75",
+      "kind": "html",
+      "en": "G394: an <code>Array&lt;int&gt;</code> and an <code>Array&lt;number&gt;</code> stand for each other both ways, so a <code>1.5</code> can be pushed through the wider alias.",
+      "tr": "G394: <code>Array&lt;int&gt;</code> และ <code>Array&lt;number&gt;</code> ใช้แทนกันได้ทั้งสองทาง จึง push <code>1.5</code> ผ่าน alias ที่กว้างกว่าได้"
+    },
+    {
+      "id": "h-1ba47cf0",
+      "kind": "html",
+      "en": "No function in Glyph's standard library returns <code>int</code> in the checker yet.",
+      "tr": "ยังไม่มีฟังก์ชันใดใน standard library ของ Glyph ที่คืน <code>int</code> ในตัวตรวจ"
+    },
+    {
+      "id": "h-fffe7a98",
+      "kind": "html",
+      "en": "The rules are D31 (<code>int</code>), D30 (map keys) and D92 (how <code>int</code> and <code>number</code> candidates join in a generic call) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The <a href=\"/answers/typed-apis/\">typed APIs answer</a> covers what the run-time check does with each key type. The <a href=\"/releases/0.1.232/\">0.1.232 release notes</a> list every migration step. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.",
+      "tr": "กฎคือ D31 (<code>int</code>), D30 (key ของ map) และ D92 (ตัวเลือกแบบ <code>int</code> และ <code>number</code> รวมกันอย่างไรในการเรียก generic) ใน<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">สเปก</a> <a href=\"/answers/typed-apis/\">คำตอบเรื่อง API ที่มี type</a>อธิบายว่าการตรวจตอนรันทำอะไรกับ key แต่ละ type <a href=\"/releases/0.1.232/\">บันทึกรุ่น 0.1.232</a>แสดงขั้นตอนการย้ายทุกขั้น ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3"
+    }
+  ]
+}

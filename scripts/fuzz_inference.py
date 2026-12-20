@@ -108,6 +108,20 @@ or `1.5` into it. A non-whole literal
 where `int` is declared (G752) is not an inference rule, so it is not
 generated; unit tests pin it.
 
+About one in ten of the programs left is drawn from a fourth stream, the
+arithmetic of record 259: an operator expression over `I`, `1`, `-1`, `3.0`,
+`N` and a declared `string` `S` (`+ - * / % |` and unary `-`, nested at most
+two deep, a string only under `+`). It stands as a whole initializer at a
+`let` or a `const` (bare, in an object or array literal, in `match` arms, in
+a block arm), or as the argument of a whole `T`, an `Array<T>`, a key
+(`fn g<T: number>(k: T) -> Record<T, number>`, which the key-domain row
+admits) or a lambda's tail (`fn() -> T`). It is read at the population's
+sites, a declared `string` among them, and the binding is written `0.5` only
+where it holds a `number`: an expression whose operands are all written
+widens to one wherever an integer literal does, and a declared `int` operand
+keeps the `int`, so it is written a whole value (record 259, section 2.3).
+Only these programs carry `S`, so the rest of the population is unchanged.
+
 The allowlist and the known-findings table live in
 scripts/fixtures/fuzz-inference/. Known findings are one row per program of
 the CI seed, keyed by the digest of the generated program and naming its gap,
@@ -402,6 +416,114 @@ INT_SHAPES = {
 INT_MAPS = ("map_int", "map_num")
 ALL_VALUES = {**VALUES, **INT_VALUES}
 
+# The arithmetic stream (record 259, section 8): operator expressions over
+# `I` (a declared `int`), `1`, `-1`, `3.0`, `N` (a declared `number`) and `S`
+# (a declared `string`), with `+ - * / % |` and unary `-`, nested at most two
+# deep. A string stands only under `+`: every other operator refuses it under
+# `tsc` (G756), which is not an inference rule. Each expression is placed as a
+# whole initializer (bare, in an object or array literal, in `match` arms, in
+# a block arm) at a `let` or a `const`, or given to `g` at a whole `T`, an
+# `Array<T>`, a key (`Record<T, number>` under `T: number`) or a lambda's
+# tail. An argument value `arith:<text>` is the expression itself.
+ARITH_LEAVES = ("I", "1", "-1", "3.0", "N", "S")
+ARITH_BINARY = ("+", "-", "*", "/", "%", "|")
+ARITH_WRAPS = ("bare", "obj", "arr", "arms", "block")
+ARITH_PLACES = ("init", "init", "whole", "array", "key", "lambda")
+
+# Only the arithmetic stream's programs carry `S`, so every other program of
+# the population is byte for byte what it was. `S` is set through a call so
+# `tsc` does not narrow it to its initializer.
+ARITH_PRELUDE = '''
+const S: string = str()
+
+fn str() -> string {
+  return "s"
+}
+'''
+ARITH_PRELUDE_TS = 'function str(): string { return "s"; }\nconst S: string = str();\n'
+
+
+@dataclasses.dataclass(frozen=True)
+class Arith:
+    text: str
+    kind: str  # "int", "num" or "str": the result record 259's table gives
+    written: bool  # every operand written: an integer literal, `-1`, `3.0`, or such an operator
+    op_at: int  # the outermost operator's offset in `text`, where hover is asked; -1 for a leaf
+
+
+def arith_leaf(name: str) -> Arith:
+    kind = {"I": "int", "1": "int", "-1": "int", "3.0": "num", "N": "num", "S": "str"}[name]
+    return Arith(name, kind, name in ("1", "-1", "3.0"), -1)
+
+
+def arith_operand(a: Arith) -> str:
+    """`a` written as an operand: an operator or a negative literal in
+    parentheses."""
+    return f"({a.text})" if a.op_at >= 0 or a.text.startswith("-") else a.text
+
+
+def gen_arith(rnd: random.Random, depth: int, allow_str: bool) -> Arith:
+    """An operator expression nested `depth` deep (1 or 2)."""
+    def operand(d: int, s: bool) -> Arith:
+        if d == 0:
+            return arith_leaf(rnd.choice(ARITH_LEAVES if s else ARITH_LEAVES[:5]))
+        return gen_arith(rnd, d, s)
+
+    if rnd.random() < 0.15:
+        # Unary `-` over a name or an operator; over a literal it is a
+        # literal (record 259, row 4), not an operator.
+        inner = arith_leaf(rnd.choice(("I", "N"))) if depth == 1 else gen_arith(rnd, depth - 1, False)
+        return Arith("-" + arith_operand(inner), inner.kind, inner.written, 0)
+    op = rnd.choice(ARITH_BINARY)
+    s = allow_str and op == "+"
+    ld = rnd.randrange(depth)
+    rd = depth - 1 if ld < depth - 1 else rnd.randrange(depth)
+    left, right = operand(ld, s), operand(rd, s)
+    if op == "+" and "str" in (left.kind, right.kind):
+        kind = "str"
+    elif left.kind == right.kind == "int" and op != "/":
+        kind = "int"
+    else:
+        kind = "num"
+    lt = arith_operand(left)
+    return Arith(f"{lt} {op} {arith_operand(right)}", kind, left.written and right.written, len(lt) + 1)
+
+
+def arith_at_binding(exprs: list[Arith], at_const: bool, wrap: str) -> str:
+    """What an unannotated binding over these expressions holds (record 259,
+    section 2.3): a written `int` widens to `number` wherever a written
+    integer literal does, a declared `int` operand keeps the `int`, and the
+    arms of a `match` join `int` with `number` to `number`. A `let` reading an
+    unannotated `const` widens a whole `int` (record 254)."""
+    if any(e.kind == "str" for e in exprs):
+        return "string"
+    if at_const and wrap in ("bare", "arms"):
+        return "number"
+    if all(e.kind == "int" and not e.written for e in exprs):
+        return "int"
+    if wrap in ("obj", "arr") and at_const:
+        return "number" if all(e.kind == "num" or e.written for e in exprs) else "int"
+    return "number"
+
+
+def arith_write(rnd: random.Random, held: str) -> str:
+    """A value to write into a binding holding `held`: `0.5` only where it
+    holds a `number`, a whole value where it holds an `int`."""
+    if held == "string":
+        return "S"
+    if held == "number":
+        return rnd.choice(("0.5", "0.5", "N", "I"))
+    return rnd.choice(("N", "I", "1"))
+
+
+def value_of(key: str) -> tuple[str, Ty, str]:
+    """(Glyph expression, the type a lambda annotation writes for it, group)
+    for an argument value: a row of the value tables, or an arithmetic
+    expression (`arith:<text>`)."""
+    if key.startswith("arith:"):
+        return key[len("arith:"):], NUMBER, "arith"
+    return ALL_VALUES[key]
+
 # The `int` population carries this prelude in place of the main one. No
 # literal in it meets a declared type, so a compiler that breaks the `int` and
 # `number` relation (`--control g395`) still accepts the prelude and the
@@ -478,6 +600,12 @@ class Program:
     roles: dict[int, str] = dataclasses.field(default_factory=dict)
     proj_roles: dict[int, str] = dataclasses.field(default_factory=dict)
     population: str = "main"  # or "int" (record 254)
+    # The arithmetic stream (record 259): where the expression is placed, and
+    # for a whole initializer its expressions (the hovered one first) and the
+    # write that follows it (`" = 0.5"`, `".n = 0.5"`, `".push(0.5)"`).
+    arith: str = ""
+    arith_exprs: tuple = ()
+    arith_write: str = ""
 
     @property
     def module(self) -> str:
@@ -485,7 +613,7 @@ class Program:
 
     def signature(self) -> dict[str, str]:
         """The features a known-findings row matches on."""
-        groups = sorted({ALL_VALUES[a.value][2] for a in self.args})
+        groups = sorted({value_of(a.value)[2] for a in self.args})
         sig = {
             "callee": "async" if self.is_async else "sync",
             "bound": self.bound,
@@ -506,6 +634,8 @@ class Program:
                 or (self.target is not None and "Record<" in self.target.glyph())
             sig["population"] = "int"
             sig["domain"] = "record" if maps else "scalar"
+            if self.arith:
+                sig["arith"] = self.arith
         return sig
 
     def signature_text(self) -> str:
@@ -579,7 +709,8 @@ def generate_int(seed: int, index: int) -> Program:
     `Record<int, number>` or `Record<number, number>`."""
     # Some programs give a literal holding an integer literal to a whole `T`
     # and write `0.5` into the result (record 255). Drawn from a stream of
-    # their own, so every other program is what it was.
+    # their own: about one program in eight is replaced, and the rest are as
+    # before.
     lil = random.Random(f"glyph-inference-int-lil:{seed}:{index}")
     if lil.random() < 0.12:
         value = lil.choice(("lit_arr", "lit_rec"))
@@ -590,7 +721,7 @@ def generate_int(seed: int, index: int) -> Program:
         render(prog)
         return prog
     # Whole initializers in record 257's shapes, from a third stream of their
-    # own, so every earlier draw is what it was.
+    # own: about one program in ten is replaced, and the rest are as before.
     shp = random.Random(f"glyph-inference-int-shape:{seed}:{index}")
     if shp.random() < 0.10:
         shape = shp.choice(sorted(INT_SHAPES))
@@ -603,6 +734,11 @@ def generate_int(seed: int, index: int) -> Program:
                        [], site, "shape-write", NUMBER, shape, population="int")
         render(prog)
         return prog
+    # Arithmetic (record 259), from a fourth stream of its own: about one
+    # program in ten of those left is replaced, and the rest are as before.
+    ar = random.Random(f"glyph-inference-int-arith:{seed}:{index}")
+    if ar.random() < 0.10:
+        return generate_arith(ar, seed, index)
     rnd = random.Random(f"glyph-inference-int:{seed}:{index}")
     bound = "number" if rnd.random() < 0.5 else "none"
     shapes = ("whole", "whole", "array", "rmap") if bound == "number" else ("whole", "whole", "array")
@@ -647,11 +783,102 @@ def generate_int(seed: int, index: int) -> Program:
     return prog
 
 
+def generate_arith(rnd: random.Random, seed: int, index: int) -> Program:
+    """A program of the `int` population's arithmetic stream (record 259,
+    section 8)."""
+    place = rnd.choice(ARITH_PLACES)
+    if place == "init":
+        shape_of = rnd.choice(ARITH_WRAPS)
+        site = "arith-let" if shape_of == "block" else rnd.choice(("arith-let", "arith-const"))
+        first = gen_arith(rnd, rnd.choice((1, 2)), True)
+        while shape_of == "block" and first.text[0] in "-(":
+            # A block's tail on its own line must not read as a
+            # continuation of the line before it (`let _z = 1` then `-I`).
+            first = gen_arith(rnd, rnd.choice((1, 2)), True)
+        exprs = [first]
+        if shape_of in ("arms", "block"):
+            # The other arm is a string exactly when the first is, so the
+            # join is one `tsc` and Glyph both decide.
+            while True:
+                other = gen_arith(rnd, rnd.choice((1, 2)), True)
+                if (other.kind == "str") == (first.kind == "str"):
+                    break
+            # A block arm is written second, so the first line holds the
+            # other arm, which is where hover is asked.
+            exprs = [other, first] if shape_of == "block" else [first, other]
+        held = arith_at_binding(exprs, site == "arith-const", shape_of)
+        value = arith_write(rnd, held)
+        write = {"bare": f" = {value}", "obj": f".n = {value}", "arr": f".push({value})",
+                 "arms": f" = {value}", "block": f" = {value}"}[shape_of]
+        prog = Program(seed, index, False, ["T"], "none", [Param("whole", "T")], "whole:T", [], site,
+                       "arith-write", NUMBER, "", population="int", arith=f"init-{shape_of}",
+                       arith_exprs=tuple(exprs), arith_write=write)
+        render(prog)
+        return prog
+    numeric = place == "key" or (place in ("whole", "array") and rnd.random() < 0.5)
+    bound = "number" if place == "key" or (numeric and rnd.random() < 0.6) else "none"
+    expr = gen_arith(rnd, rnd.choice((1, 2)), not numeric and bound == "none")
+    shape, form, ret = {"whole": ("whole", "direct", "whole"), "array": ("array", "element", "array"),
+                        "key": ("whole", "direct", "rmap"), "lambda": ("thunk", "lambda", "whole")}[place]
+    held = arith_at_binding([expr], False, "bare")
+    base = {"string": STRING, "number": NUMBER, "int": INT}[held]
+    if ret == "rmap":
+        target = rnd.choice((RMAP_INT, RMAP_NUM))
+    else:
+        # The type the binding holds most of the time; another of `int`,
+        # `number` and `string` (an annotated `string` and `takes(x:
+        # string)` among them) otherwise.
+        t = base if rnd.random() < 0.6 else rnd.choice((INT, NUMBER, STRING))
+        target = wrap(ret, t)
+    site = rnd.choice(("let", "const", "let-annotated", "return", "argument"))
+    follow = extra = ""
+    if site == "let":
+        follow = rnd.choice(("annotated-read", "return", "mut"))
+    elif site == "const":
+        follow = rnd.choice(("annotated", "unannotated-read", "unannotated-let-mut"))
+    if follow in ("mut", "unannotated-let-mut"):
+        if ret == "rmap":
+            extra = rnd.choice(("RI", "RN"))
+        else:
+            # A `let` reading an unannotated `const` widens a whole `int`.
+            v = arith_write(rnd, "number" if site == "const" and ret == "whole" and held == "int" else held)
+            extra = f"[{v}]" if ret == "array" else v
+    prog = Program(seed, index, False, ["T"], bound, [Param(shape, "T")], f"{ret}:T",
+                   [Arg("arith:" + expr.text, form)], site, follow, target, extra, population="int",
+                   arith=place)
+    render(prog)
+    return prog
+
+
+def arith_value(prog: Program) -> tuple[list[str], str, str, int]:
+    """A whole initializer of the arithmetic stream: (its Glyph lines, its
+    TypeScript, the hovered expression, the column offset of its outermost
+    operator within the first line's value)."""
+    wrap = prog.arith.removeprefix("init-")
+    e = [x.text for x in prog.arith_exprs]
+    first = prog.arith_exprs[0]
+    if wrap == "bare":
+        return [e[0]], e[0], e[0], first.op_at
+    if wrap == "obj":
+        return [f"{{ n: {e[0]}, }}"], f"{{ n: {e[0]} }}", e[0], len("{ n: ") + first.op_at
+    if wrap == "arr":
+        return [f"[{e[0]}]"], f"[{e[0]}]", e[0], 1 + first.op_at
+    if wrap == "arms":
+        head = "match I > 0 { true => "
+        return ([f"{head}{e[0]}, false => {e[1]}, }}"], f"(I > 0 ? {e[0]} : {e[1]})", e[0],
+                len(head) + first.op_at)
+    head = "match I > 0 { false => "
+    return ([f"{head}{e[0]},", "    true => {", "      let _z = 1", f"      {e[1]}", "    },", "  }"],
+            f"(I > 0 ? {e[1]} : {e[0]})", e[0], len(head) + first.op_at)
+
+
 def generator(population: str):
     return generate_int if population == "int" else generate
 
 
 def prelude_of(prog: Program) -> str:
+    if prog.arith:
+        return INT_PRELUDE + ARITH_PRELUDE
     return INT_PRELUDE if prog.population == "int" else PRELUDE
 
 
@@ -740,7 +967,7 @@ def pick_target(rnd: random.Random, ret: str, ret_tp: str, args: list[Arg], para
 
 
 def render_arg(a: Arg, p: Param) -> str:
-    expr, annot, _ = ALL_VALUES[a.value]
+    expr, annot, _ = value_of(a.value)
     f = a.form
     if f == "direct":
         return expr
@@ -824,7 +1051,7 @@ def render(prog: Program) -> None:
     call = f"g({args})"
     if prog.is_async:
         call = f"await {call}"
-    needs_async = prog.is_async or any(ALL_VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
+    needs_async = prog.is_async or any(value_of(a.value)[2] == "await" or a.form == "async-lambda" for a in prog.args)
     fkw = "pub async fn" if needs_async else "pub fn"
 
     def body(opaque: bool) -> tuple[list[str], list[str], dict[int, str]]:
@@ -835,6 +1062,25 @@ def render(prog: Program) -> None:
         fn: list[str] = []
         roles: dict[int, str] = {}
         site, follow, extra = prog.site, prog.follow, prog.extra
+        if site in ("arith-let", "arith-const"):
+            vlines, ts_value, _, _ = arith_value(prog)
+            if opaque:
+                vlines = [f'extern_ts("{esc(ts_value)}")']
+            if site == "arith-const":
+                top.append(f"const K = {vlines[0]}")
+                top += vlines[1:]
+                roles[-1] = "call"
+                fn.append(f"{fkw} site() -> void {{")
+                fn.append("  let j = K")
+            else:
+                fn.append(f"{fkw} site() -> void {{")
+                fn.append(f"  let j = {vlines[0]}")
+                roles[1] = "call"
+                fn += vlines[1:]
+            fn.append(f"  mut j{prog.arith_write}")
+            roles[len(fn) - 1] = "follow"
+            fn.append("}")
+            return top, fn, roles
         if site in ("let-value", "const-value"):
             vlines, ts_value, write, _ = INT_SHAPES[extra]
             if opaque:
@@ -960,6 +1206,14 @@ def render(prog: Program) -> None:
     # callee is the first `g(` not preceded by an identifier character, so
     # not the tail of `loose_arr(` or a lambda's text.
     line = prog.glyph.split("\n")[prog.call_line]
+    if prog.site in ("arith-let", "arith-const"):
+        # No call: hover and the probe read the first expression, at its
+        # outermost operator, whose span is the narrowest one there.
+        vlines, _, hovered, at = arith_value(prog)
+        prog.call_col = line.index(vlines[0]) + at
+        prog.call_text = hovered
+        prog.needs_async = needs_async
+        return
     m = re.search(r"(?<![A-Za-z0-9_])g\(", line)
     assert m, line
     prog.call_col = m.start() + 1
@@ -1035,7 +1289,7 @@ const RN: Record<number, number> = rn();
 
 
 def render_arg_ts(a: Arg) -> str:
-    expr, annot, _ = ALL_VALUES[a.value]
+    expr, annot, _ = value_of(a.value)
     f = a.form
     if f == "direct":
         return expr
@@ -1072,16 +1326,28 @@ def render_plain_ts(prog: Program) -> str:
     ps = ", ".join(f"p{i}: {p.ty().ts()}" for i, p in enumerate(prog.params))
     kw = "async function" if prog.is_async else "function"
     r = f"Promise<{ret_ty}>" if prog.is_async else ret_ty
-    out = [INT_PRELUDE_TS if prog.population == "int" else PRELUDE_TS, f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
+    prelude_ts = INT_PRELUDE_TS if prog.population == "int" else PRELUDE_TS
+    if prog.arith:
+        prelude_ts += ARITH_PRELUDE_TS
+    out = [prelude_ts, f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
     t = prog.target.ts() if prog.target else "void"
     if prog.site == "argument":
         out.append(f"function takes(x: {t}): void {{ }}")
     call = "g(" + ", ".join(render_arg_ts(a) for a in prog.args) + ")"
     if prog.is_async:
         call = f"(await {call})"
-    needs_async = prog.is_async or any(ALL_VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
+    needs_async = prog.is_async or any(value_of(a.value)[2] == "await" or a.form == "async-lambda" for a in prog.args)
     site, follow, extra = prog.site, prog.follow, prog.extra
     fkw = "export async function" if needs_async else "export function"
+    if site in ("arith-let", "arith-const"):
+        _, ts_value, _, _ = arith_value(prog)
+        write = f"j{prog.arith_write};"
+        if site == "arith-const":
+            out.append(f"const K = {ts_value};")
+            out.append(f"{fkw} site(): void {{\n  let j = K;\n  {write}\n}}")
+        else:
+            out.append(f"{fkw} site(): void {{\n  let j = {ts_value};\n  {write}\n}}")
+        return "\n".join(out) + "\n"
     if site in ("let-value", "const-value"):
         _, ts_value, _, ts_write = INT_SHAPES[extra]
         if site == "const-value":

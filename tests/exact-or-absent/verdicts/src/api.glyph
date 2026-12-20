@@ -11,10 +11,10 @@ pub fn called() -> number {
   return width(3)
 }
 
-// The same function read as a value rather than applied. Glyph never compares
-// a function value's arity against the type its use context expects, so
-// nothing about this site is checked: `width` gaining a parameter leaves this
-// annotation and this file alone.
+// The same function read as a value rather than applied. The checker compares
+// it against the function type the `const` declares (G491), by arity and by
+// each parameter, so `width` gaining a parameter is E0204 here, and impact
+// decides the site at that slot (G531).
 pub const sizer: fn(number) -> number = width
 
 // A primitive parameter with a primitive argument. The checker compares the

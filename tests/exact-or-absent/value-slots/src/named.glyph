@@ -1,0 +1,17 @@
+module named
+
+import api { width }
+
+// Read through a named import, into a declared slot: decided there (G531).
+pub const held: fn(number) -> number = width
+
+// The slots the checker does not compare a function value in. Each is
+// undecided and says why: an inferred binding, a variant constructor's
+// payload (G763), `unknown`, and a built-in method's callback (G764).
+pub fn probe(xs: Array<number>) -> number {
+  let e = width
+  let _h: Option<fn(number) -> number> = Some(width)
+  let _u: unknown = width
+  let _m = xs.map(width)
+  return e(1)
+}

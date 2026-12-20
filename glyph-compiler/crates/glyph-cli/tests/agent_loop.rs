@@ -925,8 +925,8 @@ mod signature_fixture {
 /// reason. Then it makes the edit and the compiler confirms the verdicts: the
 /// site called WILL_FAIL is the one E0211 lands on, the site called
 /// UNDETERMINED is the one the compiler says nothing about, and the value read
-/// impact calls NOT_INDEXED is E0204 from the checker (G491), which impact
-/// does not decide (G531).
+/// is decided at the slot the checker compared it in (G531): its `const`
+/// annotation, where the edit is E0204.
 #[test]
 fn a_signature_type_change_gets_one_verdict_per_kind_of_site() {
     let project = signature_fixture::write(unique_tmp("signature_type"));
@@ -960,7 +960,10 @@ fn a_signature_type_change_gets_one_verdict_per_kind_of_site() {
     assert_eq!(literal["verdict"], json!("WILL_FAIL"), "{literal}");
     assert_eq!(literal["diagnostic"], json!("E0211"), "{literal}");
     assert_eq!(imported["verdict"], json!("UNDETERMINED"), "{imported}");
-    assert_eq!(reader["verdict"], json!("NOT_INDEXED"), "{reader}");
+    assert_eq!(reader["verdict"], json!("WILL_FAIL"), "{reader}");
+    assert_eq!(reader["diagnostic"], json!("E0204"), "{reader}");
+    assert_eq!(reader["slot"]["kind"], json!("const_annotation"), "{reader}");
+    assert_eq!(reader["parameters"][0]["verdict"], json!("WILL_FAIL"), "{reader}");
     for entry in [literal, imported, reader] {
         assert!(
             field(entry, &["because"]).len() > 20,
@@ -973,11 +976,12 @@ fn a_signature_type_change_gets_one_verdict_per_kind_of_site() {
         field(imported, &["because"]).contains("`extern_ts`"),
         "the shape the imported chain ends at is unnamed: {imported}"
     );
-    // The three are three different claims, and the answer says which is
-    // which in a field, not in prose an agent would have to parse.
-    let seen: BTreeSet<&str> = [literal, imported, reader]
+    // The three are different claims, and the answer says which is which in
+    // a field, not in prose an agent would have to parse: the two decided
+    // sites differ in the code the checker raises at each.
+    let seen: BTreeSet<(&str, &str)> = [literal, imported, reader]
         .iter()
-        .filter_map(|e| e["verdict"].as_str())
+        .map(|e| (e["verdict"].as_str().unwrap_or(""), e["diagnostic"].as_str().unwrap_or("")))
         .collect();
     assert_eq!(seen.len(), 3, "{answer}");
 
@@ -1005,10 +1009,9 @@ fn a_signature_type_change_gets_one_verdict_per_kind_of_site() {
         !reported.iter().any(|(e, _)| e == &project.imported_caller),
         "UNDETERMINED means the compiler says nothing here, and it said something: {broken}"
     );
-    // NOT_INDEXED is impact not deciding the site, not the compiler staying
-    // silent: since G491 the checker compares the value with the type its
-    // `const` declares, and the edited `label` no longer fits it. Impact does
-    // not follow the value to that slot (G531), so it still makes no claim.
+    // The value read's WILL_FAIL is the checker's: it compares the value with
+    // the type its `const` declares (G491), and the edited `label` no longer
+    // fits it.
     assert!(
         reported.contains(&(project.value_reader.clone(), "E0204".to_string())),
         "the value read is compared with its declared function type (G491): {broken}"

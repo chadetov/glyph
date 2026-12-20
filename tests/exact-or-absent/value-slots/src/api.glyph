@@ -1,0 +1,10 @@
+module api
+
+// The function whose arity the cases change.
+pub fn width(n: number) -> number {
+  return n * 2
+}
+
+// An inferred binding: `k` takes its type from the value, so no slot is
+// compared here, and the edit continues at the sites that name `k`.
+pub const k = width

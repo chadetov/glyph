@@ -4802,6 +4802,19 @@ impl Assigner<'_> {
                 // it stays `Array<Unknown>`, which is enough for the container
                 // discrimination and never triggers a false argument mismatch.
                 let elem_ty = self.infer_array_elem_ty(elements);
+                if ty_mentions_unknown(&elem_ty) {
+                    let rows: Option<Vec<&Expr>> = elements
+                        .iter()
+                        .map(|el| match el {
+                            ArrayElem::Expr(e) => Some(e),
+                            ArrayElem::Spread(_) => None,
+                        })
+                        .collect();
+                    if let Some(joined) = rows.and_then(|r| self.join_rows_of(&r)) {
+                        let joined = self.array_ty(joined);
+                        self.tm.insert_row_join(*span, joined);
+                    }
+                }
                 let ty = self.array_ty(elem_ty);
                 self.tm.insert(*span, ty);
             }
@@ -4897,6 +4910,12 @@ impl Assigner<'_> {
                 // non-divergent arm produces the same decidable type, the whole
                 // expression has it. Anything else keeps the old `Unknown`.
                 let ty = self.join_match_arms(arms);
+                if ty_mentions_unknown(&ty) {
+                    let rows: Vec<&Expr> = arms.iter().filter_map(arm_value).collect();
+                    if let Some(joined) = self.join_rows_of(&rows) {
+                        self.tm.insert_row_join(*span, joined);
+                    }
+                }
                 self.tm.insert(*span, ty);
             }
             Expr::Lambda {
@@ -10350,6 +10369,70 @@ impl Assigner<'_> {
             OperandClass::Int => Ty::Prim(Primitive::Int),
             OperandClass::MayBeBigInt | OperandClass::Pending => Ty::Unknown,
             OperandClass::Number | OperandClass::Str | OperandClass::Other => Ty::Prim(Primitive::Number),
+        }
+    }
+
+    /// G755 (record 259, section 4): the join of a `match`'s arms or an array
+    /// literal's elements at an inferred binding. Each row is widened as it
+    /// would be alone there; then a field keeps the type every row has, joins
+    /// `int` and `number` to `number`, and is a `string` where some row has
+    /// a `string` and every other row a string literal, a literal set or a
+    /// named union, as `tsc` widens an object literal's properties. Records
+    /// and arrays nested in a field join the same way. Any other difference
+    /// (two named unions, two literals a generic call kept, rows with
+    /// different fields) leaves it undecided: `None`. A row with no value
+    /// (`return`) adds nothing.
+    fn join_rows_of(&self, rows: &[&Expr]) -> Option<Ty> {
+        let mut joined: Option<Ty> = None;
+        for e in rows {
+            let t = self.tm.get(e.span()).clone();
+            if matches!(t, Ty::Never) {
+                continue;
+            }
+            let t = match self.tm.row_join(e.span()) {
+                Some(j) if ty_mentions_unknown(&t) => j.clone(),
+                _ => t,
+            };
+            let t = widen_fresh(e, t, self.tm);
+            if ty_mentions_unknown(&t) {
+                return None;
+            }
+            joined = Some(match joined {
+                None => t,
+                Some(prev) => self.join_row_pair(&prev, &t)?,
+            });
+        }
+        joined
+    }
+
+    /// One step of `join_rows_of`: the join of two widened rows.
+    fn join_row_pair(&self, a: &Ty, b: &Ty) -> Option<Ty> {
+        if a == b {
+            return Some(a.clone());
+        }
+        let string_like = |t: &Ty| matches!(t, Ty::Prim(Primitive::String)) || self.string_literal_union_values(t).is_some();
+        match (a, b) {
+            (Ty::Prim(x), Ty::Prim(y)) if x.is_numeric() && y.is_numeric() => Some(Ty::Prim(Primitive::Number)),
+            (Ty::Prim(Primitive::String), t) | (t, Ty::Prim(Primitive::String)) if string_like(t) => {
+                Some(Ty::Prim(Primitive::String))
+            }
+            (Ty::Never, t) | (t, Ty::Never) => Some(t.clone()),
+            (Ty::Record { fields: fa }, Ty::Record { fields: fb }) if fa.len() == fb.len() => {
+                let mut out = Vec::with_capacity(fa.len());
+                for f in fa {
+                    let g = fb.iter().find(|g| g.name == f.name && g.optional == f.optional)?;
+                    out.push(RecordField {
+                        ty: self.join_row_pair(&f.ty, &g.ty)?,
+                        ..f.clone()
+                    });
+                }
+                Some(Ty::Record { fields: out })
+            }
+            (Ty::App { base: x, args: xa }, Ty::App { base: y, args: ya }) if x == y && xa.len() == ya.len() => {
+                let args = xa.iter().zip(ya).map(|(p, q)| self.join_row_pair(p, q)).collect::<Option<Vec<_>>>()?;
+                Some(Ty::App { base: x.clone(), args })
+            }
+            _ => None,
         }
     }
 
@@ -15945,6 +16028,12 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
                     };
                 }
             }
+        }
+    }
+    // G755: rows that disagree join field by field at an inferred binding.
+    if matches!(value, Expr::Match { .. } | Expr::Array { .. }) {
+        if let (true, Some(joined)) = (ty_mentions_unknown(&ty), tm.row_join(value.span())) {
+            return joined.clone();
         }
     }
     if produces_fresh_literal(value) {

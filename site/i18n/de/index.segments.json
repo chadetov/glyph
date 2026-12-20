@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "de",
-  "source_hash": "0945ecae6a06f71a",
+  "source_hash": "e22641534de46412",
   "segments": [
     {
       "id": "title",
@@ -269,10 +269,10 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Gibt es schon eine Funktion, die tut, was ich brauche?</a>"
     },
     {
-      "id": "h-a80c31f1",
+      "id": "h-3877578c",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
-      "tr": "<code>glyph_signatures</code> sucht nach dem Typ, nicht nach der Bedeutung. Die Frage nach <code>fn(string) -&gt; bool</code> findet 13 exakte Treffer, und zwei davon zeigen, warum die Namen trotzdem zählen: <code>sql::is_digit</code> prüft ein Zeichen und <code>table::is_digits</code> einen ganzen String. Methoden von <code>string</code>, <code>Array</code> und <code>number</code> werden nicht durchsucht."
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Built-in methods are searched too, named like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>, is left out because the <code>es2022</code> library a build compiles against doesn't have it.",
+      "tr": "<code>glyph_signatures</code> sucht nach dem Typ, nicht nach der Bedeutung. Die Frage nach <code>fn(string) -&gt; bool</code> findet 13 exakte Treffer, und zwei davon zeigen, warum die Namen trotzdem zählen: <code>sql::is_digit</code> prüft ein Zeichen und <code>table::is_digits</code> einen ganzen String. Eingebaute Methoden werden ebenfalls durchsucht, benannt wie <code>string#trim</code>. Die einzige String-Methode dieser Form, <code>isWellFormed</code>, fehlt, weil die <code>es2022</code>-Bibliothek, gegen die ein Build kompiliert, sie nicht hat."
     },
     {
       "id": "h-2ce9c8f8",

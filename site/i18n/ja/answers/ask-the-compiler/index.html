@@ -1,7 +1,7 @@
 ---
 title: エージェントはまずシンボルについてコンパイラに聞けますか？ · Glyph
 description: glyph_symbol は 1 回の呼び出しで答えます。ユニオンのバリアント、レコードのフィールド、関数のシグネチャ、そしてそれに対する match が網羅的でなければならないかどうかです。
-source_hash: 7d2dc97e2da99cb3
+source_hash: d6998bd581c482a3
 prev: /answers/impact/ | &larr; 前へ | 変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？
 next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき、コンパイラはエージェントに直し方を教えてくれるか？
 ---
@@ -141,7 +141,7 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "totals": { "EXACT": 20, "ASSIGNABLE": 3, "UNDETERMINED": 0 },
   "truncated": true,
   "matches": [
     { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
@@ -161,10 +161,13 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">3 つの段階と、検索しないもの</span></summary><div class="body">
         <p>
-          検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、そしてチェッカーがシグネチャを完全に把握している stdlib 関数すべてです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{"T": "string"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。
+          検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、チェッカーがシグネチャを完全に把握している stdlib 関数すべて、そして <code>string</code>、<code>Array</code>、<code>number</code>、<code>bool</code>、<code>bigint</code> の型付きメソッドです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{"T": "string"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。
         </p>
         <p>
-          答えは、比較しなかったものを <code>not_searched</code> の下に数えます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。現時点では、2 つの理由で <code>UNDETERMINED</code> が本来より多く出ます。関数値のパラメータはまだ比較しないので、コールバックのパラメータを持つクエリでは配列を扱う stdlib 関数がすべて並びます。また、型パラメータの制約は、呼び出しがそれをインスタンス化する箇所で検査されません。
+          メソッドは <code>string#trim</code> の形で、対応する呼び出し（<code>a0.trim()</code>）とともに表示されます。照合はレシーバーから行います。クエリの最初のパラメータがレシーバーです。<code>#</code> は、隣に並ぶ別の関数 <code>std/string::trim</code> と区別するためのものです。<code>Array</code> のメソッドは要素の型についてジェネリックなので、<code>EXACT</code> にはなりません。レシーバーを変更するメソッド、何も返さないことがあるメソッド、非推奨のメソッド、Glyph のビルドがコンパイルに使う <code>es2022</code> ライブラリより新しいメソッド（<code>toSorted</code>、<code>isWellFormed</code>）は除外され、<code>excluded</code> に数えられます。コンパイラか <code>tsc</code> がその呼び出しを拒否するからです。
+        </p>
+        <p>
+          答えは、比較しなかったものを <code>not_searched</code> の下に数えます。型付きのシグネチャが 1 つに定まらないメソッドやパラメータにコールバックを含むメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。
         </p>
       </div></details>
 
@@ -229,7 +232,7 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 限界</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ここにあるツールはどれも書き込みません。リネームも、編集の適用もありません。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを数えますが、比較はしません。</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は、コールバックを受け取るメソッド（<code>map</code>、<code>filter</code>）や複数のオーバーロードを持つメソッド（<code>split</code>）は比較しません。これらは <code>not_searched</code> に数えます。</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">書き込み側は <code>glyph fix</code> で、修復するのは 3 つのことだけ</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
                 <p>書き込み側はコマンドラインの <code>glyph fix</code> で、3 つのことを修復します。未使用の import、チェッカーが候補をちょうど 1 つ持っているアームの先頭、宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。</p>

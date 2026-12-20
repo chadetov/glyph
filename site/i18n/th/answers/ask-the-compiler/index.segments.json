@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "th",
-  "source_hash": "7d2dc97e2da99cb3",
+  "source_hash": "d6998bd581c482a3",
   "segments": [
     {
       "id": "title",
@@ -287,16 +287,22 @@
       "tr": "รายละเอียด <span class=\"hint\">สามระดับ และสิ่งที่ไม่ได้ค้น</span>"
     },
     {
-      "id": "h-2863e5c9",
+      "id": "h-7dda0eac",
       "kind": "html",
-      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
-      "tr": "มันค้นทุก <code>fn</code> ระดับบนสุดในโปรเจกต์ ไม่ว่าจะเป็น <code>pub</code> หรือไม่ ทุก <code>const</code> ที่ประกาศด้วย function type และทุกฟังก์ชันใน stdlib ที่ตัวตรวจรู้ signature ครบ ไม่มีการให้คะแนน <code>EXACT</code> คือ type เดียวกัน <code>ASSIGNABLE</code> หมายความว่าการเรียกด้วยอาร์กิวเมนต์ที่มี type ตามพารามิเตอร์ของคิวรีผ่านการตรวจ type ตามกฎการเรียกของตัวตรวจเอง และผลลัพธ์เข้ากับ type ที่คิวรีคืน candidate ที่เป็น generic จะอยู่ในกลุ่มนี้พร้อม binding ที่ได้ เช่น <code>{\"T\": \"string\"}</code> <code>UNDETERMINED</code> หมายความว่าไม่มีอะไรถูกปฏิเสธ แต่ตัวตรวจไม่มีกฎสำหรับคู่หนึ่ง ซึ่ง <code>because</code> ระบุไว้ candidate ที่รับพารามิเตอร์น้อยกว่าคิวรีจะไม่ match: helper ที่ไม่สนใจ input ของตัวเองไม่ใช่ตัวที่คุณกำลังหา"
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, every stdlib function whose signature the checker holds in full, and the typed methods of <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> and <code>bigint</code>. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "มันค้นทุก <code>fn</code> ระดับบนสุดในโปรเจกต์ ไม่ว่าจะเป็น <code>pub</code> หรือไม่ ทุก <code>const</code> ที่ประกาศด้วย function type ทุกฟังก์ชันใน stdlib ที่ตัวตรวจรู้ signature ครบ และ method ที่มี type ของ <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> และ <code>bigint</code> ไม่มีการให้คะแนน <code>EXACT</code> คือ type เดียวกัน <code>ASSIGNABLE</code> หมายความว่าการเรียกด้วยอาร์กิวเมนต์ที่มี type ตามพารามิเตอร์ของคิวรีผ่านการตรวจ type ตามกฎการเรียกของตัวตรวจเอง และผลลัพธ์เข้ากับ type ที่คิวรีคืน candidate ที่เป็น generic จะอยู่ในกลุ่มนี้พร้อม binding ที่ได้ เช่น <code>{\"T\": \"string\"}</code> <code>UNDETERMINED</code> หมายความว่าไม่มีอะไรถูกปฏิเสธ แต่ตัวตรวจไม่มีกฎสำหรับคู่หนึ่ง ซึ่ง <code>because</code> ระบุไว้ candidate ที่รับพารามิเตอร์น้อยกว่าคิวรีจะไม่ match: helper ที่ไม่สนใจ input ของตัวเองไม่ใช่ตัวที่คุณกำลังหา"
     },
     {
-      "id": "h-79ab7a79",
+      "id": "h-91d34973",
       "kind": "html",
-      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
-      "tr": "คำตอบนับสิ่งที่ไม่ได้เปรียบเทียบไว้ใต้ <code>not_searched</code>: method ของ <code>string</code>, <code>Array</code> และ <code>number</code> ค่าจาก npm lambda ภายใน export ของ stdlib ที่ไม่มี signature ครบ และไฟล์ที่ parse ไม่ผ่านโดยระบุชื่อ ตอนนี้มีสองเรื่องที่ทำให้ <code>UNDETERMINED</code> รกกว่าที่ควร พารามิเตอร์ของค่าที่เป็นฟังก์ชันยังไม่ถูกเปรียบเทียบ คิวรีที่มีพารามิเตอร์เป็น callback จึงแสดงทุกฟังก์ชันใน stdlib ที่ทำงานกับ array และ bound บน type parameter ยังไม่ถูกตรวจ ณ จุดที่การเรียก instantiate มัน"
+      "en": "A method is listed as <code>string#trim</code>, with the call it stands for (<code>a0.trim()</code>), and matched receiver first: the query's first parameter is the receiver. The <code>#</code> keeps it apart from <code>std/string::trim</code>, a separate function listed beside it. An <code>Array</code> method is never <code>EXACT</code>, since it is generic in the element. Methods that change their receiver, can return nothing, are deprecated, or are newer than the <code>es2022</code> library a Glyph build compiles against (<code>toSorted</code>, <code>isWellFormed</code>) are left out and counted under <code>excluded</code>, because the compiler or <code>tsc</code> would refuse the call.",
+      "tr": "method แสดงเป็น <code>string#trim</code> พร้อมการเรียกที่มันแทน (<code>a0.trim()</code>) การ match ดู receiver ก่อน: พารามิเตอร์แรกของคิวรีคือ receiver เครื่องหมาย <code>#</code> แยกมันออกจาก <code>std/string::trim</code> ซึ่งเป็นอีกฟังก์ชันที่แสดงอยู่ข้างกัน method ของ <code>Array</code> ไม่มีทางเป็น <code>EXACT</code> เพราะมันเป็น generic ตาม element method ที่เปลี่ยน receiver ของตัวเอง อาจไม่คืนอะไรเลย ถูก deprecate หรือใหม่กว่าไลบรารี <code>es2022</code> ที่ build ของ Glyph คอมไพล์ด้วย (<code>toSorted</code>, <code>isWellFormed</code>) ถูกตัดออกและนับไว้ใต้ <code>excluded</code> เพราะคอมไพเลอร์หรือ <code>tsc</code> จะปฏิเสธการเรียกนั้น"
+    },
+    {
+      "id": "h-8e422b10",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: methods with no single typed signature or a callback among their parameters, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name.",
+      "tr": "คำตอบนับสิ่งที่ไม่ได้เปรียบเทียบไว้ใต้ <code>not_searched</code>: method ที่ไม่มี signature แบบมี type เพียงแบบเดียว หรือมี callback อยู่ในพารามิเตอร์ ค่าจาก npm lambda ภายใน export ของ stdlib ที่ไม่มี signature ครบ และไฟล์ที่ parse ไม่ผ่านโดยระบุชื่อ"
     },
     {
       "id": "h-5e1d718b",
@@ -473,10 +479,10 @@
       "tr": "ไม่มีเครื่องมือไหนที่นี่เขียน: ไม่มี rename ไม่มีการแก้ที่นำไปใช้"
     },
     {
-      "id": "h-aec29761",
+      "id": "h-7e47a084",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "<code>glyph_signatures</code> นับ method ในตัว เช่น <code>s.trim()</code> โดยไม่เปรียบเทียบ"
+      "en": "<code>glyph_signatures</code> does not compare methods that take a callback (<code>map</code>, <code>filter</code>) or have several overloads (<code>split</code>); it counts them under <code>not_searched</code>.",
+      "tr": "<code>glyph_signatures</code> ไม่เปรียบเทียบ method ที่รับ callback (<code>map</code>, <code>filter</code>) หรือมีหลาย overload (<code>split</code>) มันนับ method เหล่านี้ไว้ใต้ <code>not_searched</code>"
     },
     {
       "id": "h-59d7723c",

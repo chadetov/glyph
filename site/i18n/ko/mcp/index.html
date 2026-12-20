@@ -1,7 +1,7 @@
 ---
 title: MCP로 에이전트를 Glyph에 연결하기 · Glyph
 description: glyph mcp는 도구 열두 개를 갖춘 MCP 서버를 실행합니다. 심볼이 무엇인지, 변경이 무엇을 깨뜨리는지, 진단, 참조 등을 답합니다. 각 도구는 glyph query 동사로도 쓸 수 있습니다.
-source_hash: 0d66dc8be21c1de9
+source_hash: fb4a01c39a92963e
 ---
       <p class="q-eyebrow">에이전트를 위한 안내 &middot; Model Context Protocol</p>
       <h1 class="q-title">에이전트를 Glyph 컴파일러에 연결하기</h1>
@@ -89,8 +89,8 @@ glyph_variants(path, name)
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
 
-<span class="cm">// search by type instead: every project fn, function-typed const and</span>
-<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// search by type instead: every project fn, function-typed const,</span>
+<span class="cm">// typed stdlib export and built-in method (string#trim) that fits a function type, as EXACT,</span>
 <span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
 glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 

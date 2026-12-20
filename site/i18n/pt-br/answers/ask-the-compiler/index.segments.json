@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "pt-br",
-  "source_hash": "7d2dc97e2da99cb3",
+  "source_hash": "d6998bd581c482a3",
   "segments": [
     {
       "id": "title",
@@ -287,16 +287,22 @@
       "tr": "Detalhes <span class=\"hint\">os três níveis, e o que não é buscado</span>"
     },
     {
-      "id": "h-2863e5c9",
+      "id": "h-7dda0eac",
       "kind": "html",
-      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
-      "tr": "Ele busca em toda <code>fn</code> de nível superior do projeto, <code>pub</code> ou não, em todo <code>const</code> declarado com um tipo de função e em toda função da stdlib cuja assinatura o verificador conhece por completo. Não há pontuação. <code>EXACT</code> é o mesmo tipo. <code>ASSIGNABLE</code> significa que uma chamada com argumentos dos tipos de parâmetro da consulta passa na verificação de tipos pelas próprias regras de chamada do verificador e que o resultado cabe no retorno da consulta; um candidato genérico cai aqui com o binding que recebeu, como <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> significa que nada foi recusado e que o verificador não tem regra para um dos pareamentos, que o <code>because</code> nomeia. Um candidato que recebe menos parâmetros que a consulta não casa: um helper que ignora a própria entrada não é o que você estava procurando."
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, every stdlib function whose signature the checker holds in full, and the typed methods of <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> and <code>bigint</code>. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "Ele busca em toda <code>fn</code> de nível superior do projeto, <code>pub</code> ou não, em todo <code>const</code> declarado com um tipo de função, em toda função da stdlib cuja assinatura o verificador conhece por completo e nos métodos tipados de <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> e <code>bigint</code>. Não há pontuação. <code>EXACT</code> é o mesmo tipo. <code>ASSIGNABLE</code> significa que uma chamada com argumentos dos tipos de parâmetro da consulta passa na verificação de tipos pelas próprias regras de chamada do verificador e que o resultado cabe no retorno da consulta; um candidato genérico cai aqui com o binding que recebeu, como <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> significa que nada foi recusado e que o verificador não tem regra para um dos pareamentos, que o <code>because</code> nomeia. Um candidato que recebe menos parâmetros que a consulta não casa: um helper que ignora a própria entrada não é o que você estava procurando."
     },
     {
-      "id": "h-79ab7a79",
+      "id": "h-91d34973",
       "kind": "html",
-      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
-      "tr": "A resposta conta o que não comparou em <code>not_searched</code>: os métodos de <code>string</code>, <code>Array</code> e <code>number</code>, valores npm, lambdas locais, exports da stdlib sem assinatura completa e, pelo nome, qualquer arquivo cujo parse falha. Hoje, duas coisas deixam o <code>UNDETERMINED</code> mais ruidoso do que deveria. Os parâmetros de um valor de função ainda não são comparados, então uma consulta com um parâmetro de callback lista toda função da stdlib sobre um array, e um bound em um parâmetro de tipo não é verificado onde uma chamada o instancia."
+      "en": "A method is listed as <code>string#trim</code>, with the call it stands for (<code>a0.trim()</code>), and matched receiver first: the query's first parameter is the receiver. The <code>#</code> keeps it apart from <code>std/string::trim</code>, a separate function listed beside it. An <code>Array</code> method is never <code>EXACT</code>, since it is generic in the element. Methods that change their receiver, can return nothing, are deprecated, or are newer than the <code>es2022</code> library a Glyph build compiles against (<code>toSorted</code>, <code>isWellFormed</code>) are left out and counted under <code>excluded</code>, because the compiler or <code>tsc</code> would refuse the call.",
+      "tr": "Um método aparece como <code>string#trim</code>, com a chamada que ele representa (<code>a0.trim()</code>). A comparação começa pelo receptor: o primeiro parâmetro da consulta é o receptor. O <code>#</code> o separa de <code>std/string::trim</code>, uma função à parte listada ao lado. Um método de <code>Array</code> nunca é <code>EXACT</code>, porque é genérico no elemento. Alguns métodos ficam de fora e são contados em <code>excluded</code>: os que mudam o receptor, podem não retornar nada, estão obsoletos ou são mais novos que a biblioteca <code>es2022</code> contra a qual um build do Glyph compila (<code>toSorted</code>, <code>isWellFormed</code>). O compilador ou o <code>tsc</code> recusaria a chamada."
+    },
+    {
+      "id": "h-8e422b10",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: methods with no single typed signature or a callback among their parameters, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name.",
+      "tr": "A resposta conta o que não comparou em <code>not_searched</code>: métodos sem uma única assinatura tipada ou com um callback entre os parâmetros, valores npm, lambdas locais, exports da stdlib sem assinatura completa e, pelo nome, qualquer arquivo cujo parse falha."
     },
     {
       "id": "h-5e1d718b",
@@ -473,10 +479,10 @@
       "tr": "Nenhuma ferramenta aqui escreve: sem rename, sem edição aplicada."
     },
     {
-      "id": "h-aec29761",
+      "id": "h-7e47a084",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "O <code>glyph_signatures</code> conta métodos embutidos como <code>s.trim()</code> sem compará-los."
+      "en": "<code>glyph_signatures</code> does not compare methods that take a callback (<code>map</code>, <code>filter</code>) or have several overloads (<code>split</code>); it counts them under <code>not_searched</code>.",
+      "tr": "O <code>glyph_signatures</code> não compara métodos que recebem um callback (<code>map</code>, <code>filter</code>) ou têm várias sobrecargas (<code>split</code>). Ele os conta em <code>not_searched</code>."
     },
     {
       "id": "h-59d7723c",

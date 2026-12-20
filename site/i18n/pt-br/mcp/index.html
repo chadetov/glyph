@@ -1,7 +1,7 @@
 ---
 title: Ligue seu agente ao Glyph via MCP · Glyph
 description: O glyph mcp roda um servidor MCP com doze ferramentas: o que é um símbolo, o que uma mudança quebra, diagnósticos, referências e mais. Cada uma também é um verbo do glyph query.
-source_hash: 0d66dc8be21c1de9
+source_hash: fb4a01c39a92963e
 ---
       <p class="q-eyebrow">Para agentes &middot; Model Context Protocol</p>
       <h1 class="q-title">Ligue seu agente ao compilador do Glyph</h1>
@@ -89,8 +89,8 @@ glyph_variants(path, name)
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
 
-<span class="cm">// search by type instead: every project fn, function-typed const and</span>
-<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// search by type instead: every project fn, function-typed const,</span>
+<span class="cm">// typed stdlib export and built-in method (string#trim) that fits a function type, as EXACT,</span>
 <span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
 glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 

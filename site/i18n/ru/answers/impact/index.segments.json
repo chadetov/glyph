@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ru",
-  "source_hash": "17d1b41f1bc09994",
+  "source_hash": "71fce42f6c2b368d",
   "segments": [
     {
       "id": "title",
@@ -77,10 +77,10 @@
       "tr": "результат, сокращённый до трёх мест"
     },
     {
-      "id": "h-ea85aa7b",
+      "id": "h-1b606f1e",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "<span>Одна правка, три места, три вердикта, и <code>because</code> у каждого это фраза, которую выдаёт компилятор.</span>"
+      "en": "<span>Same edit, three sites, and the <code>because</code> on each is the sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a <code>fn</code> annotation is E0204.</span>",
+      "tr": "<span>Одна правка, три места, и <code>because</code> у каждого это фраза, которую выдаёт компилятор. Два места с ошибкой дают разные коды: аргумент вызова получает E0211, значение под аннотацией <code>fn</code> получает E0204.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -89,10 +89,10 @@
       "tr": "Подробнее <span class=\"hint\">тест компилятора, который это повторяет</span>"
     },
     {
-      "id": "h-213126ab",
+      "id": "h-10d93cf5",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
-      "tr": "Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в месте <code>UNDETERMINED</code> компилятор молчит. Чтение значения с пометкой <code>NOT_INDEXED</code> с 0.1.185 получает от checker E0204: checker сравнивает значение-функцию с типом, в котором оно хранится, а impact пока не следит за значением до этого места."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The value read is decided at the slot the checker compared it in, here the <code>const</code> annotation, and the edit lands E0204 there. A value read the checker compared against nothing (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) is <code>UNDETERMINED</code> and says why in <code>slot_absent</code>. Under <code>change_arity</code>, send <code>arity</code> with the parameter count after the edit: adding a parameter past what the slot passes is refused there, and removing one is <code>ABSORBS</code>.",
+      "tr": "Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в месте <code>UNDETERMINED</code> компилятор молчит. Чтение значения решается в том месте, где checker его сравнил. Здесь это аннотация <code>const</code>, и правка даёт там E0204. Чтение значения, которое checker ни с чем не сравнивал (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>), это <code>UNDETERMINED</code>, а причина указана в <code>slot_absent</code>. Для <code>change_arity</code> передайте <code>arity</code> с числом параметров после правки. Параметр сверх того, что передаёт это место, там отвергается. Удалённый параметр даёт <code>ABSORBS</code>."
     },
     {
       "id": "a-92dc7c75",
@@ -413,10 +413,10 @@
       "tr": "<code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения"
     },
     {
-      "id": "h-a63dd5a1",
+      "id": "h-559d5925",
       "kind": "html",
-      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
-      "tr": "<code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения: аргумент, для которого у проверки типов нет типа, или сопоставление записи с полем, которое не читает ни одно правило, это <code>UNDETERMINED</code> (посмотрел и не смог решить); функция, прочитанная как значение, а не вызванная, это <code>NOT_INDEXED</code> (там вопрос вообще нельзя было задать)."
+      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); an element of a component with no parameter under <code>change_arity</code> is <code>NOT_INDEXED</code>, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).",
+      "tr": "<code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения: аргумент, для которого у проверки типов нет типа, или сопоставление записи с полем, которое не читает ни одно правило, это <code>UNDETERMINED</code> (посмотрел и не смог решить); элемент компонента без параметров под <code>change_arity</code> это <code>NOT_INDEXED</code>, потому что то, что он получит, зависит от записи props, которую добавляет правка, а изменение её не называет (там вопрос вообще нельзя было задать)."
     },
     {
       "id": "h-52ae89b8",

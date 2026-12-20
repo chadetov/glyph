@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "es",
-  "source_hash": "7d2dc97e2da99cb3",
+  "source_hash": "d6998bd581c482a3",
   "segments": [
     {
       "id": "title",
@@ -182,9 +182,7 @@
       "id": "h-b07b400a",
       "kind": "html",
       "en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent can tell whether a missing answer means the symbol has none or the tool didn't look.",
-      "tr": "Una clave solo es null junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. Así un agente sabe si una respuesta que falta significa que el símbolo no tiene nada o que la herramienta no miró.",
-      "was_en": "A key is null only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.",
-      "was_tr": "Una clave solo es null junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué, así que un agente nunca tiene que adivinar si una respuesta que falta significa que el símbolo no tiene nada o que la herramienta no miró."
+      "tr": "Una clave solo es null junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. Así un agente sabe si una respuesta que falta significa que el símbolo no tiene nada o que la herramienta no miró."
     },
     {
       "id": "h-9d019d94",
@@ -250,9 +248,7 @@
       "id": "h-286712db",
       "kind": "html",
       "en": "The verdict is called <code>COMPATIBLE</code> because <code>SAFE</code> already means something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "tr": "El veredicto se llama <code>COMPATIBLE</code> porque <code>SAFE</code> ya significa otra cosa. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos, sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno.",
-      "was_en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
-      "was_tr": "La palabra es <code>COMPATIBLE</code>, no <code>SAFE</code>, y la diferencia merece una frase. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Su silencio ahí no es una aceptación, y la herramienta no lo presenta como tal. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno."
+      "tr": "El veredicto se llama <code>COMPATIBLE</code> porque <code>SAFE</code> ya significa otra cosa. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos, sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno."
     },
     {
       "id": "h-b23684df",
@@ -291,16 +287,22 @@
       "tr": "Detalles <span class=\"hint\">los tres niveles, y lo que no se busca</span>"
     },
     {
-      "id": "h-2863e5c9",
+      "id": "h-7dda0eac",
       "kind": "html",
-      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
-      "tr": "Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función y en cada función de la librería estándar cuya firma el checker conoce completa. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas."
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, every stdlib function whose signature the checker holds in full, and the typed methods of <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> and <code>bigint</code>. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función, en cada función de la librería estándar cuya firma el checker conoce completa y en los métodos tipados de <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> y <code>bigint</code>. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas."
     },
     {
-      "id": "h-79ab7a79",
+      "id": "h-91d34973",
       "kind": "html",
-      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
-      "tr": "La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos de <code>string</code>, <code>Array</code> y <code>number</code>, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear. Hoy hay dos cosas que hacen que <code>UNDETERMINED</code> tenga más ruido del que debería. Los parámetros de un valor de función todavía no se comparan, así que una consulta con un parámetro callback lista todas las funciones de la librería estándar sobre un array, y la cota de un parámetro de tipo no se comprueba donde una llamada lo instancia."
+      "en": "A method is listed as <code>string#trim</code>, with the call it stands for (<code>a0.trim()</code>), and matched receiver first: the query's first parameter is the receiver. The <code>#</code> keeps it apart from <code>std/string::trim</code>, a separate function listed beside it. An <code>Array</code> method is never <code>EXACT</code>, since it is generic in the element. Methods that change their receiver, can return nothing, are deprecated, or are newer than the <code>es2022</code> library a Glyph build compiles against (<code>toSorted</code>, <code>isWellFormed</code>) are left out and counted under <code>excluded</code>, because the compiler or <code>tsc</code> would refuse the call.",
+      "tr": "Un método aparece como <code>string#trim</code>, con la llamada que representa (<code>a0.trim()</code>). Se compara empezando por el receptor: el primer parámetro de la consulta es el receptor. El <code>#</code> lo separa de <code>std/string::trim</code>, una función distinta que aparece al lado. Un método de <code>Array</code> nunca es <code>EXACT</code>, porque es genérico en el elemento. Algunos métodos quedan fuera y se cuentan en <code>excluded</code>: los que cambian su receptor, pueden no devolver nada, están obsoletos o son más nuevos que la librería <code>es2022</code> contra la que compila un build de Glyph (<code>toSorted</code>, <code>isWellFormed</code>). El compilador o <code>tsc</code> rechazaría la llamada."
+    },
+    {
+      "id": "h-8e422b10",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: methods with no single typed signature or a callback among their parameters, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name.",
+      "tr": "La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos sin una única firma tipada o con un callback entre sus parámetros, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear."
     },
     {
       "id": "h-5e1d718b",
@@ -312,9 +314,7 @@
       "id": "h-64705b9f",
       "kind": "html",
       "en": "An agent about to write an import can ask the compiler what is on the other side.",
-      "tr": "Un agente a punto de escribir un import puede preguntar al compilador qué hay al otro lado.",
-      "was_en": "An agent about to write an import can ask what is on the other side instead of opening the file.",
-      "was_tr": "Un agente a punto de escribir un import puede preguntar qué hay al otro lado en lugar de abrir el archivo."
+      "tr": "Un agente a punto de escribir un import puede preguntar al compilador qué hay al otro lado."
     },
     {
       "id": "h-7e43a45c",
@@ -332,9 +332,7 @@
       "id": "h-21a605c3",
       "kind": "html",
       "en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "tr": "<b>glyph_exports</b><code>glyph_exports</code> responde qué hace visible un módulo a quien lo importa, a partir de la propia consulta de exports del compilador: cada declaración <code>pub</code> y cada variante que eleva una unión <code>pub</code>, cada una como una entrada con su identidad, su tipo de entidad y su firma.",
-      "was_en": "<b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as an entry with its identity, kind and signature.",
-      "was_tr": "<b>glyph_exports</b><code>glyph_exports</code> responde qué hace visible un módulo a quien lo importa, a partir de la propia consulta de exports del compilador y no de un escaneo: cada declaración <code>pub</code> y cada variante que eleva una unión <code>pub</code>, cada una como una entrada con su identidad, su tipo de entidad y su firma."
+      "tr": "<b>glyph_exports</b><code>glyph_exports</code> responde qué hace visible un módulo a quien lo importa, a partir de la propia consulta de exports del compilador: cada declaración <code>pub</code> y cada variante que eleva una unión <code>pub</code>, cada una como una entrada con su identidad, su tipo de entidad y su firma."
     },
     {
       "id": "h-fccb5493",
@@ -424,9 +422,7 @@
       "id": "h-5d3545dc",
       "kind": "html",
       "en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason.",
-      "tr": "La identidad llega hasta la librería estándar. El <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import. Así, <code>glyph query symbol --entity std/result::Result</code> responde con <code>Ok(T)</code> y <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista su superficie, y un <code>E0200</code> sobre él lleva esa identidad en <code>cause</code>. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null, con ese motivo.",
-      "was_en": "The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
-      "was_tr": "La identidad llega hasta la librería estándar: el <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import, así que <code>glyph query symbol --entity std/result::Result</code> responde con <code>Ok(T)</code> y <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista su superficie, y un <code>E0200</code> sobre él lleva esa identidad en <code>cause</code>. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null con ese motivo en lugar de faltar."
+      "tr": "La identidad llega hasta la librería estándar. El <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import. Así, <code>glyph query symbol --entity std/result::Result</code> responde con <code>Ok(T)</code> y <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lista su superficie, y un <code>E0200</code> sobre él lleva esa identidad en <code>cause</code>. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null, con ese motivo."
     },
     {
       "id": "h-a239fdbd",
@@ -483,12 +479,10 @@
       "tr": "Ninguna herramienta de aquí escribe: ni renombrar, ni aplicar ediciones."
     },
     {
-      "id": "h-aec29761",
+      "id": "h-7e47a084",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "<code>glyph_signatures</code> cuenta los métodos integrados como <code>s.trim()</code> sin compararlos.",
-      "was_en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
-      "was_tr": "<code>glyph_signatures</code> no compara métodos integrados como <code>s.trim()</code>; en su lugar los cuenta."
+      "en": "<code>glyph_signatures</code> does not compare methods that take a callback (<code>map</code>, <code>filter</code>) or have several overloads (<code>split</code>); it counts them under <code>not_searched</code>.",
+      "tr": "<code>glyph_signatures</code> no compara los métodos que reciben un callback (<code>map</code>, <code>filter</code>) o tienen varias sobrecargas (<code>split</code>). Los cuenta bajo <code>not_searched</code>."
     },
     {
       "id": "h-59d7723c",
@@ -500,9 +494,7 @@
       "id": "h-0aeadba9",
       "kind": "html",
       "en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "tr": "La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado.",
-      "was_en": "The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.",
-      "was_tr": "La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas y no lo que le pidas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado."
+      "tr": "La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado."
     },
     {
       "id": "h-54ebfe52",
@@ -526,9 +518,7 @@
       "id": "h-c3919b94",
       "kind": "html",
       "en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code>.",
-      "tr": "<code>glyph_diagnostics</code> se salta tres comprobaciones que hace <code>glyph check</code>: <code>tsc</code>, la comprobación <code>E0104</code> de un import que no nombra ningún módulo, que necesita la vista del build sobre <code>node_modules</code>, y <code>E0400</code> para un <code>@example</code> que falla, que necesita ejecutar el proyecto generado. Nombra las tres en <code>not_run</code>.",
-      "was_en": "<code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.",
-      "was_tr": "<code>glyph_diagnostics</code> se salta tres comprobaciones que hace <code>glyph check</code>: <code>tsc</code>, la comprobación <code>E0104</code> de un import que no nombra ningún módulo, que necesita la vista del build sobre <code>node_modules</code>, y <code>E0400</code> para un <code>@example</code> que falla, que necesita ejecutar el proyecto generado. Nombra las tres en <code>not_run</code> en lugar de responder como si las hubiera hecho."
+      "tr": "<code>glyph_diagnostics</code> se salta tres comprobaciones que hace <code>glyph check</code>: <code>tsc</code>, la comprobación <code>E0104</code> de un import que no nombra ningún módulo, que necesita la vista del build sobre <code>node_modules</code>, y <code>E0400</code> para un <code>@example</code> que falla, que necesita ejecutar el proyecto generado. Nombra las tres en <code>not_run</code>."
     }
   ]
 }

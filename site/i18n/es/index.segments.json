@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "es",
-  "source_hash": "0945ecae6a06f71a",
+  "source_hash": "e22641534de46412",
   "segments": [
     {
       "id": "title",
@@ -269,10 +269,10 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">¿Ya existe una función que haga lo que necesito?</a>"
     },
     {
-      "id": "h-a80c31f1",
+      "id": "h-3877578c",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
-      "tr": "<code>glyph_signatures</code> busca por tipo, no por significado. Pedir <code>fn(string) -&gt; bool</code> encuentra 13 coincidencias exactas, y dos de ellas muestran por qué los nombres siguen importando: <code>sql::is_digit</code> comprueba un carácter y <code>table::is_digits</code> una cadena entera. Los métodos de <code>string</code>, <code>Array</code> y <code>number</code> no se buscan."
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Built-in methods are searched too, named like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>, is left out because the <code>es2022</code> library a build compiles against doesn't have it.",
+      "tr": "<code>glyph_signatures</code> busca por tipo, no por significado. Pedir <code>fn(string) -&gt; bool</code> encuentra 13 coincidencias exactas, y dos de ellas muestran por qué los nombres siguen importando: <code>sql::is_digit</code> comprueba un carácter y <code>table::is_digits</code> una cadena entera. Los métodos integrados también se buscan, con nombres como <code>string#trim</code>. El único método de string con esta forma, <code>isWellFormed</code>, queda fuera porque la librería <code>es2022</code> contra la que compila un build no lo tiene."
     },
     {
       "id": "h-2ce9c8f8",
@@ -284,9 +284,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "<code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code>, así que una lista vacía ahí significa que se leyeron todos los archivos.",
-      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "was_tr": "<code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code> en lugar de buscarse, así que una lista vacía ahí significa que se leyeron todos los archivos."
+      "tr": "<code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code>, así que una lista vacía ahí significa que se leyeron todos los archivos."
     },
     {
       "id": "h-2237499e",

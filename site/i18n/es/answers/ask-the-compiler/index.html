@@ -1,7 +1,7 @@
 ---
 title: ¿Puede mi agente preguntarle antes al compilador por un símbolo? · Glyph
 description: glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.
-source_hash: 7d2dc97e2da99cb3
+source_hash: d6998bd581c482a3
 prev: /answers/impact/ | &larr; Anterior | ¿Puede el compilador decirme qué va a romper un cambio antes de hacerlo?
 next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el compilador le dice a mi agente cómo arreglarlo?
 ---
@@ -141,7 +141,7 @@ next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "totals": { "EXACT": 20, "ASSIGNABLE": 3, "UNDETERMINED": 0 },
   "truncated": true,
   "matches": [
     { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
@@ -161,10 +161,13 @@ next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">los tres niveles, y lo que no se busca</span></summary><div class="body">
         <p>
-          Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función y en cada función de la librería estándar cuya firma el checker conoce completa. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{"T": "string"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas.
+          Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función, en cada función de la librería estándar cuya firma el checker conoce completa y en los métodos tipados de <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> y <code>bigint</code>. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{"T": "string"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas.
         </p>
         <p>
-          La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos de <code>string</code>, <code>Array</code> y <code>number</code>, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear. Hoy hay dos cosas que hacen que <code>UNDETERMINED</code> tenga más ruido del que debería. Los parámetros de un valor de función todavía no se comparan, así que una consulta con un parámetro callback lista todas las funciones de la librería estándar sobre un array, y la cota de un parámetro de tipo no se comprueba donde una llamada lo instancia.
+          Un método aparece como <code>string#trim</code>, con la llamada que representa (<code>a0.trim()</code>). Se compara empezando por el receptor: el primer parámetro de la consulta es el receptor. El <code>#</code> lo separa de <code>std/string::trim</code>, una función distinta que aparece al lado. Un método de <code>Array</code> nunca es <code>EXACT</code>, porque es genérico en el elemento. Algunos métodos quedan fuera y se cuentan en <code>excluded</code>: los que cambian su receptor, pueden no devolver nada, están obsoletos o son más nuevos que la librería <code>es2022</code> contra la que compila un build de Glyph (<code>toSorted</code>, <code>isWellFormed</code>). El compilador o <code>tsc</code> rechazaría la llamada.
+        </p>
+        <p>
+          La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos sin una única firma tipada o con un callback entre sus parámetros, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear.
         </p>
       </div></details>
 
@@ -229,7 +232,7 @@ next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Dónde se detiene</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ninguna herramienta de aquí escribe: ni renombrar, ni aplicar ediciones.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> cuenta los métodos integrados como <code>s.trim()</code> sin compararlos.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> no compara los métodos que reciben un callback (<code>map</code>, <code>filter</code>) o tienen varias sobrecargas (<code>split</code>). Los cuenta bajo <code>not_searched</code>.</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">La parte de escritura es <code>glyph fix</code>, y repara tres cosas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
                 <p>La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado.</p>

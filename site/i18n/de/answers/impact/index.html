@@ -1,7 +1,7 @@
 ---
 title: Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird? · Glyph
 description: glyph_impact nimmt die Deklaration, die du ändern willst, und die Änderung und antwortet für jede Stelle mit einem Urteil und einer Begründung, bevor du die Datei anfasst.
-source_hash: 17d1b41f1bc09994
+source_hash: 71fce42f6c2b368d
 prev: /answers/binary/ | &larr; Zurück | Kann ich Binärdaten verarbeiten, oder ist alles ein String?
 next: /answers/ask-the-compiler/ | Weiter &rarr; | Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?
 ---
@@ -62,24 +62,27 @@ next: /answers/ask-the-compiler/ | Weiter &rarr; | Kann mein Agent den Compiler 
     },
     {
       "entity": "reader::sizer",
-      "verdict": "NOT_INDEXED",
-      "diagnostic": null,
-      "because": "this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"
+      "verdict": "WILL_FAIL",
+      "diagnostic": "E0204",
+      "because": "the checker compared this value against
+        `fn(string) -> number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`",
+      "slot": { "type": "fn(string) -> number", "kind": "const_annotation", ... },
+      "parameters": [
+        { "index": 1, "slot_passes": "string", "parameter": "s: string", "verdict": "WILL_FAIL", ... }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Dieselbe Änderung, drei Stellen, drei Urteile, und das <code>because</code> bei jedem ist der Satz, den der Compiler erzeugt.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Dieselbe Änderung, drei Stellen, und das <code>because</code> bei jeder ist der Satz, den der Compiler erzeugt. Die zwei fehlschlagenden Stellen nennen verschiedene Codes: Ein Aufrufargument ist E0211, ein Wert unter einer <code>fn</code>-Annotation ist E0204.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">der Compiler-Test, dem das entspricht</span></summary><div class="body">
           <p>
-            Das entspricht dem eigenen Test des Compilers für diese Änderung (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): Der Test macht die Änderung danach und prüft, dass E0211 genau dort landet, wo <code>WILL_FAIL</code> es angekündigt hat, und dass der Compiler an der <code>UNDETERMINED</code>-Stelle still bleibt. Der als <code>NOT_INDEXED</code> markierte Wertzugriff bekommt seit 0.1.185 E0204 vom Checker, der einen Funktionswert mit dem Typ vergleicht, unter dem er gespeichert wird; impact verfolgt den Wert noch nicht bis dorthin.
+            Das entspricht dem eigenen Test des Compilers für diese Änderung (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): Der Test macht die Änderung danach und prüft, dass E0211 genau dort landet, wo <code>WILL_FAIL</code> es angekündigt hat, und dass der Compiler an der <code>UNDETERMINED</code>-Stelle still bleibt. Der Wertzugriff wird an der Stelle entschieden, an der der Checker ihn verglichen hat, hier an der <code>const</code>-Annotation. Dort bringt die Änderung E0204. Ein Wertzugriff, den der Checker mit nichts verglichen hat (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>), ist <code>UNDETERMINED</code> und nennt den Grund in <code>slot_absent</code>. Bei <code>change_arity</code> schickst du <code>arity</code> mit der Zahl der Parameter nach der Änderung. Ein zusätzlicher Parameter über das hinaus, was die Stelle übergibt, wird dort abgelehnt. Ein entfernter Parameter ist <code>ABSORBS</code>.
           </p>
         </div></details>
       </figure>
@@ -296,7 +299,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen: Ein Argument, für das der Checker keinen Typ hat, oder eine Record-Zuordnung mit einem Feld, das keine Regel liest, ist <code>UNDETERMINED</code> (er hat nachgesehen und konnte nicht entscheiden); eine Funktion, die als Wert gelesen statt aufgerufen wird, ist <code>NOT_INDEXED</code> (die Frage ließ sich dort nie stellen).</p>
+                <p><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen: Ein Argument, für das der Checker keinen Typ hat, oder eine Record-Zuordnung mit einem Feld, das keine Regel liest, ist <code>UNDETERMINED</code> (er hat nachgesehen und konnte nicht entscheiden); ein Element einer Komponente ohne Parameter unter <code>change_arity</code> ist <code>NOT_INDEXED</code>, weil das, was es bekommt, vom Props-Record abhängt, den die Änderung hinzufügt und nicht benennt (die Frage ließ sich dort nie stellen).</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> sieht keinen Aufruf über eine Funktion, die in einem Record-Feld gespeichert ist, über einen Parameter mit Funktionstyp oder eine Interface-Methode, und keinen Callback aus npm-Code. Jede Suche nennt diese unter <code>not_indexed</code>, und ein Aufrufer, der nur so erreicht wird, fehlt in der Liste.</span></span></li>

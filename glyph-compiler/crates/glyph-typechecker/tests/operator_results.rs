@@ -257,3 +257,27 @@ fn an_undecided_operand_beside_a_number() {
     let d = diags(src);
     assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0204", 13)], "{d:?}");
 }
+
+/// G760, record 261 (probes `bitnot`, `bitnot2`): `~` over a written operand
+/// is a written operator, so it widens wherever a written literal does;
+/// only `-` over a literal is a literal.
+#[test]
+fn bitwise_not_over_a_written_operand_is_written() {
+    let bitnot = "module main\n\npub fn f() -> number {\n  let b = ~3\n  mut b = 0.5\n  let o = { n: ~3, }\n  mut o.n = 0.5\n  let r = 1 + ~3\n  mut r = 0.5\n  let ys = [~3]\n  mut ys.push(0.5)\n  return b + o.n + r\n}\n";
+    assert_eq!(diags(bitnot), vec![], "{bitnot}");
+    let bitnot2 = "module main\n\npub fn f(c: bool) -> number {\n  let a = ~(-3)\n  mut a = 0.5\n  let b = -(~3)\n  mut b = 0.5\n  let d = match c { true => ~3, false => 4, }\n  mut d = 0.5\n  let e = (~3) * 2\n  mut e = 0.5\n  return a + b + d + e\n}\n";
+    assert_eq!(diags(bitnot2), vec![], "{bitnot2}");
+}
+
+/// G760's controls: `~a` on a declared `int` keeps the `int`, a `const`
+/// keeps `~3` an `int`, and `-3` is still a literal a primitive bound keeps.
+#[test]
+fn bitwise_not_controls() {
+    let declared = "module main\n\npub fn f(a: int) -> number {\n  let q = ~a\n  mut q = 0.5\n  return q\n}\n";
+    assert_eq!(codes(declared), vec!["E0204"]);
+    let at_const = "module main\n\nconst X = ~3\n\npub fn f() -> string {\n  let s: string = X\n  return s\n}\n";
+    let d = diags(at_const);
+    assert!(d.len() == 1 && d[0].2.contains("found `int`"), "{d:?}");
+    let literal = "module main\n\nfn g<T: number>(x: T) -> T {\n  return x\n}\n\npub fn f() -> number {\n  let j = g(-3)\n  mut j = 0.5\n  return j\n}\n";
+    assert_eq!(codes(literal), vec!["E0204"]);
+}

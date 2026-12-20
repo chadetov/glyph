@@ -1,11 +1,12 @@
 --- a/glyph-compiler/crates/glyph-typechecker/src/assign.rs
 +++ b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
-@@ -3855,13 +3855,6 @@
-                     }
-                     glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot => self.unary_result(child),
-                 };
+@@ -3858,14 +3858,6 @@
+                 // `-3` is a literal (record 254, row 6b); `~3` is an operator
+                 // over a written operand, which `tsc` gives no literal type
+                 // (G760, record 261).
+-                let literal = *op == glyph_ast::UnaryOp::Neg && negated_literal(child).is_some();
 -                if matches!(op, glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot)
--                    && negated_literal(child).is_none()
+-                    && !literal
 -                    && matches!(ty, Ty::Prim(Primitive::Int))
 -                    && self.operand_written(child)
 -                {
@@ -14,7 +15,7 @@
                  self.tm.insert(*span, ty);
              }
              Expr::Member { object, field, span, optional } => {
-@@ -4223,9 +4216,6 @@
+@@ -4227,9 +4219,6 @@
                  };
                  // Record 259, section 2.3: an `int` over written operands is
                  // written too, and widens where a written literal does.

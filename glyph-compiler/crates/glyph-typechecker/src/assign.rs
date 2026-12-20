@@ -16211,6 +16211,19 @@ fn widen_written_operators(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
         (e, Ty::Prim(Primitive::Int)) if tm.written_int(e.span()) == Some(Written::Operator) => {
             Ty::Prim(Primitive::Number)
         }
+        // A `match` element or field is read through its arms: an arm
+        // written with an operator widens, and joins the others (G761,
+        // record 261), so `[match c { true => 1 + 2, false => 3, }]` holds
+        // a `number` while `[match c { true => 1, false => 3, }]` keeps the
+        // literals' `int`.
+        (Expr::Match { arms, .. }, _) => {
+            let widened: Vec<Ty> = arms
+                .iter()
+                .filter_map(arm_value)
+                .map(|e| widen_written_operators(e, tm.get(e.span()).clone(), tm))
+                .collect();
+            merge_int_widening(&ty, &widened)
+        }
         (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => Ty::Record {
             fields: fields
                 .iter()

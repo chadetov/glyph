@@ -429,7 +429,7 @@ ALL_VALUES = {**VALUES, **INT_VALUES}
 ARITH_LEAVES = ("I", "1", "-1", "3.0", "N", "S")
 ARITH_BINARY = ("+", "-", "*", "/", "%", "|")  # and unary `-` and `~`
 ARITH_WRAPS = ("bare", "obj", "arr", "arms", "block")
-ARITH_PLACES = ("init", "init", "whole", "array", "key", "lambda")
+ARITH_PLACES = ("init", "init", "whole", "array", "key", "lambda", "array-match")
 
 # Only the arithmetic stream's programs carry `S`, so every other program of
 # the population is byte for byte what it was. `S` is set through a call so
@@ -527,8 +527,16 @@ def value_of(key: str) -> tuple[str, Ty, str]:
     for an argument value: a row of the value tables, or an arithmetic
     expression (`arith:<text>`)."""
     if key.startswith("arith:"):
-        return key[len("arith:"):], NUMBER, "arith"
+        return key[len("arith:"):].split("\x01")[0], NUMBER, "arith"
     return ALL_VALUES[key]
+
+
+def value_ts(key: str) -> str:
+    """The TypeScript an argument value is written as: its Glyph text, or for
+    an arithmetic value carrying a `match`, the conditional it emits as."""
+    if key.startswith("arith:") and "\x01" in key:
+        return key.split("\x01", 1)[1]
+    return value_of(key)[0]
 
 # The `int` population carries this prelude in place of the main one. No
 # literal in it meets a declared type, so a compiler that breaks the `int` and
@@ -819,6 +827,28 @@ def generate_arith(rnd: random.Random, seed: int, index: int) -> Program:
         prog = Program(seed, index, False, ["T"], "none", [Param("whole", "T")], "whole:T", [], site,
                        "arith-write", NUMBER, "", population="int", arith=f"init-{shape_of}",
                        arith_exprs=tuple(exprs), arith_write=write)
+        render(prog)
+        return prog
+    if place == "array-match":
+        # A `match` of two numeric expressions inside an array literal given
+        # to `Array<T>` under `T: number`, where a bound keeps a literal and
+        # not an operator's result (G761, record 261).
+        first, other = gen_arith(rnd, rnd.choice((1, 2)), False), gen_arith(rnd, rnd.choice((1, 2)), False)
+        held = arith_at_binding([first, other], False, "arms")
+        glyph = f"match I > 0 {{ true => {first.text}, false => {other.text}, }}"
+        ts = f"(I > 0 ? {first.text} : {other.text})"
+        site = rnd.choice(("let", "const", "let-annotated", "return", "argument"))
+        follow = extra = ""
+        if site == "let":
+            follow = rnd.choice(("annotated-read", "return", "mut"))
+        elif site == "const":
+            follow = rnd.choice(("annotated", "unannotated-read", "unannotated-let-mut"))
+        if follow in ("mut", "unannotated-let-mut"):
+            extra = "[" + arith_write(rnd, held) + "]"
+        t = {"number": NUMBER, "int": INT}[held] if rnd.random() < 0.6 else rnd.choice((INT, NUMBER))
+        prog = Program(seed, index, False, ["T"], "number", [Param("array", "T")], "array:T",
+                       [Arg("arith:" + glyph + "\x01" + ts, "element")], site, follow, Ty("array", inner=t), extra,
+                       population="int", arith=place)
         render(prog)
         return prog
     numeric = place == "key" or (place in ("whole", "array") and rnd.random() < 0.5)
@@ -1295,7 +1325,8 @@ const RN: Record<number, number> = rn();
 
 
 def render_arg_ts(a: Arg) -> str:
-    expr, annot, _ = value_of(a.value)
+    _, annot, _ = value_of(a.value)
+    expr = value_ts(a.value)
     f = a.form
     if f == "direct":
         return expr

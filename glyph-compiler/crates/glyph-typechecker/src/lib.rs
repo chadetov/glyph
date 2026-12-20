@@ -56,7 +56,7 @@ pub use assign::{
     prelude_app, prelude_container, declared_record_fields, expand_transparent, resolve_alias_chain,
     split_type_app,
     signatures_identical, read_named_query, unowned_params_at_relation, Assignability, CallFit,
-    NamedQuery, PairFit,
+    NamedQuery, PairFit, method_fit, MethodFit,
     CoverageCatchAll, CoverageDecline, CoverageGap, CoverageMention, CoverageSite,
     CoverageSiteRef, CoverageState, CoverageTypeName, DeclTyResolver, FieldAccess, FieldOwner,
     FieldSite, FileFieldUses, FileMatchCoverage, LocalDeclTy,

@@ -289,13 +289,129 @@ fn what_is_not_searched_is_counted_and_a_broken_file_is_named() {
         "stdlib functions with no signature",
         "stdlib types and constants with no signature",
         "stdlib exports with a partial signature",
-        "methods of `string`, `Array` and `number`",
+        "built-in methods with no single typed signature",
+        "built-in methods with an untyped position",
         "npm and node values",
         "components",
     ] {
         assert!(class(name)["count"].is_u64(), "{name}");
     }
-    assert!(class("methods of `string`, `Array` and `number`")["count"].as_u64().unwrap() > 0);
+    assert!(class("built-in methods with an untyped position")["count"].as_u64().unwrap() > 0);
+    assert!(
+        !ns.iter().any(|n| n["class"] == "methods of `string`, `Array` and `number`"),
+        "methods are searched now (G561): {a}"
+    );
+}
+
+/// G561: a built-in method is a candidate, receiver first, named
+/// `receiver#name` so it never reads as the stdlib function `string.trim`
+/// spells under `import std/string`.
+#[test]
+fn a_built_in_method_is_a_candidate_receiver_first() {
+    let root = project("methods");
+    let a = answer(
+        &root,
+        &["--type", "fn(string) -> string", "--path", "src/main.glyph", "--limit", "500"],
+    );
+    let ms = matches(&a);
+    let trim = find(&ms, "string#trim").cloned().expect("string#trim fits");
+    assert_eq!(trim["tier"], "EXACT", "{trim}");
+    assert_eq!(trim["kind"], "method");
+    assert_eq!(trim["receiver"], "string");
+    assert_eq!(trim["call"], "a0.trim()");
+    assert_eq!(trim["origin"], "opaque-ts");
+    assert!(trim["origin_detail"].as_str().unwrap().contains("check_builtin_members.py"), "{trim}");
+    assert!(trim["pub"].is_null() && trim["pub_absent"].is_string(), "{trim}");
+    assert!(trim["location"].is_null() && trim["location_absent"].is_string(), "{trim}");
+    assert!(trim["examples"].is_null() && trim["examples_absent"].is_string(), "{trim}");
+    assert_eq!(trim["importable_from_scope"], true, "{trim}");
+    // The stdlib twin is a separate entity, listed beside it.
+    assert_eq!(find(&ms, "std/string::trim").unwrap()["tier"], "EXACT");
+    assert!(find(&ms, "string.trim").is_none(), "{a}");
+
+    // Optional parameters the query does not pass are left out of the call,
+    // and a method with them is not EXACT.
+    let slice = find(&ms, "string#slice").cloned().expect("string#slice fits");
+    assert_eq!(slice["tier"], "ASSIGNABLE", "{slice}");
+    assert_eq!(slice["call"], "a0.slice()");
+    assert_eq!(slice["signature"], "fn(string, number?, number?) -> string");
+    // Methods come after the project and the stdlib within a tier.
+    let pos = |e: &str| ms.iter().position(|m| m["entity"] == e).unwrap();
+    assert!(pos("std/string::trim") < pos("string#trim"), "{a}");
+
+    // Excluded and not searched, each method once, adding up to the table.
+    let excluded = a["excluded"].as_array().unwrap();
+    let names_in = |c: &Value| -> Vec<String> {
+        c["names"].as_array().unwrap().iter().map(|n| n.as_str().unwrap().to_string()).collect()
+    };
+    let newer = excluded
+        .iter()
+        .find(|c| c["class"] == "built-in methods newer than the target library")
+        .expect("the es2022 class");
+    for name in ["string#toWellFormed", "string#isWellFormed", "Array#toSorted", "Array#with"] {
+        assert!(names_in(newer).contains(&name.to_string()), "{name}: {newer}");
+        assert!(find(&ms, name).is_none(), "{name} was listed");
+    }
+    let mut seen: Vec<String> = Vec::new();
+    for c in excluded.iter().chain(a["not_searched"].as_array().unwrap()) {
+        if c["class"].as_str().unwrap().contains("built-in methods") {
+            assert_eq!(c["count"], names_in(c).len(), "{c}");
+            seen.extend(names_in(c));
+        }
+    }
+    let searched = a["searched"]["methods"].as_u64().unwrap() as usize;
+    let table: usize = [
+        glyph_typechecker::BuiltinReceiver::String,
+        glyph_typechecker::BuiltinReceiver::Array,
+        glyph_typechecker::BuiltinReceiver::Number,
+        glyph_typechecker::BuiltinReceiver::Bool,
+        glyph_typechecker::BuiltinReceiver::BigInt,
+    ]
+    .iter()
+    .map(|r| r.methods().len())
+    .sum();
+    assert_eq!(searched + seen.len(), table, "{a}");
+    let mut dedup = seen.clone();
+    dedup.sort();
+    dedup.dedup();
+    assert_eq!(dedup.len(), seen.len(), "a method is named twice");
+}
+
+/// G561: an `Array` method is generic in its element, so it is at most
+/// ASSIGNABLE, with the element the receiver binds; a refinement of `string`
+/// is a `string` receiver; a record is no receiver at all.
+#[test]
+fn an_array_method_binds_its_element_and_a_record_is_no_receiver() {
+    let root = project("method_receivers");
+    std::fs::write(
+        root.join("src/kinds.glyph"),
+        "module kinds\n\npub type Mode = \"a\" | \"b\"\npub type Row = { id: string }\n",
+    )
+    .expect("write kinds");
+    let a = answer(
+        &root,
+        &["--type", "fn(Array<string>, string) -> bool", "--path", "src/kinds.glyph", "--limit", "500"],
+    );
+    let includes = find(&matches(&a), "Array#includes").cloned().expect("Array#includes fits");
+    assert_eq!(includes["tier"], "ASSIGNABLE", "{includes}");
+    assert_eq!(includes["instantiation"], json!({ "T": "string" }), "{includes}");
+    assert_eq!(includes["call"], "a0.includes(a1)");
+
+    let a = answer(&root, &["--type", "fn(Mode) -> string", "--path", "src/kinds.glyph", "--limit", "500"]);
+    let upper = find(&matches(&a), "string#toUpperCase").cloned().expect("listed for a literal union");
+    assert_eq!(upper["tier"], "ASSIGNABLE", "{upper}");
+
+    let a = answer(&root, &["--type", "fn(Row) -> string", "--path", "src/kinds.glyph", "--limit", "500"]);
+    assert!(
+        !matches(&a).iter().any(|m| m["kind"] == "method"),
+        "a record is no built-in receiver: {a}"
+    );
+
+    // Asked async, a method that would fit is left out and counted.
+    let a = answer(&root, &["--type", "async fn(string) -> string", "--limit", "500"]);
+    assert!(!matches(&a).iter().any(|m| m["kind"] == "method"), "{a}");
+    let names: Vec<&str> = a["excluded"][0]["names"].as_array().unwrap().iter().map(|n| n.as_str().unwrap()).collect();
+    assert!(names.contains(&"string#trim"), "{names:?}");
 }
 
 #[test]

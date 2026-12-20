@@ -2604,6 +2604,118 @@ def case_a_caller_through_a_field_is_absent_and_named() -> tuple[bool, str]:
     return True, "the field caller is absent, and the class is named"
 
 
+METHODS = pathlib.Path("method-signatures")
+
+#: The queries every method match is compiled for (record 263, section 4).
+#: Each is (query, the parameter types to write, the return type to write).
+METHOD_QUERIES = [
+    ("fn(string) -> string", ["string"], "string"),
+    ("fn(number) -> string", ["number"], "string"),
+    ("fn(Array<string>, string) -> bool", ["Array<string>", "string"], "bool"),
+    ("fn(Mode) -> string", ["Mode"], "string"),
+]
+
+
+def signatures(project: pathlib.Path, query: str, **rest) -> dict:
+    arguments = {"type": query, "limit": 500}
+    arguments.update(rest)
+    return call(project, "glyph_signatures", arguments)
+
+
+def method_matches(answer: dict) -> list:
+    return [m for m in answer.get("matches") or [] if m.get("kind") == "method"]
+
+
+def full_check(project: pathlib.Path, no_tsc: bool = False) -> subprocess.CompletedProcess:
+    cmd = [str(BIN), "check", "src"] + (["--no-tsc"] if no_tsc else [])
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=project, timeout=300)
+
+
+def case_a_method_match_compiles() -> tuple[bool, str]:
+    """A method signature search claims is one `tsc` accepts (G561).
+
+    For each query, every EXACT or ASSIGNABLE method match is written as the
+    call it names, `fn p(a0: Q1, a1: Q2) -> R { return a0.m(a1) }`, and the
+    whole file must pass full `check`, with `tsc`. `tsc` is what makes this
+    worth running: the checker's member table is `esnext`, the build's library
+    is `es2022`, and a method between the two passes `--no-tsc` and fails
+    TS2550. The control proves `tsc` was reached: `toWellFormed`, which the
+    search excludes as newer than the target library, passes `--no-tsc` and
+    must fail the full check here.
+    """
+    lines, claimed = [], 0
+    for qi, (query, params, ret) in enumerate(METHOD_QUERIES):
+        a = signatures(CORPUS / METHODS, query, path="src/main.glyph")
+        if "error" in a:
+            return False, f"`{query}` refused: {a['error'][:160]}"
+        for mi, m in enumerate(method_matches(a)):
+            if m["tier"] not in ("EXACT", "ASSIGNABLE"):
+                continue
+            claimed += 1
+            sig = ", ".join(f"a{i}: {t}" for i, t in enumerate(params))
+            lines.append(f"pub fn p{qi}_{mi}({sig}) -> {ret} {{\n  return {m['call']}\n}}\n")
+    if claimed < 20:
+        return False, f"only {claimed} method matches were claimed across the four queries"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp) / "p"
+        shutil.copytree(CORPUS / METHODS, work)
+        main = work / "src" / "main.glyph"
+        base = main.read_text()
+        main.write_text(base + "\n" + "\n".join(lines))
+        proc = full_check(work)
+        if proc.returncode != 0:
+            return False, f"a claimed method match does not compile under full check: {(proc.stdout + proc.stderr)[-600:]}"
+        main.write_text(base + "\npub fn control(a0: string) -> string {\n  return a0.toWellFormed()\n}\n")
+        if full_check(work, no_tsc=True).returncode != 0:
+            return False, "the es2022 control fails --no-tsc, so it no longer isolates tsc"
+        if full_check(work).returncode == 0:
+            return False, "the es2022 control passed full check, so tsc was not reached"
+    return True, f"{claimed} EXACT/ASSIGNABLE method matches compile under tsc; the es2022 control fails"
+
+
+def case_every_method_is_listed_excluded_or_counted() -> tuple[bool, str]:
+    """No built-in method falls out of a signature answer silently (G561).
+
+    The searched methods, the excluded method classes and the not-searched
+    method classes add up to the table, no method is named twice, and every
+    method entity is `receiver#name`, never `module::name` or `receiver.name`,
+    the spelling of a stdlib function under `import std/string`.
+    """
+    a = signatures(CORPUS / METHODS, "fn(string) -> string", path="src/main.glyph")
+    if "error" in a:
+        return False, f"refused: {a['error'][:160]}"
+    searched = (a.get("searched") or {}).get("methods")
+    if not isinstance(searched, int) or searched <= 0:
+        return False, f"`searched.methods` is not a positive count: {a.get('searched')}"
+    method_classes = [c for c in (a.get("excluded") or []) + (a.get("not_searched") or [])
+                      if "built-in methods" in c.get("class", "")]
+    if len(method_classes) != 6:
+        return False, f"expected four excluded and two not-searched method classes, got {[c['class'] for c in method_classes]}"
+    named = []
+    for c in method_classes:
+        if c.get("count") != len(c.get("names") or []):
+            return False, f"a class's count disagrees with its names: {c['class']}"
+        named.extend(c["names"])
+    total = searched + len(named)
+    rows = (ROOT / "glyph-compiler/crates/glyph-typechecker/src/builtin_methods.rs").read_text()
+    table = rows.count("BuiltinMethod { name: ")
+    if len(set(named)) != len(named):
+        return False, "a method is named in two classes"
+    matched = [m["entity"] for m in method_matches(a)]
+    if set(matched) & set(named):
+        return False, f"a method is both matched and excluded: {set(matched) & set(named)}"
+    for e in matched + named:
+        if "#" not in e or "::" in e or "." in e.split("#")[0]:
+            return False, f"a method entity is not `receiver#name`: {e}"
+    if not any(m["entity"] == "string#trim" for m in method_matches(a)):
+        return False, "`string#trim` is not a match for fn(string) -> string"
+    if not any(m["entity"] == "std/string::trim" for m in a.get("matches") or []):
+        return False, "the stdlib twin `std/string::trim` is not listed beside the method"
+    if total != table:
+        return False, f"searched + excluded + not searched is {total} methods, and the table holds {table}"
+    return True, f"{searched} searched + {len(named)} excluded or counted = the table's {table}, each once, each `receiver#name`"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -2656,6 +2768,8 @@ HARD = [
     ("an export surface is never [] by accident", case_exports_are_never_an_empty_list_by_accident),
     ("a call in an @example is a site", case_a_site_in_an_example_is_a_site),
     ("a caller through a field is absent and named", case_a_caller_through_a_field_is_absent_and_named),
+    ("a method match compiles", case_a_method_match_compiles),
+    ("every method is listed, excluded or counted", case_every_method_is_listed_excluded_or_counted),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

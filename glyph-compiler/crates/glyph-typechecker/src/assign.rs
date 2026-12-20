@@ -36,7 +36,10 @@ mod sql_query;
 mod text;
 use text::is_primitive_union;
 
-pub use signature::{call_fit, read_named_query, signatures_identical, CallFit, NamedQuery, PairFit};
+pub use signature::{
+    call_fit, method_fit, read_named_query, signatures_identical, CallFit, MethodFit, NamedQuery,
+    PairFit,
+};
 
 use crate::lower::Lowerer;
 use crate::tail::{returns_tail, Callable};
@@ -10107,6 +10110,19 @@ impl Assigner<'_> {
     /// string or a number, whose rows never name one, and for an `Array`
     /// written with no argument.
     fn builtin_receiver_elem(&self, ty: &Ty) -> Option<(BuiltinReceiver, Ty)> {
+        match self.builtin_receiver_read(ty) {
+            ReceiverRead::Receiver(r, elem) => Some((r, elem)),
+            ReceiverRead::NotReceiver | ReceiverRead::Unread => None,
+        }
+    }
+
+    /// `builtin_receiver_elem`, with its `None` split in two (G561): a type
+    /// read to the end and found to be no built-in receiver (a record, a
+    /// union, a function type), and a type the walk could not read to the end
+    /// (a declaration it cannot see, an alias chain past its bound). The
+    /// member read treats both as `None`; signature search tells them apart,
+    /// because only the first is a refusal.
+    pub(crate) fn builtin_receiver_read(&self, ty: &Ty) -> ReceiverRead {
         let mut current = ty.clone();
         // Each step goes one alias further, and a chain can cross modules,
         // where the per-module cycle guard cannot see it; the bound stops a
@@ -10114,28 +10130,36 @@ impl Assigner<'_> {
         for _ in 0..16 {
             if let Some(args) = self.prelude_app(&current, "Array") {
                 let elem = args.first().cloned().unwrap_or(Ty::Unknown);
-                return Some((BuiltinReceiver::Array, elem));
+                return ReceiverRead::Receiver(BuiltinReceiver::Array, elem);
             }
             // A React hook's result is a tuple, so an array receiver to E0240,
             // E0234 and E0242 and to D79's key rule (G592). Its element is
             // the union of its items under `tsc`, which Glyph cannot hold, so
             // the element is undecided and only the method's name is judged.
             if crate::react_model::hook_result_items(&current).is_some() {
-                return Some((BuiltinReceiver::Array, Ty::Unknown));
+                return ReceiverRead::Receiver(BuiltinReceiver::Array, Ty::Unknown);
             }
             current = match &current {
                 Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
-                    return Some((BuiltinReceiver::String, Ty::Unknown))
+                    return ReceiverRead::Receiver(BuiltinReceiver::String, Ty::Unknown)
                 }
-                Ty::Prim(Primitive::Number | Primitive::Int) => return Some((BuiltinReceiver::Number, Ty::Unknown)),
-                Ty::Prim(Primitive::BigInt) => return Some((BuiltinReceiver::BigInt, Ty::Unknown)),
-                Ty::Prim(Primitive::Bool) => return Some((BuiltinReceiver::Bool, Ty::Unknown)),
-                Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&current, &[])?,
-                Ty::App { base, args } => self.alias_body(base, args)?,
-                _ => return None,
+                Ty::Prim(Primitive::Number | Primitive::Int) => {
+                    return ReceiverRead::Receiver(BuiltinReceiver::Number, Ty::Unknown)
+                }
+                Ty::Prim(Primitive::BigInt) => return ReceiverRead::Receiver(BuiltinReceiver::BigInt, Ty::Unknown),
+                Ty::Prim(Primitive::Bool) => return ReceiverRead::Receiver(BuiltinReceiver::Bool, Ty::Unknown),
+                Ty::Named { .. } | Ty::Imported { .. } => match self.alias_body(&current, &[]) {
+                    Some(body) => body,
+                    None => return ReceiverRead::Unread,
+                },
+                Ty::App { base, args } => match self.alias_body(base, args) {
+                    Some(body) => body,
+                    None => return ReceiverRead::Unread,
+                },
+                _ => return ReceiverRead::NotReceiver,
             };
         }
-        None
+        ReceiverRead::Unread
     }
 
     /// Whether `ty` is a `number`, an `int` or a `bigint` (D38), read
@@ -15763,6 +15787,15 @@ fn stdlib_variant_payload(ty: &Ty, variant: &Ident) -> Option<Ty> {
         }),
         _ => None,
     }
+}
+
+/// What a type is as a built-in receiver (G288, G561): the receiver and the
+/// array's element, no receiver at all, or not read to the end.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum ReceiverRead {
+    Receiver(BuiltinReceiver, Ty),
+    NotReceiver,
+    Unread,
 }
 
 /// The type of a built-in method read as a callee, from its generated row

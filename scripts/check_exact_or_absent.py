@@ -2732,6 +2732,45 @@ def case_a_caller_through_a_field_is_absent_and_named() -> tuple[bool, str]:
     return True, "the field caller is absent, and the class is named"
 
 
+OPAQUE = pathlib.Path("opaque-stdlib")
+
+
+def case_an_opaque_stdlib_type_against_a_primitive() -> tuple[bool, str]:
+    """A stdlib type the checker names is an object, refused against a
+    primitive, and the tools that ask the relation say so (G563).
+
+    `glyph_assignable` answers WILL_FAIL for `timers.Timer` against `string`
+    in both directions. The impact cell for `takes(t)`, a timer against a
+    `string` parameter, is WILL_FAIL and agrees with `assignable`, and the
+    checker raises E0211 there. A signature search for `fn(string) -> string`
+    no longer lists `std/timers::unref`, whose pairings both directions decide.
+    """
+    out = []
+    for frm, to in (("timers.Timer", "string"), ("string", "timers.Timer")):
+        a = call(CORPUS / OPAQUE, "glyph_assignable", {"path": "src/main.glyph", "from": frm, "to": to})
+        if "error" in a:
+            return False, f"assignable {frm} -> {to} refused: {a['error'][:160]}"
+        if a.get("verdict") != "WILL_FAIL":
+            return False, f"assignable {frm} -> {to} is {a.get('verdict')}: {a.get('because', '')[:200]}"
+        out.append(a)
+    b = impact(CORPUS / OPAQUE, "main::takes", {"kind": "change_signature_type"})
+    if "error" in b:
+        return False, f"impact refused: {b['error'][:160]}"
+    site = next((e for e in b.get("impact") or [] if e.get("entity") == "main::probe"), None)
+    if not site or site["verdict"] != "WILL_FAIL":
+        return False, f"the timer argument's cell is not WILL_FAIL: {site}"
+    arg = (site.get("arguments") or [{}])[0]
+    if arg.get("verdict") != "WILL_FAIL" or "Timer" not in arg.get("type", ""):
+        return False, f"the argument cell disagrees with assignable: {arg}"
+    sites = error_sites(CORPUS / OPAQUE)
+    if not any(f == "main.glyph" and c == "E0211" for f, _, c in sites):
+        return False, f"the checker does not refuse the timer argument: {sorted(sites)}"
+    s = signatures(CORPUS / OPAQUE, "fn(string) -> string", path="src/main.glyph")
+    if any(m["entity"] == "std/timers::unref" for m in s.get("matches") or []):
+        return False, "fn(string) -> string still lists std/timers::unref"
+    return True, "WILL_FAIL both ways in assignable, the impact cell agrees, E0211 lands, unref is gone"
+
+
 METHODS = pathlib.Path("method-signatures")
 
 #: The queries every method match is compiled for (record 263, section 4).
@@ -2900,6 +2939,7 @@ HARD = [
     ("an uncompared slot is undecided and named", case_an_uncompared_slot_is_undecided_and_named),
     ("a method match compiles", case_a_method_match_compiles),
     ("every method is listed, excluded or counted", case_every_method_is_listed_excluded_or_counted),
+    ("an opaque stdlib type against a primitive", case_an_opaque_stdlib_type_against_a_primitive),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

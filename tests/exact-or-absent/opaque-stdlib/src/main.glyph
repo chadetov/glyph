@@ -1,0 +1,19 @@
+module main
+
+import std/timers
+
+// A stdlib type the checker names without modeling it (G563): an object at
+// run time, refused against a `string` both ways. `probe` passes a timer
+// where `takes` declares a `string`, which is E0211 here and TS2345 to `tsc`.
+
+fn tick() {
+}
+
+pub fn takes(s: string) -> string {
+  return s
+}
+
+pub fn probe() -> string {
+  let t = timers.after(1, tick)
+  return takes(t)
+}

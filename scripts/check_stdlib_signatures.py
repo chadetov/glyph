@@ -54,6 +54,15 @@ claims the runtime does not have. A table that leaves a position `?` cannot be
 compared member by member; for it the two member-name sets are compared
 instead, so the names are held to the runtime even where the types are not.
 
+The stdlib types the checker names without modeling them
+(`OPAQUE_STDLIB_TYPES` in `assign.rs`: `timers.Timer`, `bytes.Bytes`, ...)
+are refused against a `string`, `number`, `bigint` or `bool`, both ways
+(G563, D49). That rule is only sound while each is an object type in its
+runtime file, so each is held to it here, in the same `tsc` run: a value of
+it is assigned to `object`, and each of the eight pairings with a primitive
+carries `@ts-expect-error`, which `tsc` reports as unused the moment one of
+them is accepted.
+
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
 signature in a copy and the check has to fail.
@@ -314,6 +323,15 @@ def readonly_params(emitted: str, alias: str, omittable: int | None = None) -> t
     return emitted[:open_at + 1] + ",".join(out) + emitted[close_at:], changed
 
 
+ASSIGN_RS = ROOT / "glyph-compiler/crates/glyph-typechecker/src/assign.rs"
+
+
+def opaque_types() -> list[tuple[str, str]]:
+    """`OPAQUE_STDLIB_TYPES` as `assign.rs` writes it (G563)."""
+    m = re.search(r"OPAQUE_STDLIB_TYPES: &\[\(&str, &str\)\] = &\[(.*?)\];", ASSIGN_RS.read_text(), re.S)
+    return re.findall(r'\("(\w+)", "(\w+)"\)', m.group(1)) if m else []
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--llms-json", type=pathlib.Path, help="read signatures from this file")
@@ -379,6 +397,11 @@ def main() -> int:
     # The build copies only the runtime modules a program imports, so every
     # module under test is imported, not just the ones a signature names.
     imports |= {p.removeprefix("std/") for p, _, _, _ in rows}
+    opaque = opaque_types()
+    if not opaque:
+        print("found no OPAQUE_STDLIB_TYPES list in assign.rs, so the opaque types are held to nothing.")
+        return 1
+    imports |= {m for m, _ in opaque}
     for m in sorted(imports, reverse=True):
         sig_lines.insert(2, f"import std/{m}")
     sig_lines.insert(2 + len(imports), "")
@@ -435,7 +458,7 @@ def main() -> int:
         (dist / "sigs.ts").write_text(emitted)
 
         check = ['import type * as S from "./sigs";']
-        for m in sorted({p for p, _, _, _ in rows} | {p for p, _, _, _ in tables}):
+        for m in sorted({p for p, _, _, _ in rows} | {p for p, _, _, _ in tables} | {"std/" + m for m, _ in opaque}):
             check.append(f'import * as {ns(m)} from "./.glyph-runtime/{m}";')
         check.append("")
         line_of: dict[int, tuple[int, str]] = {}
@@ -475,6 +498,26 @@ def main() -> int:
                 member_line_of[len(check)] = (i, DECLARED_TO_RUNTIME)
                 check.append(f"export const kb{i}: K{i} = kr{i};")
                 member_line_of[len(check)] = (i, RUNTIME_TO_DECLARED)
+        # G563: each opaque stdlib type is an object, and refused against
+        # each primitive both ways.
+        opaque_line_of: dict[int, str] = {}
+        for i, (m, name) in enumerate(opaque):
+            runtime = f"{ns('std/' + m)}.{name}"
+            check.append(f"// std/{m}::{name} (opaque, G563)")
+            check.append(f"export function o{i}(v: {runtime}, s: string, n: number, g: bigint, b: boolean): void {{")
+            check.append("  const obj: object = v;")
+            opaque_line_of[len(check)] = f"{m}.{name} is not an object type in runtime/std/{m}.ts"
+            check.append("  void obj;")
+            for j, prim in enumerate(("string", "number", "bigint", "boolean")):
+                var = "sngb"[j]
+                check.append("  // @ts-expect-error")
+                opaque_line_of[len(check)] = f"tsc accepts a `{m}.{name}` where a `{prim}` is declared"
+                check.append(f"  const p{j}: {prim} = v;")
+                check.append("  // @ts-expect-error")
+                opaque_line_of[len(check)] = f"tsc accepts a `{prim}` where a `{m}.{name}` is declared"
+                check.append(f"  const q{j}: {runtime} = {var};")
+                check.append(f"  void p{j}; void q{j};")
+            check.append("}")
         (dist / "stdlib_check.ts").write_text("\n".join(check) + "\n")
 
         tsc = subprocess.run(
@@ -487,6 +530,7 @@ def main() -> int:
     # indented elaboration.
     failed: dict[tuple[int, str], list[str]] = {}
     member_failed: dict[tuple[int, str], list[str]] = {}
+    opaque_failed: dict[str, list[str]] = {}
     stray: list[str] = []
     current: list[str] | None = None
     for line in out.splitlines():
@@ -496,7 +540,11 @@ def main() -> int:
             in_check = m.group(1).endswith("stdlib_check.ts")
             where = line_of.get(at) if in_check else None
             member_where = member_line_of.get(at) if in_check else None
-            if member_where is not None:
+            opaque_where = opaque_line_of.get(at) if in_check else None
+            if opaque_where is not None:
+                current = opaque_failed.setdefault(opaque_where, [])
+                current.append(f"{m.group(4)}: {m.group(5)}")
+            elif member_where is not None:
                 current = member_failed.setdefault(member_where, [])
                 current.append(f"{m.group(4)}: {m.group(5)}")
             elif where is None:
@@ -513,7 +561,7 @@ def main() -> int:
         print("tsc reported errors outside the signature bindings, so the check proves nothing:\n")
         print("\n".join(stray))
         return 1
-    if tsc.returncode != 0 and not failed and not member_failed:
+    if tsc.returncode != 0 and not failed and not member_failed and not opaque_failed:
         print("tsc failed without a located error:\n" + out)
         return 1
 
@@ -547,6 +595,14 @@ def main() -> int:
         for line in msg:
             print(f"  {line}")
 
+    for why, msg in sorted(opaque_failed.items()):
+        print(f"\nOPAQUE TYPE {why} (G563: the checker refuses this pairing)")
+        for line in msg:
+            print(f"  {line}")
+    if opaque_failed:
+        print(f"\n{len(opaque)} opaque stdlib types: {len(opaque_failed)} failure(s).")
+        return 1
+
     checked = len(rows) * 2
     complete_tables = sum(1 for t in tables if table_complete(t[3]))
     if member_failed:
@@ -562,6 +618,7 @@ def main() -> int:
           f"TypeScript {ts_version}, apart from {len(mismatches)} known mismatch(es).")
     print(f"{len(tables)} stdlib member tables agree with their runtime types in both directions "
           f"({complete_tables} member by member, {len(tables) - complete_tables} by member name).")
+    print(f"{len(opaque)} opaque stdlib types are object types that tsc refuses against each primitive, both ways.")
     return 0
 
 

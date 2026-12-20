@@ -2012,6 +2012,13 @@ def case_a_function_value_is_decided_at_its_slot() -> tuple[bool, str]:
     if spelled.get("named::held") != ("WILL_FAIL", "E0204", "const_annotation") or \
             spelled.get("named::held") != spelled.get("spaced::held"):
         return False, f"the two import spellings disagree: {spelled}"
+    # Record 265: a generic call that writes its type argument infers
+    # nothing, so the read is decided at its argument slot.
+    for change in ({"kind": "change_arity", "arity": 2}, {"kind": "change_signature_type"}):
+        w = impact(CORPUS / VALUE_SLOTS, "api::width", change)
+        e = next((e for e in w.get("impact") or [] if e["path"].endswith("generic.glyph") and e["line"] == 36), None)
+        if not e or (e["verdict"], e.get("diagnostic"), (e.get("slot") or {}).get("kind")) != ("WILL_FAIL", "E0211", "argument"):
+            return False, f"{change}: keep<fn(number) -> number>(width) is not decided at its argument: {e}"
     with tempfile.TemporaryDirectory() as tmp:
         grown = edited_copy(v, "api.glyph", "pub fn width(n: number) -> number {",
                             "pub fn width(n: number, m: number) -> number {", tmp + "/a")
@@ -2033,7 +2040,7 @@ def case_a_function_value_is_decided_at_its_slot() -> tuple[bool, str]:
         want = impact_sites(s, "WILL_FAIL")
         if not want <= got:
             return False, f"value-slots arity 2: impact's WILL_FAIL {sorted(want)} not all reported: {sorted(got)}"
-    return True, "UNDETERMINED with both outcomes, WILL_FAIL E0204 at 2, ABSORBS at 0, both spellings, edits agree"
+    return True, "UNDETERMINED with both outcomes, WILL_FAIL E0204 at 2, ABSORBS at 0, both spellings, a written type argument decided, edits agree"
 
 
 def case_an_uncompared_slot_is_undecided_and_named() -> tuple[bool, str]:
@@ -2049,7 +2056,7 @@ def case_an_uncompared_slot_is_undecided_and_named() -> tuple[bool, str]:
     want_lines = {("named.glyph", 11), ("named.glyph", 12), ("named.glyph", 13), ("named.glyph", 14), ("api.glyph", 9)}
     # Record 264: an argument to a generic parameter, whose slot the call
     # infers partly from the value itself (keep, pick, twice, gapply).
-    generic_lines = {("generic.glyph", 30), ("generic.glyph", 31), ("generic.glyph", 32), ("generic.glyph", 33)}
+    generic_lines = {("generic.glyph", 32), ("generic.glyph", 33), ("generic.glyph", 34), ("generic.glyph", 35)}
     want_lines |= generic_lines
     for change in ({"kind": "change_arity"}, {"kind": "change_arity", "arity": 2},
                    {"kind": "change_signature_type"}):

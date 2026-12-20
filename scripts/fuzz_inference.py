@@ -110,7 +110,7 @@ generated; unit tests pin it.
 
 About one in ten of the programs left is drawn from a fourth stream, the
 arithmetic of record 259: an operator expression over `I`, `1`, `-1`, `3.0`,
-`N` and a declared `string` `S` (`+ - * / % |` and unary `-`, nested at most
+`N` and a declared `string` `S` (`+ - * / % |` and unary `-` and `~`, nested at most
 two deep, a string only under `+`). It stands as a whole initializer at a
 `let` or a `const` (bare, in an object or array literal, in `match` arms, in
 a block arm), or as the argument of a whole `T`, an `Array<T>`, a key
@@ -419,7 +419,7 @@ ALL_VALUES = {**VALUES, **INT_VALUES}
 
 # The arithmetic stream (record 259, section 8): operator expressions over
 # `I` (a declared `int`), `1`, `-1`, `3.0`, `N` (a declared `number`) and `S`
-# (a declared `string`), with `+ - * / % |` and unary `-`, nested at most two
+# (a declared `string`), with `+ - * / % |` and unary `-` and `~`, nested at most two
 # deep. A string stands only under `+`: every other operator refuses it under
 # `tsc` (G756), which is not an inference rule. Each expression is placed as a
 # whole initializer (bare, in an object or array literal, in `match` arms, in
@@ -427,7 +427,7 @@ ALL_VALUES = {**VALUES, **INT_VALUES}
 # `Array<T>`, a key (`Record<T, number>` under `T: number`) or a lambda's
 # tail. An argument value `arith:<text>` is the expression itself.
 ARITH_LEAVES = ("I", "1", "-1", "3.0", "N", "S")
-ARITH_BINARY = ("+", "-", "*", "/", "%", "|")
+ARITH_BINARY = ("+", "-", "*", "/", "%", "|")  # and unary `-` and `~`
 ARITH_WRAPS = ("bare", "obj", "arr", "arms", "block")
 ARITH_PLACES = ("init", "init", "whole", "array", "key", "lambda")
 
@@ -475,6 +475,11 @@ def gen_arith(rnd: random.Random, depth: int, allow_str: bool) -> Arith:
         # literal (record 259, row 4), not an operator.
         inner = arith_leaf(rnd.choice(("I", "N"))) if depth == 1 else gen_arith(rnd, depth - 1, False)
         return Arith("-" + arith_operand(inner), inner.kind, inner.written, 0)
+    if rnd.random() < 0.08:
+        # Unary `~`, over a literal too: `~3` is an operator over a written
+        # operand, not a literal (G760, record 261).
+        inner = arith_leaf(rnd.choice(("I", "1", "N", "3.0"))) if depth == 1 else gen_arith(rnd, depth - 1, False)
+        return Arith("~" + arith_operand(inner), inner.kind, inner.written, 0)
     op = rnd.choice(ARITH_BINARY)
     s = allow_str and op == "+"
     ld = rnd.randrange(depth)

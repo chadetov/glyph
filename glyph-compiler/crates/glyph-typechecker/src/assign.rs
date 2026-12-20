@@ -3855,8 +3855,12 @@ impl Assigner<'_> {
                     }
                     glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot => self.unary_result(child),
                 };
+                // `-3` is a literal (record 254, row 6b); `~3` is an operator
+                // over a written operand, which `tsc` gives no literal type
+                // (G760, record 261).
+                let literal = *op == glyph_ast::UnaryOp::Neg && negated_literal(child).is_some();
                 if matches!(op, glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot)
-                    && negated_literal(child).is_none()
+                    && !literal
                     && matches!(ty, Ty::Prim(Primitive::Int))
                     && self.operand_written(child)
                 {

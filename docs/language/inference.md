@@ -1521,7 +1521,7 @@ rest of that rule.
 About one in ten of the population's remaining programs comes from a fourth
 stream, the arithmetic of record 259: an operator expression over `I`, `1`,
 `-1`, `3.0`, `N` and a declared `string` `S`, with `+ - * / % |` and unary
-`-`, nested at most two deep, a string only under `+`. It stands as a whole
+`-` and `~`, nested at most two deep, a string only under `+`. It stands as a whole
 initializer (bare, in an object or array literal, in `match` arms, in a block
 arm) at a `let` or a `const`, or as the argument of a whole `T`, an
 `Array<T>`, a key slot (`fn g<T: number>(k: T) -> Record<T, number>`, which

@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-617 entries, 439 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+622 entries, 444 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -14972,7 +14972,7 @@ and is the owner's to confirm.
   undecided member, `unknown ?? <undecided>` included. One refusal per
   chain. `tsc` refuses every program it refuses (TS18046, TS2571).
 
-- **G382. `string + number` is not typed as a string by Glyph's checker.**
+- **G382. [FIXED] `string + number` is not typed as a string by Glyph's checker.**
   `fn with_tax(input: string) -> number { return input + 1 }` and `let n:
   number = input + 1` are `no diagnostics` under `check --no-tsc`, while the
   value is the string `"51"` for input `"5"`; only `tsc` refuses it (TS2322,
@@ -15011,6 +15011,12 @@ and is the owner's to confirm.
   *Reproduced against 0.1.221 (the release build): `return input + 1` in a `-> number` function with `input: string` and `let n: number = "5" + 1` are no diagnostics under `--no-tsc`; full `check` reports `[TS2322] Error: tsc: Type 'string' is not assignable to type 'number'` at both.*
 
   *Reproduced against 0.1.227 (the release build): `return input + 1` in a `-> number` function with `input: string` and `let n: number = "5" + 1` are no diagnostics under `--no-tsc`; full `check` reports `[TS2322] Error: tsc: Type 'string' is not assignable to type 'number'` at both.*
+
+  Fixed in 0.1.233 (G723, record 259): `+` with a string operand is a
+  `string` to Glyph's checker, whatever the other operand is, so `return
+  input + 1` under `-> number` is E0204 "expected `number`, found
+  `string`" under `check --no-tsc`, as `tsc` refuses it (TS2322). The catch
+  case is now the refused case `string-plus-number`.
 
 - **G383. Renaming an import says only "expected `}`, found As".** `import
   users { get_user as fetch_user }` is E0002 with that message and no help,
@@ -15534,7 +15540,7 @@ and is the owner's to confirm.
   `rk_let`) exits 1 on this build, with one E0204 at the `let` and nothing
   at `mut wide[1.5]`; the `{"1.5":7}` it wrote can no longer be reached
   through a declared `Record<int, int>`. Arithmetic on `int` is still
-  untyped (G723).
+  untyped (G723) (typed since 0.1.233).
 
   *Reproduced against 0.1.155 (the release build) by record 119's probe `c/u`: no diagnostics, `{"1.5":7}` printed, the re-parse `Err`; a mismatch on `Record<int, int>` still prints it as `Record<number, number>`.*
 
@@ -19488,6 +19494,18 @@ and is the owner's to confirm.
   `Array<?>`, and full `check` refuses it with TS2322; it reproduces with
   `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
 
+  Extended by record 259 (G755): records with different field sets as the
+  elements of an array literal or the arms of a `match` are undecided too,
+  where `tsc` forms a union of object types with optional `undefined`
+  fields. So `let d = [{ n: I, s: "a", }, { n: I, s: "b", t: 2, }]` with a
+  declared `I: int`, then `mut d.push({ n: 0.5, s: "c", })`, writes `0.5`
+  into a declared `int` unrefused. G755 joins rows that share their fields;
+  this half was left out because deciding the common fields would refuse
+  `q[0].t`, which `tsc` accepts.
+
+  *Reproduced against 0.1.233 (the dev build): record 259's probes `j_d5`
+  and `j_d5m` exit 0 under `check --no-tsc` and under full `check`.*
+
 - **G747. `nullable.none()` given to a `Nullable<T>` slot leaves `T`
   undecided.** `tsc` infers nothing from `null` and binds from the other
   arguments. With `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode`,
@@ -19610,6 +19628,84 @@ and is the owner's to confirm.
   *Reproduced against 0.1.232 (the dev build): the program above is E0218
   with "Add an `else` arm", and `<case else>` in place of `<else>` checks
   clean.*
+
+- **G755. [FIXED] A `match` join of records that differ in a string literal
+  field, or an array of literal-only records that differ in one, gives no
+  type.** `match c { true => { n: I, s: "a", }, false => { n: I, s: "b", } }`
+  and `[{ s: "a", }, { s: "b", }]` at an unannotated `let` were undecided, so
+  G752 and the key rule could not see a field of the binding: `mut o.n = 0.5`
+  into the declared `I: int` passed (`d2b`). `tsc` types them `{ n: number;
+  s: string }` and `{ s: string }[]`. Found by record 258 (F17), probes `d2b`,
+  `al`, `ol`.
+
+  Fixed in 0.1.233 (record 259, D92 amended): at an inferred binding a
+  `match`'s arms and an array literal's elements join records field by field,
+  each row widened as it would be alone; a field keeps the type every row
+  has, joins `int` and `number` to `number`, and is a `string` where the rows
+  hold different written strings. Two named unions, two literals or records
+  a generic call kept, and rows with different fields stay undecided (G744,
+  G753, G746). `d2b` is E0204 at `mut o.n = 0.5`, and `mut o.s = "c"` is
+  accepted.
+
+- **G756. An arithmetic operand of the wrong type passes Glyph's checker,
+  and `tsc` refuses it.** `s - 1`, `s * s` and `s % a` with `s: string`
+  (TS2362, TS2363); `t + t` with `t: bool`, `a + t`, `rc + 1` on a record,
+  `o + 1` on an `Option` and `xs + 1` on an array (TS2365); `u + 1` on an
+  `unknown` (TS18046); and `nl + 1` on a `Nullable<number>` (TS18047) all
+  pass `check --no-tsc`. `tsc` accepts `-s`. Since 0.1.233 the operators
+  type their results (G723); they do not refuse operands. Filed by record
+  259; repro: its `ops` probe, rows 26 to 32, 36, 37, 50, 53, 54 and 57.
+
+  *Reproduced against 0.1.233 (the dev build): `ops` draws none of those
+  rows' operand refusals under `check --no-tsc`, and full `check` stops at
+  Glyph's own 71 diagnostics before `tsc` runs; the same operators in
+  record 259's hand-written `ops.ts` draw TS2362, TS2363, TS2365, TS18046
+  and TS18047.*
+
+- **G757. [FIXED] At an unannotated `let` or a lambda's inferred return, a
+  `match` does not widen each arm as it would be alone.** A block arm stopped
+  the whole `match` being read as written, so `match c { true => { print("x")
+  ⏎ 3 }, false => 4, }` was an `int` and `match c { true => { .. "a" }, false
+  => "b", }` was `"a" | "b"`. A written integer arm beside a declared `int`
+  arm kept `int` at the top, although the same arms inside an object literal
+  give `number`. `mut j = 0.5` and `mut q = "c"` were refused; `tsc` accepts
+  both. Found at the 0.1.233 C2 build and reproduced on 0.1.232; ruled by
+  record 260 (`f2b`, `f2c`, `v8`, `lamb`, `lamc`, `sblk`).
+
+  Fixed in 0.1.233 (record 260, D31 and D92 amended): at those two sites a
+  `match` is read through each arm it ends in, a block arm through its tail,
+  and each arm is widened as it would be alone before the arms join. A
+  `const` keeps its arms, and `pair(i, 2)` keeps D92's `int`. `f2b`, `f2c`,
+  `v8`, `lamb`, `lamc` and `sblk` exit 0 under `check --no-tsc`.
+
+- **G758. [FIXED] An unannotated `const` holding a written integer is not
+  read as written inside an object or array literal or as a `match` arm.**
+  With `const K = 3`, `let o = { n: K, }` then `mut o.n = 0.5` was E0204, and
+  `[K]` then `push(0.5)` was E0211, while `let k = K` is a `number`. The same
+  held through `import lib { K }` and `lib.K`. `tsc` accepts all of them.
+  Found at the 0.1.233 C2 build; ruled by record 260 (`f2a`, `v5`, `v6`,
+  `imp`, `k2`).
+
+  Fixed in 0.1.233 (record 260, D31 amended): an unannotated `const` whose
+  initializer is written (an integer literal, `-N`, an operator over written
+  operands, a `match` of them, or a name for another such `const`, followed
+  into a sibling module) is written wherever it is read. A `const` holding a
+  declared `int` keeps it inside a literal. Remaining: `let k = K2` with
+  `const K2 = I` widens, although `[K2]` keeps `int`. That is lenient, not a
+  refusal, and it is not scheduled.
+
+- **G759. E0304 names an inline record field by its parent only.** With
+  `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
+  `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
+  `json.parse<Doc>(t)` are E0304 "field `meta` has type `an object`, which
+  has no runtime check". With the field record named (`type Meta = { b:
+  Box<Hole>, }`) the same check says "field `meta.b` has type `Box<Hole>`".
+  The inline form drops the path below `meta` and the type that has no
+  check, which is what the reader needs to split the wire type. Found by the
+  0.1.233 stale-gap agents, the same since 0.1.227.
+
+  *Reproduced against 0.1.232 (the published package) and 0.1.233 (the dev
+  build): both print the two messages above.*
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first
@@ -20114,7 +20210,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.232 (the release build): `let h: fn() -> number = fn() { io.println("x") }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => void' is not assignable to type '() => number'".*
 
-- **G723. An arithmetic or `+` result is untyped, so `let s: string = x * 2`
+- **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:
   string = n`, and `let m = x + 1` then `let t: string = m`, pass `check
   --no-tsc`; full `check` refuses both (TS2322 "Type 'number' is not
@@ -20135,6 +20231,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.226 (the release build): `arith` exits 0 under `check --no-tsc` (one E0107 unused-variable warning only) and 1 under full `check`, with two TS2322 "Type 'number' is not assignable to type 'string'." at the `let s: string = n` and `let t: string = m` lines.*
 
   *Reproduced against 0.1.232 (the release build) by a fresh `arith` probe: `let n = x * 2` then `let s: string = n`, and `let m = x + 1` then `let t: string = m`, exit 0 under `check --no-tsc` (no diagnostics) and 1 under full `check`, with two TS2322 "Type 'number' is not assignable to type 'string'." at the `let s: string = n` and `let t: string = m` lines.*
+
+  Fixed in 0.1.233 (record 259; D31, D99 and D54 amended): every
+  arithmetic, bitwise and shift operator's result has a type. `+` with a
+  string operand is a `string`; two `int`s give an `int` (a `number` under
+  `/`), two numbers a `number`, two bigints a `bigint`; `-`, `*`, `/`, `%`
+  and the bitwise operators give a `number` where some operand cannot be a
+  `bigint`, and stay undecided where every operand may be one. An operator
+  over written operands widens to `number` wherever a written literal does
+  and is not a literal under a primitive bound. `arith` is E0204 twice
+  under `check --no-tsc`, and the lambda in `lam` is refused naming
+  `Array<string>` and `Array<number>`. An equality on a typed result now
+  emits `===`, which `tsc` judges (TS2367 for disjoint types under full
+  `check`). The ill-typed operands `tsc` refuses are G756.
 
 - **G680. [FIXED] A plain value given to a `Nullable<T>` slot binds nothing.** With
   `fn g<T>(p0: Nullable<T>, p1: T) -> T`, `g(await af(), M)` (with `af()` a

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-20. -->
 
 22 · Before you edit
 
@@ -56,25 +56,28 @@ result, trimmed to the three sites
     },
     {
       "entity": "reader::sizer",
-      "verdict": "NOT_INDEXED",
-      "diagnostic": null,
-      "because": "this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"
+      "verdict": "WILL_FAIL",
+      "diagnostic": "E0204",
+      "because": "the checker compared this value against
+        `fn(string) -> number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`",
+      "slot": { "type": "fn(string) -> number", "kind": "const_annotation", ... },
+      "parameters": [
+        { "index": 1, "slot_passes": "string", "parameter": "s: string", "verdict": "WILL_FAIL", ... }
+      ]
     }
   ]
 }
 ```
 
-Same edit, three sites, three verdicts, and the `because` on each is the sentence the compiler produces.
+Same edit, three sites, and the `because` on each is the sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a `fn` annotation is E0204.
 
 **Details the compiler test this mirrors **
 
-This mirrors the compiler's own test for the change (`a_signature_type_change_gets_one_verdict_per_kind_of_site` in `glyph-cli/tests/agent_loop.rs`): the test makes the edit afterward and checks that E0211 lands exactly where `WILL_FAIL` said it would and that the compiler stays silent at the `UNDETERMINED` one. The `NOT_INDEXED` value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.
+This mirrors the compiler's own test for the change (`a_signature_type_change_gets_one_verdict_per_kind_of_site` in `glyph-cli/tests/agent_loop.rs`): the test makes the edit afterward and checks that E0211 lands exactly where `WILL_FAIL` said it would and that the compiler stays silent at the `UNDETERMINED` one. The value read is decided at the slot the checker compared it in, here the `const` annotation, and the edit lands E0204 there. A value read the checker compared against nothing (`let e = label`, `Some(label)`, `xs.map(label)`) is `UNDETERMINED` and says why in `slot_absent`. Under `change_arity`, send `arity` with the parameter count after the edit: adding a parameter past what the slot passes is refused there, and removing one is `ABSORBS`.
 
 ## Why it matters
 
@@ -275,10 +278,10 @@ gate is what reports it (G547)."
 
   **Details**
 
-  `UNDETERMINED` and `NOT_INDEXED` are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is `UNDETERMINED` (it looked and couldn't decide); a function read as a value instead of called is `NOT_INDEXED` (the question was never askable there).
+  `UNDETERMINED` and `NOT_INDEXED` are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is `UNDETERMINED` (it looked and couldn't decide); an element of a component with no parameter under `change_arity` is `NOT_INDEXED`, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).
 
 - `change_behavior` cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under `not_indexed`, and a caller reached only that way is left out of the list.
 - The editor's rename does not reach tests yet, so it leaves an `@example` spelling the old name (G546). A field access or a `match` inside a test is not listed; those searches name the case under `not_indexed` (G547).
 - `ABSORBS` is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.
 
-Code examples on this page are checked against Glyph 0.1.233 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.233 on every build. Last changed 20 Dec 2026.

@@ -75,31 +75,38 @@ head: |
     },
     {
       "entity": "reader::sizer",
-      "verdict": "NOT_INDEXED",
-      "diagnostic": null,
-      "because": "this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"
+      "verdict": "WILL_FAIL",
+      "diagnostic": "E0204",
+      "because": "the checker compared this value against
+        `fn(string) -> number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`",
+      "slot": { "type": "fn(string) -> number", "kind": "const_annotation", ... },
+      "parameters": [
+        { "index": 1, "slot_passes": "string", "parameter": "s: string", "verdict": "WILL_FAIL", ... }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the
-sentence the compiler produces.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Same edit, three sites, and the <code>because</code> on each is the
+sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a <code>fn</code> annotation is E0204.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">the compiler test this mirrors</span></summary><div class="body">
           <p>
             This mirrors the compiler's
             own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>
             in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and
             checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the
-            compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code>
-            value read gets E0204 from the checker since 0.1.185, which compares a function value with
-            the type it is stored as; impact does not follow the value there yet.
+            compiler stays silent at the <code>UNDETERMINED</code> one. The value read is decided at the
+            slot the checker compared it in, here the <code>const</code> annotation, and the edit
+            lands E0204 there. A value read the checker compared against nothing (<code>let e = label</code>,
+            <code>Some(label)</code>, <code>xs.map(label)</code>) is <code>UNDETERMINED</code> and says why in
+            <code>slot_absent</code>. Under <code>change_arity</code>, send <code>arity</code> with the parameter
+            count after the edit: adding a parameter past what the slot passes is refused there, and removing one is
+            <code>ABSORBS</code>.
           </p>
         </div></details>
       </figure>
@@ -373,7 +380,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).</p>
+                <p><code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); an element of a component with no parameter under <code>change_arity</code> is <code>NOT_INDEXED</code>, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under <code>not_indexed</code>, and a caller reached only that way is left out of the list.</span></span></li>

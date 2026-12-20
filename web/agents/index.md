@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-20. -->
 
 For agents and tool builders
 
@@ -124,7 +124,7 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
 
 ### [Is there already a function that does what I need?](https://glyphlang.io/answers/ask-the-compiler/#is-there-already-a-function-for-this)
 
-3. `glyph_signatures` searches by type, not by meaning. Asking for `fn(string) -> bool` finds 13 exact matches, and two of them show why the names still matter: `sql::is_digit` tests one character and `table::is_digits` a whole string. Methods of `string`, `Array` and `number` are not searched.
+3. `glyph_signatures` searches by type, not by meaning. Asking for `fn(string) -> bool` finds 13 exact matches, and two of them show why the names still matter: `sql::is_digit` tests one character and `table::is_digits` a whole string. Built-in methods are searched too, named like `string#trim`; the one string method of this shape, `isWellFormed`, is left out because the `es2022` library a build compiles against doesn't have it.
 
   $ glyph query signatures --path table.glyph --type 'fn(string) -> bool'
 

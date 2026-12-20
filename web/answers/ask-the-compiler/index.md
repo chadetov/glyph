@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-20. -->
 
 23 · Ask the compiler
 
@@ -120,7 +120,7 @@ glyph query signatures --path src/main.glyph --type 'fn(string) -> string' --lim
 
 ```
 {
-  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "totals": { "EXACT": 20, "ASSIGNABLE": 3, "UNDETERMINED": 0 },
   "truncated": true,
   "matches": [
     { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
@@ -142,9 +142,11 @@ EXACT ASSIGNABLE UNDETERMINED
 
 **Details the three tiers, and what is not searched **
 
-It searches every top-level `fn` in the project, `pub` or not, every `const` declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. `EXACT` is the same type. `ASSIGNABLE` means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as `{"T": "string"}`. `UNDETERMINED` means nothing was refused and the checker has no rule for one of the pairings, which `because` names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.
+It searches every top-level `fn` in the project, `pub` or not, every `const` declared with a function type, every stdlib function whose signature the checker holds in full, and the typed methods of `string`, `Array`, `number`, `bool` and `bigint`. There is no score. `EXACT` is the same type. `ASSIGNABLE` means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as `{"T": "string"}`. `UNDETERMINED` means nothing was refused and the checker has no rule for one of the pairings, which `because` names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.
 
-The answer counts what it didn't compare under `not_searched`: the methods of `string`, `Array` and `number`, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make `UNDETERMINED` noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.
+A method is listed as `string#trim`, with the call it stands for (`a0.trim()`), and matched receiver first: the query's first parameter is the receiver. The `#` keeps it apart from `std/string::trim`, a separate function listed beside it. An `Array` method is never `EXACT`, since it is generic in the element. Methods that change their receiver, can return nothing, are deprecated, or are newer than the `es2022` library a Glyph build compiles against (`toSorted`, `isWellFormed`) are left out and counted under `excluded`, because the compiler or `tsc` would refuse the call.
+
+The answer counts what it didn't compare under `not_searched`: methods with no single typed signature or a callback among their parameters, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name.
 
 ## The other direction: what does this depend on, and what does that module give me
 
@@ -200,7 +202,7 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 ### Where it stops
 
 - No tool here writes: no rename, no applied edit.
-- `glyph_signatures` counts built-in methods such as `s.trim()` without comparing them. G561
+- `glyph_signatures` does not compare methods that take a callback (`map`, `filter`) or have several overloads (`split`); it counts them under `not_searched`. G765
 - The write side is `glyph fix`, and it repairs three things
 
   **Details**
@@ -219,4 +221,4 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
   `glyph_diagnostics` skips three checks `glyph check` makes: `tsc`, the `E0104` check for an import naming no module, which needs the build's view of `node_modules`, and `E0400` for a failing `@example`, which needs the emitted project run. It names all three in `not_run`.
 
-Code examples on this page are checked against Glyph 0.1.233 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.233 on every build. Last changed 20 Dec 2026.

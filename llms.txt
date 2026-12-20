@@ -91,6 +91,10 @@ MCP over stdio and exposes twelve tools over the project:
   (`add_variant`, `remove_variant`, `rename`, `change_arity`,
   `change_signature_type`, `remove`, `change_behavior`), per site, with the
   diagnostic each will raise. Call it before changing a declaration, not after.
+  A function read as a value is decided where the checker compared it (the
+  `let` annotation, the argument, the field it lands in), and `change_arity`
+  takes an optional `arity`, the parameter count after the edit, so that site
+  can say whether the edit is refused there or absorbed.
   A name used in an `@example` or a `@doc` `glyph @run` fence is a site too:
   its entry carries `context` (`example` or `doc_run`, null for a site in the
   program) and names the declaration the annotation sits above.
@@ -120,8 +124,12 @@ MCP over stdio and exposes twelve tools over the project:
   entry carries the identity, whether it is exported, its kind and its
   signature.
 - `glyph_signatures` — search by type instead of name: every project `fn`,
-  function-typed `const` and fully typed stdlib export that fits a function
-  type such as `fn(string) -> string`, in three tiers with no score. `EXACT` is
+  function-typed `const`, fully typed stdlib export and typed built-in method
+  that fits a function type such as `fn(string) -> string`, in three tiers
+  with no score. A method is named `string#trim` (never `string.trim`, which
+  is the stdlib function `std/string::trim`) and matched receiver first: the
+  query's first parameter is the receiver. A method newer than the `es2022`
+  library the build targets is left out, since `tsc` refuses it there. `EXACT` is
   the same type; `ASSIGNABLE` means a call with arguments of the query's
   parameter types type-checks and its result fits the query's return;
   `UNDETERMINED` means nothing was refused and the checker has no rule for one

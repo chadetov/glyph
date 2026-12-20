@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-625 entries, 446 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-149 are open. G144, the D28 boundary cast that never reached the returns a
+631 entries, 449 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+152 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18764,7 +18764,7 @@ and is the owner's to confirm.
   help names the two functions in place of "Glyph has no conversion between
   the two".
 
-- **G531. `glyph_impact` does not decide a function read as a value.** Since
+- **G531. [FIXED] `glyph_impact` does not decide a function read as a value.** Closed in 0.1.234 (record 263): the checker records each slot it compared a function value in (`TypeMap::fn_value_slots`, written where `fn_mismatch` runs), and impact decides the read there, with `slot`, `parameters` under `change_signature_type` and an optional `change.arity` (`--arity`) under `change_arity`; `api::sizer` is `WILL_FAIL` E0204 at `arity: 2`, `ABSORBS` at `arity: 0`, and names both outcomes with no `arity`. A read the checker compared in no slot is `UNDETERMINED` with `slot_absent`, never `NOT_INDEXED`. The original entry follows. Since
   0.1.185 the checker compares a function value against the type its use
   context expects (G491), so adding a parameter to `width` or changing its
   parameter type breaks `pub const sizer: fn(number) -> number = width` with
@@ -19770,6 +19770,73 @@ and is the owner's to confirm.
   *Reproduced against 0.1.233 (the dev build): the three call forms above exit
   1 under `check --no-tsc` with E0204 on the `0.5` write; the two array forms
   exit 0.*
+
+- **G763. A function value inside `Some(...)` where `Option<fn(...)>` is
+  declared is not compared.** `let h: Option<fn(number) -> number> =
+  Some(width)` with `width(n: string)` passes `check --no-tsc`, and full
+  `check` reports TS2322. Impact reports such a read `UNDETERMINED` with
+  `slot_absent` naming the constructor (G531). Filed by record 263.
+
+  *Reproduced against 0.1.233 (the published package, probe `opt`):
+  `check --no-tsc` exits 0; full `check` reports TS2322.*
+
+- **G764. A named function passed to a built-in `Array` method's callback slot
+  is compared by kind only.** `xs.map(width)` with `width(n: number, m:
+  string)` passes `check --no-tsc`, and full `check` reports TS2345, where
+  `array.map(xs, width)` is E0211. Impact reports such a read `UNDETERMINED`
+  with `slot_absent` naming the callback (G531). Filed by record 263.
+
+  *Reproduced against 0.1.233 (the published package, probe `cb`):
+  `check --no-tsc` exits 0; full `check` reports TS2345.*
+
+- **G765. Signature search does not compare a built-in method with a callback,
+  overloads or an untyped position.** `map`, `filter`, `every`, `split` and
+  the other 42 methods whose row the generator leaves untyped or holds a
+  position as unknown are counted under `not_searched` (15 and 27) and never
+  matched, so `fn(Array<string>, fn(string) -> bool) -> Array<string>` does not
+  list `Array#filter`. Each needs its row typed first. Filed by the 0.1.234
+  build (record 263, section 9).
+
+  *Reproduced against 0.1.234 (the dev build): `glyph query signatures --type
+  'fn(string) -> string'` counts 15 and 27 methods under the two
+  `not_searched` method classes.*
+
+- **G766. A query whose first parameter is an opaque stdlib type lists every
+  typed method as `UNDETERMINED`.** `glyph query signatures --type
+  'fn(timers.Timer) -> string'` lists 37 methods (`string#trim`,
+  `Array#join`, ...), each `UNDETERMINED` naming the receiver, because the
+  checker's member-read receiver resolution cannot read `timers.Timer` to the
+  end, and record 263 makes an unread receiver undecided. The type is an
+  object (D49 as amended for G563), so no method of the five receivers is one
+  `tsc` would accept on it. Refusing it as a receiver would read
+  `OPAQUE_STDLIB_TYPES` outside the two scalar arms record 263 names, so it is
+  a decision, not a fix. Filed by the 0.1.234 build.
+
+  *Reproduced against 0.1.234 (the dev build): 50 `UNDETERMINED` matches, 37
+  of them methods.*
+
+- **G767. A function value passed as a `sort` or `toSorted` comparator is
+  compared in full and decided by nothing.** The checker compares a comparator
+  value's arity, parameters and return (G505), so giving `cmp` a third
+  parameter is E0211 at `xs.toSorted(cmp)`, but that comparison writes no
+  slot to `fn_value_slots`, so impact reports the read `UNDETERMINED` with the
+  `slot_absent` reason for a callback compared by kind alone (G764), which is
+  wrong for these two methods. The verdict claims nothing false; the reason
+  does. Filed by the 0.1.234 build.
+
+  *Reproduced against 0.1.234 (the dev build): `glyph query impact --entity
+  main::cmp --change change_arity --arity 3` answers `UNDETERMINED` at the
+  `toSorted` read; making the edit raises E0211 there.*
+
+- **G768. A method match's `read_as` drops the optional markers.** For
+  `fn(string) -> string`, `string#slice` carries `signature` `fn(string,
+  number?, number?) -> string` and `read_as` `fn(string, number, number) ->
+  string`, because the checker's display of a function type does not print
+  optionality, which no Glyph function type has had before. `read_as` reads
+  as two required parameters the call does not pass. Polish. Filed by the
+  0.1.234 build.
+
+  *Reproduced against 0.1.234 (the dev build).*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
@@ -21246,7 +21313,7 @@ and is the owner's to confirm.
   build to fail and nothing to print. An emitter change that lets an
   index-spelled write run again fails both.
 
-- **G561. Signature search does not compare built-in methods.** `glyph query
+- **G561. [FIXED] Signature search does not compare built-in methods.** Closed in 0.1.234 (record 263): the typed methods of `string`, `Array`, `number`, `bool` and `bigint` are candidates, named `string#trim` and matched receiver first through the checker's member-read receiver resolution and its method-call rules; mutating, absent, deprecated and newer-than-`es2022` methods are excluded with their counts, and untyped ones counted as not searched. `fn(string) -> string` lists `string#trim` beside `std/string::trim`. The original entry follows. `glyph query
   signatures --type 'fn(string) -> string'` lists project functions and stdlib
   exports and never `s.trim()` or `s.toUpperCase()`, though a method of
   `string`, `Array` or `number` is often the helper an agent should reuse. The
@@ -21303,7 +21370,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.231 (the release build): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
 
-- **G563. A modeled stdlib type where a primitive is declared passes.** With
+- **G563. [FIXED] A modeled stdlib type where a primitive is declared passes.** Closed in 0.1.234 (record 263): `OPAQUE_STDLIB_TYPES` names the nine stdlib types the checker names without modeling, and both scalar arms of the relation refuse them against a `string`, `number`, `bigint` or `bool`, both ways; `let s: string = t` is E0204 under `check --no-tsc`, `glyph_assignable` answers `WILL_FAIL`, and `std/timers::unref` leaves the `fn(string) -> string` answer. The primitive half of G564 closed with it. The original entry follows. With
   `t: timers.Timer`, `let s: string = t` passes `check --no-tsc`; full `check`
   reports `TS2322 Type 'Timer' is not assignable to type 'string'`. A stdlib
   type the checker models by name (`timers.Timer`, `fs.LineReader`) is not
@@ -21328,8 +21395,12 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.231 (the release build): `let s: string = t` with `t: timers.Timer` passes `check --no-tsc` (exit 0); full `check` reports TS2322 (`Type 'Timer' is not assignable to type 'string'`); `glyph query signatures --type 'fn(string) -> string'` lists `std/timers::unref` as `UNDETERMINED`.*
 
-- **G564. A record, a container or a primitive where a function type or a
-  modeled stdlib type is declared passes.** The reverse of G562 and G563.
+- **G564. A record or a container where a function type is declared, and a
+  record where an opaque stdlib type is declared, pass.** The primitive half
+  closed in 0.1.234 with G563: `takes_timer(s)` on a `string` is E0211 now.
+  What remains is a record or a container against a function type, and a
+  record against an opaque stdlib type, which is not uniform to `tsc`
+  (`time.Duration` is structural there). The original entry follows. The reverse of G562 and G563.
   With `takes_fn(g: fn(string) -> string)` and `takes_timer(t: timers.Timer)`,
   the calls `takes_fn(xs)` on an `Array<string>`, `takes_fn(d)` on a declared
   record, `takes_fn(o)` on an `Option<string>`, `takes_timer(s)` on a `string`

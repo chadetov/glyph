@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我的智能体能先向编译器询问某个符号吗？","item":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#article","headline":"我的智能体能先向编译器询问某个符号吗？","description":"glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。","url":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我的智能体能先向编译器询问某个符号吗？","item":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#article","headline":"我的智能体能先向编译器询问某个符号吗？","description":"glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。","url":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/","inLanguage":"zh-Hans","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="主导航">
         <div class="nav-brand">
           <a href="/zh-cn/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="版本说明">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="版本说明">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -625,7 +624,7 @@
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">20</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">3</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">0</span> },
   <span class="pk">"truncated"</span>: <span class="k">true</span>,
   <span class="pk">"matches"</span>: [
     { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
@@ -645,10 +644,13 @@
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">三个层级，以及不搜索的内容</span></summary><div class="body">
         <p>
-          它搜索项目中所有顶层 <code>fn</code>（不论是否 <code>pub</code>）、所有以函数类型声明的 <code>const</code>，以及检查器完整掌握其签名的所有标准库函数。没有评分。<code>EXACT</code> 表示类型相同。<code>ASSIGNABLE</code> 表示用查询参数类型的实参去调用时，按检查器自己的调用规则能通过类型检查，并且结果符合查询的返回类型；泛型候选会带着它得到的绑定落在这一档，例如 <code>{"T": "string"}</code>。<code>UNDETERMINED</code> 表示没有任何东西被拒绝，但检查器对其中某一组配对没有规则，具体是哪一组由 <code>because</code> 给出。参数比查询少的候选不算匹配：忽略输入的辅助函数不是你要找的那个。
+          它搜索项目中所有顶层 <code>fn</code>（不论是否 <code>pub</code>）、所有以函数类型声明的 <code>const</code>、检查器完整掌握其签名的所有标准库函数，以及 <code>string</code>、<code>Array</code>、<code>number</code>、<code>bool</code> 和 <code>bigint</code> 的带类型方法。没有评分。<code>EXACT</code> 表示类型相同。<code>ASSIGNABLE</code> 表示用查询参数类型的实参去调用时，按检查器自己的调用规则能通过类型检查，并且结果符合查询的返回类型；泛型候选会带着它得到的绑定落在这一档，例如 <code>{"T": "string"}</code>。<code>UNDETERMINED</code> 表示没有任何东西被拒绝，但检查器对其中某一组配对没有规则，具体是哪一组由 <code>because</code> 给出。参数比查询少的候选不算匹配：忽略输入的辅助函数不是你要找的那个。
         </p>
         <p>
-          答案把没有比较的内容计在 <code>not_searched</code> 下：<code>string</code>、<code>Array</code> 和 <code>number</code> 的方法，npm 值，局部 lambda，没有完整签名的标准库导出，以及无法解析的文件（按名字列出）。目前有两点让 <code>UNDETERMINED</code> 比应有的更多。函数值的参数还不做比较，所以带回调参数的查询会列出所有作用于数组的标准库函数；另外，类型参数上的约束在调用实例化它的地方不做检查。
+          方法列为 <code>string#trim</code>，并附上它代表的调用（<code>a0.trim()</code>）。匹配时先看接收者：查询的第一个参数就是接收者。<code>#</code> 把它和旁边列出的另一个函数 <code>std/string::trim</code> 区分开。<code>Array</code> 的方法对元素类型是泛型的，所以永远不会是 <code>EXACT</code>。会修改接收者的方法、可能不返回值的方法、已弃用的方法，以及比 Glyph 构建所依据的 <code>es2022</code> 库更新的方法（<code>toSorted</code>、<code>isWellFormed</code>）都被排除，计在 <code>excluded</code> 下。编译器或 <code>tsc</code> 会拒绝这样的调用。
+        </p>
+        <p>
+          答案把没有比较的内容计在 <code>not_searched</code> 下：没有唯一带类型签名或参数中含回调的方法，npm 值，局部 lambda，没有完整签名的标准库导出，以及无法解析的文件（按名字列出）。
         </p>
       </div></details>
 
@@ -713,7 +715,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 它的边界</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这里的工具都不写入：不能重命名，也不能应用编辑。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> 会统计 <code>s.trim()</code> 这样的内置方法的数量，但不比较它们。</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> 不比较接受回调的方法（<code>map</code>、<code>filter</code>）或有多个重载的方法（<code>split</code>）。它把这些方法计在 <code>not_searched</code> 下。</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">写入功能是 <code>glyph fix</code>，它只修复三类问题</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
                 <p>写入功能是命令行上的 <code>glyph fix</code>，它修复三类问题：未使用的导入；检查器恰好只有一个建议的分支头；以及与恰好一个已声明字段只差一个字符的字段名。</p>
@@ -732,7 +734,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.233 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.234 检查。最后修改：<time datetime="2026-12-20">2026年12月20日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/impact/">
           <span class="dir">&larr; 上一篇</span>

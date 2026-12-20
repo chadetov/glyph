@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="メイン">
         <div class="nav-brand">
           <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -416,7 +416,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/agents/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -572,7 +571,7 @@ uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_t
         <li>
           <h3 class="fq-q"><a href="/ja/answers/ask-the-compiler/#is-there-already-a-function-for-this">必要なことをする関数はもうありますか？</a></h3>
           <p class="fq-a">
-            <code>glyph_signatures</code> は意味ではなく型で探します。<code>fn(string) -&gt; bool</code> を指定すると完全一致が 13 個見つかり、そのうち 2 つを見ると名前がまだ大事な理由がわかります。<code>sql::is_digit</code> は 1 文字を、<code>table::is_digits</code> は文字列全体を調べます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッドは検索対象外です。
+            <code>glyph_signatures</code> は意味ではなく型で探します。<code>fn(string) -&gt; bool</code> を指定すると完全一致が 13 個見つかり、そのうち 2 つを見ると名前がまだ大事な理由がわかります。<code>sql::is_digit</code> は 1 文字を、<code>table::is_digits</code> は文字列全体を調べます。組み込みメソッドも検索対象で、<code>string#trim</code> のような名前で出ます。この形の string メソッドのうち <code>isWellFormed</code> だけは除外されます。ビルドがコンパイルに使う <code>es2022</code> ライブラリにないためです。
           </p>
           <div class="code">
             <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
@@ -580,9 +579,9 @@ uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_t
 EXACT         sql::is_digit          importable_from_scope: false
 EXACT         table::is_digits       importable_from_scope: true
 EXACT         std/fs::exists         importable_from_scope: true
-UNDETERMINED  std/nullable::is_null  importable_from_scope: true
-<span class="cm">... 10 more</span>
-totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+ASSIGNABLE    std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 9 more</span>
+totals: {"ASSIGNABLE": 1, "EXACT": 13, "UNDETERMINED": 0}</pre>
           </div>
         </li>
         <li>

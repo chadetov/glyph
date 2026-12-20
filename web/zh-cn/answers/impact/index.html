@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编译器能告诉我改动会破坏什么吗？","item":"https://glyphlang.io/zh-cn/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/impact/#article","headline":"编译器能告诉我改动会破坏什么吗？","description":"glyph_impact 接受你将要修改的声明和这次编辑，在你动文件之前，为每个位置给出一个结论和原因。","url":"https://glyphlang.io/zh-cn/answers/impact/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编译器能告诉我改动会破坏什么吗？","item":"https://glyphlang.io/zh-cn/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/impact/#article","headline":"编译器能告诉我改动会破坏什么吗？","description":"glyph_impact 接受你将要修改的声明和这次编辑，在你动文件之前，为每个位置给出一个结论和原因。","url":"https://glyphlang.io/zh-cn/answers/impact/","inLanguage":"zh-Hans","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="主导航">
         <div class="nav-brand">
           <a href="/zh-cn/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="版本说明">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="版本说明">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/impact/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -546,24 +545,27 @@
     },
     {
       <span class="pk">"entity"</span>: <span class="s">"reader::sizer"</span>,
-      <span class="pk">"verdict"</span>: <span class="s">"NOT_INDEXED"</span>,
-      <span class="pk">"diagnostic"</span>: <span class="k">null</span>,
-      <span class="pk">"because"</span>: <span class="s">"this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"</span>
+      <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>,
+      <span class="pk">"diagnostic"</span>: <span class="s">"E0204"</span>,
+      <span class="pk">"because"</span>: <span class="s">"the checker compared this value against
+        `fn(string) -&gt; number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`"</span>,
+      <span class="pk">"slot"</span>: { <span class="pk">"type"</span>: <span class="s">"fn(string) -&gt; number"</span>, <span class="pk">"kind"</span>: <span class="s">"const_annotation"</span>, <span class="c">...</span> },
+      <span class="pk">"parameters"</span>: [
+        { <span class="pk">"index"</span>: <span class="n">1</span>, <span class="pk">"slot_passes"</span>: <span class="s">"string"</span>, <span class="pk">"parameter"</span>: <span class="s">"s: string"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="c">...</span> }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器生成的那句话。</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，每个位置上的 <code>because</code> 就是编译器生成的那句话。两个失败的位置给出不同的错误码：调用参数是 E0211，存放在 <code>fn</code> 类型注解下的值是 E0204。</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">与之对应的编译器测试</span></summary><div class="body">
           <p>
-            这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。从 0.1.185 起，标为 <code>NOT_INDEXED</code> 的值读取会得到检查器的 E0204，检查器会把函数值与它被存入的类型比较；impact 目前还不会把这个值追踪到那里。
+            这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。值读取在检查器比较它的位置上判定，这里是 <code>const</code> 的类型注解，这次编辑会在那里产生 E0204。检查器没有拿去和任何东西比较的值读取（<code>let e = label</code>、<code>Some(label)</code>、<code>xs.map(label)</code>）是 <code>UNDETERMINED</code>，原因写在 <code>slot_absent</code> 中。使用 <code>change_arity</code> 时，用 <code>arity</code> 传入编辑后的参数个数。新增参数超出该位置传入的数量时，会在那里被拒绝。删除参数则是 <code>ABSORBS</code>。
           </p>
         </div></details>
       </figure>
@@ -780,7 +782,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断：检查器没有类型的参数，或者与一个没有规则读取的字段配对的记录，是 <code>UNDETERMINED</code>（检查过但无法判定）；被当作值读取而不是被调用的函数是 <code>NOT_INDEXED</code>（在那里根本无法提出这个问题）。</p>
+                <p><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断：检查器没有类型的参数，或者与一个没有规则读取的字段配对的记录，是 <code>UNDETERMINED</code>（检查过但无法判定）；在 <code>change_arity</code> 下，没有参数的组件的元素是 <code>NOT_INDEXED</code>，因为它得到什么取决于这次编辑新增的 props 记录，而这次修改没有指明该记录（在那里根本无法提出这个问题）。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> 看不到通过保存在 record 字段里的函数、函数类型参数或接口方法进行的调用，也看不到 npm 代码的回调。每次搜索都在 <code>not_indexed</code> 下列出这些情况，只能这样到达的调用者不会出现在列表里。</span></span></li>
@@ -789,7 +791,7 @@ gate is what reports it (G547)."</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.233 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.234 检查。最后修改：<time datetime="2026-12-20">2026年12月20日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/binary/">
           <span class="dir">&larr; 上一篇</span>

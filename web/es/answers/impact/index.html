@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede el compilador decirme qué va a romper un cambio?","item":"https://glyphlang.io/es/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/impact/#article","headline":"¿Puede el compilador decirme qué va a romper un cambio?","description":"glyph_impact recibe la declaración que vas a cambiar y la edición, y responde con un veredicto y un motivo para cada sitio, antes de que toques el archivo.","url":"https://glyphlang.io/es/answers/impact/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede el compilador decirme qué va a romper un cambio?","item":"https://glyphlang.io/es/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/impact/#article","headline":"¿Puede el compilador decirme qué va a romper un cambio?","description":"glyph_impact recibe la declaración que vas a cambiar y la edición, y responde con un veredicto y un motivo para cada sitio, antes de que toques el archivo.","url":"https://glyphlang.io/es/answers/impact/","inLanguage":"es","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Principal">
         <div class="nav-brand">
           <a href="/es/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -420,7 +420,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/answers/impact/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -542,24 +541,27 @@
     },
     {
       <span class="pk">"entity"</span>: <span class="s">"reader::sizer"</span>,
-      <span class="pk">"verdict"</span>: <span class="s">"NOT_INDEXED"</span>,
-      <span class="pk">"diagnostic"</span>: <span class="k">null</span>,
-      <span class="pk">"because"</span>: <span class="s">"this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"</span>
+      <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>,
+      <span class="pk">"diagnostic"</span>: <span class="s">"E0204"</span>,
+      <span class="pk">"because"</span>: <span class="s">"the checker compared this value against
+        `fn(string) -&gt; number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`"</span>,
+      <span class="pk">"slot"</span>: { <span class="pk">"type"</span>: <span class="s">"fn(string) -&gt; number"</span>, <span class="pk">"kind"</span>: <span class="s">"const_annotation"</span>, <span class="c">...</span> },
+      <span class="pk">"parameters"</span>: [
+        { <span class="pk">"index"</span>: <span class="n">1</span>, <span class="pk">"slot_passes"</span>: <span class="s">"string"</span>, <span class="pk">"parameter"</span>: <span class="s">"s: string"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="c">...</span> }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>La misma edición, tres sitios, y el <code>because</code> de cada uno es la frase que produce el compilador. Los dos sitios que fallan dan códigos distintos: un argumento de llamada es E0211 y un valor guardado bajo una anotación <code>fn</code> es E0204.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">el test del compilador que esto refleja</span></summary><div class="body">
           <p>
-            Esto refleja el propio test del compilador para el cambio (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> en <code>glyph-cli/tests/agent_loop.rs</code>): el test hace la edición después y comprueba que E0211 aparece exactamente donde dijo <code>WILL_FAIL</code> y que el compilador no dice nada en el sitio <code>UNDETERMINED</code>. La lectura del valor marcada <code>NOT_INDEXED</code> recibe E0204 del checker desde la 0.1.185, que compara un valor de función con el tipo en el que se guarda; impact todavía no sigue el valor hasta ahí.
+            Esto refleja el propio test del compilador para el cambio (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> en <code>glyph-cli/tests/agent_loop.rs</code>): el test hace la edición después y comprueba que E0211 aparece exactamente donde dijo <code>WILL_FAIL</code> y que el compilador no dice nada en el sitio <code>UNDETERMINED</code>. La lectura del valor se decide en el sitio donde el checker la comparó, aquí la anotación del <code>const</code>, y la edición produce E0204 ahí. Una lectura de valor que el checker no comparó con nada (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) es <code>UNDETERMINED</code> y explica por qué en <code>slot_absent</code>. Con <code>change_arity</code>, envía <code>arity</code> con el número de parámetros después de la edición. Añadir un parámetro más allá de lo que pasa ese sitio se rechaza ahí. Quitar uno es <code>ABSORBS</code>.
           </p>
         </div></details>
       </figure>
@@ -776,7 +778,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p><code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas: un argumento para el que el checker no tiene tipo, o un emparejamiento de record con un campo que ninguna regla lee, es <code>UNDETERMINED</code> (miró y no pudo decidir); una función leída como valor en lugar de llamada es <code>NOT_INDEXED</code> (la pregunta nunca se pudo hacer ahí).</p>
+                <p><code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas: un argumento para el que el checker no tiene tipo, o un emparejamiento de record con un campo que ninguna regla lee, es <code>UNDETERMINED</code> (miró y no pudo decidir); un elemento de un componente sin parámetro bajo <code>change_arity</code> es <code>NOT_INDEXED</code>, porque lo que recibe depende del record de props que añade la edición, y el cambio no lo nombra (la pregunta nunca se pudo hacer ahí).</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> no ve una llamada hecha a través de una función guardada en un campo de record, un parámetro de tipo función o un método de interfaz, ni un callback desde código npm. Cada búsqueda los nombra en <code>not_indexed</code>, y un llamador al que solo se llega así queda fuera de la lista.</span></span></li>
@@ -785,7 +787,7 @@ gate is what reports it (G547)."</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.233 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.234 en cada build. Último cambio: <time datetime="2026-12-20">20 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/binary/">
           <span class="dir">&larr; Anterior</span>

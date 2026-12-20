@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","item":"https://glyphlang.io/es/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#article","headline":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","description":"glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.","url":"https://glyphlang.io/es/answers/ask-the-compiler/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","item":"https://glyphlang.io/es/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#article","headline":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","description":"glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.","url":"https://glyphlang.io/es/answers/ask-the-compiler/","inLanguage":"es","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Principal">
         <div class="nav-brand">
           <a href="/es/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -420,7 +420,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -621,7 +620,7 @@
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">20</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">3</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">0</span> },
   <span class="pk">"truncated"</span>: <span class="k">true</span>,
   <span class="pk">"matches"</span>: [
     { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
@@ -641,10 +640,13 @@
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">los tres niveles, y lo que no se busca</span></summary><div class="body">
         <p>
-          Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función y en cada función de la librería estándar cuya firma el checker conoce completa. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{"T": "string"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas.
+          Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función, en cada función de la librería estándar cuya firma el checker conoce completa y en los métodos tipados de <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> y <code>bigint</code>. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{"T": "string"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas.
         </p>
         <p>
-          La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos de <code>string</code>, <code>Array</code> y <code>number</code>, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear. Hoy hay dos cosas que hacen que <code>UNDETERMINED</code> tenga más ruido del que debería. Los parámetros de un valor de función todavía no se comparan, así que una consulta con un parámetro callback lista todas las funciones de la librería estándar sobre un array, y la cota de un parámetro de tipo no se comprueba donde una llamada lo instancia.
+          Un método aparece como <code>string#trim</code>, con la llamada que representa (<code>a0.trim()</code>). Se compara empezando por el receptor: el primer parámetro de la consulta es el receptor. El <code>#</code> lo separa de <code>std/string::trim</code>, una función distinta que aparece al lado. Un método de <code>Array</code> nunca es <code>EXACT</code>, porque es genérico en el elemento. Algunos métodos quedan fuera y se cuentan en <code>excluded</code>: los que cambian su receptor, pueden no devolver nada, están obsoletos o son más nuevos que la librería <code>es2022</code> contra la que compila un build de Glyph (<code>toSorted</code>, <code>isWellFormed</code>). El compilador o <code>tsc</code> rechazaría la llamada.
+        </p>
+        <p>
+          La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos sin una única firma tipada o con un callback entre sus parámetros, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear.
         </p>
       </div></details>
 
@@ -709,7 +711,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Dónde se detiene</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ninguna herramienta de aquí escribe: ni renombrar, ni aplicar ediciones.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> cuenta los métodos integrados como <code>s.trim()</code> sin compararlos.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> no compara los métodos que reciben un callback (<code>map</code>, <code>filter</code>) o tienen varias sobrecargas (<code>split</code>). Los cuenta bajo <code>not_searched</code>.</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">La parte de escritura es <code>glyph fix</code>, y repara tres cosas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
                 <p>La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado.</p>
@@ -728,7 +730,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.233 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.234 en cada build. Último cambio: <time datetime="2026-12-20">20 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/impact/">
           <span class="dir">&larr; Anterior</span>

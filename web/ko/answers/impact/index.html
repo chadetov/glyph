@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?","item":"https://glyphlang.io/ko/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/impact/#article","headline":"변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?","description":"glyph_impact는 바꾸려는 선언과 편집 내용을 받아, 파일을 건드리기 전에 모든 위치에 대해 판정과 이유를 답합니다.","url":"https://glyphlang.io/ko/answers/impact/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?","item":"https://glyphlang.io/ko/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/impact/#article","headline":"변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?","description":"glyph_impact는 바꾸려는 선언과 편집 내용을 받아, 파일을 건드리기 전에 모든 위치에 대해 판정과 이유를 답합니다.","url":"https://glyphlang.io/ko/answers/impact/","inLanguage":"ko","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="주 메뉴">
         <div class="nav-brand">
           <a href="/ko/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/impact/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -546,24 +545,27 @@
     },
     {
       <span class="pk">"entity"</span>: <span class="s">"reader::sizer"</span>,
-      <span class="pk">"verdict"</span>: <span class="s">"NOT_INDEXED"</span>,
-      <span class="pk">"diagnostic"</span>: <span class="k">null</span>,
-      <span class="pk">"because"</span>: <span class="s">"this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"</span>
+      <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>,
+      <span class="pk">"diagnostic"</span>: <span class="s">"E0204"</span>,
+      <span class="pk">"because"</span>: <span class="s">"the checker compared this value against
+        `fn(string) -&gt; number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`"</span>,
+      <span class="pk">"slot"</span>: { <span class="pk">"type"</span>: <span class="s">"fn(string) -&gt; number"</span>, <span class="pk">"kind"</span>: <span class="s">"const_annotation"</span>, <span class="c">...</span> },
+      <span class="pk">"parameters"</span>: [
+        { <span class="pk">"index"</span>: <span class="n">1</span>, <span class="pk">"slot_passes"</span>: <span class="s">"string"</span>, <span class="pk">"parameter"</span>: <span class="s">"s: string"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="c">...</span> }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>같은 편집, 세 위치, 세 판정입니다. 각각의 <code>because</code>는 컴파일러가 만드는 문장입니다.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>같은 편집, 세 위치입니다. 각각의 <code>because</code>는 컴파일러가 만드는 문장입니다. 실패하는 두 위치는 서로 다른 코드를 냅니다. 호출 인자는 E0211이고, <code>fn</code> 타입 주석 아래 저장되는 값은 E0204입니다.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">이것이 반영하는 컴파일러 테스트</span></summary><div class="body">
           <p>
-            이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, <code>UNDETERMINED</code> 위치에서는 컴파일러가 조용한지 확인합니다. <code>NOT_INDEXED</code>로 표시된 값 읽기는 0.1.185부터 체커에게서 E0204를 받습니다. 체커는 함수 값을 그것이 저장되는 타입과 비교하지만, impact는 아직 값을 거기까지 따라가지 않습니다.
+            이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, <code>UNDETERMINED</code> 위치에서는 컴파일러가 조용한지 확인합니다. 값 읽기는 체커가 그것을 비교한 자리에서 판정합니다. 여기서는 <code>const</code>의 타입 주석이고, 편집하면 그 자리에 E0204가 납니다. 체커가 아무것과도 비교하지 않은 값 읽기(<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>)는 <code>UNDETERMINED</code>이고, 이유를 <code>slot_absent</code>에 적습니다. <code>change_arity</code>에서는 편집 후의 매개변수 개수를 <code>arity</code>로 보냅니다. 그 자리가 넘기는 개수보다 매개변수를 더 추가하면 거기서 거부됩니다. 매개변수를 하나 빼는 것은 <code>ABSORBS</code>입니다.
           </p>
         </div></details>
       </figure>
@@ -780,7 +782,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다. 검사기가 타입을 갖고 있지 않은 인자나, 어떤 규칙도 읽지 않는 필드와 짝지어진 레코드는 <code>UNDETERMINED</code>(살펴봤지만 결정할 수 없음)이고, 호출하지 않고 값으로 읽은 함수는 <code>NOT_INDEXED</code>(거기서는 애초에 물을 수 없는 질문)입니다.</p>
+                <p><code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다. 검사기가 타입을 갖고 있지 않은 인자나, 어떤 규칙도 읽지 않는 필드와 짝지어진 레코드는 <code>UNDETERMINED</code>(살펴봤지만 결정할 수 없음)입니다. <code>change_arity</code>에서 매개변수가 없는 컴포넌트의 요소는 <code>NOT_INDEXED</code>(거기서는 애초에 물을 수 없는 질문)입니다. 요소가 받는 것은 편집이 추가하는 props 레코드에 달려 있는데, 변경이 그 레코드를 지정하지 않기 때문입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code>는 record 필드에 저장된 함수, 함수 타입 매개변수, 인터페이스 메서드를 통한 호출이나 npm 코드에서 오는 콜백을 보지 못합니다. 모든 검색이 이들을 <code>not_indexed</code>에 적고, 그런 방식으로만 닿는 호출자는 목록에서 빠집니다.</span></span></li>
@@ -789,7 +791,7 @@ gate is what reports it (G547)."</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.233으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.234으로 검사합니다. 마지막 변경: <time datetime="2026-12-20">2026년 12월 20일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/binary/">
           <span class="dir">&larr; 이전</span>

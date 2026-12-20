@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="주 메뉴">
         <div class="nav-brand">
           <a href="/ko/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -625,7 +624,7 @@
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">20</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">3</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">0</span> },
   <span class="pk">"truncated"</span>: <span class="k">true</span>,
   <span class="pk">"matches"</span>: [
     { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
@@ -645,10 +644,13 @@
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">세 단계, 그리고 검색하지 않는 것</span></summary><div class="body">
         <p>
-          프로젝트의 모든 최상위 <code>fn</code>(<code>pub</code> 여부와 상관없이), 함수 타입으로 선언된 모든 <code>const</code>, 그리고 검사기가 시그니처를 완전히 알고 있는 모든 stdlib 함수를 검색합니다. 점수는 없습니다. <code>EXACT</code>는 같은 타입입니다. <code>ASSIGNABLE</code>은 쿼리의 매개변수 타입을 가진 인자로 호출했을 때 검사기 자체의 호출 규칙으로 타입 검사가 통과하고 결과가 쿼리의 반환 타입에 맞는다는 뜻입니다. 제네릭 후보는 얻은 바인딩과 함께 여기에 들어갑니다. 예를 들면 <code>{"T": "string"}</code>입니다. <code>UNDETERMINED</code>는 거부된 것은 없지만 검사기에 짝 중 하나에 대한 규칙이 없다는 뜻이며, 어느 짝인지는 <code>because</code>가 알려 줍니다. 쿼리보다 매개변수가 적은 후보는 일치하지 않습니다. 입력을 무시하는 헬퍼는 찾던 것이 아니기 때문입니다.
+          프로젝트의 모든 최상위 <code>fn</code>(<code>pub</code> 여부와 상관없이), 함수 타입으로 선언된 모든 <code>const</code>, 검사기가 시그니처를 완전히 알고 있는 모든 stdlib 함수, 그리고 <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code>, <code>bigint</code>의 타입이 있는 메서드를 검색합니다. 점수는 없습니다. <code>EXACT</code>는 같은 타입입니다. <code>ASSIGNABLE</code>은 쿼리의 매개변수 타입을 가진 인자로 호출했을 때 검사기 자체의 호출 규칙으로 타입 검사가 통과하고 결과가 쿼리의 반환 타입에 맞는다는 뜻입니다. 제네릭 후보는 얻은 바인딩과 함께 여기에 들어갑니다. 예를 들면 <code>{"T": "string"}</code>입니다. <code>UNDETERMINED</code>는 거부된 것은 없지만 검사기에 짝 중 하나에 대한 규칙이 없다는 뜻이며, 어느 짝인지는 <code>because</code>가 알려 줍니다. 쿼리보다 매개변수가 적은 후보는 일치하지 않습니다. 입력을 무시하는 헬퍼는 찾던 것이 아니기 때문입니다.
         </p>
         <p>
-          답은 비교하지 않은 것을 <code>not_searched</code> 아래에 셉니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드, npm 값, 지역 람다, 완전한 시그니처가 없는 stdlib export, 그리고 파싱되지 않는 파일(이름으로)입니다. 지금은 두 가지 때문에 <code>UNDETERMINED</code>가 필요 이상으로 많이 나옵니다. 함수 값의 매개변수는 아직 비교하지 않으므로, 콜백 매개변수가 있는 쿼리는 배열을 다루는 stdlib 함수를 모두 나열합니다. 그리고 타입 매개변수의 제약은 호출이 그것을 인스턴스화하는 곳에서 검사되지 않습니다.
+          메서드는 <code>string#trim</code>으로 표시되고, 그것이 나타내는 호출(<code>a0.trim()</code>)이 함께 나옵니다. 비교는 수신자부터 합니다. 쿼리의 첫 번째 매개변수가 수신자입니다. <code>#</code>은 옆에 따로 나열되는 함수 <code>std/string::trim</code>과 구분하기 위한 것입니다. <code>Array</code> 메서드는 요소 타입에 대해 제네릭이므로 <code>EXACT</code>가 되지 않습니다. 수신자를 바꾸는 메서드, 아무것도 반환하지 않을 수 있는 메서드, deprecated 메서드, Glyph 빌드가 컴파일할 때 쓰는 <code>es2022</code> 라이브러리보다 새로운 메서드(<code>toSorted</code>, <code>isWellFormed</code>)는 빠지고 <code>excluded</code>에 셉니다. 컴파일러나 <code>tsc</code>가 그 호출을 거부하기 때문입니다.
+        </p>
+        <p>
+          답은 비교하지 않은 것을 <code>not_searched</code> 아래에 셉니다. 타입이 있는 시그니처가 하나로 정해지지 않거나 매개변수에 콜백이 있는 메서드, npm 값, 지역 람다, 완전한 시그니처가 없는 stdlib export, 그리고 파싱되지 않는 파일(이름으로)입니다.
         </p>
       </div></details>
 
@@ -713,7 +715,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 한계</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">여기 있는 어떤 도구도 쓰지 않습니다. 이름 바꾸기도, 편집 적용도 없습니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고 개수만 셉니다.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>는 콜백을 받는 메서드(<code>map</code>, <code>filter</code>)나 오버로드가 여러 개인 메서드(<code>split</code>)는 비교하지 않습니다. 이런 메서드는 <code>not_searched</code>에 셉니다.</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">쓰기 쪽은 <code>glyph fix</code>이며, 세 가지를 고칩니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
                 <p>쓰기 쪽은 명령줄의 <code>glyph fix</code>이며, 세 가지를 고칩니다. 사용하지 않는 import, 검사기가 정확히 하나의 제안을 가진 arm 머리, 선언된 필드 중 정확히 하나와 한 글자 차이인 필드 이름입니다.</p>
@@ -732,7 +734,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.233으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.234으로 검사합니다. 마지막 변경: <time datetime="2026-12-20">2026년 12월 20일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/impact/">
           <span class="dir">&larr; 이전</span>

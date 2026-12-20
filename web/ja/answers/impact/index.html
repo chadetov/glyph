@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"変更が何を壊すかをコンパイラは教えてくれるか？","item":"https://glyphlang.io/ja/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/impact/#article","headline":"変更が何を壊すかをコンパイラは教えてくれるか？","description":"glyph_impact は、これから変更する宣言とその編集を受け取り、ファイルに触れる前に、すべての箇所について判定と理由を返します。","url":"https://glyphlang.io/ja/answers/impact/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"変更が何を壊すかをコンパイラは教えてくれるか？","item":"https://glyphlang.io/ja/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/impact/#article","headline":"変更が何を壊すかをコンパイラは教えてくれるか？","description":"glyph_impact は、これから変更する宣言とその編集を受け取り、ファイルに触れる前に、すべての箇所について判定と理由を返します。","url":"https://glyphlang.io/ja/answers/impact/","inLanguage":"ja","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="メイン">
         <div class="nav-brand">
           <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/impact/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -546,24 +545,27 @@
     },
     {
       <span class="pk">"entity"</span>: <span class="s">"reader::sizer"</span>,
-      <span class="pk">"verdict"</span>: <span class="s">"NOT_INDEXED"</span>,
-      <span class="pk">"diagnostic"</span>: <span class="k">null</span>,
-      <span class="pk">"because"</span>: <span class="s">"this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"</span>
+      <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>,
+      <span class="pk">"diagnostic"</span>: <span class="s">"E0204"</span>,
+      <span class="pk">"because"</span>: <span class="s">"the checker compared this value against
+        `fn(string) -&gt; number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`"</span>,
+      <span class="pk">"slot"</span>: { <span class="pk">"type"</span>: <span class="s">"fn(string) -&gt; number"</span>, <span class="pk">"kind"</span>: <span class="s">"const_annotation"</span>, <span class="c">...</span> },
+      <span class="pk">"parameters"</span>: [
+        { <span class="pk">"index"</span>: <span class="n">1</span>, <span class="pk">"slot_passes"</span>: <span class="s">"string"</span>, <span class="pk">"parameter"</span>: <span class="s">"s: string"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="c">...</span> }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同じ編集、3 つの箇所、3 つの判定。それぞれの <code>because</code> は、コンパイラが出す文です。</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同じ編集、3 つの箇所。それぞれの <code>because</code> は、コンパイラが出す文です。失敗する 2 つの箇所は別のコードを示します。呼び出しの引数は E0211、<code>fn</code> 注釈のもとに格納される値は E0204 です。</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">これと同じ内容のコンパイラのテスト</span></summary><div class="body">
           <p>
-            これはこの変更に対するコンパイラ自身のテスト（<code>glyph-cli/tests/agent_loop.rs</code> の <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）と同じ内容です。テストはそのあと実際に編集を行い、E0211 が <code>WILL_FAIL</code> の予告どおりの場所に出て、<code>UNDETERMINED</code> の場所ではコンパイラが何も言わないことを確認しています。<code>NOT_INDEXED</code> の値の読み出しには、0.1.185 からチェッカーが E0204 を出します。チェッカーは関数の値を格納先の型と比べますが、impact はまだそこまで値を追いません。
+            これはこの変更に対するコンパイラ自身のテスト（<code>glyph-cli/tests/agent_loop.rs</code> の <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）と同じ内容です。テストはそのあと実際に編集を行い、E0211 が <code>WILL_FAIL</code> の予告どおりの場所に出て、<code>UNDETERMINED</code> の場所ではコンパイラが何も言わないことを確認しています。値の読み出しは、チェッカーがそれを比べた位置で判定されます。ここでは <code>const</code> の注釈で、編集するとそこに E0204 が出ます。チェッカーが何とも比べていない値の読み出し（<code>let e = label</code>、<code>Some(label)</code>、<code>xs.map(label)</code>）は <code>UNDETERMINED</code> で、理由を <code>slot_absent</code> に示します。<code>change_arity</code> では、編集後のパラメータ数を <code>arity</code> で渡します。その位置が渡す数を超えてパラメータを足すと、そこで拒否されます。パラメータを減らすのは <code>ABSORBS</code> です。
           </p>
         </div></details>
       </figure>
@@ -780,7 +782,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> と <code>NOT_INDEXED</code> は異なる主張</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>UNDETERMINED</code> と <code>NOT_INDEXED</code> は異なる主張です。型検査器が型を持たない引数や、どのルールも読まないフィールドとのレコードの対応は <code>UNDETERMINED</code>（調べたが決められなかった）で、呼び出されずに値として読まれる関数は <code>NOT_INDEXED</code>（そこではそもそも質問ができなかった）です。</p>
+                <p><code>UNDETERMINED</code> と <code>NOT_INDEXED</code> は異なる主張です。型検査器が型を持たない引数や、どのルールも読まないフィールドとのレコードの対応は <code>UNDETERMINED</code>（調べたが決められなかった）です。<code>change_arity</code> で、パラメータのないコンポーネントの要素は <code>NOT_INDEXED</code>（そこではそもそも質問ができなかった）です。要素が受け取るものは編集で追加される props レコードで決まりますが、変更はそのレコードを指定しないからです。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> には、レコードのフィールドに格納された関数、関数型のパラメータ、インターフェースのメソッドを通じた呼び出しや、npm のコードからのコールバックは見えません。どの検索もそれらを <code>not_indexed</code> に挙げ、その経路でしか届かない呼び出し元は一覧に入りません。</span></span></li>
@@ -789,7 +791,7 @@ gate is what reports it (G547)."</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.233 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.234 で検証しています。最終更新：<time datetime="2026-12-20">2026年12月20日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/binary/">
           <span class="dir">&larr; 前へ</span>

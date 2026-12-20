@@ -1,0 +1,57 @@
+---
+version: 0.1.234
+month: 2026-12
+date: 2026-12-20
+tags: breaking
+headline: The agent tools answer more questions exactly
+title: Agent tools: impact on function values and method search
+description: Glyph 0.1.234 decides impact where a function is passed as a value, lists built-in methods in signature search, and refuses stdlib objects as strings.
+related: /releases/0.1.233/, /answers/impact/, /answers/ask-the-compiler/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. It ships an MCP server and a <code>glyph query</code> command, so an agent can ask the compiler what a change will break and what already exists before it writes code. This release makes three of those answers exact where they were empty.</p>
+            <p><code>glyph query impact</code> now follows a function that is used as a value. Before, a function stored in a <code>const</code> or passed as an argument was <code>NOT_INDEXED</code>. Now impact finds the slot the checker compared it against and decides there. With the new <code>--arity</code> option it says whether adding or removing a parameter breaks that spot:</p>
+<pre>$ glyph query impact --entity api::width --change change_arity --arity 2
+(the entry for api::sizer, other fields left out)
+{"entity": "api::sizer", "relation": "REFERENCES", "verdict": "WILL_FAIL", "diagnostic": "E0204",
+ "slot": {"type": "fn(number) -&gt; number", "kind": "const_annotation"}}
+
+$ glyph query impact --entity api::width --change change_arity --arity 0
+{"entity": "api::sizer", "relation": "REFERENCES", "verdict": "ABSORBS", "diagnostic": null,
+ "slot": {"type": "fn(number) -&gt; number", "kind": "const_annotation"}}</pre>
+            <p>0.1.233 answered <code>NOT_INDEXED</code> for <code>api::sizer</code> and did not take <code>--arity</code>. Where the checker did not compare the value, for example when it is passed to a generic parameter whose type the call infers, the answer is <code>UNDETERMINED</code> and names the reason.</p>
+            <p><code>glyph query signatures</code> now searches built-in methods. A query for <code>fn(string) -&gt; string</code> lists <code>string#trim</code>, <code>string#toUpperCase</code> and six more as exact matches, and <code>string#slice</code> and <code>string#concat</code> as assignable, each with the call to write, such as <code>a0.trim()</code>. On 0.1.233 the same query found no methods. Methods newer than the TypeScript library the build targets are left out, so every match compiles.</p>
+            <p>The checker refuses nine stdlib object types where a primitive is declared, and the reverse. These are <code>timers.Timer</code>, <code>bytes.Bytes</code>, <code>time.Duration</code>, <code>fetch.Fetch</code>, <code>fetch.Response</code>, <code>fs.LineReader</code>, <code>net.Server</code>, <code>net.Socket</code> and <code>websocket.Server</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>An agent that asks "what breaks if I change this function" needs an answer it can act on. <code>NOT_INDEXED</code> told it to look for itself, and a function passed as a callback is common. Signature search exists so an agent finds the existing function before writing a new one. Leaving out <code>trim</code> and <code>toUpperCase</code> left out the answers it most often needs.</p>
+            <p>The checker gap mattered to the tools too. A <code>timers.Timer</code> where a <code>string</code> is declared passed Glyph and failed only in <code>tsc</code>. <code>glyph query assignable</code> answered <code>UNDETERMINED</code> for the pair, and signature search listed <code>std/timers::unref</code> as a possible match for a string function.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Every answer stays exact or says it cannot decide. Impact decides a function value only where the checker recorded the comparison, and every other site is <code>UNDETERMINED</code> with the reason. A method match is claimed only through the checker's own method-call check.</p>
+            <p>A method is named <code>string#trim</code>, not <code>string.trim</code>. <code>string.trim</code> is already <code>std/string::trim</code>, a different function, and an agent reading it would write the stdlib call. The <code>#</code> cannot appear in a Glyph name, so a method can never collide with a module entity.</p>
+            <p>D49 is amended to name the nine stdlib object types. Each is an object in Glyph's runtime, and <code>tsc</code> refuses each one against a primitive. A second name for one of them (G769) and four more runtime object types (G770) are filed for a later release.</p>
+            <p>Questions this release opened are filed: G763 and G764 are function values the checker does not compare yet, G766 is method search over a stdlib object, and G771 to G773 are smaller gaps the review found.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>An agent changing a function's parameters gets a verdict for each place the function is passed as a value, with the error code the edit will raise there. An agent looking for a string helper finds the built-in method and the call to write. Passing a timer handle or a byte buffer where text is expected is caught in the editor.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.233 and 0.1.234 on the same programs.</p>
+            <p>Under <code>check --no-tsc</code> and in the editor, a program now fails where one of the nine stdlib object types meets a <code>string</code>, <code>number</code>, <code>int</code>, <code>bigint</code> or <code>bool</code> in either direction. It is E0204 at a <code>let</code>, a <code>const</code> or a <code>return</code>, and E0211 at an argument. Full <code>check</code> does not change, because <code>tsc</code> already refuses each one.</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/timers
+
+fn label(id: string) -&gt; string {
+  return "timer " + id
+}
+
+pub fn start() -&gt; string {
+  let t = timers.after(1000, fn() { })
+  return label(t)
+}
+// E0211: argument type mismatch: expected `string`, found `timers.Timer`</code></pre>
+            <p>To upgrade, pass the stdlib value where its own type is declared, and turn it into text or a number through its module's functions.</p>
+            <p>The query answers change shape, which is not breaking for a program but matters to a tool that reads them. Impact no longer answers <code>NOT_INDEXED</code> for a function value, and <code>change_arity</code> takes an optional <code>arity</code>. A signature match can have <code>kind: "method"</code>. The <code>not_searched</code> and <code>excluded</code> lists name the method classes.</p>
+            <p>Measured: none of Glyph's 405 corpus programs and none of its 32 example apps change outcome or emitted code.</p>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エージェントはまずシンボルについてコンパイラに聞けますか？","item":"https://glyphlang.io/ja/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#article","headline":"エージェントはまずシンボルについてコンパイラに聞けますか？","description":"glyph_symbol は 1 回の呼び出しで答えます。ユニオンのバリアント、レコードのフィールド、関数のシグネチャ、そしてそれに対する match が網羅的でなければならないかどうかです。","url":"https://glyphlang.io/ja/answers/ask-the-compiler/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エージェントはまずシンボルについてコンパイラに聞けますか？","item":"https://glyphlang.io/ja/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#article","headline":"エージェントはまずシンボルについてコンパイラに聞けますか？","description":"glyph_symbol は 1 回の呼び出しで答えます。ユニオンのバリアント、レコードのフィールド、関数のシグネチャ、そしてそれに対する match が網羅的でなければならないかどうかです。","url":"https://glyphlang.io/ja/answers/ask-the-compiler/","inLanguage":"ja","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="メイン">
         <div class="nav-brand">
           <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -625,7 +624,7 @@
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">20</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">3</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">0</span> },
   <span class="pk">"truncated"</span>: <span class="k">true</span>,
   <span class="pk">"matches"</span>: [
     { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
@@ -645,10 +644,13 @@
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">3 つの段階と、検索しないもの</span></summary><div class="body">
         <p>
-          検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、そしてチェッカーがシグネチャを完全に把握している stdlib 関数すべてです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{"T": "string"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。
+          検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、チェッカーがシグネチャを完全に把握している stdlib 関数すべて、そして <code>string</code>、<code>Array</code>、<code>number</code>、<code>bool</code>、<code>bigint</code> の型付きメソッドです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{"T": "string"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。
         </p>
         <p>
-          答えは、比較しなかったものを <code>not_searched</code> の下に数えます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。現時点では、2 つの理由で <code>UNDETERMINED</code> が本来より多く出ます。関数値のパラメータはまだ比較しないので、コールバックのパラメータを持つクエリでは配列を扱う stdlib 関数がすべて並びます。また、型パラメータの制約は、呼び出しがそれをインスタンス化する箇所で検査されません。
+          メソッドは <code>string#trim</code> の形で、対応する呼び出し（<code>a0.trim()</code>）とともに表示されます。照合はレシーバーから行います。クエリの最初のパラメータがレシーバーです。<code>#</code> は、隣に並ぶ別の関数 <code>std/string::trim</code> と区別するためのものです。<code>Array</code> のメソッドは要素の型についてジェネリックなので、<code>EXACT</code> にはなりません。レシーバーを変更するメソッド、何も返さないことがあるメソッド、非推奨のメソッド、Glyph のビルドがコンパイルに使う <code>es2022</code> ライブラリより新しいメソッド（<code>toSorted</code>、<code>isWellFormed</code>）は除外され、<code>excluded</code> に数えられます。コンパイラか <code>tsc</code> がその呼び出しを拒否するからです。
+        </p>
+        <p>
+          答えは、比較しなかったものを <code>not_searched</code> の下に数えます。型付きのシグネチャが 1 つに定まらないメソッドやパラメータにコールバックを含むメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。
         </p>
       </div></details>
 
@@ -713,7 +715,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 限界</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ここにあるツールはどれも書き込みません。リネームも、編集の適用もありません。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを数えますが、比較はしません。</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は、コールバックを受け取るメソッド（<code>map</code>、<code>filter</code>）や複数のオーバーロードを持つメソッド（<code>split</code>）は比較しません。これらは <code>not_searched</code> に数えます。</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">書き込み側は <code>glyph fix</code> で、修復するのは 3 つのことだけ</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
                 <p>書き込み側はコマンドラインの <code>glyph fix</code> で、3 つのことを修復します。未使用の import、チェッカーが候補をちょうど 1 つ持っているアームの先頭、宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。</p>
@@ -732,7 +734,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.233 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.234 で検証しています。最終更新：<time datetime="2026-12-20">2026年12月20日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/impact/">
           <span class="dir">&larr; 前へ</span>

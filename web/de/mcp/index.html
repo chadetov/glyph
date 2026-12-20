@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="nav-brand">
           <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/mcp/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -516,8 +515,8 @@ glyph_variants(path, name)
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
 
-<span class="cm">// search by type instead: every project fn, function-typed const and</span>
-<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// search by type instead: every project fn, function-typed const,</span>
+<span class="cm">// typed stdlib export and built-in method (string#trim) that fits a function type, as EXACT,</span>
 <span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
 glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 

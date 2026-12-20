@@ -964,6 +964,8 @@ fn a_signature_type_change_gets_one_verdict_per_kind_of_site() {
     assert_eq!(reader["diagnostic"], json!("E0204"), "{reader}");
     assert_eq!(reader["slot"]["kind"], json!("const_annotation"), "{reader}");
     assert_eq!(reader["parameters"][0]["verdict"], json!("WILL_FAIL"), "{reader}");
+    let position = field(&reader["parameters"][0], &["because"]);
+    assert!(position.contains("E0204") && !position.contains("E0211"), "{position}");
     for entry in [literal, imported, reader] {
         assert!(
             field(entry, &["because"]).len() > 20,

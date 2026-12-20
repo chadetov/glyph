@@ -1,5 +1,5 @@
 {
-  "_comment": "Programs of the CI seed that fail against a compiler with one shipped binder rule reverted (the patch named) and pass against this tree's compiler, as measured by `scripts/fuzz_inference.py --control NAME`. The normal run checks the CI seed still generates each of them unchanged, so the gate keeps the coverage the control measured. Re-run the control and replace a list whenever the generator changes. A control that runs the `int` population (g395) names it as `population` and is checked by that population's run.",
+  "_comment": "Programs of the CI seed that fail against a compiler with one shipped binder rule reverted (the patch named) and pass against this tree's compiler, as measured by `scripts/fuzz_inference.py --control NAME`. The normal run checks the CI seed still generates each of them unchanged, so the gate keeps the coverage the control measured. Re-run the control and replace a list whenever the generator changes. A control that runs the `int` population (g395, g723) names it as `population` and is checked by that population's run.",
   "controls": {
     "g659": {
       "patch": "control-g659.patch",
@@ -209,6 +209,37 @@
         {
           "index": 16,
           "digest": "009ca2d3fd47fe9c"
+        }
+      ]
+    },
+    "g723": {
+      "patch": "control-g723.patch",
+      "seed": 254,
+      "population": "int",
+      "programs": [
+        {
+          "index": 843,
+          "digest": "c564903e20ba6be1"
+        },
+        {
+          "index": 1156,
+          "digest": "40d0570c1090f850"
+        },
+        {
+          "index": 3133,
+          "digest": "6f8a157865a6b77c"
+        },
+        {
+          "index": 3859,
+          "digest": "e2bdc67a260b7305"
+        },
+        {
+          "index": 4392,
+          "digest": "62c8dcc9053624c8"
+        },
+        {
+          "index": 4915,
+          "digest": "78e4f85516d78196"
         }
       ]
     }

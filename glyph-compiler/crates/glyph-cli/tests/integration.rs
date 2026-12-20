@@ -16772,7 +16772,16 @@ fn an_equality_on_a_typed_operator_result_lowers_to_triple_equals() {
     write_file(&src, "main.glyph", eqok);
     build_project_inner(&src, &out, false).expect("build");
     let ts = std::fs::read_to_string(out.join("main.ts")).expect("main.ts");
-    for emitted in ["((x * 2) === 1.5)", "((s + \"a\") === \"ba\")", "((s + a) !== \"b1\")"] {
+    // `(a % 2)` on an `int` and `(N + 1)` over an unannotated `const` are
+    // typed too (record 260, the C3 additions); `N + 1` is not a name, so
+    // G433's helper does not apply to it.
+    for emitted in [
+        "((x * 2) === 1.5)",
+        "((s + \"a\") === \"ba\")",
+        "((s + a) !== \"b1\")",
+        "((a % 2) === 0)",
+        "((N + 1) === 4)",
+    ] {
         assert!(ts.contains(emitted), "{emitted} in {ts}");
     }
 

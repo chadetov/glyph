@@ -1,0 +1,26 @@
+--- a/glyph-compiler/crates/glyph-typechecker/src/assign.rs
++++ b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
+@@ -3855,13 +3855,6 @@
+                     }
+                     glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot => self.unary_result(child),
+                 };
+-                if matches!(op, glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot)
+-                    && negated_literal(child).is_none()
+-                    && matches!(ty, Ty::Prim(Primitive::Int))
+-                    && self.operand_written(child)
+-                {
+-                    self.tm.insert_written_int(*span, Written::Operator);
+-                }
+                 self.tm.insert(*span, ty);
+             }
+             Expr::Member { object, field, span, optional } => {
+@@ -4223,9 +4216,6 @@
+                 };
+                 // Record 259, section 2.3: an `int` over written operands is
+                 // written too, and widens where a written literal does.
+-                if matches!(ty, Ty::Prim(Primitive::Int)) && self.operand_written(left) && self.operand_written(right) {
+-                    self.tm.insert_written_int(*span, Written::Operator);
+-                }
+                 self.tm.insert(*span, ty);
+             }
+             // Indexing. `xs[i]` on an array is not judged for its bound: the

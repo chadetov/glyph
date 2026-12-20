@@ -2162,11 +2162,11 @@ impl DeclTyResolver for SalsaDeclTy<'_> {
         }
     }
 
-    fn imported_const_written(&self, module_path: &str, const_name: &str, depth: u8) -> Option<bool> {
+    fn imported_const_written(&self, module_path: &str, const_name: &str, depth: u8) -> Option<glyph_typechecker::Written> {
         // G758: read off the sibling's own declaration and resolution, so a
         // `const` that holds another module's `const` is followed there.
         if depth > 16 {
-            return Some(false);
+            return None;
         }
         let project = self.db.project_files_input();
         let file = project
@@ -2180,12 +2180,12 @@ impl DeclTyResolver for SalsaDeclTy<'_> {
             return None;
         };
         if c.ty.is_some() {
-            return Some(false);
+            return None;
         }
         let resolved = resolve(self.db, file);
         let resolved_module = resolved.resolved()?;
         let imported = |path: &str, name: &str, d: u8| self.imported_const_written(path, name, d);
-        Some(glyph_typechecker::const_value_written(&c.value, module, resolved_module, &imported, depth))
+        glyph_typechecker::const_value_written(&c.value, module, resolved_module, &imported, depth)
     }
 
     fn imported_const_decl(&self, module_path: &str, const_name: &str) -> Option<Ty> {

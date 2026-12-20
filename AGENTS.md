@@ -95,8 +95,8 @@ MCP over stdio and exposes twelve tools over the project:
   `let` annotation, the argument, the field it lands in), and `change_arity`
   takes an optional `arity`, the parameter count after the edit, so that site
   can say whether the edit is refused there or absorbed. An argument to a
-  generic parameter is undecided, since the call infers its slot from the
-  value itself.
+  generic parameter whose type the call infers is undecided, since the call
+  infers that slot partly from the value.
   A name used in an `@example` or a `@doc` `glyph @run` fence is a site too:
   its entry carries `context` (`example` or `doc_run`, null for a site in the
   program) and names the declaration the annotation sits above.

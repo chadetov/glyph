@@ -1,7 +1,7 @@
 ---
 title: Glyph で int がマップのキーとリテラルでだけ独立した型である理由 · Glyph
 description: TypeScript には整数型がありません。Glyph のチェッカーがマップのキーと書かれたリテラルで int を number と区別するようになった理由と、そこで止めた理由を説明します。
-source_hash: a82fd427fbe01268
+source_hash: 750a11ab2a1e8ef6
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
@@ -396,6 +396,12 @@ pub fn label(a: int, b: int) -&gt; string {
 ───╯
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>更新（0.1.233）。</em>算術に型が付くようになりました（G723）。2 つの <code>int</code> に対する <code>a * b</code> は <code>int</code> です。そのため <code>glyph check --no-tsc</code> は <code>arith.glyph</code> を E0204「expected <code>string</code>, found <code>int</code>」で拒否します。0.1.232 ではこれを <code>tsc</code> に任せていました。全体の表は 0.1.233 のリリースノートにあります。
+        </p>
       </div>
 
       <div class="detail">

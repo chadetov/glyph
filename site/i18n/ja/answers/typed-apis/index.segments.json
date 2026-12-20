@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "ja",
-  "source_hash": "89e47b4fb2db0e29",
+  "source_hash": "54b30d656e49b81c",
   "segments": [
     {
       "id": "title",
@@ -1001,10 +1001,10 @@
       "tr": "値の位置では、<code>int</code> は今も <code>number</code> として扱われる"
     },
     {
-      "id": "h-dcdc34ac",
+      "id": "h-b0010c6f",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。これを拒否するのは、<code>parse</code> や <code>json.parse</code> のような実行時の検査だけです。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。"
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Since 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code>s give an <code>int</code>, as do the bitwise and shift operators and unary <code>-</code> and <code>~</code>; <code>/</code>, or any <code>number</code> operand, gives a <code>number</code>. An <code>int</code> result is no stronger than a declared <code>int</code>: <code>int * int</code> can overflow to <code>Infinity</code>, and <code>int % 0</code> is <code>NaN</code>. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。これを拒否するのは、<code>parse</code> や <code>json.parse</code> のような実行時の検査だけです。0.1.233 から、2 つの <code>int</code> に対する <code>+</code>、<code>-</code>、<code>*</code>、<code>%</code> は <code>int</code> になります。ビット演算子とシフト演算子、単項の <code>-</code> と <code>~</code> も同じです。<code>/</code> や、<code>number</code> のオペランドを含む式は <code>number</code> になります。<code>int</code> の結果は、宣言した <code>int</code> より強い保証ではありません。<code>int * int</code> は <code>Infinity</code> にオーバーフローすることがあり、<code>int % 0</code> は <code>NaN</code> です。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。"
     }
   ]
 }

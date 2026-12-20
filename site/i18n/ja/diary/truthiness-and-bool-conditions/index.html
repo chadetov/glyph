@@ -1,7 +1,7 @@
 ---
 title: Glyph が requested || 3 と JSX に紛れ込む 0 を拒否する理由 · Glyph
 description: JavaScript の || と ! は truthiness を判定するので、0 が既定値に置き換わり、None が判定を通ります。Glyph が bool を要求する理由と、JSX での意味を説明します。
-source_hash: a7a206e63711503e
+source_hash: 2d3ee1b4a7d50cb7
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
@@ -437,6 +437,12 @@ pub fn is_even_direct(n: number) -&gt; bool {
       <div class="code">
         <span class="cap">0.1.229、glyph check --no-tsc（exit 0）</span>
 <pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>更新（0.1.233）。</em>算術に型が付くようになりました（G723）。そのため <code>n % 2</code> は <code>number</code> になり、上の 2 つの関数はどちらも <code>glyph check --no-tsc</code> で E0264 になります。<code>(n % 2) == 0</code> と書いてください。
+        </p>
       </div>
 
       <div class="detail">

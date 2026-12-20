@@ -1,7 +1,7 @@
 ---
 title: API ごとにバリデータを手書きする必要がありますか？ · Glyph
 description: いいえ。Glyph では型がそのまま実行時のバリデータになるので、リクエストとレスポンスのボディはバリデータを書かずに検査されます。型は OpenAPI の仕様や .d.ts から作ることもできます。
-source_hash: 89e47b4fb2db0e29
+source_hash: 54b30d656e49b81c
 prev: /answers/embedding/ | &larr; 前へ | 既存のアプリの中で Glyph を導入できるか、それとも全面移行しかないのか
 next: /answers/codegen/ | 次へ &rarr; | API の仕様から型付きのクライアントとサーバーを生成できるか
 ---
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">値の位置では、<code>int</code> は今も <code>number</code> として扱われる</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。これを拒否するのは、<code>parse</code> や <code>json.parse</code> のような実行時の検査だけです。<code>int</code> の算術は 0.1.233 まで型が付きません。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。</p>
+                <p><code>n</code> が <code>number</code> なら、<code>3.5</code> を持っていても <code>let x: int = n</code> は通ります。これを拒否するのは、<code>parse</code> や <code>json.parse</code> のような実行時の検査だけです。0.1.233 から、2 つの <code>int</code> に対する <code>+</code>、<code>-</code>、<code>*</code>、<code>%</code> は <code>int</code> になります。ビット演算子とシフト演算子、単項の <code>-</code> と <code>~</code> も同じです。<code>/</code> や、<code>number</code> のオペランドを含む式は <code>number</code> になります。<code>int</code> の結果は、宣言した <code>int</code> より強い保証ではありません。<code>int * int</code> は <code>Infinity</code> にオーバーフローすることがあり、<code>int % 0</code> は <code>NaN</code> です。<code>std/math</code> と <code>number.parse</code> は <code>number</code> を返します。</p>
               </div></details>
             </li>
           </ul>

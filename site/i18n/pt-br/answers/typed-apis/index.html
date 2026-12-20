@@ -1,7 +1,7 @@
 ---
 title: Preciso escrever um validador à mão para cada API? · Glyph
 description: Não. Em Glyph um tipo é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nenhum validador para escrever, e os tipos podem vir de uma spec OpenAPI ou de um .d.ts.
-source_hash: 89e47b4fb2db0e29
+source_hash: 54b30d656e49b81c
 prev: /answers/embedding/ | &larr; Anterior | Posso adotar o Glyph dentro da minha aplicação atual, ou é tudo ou nada?
 next: /answers/codegen/ | Próxima &rarr; | Consigo gerar um cliente e um servidor tipados a partir da spec da minha API?
 ---
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um <code>int</code> ainda é um <code>number</code> em posição de valor</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p><code>let x: int = n</code> passa quando <code>n</code> é um <code>number</code>, mesmo que guarde <code>3.5</code>. Só uma verificação em tempo de execução, como <code>parse</code> ou <code>json.parse</code>, recusa isso. A aritmética com <code>int</code> não é tipada até a 0.1.233. <code>std/math</code> e <code>number.parse</code> retornam <code>number</code>.</p>
+                <p><code>let x: int = n</code> passa quando <code>n</code> é um <code>number</code>, mesmo que guarde <code>3.5</code>. Só uma verificação em tempo de execução, como <code>parse</code> ou <code>json.parse</code>, recusa isso. Desde a 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> e <code>%</code> entre dois <code>int</code> dão um <code>int</code>. O mesmo vale para os operadores bit a bit e de deslocamento e para o <code>-</code> e o <code>~</code> unários. <code>/</code>, ou qualquer operando <code>number</code>, dá um <code>number</code>. Um resultado <code>int</code> não é mais forte que um <code>int</code> declarado: <code>int * int</code> pode estourar para <code>Infinity</code>, e <code>int % 0</code> é <code>NaN</code>. <code>std/math</code> e <code>number.parse</code> retornam <code>number</code>.</p>
               </div></details>
             </li>
           </ul>

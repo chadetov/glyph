@@ -1,7 +1,7 @@
 ---
 title: int neden yalnızca map anahtarları ve literal'ler için ayrı bir tip · Glyph
 description: TypeScript'te tam sayı tipi yok. Glyph'in checker'ı artık map anahtarları ve yazılmış literal'ler için int'i number'dan ayrı tutuyor. Neden orada duruyor?
-source_hash: a82fd427fbe01268
+source_hash: 750a11ab2a1e8ef6
 next_steps: |
   Buradan sonra nereye
   Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
@@ -396,6 +396,12 @@ pub fn label(a: int, b: int) -&gt; string {
 ───╯
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Güncelleme, 0.1.233.</em> Aritmetik artık tipli (G723). İki <code>int</code> üzerinde <code>a * b</code> bir <code>int</code>'tir. Bu yüzden <code>glyph check --no-tsc</code>, <code>arith.glyph</code>'i E0204 ile reddeder: "expected <code>string</code>, found <code>int</code>". 0.1.232 bunu <code>tsc</code>'ye bırakıyordu. Tablonun tamamı 0.1.233 sürüm notlarında.
+        </p>
       </div>
 
       <div class="detail">

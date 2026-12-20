@@ -1,7 +1,7 @@
 ---
 title: ต้องเขียน validator ด้วยมือให้ทุก API ไหม? · Glyph
 description: ไม่ต้อง ใน Glyph type คือ validator ตอนรันของตัวเอง request และ response body จึงถูกตรวจโดยไม่ต้องเขียน validator และ type อาจมาจากสเปก OpenAPI หรือ .d.ts ก็ได้
-source_hash: 89e47b4fb2db0e29
+source_hash: 54b30d656e49b81c
 prev: /answers/embedding/ | &larr; ก่อนหน้า | นำ Glyph มาใช้ในแอปที่มีอยู่ได้ไหม หรือต้องเปลี่ยนทั้งหมด?
 next: /answers/codegen/ | ถัดไป &rarr; | generate client และ server ที่มี type จากสเปก API ได้ไหม?
 ---
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ในตำแหน่งของค่า <code>int</code> ยังเป็น <code>number</code> อยู่</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p><code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม มีแค่การตรวจตอน runtime เช่น <code>parse</code> หรือ <code>json.parse</code> ที่ปฏิเสธได้ การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code></p>
+                <p><code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม มีแค่การตรวจตอน runtime เช่น <code>parse</code> หรือ <code>json.parse</code> ที่ปฏิเสธได้ ตั้งแต่ 0.1.233 <code>+</code>, <code>-</code>, <code>*</code> และ <code>%</code> กับ <code>int</code> สองตัวให้ผลเป็น <code>int</code> ตัวดำเนินการ bitwise และ shift รวมถึง <code>-</code> และ <code>~</code> แบบ unary ก็เช่นกัน <code>/</code> หรือ operand ที่เป็น <code>number</code> ตัวใดก็ตามให้ผลเป็น <code>number</code> ผลที่เป็น <code>int</code> ไม่ได้รับประกันมากกว่า <code>int</code> ที่ประกาศไว้: <code>int * int</code> อาจ overflow เป็น <code>Infinity</code> และ <code>int % 0</code> ได้ <code>NaN</code> <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code></p>
               </div></details>
             </li>
           </ul>

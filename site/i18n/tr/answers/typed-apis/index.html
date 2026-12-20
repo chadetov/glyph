@@ -1,7 +1,7 @@
 ---
 title: Her API için elle validator yazmam gerekiyor mu? · Glyph
 description: Hayır. Glyph'te bir tip kendi çalışma zamanı validator'ıdır; böylece istek ve yanıt gövdeleri hiç validator yazmadan kontrol edilir ve tipler bir OpenAPI spesifikasyonundan ya da bir .d.ts dosyasından gelebilir.
-source_hash: 89e47b4fb2db0e29
+source_hash: 54b30d656e49b81c
 prev: /answers/embedding/ | &larr; Önceki | Glyph'i mevcut uygulamamın içinde benimseyebilir miyim, yoksa ya hep ya hiç mi?
 next: /answers/codegen/ | Sonraki &rarr; | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 ---
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir <code>int</code>, değer konumunda hâlâ bir <code>number</code>'dır</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür.</p>
+                <p><code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. 0.1.233'ten beri iki <code>int</code> üzerinde <code>+</code>, <code>-</code>, <code>*</code> ve <code>%</code> bir <code>int</code> verir. Bit düzeyi ve kaydırma operatörleri ile tekli <code>-</code> ve <code>~</code> de öyle. <code>/</code> ya da herhangi bir <code>number</code> operandı bir <code>number</code> verir. Bir <code>int</code> sonucu, bildirilmiş bir <code>int</code>'ten daha güçlü değildir: <code>int * int</code> taşıp <code>Infinity</code> olabilir, <code>int % 0</code> ise <code>NaN</code> olur. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür.</p>
               </div></details>
             </li>
           </ul>

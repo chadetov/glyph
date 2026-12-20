@@ -1,7 +1,7 @@
 ---
 title: 为什么 int 只在映射键和字面量上是独立的类型 · Glyph
 description: TypeScript 没有整数类型。本文讲 Glyph 的检查器为什么现在在映射键和书写的字面量上把 int 和 number 区分开，以及为什么只做到这一步。
-source_hash: a82fd427fbe01268
+source_hash: 750a11ab2a1e8ef6
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
@@ -396,6 +396,12 @@ pub fn label(a: int, b: int) -&gt; string {
 ───╯
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>更新，0.1.233。</em>算术现在有类型了（G723）。两个 <code>int</code> 的 <code>a * b</code> 是 <code>int</code>，所以 <code>glyph check --no-tsc</code> 会以 E0204（"expected <code>string</code>, found <code>int</code>"）拒绝 <code>arith.glyph</code>。0.1.232 把这件事留给 <code>tsc</code>。完整的表格见 0.1.233 版本说明。
+        </p>
       </div>
 
       <div class="detail">

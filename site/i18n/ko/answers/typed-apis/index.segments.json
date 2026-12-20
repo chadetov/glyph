@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "ko",
-  "source_hash": "89e47b4fb2db0e29",
+  "source_hash": "54b30d656e49b81c",
   "segments": [
     {
       "id": "title",
@@ -1001,10 +1001,10 @@
       "tr": "값 위치에서 <code>int</code>는 여전히 <code>number</code>입니다"
     },
     {
-      "id": "h-dcdc34ac",
+      "id": "h-b0010c6f",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 이를 거부하는 것은 <code>parse</code>나 <code>json.parse</code> 같은 런타임 검사뿐입니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Since 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code>s give an <code>int</code>, as do the bitwise and shift operators and unary <code>-</code> and <code>~</code>; <code>/</code>, or any <code>number</code> operand, gives a <code>number</code>. An <code>int</code> result is no stronger than a declared <code>int</code>: <code>int * int</code> can overflow to <code>Infinity</code>, and <code>int % 0</code> is <code>NaN</code>. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 이를 거부하는 것은 <code>parse</code>나 <code>json.parse</code> 같은 런타임 검사뿐입니다. 0.1.233부터 두 <code>int</code>에 대한 <code>+</code>, <code>-</code>, <code>*</code>, <code>%</code>는 <code>int</code>가 됩니다. 비트 연산자와 시프트 연산자, 단항 <code>-</code>와 <code>~</code>도 마찬가지입니다. <code>/</code>나 <code>number</code> 피연산자가 하나라도 있으면 결과는 <code>number</code>입니다. <code>int</code> 결과는 선언된 <code>int</code>보다 강한 보장이 아닙니다. <code>int * int</code>는 <code>Infinity</code>로 오버플로될 수 있고, <code>int % 0</code>은 <code>NaN</code>입니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다."
     }
   ]
 }

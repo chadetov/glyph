@@ -1,7 +1,7 @@
 ---
 title: ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX · Glyph
 description: ใน JavaScript || และ ! ทดสอบความเป็น truthy ค่า 0 จึงกลายเป็นค่า default และ None ผ่านการทดสอบ ทำไม Glyph บังคับให้เป็น bool และสิ่งนี้หมายถึงอะไรใน JSX
-source_hash: a7a206e63711503e
+source_hash: 2d3ee1b4a7d50cb7
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
@@ -437,6 +437,12 @@ pub fn is_even_direct(n: number) -&gt; bool {
       <div class="code">
         <span class="cap">0.1.229, glyph check --no-tsc (exit 0)</span>
 <pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>อัปเดต 0.1.233</em> ตอนนี้การคำนวณเลขมี type แล้ว (G723) <code>n % 2</code> จึงเป็น <code>number</code> และทั้งสองฟังก์ชันข้างบนได้ E0264 ภายใต้ <code>glyph check --no-tsc</code> ให้เขียน <code>(n % 2) == 0</code>
+        </p>
       </div>
 
       <div class="detail">

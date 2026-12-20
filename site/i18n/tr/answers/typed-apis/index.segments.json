@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "tr",
-  "source_hash": "89e47b4fb2db0e29",
+  "source_hash": "54b30d656e49b81c",
   "segments": [
     {
       "id": "title",
@@ -1001,10 +1001,10 @@
       "tr": "Bir <code>int</code>, değer konumunda hâlâ bir <code>number</code>'dır"
     },
     {
-      "id": "h-dcdc34ac",
+      "id": "h-b0010c6f",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. <code>int</code> üzerindeki aritmetik 0.1.233'e kadar tiplenmez. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Since 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code>s give an <code>int</code>, as do the bitwise and shift operators and unary <code>-</code> and <code>~</code>; <code>/</code>, or any <code>number</code> operand, gives a <code>number</code>. An <code>int</code> result is no stronger than a declared <code>int</code>: <code>int * int</code> can overflow to <code>Infinity</code>, and <code>int % 0</code> is <code>NaN</code>. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code> bir <code>number</code> olduğunda, <code>3.5</code> tutsa bile <code>let x: int = n</code> geçer. Bunu yalnızca <code>parse</code> ya da <code>json.parse</code> gibi bir çalışma zamanı kontrolü reddeder. 0.1.233'ten beri iki <code>int</code> üzerinde <code>+</code>, <code>-</code>, <code>*</code> ve <code>%</code> bir <code>int</code> verir. Bit düzeyi ve kaydırma operatörleri ile tekli <code>-</code> ve <code>~</code> de öyle. <code>/</code> ya da herhangi bir <code>number</code> operandı bir <code>number</code> verir. Bir <code>int</code> sonucu, bildirilmiş bir <code>int</code>'ten daha güçlü değildir: <code>int * int</code> taşıp <code>Infinity</code> olabilir, <code>int % 0</code> ise <code>NaN</code> olur. <code>std/math</code> ve <code>number.parse</code> <code>number</code> döndürür."
     }
   ]
 }

@@ -1,0 +1,22 @@
+module neg
+
+import std/io
+import std/timers
+
+// A stdlib type the checker names without modeling its members is an object at
+// run time (D49, G563), so a timer handle passed where a `string` is declared
+// is refused by Glyph's own checker, not left to `tsc`. Before 0.1.234
+// `check --no-tsc` accepted it.
+
+fn tick() {
+}
+
+fn label(id: string) -> string {
+  return "job " + id
+}
+
+pub fn main() {
+  let t = timers.after(10, tick)
+  io.println(label(t))
+  timers.cancel(t)
+}

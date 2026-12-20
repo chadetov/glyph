@@ -13665,11 +13665,11 @@ impl Assigner<'_> {
         //
         // A stdlib type whose shape the checker models (`decimal.Decimal`,
         // `url.Url`, `store.Store<T>`, record 158) is an object at run time,
-        // so it is decided here the same way, in both directions.
+        // so it is decided here the same way, in both directions, and so is
+        // one it names without modeling (`timers.Timer`, `bytes.Bytes`,
+        // G563): `OPAQUE_STDLIB_TYPES`.
         if let Ty::Prim(p) = expected {
-            if is_concrete_scalar(*p)
-                && (self.is_declared_union_or_record(found) || modeled_stdlib_path(found).is_some())
-            {
+            if is_concrete_scalar(*p) && (self.is_declared_union_or_record(found) || named_stdlib_object(found)) {
                 return true;
             }
         }
@@ -13687,7 +13687,7 @@ impl Assigner<'_> {
         // accepts. The exclusion is one-directional: `{}` is not a `string`
         // under tsc either, so the arm above keeps firing on the empty record.
         if let Ty::Prim(p) = found {
-            if is_concrete_scalar(*p) && modeled_stdlib_path(expected).is_some() {
+            if is_concrete_scalar(*p) && named_stdlib_object(expected) {
                 return true;
             }
             if is_concrete_scalar(*p) {
@@ -15802,6 +15802,50 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("store", "Store"),
     ("collections", "Deque"),
 ];
+
+/// The stdlib types the checker names and does not model the shape of
+/// (G563, D49). Each is an object type in its runtime file
+/// (`runtime/std/<m>.ts`): `Timer` a branded object, `Bytes` a `Uint8Array`,
+/// `Duration` `{ readonly ms: number }`, the rest object literals. So each is
+/// refused where a `string`, `number`, `bigint` or `bool` is declared, and
+/// the reverse, as `tsc` refuses them (TS2322, TS2345). Their members are not
+/// modeled, so nothing else is decided about them here: a record against
+/// one is left to `tsc` (`Duration` is structural to it). A list so a gate
+/// can hold it to the runtime, and so every `stdlib_named` path is in it, in
+/// `MODELED_STDLIB_TYPES`, a stdlib union or `sqlite.Sql`.
+pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
+    ("bytes", "Bytes"),
+    ("fetch", "Fetch"),
+    ("fetch", "Response"),
+    ("fs", "LineReader"),
+    ("net", "Server"),
+    ("net", "Socket"),
+    ("time", "Duration"),
+    ("timers", "Timer"),
+    ("websocket", "Server"),
+];
+
+/// The stdlib path of `ty` when it is one of `OPAQUE_STDLIB_TYPES`, applied
+/// or bare (G563), in either of the two forms one reaches the relation in: a
+/// stdlib signature's `stdlib_named` (`timers.after`'s result), or the
+/// `Ty::Imported` a written `timers.Timer` lowers to under any import
+/// spelling, whose declaration no resolver reads.
+fn opaque_stdlib_path(ty: &Ty) -> Option<(&str, &str)> {
+    let (module, name) = match split_type_app(ty).0 {
+        Ty::Imported { module, name } => (module.as_str().strip_prefix("std/")?, name.as_ref()),
+        other => stdlib_type_path(other)?,
+    };
+    let declaring = crate::ty::stdlib_declaring_module(module, name);
+    OPAQUE_STDLIB_TYPES.contains(&(declaring, name)).then_some((module, name))
+}
+
+/// Whether `ty` is a stdlib type the checker names, modeled or opaque, which
+/// is an object at run time and never a `string`, `number`, `bigint` or
+/// `bool` (D49 as amended for G563). `sqlite.Sql` is not one. Public so the
+/// impact cells ask the relation about exactly the pairings this rule reads.
+pub fn named_stdlib_object(ty: &Ty) -> bool {
+    modeled_stdlib_path(ty).is_some() || opaque_stdlib_path(ty).is_some()
+}
 
 /// The stdlib path of `ty` when it is a stdlib type whose shape the checker
 /// models, applied or bare (`set.Set<string>` and `set.Set` both answer
@@ -18469,6 +18513,51 @@ mod tests {
         assert!(errs.is_empty(), "errs: {errs:?}");
         let (tm, _ty_errs) = assign_types(&m, &resolved, &prelude);
         (m, resolved, tm)
+    }
+
+    /// G563: every stdlib type the checker names is accounted for: modeled,
+    /// opaque, a stdlib union, or `sqlite.Sql`, whose runtime type is
+    /// `string`. A type added to `stdlib.rs` outside all four would fall
+    /// outside the primitive rule unnoticed.
+    #[test]
+    fn every_named_stdlib_type_is_modeled_opaque_a_union_or_sql() {
+        let src = include_str!("stdlib.rs");
+        let mut seen = 0;
+        for chunk in src.split("stdlib_named(\"").skip(1) {
+            let mut parts = chunk.splitn(3, '"');
+            let module = parts.next().unwrap();
+            let rest = parts.next().unwrap();
+            if rest != ", " {
+                continue;
+            }
+            let name = parts.next().unwrap().split('"').next().unwrap();
+            seen += 1;
+            let ty = stdlib_named(module, name);
+            let accounted = MODELED_STDLIB_TYPES.contains(&(module, name))
+                || OPAQUE_STDLIB_TYPES.contains(&(module, name))
+                || stdlib_union_variants(&ty).is_some()
+                || (module, name) == ("sqlite", "Sql");
+            assert!(accounted, "`{module}.{name}` is named in stdlib.rs and is in no class");
+        }
+        assert!(seen > 40, "read only {seen} stdlib_named calls");
+        for (module, name) in OPAQUE_STDLIB_TYPES {
+            assert!(!MODELED_STDLIB_TYPES.contains(&(module, name)), "{module}.{name} is in both lists");
+        }
+    }
+
+    /// G563: an opaque stdlib type against a primitive is refused both ways,
+    /// and `sqlite.Sql`, a `string` at run time, is not.
+    #[test]
+    fn an_opaque_stdlib_type_is_refused_against_a_primitive_both_ways() {
+        let errs = ty_errors_of(
+            "import std/timers\nimport std/bytes\nimport std/time\n\
+             fn takes(s: string) -> string {\n  return s\n}\n\
+             fn timer(t: timers.Timer) -> void {\n  let s: string = t\n  let n: number = t\n  takes(t)\n}\n\
+             fn back(s: string) -> timers.Timer {\n  return s\n}\n\
+             fn raw(b: bytes.Bytes, d: time.Duration) -> void {\n  let x: bool = b\n  let y: bigint = d\n}\n",
+        );
+        let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(codes, ["E0204", "E0204", "E0211", "E0204", "E0204", "E0204"], "{errs:?}");
     }
 
     /// G531: the checker writes a function value's slot where `fn_mismatch`

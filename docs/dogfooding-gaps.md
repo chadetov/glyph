@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-631 entries, 449 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-152 are open. G144, the D28 boundary cast that never reached the returns a
+636 entries, 449 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+157 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19832,23 +19832,27 @@ and is the owner's to confirm.
   'fn(timers.Timer) -> string'` lists 37 methods (`string#trim`,
   `Array#join`, ...), each `UNDETERMINED` naming the receiver, because the
   checker's member-read receiver resolution cannot read `timers.Timer` to the
-  end, and record 263 makes an unread receiver undecided. The type is an
-  object (D49 as amended for G563), so no method of the five receivers is one
-  `tsc` would accept on it. Refusing it as a receiver would read
-  `OPAQUE_STDLIB_TYPES` outside the two scalar arms record 263 names, so it is
-  a decision, not a fix. Filed by the 0.1.234 build.
+  end, and record 263 makes an unread receiver undecided. That answer is
+  honest: `tsc` accepts some of these calls on an opaque type (`b.join(",")`,
+  `b.includes(1)` and `b.toLocaleString()` on a `bytes.Bytes`, which is a
+  `Uint8Array`, and `t.toString()` on a `timers.Timer`, from `Object`), so
+  refusing every opaque type as a receiver would need its own decision and
+  reason (record 264, section 4). The next step needs no receiver claim:
+  when the receiver is unread, still run the arguments and the result
+  through the relation and drop a candidate it refuses there, so
+  `Array#includes`, which returns a `bool`, leaves the `fn(timers.Timer) ->
+  string` answer. Filed by the 0.1.234 build.
 
   *Reproduced against 0.1.234 (the dev build): 50 `UNDETERMINED` matches, 37
   of them methods.*
 
-- **G767. A function value passed as a `sort` or `toSorted` comparator is
-  compared in full and decided by nothing.** The checker compares a comparator
-  value's arity, parameters and return (G505), so giving `cmp` a third
-  parameter is E0211 at `xs.toSorted(cmp)`, but that comparison writes no
-  slot to `fn_value_slots`, so impact reports the read `UNDETERMINED` with the
-  `slot_absent` reason for a callback compared by kind alone (G764), which is
-  wrong for these two methods. The verdict claims nothing false; the reason
-  does. Filed by the 0.1.234 build.
+- **G767. A `sort` or `toSorted` comparator is compared in full and decided
+  by nothing.** The checker compares a comparator value's arity, parameters
+  and return (G505), so giving `cmp` a third parameter is E0211 at
+  `xs.toSorted(cmp)`, but that comparison writes no slot to
+  `fn_value_slots`, so impact reports the read `UNDETERMINED`. Its
+  `slot_absent` now says so (record 264); what remains is deciding the site
+  from the comparison the checker already makes. Filed by the 0.1.234 build.
 
   *Reproduced against 0.1.234 (the dev build): `glyph query impact --entity
   main::cmp --change change_arity --arity 3` answers `UNDETERMINED` at the
@@ -19863,6 +19867,48 @@ and is the owner's to confirm.
   0.1.234 build.
 
   *Reproduced against 0.1.234 (the dev build).*
+
+- **G769. A second name for an opaque stdlib type is not refused against a
+  primitive.** With `type MyTimer = timers.Timer`, a `MyTimer` value where a
+  `string` is declared, and the reverse, pass `check --no-tsc`, and
+  `glyph_assignable` answers `UNDETERMINED`; `tsc` reports TS2322. D46 says
+  the guarantee must not depend on the name a type is reached by. Filed by
+  record 264.
+
+  *Reproduced against 0.1.234 (the dev build, probe `x563`).*
+
+- **G770. Four more stdlib object types are not refused against a
+  primitive.** `websocket.Socket`, `http.Request`, `random.Rng` and
+  `stream.Stream` are object types in `runtime/std/*.ts`, and each is TS2322
+  against a primitive, while Glyph is silent and `glyph_assignable` answers
+  `UNDETERMINED`. The G563 gate reads only `stdlib_named` paths, and a
+  written type lowers to `Ty::Imported`. Filed by record 264.
+
+  *Reproduced against 0.1.234 (the dev build, probe `m563t`).*
+
+- **G771. `glyph_assignable` refuses a named-import stdlib type with an empty
+  kind word.** Under `import std/timers { Timer }`, `glyph query assignable
+  --from Timer --to string` is refused with "resolves in module `main` to a
+  , imported from `std/timers`", though the checker reads that spelling as a
+  type. Filed by record 264.
+
+  *Reproduced against 0.1.233 and 0.1.234.*
+
+- **G772. One stdlib type gets two spellings in one E0204 message set.** The
+  message prints `Timer` for a written `timers.Timer` parameter and
+  `timers.Timer` for a value from `timers.after`. Polish. Filed by record
+  264.
+
+  *Reproduced against 0.1.234 (the dev build).*
+
+- **G773. A function value is not compared where a named function type or a
+  `Nullable<fn(...)>` is declared.** With `type Handler = fn(number) ->
+  number`, `let h: Handler = width`, `Nullable<fn(number) -> number>`,
+  `Nullable<Handler>` and `take(h: Handler)` are silent after `width` gains
+  a parameter, and `tsc` reports TS2322 and TS2345. Impact reports such a
+  read `UNDETERMINED` with no slot. Filed by record 264.
+
+  *Reproduced against 0.1.233 and 0.1.234 (probe `hal`).*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

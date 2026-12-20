@@ -1,0 +1,9 @@
+module main
+
+// The scope signature search reads its queries in (G561). `Mode` is a
+// string-literal union, a `string` receiver to a member read, so the string
+// methods are candidates for it, never EXACT.
+pub type Mode = "fast" | "slow"
+
+pub fn main() -> void {
+}

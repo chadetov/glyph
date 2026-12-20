@@ -17,11 +17,13 @@ use glyph_ast::{Ident, Module};
 use glyph_resolver::{Prelude, ResolvedModule};
 
 use super::{
-    alias_body_applied, collect_type_param_bindings, imported_decl_chain_end, Candidates,
+    alias_body_applied, builtin_method_ty, builtin_rest_ty, collect_type_param_bindings, imported_decl_chain_end,
+    Candidates, ReceiverRead,
     split_type_app, stdlib_param_key, substitute_type_params, sql_query, Assignability, Assigner, DeclTyResolver,
     FileFieldUses, FileMatchCoverage, Sinks, TypeError, TypeMap,
 };
-use crate::ty::{FnParam, ParamOwner, RecordField, Ty, UnionVariant};
+use crate::builtin_members::{BuiltinMethod, BuiltinReceiver, MethodSig};
+use crate::ty::{FnParam, ParamOwner, Primitive, RecordField, Ty, UnionVariant};
 
 /// One pairing of a call: the type handed over, the type it goes into, and
 /// what the relation says about the two.
@@ -159,6 +161,160 @@ pub fn call_fit(
         instantiation,
         bounds,
     })
+}
+
+/// How a built-in method fares as a signature-search candidate (G561), with
+/// the query's first parameter as its receiver and the rest as its arguments.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MethodFit {
+    /// The query has no first parameter to be the receiver, the method's row
+    /// is untyped, or the argument count is outside the method's arity
+    /// (E0213 at a call): the method is not a candidate for this query.
+    NotCallable,
+    /// The checker's member-read receiver resolution reads the query's first
+    /// parameter to the end and it is not this method's receiver: a member
+    /// read on it would not find the method.
+    ReceiverRefused,
+    /// The resolution could not read the query's first parameter to the end
+    /// (a declaration it cannot see), so whether it is the receiver is not
+    /// decided.
+    ReceiverUndecided,
+    /// The receiver is accepted, and `call` is the method call's arguments
+    /// and result under the checker's call rules.
+    Fit {
+        /// Whether the method, receiver first, is the query's type: the
+        /// receiver is the query's first parameter exactly, and every other
+        /// parameter, the arity and the return agree (D46). Never true on an
+        /// `Array` method, which is generic in the element.
+        exact: bool,
+        /// The array's element the receiver binds `T` to, on an `Array`
+        /// method; `None` on any other receiver.
+        elem: Option<Ty>,
+        /// What was compared, receiver first: the receiver type, then the
+        /// row's parameters with `T` bound, then its return.
+        read_as: Ty,
+        call: Box<CallFit>,
+    },
+}
+
+/// The receiver type a method of `receiver` is declared on, as Glyph spells
+/// it; an `Array` method's receiver is `Array<elem>`.
+fn receiver_ty(assigner: &Assigner<'_>, receiver: BuiltinReceiver, elem: &Ty) -> Ty {
+    match receiver {
+        BuiltinReceiver::Array => assigner.array_ty(elem.clone()),
+        BuiltinReceiver::String => Ty::Prim(Primitive::String),
+        BuiltinReceiver::Number => Ty::Prim(Primitive::Number),
+        BuiltinReceiver::BigInt => Ty::Prim(Primitive::BigInt),
+        BuiltinReceiver::Bool => Ty::Prim(Primitive::Bool),
+    }
+}
+
+/// `callee` with `receiver` put in front of its parameters.
+fn prepend_receiver(callee: &Ty, receiver: Ty) -> Option<Ty> {
+    let Ty::Fn {
+        params,
+        return_ty,
+        is_async,
+        ..
+    } = callee
+    else {
+        return None;
+    };
+    let mut all = vec![FnParam {
+        name: None,
+        owned: false,
+        ty: receiver,
+        optional: false,
+    }];
+    all.extend(params.iter().cloned());
+    Some(Ty::Fn {
+        params: all,
+        return_ty: return_ty.clone(),
+        is_async: *is_async,
+        type_params: None,
+    })
+}
+
+/// Does `q1.m(q2, ...)` type-check, where `q1, q2, ...` are the parameter
+/// types of the function type `query`, and is its result accepted where the
+/// query's return is declared (G561).
+///
+/// The receiver is decided by the checker's own member-read receiver
+/// resolution (`builtin_receiver_read`, G288), the function a member read
+/// uses to find a method, not by the relation: a member read reads the
+/// apparent type. The call is the one the call arm checks a method call with
+/// (G312): the row lowered to a function type with the receiver's element for
+/// `T` (`builtin_method_ty`, or `builtin_rest_ty` for a rest row), then
+/// `call_fit`, the arity floor and ceiling and the relation on each argument
+/// and on the result. Nothing here is a copy of either.
+#[allow(clippy::too_many_arguments)]
+pub fn method_fit(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    receiver: BuiltinReceiver,
+    method: &BuiltinMethod,
+    query: &Ty,
+) -> MethodFit {
+    let Ty::Fn {
+        params: qparams,
+        return_ty: qret,
+        ..
+    } = query
+    else {
+        return MethodFit::NotCallable;
+    };
+    let Some((first, rest)) = qparams.split_first() else {
+        return MethodFit::NotCallable;
+    };
+    if first.optional || matches!(method.sig, MethodSig::Untyped(_)) {
+        return MethodFit::NotCallable;
+    }
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    let elem = match assigner.builtin_receiver_read(&first.ty) {
+        ReceiverRead::Receiver(r, elem) if r == receiver => elem,
+        ReceiverRead::Receiver(..) | ReceiverRead::NotReceiver => return MethodFit::ReceiverRefused,
+        ReceiverRead::Unread => return MethodFit::ReceiverUndecided,
+    };
+    let callee = match &method.sig {
+        MethodSig::Typed { .. } => builtin_method_ty(&method.sig, &elem, |t| assigner.array_ty(t)),
+        MethodSig::Rest { .. } => builtin_rest_ty(&method.sig, &elem, rest.len(), |t| assigner.array_ty(t)),
+        MethodSig::Untyped(_) => return MethodFit::NotCallable,
+    };
+    let whole = prepend_receiver(&callee, receiver_ty(&assigner, receiver, &elem)).unwrap_or(Ty::Unknown);
+    let exact = receiver != BuiltinReceiver::Array
+        && matches!(method.sig, MethodSig::Typed { .. })
+        && !mentions_unknown(query)
+        && !mentions_unknown(&whole)
+        && same_type(&expand_deep(&assigner, query), &expand_deep(&assigner, &whole));
+    drop(assigner);
+    let args: Vec<Ty> = rest.iter().map(|p| p.ty.clone()).collect();
+    let Some(call) = call_fit(module, resolved, prelude, decl_ty_resolver, &callee, None, &args, qret) else {
+        return MethodFit::NotCallable;
+    };
+    MethodFit::Fit {
+        exact,
+        elem: (receiver == BuiltinReceiver::Array).then_some(elem),
+        read_as: whole,
+        call: Box::new(call),
+    }
 }
 
 /// The relation's three-way answer on one pairing, with one rule ahead of it:

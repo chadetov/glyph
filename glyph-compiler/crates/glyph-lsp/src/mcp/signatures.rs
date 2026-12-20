@@ -18,11 +18,19 @@
 //!   one the relation does not decide, named in `because`.
 //!
 //! A candidate any pairing of which the relation refuses is not in the answer.
+//!
+//! The methods of the five built-in receivers are candidates too (G561),
+//! named `string#trim`, receiver first: the query's first parameter is the
+//! receiver, decided by the checker's member-read receiver resolution, and the
+//! rest are the method call's arguments, decided by the call rules a method
+//! call is checked with (`glyph_typechecker::method_fit`). Every method is a
+//! candidate, excluded with its class, or counted as not searched.
 
 use super::*;
 
 use glyph_ast::{Block, Decl, Expr, JsxAttr, JsxChild, JsxElement, TypeExpr};
-use glyph_typechecker::{BuiltinReceiver, NamedQuery};
+use glyph_typechecker::builtin_members::{BuiltinMethod, MethodSig, MethodTy};
+use glyph_typechecker::{BuiltinReceiver, MethodFit, NamedQuery};
 
 /// The alias the query is declared under in the scratch module it is resolved
 /// in. Distinctive, so a module that already declares it is refused rather
@@ -75,10 +83,296 @@ struct Candidate<'a> {
 /// One candidate that fits, with the tier it fits in.
 struct Found {
     tier: Tier,
-    project: bool,
+    /// Project first, then the stdlib, then built-in methods.
+    home_rank: u8,
     public: bool,
     entity: String,
     value: Value,
+}
+
+/// The five built-in receivers, in the order their methods are listed.
+const RECEIVERS: [BuiltinReceiver; 5] = [
+    BuiltinReceiver::String,
+    BuiltinReceiver::Array,
+    BuiltinReceiver::Number,
+    BuiltinReceiver::Bool,
+    BuiltinReceiver::BigInt,
+];
+
+/// The receiver as Glyph spells its type, which is the part of a method's
+/// identity before `#`.
+fn receiver_spelling(r: BuiltinReceiver) -> &'static str {
+    match r {
+        BuiltinReceiver::String => "string",
+        BuiltinReceiver::Array => "Array",
+        BuiltinReceiver::Number => "number",
+        BuiltinReceiver::Bool => "bool",
+        BuiltinReceiver::BigInt => "bigint",
+    }
+}
+
+/// A built-in method's identity: `string#trim`. Never `string.trim`, which is
+/// how `std/string::trim` is written under `import std/string`, a separate
+/// function; `#` is valid in no Glyph name, so the two cannot collide.
+fn method_entity(r: BuiltinReceiver, m: &BuiltinMethod) -> String {
+    format!("{}#{}", receiver_spelling(r), m.name)
+}
+
+/// The classes a built-in method that is not a candidate falls in, in the
+/// order they are tried: the first that applies wins (record 263, section 2).
+const METHOD_EXCLUDED: [(&str, &str); 4] = [
+    (
+        "built-in methods that change their receiver",
+        "such a call may stand only as the whole of a `mut` statement (E0240), so the method is \
+         no function of these types",
+    ),
+    (
+        "built-in methods that can answer nothing",
+        "the call can return `undefined` or `null`, which Glyph has no type for, and E0242 \
+         refuses it; the stdlib's `Option` spelling is the one to call",
+    ),
+    (
+        "deprecated built-in methods",
+        "TypeScript's library marks each `@deprecated` and E0244 refuses the call, so a search \
+         must not recommend one",
+    ),
+    (
+        "built-in methods newer than the target library",
+        "the emitted tsconfig names `lib: [\"es2022\", \"dom\"]`, and `tsc` refuses each of these \
+         there (TS2550), so no Glyph project can call one. Read off the pinned TypeScript by \
+         `scripts/check_builtin_members.py`",
+    ),
+];
+
+/// The classes of built-in methods counted as not searched.
+const METHOD_NOT_SEARCHED: [(&str, &str); 2] = [
+    (
+        "built-in methods with no single typed signature",
+        "TypeScript declares each with overloads, a `this` type or a type predicate, so the \
+         checker holds no one signature to compare (G312)",
+    ),
+    (
+        "built-in methods with an untyped position",
+        "a parameter, the rest or the return is a callback, a union or the method's own type \
+         parameter, which the checker's row holds as unknown, so a comparison would decide \
+         nothing there",
+    ),
+];
+
+/// Where a built-in method lands: excluded, not searched (each with the
+/// index of its class), or a candidate.
+enum MethodBucket {
+    Excluded(usize),
+    NotSearched(usize),
+    Candidate,
+}
+
+fn method_bucket(m: &BuiltinMethod) -> MethodBucket {
+    fn unknown(t: &MethodTy) -> bool {
+        match t {
+            MethodTy::Unknown => true,
+            MethodTy::ArrayOf(inner) => unknown(inner),
+            _ => false,
+        }
+    }
+    if m.mutates {
+        return MethodBucket::Excluded(0);
+    }
+    if m.absent {
+        return MethodBucket::Excluded(1);
+    }
+    if m.deprecated.is_some() {
+        return MethodBucket::Excluded(2);
+    }
+    if !m.in_target_lib {
+        return MethodBucket::Excluded(3);
+    }
+    match &m.sig {
+        MethodSig::Untyped(_) => MethodBucket::NotSearched(0),
+        MethodSig::Typed { params, ret } if params.iter().any(|p| unknown(&p.ty)) || unknown(ret) => {
+            MethodBucket::NotSearched(1)
+        }
+        MethodSig::Rest { params, rest, ret }
+            if params.iter().any(|p| unknown(&p.ty)) || unknown(rest) || unknown(ret) =>
+        {
+            MethodBucket::NotSearched(1)
+        }
+        _ => MethodBucket::Candidate,
+    }
+}
+
+/// A built-in method's signature as its row declares it, receiver first:
+/// `fn(string, number?, number?) -> string`. An optional parameter carries
+/// `?` and a rest parameter `...`; an `Array` method's element is `T`.
+fn method_signature_text(r: BuiltinReceiver, m: &BuiltinMethod) -> String {
+    fn ty(t: &MethodTy) -> String {
+        match t {
+            MethodTy::Unknown => "?".to_string(),
+            MethodTy::Number => "number".to_string(),
+            MethodTy::BigInt => "bigint".to_string(),
+            MethodTy::String => "string".to_string(),
+            MethodTy::Bool => "bool".to_string(),
+            MethodTy::Void => "void".to_string(),
+            MethodTy::Elem => "T".to_string(),
+            MethodTy::ArrayOf(inner) => format!("Array<{}>", ty(inner)),
+        }
+    }
+    let receiver = match r {
+        BuiltinReceiver::Array => "Array<T>".to_string(),
+        other => receiver_spelling(other).to_string(),
+    };
+    let mut parts = vec![receiver];
+    let ret = match &m.sig {
+        MethodSig::Typed { params, ret } => {
+            parts.extend(params.iter().map(|p| format!("{}{}", ty(&p.ty), if p.optional { "?" } else { "" })));
+            ty(ret)
+        }
+        MethodSig::Rest { params, rest, ret } => {
+            parts.extend(params.iter().map(|p| format!("{}{}", ty(&p.ty), if p.optional { "?" } else { "" })));
+            parts.push(format!("...{}", ty(rest)));
+            ty(ret)
+        }
+        MethodSig::Untyped(_) => "?".to_string(),
+    };
+    format!("fn({}) -> {ret}", parts.join(", "))
+}
+
+/// The written call a method match stands for: `a0.trim()`, `a0.includes(a1)`,
+/// with one argument per query parameter after the receiver, so an optional
+/// parameter the query does not pass is left out.
+fn method_call_text(m: &BuiltinMethod, query_params: usize) -> String {
+    let args: Vec<String> = (1..query_params).map(|i| format!("a{i}")).collect();
+    format!("a0.{}({})", m.name, args.join(", "))
+}
+
+/// Decide one built-in method against the query, or `None` when it does not
+/// fit. The receiver is the query's first parameter; see `method_fit`.
+#[allow(clippy::too_many_arguments)]
+fn judge_method(
+    probe_ast: &glyph_ast::Module,
+    probe_resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decls: &dyn DeclTyResolver,
+    query: &Ty,
+    receiver: BuiltinReceiver,
+    m: &BuiltinMethod,
+) -> Option<(Tier, String, Value, Option<Value>, Ty)> {
+    let Ty::Fn { params: qparams, .. } = query else {
+        return None;
+    };
+    let spelled = receiver_spelling(receiver);
+    let first = qparams.first().map(|p| display_ty(&p.ty)).unwrap_or_default();
+    match glyph_typechecker::method_fit(probe_ast, probe_resolved, prelude, decls, receiver, m, query) {
+        MethodFit::NotCallable | MethodFit::ReceiverRefused => None,
+        MethodFit::ReceiverUndecided => Some((
+            Tier::Undetermined,
+            format!(
+                "the checker's member-read receiver resolution could not read `{first}` to the end, \
+                 so whether a member read on it finds `{spelled}`'s `{}` is not decided",
+                m.name
+            ),
+            json!([{
+                "position": "receiver",
+                "value": first,
+                "declared": spelled,
+                "answer": "UNDETERMINED",
+                "rule": Value::Null,
+            }]),
+            None,
+            query.clone(),
+        )),
+        MethodFit::Fit {
+            exact,
+            elem,
+            read_as,
+            call,
+        } => {
+            let all = || call.args.iter().chain(std::iter::once(&call.ret));
+            if all().any(|p| p.answer == Assignability::Incompatible) {
+                return None;
+            }
+            let instantiation = elem.map(|e| {
+                json!({ "T": if e.is_unknown() { Value::Null } else { json!(display_ty(&e)) } })
+            });
+            if exact {
+                return Some((
+                    Tier::Exact,
+                    format!(
+                        "the method, receiver first, is the query's type: the query's first \
+                         parameter is `{spelled}`, the receiver, and the method's parameters, \
+                         arity and return are the rest of the query, after second names are \
+                         expanded (D46)"
+                    ),
+                    Value::Null,
+                    None,
+                    read_as,
+                ));
+            }
+            let mut pairings = vec![json!({
+                "position": "receiver",
+                "value": first,
+                "declared": spelled,
+                "answer": "COMPATIBLE",
+                "rule": format!(
+                    "the checker's member-read receiver resolution reads `{first}` as a `{spelled}` \
+                     receiver (G288), so a member read on it finds the method"
+                ),
+            })];
+            pairings.extend(
+                call.args
+                    .iter()
+                    .enumerate()
+                    .map(|(i, p)| pairing_value(&format!("argument {}", i + 2), p)),
+            );
+            pairings.push(pairing_value("result", &call.ret));
+            let undecided: Vec<String> = call
+                .args
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| p.answer == Assignability::NoRule)
+                .map(|(i, p)| {
+                    format!(
+                        "argument {} (a `{}` where `{}` is declared)",
+                        i + 2,
+                        display_ty(&p.found),
+                        display_ty(&p.expected)
+                    )
+                })
+                .chain((call.ret.answer == Assignability::NoRule).then(|| {
+                    format!(
+                        "the result (a `{}` where `{}` is declared)",
+                        display_ty(&call.ret.found),
+                        display_ty(&call.ret.expected)
+                    )
+                }))
+                .collect();
+            if !undecided.is_empty() {
+                return Some((
+                    Tier::Undetermined,
+                    format!(
+                        "the receiver is accepted, no pairing of the method call is refused, and \
+                         the checker has no rule deciding {}",
+                        undecided.join(", ")
+                    ),
+                    Value::Array(pairings),
+                    instantiation,
+                    read_as,
+                ));
+            }
+            Some((
+                Tier::Assignable,
+                format!(
+                    "`a0.{}(...)` with `a0` of the query's first parameter type and the rest as \
+                     arguments type-checks under the checker's method-call rules (G312), and its \
+                     result is accepted where the query's return is declared",
+                    m.name
+                ),
+                Value::Array(pairings),
+                instantiation,
+                read_as,
+            ))
+        }
+    }
 }
 
 /// Read `type`, and refuse anything that is not one line of Glyph that parses
@@ -935,15 +1229,145 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
         }
         found.push(Found {
             tier,
-            project: matches!(candidate.home, Home::Project { .. }),
+            home_rank: match candidate.home {
+                Home::Project { .. } => 0,
+                Home::Stdlib => 1,
+            },
             public: candidate.public,
             entity,
             value: Value::Object(out),
         });
     }
+
+    // The built-in methods (G561): each is a candidate, excluded with its
+    // class, or counted as not searched, and the three add up to the table.
+    let mut method_excluded: [Vec<String>; 4] = Default::default();
+    let mut method_not_searched: [Vec<String>; 2] = Default::default();
+    let mut searched_methods = 0usize;
+    let sync_query = with_async(&query, false);
+    for receiver in RECEIVERS {
+        for m in receiver.methods() {
+            let entity = method_entity(receiver, m);
+            match method_bucket(m) {
+                MethodBucket::Excluded(i) => {
+                    method_excluded[i].push(entity);
+                    continue;
+                }
+                MethodBucket::NotSearched(i) => {
+                    method_not_searched[i].push(entity);
+                    continue;
+                }
+                MethodBucket::Candidate => searched_methods += 1,
+            }
+            // A built-in method is synchronous: it fits an async query only
+            // as one that would fit but for `async` (D51).
+            if query_async {
+                if judge_method(probe_ast, probe_resolved, prelude, &decls, &sync_query, receiver, m).is_some() {
+                    async_only.push(entity);
+                }
+                continue;
+            }
+            let Some((tier, because, pairings, instantiation, read_as)) =
+                judge_method(probe_ast, probe_resolved, prelude, &decls, &query, receiver, m)
+            else {
+                continue;
+            };
+            let qcount = match &query {
+                Ty::Fn { params, .. } => params.len(),
+                _ => 0,
+            };
+            let mut out = serde_json::Map::new();
+            out.insert("entity".to_string(), json!(entity));
+            out.insert("tier".to_string(), json!(tier.wire()));
+            out.insert("because".to_string(), json!(because));
+            out.insert("kind".to_string(), json!("method"));
+            out.insert("receiver".to_string(), json!(receiver_spelling(receiver)));
+            out.insert("call".to_string(), json!(method_call_text(m, qcount)));
+            out.insert("pub".to_string(), Value::Null);
+            out.insert(
+                "pub_absent".to_string(),
+                json!("a built-in method has no visibility: every value of its receiver type has it"),
+            );
+            out.insert("signature".to_string(), json!(method_signature_text(receiver, m)));
+            out.insert("read_as".to_string(), json!(display_ty(&read_as)));
+            fact(
+                &mut out,
+                "location",
+                None,
+                "a built-in method is declared by TypeScript's library, not by Glyph source or the \
+                 stdlib the compiler carries, so there is no file and no span to report"
+                    .to_string(),
+            );
+            out.insert("origin".to_string(), json!("opaque-ts"));
+            out.insert("origin_absent".to_string(), Value::Null);
+            out.insert(
+                "origin_detail".to_string(),
+                json!(
+                    "TypeScript's library (`lib: [\"esnext\", \"dom\"]`, the pinned version in \
+                     `.github/ci-tools`) declares the method, and `scripts/check_builtin_members.py` \
+                     generates the checker's row from it; no Glyph module declares it"
+                ),
+            );
+            fact(
+                &mut out,
+                "examples",
+                None,
+                format!("`{entity}` is declared by TypeScript's library, where no `@example` is written"),
+            );
+            match instantiation {
+                Some(inst) => {
+                    out.insert("instantiation".to_string(), inst);
+                    out.insert("instantiation_absent".to_string(), Value::Null);
+                }
+                None => {
+                    out.insert("instantiation".to_string(), Value::Null);
+                    out.insert(
+                        "instantiation_absent".to_string(),
+                        json!("the method's receiver is not generic, so a call instantiates nothing"),
+                    );
+                }
+            }
+            if tier == Tier::Exact {
+                out.insert("pairings".to_string(), Value::Null);
+                out.insert(
+                    "pairings_absent".to_string(),
+                    json!("an EXACT candidate is the query's own type, so no pairing is compared"),
+                );
+            } else {
+                out.insert("pairings".to_string(), pairings);
+                out.insert("pairings_absent".to_string(), Value::Null);
+            }
+            match &anchor_module {
+                Some(_) => {
+                    out.insert("importable_from_scope".to_string(), json!(true));
+                    out.insert(
+                        "importable_from_scope_because".to_string(),
+                        json!("a method needs no import: it is read off the receiver"),
+                    );
+                    out.insert("importable_from_scope_absent".to_string(), Value::Null);
+                }
+                None => {
+                    out.insert("importable_from_scope".to_string(), Value::Null);
+                    out.insert("importable_from_scope_because".to_string(), Value::Null);
+                    out.insert(
+                        "importable_from_scope_absent".to_string(),
+                        json!("no `path` was sent, so there is no scope to import into"),
+                    );
+                }
+            }
+            found.push(Found {
+                tier,
+                home_rank: 2,
+                public: true,
+                entity,
+                value: Value::Object(out),
+            });
+        }
+    }
+
     async_only.sort();
     found.sort_by(|a, b| {
-        (a.tier, !a.project, !a.public, &a.entity).cmp(&(b.tier, !b.project, !b.public, &b.entity))
+        (a.tier, a.home_rank, !a.public, &a.entity).cmp(&(b.tier, b.home_rank, !b.public, &b.entity))
     });
     let count = |t: Tier| found.iter().filter(|f| f.tier == t).count();
     let totals = json!({
@@ -975,14 +1399,6 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
             "count": stdlib_partial,
             "why": "the signature holds a `?`, a position the table has no type for, so a \
                     comparison would decide nothing there",
-        }),
-        json!({
-            "class": "methods of `string`, `Array` and `number`",
-            "count": BuiltinReceiver::String.methods().len()
-                + BuiltinReceiver::Array.methods().len()
-                + BuiltinReceiver::Number.methods().len(),
-            "why": "a method is called on a receiver, and how a receiver lines up with a \
-                    function type's parameters is a design of its own (G561)",
         }),
         json!({
             "class": "npm and node values",
@@ -1024,6 +1440,41 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
         }),
     ];
 
+    let mut not_searched = not_searched;
+    for (i, (class, why)) in METHOD_NOT_SEARCHED.iter().enumerate() {
+        not_searched.insert(
+            3 + i,
+            json!({
+                "class": class,
+                "count": method_not_searched[i].len(),
+                "names": method_not_searched[i],
+                "why": why,
+            }),
+        );
+    }
+    let mut excluded = vec![json!({
+        "class": "fits except for async",
+        "count": async_only.len(),
+        "names": async_only,
+        "why": if query_async {
+            "each would fit the query if the query were synchronous. A call of a synchronous \
+             function is a value, not a pending one, so it is not what an async signature \
+             describes (D51)"
+        } else {
+            "each would fit the query if the query were async. A call of an async function \
+             is a pending value that only a wait accepts (D51), so it does not fit a \
+             synchronous signature; ask with `async fn(...)` to list them"
+        },
+    })];
+    for (i, (class, why)) in METHOD_EXCLUDED.iter().enumerate() {
+        excluded.push(json!({
+            "class": class,
+            "count": method_excluded[i].len(),
+            "names": method_excluded[i],
+            "why": why,
+        }));
+    }
+
     let mut out = serde_json::Map::new();
     out.insert(
         "query".to_string(),
@@ -1052,25 +1503,10 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
             "project_functions": searched_fns,
             "project_consts": searched_consts,
             "stdlib_functions": stdlib_complete,
+            "methods": searched_methods,
         }),
     );
     out.insert("not_searched".to_string(), Value::Array(not_searched));
-    out.insert(
-        "excluded".to_string(),
-        json!([{
-            "class": "fits except for async",
-            "count": async_only.len(),
-            "names": async_only,
-            "why": if query_async {
-                "each would fit the query if the query were synchronous. A call of a synchronous \
-                 function is a value, not a pending one, so it is not what an async signature \
-                 describes (D51)"
-            } else {
-                "each would fit the query if the query were async. A call of an async function \
-                 is a pending value that only a wait accepts (D51), so it does not fit a \
-                 synchronous signature; ask with `async fn(...)` to list them"
-            },
-        }]),
-    );
+    out.insert("excluded".to_string(), Value::Array(excluded));
     Ok(to_json(&Value::Object(out)))
 }

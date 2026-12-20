@@ -114,3 +114,57 @@ fn a_bigint_beside_a_string_is_a_string() {
     assert_eq!(ty_at(src, "b + s"), STRING);
     assert_eq!(ty_at(src, "b + b"), Ty::Prim(Primitive::BigInt));
 }
+
+const NUMBER: Ty = Ty::Prim(Primitive::Number);
+
+/// Record 259, rows 2, 5 and 12: `/` on two `int`s, any operator with a
+/// `number` operand, and an operator with an operand that cannot be a
+/// `bigint` give a `number`.
+#[test]
+fn number_results() {
+    let src = "module m\ntype Loose = extern_ts(\"any\")\nfn loose() -> Loose {\n  return extern_ts(\"1\")\n}\n\
+               pub fn f(a: int, b: int, x: number, s: string, t: bool, u: unknown) -> number {\n\
+               \x20 let r1 = a / b\n  let r2 = x * 2\n  let r3 = a - x\n  let r4 = -x\n  let r5 = x | 0\n\
+               \x20 let r6 = t * a\n  let r7 = u - a\n  let r8 = loose() * 2\n  let r9 = x + a\n  return 1\n}\n";
+    for needle in ["a / b", "x * 2", "a - x", "-x", "x | 0", "t * a", "u - a", "loose() * 2", "x + a"] {
+        assert_eq!(ty_at(src, needle), NUMBER, "{needle}");
+    }
+}
+
+/// Record 259, rows 11 and 13: where every operand may be a `bigint`, or
+/// `+` meets an operand that is neither a number nor a string, the result
+/// stays undecided, as `tsc` types `x + 1` with `x: any` as `any`.
+#[test]
+fn undecided_results() {
+    let src = "module m\ntype Loose = extern_ts(\"any\")\nfn loose() -> Loose {\n  return extern_ts(\"1\")\n}\n\
+               pub fn f(t: bool, u: unknown, a: int) -> number {\n\
+               \x20 let l = loose()\n  let r1 = l * l\n  let r2 = -u\n  let r3 = t + t\n  let r4 = u + a\n  let r5 = l + a\n  return 1\n}\n\
+               fn g<T>(v: T) -> number {\n  let r = v + 1\n  let q = -v\n  return 1\n}\n";
+    for needle in ["l * l", "-u", "t + t", "u + a", "l + a", "v + 1", "-v"] {
+        assert_eq!(ty_at(src, needle), Ty::Unknown, "{needle}");
+    }
+}
+
+/// Probes P1 (`arith`) and P3 (`lam`): a `number` result is refused where a
+/// `string` is declared, at a binding and through a lambda's tail.
+#[test]
+fn a_number_result_is_refused_where_a_string_is_declared() {
+    let arith = "module main\n\npub fn f(x: number) -> string {\n  let n = x * 2\n  let s: string = n\n  let m = x + 1\n  let t: string = m\n  return s + t\n}\n";
+    let d = diags(arith);
+    assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0204", 5), ("E0204", 7)], "{d:?}");
+    assert!(d.iter().all(|(_, _, m)| m.contains("expected `string`, found `number`")), "{d:?}");
+    let lam = "module main\n\nimport std/array\n\npub fn f(xs: Array<number>) -> Array<string> {\n  let ys: Array<string> = array.map(xs, fn(x) { x * 2 })\n  return ys\n}\n";
+    let d = diags(lam);
+    assert_eq!(d.len(), 1, "{d:?}");
+    assert!(d[0].2.contains("string") && d[0].2.contains("number"), "{d:?}");
+}
+
+/// Probe P10 (`undec`): `loose() + 1` stays undecided and `loose() * 2` is a
+/// `number`, since `2` cannot be a `bigint`.
+#[test]
+fn an_undecided_operand_beside_a_number() {
+    let src = "module main\n\ntype Loose = extern_ts(\"any\")\n\nfn loose() -> Loose {\n  return extern_ts(\"1\")\n}\n\n\
+               pub fn f() -> string {\n  let r = loose() + 1\n  let s: string = r\n  let q = loose() * 2\n  let t: string = q\n  return s + t\n}\n";
+    let d = diags(src);
+    assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0204", 13)], "{d:?}");
+}

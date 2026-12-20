@@ -16743,6 +16743,62 @@ fn a_comparison_with_an_unannotated_const_keeps_the_structural_helper() {
 }
 
 #[test]
+fn an_equality_on_a_typed_operator_result_lowers_to_triple_equals() {
+    // G723, record 260 section 1.5. D42 lowers `==` on two known primitives
+    // to `===`, so an operator result that has a type moves from
+    // `__glyph_eq` to `===` (`!==` for `!=`). On a primitive the helper's
+    // first test is `===` and a non-object then returns false, so the run
+    // prints the same: `NaN` unequal to itself, `-0` equal to `0`. `tsc`
+    // reads the `===`, so a comparison with a disjoint type is TS2367 under
+    // full `check`, as it is on declared operands, and `--no-tsc` is silent.
+    // Requires tsc; skipped otherwise.
+    if !tsc_available() {
+        eprintln!("skipping the record 260 tsc check: tsc not available");
+        return;
+    }
+    let eqok = "module main\n\nconst N = 3\n\n\
+                pub fn f(a: int, b: int, x: number, s: string) -> bool {\n  let left = a - b\n  let p = left == 0\n  \
+                let q = (a % 2) == 0\n  let r = (x * 2) == 1.5\n  let t = (s + \"a\") == \"ba\"\n  let u = (s + a) != \"b1\"\n  \
+                let v = (N + 1) == 4\n  let w = (a / 2) == x\n  return p && q && r && t && u && v && w\n}\n\n\
+                pub fn g(x: number, y: number) -> bool {\n  return (x * 1) == (y * 1)\n}\n\n\
+                pub fn main() {\n  let one = f(1, 1, 0.75, \"b\")\n  let nan = 0.0 / 0.0\n  let two = g(nan, nan)\n  \
+                let z = 0.0\n  let three = g(z, -z)\n  print(\"${one} ${two} ${three}\")\n}\n";
+    let (code, all) = full_check_of("g723-eqok", eqok);
+    assert_eq!(code, 0, "{all}");
+
+    let root = unique_tmp("g723-eqok-emit");
+    let src = root.join("src");
+    let out = root.join("dist");
+    write_file(&src, "main.glyph", eqok);
+    build_project_inner(&src, &out, false).expect("build");
+    let ts = std::fs::read_to_string(out.join("main.ts")).expect("main.ts");
+    for emitted in ["((x * 2) === 1.5)", "((s + \"a\") === \"ba\")", "((s + a) !== \"b1\")"] {
+        assert!(ts.contains(emitted), "{emitted} in {ts}");
+    }
+
+    let entry = src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[std::ffi::OsStr::new("run"), entry.as_os_str()]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    assert!(stdout.contains("false false true"), "{stdout}");
+
+    let eqdis = "module main\n\npub fn f(s: string) -> bool {\n  let p = (s + \"a\") == 3\n  return p\n}\n";
+    let root = unique_tmp("g723-eqdis");
+    let src = root.join("src");
+    write_file(&src, "main.glyph", eqdis);
+    let main = src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[
+        std::ffi::OsStr::new("check"),
+        std::ffi::OsStr::new("--no-tsc"),
+        std::ffi::OsStr::new("--no-test"),
+        main.as_os_str(),
+    ]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    let (code, all) = full_check_of("g723-eqdis-full", eqdis);
+    assert_eq!(code, 1, "{all}");
+    assert!(all.contains("[TS2367]"), "{all}");
+}
+
+#[test]
 fn two_siblings_whose_unannotated_consts_read_each_other_build_without_a_panic() {
     // G433. `pub const X = b.Y` beside `pub const Y = a.X` is a query cycle
     // through `exported_const` and `decl_ty`, entered from either side. Both

@@ -579,7 +579,7 @@ const TEXT_LIKE_PRIMITIVES: &[&str] = &["string", "number", "int", "bigint", "bo
 
 /// A union whose every variant is a bare primitive type name with no payload,
 /// the inline `string | number` the emitter writes as a TypeScript union.
-fn is_primitive_union(variants: &[crate::ty::UnionVariant]) -> bool {
+pub(super) fn is_primitive_union(variants: &[crate::ty::UnionVariant]) -> bool {
     variants.len() >= 2
         && variants.iter().all(|v| {
             v.payload.is_none()

@@ -281,3 +281,17 @@ fn bitwise_not_controls() {
     let literal = "module main\n\nfn g<T: number>(x: T) -> T {\n  return x\n}\n\npub fn f() -> number {\n  let j = g(-3)\n  mut j = 0.5\n  return j\n}\n";
     assert_eq!(codes(literal), vec!["E0204"]);
 }
+
+/// G761, record 261 (probe `gbound2`): under a bound that admits a
+/// primitive, a `match` element of an array literal is read through its
+/// arms, and an arm written with an operator widens, as `tsc` gives an
+/// operator's result no literal type. A `match` of literals keeps them, as
+/// `tsc` keeps `1 | 3`.
+#[test]
+fn a_match_element_under_a_primitive_bound_widens_its_operator_arms() {
+    let head = "module main\n\nfn g<T: number>(xs: Array<T>) -> T {\n  return xs[0]\n}\n\n";
+    let ok = format!("{head}pub fn f(c: bool) -> number {{\n  let j = g([match c {{ true => 1 + 2, false => 3, }}])\n  mut j = 0.5\n  let m = g([match c {{ true => 2 * 3, false => 4 * 5, }}])\n  mut m = 0.5\n  let e = g([match c {{ true => 1 + 2, false => 3 + 4, }}, 5])\n  mut e = 0.5\n  return j + m + e\n}}\n");
+    assert_eq!(diags(&ok), vec![], "{ok}");
+    let kept = format!("{head}pub fn f(c: bool) -> number {{\n  let d = g([match c {{ true => 1, false => 3, }}])\n  mut d = 0.5\n  return d\n}}\n");
+    assert_eq!(codes(&kept), vec!["E0204"]);
+}

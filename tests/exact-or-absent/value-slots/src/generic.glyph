@@ -4,8 +4,10 @@ import api { width }
 
 // A function value passed where the parameter's declared type names one of
 // the callee's type parameters. The slot's type is inferred at the call,
-// from this value among others, so it moves when `width` changes: no slot is
-// recorded, and each site is undecided (record 264).
+// partly from this value, so it moves when `width` changes: no slot is
+// recorded, and each site is undecided (record 264). A call that writes its
+// type argument infers nothing, so `keep<fn(number) -> number>(width)` is
+// decided at its argument slot (record 265).
 
 fn keep<T>(x: T) -> T {
   return x
@@ -32,5 +34,6 @@ pub fn probe() -> number {
   let b: fn(number) -> number = pick(width, other)
   let c = twice(width, other)
   let d = gapply(width, 1)
-  return a(1) + b(1) + c(1) + d
+  let e = keep<fn(number) -> number>(width)
+  return a(1) + b(1) + c(1) + d + e(1)
 }

@@ -4732,13 +4732,20 @@ impl Assigner<'_> {
                         }
                         let kind_help = self.fn_kind_help(callee, args, a, &found, &expected);
                         // G531, record 264: a parameter whose declared type
-                        // names one of the callee's type parameters has a slot
+                        // names one of the callee's inferred type parameters has a slot
                         // the call infers, partly from this value, so the slot
                         // moves when the value's function changes. No slot is
                         // recorded there: the context is cleared, not skipped,
                         // so an enclosing `let` is not inherited, and a field
                         // or element written inside the argument follows.
-                        let open: Subst = keys.iter().map(|k| (k.clone(), Ty::Unknown)).collect();
+                        // A type parameter whose argument the call writes
+                        // (`keep<fn(number) -> number>(width)`) is not
+                        // inferred, so only the unwritten ones open the slot.
+                        let open: Subst = keys
+                            .iter()
+                            .filter(|k| !written_args.iter().any(|(w, _)| w == *k))
+                            .map(|k| (k.clone(), Ty::Unknown))
+                            .collect();
                         let generic_param = substitute_type_params(&p.ty, &open) != p.ty;
                         let fn_slot = match generic_param {
                             true => self.clear_fn_slot(),
@@ -18584,7 +18591,8 @@ mod tests {
     /// binding, `unknown`, `Some(..)` (G763) and a built-in method's
     /// callback (G764). Nor at an argument whose parameter names one of the
     /// callee's type parameters (`keep(width)`, `gapply(width, 1)`, record
-    /// 264), whose slot the call infers partly from the value itself.
+    /// 264), whose slot the call infers partly from the value. A call that
+    /// writes its type argument infers nothing and is recorded (record 265).
     #[test]
     fn a_function_value_slot_is_written_where_fn_mismatch_ran() {
         let src = "fn width(n: number) -> number {\n  return n\n}\n\
@@ -18604,6 +18612,7 @@ mod tests {
                    \x20 mut a = width\n\
                    \x20 let k: fn(number) -> number = keep(width)\n\
                    \x20 let g = gapply(width, 1)\n\
+                   \x20 let w = keep<fn(number) -> number>(width)\n\
                    \x20 return b\n\
                    }\n\
                    fn keep<T>(x: T) -> T {\n  return x\n}\n\
@@ -18629,6 +18638,9 @@ mod tests {
             // call; nothing is recorded at `width` itself, here or in
             // `gapply(width, 1)` on the next line.
             (22, "let_annotation", "E0204", "fn(number) -> number"),
+            // A written type argument is not inferred (record 265): the slot
+            // is exact, so it is recorded at `width`.
+            (24, "argument", "E0211", "fn(number) -> number"),
         ];
         let got: Vec<(usize, &str, &str, &str)> = got.iter().map(|(l, k, c, t)| (*l, *k, *c, t.as_str())).collect();
         assert_eq!(got, want);

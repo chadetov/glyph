@@ -607,3 +607,15 @@ fn a_declared_int_alone_keeps_int_through_a_const_and_match_arms() {
     let codes: Vec<&str> = diags(src).iter().map(|(c, _, _)| *c).collect();
     assert_eq!(codes, vec!["E0204", "E0204", "E0211"]);
 }
+
+/// Record 259, F18 (record 258's `d1`): a declared `int` in every row of
+/// records that differ in a string field keeps its type through the array
+/// join, so a non-whole literal written into it is refused by D31's
+/// exception 2, a Glyph-only rule (`tsc` accepts the write).
+#[test]
+fn a_declared_int_in_rows_that_differ_in_a_string_field_keeps_int() {
+    let src = "module main\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\n\npub fn f() -> number {\n  let a = [{ n: I, s: \"a\", }, { n: I, s: \"b\", }]\n  mut a.push({ n: 0.5, s: \"c\", })\n  return 1\n}\n";
+    let d = diags(src);
+    assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0211"], "{d:?}");
+    assert!(d[0].2.contains("expected `int`, found `number`"), "{d:?}");
+}

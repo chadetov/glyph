@@ -16138,12 +16138,12 @@ pub fn const_value_written(
         Expr::Unary { op: glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot, operand, .. } => {
             again(operand).map(|_| Written::Operator)
         }
-        Expr::Binary { op, left, right, .. }
-            if matches!(
-                op,
-                B::Add | B::Sub | B::Mul | B::Div | B::Rem | B::BitOr | B::BitXor | B::BitAnd | B::Shl | B::Shr | B::UShr
-            ) =>
-        {
+        Expr::Binary {
+            op: B::Add | B::Sub | B::Mul | B::Div | B::Rem | B::BitOr | B::BitXor | B::BitAnd | B::Shl | B::Shr | B::UShr,
+            left,
+            right,
+            ..
+        } => {
             again(left)?;
             again(right)?;
             Some(Written::Operator)

@@ -1377,11 +1377,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `[object Object]` there (G416).\n\n\
             A `+` chain is judged whole: when any operand is a string, \
             every operand is judged, so `\"Hello \" + name + \", \" + user` is \
-            refused at `user` though the partial sums have no type yet.\n\n\
+            refused at `user`.\n\n\
             The message names the conversion as written: `${user}`, \
             `+` joins a `User` to a string, or `string.from(user)`. A value \
-            the checker cannot type (an arithmetic result such as `${a + b}`, \
-            an npm value with no materialized types, a lambda parameter \
+            the checker cannot type (an npm value with no materialized \
+            types, a lambda parameter \
             written without an annotation whose position supplies no type) \
             is not judged; `tsc` \
             and the run are what see it. JSX children are not covered: \
@@ -1821,8 +1821,8 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The help writes the comparison for a number (`!= 0`), a `bigint` \
             (`!= 0n`) and a string (`!= \"\"`), and names `??` for a \
             `Nullable` and `match` for an `Option`.\n\n\
-            Not judged: an operand the checker cannot type (an npm value, or \
-            the result of an arithmetic operator). A comparison and `!` give \
+            Not judged: an operand the checker cannot type (an npm value). \
+            A comparison and `!` give \
             a `bool`, and `&&` and `||` give one when both operands are \
             `bool`s (G678). An operand this rule refuses leaves its `&&` or \
             `||` undecided, so the mistake is reported once.",

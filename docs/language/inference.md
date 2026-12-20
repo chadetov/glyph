@@ -16,7 +16,7 @@ Under each example are two verdicts: Glyph's own (`glyph check --no-tsc`), and
 `tsc`'s. When Glyph refuses a program, full `check` stops before `tsc` runs,
 so for those programs `tsc`'s verdict comes from the same program written as
 TypeScript and checked with `tsc --strict` (6.0.3). The verdicts were measured
-on 0.1.231.
+on 0.1.233.
 
 ## Where the binder lives
 
@@ -597,7 +597,58 @@ It widens to `number` exactly where a string literal widens to `string`: at an
 unannotated `let`, at a lambda's inferred return, and at an unannotated `let`
 reading a generic call that took it, or an unannotated `const` that holds it.
 So `let i = 0` is a `number` and `mut i = 0.5` is accepted, while `const N = 3`
-is an `int`, and so is `id(3)` read by an annotation or under `T: number`.
+is an `int`, and so is `id(3)` read by an annotation or under `T: number`. An
+operator whose operands are all written widens the same way (record 259):
+`let r = 1 + 2` and `let k = N + 1` are `number`s and `const C = 60 * 60` is an
+`int`. It is not a literal, so a bound that admits a primitive does not keep
+it: `id(1 + 2)` under `T: number` is a `number` at an unannotated `let`.
+
+At an unannotated `let` and a lambda's inferred return, a `match` is read
+through each arm it ends in, a block arm through its tail, and each arm is
+widened as it would be alone before the arms join (G757, record 260). So a
+declared `int` arm beside an integer literal arm is a `number`, and a block arm
+ending in `3` widens as a plain arm `3` does. An unannotated `const` holding a
+written value is written wherever it is read (G758): with `const K = 3`,
+`{ n: K, }` and `[K]` hold a `number`, through `import lib { K }` and `lib.K`
+as well.
+
+```glyph
+module main
+
+const K = 3
+
+pub fn arms(c: bool, i: int) -> number {
+  let j = match c {
+    true => i,
+    false => 2,
+  }
+  mut j = 0.5
+  let k = match c {
+    true => {
+      print("x")
+      3
+    },
+    false => 4,
+  }
+  mut k = 0.5
+  let q = match c {
+    true => {
+      print("x")
+      "a"
+    },
+    false => "b",
+  }
+  mut q = "c"
+  let o = { n: K, }
+  mut o.n = 0.5
+  let ys = [K]
+  mut ys.push(0.5)
+  return j + k
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. A `const` keeps its arms, and a generic call
+keeps D92's binding: `pair(i, 2)` is an `int` (rule 7).
 
 ```glyph
 module main
@@ -640,7 +691,7 @@ and as a literal-bound call read inside a literal by an unannotated `let`, a
 lambda's inferred return or an unannotated `const`, through each arm of a
 `match` the value ends in (record 256). A bound that admits a primitive keeps it, and a
 declared `int` inside a literal keeps its type (D31, record 255). A string
-literal on those paths is still kept (G744, G753).
+literal on those paths is still kept (G744, G753); records whose rows differ only in written string fields join to `string` there (G755), and a join where rows differ in a kept literal stays undecided.
 
 ```glyph
 module main
@@ -672,6 +723,48 @@ pub fn widened(c: bool) -> number {
 ```
 
 Glyph: exit 0. `tsc`: accepts.
+
+The arms of a `match` and the elements of an array literal join records field
+by field (G755, record 259): a field the rows type alike keeps its type, `int`
+beside `number` is a `number`, and a field where the rows hold different
+written strings is a `string`, as `tsc` widens it.
+
+```glyph
+module main
+
+fn one() -> int {
+  return 1
+}
+
+const I: int = one()
+
+pub fn joined(c: bool) -> number {
+  let o = match c { true => { n: I, s: "a", }, false => { n: I, s: "b", } }
+  mut o.s = "c"
+  return o.n
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+fn one() -> int {
+  return 1
+}
+
+const I: int = one()
+
+pub fn joined(c: bool) -> number {
+  let o = match c { true => { n: I, s: "a", }, false => { n: I, s: "b", } }
+  mut o.n = 0.5
+  return o.n
+}
+```
+
+Glyph: E0204, "expected `int`, found `number`" (D31, exception 2). `tsc`:
+accepts.
 
 An unannotated `let` widens the literals a generic call took from written
 literals, as TypeScript's `let` does: `let j = pair("a", "b")` is a `string`.
@@ -837,7 +930,7 @@ pub fn run() -> number {
 Glyph: E0204 at `"a"`, "expected `number`, found `string`". `tsc`: TS2345, on
 the whole lambda.
 
-## 6. Comparison results
+## 6. Operator and comparison results
 
 `==`, `!=`, `<`, `>`, `<=`, `>=` and `!` give a `bool`, whatever their
 operands are, undecided ones included. `&&` and `||` give one of their
@@ -892,8 +985,28 @@ and `l && b` with an undecided `l` is undecided, as `tsc` types it `any`.
 The rest of this rule is pinned in `glyph-cli/tests/comparison_results.rs`,
 including the hover on a comparison binding.
 
-An arithmetic result has a type too: `x * 2` with `x: number` is a `number`
-(G723, record 259).
+An arithmetic, bitwise or shift operator's result has a type too (G723,
+record 259). In this rule a number is an `int` or a `number`, and a string is
+a `string` or a string-literal set; a second name, a `where` refinement and a
+type parameter's bound are read through to what they name.
+
+- `+` is a `string` when either operand is a string, whatever the other one
+  is, and never a literal: `"x" + "y"` is a `string`. D54 still judges the
+  other operand. Otherwise two `int`s give an `int`, two numbers a `number`
+  and two `bigint`s a `bigint`; a `bigint` beside a number is E0258, and any
+  other pair is undecided, as `tsc` types `x + 1` with `x: any` as `any`.
+- `-`, `*`, `/`, `%`, `&`, `|`, `^`, `<<`, `>>`, `>>>`, unary `-` and `~`
+  give an `int` when every operand is an `int`, except `/`, which gives a
+  `number`; a `bigint` over `bigint`s (D38); and a `number` when some operand
+  cannot be a `bigint`, since JavaScript then gives a number or throws. Where
+  every operand is undecided, `unknown` or an unbounded type parameter, the
+  result is undecided, since two bigints give a bigint.
+- Comparisons and `!` give a `bool`, as below.
+
+An operator whose operands are all written (an integer literal, `-N`, an
+unannotated `const` holding one, or such an operator) widens to `number`
+wherever a written literal does (rule 5). One with a declared `int` operand
+keeps the `int`.
 
 ```glyph expect-error E0204
 module main
@@ -906,6 +1019,57 @@ pub fn double(x: number) -> string {
 ```
 
 Glyph: E0204, "expected `string`, found `number`". `tsc`: TS2322.
+
+```glyph expect-error E0204
+module main
+
+import std/array
+
+pub fn doubled(xs: Array<number>) -> Array<string> {
+  let ys: Array<string> = array.map(xs, fn(x) { x * 2 })
+  return ys
+}
+```
+
+Glyph: E0204, "expected `Array<string>`, found `Array<number>`". `tsc`:
+TS2322.
+
+```glyph expect-error E0204
+module main
+
+fn with_tax(input: string) -> number {
+  return input + 1
+}
+```
+
+Glyph: E0204, "expected `number`, found `string`". `tsc`: TS2322.
+
+```glyph
+module main
+
+type Loose = extern_ts("any")
+
+fn loose() -> Loose {
+  return extern_ts("1")
+}
+
+pub fn written() -> number {
+  let r = 1 + 2
+  mut r = 0.5
+  let o = { n: 2 * 3, }
+  mut o.n = 0.5
+  let l = loose() + 1
+  return r + o.n
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. `l` is undecided, as `tsc` types it `any`.
+
+An `==` or `!=` on two known primitives emits `===` or `!==` (D42), so an
+equality on a typed operator result now does. On every primitive the
+structural helper it emitted before gives the same answer. `tsc` reads the
+`===`, so comparing an operator result with a value of a disjoint type is
+TS2367 under full `check`, as it is on declared operands.
 
 ## 7. What stays undecided, and where `tsc` takes over
 
@@ -1203,6 +1367,82 @@ pub fn pick(sd: Seed, s: Nullable<string>) -> number {
 }
 ```
 
+### Glyph refuses by its own rule where `tsc` reads `number`
+
+Two Glyph-only rules reach through an `int` result (record 259). `let r =
+a + 1` with `a: int` is an `int`, so a non-whole literal written into it is
+refused by D31's exception 2:
+
+```glyph expect-error E0204
+module main
+
+pub fn bump(a: int) -> number {
+  let r = a + 1
+  mut r = 0.5
+  return r
+}
+```
+
+Glyph: E0204, "expected `int`, found `number`". `tsc`: accepts.
+
+And a key built from an `int` result is an `int` key, which D30 and D31 keep
+apart from a `number` key:
+
+```glyph expect-error E0204
+module main
+
+fn keyed<K: number>(k: K) -> Record<K, number> {
+  return extern_ts("({}) as Record<K, number>")
+}
+
+pub fn counts(i: int) -> number {
+  let w: Record<number, number> = keyed(i + 1)
+  return 1
+}
+```
+
+Glyph: E0204, "expected `Record<number, number>`, found `Record<int,
+number>`". `tsc`: accepts.
+
+Two refusals that keep an `int` where `tsc` reads `number` (record 260): a
+generic call binds `int` from a declared `int` beside a literal (D92), and a
+`const` holding a declared `int` keeps it inside a literal (D31):
+
+```glyph expect-error E0204
+module main
+
+fn pair<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn f(i: int) -> number {
+  let j = pair(i, 2)
+  mut j = 0.5
+  return j
+}
+```
+
+Glyph: E0204, "expected `int`, found `number`". `tsc`: accepts.
+
+```glyph expect-error E0211
+module main
+
+fn one() -> int {
+  return 1
+}
+
+const I: int = one()
+const K2 = I
+
+pub fn f() -> number {
+  let ys = [K2]
+  mut ys.push(0.5)
+  return 1
+}
+```
+
+Glyph: E0211, "expected `int`, found `number`". `tsc`: accepts.
+
 ### Other edges of the binder
 
 - G677. Hover answers nothing for a value the binder left undecided.
@@ -1277,3 +1517,16 @@ literal, `match` arms of literals with a block arm, a `match` inside a
 literal) and writes into them. The binding probe cannot tell `{ n: int }` from `tsc`'s
 `{ n: number }`, since it reads `int` as `number`, so unit tests hold the
 rest of that rule.
+
+About one in ten of the population's remaining programs comes from a fourth
+stream, the arithmetic of record 259: an operator expression over `I`, `1`,
+`-1`, `3.0`, `N` and a declared `string` `S`, with `+ - * / % |` and unary
+`-`, nested at most two deep, a string only under `+`. It stands as a whole
+initializer (bare, in an object or array literal, in `match` arms, in a block
+arm) at a `let` or a `const`, or as the argument of a whole `T`, an
+`Array<T>`, a key slot (`fn g<T: number>(k: T) -> Record<T, number>`, which
+the key row admits) or a lambda's tail, and is read at the population's sites
+and where a `string` is declared. A binding is written `0.5` only where it
+holds a `number`. `--control g723` records an operator result over written
+operands as a declared `int`, so it no longer widens, and the seeded run must
+then fail on the `0.5` writes.

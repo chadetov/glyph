@@ -423,7 +423,7 @@ glyph check: 2 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">arith.glyph</span>
-<pre>module arith
+<pre data-check="expect-error E0264">module arith
 
 pub fn is_even(n: number) -&gt; bool {
   return !(n % 2)

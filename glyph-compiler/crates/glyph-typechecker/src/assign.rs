@@ -219,6 +219,15 @@ pub trait DeclTyResolver {
         None
     }
 
+    /// Whether the `pub const` the project module at `module_path` declares
+    /// under `const_name` is unannotated and holds a written value
+    /// (`const_value_written`, G758, record 260). `depth` bounds a chain of
+    /// such names across modules. `None` wherever the declaration cannot be
+    /// read.
+    fn imported_const_written(&self, _module_path: &str, _const_name: &str, _depth: u8) -> Option<bool> {
+        None
+    }
+
     /// The type parameter names of the `fn` or `component` the project
     /// module at `module_path` declares under `fn_name`, in declaration
     /// order. `None` wherever `imported_fn_decl` would answer `None`.
@@ -3746,6 +3755,21 @@ impl Assigner<'_> {
         // D54: each implicit conversion to text is judged once its operands
         // are typed, by one rule, whichever of the three spellings it takes.
         self.check_text_conversions(e);
+        // G758: a name for an unannotated `const` holding a written value is
+        // written itself, wherever it is read.
+        if matches!(e, Expr::Ident { .. } | Expr::Member { optional: false, .. })
+            && matches!(self.tm.get(e.span()), Ty::Prim(Primitive::Int))
+            && self.names_written_const(e)
+        {
+            self.tm.insert_written_int(e.span());
+        }
+    }
+
+    /// Whether `e` names an unannotated `const` holding a written value, in
+    /// this module, through `import m { K }`, or as `m.K` (G758).
+    fn names_written_const(&self, e: &Expr) -> bool {
+        let imported = |path: &str, name: &str, depth: u8| self.decl_ty_resolver.imported_const_written(path, name, depth);
+        name_holds_written_const(e, self.module, self.resolved, &imported, 0)
     }
 
     fn walk_expr_node(&mut self, e: &Expr) {
@@ -12756,6 +12780,9 @@ impl Assigner<'_> {
     /// would have alone at that binding (G757): a written literal widens, a
     /// literal-bound call widens (G658), a declared `int` stays.
     fn widen_arm_alone(&self, e: &Expr) -> Ty {
+        if matches!(self.tm.get(e.span()), Ty::Prim(Primitive::Int)) && self.tm.is_written_int(e.span()) {
+            return Ty::Prim(Primitive::Number);
+        }
         let t = self.widen_fresh_literals(e, self.tm.get(e.span()).clone());
         let t = self.widen_written_literal_call(e, t);
         self.widen_int_literals(e, t)
@@ -15873,6 +15900,9 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
         (Expr::Call { span, .. }, Ty::Prim(Primitive::Int)) if !top && tm.is_literal_bound_call(*span) => {
             Ty::Prim(Primitive::Number)
         }
+        // A name for a written `const` (G758) or an operator over written
+        // operands (G723) widens as a literal does.
+        (e, Ty::Prim(Primitive::Int)) if !top && tm.is_written_int(e.span()) => Ty::Prim(Primitive::Number),
         // A `match` is read through each arm its value ends in, a block arm
         // through its tail: at the top of the value, and at an element's or
         // a field's depth inside a literal (records 256 and 257).
@@ -15915,6 +15945,80 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
             }
         }
         _ => ty,
+    }
+}
+
+/// Whether a `const`'s initializer `value` is written (D31, record 260): an
+/// integer literal, `-N`, an operator whose operands are all written, a
+/// `match` whose every arm ends in a written value (a block arm through its
+/// tail), or a name for an unannotated `const` holding one. `module` and
+/// `resolved` are the module `value` is written in; `imported` answers for a
+/// `const` another module declares. A chain longer than 16 names is not
+/// written.
+pub fn const_value_written(
+    value: &Expr,
+    module: &Module,
+    resolved: &ResolvedModule,
+    imported: &dyn Fn(&str, &str, u8) -> Option<bool>,
+    depth: u8,
+) -> bool {
+    use glyph_ast::BinOp as B;
+    if depth > 16 {
+        return false;
+    }
+    let again = |e: &Expr| const_value_written(e, module, resolved, imported, depth);
+    match value {
+        Expr::Number { raw, .. } => !raw.ends_with('n'),
+        Expr::Unary { op: glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot, operand, .. } => again(operand),
+        Expr::Binary { op, left, right, .. } => {
+            matches!(
+                op,
+                B::Add | B::Sub | B::Mul | B::Div | B::Rem | B::BitOr | B::BitXor | B::BitAnd | B::Shl | B::Shr | B::UShr
+            ) && again(left)
+                && again(right)
+        }
+        Expr::Match { arms, .. } => arms.iter().filter_map(arm_value).all(again),
+        Expr::Ident { .. } | Expr::Member { .. } => name_holds_written_const(value, module, resolved, imported, depth + 1),
+        _ => false,
+    }
+}
+
+/// Whether `e`, a name or a namespace member, names an unannotated `const`
+/// holding a written value (`const_value_written`).
+pub fn name_holds_written_const(
+    e: &Expr,
+    module: &Module,
+    resolved: &ResolvedModule,
+    imported: &dyn Fn(&str, &str, u8) -> Option<bool>,
+    depth: u8,
+) -> bool {
+    let module_key =
+        |path: &glyph_ast::ModulePath| path.segments.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join("/");
+    let symbol = |span: Span| match resolved.resolutions.get(span) {
+        Some(ResolvedRef::Module(id)) => resolved.symbols.table.get(id).map(|s| &s.kind),
+        _ => None,
+    };
+    match e {
+        Expr::Ident { span, .. } => match symbol(*span) {
+            Some(SymbolKind::Const { decl_idx }) => match module.items.get(*decl_idx as usize) {
+                Some(Decl::Const(c)) if c.ty.is_none() => const_value_written(&c.value, module, resolved, imported, depth),
+                _ => false,
+            },
+            Some(SymbolKind::ImportNamed { path, original }) => {
+                imported(&module_key(path), original.as_ref(), depth) == Some(true)
+            }
+            _ => false,
+        },
+        Expr::Member { object, field, optional: false, .. } => {
+            let Expr::Ident { span, .. } = object.as_ref() else { return false };
+            match symbol(*span) {
+                Some(SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. }) => {
+                    imported(&module_key(path), field.as_ref(), depth) == Some(true)
+                }
+                _ => false,
+            }
+        }
+        _ => false,
     }
 }
 

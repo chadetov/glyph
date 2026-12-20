@@ -705,3 +705,24 @@ fn a_widened_block_arm_match_is_judged_like_the_block_free_form() {
     let d = diags(src);
     assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0218"], "{d:?}");
 }
+
+// Record 260, G758: an unannotated `const` holding a written value is
+// written wherever it is read. Each accepted program is refused on 0.1.232
+// and accepted by `tsc --strict`. The import spellings are pinned in
+// `glyph-cli/tests/integration.rs`.
+
+/// Record 260, probes `f2a`, `v5` and `v6`.
+#[test]
+fn a_written_const_widens_inside_a_literal_and_as_a_match_arm() {
+    let src = "module main\n\nconst K = 3\nconst J = K\nconst M = -2\n\npub fn f(c: bool) -> number {\n  let o = { n: K, }\n  mut o.n = 0.5\n  let ys = [K]\n  mut ys.push(0.5)\n  let j = match c {\n    true => K,\n    false => 2,\n  }\n  mut j = 0.5\n  let zs = [J, M]\n  mut zs.push(0.5)\n  return o.n\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 260, probe `k2`: a `const` holding a declared `int` keeps it inside
+/// a literal (D31, exception 2), and its `let` reading stays lenient.
+#[test]
+fn a_const_holding_a_declared_int_keeps_it_inside_a_literal() {
+    let src = "module main\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\nconst K2 = I\n\npub fn f() -> number {\n  let k = K2\n  mut k = 0.5\n  let ys = [K2]\n  mut ys.push(0.5)\n  return k\n}\n";
+    let d = diags(src);
+    assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0211", 14)], "{d:?}");
+}

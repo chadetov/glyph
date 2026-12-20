@@ -16799,6 +16799,51 @@ fn an_equality_on_a_typed_operator_result_lowers_to_triple_equals() {
 }
 
 #[test]
+fn an_imported_written_const_is_written_in_a_literal_through_both_spellings() {
+    // G758, record 260 (probe `imp`). `pub const K = 3` in a sibling is
+    // written wherever it is read, through `import lib { K }` and through
+    // `lib.K`, so `{ n: K, }` at an unannotated `let` is `{ n: number }` and
+    // a later `0.5` is accepted, as `tsc` accepts it. A chain is followed
+    // into the module that holds the literal (`J = mid.M`). A `const` that
+    // holds a declared `int` (`K2 = I`) keeps it inside a literal: the push
+    // of `0.5` stays E0211 (D31, exception 2), under either spelling.
+    let root = unique_tmp("g758-imp");
+    let src = root.join("src");
+    write_file(&src, "mid.glyph", "module mid\n\npub const M = 3\n");
+    write_file(
+        &src,
+        "lib.glyph",
+        "module lib\n\nimport mid\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\n\n\
+         pub const K = 3\npub const J = mid.M\npub const K2 = I\n",
+    );
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\n\nimport lib { K, J }\nimport lib\n\npub fn f() -> number {\n  let o = { n: K, }\n  mut o.n = 0.5\n  \
+         let p = { n: lib.K, }\n  mut p.n = 0.5\n  let q = [J]\n  mut q.push(0.5)\n  return o.n + p.n\n}\n",
+    );
+    let (code, stdout, stderr) = glyph_in(&root, &["check", "--no-tsc", "{src}"]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+
+    let refused = unique_tmp("g758-imp-k2");
+    let src = refused.join("src");
+    write_file(
+        &src,
+        "lib.glyph",
+        "module lib\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\n\npub const K2 = I\n",
+    );
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\n\nimport lib { K2 }\nimport lib\n\npub fn f() -> number {\n  let ys = [K2]\n  mut ys.push(0.5)\n  \
+         let zs = [lib.K2]\n  mut zs.push(0.5)\n  return 1\n}\n",
+    );
+    let (code, stdout, stderr) = glyph_in(&refused, &["check", "--no-tsc", "{src}"]);
+    assert_eq!(code, 1, "{stdout}\n{stderr}");
+    assert_eq!(format!("{stdout}{stderr}").matches("[E0211]").count(), 2, "{stdout}\n{stderr}");
+}
+
+#[test]
 fn two_siblings_whose_unannotated_consts_read_each_other_build_without_a_panic() {
     // G433. `pub const X = b.Y` beside `pub const Y = a.X` is a query cycle
     // through `exported_const` and `decl_ty`, entered from either side. Both

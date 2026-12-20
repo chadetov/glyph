@@ -75,6 +75,63 @@ pub struct TypeMap {
     /// would be alone at an inferred binding, where their own types do not
     /// agree. Read only by the widening of an unannotated binding.
     row_joins: HashMap<(u32, u32), Ty>,
+    /// G531: where the checker compared a function value against a function
+    /// type through `fn_mismatch`, keyed by the span of the value expression
+    /// it compared (`width`, or `api.width` read through a namespace), with
+    /// the slot's type, the kind of slot and the code a refusal there raises.
+    /// Written in one place only, where `fn_mismatch` runs on that
+    /// expression's own pair, so a comparison of kind alone (a built-in
+    /// method's callback) or a pairing the relation decides before it reaches
+    /// the function rule writes nothing. Read by impact, which decides a
+    /// value read only where this holds an entry.
+    fn_value_slots: HashMap<(u32, u32), FnValueSlot>,
+}
+
+/// The kind of position a function value was compared in (G531).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FnSlotKind {
+    /// `let x: fn(..) -> .. = f`.
+    LetAnnotation,
+    /// `const X: fn(..) -> .. = f`.
+    ConstAnnotation,
+    /// An argument of a call, a generic one included.
+    Argument,
+    /// A field of a written object literal under a declared record.
+    Field,
+    /// An element of a written array literal under a declared element type.
+    Element,
+    /// A `return` or a returned tail under a declared return type.
+    Return,
+    /// `mut x = f`.
+    Assignment,
+    /// A JSX attribute under the component's props record.
+    Attribute,
+}
+
+impl FnSlotKind {
+    /// The name an answer carries.
+    pub fn wire(self) -> &'static str {
+        match self {
+            FnSlotKind::LetAnnotation => "let_annotation",
+            FnSlotKind::ConstAnnotation => "const_annotation",
+            FnSlotKind::Argument => "argument",
+            FnSlotKind::Field => "field",
+            FnSlotKind::Element => "element",
+            FnSlotKind::Return => "return",
+            FnSlotKind::Assignment => "assignment",
+            FnSlotKind::Attribute => "attribute",
+        }
+    }
+}
+
+/// One function value the checker compared against a function type (G531).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FnValueSlot {
+    /// The slot's function type, as the checker compared it.
+    pub ty: Ty,
+    pub kind: FnSlotKind,
+    /// The code a refusal at this slot raises: `E0204` or `E0211`.
+    pub code: &'static str,
 }
 
 /// How a written value was written (D31, records 259 and 260): as literals
@@ -137,6 +194,37 @@ impl TypeMap {
     /// about the pattern and not a licence to guess from its spelling.
     pub fn ident_pattern(&self, span: Span) -> Option<IdentPattern> {
         self.ident_patterns.get(&(span.start, span.end)).copied()
+    }
+
+    /// Record where the checker compared the function value at `span`
+    /// (G531). Written only where `fn_mismatch` runs on that value.
+    pub fn record_fn_value_slot(&mut self, span: Span, slot: FnValueSlot) {
+        self.fn_value_slots.insert((span.start, span.end), slot);
+    }
+
+    /// The slot the checker compared the function value at `span` in, or
+    /// `None` when it compared none there.
+    pub fn fn_value_slot(&self, span: Span) -> Option<&FnValueSlot> {
+        self.fn_value_slots.get(&(span.start, span.end))
+    }
+
+    /// Every recorded function-value slot, with the span of the value.
+    pub fn fn_value_slots(&self) -> impl Iterator<Item = (Span, &FnValueSlot)> {
+        self.fn_value_slots
+            .iter()
+            .map(|((start, end), slot)| (Span::new(*start, *end), slot))
+    }
+
+    /// The tightest recorded value expression that ends where the name at
+    /// `name` ends and contains it: the name itself, or `api.width` around
+    /// `width` read through a namespace, so the answer does not depend on the
+    /// import spelling. With its span.
+    pub fn fn_value_slot_for_name(&self, name: Span) -> Option<(Span, &FnValueSlot)> {
+        self.fn_value_slots
+            .iter()
+            .filter(|((start, end), _)| *end == name.end && *start <= name.start)
+            .max_by_key(|((start, _), _)| *start)
+            .map(|((start, end), slot)| (Span::new(*start, *end), slot))
     }
 
     /// Record the built-in method callback slot for the lambda at `span`.

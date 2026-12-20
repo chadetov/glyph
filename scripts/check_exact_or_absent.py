@@ -2040,12 +2040,17 @@ def case_an_uncompared_slot_is_undecided_and_named() -> tuple[bool, str]:
     """A slot the checker did not compare is undecided and says why (G531).
 
     `let e = width`, `Some(width)` (G763), `let u: unknown = width`,
-    `xs.map(width)` (G764) and `pub const k = width` are each UNDETERMINED,
+    `xs.map(width)` (G764), `pub const k = width`, and an argument to a
+    generic parameter (`keep`, `pick`, `twice`, `gapply`, record 264) are each UNDETERMINED,
     with `slot` null and a non-empty `slot_absent`, under `change_arity` with
     and without `arity` and under `change_signature_type`. None is SAFE and
     none NOT_INDEXED, and `k`'s reason names `api::k`.
     """
     want_lines = {("named.glyph", 11), ("named.glyph", 12), ("named.glyph", 13), ("named.glyph", 14), ("api.glyph", 9)}
+    # Record 264: an argument to a generic parameter, whose slot the call
+    # infers partly from the value itself (keep, pick, twice, gapply).
+    generic_lines = {("generic.glyph", 30), ("generic.glyph", 31), ("generic.glyph", 32), ("generic.glyph", 33)}
+    want_lines |= generic_lines
     for change in ({"kind": "change_arity"}, {"kind": "change_arity", "arity": 2},
                    {"kind": "change_signature_type"}):
         a = impact(CORPUS / VALUE_SLOTS, "api::width", change)
@@ -2061,12 +2066,15 @@ def case_an_uncompared_slot_is_undecided_and_named() -> tuple[bool, str]:
         for key, e in found.items():
             if e["verdict"] != "UNDETERMINED" or e.get("slot") is not None or not e.get("slot_absent"):
                 return False, f"{change}: {key} is {e['verdict']} slot={e.get('slot')} slot_absent={e.get('slot_absent')!r}"
+        for key in generic_lines:
+            if "inferred at this call" not in found[key]["slot_absent"]:
+                return False, f"{change}: {key}'s slot_absent does not name the inference: {found[key]['slot_absent']!r}"
         k = found[("api.glyph", 9)]
         if "api::k" not in k["because"]:
             return False, f"`k`'s reason does not name `api::k`: {k['because']}"
         if "next_query" in a:
             return False, "a next_query was offered for a hop-1 request"
-    return True, "five uncompared slots, each UNDETERMINED with slot null and the reason named"
+    return True, "nine uncompared slots, four of them generic parameters, each UNDETERMINED with slot null and the reason named"
 
 
 SIGNATURE = pathlib.Path("signature-type")

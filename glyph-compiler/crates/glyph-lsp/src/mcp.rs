@@ -6224,7 +6224,12 @@ fn impact_occurrences(
                         .map(|v| v.types.type_map())
                         .or_else(|| arity_types.as_ref().map(|t| t.type_map()));
                     let slot = map.and_then(|tm| tm.fn_value_slot_for_name(glyph_ast::Span::new(span.start, span.end)));
-                    let context = value_read_context(fmodule, (span.start, span.end), &entry.module_path);
+                    let mut context = value_read_context(fmodule, (span.start, span.end), &entry.module_path);
+                    if let (ReadContext::Argument { callee, index }, Some(tm)) = (&context, map) {
+                        if callee_param_is_generic(tm.get(glyph_ast::Span::new(callee.0, callee.1)), *index) {
+                            context = ReadContext::GenericArgument;
+                        }
+                    }
                     let decided = value_read_site(
                         change,
                         slot.map(|(_, s)| s),
@@ -6641,6 +6646,16 @@ enum ReadContext {
     /// An argument of a built-in method (`xs.map(width)`), whose callback
     /// slot the checker compares by kind alone (G764).
     MethodCallback,
+    /// A `sort` or `toSorted` comparator, which the checker compares in full
+    /// (G505) without recording a slot (G767).
+    Comparator,
+    /// An argument of any other call: the callee's span and the argument's
+    /// position, so the caller can ask the type map whether the parameter
+    /// names one of the callee's type parameters (record 264).
+    Argument { callee: (u32, u32), index: usize },
+    /// An argument whose parameter names one of the callee's type
+    /// parameters, so its slot is inferred at the call (record 264).
+    GenericArgument,
     /// None of these.
     Other,
 }
@@ -6680,9 +6695,9 @@ fn value_read_context(module: &glyph_ast::Module, name: (u32, u32), module_path:
             return;
         }
         let Expr::Call { callee, args, .. } = e else { return };
-        if !args.iter().any(is_read) {
+        let Some(index) = args.iter().position(is_read) else {
             return;
-        }
+        };
         let head = match callee.as_ref() {
             Expr::Ident { name, .. } => Some(name.as_ref()),
             Expr::Member { field, .. } => Some(field.as_ref()),
@@ -6691,10 +6706,16 @@ fn value_read_context(module: &glyph_ast::Module, name: (u32, u32), module_path:
         let constructor = head.is_some_and(|h| h.chars().next().is_some_and(char::is_uppercase));
         let method = matches!(callee.as_ref(), Expr::Member { object, .. }
             if !matches!(object.as_ref(), Expr::Ident { name: ns, .. } if namespaces.contains(&ns.as_ref())));
+        let comparator = method && matches!(head, Some("sort" | "toSorted"));
         if constructor {
             found = Some(ReadContext::Constructor);
+        } else if comparator {
+            found = Some(ReadContext::Comparator);
         } else if method {
             found = Some(ReadContext::MethodCallback);
+        } else {
+            let span = callee.span();
+            found = Some(ReadContext::Argument { callee: (span.start, span.end), index });
         }
     };
     let mut binding: Option<ReadContext> = None;
@@ -6731,6 +6752,29 @@ fn value_read_context(module: &glyph_ast::Module, name: (u32, u32), module_path:
         }
     }
     declared.or(binding).or(found).unwrap_or(ReadContext::Other)
+}
+
+/// Whether the `index`-th parameter of the callee typed `callee` names one of
+/// its own type parameters (record 264).
+fn callee_param_is_generic(callee: &Ty, index: usize) -> bool {
+    fn names_param(ty: &Ty) -> bool {
+        match ty {
+            Ty::Param { .. } => true,
+            Ty::App { base, args } => names_param(base) || args.iter().any(names_param),
+            Ty::Record { fields } => fields.iter().any(|f| names_param(&f.ty)),
+            Ty::Fn { params, return_ty, .. } => params.iter().any(|p| names_param(&p.ty)) || names_param(return_ty),
+            Ty::Union { variants } => variants.iter().any(|v| v.payload.as_ref().is_some_and(names_param)),
+            Ty::Pending(inner) => names_param(inner),
+            _ => false,
+        }
+    }
+    match callee {
+        Ty::Fn { params, type_params, .. } => {
+            type_params.as_ref().is_some_and(|t| !t.is_empty())
+                && params.get(index).is_some_and(|p| names_param(&p.ty))
+        }
+        _ => false,
+    }
 }
 
 /// What a value read decides, with the fields only a value read carries.
@@ -6805,18 +6849,33 @@ fn value_read_site(
                     .to_string(),
                 "a built-in method's callback: the checker compares it by kind alone (G764)".to_string(),
             ),
-            ReadContext::Other if in_test => (
+            ReadContext::Comparator => (
+                "the value is a `sort` or `toSorted` comparator, which the checker compares in \
+                 full (G505), but that comparison records no slot (G767), so what the edit does \
+                 here is not decided"
+                    .to_string(),
+                "a sort comparator: the checker compares it in full (G505) and records no slot (G767)".to_string(),
+            ),
+            ReadContext::GenericArgument => (
+                "the value is an argument to a parameter whose declared type names one of the \
+                 callee's type parameters, so the slot's type is inferred at this call, from this \
+                 value among others, and moves when the value's function changes; no slot is \
+                 recorded, so what the edit does here is not decided"
+                    .to_string(),
+                "a generic parameter: the slot's type is inferred at this call, from this value among others".to_string(),
+            ),
+            ReadContext::Other | ReadContext::Argument { .. } if in_test => (
                 "this site is in a test, and the example gate's compile of it holds no \
                  comparison of the value against a function type, so what the edit does here \
                  is not decided"
                     .to_string(),
                 "the example compile holds no comparison of the value against a function type".to_string(),
             ),
-            ReadContext::Other => (
+            ReadContext::Other | ReadContext::Argument { .. } => (
                 "the checker recorded no comparison of this value against a function type, so \
                  what the edit does here is not decided"
                     .to_string(),
-                "the checker compared the value against no function type here".to_string(),
+                "the checker recorded no comparison of this value against a function type".to_string(),
             ),
         };
         return ValueReadSite {
@@ -6990,8 +7049,8 @@ fn value_read_site(
     }
 }
 
-const VALUE_NO_SLOT_ABSENT: &str = "the checker compared the value against no function type \
-                                    here, so no code follows from the edit at this site";
+const VALUE_NO_SLOT_ABSENT: &str = "the checker recorded no comparison of this value against a \
+                                    function type, so no code follows from the edit at this site";
 
 /// What one occurrence does under one change, with the reason composed rather
 /// than fixed, for the kinds that decide below the site.

@@ -1,0 +1,36 @@
+module generic
+
+import api { width }
+
+// A function value passed where the parameter's declared type names one of
+// the callee's type parameters. The slot's type is inferred at the call,
+// from this value among others, so it moves when `width` changes: no slot is
+// recorded, and each site is undecided (record 264).
+
+fn keep<T>(x: T) -> T {
+  return x
+}
+
+fn pick<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn twice<T>(f: fn(T) -> T, g: fn(T) -> T) -> fn(T) -> T {
+  return f
+}
+
+fn gapply<T>(f: fn(T) -> T, x: T) -> T {
+  return f(x)
+}
+
+fn other(n: number) -> number {
+  return n
+}
+
+pub fn probe() -> number {
+  let a: fn(number) -> number = keep(width)
+  let b: fn(number) -> number = pick(width, other)
+  let c = twice(width, other)
+  let d = gapply(width, 1)
+  return a(1) + b(1) + c(1) + d
+}

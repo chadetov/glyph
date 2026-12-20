@@ -4731,7 +4731,19 @@ impl Assigner<'_> {
                             continue;
                         }
                         let kind_help = self.fn_kind_help(callee, args, a, &found, &expected);
-                        let fn_slot = self.enter_fn_slot(FnSlotKind::Argument, "E0211");
+                        // G531, record 264: a parameter whose declared type
+                        // names one of the callee's type parameters has a slot
+                        // the call infers, partly from this value, so the slot
+                        // moves when the value's function changes. No slot is
+                        // recorded there: the context is cleared, not skipped,
+                        // so an enclosing `let` is not inherited, and a field
+                        // or element written inside the argument follows.
+                        let open: Subst = keys.iter().map(|k| (k.clone(), Ty::Unknown)).collect();
+                        let generic_param = substitute_type_params(&p.ty, &open) != p.ty;
+                        let fn_slot = match generic_param {
+                            true => self.clear_fn_slot(),
+                            false => self.enter_fn_slot(FnSlotKind::Argument, "E0211"),
+                        };
                         let refusals = self.declared_value_refusals(a, &expected, false);
                         self.leave_fn_slot(fn_slot);
                         for mut r in refusals {
@@ -13871,6 +13883,12 @@ impl Assigner<'_> {
         self.fn_slot_context.replace(Some((kind, code)))
     }
 
+    /// Clear the slot context for the next compared value, and return what
+    /// was set before (G531, record 264).
+    fn clear_fn_slot(&self) -> Option<(FnSlotKind, &'static str)> {
+        self.fn_slot_context.replace(None)
+    }
+
     fn leave_fn_slot(&self, previous: Option<(FnSlotKind, &'static str)>) {
         *self.fn_slot_context.borrow_mut() = previous;
     }
@@ -18564,7 +18582,9 @@ mod tests {
     /// compared it, with the kind and the code a refusal there raises, and
     /// writes nothing where it compared no function type: an inferred
     /// binding, `unknown`, `Some(..)` (G763) and a built-in method's
-    /// callback (G764).
+    /// callback (G764). Nor at an argument whose parameter names one of the
+    /// callee's type parameters (`keep(width)`, `gapply(width, 1)`, record
+    /// 264), whose slot the call infers partly from the value itself.
     #[test]
     fn a_function_value_slot_is_written_where_fn_mismatch_ran() {
         let src = "fn width(n: number) -> number {\n  return n\n}\n\
@@ -18582,8 +18602,12 @@ mod tests {
                    \x20 let u: unknown = width\n\
                    \x20 let m = xs.map(width)\n\
                    \x20 mut a = width\n\
+                   \x20 let k: fn(number) -> number = keep(width)\n\
+                   \x20 let g = gapply(width, 1)\n\
                    \x20 return b\n\
-                   }\n";
+                   }\n\
+                   fn keep<T>(x: T) -> T {\n  return x\n}\n\
+                   fn gapply<T>(f: fn(T) -> T, x: T) -> T {\n  return f(x)\n}\n";
         let (_, _, tm) = type_map_of(src);
         let mut got: Vec<(usize, &str, &str, String)> = tm
             .fn_value_slots()
@@ -18601,9 +18625,18 @@ mod tests {
             (15, "field", "E0204", "fn(number) -> number"),
             (16, "element", "E0204", "fn(number) -> number"),
             (21, "assignment", "E0204", "fn(number) -> number"),
+            // The `let` compares the call `keep(width)`, keyed to the whole
+            // call; nothing is recorded at `width` itself, here or in
+            // `gapply(width, 1)` on the next line.
+            (22, "let_annotation", "E0204", "fn(number) -> number"),
         ];
         let got: Vec<(usize, &str, &str, &str)> = got.iter().map(|(l, k, c, t)| (*l, *k, *c, t.as_str())).collect();
         assert_eq!(got, want);
+        for name in ["keep(width)", "gapply(width, 1)"] {
+            let at = src.find(name).unwrap() + name.find("width").unwrap();
+            let width = glyph_ast::Span::new(at as u32, (at + "width".len()) as u32);
+            assert!(tm.fn_value_slot_for_name(width).is_none(), "a slot at `width` in `{name}`");
+        }
     }
 
     /// Convenience: extract the first let statement's value expression from

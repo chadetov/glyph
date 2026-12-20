@@ -1,7 +1,7 @@
 ---
 title: Может ли компилятор сказать, что сломает изменение? · Glyph
 description: glyph_impact принимает объявление, которое вы собираетесь изменить, и саму правку, и отвечает вердиктом с причиной для каждого места, ещё до того, как вы тронете файл.
-source_hash: 17d1b41f1bc09994
+source_hash: 71fce42f6c2b368d
 prev: /answers/binary/ | &larr; Назад | Можно ли работать с бинарными данными, или всё строка?
 next: /answers/ask-the-compiler/ | Далее &rarr; | Может ли агент спросить у компилятора, что такое символ, до того как писать код?
 ---
@@ -62,24 +62,27 @@ next: /answers/ask-the-compiler/ | Далее &rarr; | Может ли аген�
     },
     {
       "entity": "reader::sizer",
-      "verdict": "NOT_INDEXED",
-      "diagnostic": null,
-      "because": "this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"
+      "verdict": "WILL_FAIL",
+      "diagnostic": "E0204",
+      "because": "the checker compared this value against
+        `fn(string) -> number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`",
+      "slot": { "type": "fn(string) -> number", "kind": "const_annotation", ... },
+      "parameters": [
+        { "index": 1, "slot_passes": "string", "parameter": "s: string", "verdict": "WILL_FAIL", ... }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Одна правка, три места, три вердикта, и <code>because</code> у каждого это фраза, которую выдаёт компилятор.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Одна правка, три места, и <code>because</code> у каждого это фраза, которую выдаёт компилятор. Два места с ошибкой дают разные коды: аргумент вызова получает E0211, значение под аннотацией <code>fn</code> получает E0204.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">тест компилятора, который это повторяет</span></summary><div class="body">
           <p>
-            Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в месте <code>UNDETERMINED</code> компилятор молчит. Чтение значения с пометкой <code>NOT_INDEXED</code> с 0.1.185 получает от checker E0204: checker сравнивает значение-функцию с типом, в котором оно хранится, а impact пока не следит за значением до этого места.
+            Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в месте <code>UNDETERMINED</code> компилятор молчит. Чтение значения решается в том месте, где checker его сравнил. Здесь это аннотация <code>const</code>, и правка даёт там E0204. Чтение значения, которое checker ни с чем не сравнивал (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>), это <code>UNDETERMINED</code>, а причина указана в <code>slot_absent</code>. Для <code>change_arity</code> передайте <code>arity</code> с числом параметров после правки. Параметр сверх того, что передаёт это место, там отвергается. Удалённый параметр даёт <code>ABSORBS</code>.
           </p>
         </div></details>
       </figure>
@@ -296,7 +299,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p><code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения: аргумент, для которого у проверки типов нет типа, или сопоставление записи с полем, которое не читает ни одно правило, это <code>UNDETERMINED</code> (посмотрел и не смог решить); функция, прочитанная как значение, а не вызванная, это <code>NOT_INDEXED</code> (там вопрос вообще нельзя было задать).</p>
+                <p><code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения: аргумент, для которого у проверки типов нет типа, или сопоставление записи с полем, которое не читает ни одно правило, это <code>UNDETERMINED</code> (посмотрел и не смог решить); элемент компонента без параметров под <code>change_arity</code> это <code>NOT_INDEXED</code>, потому что то, что он получит, зависит от записи props, которую добавляет правка, а изменение её не называет (там вопрос вообще нельзя было задать).</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> не видит вызов через функцию, сохранённую в поле записи, через параметр функционального типа или метод интерфейса, а также колбэк из кода npm. Каждый поиск называет их в <code>not_indexed</code>, а вызывающий, до которого можно дойти только так, в список не попадает.</span></span></li>

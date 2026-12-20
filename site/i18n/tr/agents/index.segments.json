@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "tr",
-  "source_hash": "feb12f373173940d",
+  "source_hash": "9c7aa17e9864048a",
   "segments": [
     {
       "id": "title",
@@ -233,10 +233,10 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">İhtiyacım olanı yapan bir fonksiyon zaten var mı?</a>"
     },
     {
-      "id": "h-a80c31f1",
+      "id": "h-3877578c",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
-      "tr": "<code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. <code>string</code>, <code>Array</code> ve <code>number</code> metotları aranmaz."
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Built-in methods are searched too, named like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>, is left out because the <code>es2022</code> library a build compiles against doesn't have it.",
+      "tr": "<code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. Yerleşik metotlar da aranır ve <code>string#trim</code> gibi adlandırılır. Bu biçimdeki tek string metodu olan <code>isWellFormed</code> dışarıda kalır, çünkü bir build'in derlendiği <code>es2022</code> kütüphanesinde yoktur."
     },
     {
       "id": "h-2ce9c8f8",

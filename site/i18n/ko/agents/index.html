@@ -1,7 +1,7 @@
 ---
 title: 에이전트와 도구 개발자를 위한 안내 · Glyph
 description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.
-source_hash: feb12f373173940d
+source_hash: 9c7aa17e9864048a
 next_steps: |
   각 부분 자세히 보기
   여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열두 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
@@ -149,7 +149,7 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
         <li>
           <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">필요한 일을 하는 함수가 이미 있나요?</a></h3>
           <p class="fq-a">
-            <code>glyph_signatures</code>는 의미가 아니라 타입으로 찾습니다. <code>fn(string) -&gt; bool</code>로 물으면 정확히 일치하는 함수 13개를 찾는데, 그중 두 개를 보면 이름이 여전히 중요한 이유를 알 수 있습니다. <code>sql::is_digit</code>은 문자 하나를, <code>table::is_digits</code>는 문자열 전체를 검사합니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드는 검색하지 않습니다.
+            <code>glyph_signatures</code>는 의미가 아니라 타입으로 찾습니다. <code>fn(string) -&gt; bool</code>로 물으면 정확히 일치하는 함수 13개를 찾는데, 그중 두 개를 보면 이름이 여전히 중요한 이유를 알 수 있습니다. <code>sql::is_digit</code>은 문자 하나를, <code>table::is_digits</code>는 문자열 전체를 검사합니다. 내장 메서드도 검색하며, 이름은 <code>string#trim</code> 같은 형태입니다. 이 모양의 string 메서드 중 <code>isWellFormed</code> 하나만 빠집니다. 빌드가 컴파일할 때 쓰는 <code>es2022</code> 라이브러리에 없기 때문입니다.
           </p>
           <div class="code">
             <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
@@ -157,9 +157,9 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
 EXACT         sql::is_digit          importable_from_scope: false
 EXACT         table::is_digits       importable_from_scope: true
 EXACT         std/fs::exists         importable_from_scope: true
-UNDETERMINED  std/nullable::is_null  importable_from_scope: true
-<span class="cm">... 10 more</span>
-totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+ASSIGNABLE    std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 9 more</span>
+totals: {"ASSIGNABLE": 1, "EXACT": 13, "UNDETERMINED": 0}</pre>
           </div>
         </li>
         <li>

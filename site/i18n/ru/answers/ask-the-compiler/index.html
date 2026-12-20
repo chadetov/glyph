@@ -1,7 +1,7 @@
 ---
 title: Может ли агент сначала спросить компилятор о символе? · Glyph
 description: glyph_symbol отвечает за один вызов: варианты union, поля записи, сигнатура функции и то, должен ли match по ней быть исчерпывающим.
-source_hash: 7d2dc97e2da99cb3
+source_hash: d6998bd581c482a3
 prev: /answers/impact/ | &larr; Назад | Может ли компилятор сказать, что сломает изменение, до того как я его сделаю?
 next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка падает, говорит ли компилятор агенту, как её починить?
 ---
@@ -141,7 +141,7 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "totals": { "EXACT": 20, "ASSIGNABLE": 3, "UNDETERMINED": 0 },
   "truncated": true,
   "matches": [
     { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
@@ -161,10 +161,13 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
       <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">три уровня и что не участвует в поиске</span></summary><div class="body">
         <p>
-          Поиск идёт по каждой <code>fn</code> верхнего уровня в проекте, <code>pub</code> или нет, по каждой <code>const</code>, объявленной с функциональным типом, и по каждой функции стандартной библиотеки, сигнатура которой целиком известна проверке типов. Оценки нет. <code>EXACT</code> означает тот же тип. <code>ASSIGNABLE</code> означает, что вызов с аргументами типов параметров из запроса проходит проверку типов по её собственным правилам вызова, а результат подходит под возвращаемый тип запроса; обобщённый кандидат попадает сюда с полученной привязкой, например <code>{"T": "string"}</code>. <code>UNDETERMINED</code> означает, что ничего не было отвергнуто, но для одной из пар у проверки типов нет правила; эту пару называет <code>because</code>. Кандидат, принимающий меньше параметров, чем в запросе, не подходит: вспомогательная функция, которая игнорирует свой вход, это не та, которую вы искали.
+          Поиск идёт по каждой <code>fn</code> верхнего уровня в проекте, <code>pub</code> или нет, по каждой <code>const</code>, объявленной с функциональным типом, по каждой функции стандартной библиотеки, сигнатура которой целиком известна проверке типов, и по типизированным методам <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> и <code>bigint</code>. Оценки нет. <code>EXACT</code> означает тот же тип. <code>ASSIGNABLE</code> означает, что вызов с аргументами типов параметров из запроса проходит проверку типов по её собственным правилам вызова, а результат подходит под возвращаемый тип запроса; обобщённый кандидат попадает сюда с полученной привязкой, например <code>{"T": "string"}</code>. <code>UNDETERMINED</code> означает, что ничего не было отвергнуто, но для одной из пар у проверки типов нет правила; эту пару называет <code>because</code>. Кандидат, принимающий меньше параметров, чем в запросе, не подходит: вспомогательная функция, которая игнорирует свой вход, это не та, которую вы искали.
         </p>
         <p>
-          Ответ подсчитывает то, что не сравнивалось, под ключом <code>not_searched</code>: методы <code>string</code>, <code>Array</code> и <code>number</code>, значения из npm, локальные лямбды, экспорты стандартной библиотеки без полной сигнатуры и, поимённо, каждый файл, который не разбирается. Сейчас две вещи делают <code>UNDETERMINED</code> шумнее, чем следовало бы. Параметры функциональных значений пока не сравниваются, поэтому запрос с параметром-колбэком перечисляет каждую функцию стандартной библиотеки над массивом, а ограничение на параметр типа не проверяется там, где вызов его инстанцирует.
+          Метод выводится как <code>string#trim</code>, вместе с вызовом, который он обозначает (<code>a0.trim()</code>). Сопоставление начинается с получателя: первый параметр запроса и есть получатель. <code>#</code> отличает его от <code>std/string::trim</code>, отдельной функции, которая стоит рядом. Метод <code>Array</code> никогда не бывает <code>EXACT</code>, потому что он обобщён по типу элемента. Методы, которые меняют получатель, могут ничего не вернуть, устарели или новее библиотеки <code>es2022</code>, под которую компилируется сборка Glyph (<code>toSorted</code>, <code>isWellFormed</code>), исключены и подсчитаны под <code>excluded</code>. Компилятор или <code>tsc</code> отверг бы такой вызов.
+        </p>
+        <p>
+          Ответ подсчитывает то, что не сравнивалось, под ключом <code>not_searched</code>: методы без единственной типизированной сигнатуры или с колбэком среди параметров, значения из npm, локальные лямбды, экспорты стандартной библиотеки без полной сигнатуры и, поимённо, каждый файл, который не разбирается.
         </p>
       </div></details>
 
@@ -229,7 +232,7 @@ next: /answers/repair-protocol/ | Далее &rarr; | Когда сборка п
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Где он останавливается</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ни один инструмент здесь не пишет: нет переименования, нет применяемых правок.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> подсчитывает встроенные методы, такие как <code>s.trim()</code>, но не сравнивает их.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> не сравнивает методы, которые принимают колбэк (<code>map</code>, <code>filter</code>) или имеют несколько перегрузок (<code>split</code>). Он подсчитывает их под <code>not_searched</code>.</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Сторона записи это <code>glyph fix</code>, и он исправляет три вещи</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
                 <p>Сторона записи это <code>glyph fix</code> в командной строке. Он исправляет три вещи: неиспользуемые импорты, заголовок ветки, для которого у проверки типов ровно одна подсказка, и имя поля, отличающееся на один символ ровно от одного объявленного поля.</p>

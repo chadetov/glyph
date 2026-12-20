@@ -1,7 +1,7 @@
 ---
 title: Glyph：一门编译到 TypeScript 的类型化语言，为 AI 智能体设计
 description: Glyph 是一门编译到 TypeScript 的静态类型语言，目的是让 AI 智能体写出的代码可以被阅读、检查和修改，不用靠猜。
-source_hash: 0945ecae6a06f71a
+source_hash: e22641534de46412
 head: |
   <meta name="keywords" content="glyph, glyph language, 编程语言, typescript, 转译器, AI 智能体, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -145,7 +145,7 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
           <li>
             <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">是否已经有函数能做我需要的事？</a></h3>
             <p class="fq-a">
-              <code>glyph_signatures</code> 按类型搜索，而不是按含义。查询 <code>fn(string) -&gt; bool</code> 会找到 13 个精确匹配，其中两个说明了名字为什么仍然重要：<code>sql::is_digit</code> 检查一个字符，<code>table::is_digits</code> 检查整个字符串。<code>string</code>、<code>Array</code> 和 <code>number</code> 的方法不在搜索范围内。
+              <code>glyph_signatures</code> 按类型搜索，而不是按含义。查询 <code>fn(string) -&gt; bool</code> 会找到 13 个精确匹配，其中两个说明了名字为什么仍然重要：<code>sql::is_digit</code> 检查一个字符，<code>table::is_digits</code> 检查整个字符串。内置方法也会被搜索，名字形如 <code>string#trim</code>。这种形状的字符串方法里只有 <code>isWellFormed</code> 被排除，因为构建所依据的 <code>es2022</code> 库里没有它。
             </p>
             <div class="code">
               <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
@@ -153,9 +153,9 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
 EXACT         sql::is_digit          importable_from_scope: false
 EXACT         table::is_digits       importable_from_scope: true
 EXACT         std/fs::exists         importable_from_scope: true
-UNDETERMINED  std/nullable::is_null  importable_from_scope: true
-<span class="cm">... 10 more</span>
-totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+ASSIGNABLE    std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 9 more</span>
+totals: {"ASSIGNABLE": 1, "EXACT": 13, "UNDETERMINED": 0}</pre>
             </div>
           </li>
           <li>

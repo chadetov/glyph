@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ko",
-  "source_hash": "17d1b41f1bc09994",
+  "source_hash": "71fce42f6c2b368d",
   "segments": [
     {
       "id": "title",
@@ -77,12 +77,10 @@
       "tr": "결과, 세 위치만 남기고 줄임"
     },
     {
-      "id": "h-ea85aa7b",
+      "id": "h-1b606f1e",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "<span>같은 편집, 세 위치, 세 판정입니다. 각각의 <code>because</code>는 컴파일러가 만드는 문장입니다.</span>",
-      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "was_tr": "<span>같은 편집, 세 위치, 세 판정이며, 각각의 <code>because</code>는 분류 레이블이 아니라 컴파일러가 실제로 만드는 문장입니다.</span>"
+      "en": "<span>Same edit, three sites, and the <code>because</code> on each is the sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a <code>fn</code> annotation is E0204.</span>",
+      "tr": "<span>같은 편집, 세 위치입니다. 각각의 <code>because</code>는 컴파일러가 만드는 문장입니다. 실패하는 두 위치는 서로 다른 코드를 냅니다. 호출 인자는 E0211이고, <code>fn</code> 타입 주석 아래 저장되는 값은 E0204입니다.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -91,10 +89,10 @@
       "tr": "자세히 <span class=\"hint\">이것이 반영하는 컴파일러 테스트</span>"
     },
     {
-      "id": "h-213126ab",
+      "id": "h-10d93cf5",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
-      "tr": "이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, <code>UNDETERMINED</code> 위치에서는 컴파일러가 조용한지 확인합니다. <code>NOT_INDEXED</code>로 표시된 값 읽기는 0.1.185부터 체커에게서 E0204를 받습니다. 체커는 함수 값을 그것이 저장되는 타입과 비교하지만, impact는 아직 값을 거기까지 따라가지 않습니다."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The value read is decided at the slot the checker compared it in, here the <code>const</code> annotation, and the edit lands E0204 there. A value read the checker compared against nothing (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) is <code>UNDETERMINED</code> and says why in <code>slot_absent</code>. Under <code>change_arity</code>, send <code>arity</code> with the parameter count after the edit: adding a parameter past what the slot passes is refused there, and removing one is <code>ABSORBS</code>.",
+      "tr": "이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, <code>UNDETERMINED</code> 위치에서는 컴파일러가 조용한지 확인합니다. 값 읽기는 체커가 그것을 비교한 자리에서 판정합니다. 여기서는 <code>const</code>의 타입 주석이고, 편집하면 그 자리에 E0204가 납니다. 체커가 아무것과도 비교하지 않은 값 읽기(<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>)는 <code>UNDETERMINED</code>이고, 이유를 <code>slot_absent</code>에 적습니다. <code>change_arity</code>에서는 편집 후의 매개변수 개수를 <code>arity</code>로 보냅니다. 그 자리가 넘기는 개수보다 매개변수를 더 추가하면 거기서 거부됩니다. 매개변수를 하나 빼는 것은 <code>ABSORBS</code>입니다."
     },
     {
       "id": "a-92dc7c75",
@@ -220,9 +218,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "판정은 편집에 대한 사실이므로 변경은 필수입니다. 편집을 지정하지 않으면 모든 위치가 그저 참조로 돌아올 것입니다. 답에는 엔티티, 변경, <code>impact</code> 목록이 있습니다. 위치마다 항목 하나이며, 각 항목에는 그 위치가 속한 선언, <code>relation</code>, <code>verdict</code>, <code>because</code>가 있습니다. 컴파일러가 내는 진단 코드가 정확히 하나이면 그 코드도 들어 있습니다.",
-      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "was_tr": "판정은 편집에 대한 사실이므로 변경은 필수입니다. 편집을 지정하지 않으면 모든 위치가 결과가 아니라 그저 참조로 돌아올 것입니다. 답에는 엔티티, 변경, 그리고 <code>impact</code> 목록이 있습니다. 위치마다 항목 하나이며, 각 항목에는 그 위치가 속한 선언, <code>relation</code>, <code>verdict</code>, <code>because</code>, 그리고 컴파일러가 내는 진단 코드가 정확히 하나일 때 그 코드가 들어 있습니다."
+      "tr": "판정은 편집에 대한 사실이므로 변경은 필수입니다. 편집을 지정하지 않으면 모든 위치가 그저 참조로 돌아올 것입니다. 답에는 엔티티, 변경, <code>impact</code> 목록이 있습니다. 위치마다 항목 하나이며, 각 항목에는 그 위치가 속한 선언, <code>relation</code>, <code>verdict</code>, <code>because</code>가 있습니다. 컴파일러가 내는 진단 코드가 정확히 하나이면 그 코드도 들어 있습니다."
     },
     {
       "id": "h-ef9faf49",
@@ -288,9 +284,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "인덱싱되지 않는 사용도 있으며, 답은 그 이름을 밝힙니다. 테스트 안의 필드 읽기나 <code>match</code>가 그중 하나입니다(G547). 필드 인덱스는 체커가 프로그램을 대상으로 쓰는데, 체커는 테스트의 타입을 검사하지 않습니다. 이름을 바꾼 필드는 빌드가 테스트를 실행할 때 여전히 테스트를 실패시킵니다. 레코드 필드에 저장한 함수, 매개변수로 넘긴 함수, 인터페이스 메서드를 통한 호출도 마찬가지이고, npm 코드에서 오는 콜백도 그렇습니다. 그 경로로만 변경 지점에 닿는 테스트는 목록에 나오지 않습니다.",
-      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "was_tr": "인덱싱되지 않는 사용도 있으며, 답은 이를 조용히 빼지 않고 이름을 밝힙니다. 테스트 안의 필드 읽기나 <code>match</code>가 그중 하나입니다(G547). 필드 인덱스는 체커가 프로그램을 대상으로 쓰는데, 체커는 테스트의 타입을 검사하지 않습니다. 이름을 바꾼 필드는 빌드가 테스트를 실행할 때 여전히 테스트를 실패시킵니다. 레코드 필드에 저장한 함수, 매개변수로 넘긴 함수, 인터페이스 메서드를 통한 호출도 마찬가지이고, npm 코드에서 오는 콜백도 그렇습니다. 그 경로로만 변경 지점에 닿는 테스트는 목록에 나오지 않습니다."
+      "tr": "인덱싱되지 않는 사용도 있으며, 답은 그 이름을 밝힙니다. 테스트 안의 필드 읽기나 <code>match</code>가 그중 하나입니다(G547). 필드 인덱스는 체커가 프로그램을 대상으로 쓰는데, 체커는 테스트의 타입을 검사하지 않습니다. 이름을 바꾼 필드는 빌드가 테스트를 실행할 때 여전히 테스트를 실패시킵니다. 레코드 필드에 저장한 함수, 매개변수로 넘긴 함수, 인터페이스 메서드를 통한 호출도 마찬가지이고, npm 코드에서 오는 콜백도 그렇습니다. 그 경로로만 변경 지점에 닿는 테스트는 목록에 나오지 않습니다."
     },
     {
       "id": "h-ed0c982f",
@@ -308,9 +302,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "<b>빌드로 확인</b>variant를 추가하면 컴파일러는 예측한 8곳에서 정확히 <code>E0200</code> 실패 8개를 보고합니다. <code>ABSORBS</code> 2곳에 대해서는 전후 모두 아무 말도 하지 않습니다.",
-      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "was_tr": "<b>빌드로 확인</b>실제로 variant를 추가하면 컴파일러는 정확히 그 8곳에서 <code>E0200</code> 실패 8개를 보고하고, <code>ABSORBS</code> 2곳에 대해서는 전후 모두 아무 말도 하지 않습니다."
+      "tr": "<b>빌드로 확인</b>variant를 추가하면 컴파일러는 예측한 8곳에서 정확히 <code>E0200</code> 실패 8개를 보고합니다. <code>ABSORBS</code> 2곳에 대해서는 전후 모두 아무 말도 하지 않습니다."
     },
     {
       "id": "h-44f82082",
@@ -406,17 +398,13 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "깊이 2를 요청하면 다음 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "was_tr": "깊이 2를 요청하면 대신 정확한 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다"
+      "tr": "깊이 2를 요청하면 다음 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다"
     },
     {
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "깊이 2를 요청하면 다음 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다. 두 번째 단계에 필요한 것은 누군가 첫 번째 위치에 하는 수정인데, 그 수정은 아직 존재하지 않기 때문입니다.",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "was_tr": "깊이 2를 요청하면 대신 정확한 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다. 두 번째 단계에 필요한 것은 누군가 첫 번째 위치에 하는 수정인데, 그 수정은 아직 존재하지 않기 때문입니다."
+      "tr": "깊이 2를 요청하면 다음 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다. 두 번째 단계에 필요한 것은 누군가 첫 번째 위치에 하는 수정인데, 그 수정은 아직 존재하지 않기 때문입니다."
     },
     {
       "id": "h-636febd9",
@@ -425,10 +413,10 @@
       "tr": "<code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다"
     },
     {
-      "id": "h-a63dd5a1",
+      "id": "h-559d5925",
       "kind": "html",
-      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
-      "tr": "<code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다. 검사기가 타입을 갖고 있지 않은 인자나, 어떤 규칙도 읽지 않는 필드와 짝지어진 레코드는 <code>UNDETERMINED</code>(살펴봤지만 결정할 수 없음)이고, 호출하지 않고 값으로 읽은 함수는 <code>NOT_INDEXED</code>(거기서는 애초에 물을 수 없는 질문)입니다."
+      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); an element of a component with no parameter under <code>change_arity</code> is <code>NOT_INDEXED</code>, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).",
+      "tr": "<code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다. 검사기가 타입을 갖고 있지 않은 인자나, 어떤 규칙도 읽지 않는 필드와 짝지어진 레코드는 <code>UNDETERMINED</code>(살펴봤지만 결정할 수 없음)입니다. <code>change_arity</code>에서 매개변수가 없는 컴포넌트의 요소는 <code>NOT_INDEXED</code>(거기서는 애초에 물을 수 없는 질문)입니다. 요소가 받는 것은 편집이 추가하는 props 레코드에 달려 있는데, 변경이 그 레코드를 지정하지 않기 때문입니다."
     },
     {
       "id": "h-52ae89b8",
@@ -446,9 +434,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "주의해서 볼 것은 <code>ABSORBS</code>입니다. 그 위치는 계속 컴파일되면서도 틀렸다고 증명되며, 통과한 빌드는 이를 감춥니다.",
-      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "was_tr": "주의해서 볼 것은 <code>ABSORBS</code>입니다. 그 위치는 계속 컴파일되면서도 틀렸다고 증명되며, 통과한 빌드는 이를 결코 보여 주지 않습니다."
+      "tr": "주의해서 볼 것은 <code>ABSORBS</code>입니다. 그 위치는 계속 컴파일되면서도 틀렸다고 증명되며, 통과한 빌드는 이를 감춥니다."
     }
   ]
 }

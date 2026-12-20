@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "tr",
-  "source_hash": "7d2dc97e2da99cb3",
+  "source_hash": "d6998bd581c482a3",
   "segments": [
     {
       "id": "title",
@@ -287,16 +287,22 @@
       "tr": "Ayrıntılar <span class=\"hint\">üç kademe ve neyin aranmadığı</span>"
     },
     {
-      "id": "h-2863e5c9",
+      "id": "h-7dda0eac",
       "kind": "html",
-      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
-      "tr": "Projedeki <code>pub</code> olsun olmasın her üst düzey <code>fn</code>'i, fonksiyon tipiyle tanımlanmış her <code>const</code>'u ve imzasının tamamı checker'da bulunan her stdlib fonksiyonunu arar. Puanlama yoktur. <code>EXACT</code> aynı tip demektir. <code>ASSIGNABLE</code>, sorgunun parametre tiplerinde argümanlarla yapılan bir çağrının checker'ın kendi çağrı kurallarına göre tip kontrolünden geçtiği ve sonucun sorgunun dönüş tipine uyduğu anlamına gelir; generic bir aday buraya aldığı bağlamayla birlikte düşer, örneğin <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code>, hiçbir şeyin reddedilmediği ama checker'ın eşleşmelerden biri için kuralı olmadığı anlamına gelir; o eşleşmeyi <code>because</code> adlandırır. Sorgudan daha az parametre alan bir aday eşleşmez: girdisini yok sayan bir yardımcı, aradığınız fonksiyon değildir."
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, every stdlib function whose signature the checker holds in full, and the typed methods of <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> and <code>bigint</code>. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "Projedeki <code>pub</code> olsun olmasın her üst düzey <code>fn</code>'i, fonksiyon tipiyle tanımlanmış her <code>const</code>'u, imzasının tamamı checker'da bulunan her stdlib fonksiyonunu ve <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> ve <code>bigint</code> tiplerinin tipli metotlarını arar. Puanlama yoktur. <code>EXACT</code> aynı tip demektir. <code>ASSIGNABLE</code>, sorgunun parametre tiplerinde argümanlarla yapılan bir çağrının checker'ın kendi çağrı kurallarına göre tip kontrolünden geçtiği ve sonucun sorgunun dönüş tipine uyduğu anlamına gelir; generic bir aday buraya aldığı bağlamayla birlikte düşer, örneğin <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code>, hiçbir şeyin reddedilmediği ama checker'ın eşleşmelerden biri için kuralı olmadığı anlamına gelir; o eşleşmeyi <code>because</code> adlandırır. Sorgudan daha az parametre alan bir aday eşleşmez: girdisini yok sayan bir yardımcı, aradığınız fonksiyon değildir."
     },
     {
-      "id": "h-79ab7a79",
+      "id": "h-91d34973",
       "kind": "html",
-      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
-      "tr": "Yanıt, karşılaştırmadığı şeyleri <code>not_searched</code> altında sayar: <code>string</code>, <code>Array</code> ve <code>number</code> metotları, npm değerleri, yerel lambda'lar, tam imzası olmayan stdlib export'ları ve parse edilemeyen her dosya, adıyla. Bugün iki şey <code>UNDETERMINED</code>'ı olması gerekenden daha gürültülü yapıyor. Bir fonksiyon değerinin parametreleri henüz karşılaştırılmıyor; bu yüzden callback parametresi olan bir sorgu, bir dizi üzerinde çalışan her stdlib fonksiyonunu listeler. Ayrıca bir tip parametresi üzerindeki sınır, bir çağrının onu örneklediği yerde kontrol edilmiyor."
+      "en": "A method is listed as <code>string#trim</code>, with the call it stands for (<code>a0.trim()</code>), and matched receiver first: the query's first parameter is the receiver. The <code>#</code> keeps it apart from <code>std/string::trim</code>, a separate function listed beside it. An <code>Array</code> method is never <code>EXACT</code>, since it is generic in the element. Methods that change their receiver, can return nothing, are deprecated, or are newer than the <code>es2022</code> library a Glyph build compiles against (<code>toSorted</code>, <code>isWellFormed</code>) are left out and counted under <code>excluded</code>, because the compiler or <code>tsc</code> would refuse the call.",
+      "tr": "Bir metot, temsil ettiği çağrıyla birlikte (<code>a0.trim()</code>) <code>string#trim</code> olarak listelenir. Eşleştirme alıcıdan başlar: sorgunun ilk parametresi alıcıdır. <code>#</code>, onu yanında listelenen ayrı bir fonksiyon olan <code>std/string::trim</code>'den ayırır. Bir <code>Array</code> metodu hiçbir zaman <code>EXACT</code> olmaz, çünkü eleman tipinde generic'tir. Alıcısını değiştiren, hiçbir şey döndürmeyebilen, kullanımdan kaldırılmış ya da bir Glyph build'inin derlendiği <code>es2022</code> kütüphanesinden yeni olan metotlar (<code>toSorted</code>, <code>isWellFormed</code>) dışarıda bırakılır ve <code>excluded</code> altında sayılır. Derleyici ya da <code>tsc</code> o çağrıyı reddederdi."
+    },
+    {
+      "id": "h-8e422b10",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: methods with no single typed signature or a callback among their parameters, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name.",
+      "tr": "Yanıt, karşılaştırmadığı şeyleri <code>not_searched</code> altında sayar: tek bir tipli imzası olmayan ya da parametreleri arasında callback bulunan metotlar, npm değerleri, yerel lambda'lar, tam imzası olmayan stdlib export'ları ve parse edilemeyen her dosya, adıyla."
     },
     {
       "id": "h-5e1d718b",
@@ -473,10 +479,10 @@
       "tr": "Buradaki hiçbir araç yazmaz: yeniden adlandırma yok, uygulanmış düzenleme yok."
     },
     {
-      "id": "h-aec29761",
+      "id": "h-7e47a084",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "<code>glyph_signatures</code>, <code>s.trim()</code> gibi yerleşik metotları karşılaştırmadan sayar."
+      "en": "<code>glyph_signatures</code> does not compare methods that take a callback (<code>map</code>, <code>filter</code>) or have several overloads (<code>split</code>); it counts them under <code>not_searched</code>.",
+      "tr": "<code>glyph_signatures</code>, callback alan (<code>map</code>, <code>filter</code>) ya da birden fazla overload'u olan (<code>split</code>) metotları karşılaştırmaz. Bunları <code>not_searched</code> altında sayar."
     },
     {
       "id": "h-59d7723c",

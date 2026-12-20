@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "th",
-  "source_hash": "feb12f373173940d",
+  "source_hash": "9c7aa17e9864048a",
   "segments": [
     {
       "id": "title",
@@ -233,10 +233,10 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">มีฟังก์ชันที่ทำสิ่งที่ต้องการอยู่แล้วไหม?</a>"
     },
     {
-      "id": "h-a80c31f1",
+      "id": "h-3877578c",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
-      "tr": "<code>glyph_signatures</code> ค้นตามชนิด ไม่ใช่ตามความหมาย การถามหา <code>fn(string) -&gt; bool</code> เจอที่ตรงเป๊ะ 13 ตัว และสองตัวในนั้นแสดงให้เห็นว่าชื่อยังสำคัญ: <code>sql::is_digit</code> ตรวจอักขระตัวเดียว ส่วน <code>table::is_digits</code> ตรวจทั้งสตริง เมธอดของ <code>string</code>, <code>Array</code> และ <code>number</code> ไม่ถูกค้น"
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Built-in methods are searched too, named like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>, is left out because the <code>es2022</code> library a build compiles against doesn't have it.",
+      "tr": "<code>glyph_signatures</code> ค้นตามชนิด ไม่ใช่ตามความหมาย การถามหา <code>fn(string) -&gt; bool</code> เจอที่ตรงเป๊ะ 13 ตัว และสองตัวในนั้นแสดงให้เห็นว่าชื่อยังสำคัญ: <code>sql::is_digit</code> ตรวจอักขระตัวเดียว ส่วน <code>table::is_digits</code> ตรวจทั้งสตริง เมธอดในตัวก็ถูกค้นด้วย โดยใช้ชื่อแบบ <code>string#trim</code> เมธอดของสตริงรูปแบบนี้มีตัวเดียวที่ถูกตัดออก คือ <code>isWellFormed</code> เพราะไลบรารี <code>es2022</code> ที่ build คอมไพล์ด้วยไม่มีเมธอดนี้"
     },
     {
       "id": "h-2ce9c8f8",

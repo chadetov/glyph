@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "tr",
-  "source_hash": "17d1b41f1bc09994",
+  "source_hash": "71fce42f6c2b368d",
   "segments": [
     {
       "id": "title",
@@ -77,10 +77,10 @@
       "tr": "sonuç, üç yere kısaltılmış"
     },
     {
-      "id": "h-ea85aa7b",
+      "id": "h-1b606f1e",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "<span>Aynı düzenleme, üç yer, üç hüküm. Her birindeki <code>because</code>, derleyicinin ürettiği cümledir.</span>"
+      "en": "<span>Same edit, three sites, and the <code>because</code> on each is the sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a <code>fn</code> annotation is E0204.</span>",
+      "tr": "<span>Aynı düzenleme, üç yer. Her birindeki <code>because</code>, derleyicinin ürettiği cümledir. Başarısız olan iki yer farklı kodlar verir: bir çağrı argümanı E0211, bir <code>fn</code> anotasyonu altında saklanan bir değer E0204 alır.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -89,10 +89,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">bunun yansıttığı derleyici testi</span>"
     },
     {
-      "id": "h-213126ab",
+      "id": "h-10d93cf5",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
-      "tr": "Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. <code>NOT_INDEXED</code> olan değer okuması 0.1.185'ten beri checker'dan E0204 alır; checker bir fonksiyon değerini saklandığı tiple karşılaştırır, impact ise değeri henüz oraya kadar izlemez."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The value read is decided at the slot the checker compared it in, here the <code>const</code> annotation, and the edit lands E0204 there. A value read the checker compared against nothing (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) is <code>UNDETERMINED</code> and says why in <code>slot_absent</code>. Under <code>change_arity</code>, send <code>arity</code> with the parameter count after the edit: adding a parameter past what the slot passes is refused there, and removing one is <code>ABSORBS</code>.",
+      "tr": "Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. Değer okuması, checker'ın onu karşılaştırdığı yerde karara bağlanır. Burada bu yer <code>const</code> anotasyonudur ve düzenleme orada E0204 üretir. Checker'ın hiçbir şeyle karşılaştırmadığı bir değer okuması (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) <code>UNDETERMINED</code>'dır ve nedenini <code>slot_absent</code> içinde söyler. <code>change_arity</code> altında, düzenlemeden sonraki parametre sayısıyla birlikte <code>arity</code> gönderin. O yerin geçirdiğinden fazla parametre eklemek orada reddedilir. Bir parametreyi kaldırmak <code>ABSORBS</code>'tur."
     },
     {
       "id": "a-92dc7c75",
@@ -413,10 +413,10 @@
       "tr": "<code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır"
     },
     {
-      "id": "h-a63dd5a1",
+      "id": "h-559d5925",
       "kind": "html",
-      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
-      "tr": "<code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır: checker'ın tipini bilmediği bir argüman ya da hiçbir kuralın okumadığı bir alanla eşleşen bir record <code>UNDETERMINED</code>'dır (baktı ve karar veremedi); çağrılmak yerine bir değer olarak okunan bir fonksiyon <code>NOT_INDEXED</code>'dır (soru orada hiç sorulamazdı)."
+      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); an element of a component with no parameter under <code>change_arity</code> is <code>NOT_INDEXED</code>, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).",
+      "tr": "<code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır: checker'ın tipini bilmediği bir argüman ya da hiçbir kuralın okumadığı bir alanla eşleşen bir record <code>UNDETERMINED</code>'dır (baktı ve karar veremedi); <code>change_arity</code> altında parametresi olmayan bir bileşenin bir elemanı <code>NOT_INDEXED</code>'dır, çünkü ne alacağı düzenlemenin eklediği props record'una bağlıdır ve değişiklik bu record'u adlandırmaz (soru orada hiç sorulamazdı)."
     },
     {
       "id": "h-52ae89b8",

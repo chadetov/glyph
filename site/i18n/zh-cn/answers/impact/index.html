@@ -1,7 +1,7 @@
 ---
 title: 编译器能告诉我改动会破坏什么吗？ · Glyph
 description: glyph_impact 接受你将要修改的声明和这次编辑，在你动文件之前，为每个位置给出一个结论和原因。
-source_hash: 17d1b41f1bc09994
+source_hash: 71fce42f6c2b368d
 prev: /answers/binary/ | &larr; 上一篇 | 能处理二进制数据吗，还是一切都是字符串？
 next: /answers/ask-the-compiler/ | 下一篇 &rarr; | 我的智能体能在写代码之前问编译器某个符号是什么吗？
 ---
@@ -62,24 +62,27 @@ next: /answers/ask-the-compiler/ | 下一篇 &rarr; | 我的智能体能在写�
     },
     {
       "entity": "reader::sizer",
-      "verdict": "NOT_INDEXED",
-      "diagnostic": null,
-      "because": "this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"
+      "verdict": "WILL_FAIL",
+      "diagnostic": "E0204",
+      "because": "the checker compared this value against
+        `fn(string) -> number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`",
+      "slot": { "type": "fn(string) -> number", "kind": "const_annotation", ... },
+      "parameters": [
+        { "index": 1, "slot_passes": "string", "parameter": "s: string", "verdict": "WILL_FAIL", ... }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器生成的那句话。</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，每个位置上的 <code>because</code> 就是编译器生成的那句话。两个失败的位置给出不同的错误码：调用参数是 E0211，存放在 <code>fn</code> 类型注解下的值是 E0204。</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">与之对应的编译器测试</span></summary><div class="body">
           <p>
-            这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。从 0.1.185 起，标为 <code>NOT_INDEXED</code> 的值读取会得到检查器的 E0204，检查器会把函数值与它被存入的类型比较；impact 目前还不会把这个值追踪到那里。
+            这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。值读取在检查器比较它的位置上判定，这里是 <code>const</code> 的类型注解，这次编辑会在那里产生 E0204。检查器没有拿去和任何东西比较的值读取（<code>let e = label</code>、<code>Some(label)</code>、<code>xs.map(label)</code>）是 <code>UNDETERMINED</code>，原因写在 <code>slot_absent</code> 中。使用 <code>change_arity</code> 时，用 <code>arity</code> 传入编辑后的参数个数。新增参数超出该位置传入的数量时，会在那里被拒绝。删除参数则是 <code>ABSORBS</code>。
           </p>
         </div></details>
       </figure>
@@ -296,7 +299,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断：检查器没有类型的参数，或者与一个没有规则读取的字段配对的记录，是 <code>UNDETERMINED</code>（检查过但无法判定）；被当作值读取而不是被调用的函数是 <code>NOT_INDEXED</code>（在那里根本无法提出这个问题）。</p>
+                <p><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断：检查器没有类型的参数，或者与一个没有规则读取的字段配对的记录，是 <code>UNDETERMINED</code>（检查过但无法判定）；在 <code>change_arity</code> 下，没有参数的组件的元素是 <code>NOT_INDEXED</code>，因为它得到什么取决于这次编辑新增的 props 记录，而这次修改没有指明该记录（在那里根本无法提出这个问题）。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> 看不到通过保存在 record 字段里的函数、函数类型参数或接口方法进行的调用，也看不到 npm 代码的回调。每次搜索都在 <code>not_indexed</code> 下列出这些情况，只能这样到达的调用者不会出现在列表里。</span></span></li>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "ko",
-  "source_hash": "0945ecae6a06f71a",
+  "source_hash": "e22641534de46412",
   "segments": [
     {
       "id": "title",
@@ -269,10 +269,10 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">필요한 일을 하는 함수가 이미 있나요?</a>"
     },
     {
-      "id": "h-a80c31f1",
+      "id": "h-3877578c",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
-      "tr": "<code>glyph_signatures</code>는 의미가 아니라 타입으로 찾습니다. <code>fn(string) -&gt; bool</code>로 물으면 정확히 일치하는 함수 13개를 찾는데, 그중 두 개를 보면 이름이 여전히 중요한 이유를 알 수 있습니다. <code>sql::is_digit</code>은 문자 하나를, <code>table::is_digits</code>는 문자열 전체를 검사합니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드는 검색하지 않습니다."
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Built-in methods are searched too, named like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>, is left out because the <code>es2022</code> library a build compiles against doesn't have it.",
+      "tr": "<code>glyph_signatures</code>는 의미가 아니라 타입으로 찾습니다. <code>fn(string) -&gt; bool</code>로 물으면 정확히 일치하는 함수 13개를 찾는데, 그중 두 개를 보면 이름이 여전히 중요한 이유를 알 수 있습니다. <code>sql::is_digit</code>은 문자 하나를, <code>table::is_digits</code>는 문자열 전체를 검사합니다. 내장 메서드도 검색하며, 이름은 <code>string#trim</code> 같은 형태입니다. 이 모양의 string 메서드 중 <code>isWellFormed</code> 하나만 빠집니다. 빌드가 컴파일할 때 쓰는 <code>es2022</code> 라이브러리에 없기 때문입니다."
     },
     {
       "id": "h-2ce9c8f8",
@@ -284,9 +284,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "<code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용인 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 <code>unindexed</code>에 올라가므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다.",
-      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "was_tr": "<code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용을 뜻하는 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 검색하지 않고 <code>unindexed</code>에 올리므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다."
+      "tr": "<code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용인 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 <code>unindexed</code>에 올라가므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다."
     },
     {
       "id": "h-2237499e",

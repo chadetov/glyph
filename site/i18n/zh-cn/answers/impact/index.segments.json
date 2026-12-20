@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "zh-cn",
-  "source_hash": "17d1b41f1bc09994",
+  "source_hash": "71fce42f6c2b368d",
   "segments": [
     {
       "id": "title",
@@ -77,12 +77,10 @@
       "tr": "结果，只保留这三个位置"
     },
     {
-      "id": "h-ea85aa7b",
+      "id": "h-1b606f1e",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "<span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器生成的那句话。</span>",
-      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "was_tr": "<span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器实际生成的那句话，而不是一个分类标签。</span>"
+      "en": "<span>Same edit, three sites, and the <code>because</code> on each is the sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a <code>fn</code> annotation is E0204.</span>",
+      "tr": "<span>同一次编辑，三个位置，每个位置上的 <code>because</code> 就是编译器生成的那句话。两个失败的位置给出不同的错误码：调用参数是 E0211，存放在 <code>fn</code> 类型注解下的值是 E0204。</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -91,10 +89,10 @@
       "tr": "详情 <span class=\"hint\">与之对应的编译器测试</span>"
     },
     {
-      "id": "h-213126ab",
+      "id": "h-10d93cf5",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
-      "tr": "这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。从 0.1.185 起，标为 <code>NOT_INDEXED</code> 的值读取会得到检查器的 E0204，检查器会把函数值与它被存入的类型比较；impact 目前还不会把这个值追踪到那里。"
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The value read is decided at the slot the checker compared it in, here the <code>const</code> annotation, and the edit lands E0204 there. A value read the checker compared against nothing (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) is <code>UNDETERMINED</code> and says why in <code>slot_absent</code>. Under <code>change_arity</code>, send <code>arity</code> with the parameter count after the edit: adding a parameter past what the slot passes is refused there, and removing one is <code>ABSORBS</code>.",
+      "tr": "这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。值读取在检查器比较它的位置上判定，这里是 <code>const</code> 的类型注解，这次编辑会在那里产生 E0204。检查器没有拿去和任何东西比较的值读取（<code>let e = label</code>、<code>Some(label)</code>、<code>xs.map(label)</code>）是 <code>UNDETERMINED</code>，原因写在 <code>slot_absent</code> 中。使用 <code>change_arity</code> 时，用 <code>arity</code> 传入编辑后的参数个数。新增参数超出该位置传入的数量时，会在那里被拒绝。删除参数则是 <code>ABSORBS</code>。"
     },
     {
       "id": "a-92dc7c75",
@@ -220,9 +218,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。",
-      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "was_tr": "修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用，而不是一个后果。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。"
+      "tr": "修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。"
     },
     {
       "id": "h-ef9faf49",
@@ -288,9 +284,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "有些用法不会被索引，答案会把它们列出来。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。",
-      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "was_tr": "有些用法不会被索引，答案会把它们列出来，而不是悄悄略过。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。"
+      "tr": "有些用法不会被索引，答案会把它们列出来。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。"
     },
     {
       "id": "h-ed0c982f",
@@ -308,9 +302,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "<b>由构建验证</b>添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。",
-      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "was_tr": "<b>由构建验证</b>真正添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。"
+      "tr": "<b>由构建验证</b>添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。"
     },
     {
       "id": "h-44f82082",
@@ -406,17 +398,13 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "was_tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，给出需要提出的确切问题"
+      "tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题"
     },
     {
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "was_tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，给出需要提出的确切问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。"
+      "tr": "如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。"
     },
     {
       "id": "h-636febd9",
@@ -425,10 +413,10 @@
       "tr": "<code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断"
     },
     {
-      "id": "h-a63dd5a1",
+      "id": "h-559d5925",
       "kind": "html",
-      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
-      "tr": "<code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断：检查器没有类型的参数，或者与一个没有规则读取的字段配对的记录，是 <code>UNDETERMINED</code>（检查过但无法判定）；被当作值读取而不是被调用的函数是 <code>NOT_INDEXED</code>（在那里根本无法提出这个问题）。"
+      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); an element of a component with no parameter under <code>change_arity</code> is <code>NOT_INDEXED</code>, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).",
+      "tr": "<code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断：检查器没有类型的参数，或者与一个没有规则读取的字段配对的记录，是 <code>UNDETERMINED</code>（检查过但无法判定）；在 <code>change_arity</code> 下，没有参数的组件的元素是 <code>NOT_INDEXED</code>，因为它得到什么取决于这次编辑新增的 props 记录，而这次修改没有指明该记录（在那里根本无法提出这个问题）。"
     },
     {
       "id": "h-52ae89b8",
@@ -446,9 +434,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，通过的构建会把它藏起来。",
-      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "was_tr": "最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，而通过的构建永远不会让你看到这一点。"
+      "tr": "最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，通过的构建会把它藏起来。"
     }
   ]
 }

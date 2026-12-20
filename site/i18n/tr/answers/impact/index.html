@@ -1,7 +1,7 @@
 ---
 title: Derleyici bir değişikliğin neyi bozacağını söyleyebilir mi? · Glyph
 description: glyph_impact, değiştirmek üzere olduğunuz tanımı ve düzenlemeyi alır; dosyaya dokunmadan önce her yer için bir hüküm ve bir gerekçeyle yanıt verir.
-source_hash: 17d1b41f1bc09994
+source_hash: 71fce42f6c2b368d
 prev: /answers/binary/ | &larr; Önceki | Binary veriyle çalışabilir miyim, yoksa her şey string mi?
 next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?
 ---
@@ -62,24 +62,27 @@ next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce d
     },
     {
       "entity": "reader::sizer",
-      "verdict": "NOT_INDEXED",
-      "diagnostic": null,
-      "because": "this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"
+      "verdict": "WILL_FAIL",
+      "diagnostic": "E0204",
+      "because": "the checker compared this value against
+        `fn(string) -> number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`",
+      "slot": { "type": "fn(string) -> number", "kind": "const_annotation", ... },
+      "parameters": [
+        { "index": 1, "slot_passes": "string", "parameter": "s: string", "verdict": "WILL_FAIL", ... }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Aynı düzenleme, üç yer, üç hüküm. Her birindeki <code>because</code>, derleyicinin ürettiği cümledir.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Aynı düzenleme, üç yer. Her birindeki <code>because</code>, derleyicinin ürettiği cümledir. Başarısız olan iki yer farklı kodlar verir: bir çağrı argümanı E0211, bir <code>fn</code> anotasyonu altında saklanan bir değer E0204 alır.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">bunun yansıttığı derleyici testi</span></summary><div class="body">
           <p>
-            Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. <code>NOT_INDEXED</code> olan değer okuması 0.1.185'ten beri checker'dan E0204 alır; checker bir fonksiyon değerini saklandığı tiple karşılaştırır, impact ise değeri henüz oraya kadar izlemez.
+            Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. Değer okuması, checker'ın onu karşılaştırdığı yerde karara bağlanır. Burada bu yer <code>const</code> anotasyonudur ve düzenleme orada E0204 üretir. Checker'ın hiçbir şeyle karşılaştırmadığı bir değer okuması (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) <code>UNDETERMINED</code>'dır ve nedenini <code>slot_absent</code> içinde söyler. <code>change_arity</code> altında, düzenlemeden sonraki parametre sayısıyla birlikte <code>arity</code> gönderin. O yerin geçirdiğinden fazla parametre eklemek orada reddedilir. Bir parametreyi kaldırmak <code>ABSORBS</code>'tur.
           </p>
         </div></details>
       </figure>
@@ -296,7 +299,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır: checker'ın tipini bilmediği bir argüman ya da hiçbir kuralın okumadığı bir alanla eşleşen bir record <code>UNDETERMINED</code>'dır (baktı ve karar veremedi); çağrılmak yerine bir değer olarak okunan bir fonksiyon <code>NOT_INDEXED</code>'dır (soru orada hiç sorulamazdı).</p>
+                <p><code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır: checker'ın tipini bilmediği bir argüman ya da hiçbir kuralın okumadığı bir alanla eşleşen bir record <code>UNDETERMINED</code>'dır (baktı ve karar veremedi); <code>change_arity</code> altında parametresi olmayan bir bileşenin bir elemanı <code>NOT_INDEXED</code>'dır, çünkü ne alacağı düzenlemenin eklediği props record'una bağlıdır ve değişiklik bu record'u adlandırmaz (soru orada hiç sorulamazdı).</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code>, bir record alanında saklanan bir fonksiyon, fonksiyon tipli bir parametre ya da bir interface metodu üzerinden yapılan çağrıyı ve npm kodundan gelen bir callback'i göremez. Her arama bunları <code>not_indexed</code> altında adlandırır ve yalnızca bu yolla ulaşılan bir çağıran listeye girmez.</span></span></li>

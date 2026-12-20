@@ -1,7 +1,7 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
 description: エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。
-source_hash: feb12f373173940d
+source_hash: 9c7aa17e9864048a
 next_steps: |
   それぞれを詳しく
   ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
@@ -149,7 +149,7 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
         <li>
           <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">必要なことをする関数はもうありますか？</a></h3>
           <p class="fq-a">
-            <code>glyph_signatures</code> は意味ではなく型で探します。<code>fn(string) -&gt; bool</code> を指定すると完全一致が 13 個見つかり、そのうち 2 つを見ると名前がまだ大事な理由がわかります。<code>sql::is_digit</code> は 1 文字を、<code>table::is_digits</code> は文字列全体を調べます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッドは検索対象外です。
+            <code>glyph_signatures</code> は意味ではなく型で探します。<code>fn(string) -&gt; bool</code> を指定すると完全一致が 13 個見つかり、そのうち 2 つを見ると名前がまだ大事な理由がわかります。<code>sql::is_digit</code> は 1 文字を、<code>table::is_digits</code> は文字列全体を調べます。組み込みメソッドも検索対象で、<code>string#trim</code> のような名前で出ます。この形の string メソッドのうち <code>isWellFormed</code> だけは除外されます。ビルドがコンパイルに使う <code>es2022</code> ライブラリにないためです。
           </p>
           <div class="code">
             <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
@@ -157,9 +157,9 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
 EXACT         sql::is_digit          importable_from_scope: false
 EXACT         table::is_digits       importable_from_scope: true
 EXACT         std/fs::exists         importable_from_scope: true
-UNDETERMINED  std/nullable::is_null  importable_from_scope: true
-<span class="cm">... 10 more</span>
-totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+ASSIGNABLE    std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 9 more</span>
+totals: {"ASSIGNABLE": 1, "EXACT": 13, "UNDETERMINED": 0}</pre>
           </div>
         </li>
         <li>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "ja",
-  "source_hash": "7d2dc97e2da99cb3",
+  "source_hash": "d6998bd581c482a3",
   "segments": [
     {
       "id": "title",
@@ -287,16 +287,22 @@
       "tr": "詳細 <span class=\"hint\">3 つの段階と、検索しないもの</span>"
     },
     {
-      "id": "h-2863e5c9",
+      "id": "h-7dda0eac",
       "kind": "html",
-      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
-      "tr": "検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、そしてチェッカーがシグネチャを完全に把握している stdlib 関数すべてです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{\"T\": \"string\"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。"
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, every stdlib function whose signature the checker holds in full, and the typed methods of <code>string</code>, <code>Array</code>, <code>number</code>, <code>bool</code> and <code>bigint</code>. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、チェッカーがシグネチャを完全に把握している stdlib 関数すべて、そして <code>string</code>、<code>Array</code>、<code>number</code>、<code>bool</code>、<code>bigint</code> の型付きメソッドです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{\"T\": \"string\"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。"
     },
     {
-      "id": "h-79ab7a79",
+      "id": "h-91d34973",
       "kind": "html",
-      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
-      "tr": "答えは、比較しなかったものを <code>not_searched</code> の下に数えます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。現時点では、2 つの理由で <code>UNDETERMINED</code> が本来より多く出ます。関数値のパラメータはまだ比較しないので、コールバックのパラメータを持つクエリでは配列を扱う stdlib 関数がすべて並びます。また、型パラメータの制約は、呼び出しがそれをインスタンス化する箇所で検査されません。"
+      "en": "A method is listed as <code>string#trim</code>, with the call it stands for (<code>a0.trim()</code>), and matched receiver first: the query's first parameter is the receiver. The <code>#</code> keeps it apart from <code>std/string::trim</code>, a separate function listed beside it. An <code>Array</code> method is never <code>EXACT</code>, since it is generic in the element. Methods that change their receiver, can return nothing, are deprecated, or are newer than the <code>es2022</code> library a Glyph build compiles against (<code>toSorted</code>, <code>isWellFormed</code>) are left out and counted under <code>excluded</code>, because the compiler or <code>tsc</code> would refuse the call.",
+      "tr": "メソッドは <code>string#trim</code> の形で、対応する呼び出し（<code>a0.trim()</code>）とともに表示されます。照合はレシーバーから行います。クエリの最初のパラメータがレシーバーです。<code>#</code> は、隣に並ぶ別の関数 <code>std/string::trim</code> と区別するためのものです。<code>Array</code> のメソッドは要素の型についてジェネリックなので、<code>EXACT</code> にはなりません。レシーバーを変更するメソッド、何も返さないことがあるメソッド、非推奨のメソッド、Glyph のビルドがコンパイルに使う <code>es2022</code> ライブラリより新しいメソッド（<code>toSorted</code>、<code>isWellFormed</code>）は除外され、<code>excluded</code> に数えられます。コンパイラか <code>tsc</code> がその呼び出しを拒否するからです。"
+    },
+    {
+      "id": "h-8e422b10",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: methods with no single typed signature or a callback among their parameters, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name.",
+      "tr": "答えは、比較しなかったものを <code>not_searched</code> の下に数えます。型付きのシグネチャが 1 つに定まらないメソッドやパラメータにコールバックを含むメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。"
     },
     {
       "id": "h-5e1d718b",
@@ -473,10 +479,10 @@
       "tr": "ここにあるツールはどれも書き込みません。リネームも、編集の適用もありません。"
     },
     {
-      "id": "h-aec29761",
+      "id": "h-7e47a084",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.",
-      "tr": "<code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを数えますが、比較はしません。"
+      "en": "<code>glyph_signatures</code> does not compare methods that take a callback (<code>map</code>, <code>filter</code>) or have several overloads (<code>split</code>); it counts them under <code>not_searched</code>.",
+      "tr": "<code>glyph_signatures</code> は、コールバックを受け取るメソッド（<code>map</code>、<code>filter</code>）や複数のオーバーロードを持つメソッド（<code>split</code>）は比較しません。これらは <code>not_searched</code> に数えます。"
     },
     {
       "id": "h-59d7723c",

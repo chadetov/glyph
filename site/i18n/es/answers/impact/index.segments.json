@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "es",
-  "source_hash": "17d1b41f1bc09994",
+  "source_hash": "71fce42f6c2b368d",
   "segments": [
     {
       "id": "title",
@@ -77,12 +77,10 @@
       "tr": "resultado, recortado a los tres sitios"
     },
     {
-      "id": "h-ea85aa7b",
+      "id": "h-1b606f1e",
       "kind": "html",
-      "en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the sentence the compiler produces.</span>",
-      "tr": "<span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador.</span>",
-      "was_en": "<span>Same edit, three sites, three verdicts, and the <code>because</code> on each is the actual sentence the compiler produces, not a category label.</span>",
-      "was_tr": "<span>La misma edición, tres sitios, tres veredictos, y el <code>because</code> de cada uno es la frase que produce el compilador, no una etiqueta de categoría.</span>"
+      "en": "<span>Same edit, three sites, and the <code>because</code> on each is the sentence the compiler produces. The two failing sites name different codes: a call argument is E0211, a value stored under a <code>fn</code> annotation is E0204.</span>",
+      "tr": "<span>La misma edición, tres sitios, y el <code>because</code> de cada uno es la frase que produce el compilador. Los dos sitios que fallan dan códigos distintos: un argumento de llamada es E0211 y un valor guardado bajo una anotación <code>fn</code> es E0204.</span>"
     },
     {
       "id": "h-7ff698cb",
@@ -91,10 +89,10 @@
       "tr": "Detalles <span class=\"hint\">el test del compilador que esto refleja</span>"
     },
     {
-      "id": "h-213126ab",
+      "id": "h-10d93cf5",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
-      "tr": "Esto refleja el propio test del compilador para el cambio (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> en <code>glyph-cli/tests/agent_loop.rs</code>): el test hace la edición después y comprueba que E0211 aparece exactamente donde dijo <code>WILL_FAIL</code> y que el compilador no dice nada en el sitio <code>UNDETERMINED</code>. La lectura del valor marcada <code>NOT_INDEXED</code> recibe E0204 del checker desde la 0.1.185, que compara un valor de función con el tipo en el que se guarda; impact todavía no sigue el valor hasta ahí."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The value read is decided at the slot the checker compared it in, here the <code>const</code> annotation, and the edit lands E0204 there. A value read the checker compared against nothing (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) is <code>UNDETERMINED</code> and says why in <code>slot_absent</code>. Under <code>change_arity</code>, send <code>arity</code> with the parameter count after the edit: adding a parameter past what the slot passes is refused there, and removing one is <code>ABSORBS</code>.",
+      "tr": "Esto refleja el propio test del compilador para el cambio (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> en <code>glyph-cli/tests/agent_loop.rs</code>): el test hace la edición después y comprueba que E0211 aparece exactamente donde dijo <code>WILL_FAIL</code> y que el compilador no dice nada en el sitio <code>UNDETERMINED</code>. La lectura del valor se decide en el sitio donde el checker la comparó, aquí la anotación del <code>const</code>, y la edición produce E0204 ahí. Una lectura de valor que el checker no comparó con nada (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>) es <code>UNDETERMINED</code> y explica por qué en <code>slot_absent</code>. Con <code>change_arity</code>, envía <code>arity</code> con el número de parámetros después de la edición. Añadir un parámetro más allá de lo que pasa ese sitio se rechaza ahí. Quitar uno es <code>ABSORBS</code>."
     },
     {
       "id": "a-92dc7c75",
@@ -220,9 +218,7 @@
       "id": "h-e3aae0c7",
       "kind": "html",
       "en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno.",
-      "was_en": "The change is required, because a verdict is a fact about an edit; with no edit named, every site would come back as a bare reference instead of a consequence. The answer names the entity, the change, and an <code>impact</code> list: one entry per site, each with the declaration it sits in, a <code>relation</code>, a <code>verdict</code>, a <code>because</code>, and the diagnostic code the compiler raises when there is exactly one.",
-      "was_tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia en lugar de como una consecuencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno."
+      "tr": "El cambio es obligatorio, porque un veredicto es un hecho sobre una edición; sin una edición, cada sitio volvería como una simple referencia. La respuesta nombra la entidad, el cambio y una lista <code>impact</code>: una entrada por sitio, cada una con la declaración en la que está, una <code>relation</code>, un <code>verdict</code>, un <code>because</code> y el código de diagnóstico que genera el compilador cuando hay exactamente uno."
     },
     {
       "id": "h-ef9faf49",
@@ -288,9 +284,7 @@
       "id": "h-0f044632",
       "kind": "html",
       "en": "Some uses are not indexed, and the answer names them. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "tr": "Algunos usos no se indexan, y la respuesta los nombra. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista.",
-      "was_en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
-      "was_tr": "Algunos usos no se indexan, y la respuesta los nombra en lugar de dejarlos fuera en silencio. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista."
+      "tr": "Algunos usos no se indexan, y la respuesta los nombra. La lectura de un campo o un <code>match</code> dentro de un test es uno (G547): el índice de campos lo escribe el checker sobre el programa, y el checker no tipa los tests. Un campo renombrado sigue haciendo fallar el test cuando el build lo ejecuta. Una llamada a través de una función guardada en un campo de un record, pasada como parámetro o alcanzada por un método de interfaz es otro, y también un callback desde código npm. Un test que solo llega al cambio por ese camino no aparece en la lista."
     },
     {
       "id": "h-ed0c982f",
@@ -308,9 +302,7 @@
       "id": "h-0fc992b5",
       "kind": "html",
       "en": "<b>Checked by the build</b>Adding the variant, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "tr": "<b>Comprobado por el build</b>Al añadir la variante, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después.",
-      "was_en": "<b>Checked by the build</b>Adding the variant for real, the compiler reports exactly 8 <code>E0200</code> failures, at exactly the 8 predicted sites, and says nothing at the 2 <code>ABSORBS</code> sites, before or after.",
-      "was_tr": "<b>Comprobado por el build</b>Al añadir la variante de verdad, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después."
+      "tr": "<b>Comprobado por el build</b>Al añadir la variante, el compilador informa de exactamente 8 fallos <code>E0200</code>, exactamente en los 8 sitios previstos, y no dice nada en los 2 sitios <code>ABSORBS</code>, ni antes ni después."
     },
     {
       "id": "h-44f82082",
@@ -406,17 +398,13 @@
       "id": "h-bebc9fcb",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question",
-      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead",
-      "was_tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar"
+      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta"
     },
     {
       "id": "h-40fe483a",
       "kind": "html",
       "en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the next question, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta. Lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe.",
-      "was_en": "Ask for depth 2 and the answer comes back with <code>next_query</code> naming the exact question instead, because what a second hop needs is the repair someone gives the first site, and that repair doesn't exist yet.",
-      "was_tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la pregunta exacta en su lugar, porque lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe."
+      "tr": "Si pides profundidad 2, la respuesta vuelve con <code>next_query</code> nombrando la siguiente pregunta. Lo que necesita un segundo salto es la reparación que alguien le dé al primer sitio, y esa reparación todavía no existe."
     },
     {
       "id": "h-636febd9",
@@ -425,10 +413,10 @@
       "tr": "<code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas"
     },
     {
-      "id": "h-a63dd5a1",
+      "id": "h-559d5925",
       "kind": "html",
-      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
-      "tr": "<code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas: un argumento para el que el checker no tiene tipo, o un emparejamiento de record con un campo que ninguna regla lee, es <code>UNDETERMINED</code> (miró y no pudo decidir); una función leída como valor en lugar de llamada es <code>NOT_INDEXED</code> (la pregunta nunca se pudo hacer ahí)."
+      "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); an element of a component with no parameter under <code>change_arity</code> is <code>NOT_INDEXED</code>, because what it gets depends on the props record the edit adds, which the change doesn't name (the question was never askable there).",
+      "tr": "<code>UNDETERMINED</code> y <code>NOT_INDEXED</code> son afirmaciones distintas: un argumento para el que el checker no tiene tipo, o un emparejamiento de record con un campo que ninguna regla lee, es <code>UNDETERMINED</code> (miró y no pudo decidir); un elemento de un componente sin parámetro bajo <code>change_arity</code> es <code>NOT_INDEXED</code>, porque lo que recibe depende del record de props que añade la edición, y el cambio no lo nombra (la pregunta nunca se pudo hacer ahí)."
     },
     {
       "id": "h-52ae89b8",
@@ -446,9 +434,7 @@
       "id": "h-d05b63ca",
       "kind": "html",
       "en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, and a green build hides it.",
-      "tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, y un build en verde lo oculta.",
-      "was_en": "<code>ABSORBS</code> is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.",
-      "was_tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, algo que un build en verde nunca te va a mostrar."
+      "tr": "<code>ABSORBS</code> es el que hay que vigilar: el sitio sigue compilando y aun así se demuestra que está mal, y un build en verde lo oculta."
     }
   ]
 }

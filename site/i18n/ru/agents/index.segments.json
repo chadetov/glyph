@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "ru",
-  "source_hash": "feb12f373173940d",
+  "source_hash": "9c7aa17e9864048a",
   "segments": [
     {
       "id": "title",
@@ -233,10 +233,10 @@
       "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Есть ли уже функция, которая делает то, что мне нужно?</a>"
     },
     {
-      "id": "h-a80c31f1",
+      "id": "h-3877578c",
       "kind": "html",
-      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
-      "tr": "<code>glyph_signatures</code> ищет по типу, а не по смыслу. Запрос <code>fn(string) -&gt; bool</code> находит 13 точных совпадений, и два из них показывают, почему имена всё равно важны: <code>sql::is_digit</code> проверяет один символ, а <code>table::is_digits</code> всю строку. Методы <code>string</code>, <code>Array</code> и <code>number</code> в поиск не входят."
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Built-in methods are searched too, named like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>, is left out because the <code>es2022</code> library a build compiles against doesn't have it.",
+      "tr": "<code>glyph_signatures</code> ищет по типу, а не по смыслу. Запрос <code>fn(string) -&gt; bool</code> находит 13 точных совпадений, и два из них показывают, почему имена всё равно важны: <code>sql::is_digit</code> проверяет один символ, а <code>table::is_digits</code> всю строку. Встроенные методы тоже входят в поиск, с именами вида <code>string#trim</code>. Единственный строковый метод такой формы, <code>isWellFormed</code>, исключён: его нет в библиотеке <code>es2022</code>, под которую компилируется сборка."
     },
     {
       "id": "h-2ce9c8f8",

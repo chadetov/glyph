@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="nav-brand">
           <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -432,7 +432,7 @@
       <header class="page-hero">
         <p class="eyebrow">Fälle, die TypeScript durchlässt</p>
         <h1>Gefunden, bevor es ausgeliefert wird</h1>
-        <p class="lede">Insgesamt gibt es 43 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 1 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen).</p>
+        <p class="lede">Insgesamt gibt es 42 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 0 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen).</p>
         <p class="lede">Jedes TypeScript-Beispiel in der Liste besteht <code>tsc --strict</code> ohne Fehler. Jedes wird außerdem gegen ein maximal konfiguriertes Projekt geprüft: alle Compiler-Flags, die strenger als <code>--strict</code> sind, dazu typescript-eslint <code>strictTypeChecked</code>. Von den 37 Fällen erkennt dieses Setup 21 überhaupt nicht. Ein standardmäßig deaktiviertes Compiler-Flag findet 5, eine Lint-Regel 11. Ein Projekt muss jedes davon einschalten, und ein Agent kann es wieder ausschalten. In Glyph ist keins davon eine Konfigurationsoption.</p>
         <p class="lede">
           Jeder Eintrag besteht aus zwei Programmen in <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a>, und die Ausgabe unter jedem ist das, was die Tools ausgegeben haben. Ein Build-Gate, <a href="https://github.com/chadetov/glyph/blob/main/scripts/check_catches.py">scripts/check_catches.py</a>, führt jeden Fall erneut aus und schlägt fehl, wenn eine der beiden Hälften nicht mehr tut, was die Seite sagt. Die vollständige TypeScript-Konfiguration, gegen die es prüft, steht in diesem Skript.
@@ -1492,10 +1492,9 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Was Glyph noch nicht findet</h2>
         <p class="group-sub">
-          1 Lücken, die Glyph noch nicht schließt. Jede davon kompiliert heute in Glyph und macht dasselbe Falsche wie in TypeScript. Jede hat eine Reproduktion in <code>catches/</code> und eine offene Gap-Nummer. Sobald ein Fix landet, schlägt das Gate fehl, bis der Eintrag verschoben ist.
+          0 Lücken, die Glyph noch nicht schließt. Jede davon kompiliert heute in Glyph und macht dasselbe Falsche wie in TypeScript. Jede hat eine Reproduktion in <code>catches/</code> und eine offene Gap-Nummer. Sobald ein Fix landet, schlägt das Gate fehl, bis der Eintrag verschoben ist.
         </p>
       <ul class="c-gaps">
-        <li><code>input + 1</code> auf einem String, als Zahl zurückgegeben, wird nur vom <code>tsc</code>-Schritt gefunden, nicht von Glyphs eigenem Checker, also übersehen es der Editor und die Agenten-Tools. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">

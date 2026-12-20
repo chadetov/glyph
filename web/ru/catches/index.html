@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Основная навигация">
         <div class="nav-brand">
           <a href="/ru/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Примечания к выпуску">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Примечания к выпуску">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -432,7 +432,7 @@
       <header class="page-hero">
         <p class="eyebrow">Случаи, которые пропускает TypeScript</p>
         <h1>Поймано до продакшена</h1>
-        <p class="lede">Всего проверенных случаев: 43. Из них случаев в TypeScript: 37, ловушек JavaScript, которых нет в Glyph: 5, и дыр, которые Glyph пока не закрывает: 1. При сборке Glyph отклоняет 28 из них (случаев TypeScript: 23, ловушек: 5).</p>
+        <p class="lede">Всего проверенных случаев: 42. Из них случаев в TypeScript: 37, ловушек JavaScript, которых нет в Glyph: 5, и дыр, которые Glyph пока не закрывает: 0. При сборке Glyph отклоняет 28 из них (случаев TypeScript: 23, ловушек: 5).</p>
         <p class="lede">Все примеры на TypeScript из списка проходят <code>tsc --strict</code> без ошибок. Каждый из них дополнительно проверяется на проекте с максимально строгой настройкой: все флаги компилятора строже <code>--strict</code> плюс typescript-eslint <code>strictTypeChecked</code>. Из 37 случаев такая настройка не ловит 21. Флаг компилятора, выключенный по умолчанию, ловит 5, правило линтера ловит 11. Каждый из них проект должен включить сам, и агент может снова его выключить. В Glyph ни одна из этих проверок не является настройкой.</p>
         <p class="lede">
           Каждая запись это две программы в <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a>, а вывод под каждой из них напечатан самими инструментами. Проверка при сборке, <a href="https://github.com/chadetov/glyph/blob/main/scripts/check_catches.py">scripts/check_catches.py</a>, перезапускает каждый случай и падает, если какая-то из половин перестаёт делать то, что написано на странице. Полная конфигурация TypeScript, с которой идёт сравнение, лежит в этом скрипте.
@@ -1492,10 +1492,9 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Что Glyph пока не ловит</h2>
         <p class="group-sub">
-          Дыры, которые Glyph пока не закрывает: 1. Каждая из этих программ сегодня компилируется в Glyph и делает ту же ошибку, что и в TypeScript. У каждой есть воспроизведение в <code>catches/</code> и открытый номер gap. Когда появляется исправление, проверка падает, пока запись не перенесут.
+          Дыры, которые Glyph пока не закрывает: 0. Каждая из этих программ сегодня компилируется в Glyph и делает ту же ошибку, что и в TypeScript. У каждой есть воспроизведение в <code>catches/</code> и открытый номер gap. Когда появляется исправление, проверка падает, пока запись не перенесут.
         </p>
       <ul class="c-gaps">
-        <li><code>input + 1</code> над строкой, возвращённое как число, ловит только шаг <code>tsc</code>, а не собственный чекер Glyph, поэтому редактор и инструменты агентов его пропускают. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">

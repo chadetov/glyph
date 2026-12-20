@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why Glyph refuses requested || 3 and a stray 0 in JSX","item":"https://glyphlang.io/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#article","headline":"Why Glyph refuses requested || 3 and a stray 0 in JSX","description":"In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.","url":"https://glyphlang.io/diary/truthiness-and-bool-conditions/","inLanguage":"en","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why Glyph refuses requested || 3 and a stray 0 in JSX","item":"https://glyphlang.io/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#article","headline":"Why Glyph refuses requested || 3 and a stray 0 in JSX","description":"In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.","url":"https://glyphlang.io/diary/truthiness-and-bool-conditions/","inLanguage":"en","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/" />
@@ -91,7 +91,7 @@
       <nav class="site-nav" aria-label="Main">
         <div class="nav-brand">
           <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release notes">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Release notes">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -920,7 +920,7 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">arith.glyph</span>
-<pre><span class="k">module</span> arith
+<pre data-check="expect-error E0264"><span class="k">module</span> arith
 
 <span class="k">pub</span> <span class="k">fn</span> is_even(n: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
   <span class="k">return</span> !(n % <span class="n">2</span>)
@@ -945,6 +945,17 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
           <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any
           other.
         </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a
+          <code>number</code> and both functions above are E0264 under
+          <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.
+        </p>
+      </div>
+
+      <div class="detail">
         <p>
           The rule itself, with its exceptions, is D99 in the
           <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,

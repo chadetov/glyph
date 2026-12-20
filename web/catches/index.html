@@ -91,7 +91,7 @@
       <nav class="site-nav" aria-label="Main">
         <div class="nav-brand">
           <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release notes">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Release notes">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -438,7 +438,7 @@
       <header class="page-hero">
         <p class="eyebrow">Cases TypeScript lets through</p>
         <h1>Caught before it ships</h1>
-        <p class="lede">There are 43 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 1 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps).</p>
+        <p class="lede">There are 42 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 0 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps).</p>
         <p class="lede">Every TypeScript example on the list passes <code>tsc --strict</code> with no errors. Each one is also checked against a fully configured project: every compiler flag stricter than <code>--strict</code>, plus typescript-eslint <code>strictTypeChecked</code>. For 21 of the 37 cases, nothing in that setup catches it. A compiler flag that is off by default catches 5, and a lint rule catches 11. A project has to turn each of those on, and an agent can turn it off again. In Glyph none of them is a setting.</p>
         <p class="lede">
           Each entry is two programs in <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a>,
@@ -1504,13 +1504,12 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">What Glyph does not catch yet</h2>
         <p class="group-sub">
-          1 holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as
+          0 holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as
           in TypeScript. Every one has a reproduction in <code>catches/</code>
           and an open gap number. When a fix lands, the gate fails until the
           entry moves.
         </p>
       <ul class="c-gaps">
-        <li><code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">

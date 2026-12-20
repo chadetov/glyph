@@ -1,7 +1,7 @@
 ---
 title: Почему int отдельный тип только для ключей словаря и литералов · Glyph
 description: В TypeScript нет целочисленного типа. Почему проверка Glyph теперь отличает int от number в ключах словаря и записанных литералах и почему только там.
-source_hash: 750a11ab2a1e8ef6
+source_hash: 1d90bc2fd893c558
 next_steps: |
   Куда дальше
   Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
@@ -400,7 +400,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          <em>Обновление, 0.1.233.</em> Арифметика теперь типизирована (G723). <code>a * b</code> над двумя <code>int</code> даёт <code>int</code>. Поэтому <code>glyph check --no-tsc</code> отклоняет <code>arith.glyph</code> с E0204, "expected <code>string</code>, found <code>int</code>". В 0.1.232 это оставалось на <code>tsc</code>. Полная таблица есть в заметках к выпуску 0.1.233.
+          <em>Обновление, 0.1.233.</em> Арифметика теперь типизирована (G723). <code>a * b</code> над двумя <code>int</code> даёт <code>int</code>. Поэтому <code>glyph check --no-tsc</code> отклоняет <code>arith.glyph</code> с E0204, "expected <code>string</code>, found <code>int</code>". В 0.1.232 это оставалось на <code>tsc</code>. Правила перечислены в заметках к выпуску 0.1.233.
         </p>
       </div>
 

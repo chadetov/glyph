@@ -1,7 +1,7 @@
 ---
 title: Glyph が requested || 3 と JSX に紛れ込む 0 を拒否する理由 · Glyph
 description: JavaScript の || と ! は truthiness を判定するので、0 が既定値に置き換わり、None が判定を通ります。Glyph が bool を要求する理由と、JSX での意味を説明します。
-source_hash: 2d3ee1b4a7d50cb7
+source_hash: 64cb752bd3ae16e3
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
@@ -441,14 +441,17 @@ pub fn is_even_direct(n: number) -&gt; bool {
 
       <div class="detail">
         <p>
-          <em>更新（0.1.233）。</em>算術に型が付くようになりました（G723）。そのため <code>n % 2</code> は <code>number</code> になり、上の 2 つの関数はどちらも <code>glyph check --no-tsc</code> で E0264 になります。<code>(n % 2) == 0</code> と書いてください。
+          整数なら正しい答えになります。しかしこれはまさに、ルールが <code>n % 2 == 0</code> と書かせるための形です。<code>let rest = n % 2</code> の後に <code>!rest</code> と書いても通ります。算術演算の型付けはリリースロードマップに予定されています。<code>n % 2</code> が <code>number</code> だとチェッカーが知れば、オペランドのルールは他と同じようにそれにも適用されます。
         </p>
       </div>
 
       <div class="detail">
         <p>
-          整数なら正しい答えになります。しかしこれはまさに、ルールが <code>n % 2 == 0</code> と書かせるための形です。<code>let rest = n % 2</code> の後に <code>!rest</code> と書いても通ります。算術演算の型付けはリリースロードマップに予定されています。<code>n % 2</code> が <code>number</code> だとチェッカーが知れば、オペランドのルールは他と同じようにそれにも適用されます。
+          <em>更新（0.1.233）。</em>算術に型が付くようになりました（G723）。そのため <code>n % 2</code> は <code>number</code> になり、上の 2 つの関数はどちらも <code>glyph check --no-tsc</code> で E0264 になります。<code>(n % 2) == 0</code> と書いてください。
         </p>
+      </div>
+
+      <div class="detail">
         <p>
           例外を含むルールそのものは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D99 で、E0264 は<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">エラーリファレンス</a>にあります。<a href="/releases/0.1.220/">0.1.220</a>、<a href="/releases/0.1.223/">0.1.223</a>、<a href="/releases/0.1.224/">0.1.224</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。JSX の例は <code>@types/react</code> 18.3.32 に対して実行しました。
         </p>

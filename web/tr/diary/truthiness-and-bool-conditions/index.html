@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Günlük","item":"https://glyphlang.io/tr/diary/"},{"@type":"ListItem","position":3,"name":"Glyph neden requested || 3'ü ve JSX'teki başıboş bir 0'ı reddediyor","item":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/#article","headline":"Glyph neden requested || 3'ü ve JSX'teki başıboş bir 0'ı reddediyor","description":"JavaScript'te || ve ! truthiness'i test eder: bir 0 varsayılana dönüşür, bir None testi geçer. Glyph neden bir bool istiyor ve bu JSX'te ne anlama geliyor.","url":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/","inLanguage":"tr","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Günlük","item":"https://glyphlang.io/tr/diary/"},{"@type":"ListItem","position":3,"name":"Glyph neden requested || 3'ü ve JSX'teki başıboş bir 0'ı reddediyor","item":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/#article","headline":"Glyph neden requested || 3'ü ve JSX'teki başıboş bir 0'ı reddediyor","description":"JavaScript'te || ve ! truthiness'i test eder: bir 0 varsayılana dönüşür, bir None testi geçer. Glyph neden bir bool istiyor ve bu JSX'te ne anlama geliyor.","url":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/","inLanguage":"tr","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Ana menü">
         <div class="nav-brand">
           <a href="/tr/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Sürüm notları">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Sürüm notları">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -844,7 +844,7 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">arith.glyph</span>
-<pre><span class="k">module</span> arith
+<pre data-check="expect-error E0264"><span class="k">module</span> arith
 
 <span class="k">pub</span> <span class="k">fn</span> is_even(n: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
   <span class="k">return</span> !(n % <span class="n">2</span>)
@@ -864,6 +864,15 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
         <p>
           Bir tam sayı için doğru yanıtı verir. Ama kuralın <code>n % 2 == 0</code> olarak açıkça yazdırmak için var olduğu biçim budur. <code>let rest = n % 2</code> ve ardından <code>!rest</code> da geçer. Aritmetiğin tipini belirlemek sürüm yol haritasında planlı. Checker <code>n % 2</code>'nin bir <code>number</code> olduğunu bildiğinde, operand kuralı ona da diğerleri gibi uygulanır.
         </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Güncelleme, 0.1.233.</em> Aritmetik artık tipli (G723). Bu yüzden <code>n % 2</code> bir <code>number</code>'dır ve yukarıdaki iki fonksiyon da <code>glyph check --no-tsc</code> altında E0264 verir. <code>(n % 2) == 0</code> yazın.
+        </p>
+      </div>
+
+      <div class="detail">
         <p>
           Kuralın kendisi, istisnalarıyla birlikte, <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spesifikasyonda</a> D99'dur. E0264 <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">hata referansında</a>. <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> ve <a href="/releases/0.1.224/">0.1.224</a> sürüm notları her sürümün neyi değiştirdiğini söyler. Yukarıdaki her çıktı yayımlanmış paketle, <code>npx -y @glyphlang/glyph@0.1.N</code> ve <code>tsc</code> 6.0.3 ile üretildi. JSX örnekleri <code>@types/react</code> 18.3.32'ye karşı çalıştırıldı.
         </p>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/int-map-keys-and-written-literals/index.html",
   "locale": "th",
-  "source_hash": "750a11ab2a1e8ef6",
+  "source_hash": "1d90bc2fd893c558",
   "segments": [
     {
       "id": "title",
@@ -377,10 +377,10 @@
       "tr": "0.1.232, glyph check (exit 1)"
     },
     {
-      "id": "h-5f4567d4",
+      "id": "h-92d70722",
       "kind": "html",
-      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723). <code>a * b</code> on two <code>int</code>s is an <code>int</code>, so <code>glyph check --no-tsc</code> refuses <code>arith.glyph</code> with E0204, \"expected <code>string</code>, found <code>int</code>\", where 0.1.232 left it to <code>tsc</code>. The 0.1.233 release notes have the full table.",
-      "tr": "<em>อัปเดต 0.1.233</em> ตอนนี้การคำนวณเลขมี type แล้ว (G723) <code>a * b</code> กับ <code>int</code> สองตัวเป็น <code>int</code> ดังนั้น <code>glyph check --no-tsc</code> จึงปฏิเสธ <code>arith.glyph</code> ด้วย E0204 \"expected <code>string</code>, found <code>int</code>\" ซึ่งใน 0.1.232 ปล่อยให้ <code>tsc</code> จัดการ ตารางทั้งหมดอยู่ในบันทึกรุ่น 0.1.233"
+      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723). <code>a * b</code> on two <code>int</code>s is an <code>int</code>, so <code>glyph check --no-tsc</code> refuses <code>arith.glyph</code> with E0204, \"expected <code>string</code>, found <code>int</code>\", where 0.1.232 left it to <code>tsc</code>. The 0.1.233 release notes list the rules.",
+      "tr": "<em>อัปเดต 0.1.233</em> ตอนนี้การคำนวณเลขมี type แล้ว (G723) <code>a * b</code> กับ <code>int</code> สองตัวเป็น <code>int</code> ดังนั้น <code>glyph check --no-tsc</code> จึงปฏิเสธ <code>arith.glyph</code> ด้วย E0204 \"expected <code>string</code>, found <code>int</code>\" ซึ่งใน 0.1.232 ปล่อยให้ <code>tsc</code> จัดการ กฎทั้งหมดอยู่ในบันทึกรุ่น 0.1.233"
     },
     {
       "id": "h-a9d5fbe6",

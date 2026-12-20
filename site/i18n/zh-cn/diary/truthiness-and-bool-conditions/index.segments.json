@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/truthiness-and-bool-conditions/index.html",
   "locale": "zh-cn",
-  "source_hash": "2d3ee1b4a7d50cb7",
+  "source_hash": "64cb752bd3ae16e3",
   "segments": [
     {
       "id": "title",
@@ -299,16 +299,16 @@
       "tr": "0.1.229，glyph check --no-tsc（退出码 0）"
     },
     {
-      "id": "h-b1d2e4d3",
-      "kind": "html",
-      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a <code>number</code> and both functions above are E0264 under <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.",
-      "tr": "<em>更新，0.1.233。</em>算术现在有类型了（G723），所以 <code>n % 2</code> 是 <code>number</code>，上面两个函数在 <code>glyph check --no-tsc</code> 下都会报 E0264。请写 <code>(n % 2) == 0</code>。"
-    },
-    {
       "id": "h-0a422d6b",
       "kind": "html",
       "en": "For an integer it gives the right answer. But it is the shape the rule exists to spell out, as <code>n % 2 == 0</code>, and a <code>let rest = n % 2</code> followed by <code>!rest</code> passes as well. Typing arithmetic is scheduled in the release roadmap. Once the checker knows that <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any other.",
       "tr": "对整数来说它给出的答案是对的。但这条规则正是要把这种写法明确写成 <code>n % 2 == 0</code>。先写 <code>let rest = n % 2</code> 再写 <code>!rest</code>，也能通过。为算术运算推断类型已经排进版本路线图。一旦检查器知道 <code>n % 2</code> 是 <code>number</code>，操作数规则就会像对其他值一样作用于它。"
+    },
+    {
+      "id": "h-b1d2e4d3",
+      "kind": "html",
+      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a <code>number</code> and both functions above are E0264 under <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.",
+      "tr": "<em>更新，0.1.233。</em>算术现在有类型了（G723），所以 <code>n % 2</code> 是 <code>number</code>，上面两个函数在 <code>glyph check --no-tsc</code> 下都会报 E0264。请写 <code>(n % 2) == 0</code>。"
     },
     {
       "id": "h-80b3f22f",

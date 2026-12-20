@@ -1,7 +1,7 @@
 ---
 title: Warum int nur bei Map-Schlüsseln und Literalen ein eigener Typ ist · Glyph
 description: TypeScript hat keinen Ganzzahltyp. Warum Glyphs Checker int jetzt bei Map-Schlüsseln und geschriebenen Literalen von number trennt, und warum er dort aufhört.
-source_hash: 750a11ab2a1e8ef6
+source_hash: 1d90bc2fd893c558
 next_steps: |
   Wie es weitergeht
   Empfohlen | /start/ | start | Glyph installieren und ein Programm ausführen | Installieren, Projekt anlegen, ausführen, absichtlich kaputtmachen, den Fehler lesen. Etwa zehn Minuten. | Hier anfangen
@@ -400,7 +400,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          <em>Update, 0.1.233.</em> Arithmetik ist jetzt typisiert (G723). <code>a * b</code> auf zwei <code>int</code>s ist ein <code>int</code>. Deshalb lehnt <code>glyph check --no-tsc</code> <code>arith.glyph</code> mit E0204 ab, "expected <code>string</code>, found <code>int</code>", wo 0.1.232 das noch <code>tsc</code> überließ. Die Release Notes zu 0.1.233 enthalten die vollständige Tabelle.
+          <em>Update, 0.1.233.</em> Arithmetik ist jetzt typisiert (G723). <code>a * b</code> auf zwei <code>int</code>s ist ein <code>int</code>. Deshalb lehnt <code>glyph check --no-tsc</code> <code>arith.glyph</code> mit E0204 ab, "expected <code>string</code>, found <code>int</code>", wo 0.1.232 das noch <code>tsc</code> überließ. Die Release Notes zu 0.1.233 nennen die Regeln.
         </p>
       </div>
 

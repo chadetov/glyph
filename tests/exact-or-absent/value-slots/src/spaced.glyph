@@ -1,0 +1,6 @@
+module spaced
+
+import api
+
+// The same declared slot, read through the namespace: the same decision.
+pub const held: fn(number) -> number = api.width

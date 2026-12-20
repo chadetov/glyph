@@ -111,6 +111,10 @@ pub enum QueryCommand {
         /// The variant `add_variant` and `remove_variant` are about.
         #[arg(long, value_name = "NAME")]
         variant: Option<String>,
+        /// Under `change_arity`, the number of parameters after the edit,
+        /// which decides each function value's slot.
+        #[arg(long, value_name = "N")]
+        arity: Option<u64>,
         /// Narrow to some of the change's carrier relations. Repeatable.
         #[arg(long, value_name = "RELATION")]
         relation: Vec<String>,
@@ -272,6 +276,7 @@ impl QueryCommand {
                 entity,
                 change,
                 variant,
+                arity,
                 relation,
                 depth,
                 path,
@@ -280,6 +285,7 @@ impl QueryCommand {
                 let mut kind = Map::new();
                 kind.insert("kind".to_string(), json!(change));
                 put(&mut kind, "variant", variant.clone());
+                put(&mut kind, "arity", *arity);
                 out.insert("change".to_string(), Value::Object(kind));
                 if !relation.is_empty() {
                     out.insert("relations".to_string(), json!(relation));

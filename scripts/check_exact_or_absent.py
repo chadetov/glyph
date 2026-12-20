@@ -1888,40 +1888,38 @@ def case_verdict_not_indexed() -> tuple[bool, str]:
     """NOT_INDEXED means the question was never askable, which is not a shrug
     about one site.
 
-    One class, run against the compiler. Adding a parameter to `api::width`
-    is E0213 at `api::called`, which applies it, and nothing at all at
-    `api::sizer`, which reads it as a value: the checker compares a function
-    value's arity where it lands (G491), but impact does not follow the value
-    to that slot.
+    One class, run against the compiler. Giving the parameterless component
+    `ui::Plain` a parameter gives it a props record, and what that does to
+    `<Plain />` turns on which fields the record requires, which the change
+    does not name: that element is NOT_INDEXED, with the class named on the
+    entry and on the search. A function read as a value is no longer this
+    class (G531): it is decided at the slot the checker compared it in, so
+    the REFERENCES search must not list the function-value class any more.
 
-    The case asserts the two verdicts do not blur. A NOT_INDEXED entry names
-    the class the model does not hold, and no entry in the answer is
-    UNDETERMINED, because nothing here was reached and left undecided. The
-    second half is the boundary from the other side: `change_signature_type`
+    The second half is the boundary from the other side: `change_signature_type`
     used to ship every call site as NOT_INDEXED (G201), and once the checker
     compared a declared type against a primitive the class stopped being one.
     A call pairing a primitive with a primitive is decided, so it must not
     come back under the verdict that means the question was never askable.
     """
-    a = impact(CORPUS / VERDICTS, "api::width", {"kind": "change_arity"})
+    a = impact(ELEMENT_VERDICTS / "named", "ui::Plain", {"kind": "change_arity"})
     if "error" in a:
         return False, f"refused: {a['error'][:160]}"
-    seen = by_entity(a)
-    if seen.get("api::called") != ["WILL_FAIL"]:
-        return False, f"the call site is not proved to fail: {seen.get('api::called')}"
-    if seen.get("api::sizer") != ["NOT_INDEXED"]:
-        return False, (
-            "a function read as a value is a class impact does not decide; this "
-            f"answer says {seen.get('api::sizer')}"
-        )
-    if any(e.get("verdict") == "UNDETERMINED" for e in a.get("impact") or []):
-        return False, "a class the model does not hold was reported as undecided"
+    plain = [e for e in a.get("impact") or [] if e.get("entity") == "main::App"]
+    if not plain or any(e.get("verdict") != "NOT_INDEXED" for e in plain):
+        return False, f"an element of a parameterless component under change_arity is not NOT_INDEXED: {plain}"
     for entry in a["impact"]:
         if entry.get("verdict") == "NOT_INDEXED" and not entry.get("because"):
             return False, f"NOT_INDEXED names no class: {entry}"
-    for search in a.get("searches") or []:
-        if search["relation"] == "REFERENCES" and not search.get("not_indexed"):
-            return False, f"the search states no class it cannot answer: {search}"
+    refs = [s for s in a.get("searches") or [] if s["relation"] == "REFERENCES"]
+    if not refs or not refs[0].get("not_indexed"):
+        return False, f"the search states no class it cannot answer: {refs}"
+    for search in refs:
+        if any("function value still fits" in c for c in search["not_indexed"]):
+            return False, f"the REFERENCES search still lists the function-value class: {search}"
+    w = impact(CORPUS / VERDICTS, "api::width", {"kind": "change_arity"})
+    if any(e.get("verdict") == "NOT_INDEXED" and e.get("entity") == "api::sizer" for e in w.get("impact") or []):
+        return False, "a function read as a value is NOT_INDEXED again"
 
     b = impact(CORPUS / VERDICTS, "api::takes_string", {"kind": "change_signature_type"})
     if "error" in b:
@@ -1938,7 +1936,137 @@ def case_verdict_not_indexed() -> tuple[bool, str]:
     if any(e.get("verdict") == "NOT_INDEXED" and e.get("relation") == "CALLS"
            for e in b.get("impact") or []):
         return False, "a call site under change_signature_type is a decided class now"
-    return True, "a class absent from the model, said as that and not as undecided"
+    return True, "a class absent from the model, said as that; a value read is no longer one"
+
+
+VALUE_SLOTS = pathlib.Path("value-slots")
+
+
+def error_sites(project: pathlib.Path, skip: tuple[str, int, int] | None = None) -> set:
+    """`check --no-tsc --json` errors as {(file, 0-based line, code)}, leaving
+    out lines `skip` names as (file, first, last), the edited body."""
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--json"],
+                          capture_output=True, text=True, cwd=project, timeout=300)
+    out = set()
+    for d in json.loads(proc.stdout).get("diagnostics") or []:
+        if d.get("severity", "error") != "error":
+            continue
+        line = d["range"]["start"]["line"] - 1
+        if skip and d.get("file") == skip[0] and skip[1] <= line <= skip[2]:
+            continue
+        out.add((d.get("file"), line, d.get("code")))
+    return out
+
+
+def impact_sites(answer: dict, verdict: str) -> set:
+    return {(e["path"].split("/")[-1], e["line"], e.get("diagnostic"))
+            for e in answer.get("impact") or [] if e.get("verdict") == verdict}
+
+
+def edited_copy(project: pathlib.Path, rel: str, old: str, new: str, tmp: str) -> pathlib.Path:
+    work = pathlib.Path(tmp) / project.name
+    shutil.copytree(project, work)
+    f = work / "src" / rel
+    text = f.read_text()
+    assert old in text, (rel, old)
+    f.write_text(text.replace(old, new))
+    return work
+
+
+def case_a_function_value_is_decided_at_its_slot() -> tuple[bool, str]:
+    """A function read as a value is decided where the checker compared it
+    (G531), under either import spelling, and the edit proves each verdict.
+
+    No `arity`: `api::sizer` is UNDETERMINED with its slot and both outcomes
+    named. `arity: 2` is WILL_FAIL E0204, `arity: 0` ABSORBS, and
+    `change_signature_type` WILL_FAIL E0204 with the position decided. The
+    named and the namespace read in `value-slots` get the same answer. Then
+    each edit is made in a copy: the diagnostics land exactly at the
+    WILL_FAIL sites, and nowhere at the ABSORBS one.
+    """
+    v = CORPUS / VERDICTS
+    a = impact(v, "api::width", {"kind": "change_arity"})
+    sizer = next((e for e in a.get("impact") or [] if e.get("entity") == "api::sizer"), None)
+    if not sizer or sizer["verdict"] != "UNDETERMINED":
+        return False, f"no arity: {sizer}"
+    if (sizer.get("slot") or {}).get("type") != "fn(number) -> number":
+        return False, f"the slot is not the one the checker compared: {sizer.get('slot')}"
+    if "Adding a parameter" not in sizer["because"] or "removing one" not in sizer["because"]:
+        return False, f"`because` does not name both outcomes: {sizer['because']}"
+    answers = {}
+    for n, want, code in ((2, "WILL_FAIL", "E0204"), (0, "ABSORBS", None)):
+        b = impact(v, "api::width", {"kind": "change_arity", "arity": n})
+        e = next(e for e in b["impact"] if e.get("entity") == "api::sizer")
+        if e["verdict"] != want or e.get("diagnostic") != code:
+            return False, f"arity {n}: {e['verdict']} {e.get('diagnostic')}, wanted {want} {code}"
+        answers[n] = b
+    c = impact(v, "api::width", {"kind": "change_signature_type"})
+    e = next(e for e in c["impact"] if e.get("entity") == "api::sizer")
+    if e["verdict"] != "WILL_FAIL" or e.get("diagnostic") != "E0204":
+        return False, f"change_signature_type: {e['verdict']} {e.get('diagnostic')}"
+    if (e.get("parameters") or [{}])[0].get("verdict") != "WILL_FAIL":
+        return False, f"the position is not decided: {e.get('parameters')}"
+    s = impact(CORPUS / VALUE_SLOTS, "api::width", {"kind": "change_arity", "arity": 2})
+    spelled = {e["entity"]: (e["verdict"], e.get("diagnostic"), (e.get("slot") or {}).get("kind"))
+               for e in s.get("impact") or [] if e.get("entity") in ("named::held", "spaced::held")}
+    if spelled.get("named::held") != ("WILL_FAIL", "E0204", "const_annotation") or \
+            spelled.get("named::held") != spelled.get("spaced::held"):
+        return False, f"the two import spellings disagree: {spelled}"
+    with tempfile.TemporaryDirectory() as tmp:
+        grown = edited_copy(v, "api.glyph", "pub fn width(n: number) -> number {",
+                            "pub fn width(n: number, m: number) -> number {", tmp + "/a")
+        got = error_sites(grown, ("api.glyph", 3, 5))
+        want = impact_sites(answers[2], "WILL_FAIL")
+        if got != want:
+            return False, f"arity 2: the compiler reports {sorted(got)}, impact said {sorted(want)}"
+        shrunk = edited_copy(v, "api.glyph", "pub fn width(n: number) -> number {\n  return n * 2",
+                             "pub fn width() -> number {\n  return 2", tmp + "/b")
+        got = error_sites(shrunk, ("api.glyph", 3, 5))
+        absorbed = {(f, l) for f, l, _ in impact_sites(answers[0], "ABSORBS")}
+        if {(f, l) for f, l, _ in got} & absorbed:
+            return False, f"arity 0: a diagnostic landed at an ABSORBS site: {sorted(got)}"
+        if got != impact_sites(answers[0], "WILL_FAIL"):
+            return False, f"arity 0: the compiler reports {sorted(got)}, impact said {sorted(impact_sites(answers[0], 'WILL_FAIL'))}"
+        spaced = edited_copy(CORPUS / VALUE_SLOTS, "api.glyph", "pub fn width(n: number) -> number {",
+                             "pub fn width(n: number, m: number) -> number {", tmp + "/c")
+        got = error_sites(spaced, ("api.glyph", 3, 5))
+        want = impact_sites(s, "WILL_FAIL")
+        if not want <= got:
+            return False, f"value-slots arity 2: impact's WILL_FAIL {sorted(want)} not all reported: {sorted(got)}"
+    return True, "UNDETERMINED with both outcomes, WILL_FAIL E0204 at 2, ABSORBS at 0, both spellings, edits agree"
+
+
+def case_an_uncompared_slot_is_undecided_and_named() -> tuple[bool, str]:
+    """A slot the checker did not compare is undecided and says why (G531).
+
+    `let e = width`, `Some(width)` (G763), `let u: unknown = width`,
+    `xs.map(width)` (G764) and `pub const k = width` are each UNDETERMINED,
+    with `slot` null and a non-empty `slot_absent`, under `change_arity` with
+    and without `arity` and under `change_signature_type`. None is SAFE and
+    none NOT_INDEXED, and `k`'s reason names `api::k`.
+    """
+    want_lines = {("named.glyph", 11), ("named.glyph", 12), ("named.glyph", 13), ("named.glyph", 14), ("api.glyph", 9)}
+    for change in ({"kind": "change_arity"}, {"kind": "change_arity", "arity": 2},
+                   {"kind": "change_signature_type"}):
+        a = impact(CORPUS / VALUE_SLOTS, "api::width", change)
+        if "error" in a:
+            return False, f"{change}: refused: {a['error'][:160]}"
+        found = {}
+        for e in a.get("impact") or []:
+            key = (e["path"].split("/")[-1], e["line"])
+            if key in want_lines:
+                found[key] = e
+        if set(found) != want_lines:
+            return False, f"{change}: missing sites {sorted(want_lines - set(found))}"
+        for key, e in found.items():
+            if e["verdict"] != "UNDETERMINED" or e.get("slot") is not None or not e.get("slot_absent"):
+                return False, f"{change}: {key} is {e['verdict']} slot={e.get('slot')} slot_absent={e.get('slot_absent')!r}"
+        k = found[("api.glyph", 9)]
+        if "api::k" not in k["because"]:
+            return False, f"`k`'s reason does not name `api::k`: {k['because']}"
+        if "next_query" in a:
+            return False, "a next_query was offered for a hop-1 request"
+    return True, "five uncompared slots, each UNDETERMINED with slot null and the reason named"
 
 
 SIGNATURE = pathlib.Path("signature-type")
@@ -2768,6 +2896,8 @@ HARD = [
     ("an export surface is never [] by accident", case_exports_are_never_an_empty_list_by_accident),
     ("a call in an @example is a site", case_a_site_in_an_example_is_a_site),
     ("a caller through a field is absent and named", case_a_caller_through_a_field_is_absent_and_named),
+    ("a function value is decided at its slot", case_a_function_value_is_decided_at_its_slot),
+    ("an uncompared slot is undecided and named", case_an_uncompared_slot_is_undecided_and_named),
     ("a method match compiles", case_a_method_match_compiles),
     ("every method is listed, excluded or counted", case_every_method_is_listed_excluded_or_counted),
 ]

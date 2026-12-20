@@ -504,7 +504,7 @@ const REFERENCES_MANUAL: &str = "Every edge into a symbol across the whole proje
 
 const VARIANTS_MANUAL: &str = "Every match site in the project over one tagged union, and which variants each site's arms name. Use it before adding or removing a variant: it is the list of places that have to change. The answer names its relation, `MATCH_SITES`, on the envelope and on every site it keyed, so an entry lifted out of the reply still says what put it there; a site under `unkeyed` carries `relation` null and `relation_absent` instead, because this project never joined it to the type and an edge it never made must not be claimed. Each site carries the declaration it sits in (as `module::name`), the scrutinee as written in the source, its line, and the arm ordinals with the variant each one names, so you can go to it after the lines around it have moved. `state` says what the compiler concluded, and the four states are not equally safe. `exhaustive`: every variant is named and no arm was skipped, so adding a variant breaks this site and the compiler will point you at it. `has_catch_all`: one of the arms absorbs everything the earlier arms did not name, so adding a variant leaves this site compiling and silently routes the new variant to the catch-all, which is more dangerous than a site that fails to compile because nothing tells you it is now wrong. `declined`: the checker either read an arm it does not model or found variants no arm names, and `missing` lists those. `scrutinee_unresolved`: the scrutinee's type never resolved, so nothing about the site is checked today. A site that reaches this type through a payload rather than as its own scrutinee (`Ok(Some(n))` reaching `Option` inside a match on `Result`) is filed under the type it matches on, so it is listed under `nested` instead, with the depth on each arm and the type it does match on. Those sites break the same way when a variant is added, so read both lists. A union with no declaration in this project (a prelude or stdlib one) is reported under its name with no declaration to go to, and a site whose type this project cannot key is listed under `unkeyed` rather than left out of the answer. The `type` block carries the union's own `variants` in declaration order, or an explicit `null` with `variants_unavailable` saying why they could not be read. A name that turns out not to be a tagged union at all, a record for instance, is refused rather than answered with an empty site list, because an empty list means a union nothing matches on. Send `proposed_variant` to ask what your edit does rather than what is there. Each site then carries a `consequence`: `WILL_FAIL`, the site stops compiling once the variant exists and the compiler points at it; `ABSORBS`, the site keeps compiling and an arm silently takes the new variant, which is the one nothing will tell you about; `UNDETERMINED`, the compiler concluded nothing about this site, either an arm it read nothing from or a scrutinee whose type never resolved, so it cannot say; `NOT_INDEXED`, a site under `unkeyed`, which this project never joined to the type. A proposed name the union already has is refused, since that is not the change it looks like. `summary` is the arithmetic over that list, so two callers reading one answer reach the same figures: `sites` and `files` are the totals, `consequences` (or `states`, without `proposed_variant`) is the breakdown, and `lines` renders them as the sentences a reader wants, counts aligned. Every total states what it could not count, in `not_counted` and in `lines` both, and `not_counted` is present and empty rather than absent when a total covers everything: sites that reach the type through a payload (`nested`), sites this project could not key to it (`unkeyed`), sites filed under a module the project's file list no longer holds, and files the sweep never read, whose site count is `null` because it is unknown rather than zero. A count reads as authoritative in a way a list does not, so a total that silently left any of those out would be a partial list with a figure in front of it. `unindexed` names those files one by one, since a project file that does not parse or does not resolve holds match sites this answer cannot see. Every node an answer names carries `origin`, which says what the thing is rather than how the edge into it was checked. `glyph`: declared in Glyph source the compiler read, a `.glyph` module of this project or the stdlib surface the compiler carries. `extern`: a Glyph declaration of this project whose definition is an `extern_ts` escape, so it is keyed and addressable and there is raw TypeScript behind the name that no Glyph pass reads. `opaque-ts`: no Glyph module declares it and a `.d.ts` this project carries or an installed package asserts it. A node that is none of the three carries `origin` null with `origin_absent` saying what was checked, rather than being rounded to the nearest of them. `origin_detail` names the file or the escape it was read from. It is never part of the identity: `payments::PaymentResult` is spelled that way whether it came out of Glyph source or out of a generated boundary, so an answer can be joined to another answer by the key alone. Read it beside `provenance`, which is a different fact: an `extern_ts` type alias is `PROVED`, because the resolver did read the declaration, and `extern`, because there is no shape behind it. A union whose node is `opaque-ts` or `extern` has no variant list here, so a site over it is `scrutinee_unresolved` and never `exhaustive`: whether its arms are the whole union is not a question this project can answer.";
 
-const IMPACT_MANUAL: &str = "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a record field. `change` is required, because a verdict is a fact about an edit: with no edit named there is nothing for `WILL_FAIL`, `ABSORBS` or `SAFE` to be true of and every entry would come back a bare reference. The kinds are closed: `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity`, `change_signature_type`, `remove`, `change_behavior`. `rename` takes no new name, since every site naming the old one stops resolving whatever you rename it to. Each kind but `change_behavior` travels along one carrier relation and no other, and the carrier is exact at hop 1 and empty at hop 2: Glyph never infers a declaration's type from its body, so a callee's type cannot reach a caller's signature and a change to X can only invalidate expressions that name X. Adding or removing a variant carries along `MATCH_SITES` over the union (and, when a name goes away, `CALLS` and `REFERENCES` over the variant); renaming or removing a declaration and changing its arity or a signature type carry along `CALLS` and `REFERENCES`; renaming or removing a field carries along `FIELD_ACCESS`. `CALLS` and `REFERENCES` cover the tests the example gate runs as well as the program: a name used in an `@example` (the property form included) or in a `@doc` fence tagged `glyph @run` is a site, read off the file as the gate compiles it, with each test appended as a function. Such an entry's `entity` is the declaration the annotation is written above, its position is where the name is written in the annotation, and its `context` is `example` or `doc_run`; every other entry's `context` is null. A site in the entity's own `@example` is a use of the name and not the declaration's own name, so it is a site rather than `excluded`. Under `rename` and `remove` such a site is `WILL_FAIL` with the code the gate's build raises there once the rest of the project compiles: `E0103` for a bare name and `E0105` for a namespace-qualified one, which `glyph check` prints as they are and files under `E0403` (\"examples did not compile\") in `--json`. Under `change_arity` and `change_signature_type` a call in a test is decided as any call is, per argument against the checker's own types for the test. A test whose text the analysis could not read (an `@example` that does not parse, which the gate reports as malformed) is named under the search's `not_indexed`, one by one. A field access or a `match` inside a test is not in `FIELD_ACCESS` or `MATCH_SITES`, which are written by the checker pass over the program, and those searches name that class. The answer is `{ entity, entity_kind, change, depth_requested, depth_answered, searches, impact }`. `impact` is one entry per site, each with `entity` (the declaration it sits in, so an entry lifted out of the reply still says what it is about), `context` on a `CALLS` or `REFERENCES` entry, `relation`, `verdict`, `because` (the reason that verdict and no other), `diagnostic` (the code the compiler raises, or null with `diagnostic_absent` when more than one is possible or none is), and `searches`, the searches that produced it. The verdicts are closed and each means one thing. `WILL_FAIL`: the compiler has enough to prove this site stops compiling. `ABSORBS`: it can prove the change is absorbed here silently, which is the dangerous one, because the site keeps compiling and stops being right. `SAFE`: it can prove this site is still correct. `UNDETERMINED`: it indexed the relationship, looked at this site, and cannot establish the consequence. `NOT_INDEXED`: it does not index the semantic class the question needs, so no site of this shape can be decided at all. The last two are different claims and must not be read as two shades of the same one: the first says looking harder at this site is what is missing, the second says the question was never askable. `change_signature_type` means a parameter's declared type is replaced by one the argument at a site does not satisfy, and a call site is decided per argument against the checker's own comparison rules, the pairing being the argument's type against the parameter as declared today. The change names no replacement type, so every `WILL_FAIL` under it is a statement about the argument: the checker compares an argument of that type against the classes of parameter its `because` names, and a replacement outside those classes is the `UNDETERMINED` cell of the same table, not a caught one. `WILL_FAIL` with E0211 where the checker compares the pairing: a primitive against a primitive, a declared type against a declared type (compared by the declaration each name resolves to, across a module boundary as well: G226), a tagged union or record against a `string`, `number`, `bigint` or `bool`, whether declared in the calling module (the rule G201 added) or read through another module's exports (G215), a `string`, `number`, `bigint` or `bool` against a tagged union or a record with at least one field, declared in the calling module or imported (the reverse of both), a prelude container (`Option`, `Result`, `Array`, `Record`, `Nullable`) against a `string`, `number`, `bigint` or `bool`, reading the container and never its arguments (G216), and a `string`, `number`, `bigint` or `bool` against `Option`, `Result`, `Array` or `Record`; a `string`, `number`, `bigint` or `bool` against `Nullable<T>` is decided one level in, against `T`, since `Nullable<T>` emits as `T | null` and a bare `T` is one of the two. Five pairings are decided by running the relation rather than by a sentence written here, because their rules recurse and no sentence about two kinds is true of them: a prelude container against a prelude container, a structural record against a structural record, a structural record against a declared record (local, imported, generic or a second name for one, compared field by field through the whole relation, and refused when the record's fields are all optional and the value shares none of them, which is TypeScript's TS2559), a string-literal union on either side, and a `string`, `number`, `bool` or `Array` against an interface this module declares, or that interface against one of them (compared through the value's apparent members as TypeScript's library declares them, G502, and refused the other way round because an interface's value is an object, G460), and an application of an interface the module declares on either side (`Cmp<number>`), whose members are the interface's with each type parameter replaced by its argument (G461). Running it, the relation either reads the pairing or does not, and reading it is `WILL_FAIL` whichever way it came out, since an accepted pairing is a pairing a replacement can be refused at. Only a pairing it declines is `UNDETERMINED`. `glyph_assignable` is the same call and reports the acceptance as `COMPATIBLE`, which is what it is called when the question is about two types rather than about an edit. `UNDETERMINED` where the checker has no rule for the pairing, and `because` names which: an argument whose type the checker does not hold, a primitive against the zero-field record `type T = { }` wherever it is declared (excluded because TypeScript lets a `string` satisfy the empty object type), a primitive against a declared type whose body is neither a union nor a record (an alias, an `extern_ts` or `typeof` body), an imported declaration whose chain of names ends at an `extern_ts` or `typeof` body or at an interface (one that ends at a primitive, a string-literal union, a union or a record, generic or not, is read through to that end and decided, G548), a generic application against a bare declared name, a prelude container against a `void` parameter or a `void` argument against a prelude container (the container rule is stated over `string`, `number`, `bigint` and `bool` only, as every shape rule in the checker is), or an imported declaration against a parameter that is neither a primitive nor a declared name (an application of a prelude type, say). A site is the weakest of its arguments, and a call entry carries `arguments`, one per argument paired with a parameter, each with its own verdict and reason. A function read as a value rather than applied is `NOT_INDEXED`, under this kind and under `change_arity` alike. The checker does compare a function value against the type its use context expects (by kind, arity, each parameter and the return, G491), but impact does not decide those sites: it would have to follow the value to the slot it lands in, which this relation does not hold. A JSX element is decided as the call it lowers to, `__glyph_el(Button, { label: \"go\" })`: one argument, the props record the element builds from its written attributes (`key` aside, which is React's own and passed outside the props object) and its children, which are its `children` field, against the component's one parameter, through the cell a call argument gets, so an element and the call written with that record answer alike. Its entry carries that argument under `arguments` and each written attribute under `attributes`, paired with the field of the props record the checker compares it against and decided by the relation on that pairing. An element that spreads an object into its props is `UNDETERMINED`, since the checker does not ask which props a spread supplies. Under `change_arity` an element of a component that takes one props record is `ABSORBS` when it passes anything (a prop, a spread, a child) and `SAFE` when it passes nothing: the edit that keeps the declaration legal removes the parameter, the checker compares an element of a parameterless component against nothing and `tsc` accepts it, and a second parameter is E0214 at the declaration. An element of a component with no parameter is `NOT_INDEXED`, since the record the edit adds is not named and E0211 at the element turns on its required fields, and so is an element of a `fn`, which no parameter bound applies to. The `import` line that names the declaration is `SAFE` under both kinds: an import resolves the name against the module's exports, which hold a declaration's name when it is `pub` and nothing else of it, and both edits keep the name and the `pub`. The `CALLS` search names the one class the relation does not hold, a return-type change reaching the typed position a call's result flows into. **Coverage is stated per search and never per answer.** One search is one relation run once from one subject, identified as `RELATION:subject`, and it carries its own `guarantee` (what it is exact about), `unindexed` (project files it could not read, named one by one, since a file that does not parse holds sites this answer cannot see), `not_indexed` (classes of site the relation does not hold at all) and `excluded` (the declaration's own name, which is where the edit is made rather than a site it breaks). An entry's guarantee is the conjunction along the searches it names, which is why there is no single coverage sentence over the whole list: two relations read different tables and fail to reach different things. `relations` optionally narrows the answer to some of the carrier's relations; a name outside the closed vocabulary is an error, and so is a relation this change does not carry along. `depth` counts hops and defaults to 1 (under `change_behavior`, to the whole caller closure). Under every other kind a request for 2 or more is answered rather than refused: the answer is the exact hop-1 answer plus `next_query`, naming the question that would be exact, because what a second hop is about is a different edit (the repair one of these sites gets) and that edit does not exist until somebody makes it. Every node an answer names carries `origin`, which says what the thing is rather than how the edge into it was checked. `glyph`: declared in Glyph source the compiler read, a `.glyph` module of this project or the stdlib surface the compiler carries. `extern`: a Glyph declaration of this project whose definition is an `extern_ts` escape, so it is keyed and addressable and there is raw TypeScript behind the name that no Glyph pass reads. `opaque-ts`: no Glyph module declares it and a `.d.ts` this project carries or an installed package asserts it. A node that is none of the three carries `origin` null with `origin_absent` saying what was checked, rather than being rounded to the nearest of them. `origin_detail` names the file or the escape it was read from. It is never part of the identity: `payments::PaymentResult` is spelled that way whether it came out of Glyph source or out of a generated boundary, so an answer can be joined to another answer by the key alone. Read it beside `provenance`, which is a different fact: an `extern_ts` type alias is `PROVED`, because the resolver did read the declaration, and `extern`, because there is no shape behind it.\n\n`change_behavior` is the one kind whose carrier is not empty at hop 2. It is the edit that keeps a function's or a component's signature and changes what it does, so nothing stops compiling, and the effect flows through every transitive caller: a type never flows out of a body, and behaviour always does. It applies to a `fn` or a `component`; any other entity is refused, naming the kinds it does take. The walk is breadth first from the entity over its callers, along `CALLS`, along JSX elements (a component runs when its element renders) and along `REFERENCES` value reads (the function passed as a value), with each declaration walked once so recursion ends. A `const` reached is walked too, since every reader of it reads what its initializer computed; a type is not, since `typeof f` runs nothing. With no `depth` the walk runs to the closure. A site's `hop` is the number of edges in the path its `via` names, one more than the hop of its `via`, so `depth` N keeps exactly the sites at hop N or less; `depth_requested` is null or the number asked for, `depth_answered` is the largest hop present, and `complete` is false only when the depth cut off callers still unwalked. There is no `next_query`. Each `impact` entry is one site, with the fields above plus `hop` (1 for a direct caller) and `via` (the declaration one hop nearer the entity, the one the site names). The verdict is the weakest along the path: `ABSORBS` for a site reached by calls and elements alone, since it keeps compiling and may stop being right, and `UNDETERMINED` for a site whose path crosses a value read anywhere, since whether a function passed as a value is ever called depends on what receives it, and this index does not follow it. The walk continues past such a site, labelled, because a caller left out reads as a caller that does not exist. An `import` line is `SAFE`: it binds the name and runs nothing. `diagnostic` is null, with `diagnostic_absent` saying a change that keeps the signature raises nothing at a call. A site in a test is not a caller, and goes to `examples` instead: one entry per `@example` or `@doc` `glyph @run` fence and declaration of the answered closure it names, the declarations at the depth cut included, whatever hop the test's own call would sit at, with `owner`, `text` (verbatim), `path`, `line`, `range`, `context`, `chain` (the declarations from the one it names down to the entity) and `reach`, `CALLED` when the chain is calls the compiler resolved and `UNDETERMINED` when it crosses a value read. A chain is a static path, so `CALLED` says the example reaches the entity by resolved calls, not that the branch you change runs. The entity's own examples are listed with the chain holding the entity alone. An entry is a (test, declaration) pair: a test naming two declarations of the closure gives two entries, which share `path` and `range`, and a declaration named twice in one test stays one entry. The number of entries is not the number of tests; the tests are the distinct `path` and `range` pairs. `uncovered` lists every declaration of the answered closure (every hop the answer keeps), the entity aside, that no listed chain passes through: the callers whose new behaviour nothing exercises. `searches` holds one `CALLS` and one `REFERENCES` search per declaration walked past; a declaration at the depth cut has its tests read but its searches left out, since the callers they found are not in the answer. Each names under `not_indexed` the callers no edge reaches: a call through a function-typed record field, a function-typed parameter or an interface method, npm or TypeScript code calling back into Glyph, and `main` called by the runtime. `relations` is not taken under this kind, since narrowing the walk to one relation would drop every caller past it.";
+const IMPACT_MANUAL: &str = "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a record field. `change` is required, because a verdict is a fact about an edit: with no edit named there is nothing for `WILL_FAIL`, `ABSORBS` or `SAFE` to be true of and every entry would come back a bare reference. The kinds are closed: `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity` (with an optional `change.arity`, the number of parameters after the edit; on the command line `--arity N`), `change_signature_type`, `remove`, `change_behavior`. `rename` takes no new name, since every site naming the old one stops resolving whatever you rename it to. An `arity` equal to the current one is refused as no change. Each kind but `change_behavior` travels along one carrier relation and no other, and the carrier is exact at hop 1 and empty at hop 2: Glyph never infers a declaration's type from its body, so a callee's type cannot reach a caller's signature and a change to X can only invalidate expressions that name X, or expressions that name a binding whose type is inferred from a value read of X; such a binding's site is `UNDETERMINED` and names the binding. Adding or removing a variant carries along `MATCH_SITES` over the union (and, when a name goes away, `CALLS` and `REFERENCES` over the variant); renaming or removing a declaration and changing its arity or a signature type carry along `CALLS` and `REFERENCES`; renaming or removing a field carries along `FIELD_ACCESS`. `CALLS` and `REFERENCES` cover the tests the example gate runs as well as the program: a name used in an `@example` (the property form included) or in a `@doc` fence tagged `glyph @run` is a site, read off the file as the gate compiles it, with each test appended as a function. Such an entry's `entity` is the declaration the annotation is written above, its position is where the name is written in the annotation, and its `context` is `example` or `doc_run`; every other entry's `context` is null. A site in the entity's own `@example` is a use of the name and not the declaration's own name, so it is a site rather than `excluded`. Under `rename` and `remove` such a site is `WILL_FAIL` with the code the gate's build raises there once the rest of the project compiles: `E0103` for a bare name and `E0105` for a namespace-qualified one, which `glyph check` prints as they are and files under `E0403` (\"examples did not compile\") in `--json`. Under `change_arity` and `change_signature_type` a call in a test is decided as any call is, per argument against the checker's own types for the test. A test whose text the analysis could not read (an `@example` that does not parse, which the gate reports as malformed) is named under the search's `not_indexed`, one by one. A field access or a `match` inside a test is not in `FIELD_ACCESS` or `MATCH_SITES`, which are written by the checker pass over the program, and those searches name that class. The answer is `{ entity, entity_kind, change, depth_requested, depth_answered, searches, impact }`. `impact` is one entry per site, each with `entity` (the declaration it sits in, so an entry lifted out of the reply still says what it is about), `context` on a `CALLS` or `REFERENCES` entry, `relation`, `verdict`, `because` (the reason that verdict and no other), `diagnostic` (the code the compiler raises, or null with `diagnostic_absent` when more than one is possible or none is), and `searches`, the searches that produced it. The verdicts are closed and each means one thing. `WILL_FAIL`: the compiler has enough to prove this site stops compiling. `ABSORBS`: it can prove the change is absorbed here silently, which is the dangerous one, because the site keeps compiling and stops being right. `SAFE`: it can prove this site is still correct. `UNDETERMINED`: it indexed the relationship, looked at this site, and cannot establish the consequence. `NOT_INDEXED`: it does not index the semantic class the question needs, so no site of this shape can be decided at all. The last two are different claims and must not be read as two shades of the same one: the first says looking harder at this site is what is missing, the second says the question was never askable. `change_signature_type` means a parameter's declared type is replaced by one the argument at a site does not satisfy, and a call site is decided per argument against the checker's own comparison rules, the pairing being the argument's type against the parameter as declared today. The change names no replacement type, so every `WILL_FAIL` under it is a statement about the argument: the checker compares an argument of that type against the classes of parameter its `because` names, and a replacement outside those classes is the `UNDETERMINED` cell of the same table, not a caught one. `WILL_FAIL` with E0211 where the checker compares the pairing: a primitive against a primitive, a declared type against a declared type (compared by the declaration each name resolves to, across a module boundary as well: G226), a tagged union or record against a `string`, `number`, `bigint` or `bool`, whether declared in the calling module (the rule G201 added) or read through another module's exports (G215), a `string`, `number`, `bigint` or `bool` against a tagged union or a record with at least one field, declared in the calling module or imported (the reverse of both), a prelude container (`Option`, `Result`, `Array`, `Record`, `Nullable`) against a `string`, `number`, `bigint` or `bool`, reading the container and never its arguments (G216), and a `string`, `number`, `bigint` or `bool` against `Option`, `Result`, `Array` or `Record`; a `string`, `number`, `bigint` or `bool` against `Nullable<T>` is decided one level in, against `T`, since `Nullable<T>` emits as `T | null` and a bare `T` is one of the two. Five pairings are decided by running the relation rather than by a sentence written here, because their rules recurse and no sentence about two kinds is true of them: a prelude container against a prelude container, a structural record against a structural record, a structural record against a declared record (local, imported, generic or a second name for one, compared field by field through the whole relation, and refused when the record's fields are all optional and the value shares none of them, which is TypeScript's TS2559), a string-literal union on either side, and a `string`, `number`, `bool` or `Array` against an interface this module declares, or that interface against one of them (compared through the value's apparent members as TypeScript's library declares them, G502, and refused the other way round because an interface's value is an object, G460), and an application of an interface the module declares on either side (`Cmp<number>`), whose members are the interface's with each type parameter replaced by its argument (G461). Running it, the relation either reads the pairing or does not, and reading it is `WILL_FAIL` whichever way it came out, since an accepted pairing is a pairing a replacement can be refused at. Only a pairing it declines is `UNDETERMINED`. `glyph_assignable` is the same call and reports the acceptance as `COMPATIBLE`, which is what it is called when the question is about two types rather than about an edit. `UNDETERMINED` where the checker has no rule for the pairing, and `because` names which: an argument whose type the checker does not hold, a primitive against the zero-field record `type T = { }` wherever it is declared (excluded because TypeScript lets a `string` satisfy the empty object type), a primitive against a declared type whose body is neither a union nor a record (an alias, an `extern_ts` or `typeof` body), an imported declaration whose chain of names ends at an `extern_ts` or `typeof` body or at an interface (one that ends at a primitive, a string-literal union, a union or a record, generic or not, is read through to that end and decided, G548), a generic application against a bare declared name, a prelude container against a `void` parameter or a `void` argument against a prelude container (the container rule is stated over `string`, `number`, `bigint` and `bool` only, as every shape rule in the checker is), or an imported declaration against a parameter that is neither a primitive nor a declared name (an application of a prelude type, say). A site is the weakest of its arguments, and a call entry carries `arguments`, one per argument paired with a parameter, each with its own verdict and reason. A function read as a value rather than applied is decided at the slot the checker compared it in, under this kind and under `change_arity`. The checker compares a function value against the type its use context expects (by kind, arity, each parameter and the return, G491), and records each comparison: the slot's function type, its kind (`let_annotation`, `const_annotation`, `argument`, `field`, `element`, `return`, `assignment` or `attribute`) and the code a refusal there raises (E0204 or E0211). Such an entry carries `slot`: `{ type, kind, range }`. Under `change_arity`, with j the function's parameters today, k the parameters the slot passes and n `change.arity`: with no `arity` the site is `UNDETERMINED` and `because` names both outcomes (adding a parameter past k is refused with the slot's code, removing one is accepted and the function ignores the slot's last argument); n > k is `WILL_FAIL` with the slot's code; n < j is `ABSORBS`, since the site keeps compiling while the function stops reading an argument the slot passes; j < n ≤ k is `UNDETERMINED`, since the added parameter's type is not named and the slot passes an argument there. A call site is `WILL_FAIL` E0213 for any n other than j. Under `change_signature_type` each parameter position the slot passes is the cell a call argument gets, the slot's parameter type as the value against the function's parameter as declared, run through the same relation call, and the entry carries `parameters`: `[{ index, slot_passes, parameter, verdict, because }]`; the site is `WILL_FAIL` with the slot's code when the relation reads every position and `UNDETERMINED` when it declines one. A value read the checker recorded no comparison for is `UNDETERMINED`, with `slot` null and `slot_absent` saying why: an inferred binding (`let e = f` or `pub const k = f`, whose `because` names the binding as where the edit's effect continues, at sites that name it and not the function), `unknown` declared, a variant constructor's payload (`Some(f)`, G763), a built-in method's callback (`xs.map(f)`, compared by kind alone, G764), or a test whose example compile holds no comparison. Such a site is never `SAFE` and never `NOT_INDEXED`. `change_behavior` is unchanged: landing in a slot does not show the value is called. A JSX element is decided as the call it lowers to, `__glyph_el(Button, { label: \"go\" })`: one argument, the props record the element builds from its written attributes (`key` aside, which is React's own and passed outside the props object) and its children, which are its `children` field, against the component's one parameter, through the cell a call argument gets, so an element and the call written with that record answer alike. Its entry carries that argument under `arguments` and each written attribute under `attributes`, paired with the field of the props record the checker compares it against and decided by the relation on that pairing. An element that spreads an object into its props is `UNDETERMINED`, since the checker does not ask which props a spread supplies. Under `change_arity` an element of a component that takes one props record is `ABSORBS` when it passes anything (a prop, a spread, a child) and `SAFE` when it passes nothing: the edit that keeps the declaration legal removes the parameter, the checker compares an element of a parameterless component against nothing and `tsc` accepts it, and a second parameter is E0214 at the declaration. An element of a component with no parameter is `NOT_INDEXED`, since the record the edit adds is not named and E0211 at the element turns on its required fields, and so is an element of a `fn`, which no parameter bound applies to. The `import` line that names the declaration is `SAFE` under both kinds: an import resolves the name against the module's exports, which hold a declaration's name when it is `pub` and nothing else of it, and both edits keep the name and the `pub`. The `CALLS` search names the one class the relation does not hold, a return-type change reaching the typed position a call's result flows into; under `change_signature_type` the `REFERENCES` search names its counterpart, a return-type change at a function value's slot (the slot's return is compared too, G491; `change_signature_type` is a parameter's type). **Coverage is stated per search and never per answer.** One search is one relation run once from one subject, identified as `RELATION:subject`, and it carries its own `guarantee` (what it is exact about), `unindexed` (project files it could not read, named one by one, since a file that does not parse holds sites this answer cannot see), `not_indexed` (classes of site the relation does not hold at all) and `excluded` (the declaration's own name, which is where the edit is made rather than a site it breaks). An entry's guarantee is the conjunction along the searches it names, which is why there is no single coverage sentence over the whole list: two relations read different tables and fail to reach different things. `relations` optionally narrows the answer to some of the carrier's relations; a name outside the closed vocabulary is an error, and so is a relation this change does not carry along. `depth` counts hops and defaults to 1 (under `change_behavior`, to the whole caller closure). Under every other kind a request for 2 or more is answered rather than refused: the answer is the exact hop-1 answer plus `next_query`, naming the question that would be exact, because what a second hop is about is a different edit (the repair one of these sites gets) and that edit does not exist until somebody makes it. Every node an answer names carries `origin`, which says what the thing is rather than how the edge into it was checked. `glyph`: declared in Glyph source the compiler read, a `.glyph` module of this project or the stdlib surface the compiler carries. `extern`: a Glyph declaration of this project whose definition is an `extern_ts` escape, so it is keyed and addressable and there is raw TypeScript behind the name that no Glyph pass reads. `opaque-ts`: no Glyph module declares it and a `.d.ts` this project carries or an installed package asserts it. A node that is none of the three carries `origin` null with `origin_absent` saying what was checked, rather than being rounded to the nearest of them. `origin_detail` names the file or the escape it was read from. It is never part of the identity: `payments::PaymentResult` is spelled that way whether it came out of Glyph source or out of a generated boundary, so an answer can be joined to another answer by the key alone. Read it beside `provenance`, which is a different fact: an `extern_ts` type alias is `PROVED`, because the resolver did read the declaration, and `extern`, because there is no shape behind it.\n\n`change_behavior` is the one kind whose carrier is not empty at hop 2. It is the edit that keeps a function's or a component's signature and changes what it does, so nothing stops compiling, and the effect flows through every transitive caller: a type never flows out of a body, and behaviour always does. It applies to a `fn` or a `component`; any other entity is refused, naming the kinds it does take. The walk is breadth first from the entity over its callers, along `CALLS`, along JSX elements (a component runs when its element renders) and along `REFERENCES` value reads (the function passed as a value), with each declaration walked once so recursion ends. A `const` reached is walked too, since every reader of it reads what its initializer computed; a type is not, since `typeof f` runs nothing. With no `depth` the walk runs to the closure. A site's `hop` is the number of edges in the path its `via` names, one more than the hop of its `via`, so `depth` N keeps exactly the sites at hop N or less; `depth_requested` is null or the number asked for, `depth_answered` is the largest hop present, and `complete` is false only when the depth cut off callers still unwalked. There is no `next_query`. Each `impact` entry is one site, with the fields above plus `hop` (1 for a direct caller) and `via` (the declaration one hop nearer the entity, the one the site names). The verdict is the weakest along the path: `ABSORBS` for a site reached by calls and elements alone, since it keeps compiling and may stop being right, and `UNDETERMINED` for a site whose path crosses a value read anywhere, since whether a function passed as a value is ever called depends on what receives it, and this index does not follow it. The walk continues past such a site, labelled, because a caller left out reads as a caller that does not exist. An `import` line is `SAFE`: it binds the name and runs nothing. `diagnostic` is null, with `diagnostic_absent` saying a change that keeps the signature raises nothing at a call. A site in a test is not a caller, and goes to `examples` instead: one entry per `@example` or `@doc` `glyph @run` fence and declaration of the answered closure it names, the declarations at the depth cut included, whatever hop the test's own call would sit at, with `owner`, `text` (verbatim), `path`, `line`, `range`, `context`, `chain` (the declarations from the one it names down to the entity) and `reach`, `CALLED` when the chain is calls the compiler resolved and `UNDETERMINED` when it crosses a value read. A chain is a static path, so `CALLED` says the example reaches the entity by resolved calls, not that the branch you change runs. The entity's own examples are listed with the chain holding the entity alone. An entry is a (test, declaration) pair: a test naming two declarations of the closure gives two entries, which share `path` and `range`, and a declaration named twice in one test stays one entry. The number of entries is not the number of tests; the tests are the distinct `path` and `range` pairs. `uncovered` lists every declaration of the answered closure (every hop the answer keeps), the entity aside, that no listed chain passes through: the callers whose new behaviour nothing exercises. `searches` holds one `CALLS` and one `REFERENCES` search per declaration walked past; a declaration at the depth cut has its tests read but its searches left out, since the callers they found are not in the answer. Each names under `not_indexed` the callers no edge reaches: a call through a function-typed record field, a function-typed parameter or an interface method, npm or TypeScript code calling back into Glyph, and `main` called by the runtime. `relations` is not taken under this kind, since narrowing the walk to one relation would drop every caller past it.";
 
 const SYMBOL_MANUAL: &str = "Everything the compiler holds about one symbol, in one call: what it is, how it is written, and what a `match` over it must do. Address it by its `module::name` identity, the same one a diagnostic, `glyph_references` and `glyph_impact` report, or by a position (`path`, `line`, `character`). Ask this before writing a call, a record literal or a `match` over a type you did not declare; it is the answer grep cannot give, because the compiler resolved the name to emit the program.\n\nThe answer is one object. `kind` is the vocabulary the rest of it is read by: `record`, `union`, `string-literal-union`, `alias`, `function-type`, `extern-ts`, `typeof`, `function`, `component`, `const`, `interface`, `variant`. An `interface` is never reported as a `type`, because its members are a different fact from a record's fields. `entity`, `module` and `name` are the identity; `pub` is whether the symbol is exported from its module; `generics` are the type parameters it takes, in order; `path` and `range` are where it is declared; `origin` is what kind of declaration the compiler read, exactly as the other tools define it.\n\n`type` is the whole symbol lowered and rendered by the compiler. `fields` carries a record's fields with their types and whether each is optional. `variants` carries a tagged union's variants, each with its `payload` and the `construct` string that writes one (`Paid({ transaction_id: string })`, `Pending`), so a caller never has to guess the constructor's shape. `literals` carries a string-literal union's values. `parameters` and `returns` carry a callable's signature, each parameter with its ordinal, name, type, `owned` and `optional`. `members` carries an interface's members, each marked `method` or `property`. `owner` names the union a variant belongs to. `construct` is the syntax that builds a value: a variant has one, a record does not (a record is a bare object literal typed by its annotation, and the reason says so). `exhaustive_match` is whether a `match` whose scrutinee has this type must name every case. `examples` are the `@example` expressions written above the declaration, verbatim: each one is compiled and run by `glyph check`, so it is a use of this symbol known to work.\n\nEvery fact is a pair. A key is always present, and beside it `<key>_absent` says why it is null: `fields` is null on a union, `variants` is null on a record, and each says which. Absent is never omission and never a guess. `exhaustive_match` has three answers rather than two: `true` and `false` are what the exhaustiveness check does, and `null` is where the answer belongs to a declaration this one only names (an alias, an `extern_ts` body), where `false` would be a caller dropping an arm believing nothing stops it.\n\nWhat it refuses. A name the module does not declare is refused rather than answered with an empty shape. An import binding is refused, with the instruction to ask under the module that declares it. `module::Record.field` is refused: a field is read out of `fields`, and `glyph_references` and `glyph_impact` are the two that take the field form. A position on a file-private binding is refused, because it has no identity; `glyph_hover` answers there instead.";
 
@@ -587,8 +587,9 @@ pub fn tool_specs() -> Value {
     let change = json!({
         "type": "object",
         "properties": {
-            "kind": { "type": "string", "enum": CHANGE_KINDS.to_vec(), "description": "The edit. `add_variant` and `remove_variant` take `variant` beside them; the rest take `kind` alone. `change_behavior` is a change that keeps the signature of a `fn` or `component` and alters what it does." },
-            "variant": { "type": "string", "description": "The variant being added or removed. Required by `add_variant` and `remove_variant`, and taken by no other kind." }
+            "kind": { "type": "string", "enum": CHANGE_KINDS.to_vec(), "description": "The edit. `add_variant` and `remove_variant` take `variant` beside them; `change_arity` takes an optional `arity`; the rest take `kind` alone. `change_behavior` is a change that keeps the signature of a `fn` or `component` and alters what it does." },
+            "variant": { "type": "string", "description": "The variant being added or removed. Required by `add_variant` and `remove_variant`, and taken by no other kind." },
+            "arity": { "type": "integer", "minimum": 0, "description": "Optional, and taken by `change_arity` alone: the number of parameters after the edit. It decides a function read as a value at the slot the checker compared it in, where adding a parameter past what the slot passes is refused and removing one is absorbed. Without it such a site names both outcomes. The current arity is refused as no change." }
         },
         "required": ["kind"],
         "description": "The edit this answer is about. Required: a verdict is a fact about an edit, and with none named every entry would be a reference rather than a consequence. A field the kind does not take is an error rather than an ignored key, because an argument read and dropped answers a question the caller did not ask."
@@ -635,7 +636,7 @@ pub fn tool_specs() -> Value {
         },
         {
             "name": "glyph_impact",
-            "description": "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a field. `change` is required, because a verdict is a fact about an edit: the kinds are `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity`, `change_signature_type`, `remove` and `change_behavior`. Each kind but the last travels along one carrier relation and no other, exact at hop 1 and empty at hop 2. `change_behavior` keeps the signature and changes what a `fn` or `component` does, so it walks every transitive caller (calls, elements and value reads), with `hop` and `via` per site, and lists the `@example`s that reach the change and the callers none of them does. Each site carries a verdict, and the five are closed: `WILL_FAIL` (proved to stop compiling), `ABSORBS` (proved to be taken silently, which is the one nothing will tell you about), `SAFE` (proved still correct), `UNDETERMINED` (indexed, looked, could not decide) and `NOT_INDEXED` (the semantic class is not indexed, so no site of this shape can be decided). The last two are different claims. Beside each verdict are `because`, the reason that one and no other, and `diagnostic`, the code the compiler raises. Coverage is stated per search and never per answer. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a field. `change` is required, because a verdict is a fact about an edit: the kinds are `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity` (with an optional `change.arity`), `change_signature_type`, `remove` and `change_behavior`. A function read as a value is decided at the slot the checker compared it in. Each kind but the last travels along one carrier relation and no other, exact at hop 1 and empty at hop 2. `change_behavior` keeps the signature and changes what a `fn` or `component` does, so it walks every transitive caller (calls, elements and value reads), with `hop` and `via` per site, and lists the `@example`s that reach the change and the callers none of them does. Each site carries a verdict, and the five are closed: `WILL_FAIL` (proved to stop compiling), `ABSORBS` (proved to be taken silently, which is the one nothing will tell you about), `SAFE` (proved still correct), `UNDETERMINED` (indexed, looked, could not decide) and `NOT_INDEXED` (the semantic class is not indexed, so no site of this shape can be decided). The last two are different claims. Beside each verdict are `because`, the reason that one and no other, and `diagnostic`, the code the compiler raises. Coverage is stated per search and never per answer. The full field-by-field text is the `tools` section of `glyph llms --json`.",
             "inputSchema": { "type": "object", "properties": { "entity": entity, "change": change, "relations": impact_relations, "depth": depth, "path": impact_path }, "required": ["entity", "change"] }
         },
         {
@@ -4685,8 +4686,10 @@ enum Change {
     RemoveVariant { variant: String },
     Rename,
     /// The wire name is `change_arity`; the variant drops the prefix the enum
-    /// already carries.
-    Arity,
+    /// already carries. `arity` is the optional `change.arity`, the number of
+    /// parameters after the edit, which decides a function value's slot
+    /// (G531): adding a parameter is refused there and removing one is not.
+    Arity { arity: Option<u32> },
     /// The wire name is `change_signature_type`.
     SignatureType,
     Remove,
@@ -4702,7 +4705,7 @@ impl Change {
             Change::AddVariant { .. } => "add_variant",
             Change::RemoveVariant { .. } => "remove_variant",
             Change::Rename => "rename",
-            Change::Arity => "change_arity",
+            Change::Arity { .. } => "change_arity",
             Change::SignatureType => "change_signature_type",
             Change::Remove => "remove",
             Change::Behavior => "change_behavior",
@@ -4715,6 +4718,9 @@ impl Change {
         let mut out = json!({ "kind": self.kind() });
         if let Change::AddVariant { variant } | Change::RemoveVariant { variant } = self {
             out["variant"] = json!(variant);
+        }
+        if let Change::Arity { arity: Some(n) } = self {
+            out["arity"] = json!(n);
         }
         out
     }
@@ -4774,11 +4780,14 @@ fn read_change(args: &Value) -> Result<Change, String> {
         ));
     }
     let takes_variant = matches!(kind, "add_variant" | "remove_variant");
+    let takes_arity = kind == "change_arity";
     for key in change.keys() {
-        let known = key == "kind" || (takes_variant && key == "variant");
+        let known = key == "kind" || (takes_variant && key == "variant") || (takes_arity && key == "arity");
         if !known {
             let takes = if takes_variant {
                 "`kind` and `variant`"
+            } else if takes_arity {
+                "`kind` and, optionally, `arity`"
             } else {
                 "`kind` alone"
             };
@@ -4809,7 +4818,20 @@ fn read_change(args: &Value) -> Result<Change, String> {
         "add_variant" => Change::AddVariant { variant: variant()? },
         "remove_variant" => Change::RemoveVariant { variant: variant()? },
         "rename" => Change::Rename,
-        "change_arity" => Change::Arity,
+        "change_arity" => Change::Arity {
+            arity: match change.get("arity") {
+                None | Some(Value::Null) => None,
+                Some(v) => match v.as_u64() {
+                    Some(n) if n <= u32::MAX as u64 => Some(n as u32),
+                    _ => {
+                        return Err(format!(
+                            "`change.arity` is the number of parameters the declaration takes \
+                             after the edit, a non-negative integer. Got `{v}`."
+                        ))
+                    }
+                },
+            },
+        },
         "change_signature_type" => Change::SignatureType,
         "change_behavior" => Change::Behavior,
         _ => Change::Remove,
@@ -5030,12 +5052,12 @@ fn stdlib_entity_refusal(module: &str, name: &str, change: Option<&Change>) -> O
              remove. `glyph_symbol --entity {entity}` says what the compiler does model \
              for it."
         ),
-        Some(Change::Arity | Change::SignatureType) if is_union => format!(
+        Some(Change::Arity { .. } | Change::SignatureType) if is_union => format!(
             "{what}, and a tagged union has no parameter list and no signature for either \
              change to be about. `glyph_symbol --entity {entity}` describes it and \
              `glyph_variants --name {name}` lists the match sites over it."
         ),
-        Some(Change::Arity | Change::SignatureType) => format!(
+        Some(Change::Arity { .. } | Change::SignatureType) => format!(
             "{what}, so its signature is not one this project can change. The checker's \
              stdlib signature tables hold whatever type it types a call against, and \
              `glyph_symbol --entity {entity}` reports that signature or says the tables \
@@ -5430,7 +5452,7 @@ fn plan_for(project: &Project, change: &Change, subject: &Subject) -> Result<Pla
                 field: None,
             })
         }
-        Change::Arity | Change::SignatureType => {
+        Change::Arity { .. } | Change::SignatureType => {
             if !matches!(subject.kind, EntityKind::Function | EntityKind::Component) {
                 return Err(format!(
                     "`{entity}` names a {}, and `{}` is a change to a signature, which a \
@@ -5952,28 +5974,17 @@ fn impact_occurrences(
         }
         if matches!(change, Change::SignatureType) && relation == Relation::References {
             search.not_indexed.push(
-                "whether a function value still fits the type its use context expects. \
-                 The checker compares a function value's parameter types against an \
-                 annotated `fn` type or a parameter's (G491), so a `fn(number) -> number` \
-                 assigned to a `fn(string) -> number` is E0204 or E0211 where it lands, but \
-                 this relation does not follow the value to that slot, so impact does not \
-                 decide those sites."
+                "a return-type change at a function value's slot. The checker compares the \
+                 slot's return too (G491), but `change_signature_type` is a change to a \
+                 parameter's type, so a value read is decided per parameter the slot passes \
+                 and its return is not."
                     .to_string(),
             );
         }
         if matches!(change, Change::Behavior) {
             search.not_indexed.extend(BEHAVIOR_NOT_INDEXED.iter().map(|s| s.to_string()));
         }
-        if matches!(change, Change::Arity) && relation == Relation::References {
-            search.not_indexed.push(
-                "whether a function value still fits the type its use context expects. \
-                 The checker compares a function value's arity against an annotated `fn` \
-                 type or a parameter's (G491), so a two-parameter function assigned to a \
-                 `fn(number) -> number` is E0204 or E0211 where it lands, but this relation \
-                 does not follow the value to that slot, so impact does not decide those \
-                 sites."
-                    .to_string(),
-            );
+        if matches!(change, Change::Arity { .. }) && relation == Relation::References {
             search.not_indexed.push(
                 "what an arity edit does to a JSX element of a component that declares no \
                  parameter, or of a `fn` rendered as a component. The first edit gives the \
@@ -6050,7 +6061,7 @@ fn impact_occurrences(
         // The two kinds that change a signature decide a JSX element from
         // what it writes and from the callee's parameters as this file sees
         // them, so both are read under either kind and under no other.
-        let decides_elements = matches!(change, Change::SignatureType | Change::Arity);
+        let decides_elements = matches!(change, Change::SignatureType | Change::Arity { .. });
         let params = if decides_elements {
             callee_params_as_seen_from(project, plan, entry)
         } else {
@@ -6061,6 +6072,12 @@ fn impact_occurrences(
         } else {
             BTreeMap::new()
         };
+        // G531: a value read is decided at the slot the checker compared it
+        // in, read off the type map of the file as the example gate compiles
+        // it. `change_signature_type` already holds that map; `change_arity`
+        // reads it here.
+        let arity_types =
+            matches!(change, Change::Arity { .. }).then(|| glyph_db::test_view_types(db, entry.file));
         let decls = SalsaDeclTy::new(db, entry.file);
         let scope = CellScope {
             module: fmodule,
@@ -6195,8 +6212,53 @@ fn impact_occurrences(
                     out.insert("attributes".to_string(), json!(site.attributes));
                     site
                 }
-                (None, _, Some(el)) if matches!(change, Change::Arity) => {
+                (None, _, Some(el)) if matches!(change, Change::Arity { .. }) => {
                     element_arity_site(el, plan.kind, params.as_deref(), &scope)
+                }
+                _ if decides_elements
+                    && span.relation == Relation::References
+                    && ReadSite::of(fmodule, &tags, &span) == ReadSite::Value =>
+                {
+                    let map = signature
+                        .as_ref()
+                        .map(|v| v.types.type_map())
+                        .or_else(|| arity_types.as_ref().map(|t| t.type_map()));
+                    let slot = map.and_then(|tm| tm.fn_value_slot_for_name(glyph_ast::Span::new(span.start, span.end)));
+                    let context = value_read_context(fmodule, (span.start, span.end), &entry.module_path);
+                    let decided = value_read_site(
+                        change,
+                        slot.map(|(_, s)| s),
+                        &context,
+                        test.is_some(),
+                        params.as_deref(),
+                        &scope,
+                        &subject,
+                    );
+                    match slot {
+                        Some((at_slot, s)) => {
+                            let (a, b) = match test {
+                                Some(region) => region.map(at_slot.start, at_slot.end).unwrap_or(at),
+                                None => (at_slot.start, at_slot.end),
+                            };
+                            out.insert(
+                                "slot".to_string(),
+                                json!({
+                                    "type": display_ty(&s.ty),
+                                    "kind": s.kind.wire(),
+                                    "range": range_json(&index, ftext, a, b),
+                                }),
+                            );
+                            out.insert("slot_absent".to_string(), Value::Null);
+                        }
+                        None => {
+                            out.insert("slot".to_string(), Value::Null);
+                            out.insert("slot_absent".to_string(), json!(decided.slot_absent));
+                        }
+                    }
+                    if let Some(parameters) = decided.parameters {
+                        out.insert("parameters".to_string(), json!(parameters));
+                    }
+                    decided.site
                 }
                 _ => {
                     let read = ReadSite::of(fmodule, &tags, &span);
@@ -6506,7 +6568,7 @@ fn occurrence_verdict(
             None,
             "no diagnostic follows from a name nothing spells",
         ),
-        Change::Arity => match relation {
+        Change::Arity { .. } => match relation {
             Relation::Calls => (
                 Verdict::WillFail,
                 "this site applies the name to an argument list, and every parameter of a \
@@ -6521,16 +6583,9 @@ fn occurrence_verdict(
             _ if site == ReadSite::ImportBinding => {
                 (Verdict::Safe, IMPORT_BECAUSE, None, IMPORT_ABSENT)
             }
-            _ => (
-                Verdict::NotIndexed,
-                "this site reads the name rather than applying it. The checker compares a \
-                 function value's arity against the type its use context expects (G491), \
-                 but impact does not decide this site: it does not follow the value to the \
-                 slot it lands in",
-                None,
-                "E0204 or E0211 where the value lands if it no longer fits there; impact \
-                 does not follow the value, so it cannot say which or whether",
-            ),
+            // A value read is decided at its slot (`value_read_site`); this
+            // is what a read gets when no type map was read for its file.
+            _ => (Verdict::Undetermined, VALUE_UNREAD_BECAUSE, None, VALUE_UNREAD_ABSENT),
         },
         // The walk in `impact_behavior` composes the verdict a site gets from
         // the path that reached it; this is the verdict of the one edge.
@@ -6557,18 +6612,383 @@ fn occurrence_verdict(
         Change::SignatureType if site == ReadSite::ImportBinding => {
             (Verdict::Safe, IMPORT_BECAUSE, None, IMPORT_ABSENT)
         }
-        Change::SignatureType => (
-            Verdict::NotIndexed,
-            "this site reads the name rather than applying it, so no argument is paired \
-             with a parameter here. The checker compares a function value's parameter types \
-             against the type its use context expects (G491), but impact does not decide \
-             this site: it does not follow the value to the slot it lands in",
-            None,
-            "E0204 or E0211 where the value lands if it no longer fits there; impact does \
-             not follow the value, so it cannot say which or whether",
-        ),
+        Change::SignatureType => (Verdict::Undetermined, VALUE_UNREAD_BECAUSE, None, VALUE_UNREAD_ABSENT),
     }
 }
+
+const VALUE_UNREAD_BECAUSE: &str = "this site reads the name as a value, and no comparison of \
+                                    it against a function type was read for this file, so \
+                                    what the edit does here is not decided";
+const VALUE_UNREAD_ABSENT: &str = "no comparison is recorded at this site, so no code follows \
+                                   from one";
+
+/// Where a value read of the entity stands, for a read the checker recorded
+/// no slot for (G531). Read off the syntax around the read, so each reason
+/// names the position the checker did not compare.
+enum ReadContext {
+    /// The whole initializer of a `let` with no annotation: the binding's
+    /// type is inferred from the value, and the edit continues at the sites
+    /// naming the local.
+    InferredLet(String),
+    /// The whole initializer of a `const` with no annotation, by its
+    /// `module::name`.
+    InferredConst(String),
+    /// The whole value of a `let` or `const` declared `unknown`.
+    Unknown,
+    /// An argument of a variant constructor (`Some(width)`), whose payload
+    /// the checker does not compare a function value against (G763).
+    Constructor,
+    /// An argument of a built-in method (`xs.map(width)`), whose callback
+    /// slot the checker compares by kind alone (G764).
+    MethodCallback,
+    /// None of these.
+    Other,
+}
+
+/// The context of the value read whose name is at `name` in `module`.
+fn value_read_context(module: &glyph_ast::Module, name: (u32, u32), module_path: &str) -> ReadContext {
+    use glyph_ast::{Decl, Expr, Stmt};
+    let namespaces = glyph_typechecker::pending::namespace_bindings(module);
+    // The read itself: the name, or `ns.name` read through a namespace.
+    let is_read = |e: &Expr| match e {
+        Expr::Ident { span, .. } => (span.start, span.end) == name,
+        Expr::Member { object, span, .. } => {
+            span.end == name.1
+                && span.start <= name.0
+                && matches!(object.as_ref(), Expr::Ident { name: ns, .. } if namespaces.contains(&ns.as_ref()))
+        }
+        _ => false,
+    };
+    let declared_unknown = |te: &glyph_ast::TypeExpr| {
+        matches!(te, glyph_ast::TypeExpr::Path { segments, .. } if segments.len() == 1 && segments[0].as_ref() == "unknown")
+    };
+    fn walk_expr(e: &Expr, f: &mut dyn FnMut(&Expr)) {
+        f(e);
+        glyph_ast::visit::child_exprs(e, &mut |c| walk_expr(c, f));
+        glyph_ast::visit::child_blocks(e, &mut |b| walk_block(b, f, &mut |_| {}));
+    }
+    fn walk_block(b: &glyph_ast::Block, f: &mut dyn FnMut(&Expr), g: &mut dyn FnMut(&Stmt)) {
+        for stmt in &b.stmts {
+            g(stmt);
+            glyph_ast::visit::stmt_exprs(stmt, &mut |e| walk_expr(e, f));
+            glyph_ast::visit::stmt_blocks(stmt, &mut |inner| walk_block(inner, f, g));
+        }
+    }
+    let mut found: Option<ReadContext> = None;
+    let mut on_expr = |e: &Expr| {
+        if found.is_some() {
+            return;
+        }
+        let Expr::Call { callee, args, .. } = e else { return };
+        if !args.iter().any(is_read) {
+            return;
+        }
+        let head = match callee.as_ref() {
+            Expr::Ident { name, .. } => Some(name.as_ref()),
+            Expr::Member { field, .. } => Some(field.as_ref()),
+            _ => None,
+        };
+        let constructor = head.is_some_and(|h| h.chars().next().is_some_and(char::is_uppercase));
+        let method = matches!(callee.as_ref(), Expr::Member { object, .. }
+            if !matches!(object.as_ref(), Expr::Ident { name: ns, .. } if namespaces.contains(&ns.as_ref())));
+        if constructor {
+            found = Some(ReadContext::Constructor);
+        } else if method {
+            found = Some(ReadContext::MethodCallback);
+        }
+    };
+    let mut binding: Option<ReadContext> = None;
+    let mut on_stmt = |stmt: &Stmt| {
+        if binding.is_some() {
+            return;
+        }
+        if let Stmt::Let(l) = stmt {
+            if is_read(&l.value) {
+                binding = match &l.ty {
+                    None => l.binding.as_name().map(|n| ReadContext::InferredLet(n.to_string())),
+                    Some(te) if declared_unknown(te) => Some(ReadContext::Unknown),
+                    Some(_) => None,
+                };
+            }
+        }
+    };
+    let mut declared: Option<ReadContext> = None;
+    for decl in &module.items {
+        match decl {
+            Decl::Const(c) => {
+                if is_read(&c.value) && declared.is_none() {
+                    declared = match &c.ty {
+                        None => Some(ReadContext::InferredConst(format!("{module_path}::{}", c.name))),
+                        Some(te) if declared_unknown(te) => Some(ReadContext::Unknown),
+                        Some(_) => None,
+                    };
+                }
+                walk_expr(&c.value, &mut on_expr);
+            }
+            Decl::Fn(f) => walk_block(&f.body, &mut on_expr, &mut on_stmt),
+            Decl::Component(c) => walk_block(&c.body, &mut on_expr, &mut on_stmt),
+            _ => {}
+        }
+    }
+    declared.or(binding).or(found).unwrap_or(ReadContext::Other)
+}
+
+/// What a value read decides, with the fields only a value read carries.
+struct ValueReadSite {
+    site: SiteVerdict,
+    /// Why no slot was recorded, when none was.
+    slot_absent: String,
+    /// Under `change_signature_type` with a slot, one entry per parameter
+    /// position the slot passes.
+    parameters: Option<Vec<Value>>,
+}
+
+/// G531: a function value read as a value, decided at the slot the checker
+/// compared it in (`TypeMap::fn_value_slots`), or undecided and named when
+/// it compared none. Never `SAFE` and never `NOT_INDEXED`.
+fn value_read_site(
+    change: &Change,
+    slot: Option<&glyph_typechecker::FnValueSlot>,
+    context: &ReadContext,
+    in_test: bool,
+    params: Option<&[FnParam]>,
+    scope: &CellScope<'_>,
+    subject: &str,
+) -> ValueReadSite {
+    let site = |verdict: Verdict, because: String, code: Option<&'static str>, absent: &'static str| SiteVerdict {
+        verdict,
+        because,
+        code,
+        absent,
+        arguments: Vec::new(),
+        attributes: Vec::new(),
+    };
+    let Some(slot) = slot else {
+        let (because, absent) = match context {
+            ReadContext::InferredLet(local) => (
+                format!(
+                    "this site binds the local `{local}` to `{subject}` with no declared type, so \
+                     `{local}`'s type is inferred from the value and no function type is compared \
+                     here. The edit's effect continues at the sites that name `{local}` and not \
+                     `{subject}`: one that applies `{local}` is held to the new signature there"
+                ),
+                format!("an inferred binding: the local `{local}` takes its type from the value, so no slot is compared here"),
+            ),
+            ReadContext::InferredConst(entity) => (
+                format!(
+                    "this site declares `{entity}` as `{subject}` with no declared type, so \
+                     `{entity}`'s type is inferred from the value and no function type is \
+                     compared here. The edit's effect continues at the sites that name \
+                     `{entity}` and not `{subject}`: one that applies `{entity}` is held to the \
+                     new signature there"
+                ),
+                format!("an inferred binding: `{entity}` takes its type from the value, so no slot is compared here"),
+            ),
+            ReadContext::Unknown => (
+                "the value lands where `unknown` is declared, which takes any value, so no \
+                 function type is compared here and no edit to the signature is refused at \
+                 this site by the checker"
+                    .to_string(),
+                "`unknown` is declared here, which takes any value, so no function type is compared".to_string(),
+            ),
+            ReadContext::Constructor => (
+                "the value is the payload of a variant constructor, and the checker does not \
+                 compare a function value against the payload type the declaration expects \
+                 (G763), so what the edit does here is not decided"
+                    .to_string(),
+                "a constructor argument: the checker does not compare a function value inside `Some(...)` or another variant's payload (G763)".to_string(),
+            ),
+            ReadContext::MethodCallback => (
+                "the value is passed to a built-in method, whose callback slot the checker \
+                 compares by kind alone (D40, G764), so what the edit does here is not \
+                 decided"
+                    .to_string(),
+                "a built-in method's callback: the checker compares it by kind alone (G764)".to_string(),
+            ),
+            ReadContext::Other if in_test => (
+                "this site is in a test, and the example gate's compile of it holds no \
+                 comparison of the value against a function type, so what the edit does here \
+                 is not decided"
+                    .to_string(),
+                "the example compile holds no comparison of the value against a function type".to_string(),
+            ),
+            ReadContext::Other => (
+                "the checker recorded no comparison of this value against a function type, so \
+                 what the edit does here is not decided"
+                    .to_string(),
+                "the checker compared the value against no function type here".to_string(),
+            ),
+        };
+        return ValueReadSite {
+            site: site(Verdict::Undetermined, because, None, VALUE_NO_SLOT_ABSENT),
+            slot_absent: absent,
+            parameters: None,
+        };
+    };
+    let slot_ty = display_ty(&slot.ty);
+    let slot_params: &[FnParam] = match &slot.ty {
+        Ty::Fn { params, .. } => params,
+        _ => &[],
+    };
+    let k = slot_params.len();
+    let kind = slot.kind.wire();
+    let code = slot.code;
+    let plural = |n: usize| if n == 1 { "" } else { "s" };
+    let decided = |verdict, because| ValueReadSite {
+        site: site(verdict, because, None, ""),
+        slot_absent: String::new(),
+        parameters: None,
+    };
+    match change {
+        Change::Arity { arity } => {
+            let Some(j) = params.map(<[FnParam]>::len) else {
+                return decided(
+                    Verdict::Undetermined,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), but \
+                         `{subject}`'s signature did not lower to a function type here, so its \
+                         arity today is not known"
+                    ),
+                );
+            };
+            match arity.map(|n| n as usize) {
+                None => ValueReadSite {
+                    site: site(
+                        Verdict::Undetermined,
+                        format!(
+                            "the checker compared this value against `{slot_ty}` ({kind}), which \
+                             passes {k} argument{}. Adding a parameter past {k} is refused here \
+                             with {code}, since the function would take more than the slot \
+                             passes; removing one is accepted, after which the function ignores \
+                             the slot's last argument. Send `change.arity` (`--arity`) with the \
+                             number of parameters after the edit to decide which",
+                            plural(k)
+                        ),
+                        None,
+                        "which code lands depends on the arity after the edit, which \
+                         `change.arity` names: the recorded code when it grows past what the \
+                         slot passes, none when it shrinks",
+                    ),
+                    slot_absent: String::new(),
+                    parameters: None,
+                },
+                Some(n) if n > k => ValueReadSite {
+                    site: site(
+                        Verdict::WillFail,
+                        format!(
+                            "the checker compared this value against `{slot_ty}` ({kind}), which \
+                             passes {k} argument{}, and after the edit the function takes {n}, \
+                             more than it receives, which the checker refuses here (G491)",
+                            plural(k)
+                        ),
+                        Some(code),
+                        "",
+                    ),
+                    slot_absent: String::new(),
+                    parameters: None,
+                },
+                Some(n) if n < j => decided(
+                    Verdict::Absorbs,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), which \
+                         passes {k} argument{}, and after the edit the function takes {n}. A \
+                         function that takes fewer than the slot passes is accepted, as `tsc` \
+                         accepts it, so the site keeps compiling while the function stops \
+                         reading an argument the slot passes",
+                        plural(k)
+                    ),
+                ),
+                Some(n) => decided(
+                    Verdict::Undetermined,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), which \
+                         passes {k} argument{}, and after the edit the function takes {n}, which \
+                         the slot still covers. The added parameter's type is not named, and \
+                         the slot passes an argument there that it may refuse",
+                        plural(k)
+                    ),
+                ),
+            }
+        }
+        Change::SignatureType => {
+            let Some(params) = params else {
+                return decided(
+                    Verdict::Undetermined,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), but \
+                         `{subject}`'s signature did not lower to a function type here, so no \
+                         parameter is paired with what the slot passes"
+                    ),
+                );
+            };
+            let positions = params.len().min(k);
+            if positions == 0 {
+                return decided(
+                    Verdict::Undetermined,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), and the \
+                         slot passes no argument a parameter of `{subject}` takes, so no \
+                         parameter type is compared at this site"
+                    ),
+                );
+            }
+            let mut entries = Vec::new();
+            let mut all = true;
+            for i in 0..positions {
+                let passes = &slot_params[i].ty;
+                let param = &params[i];
+                let (verdict, rule) = pairing_cell(Some(passes), &param.ty, scope);
+                all &= verdict == Verdict::WillFail;
+                let shown = format!("{}: {}", param.name.as_deref().unwrap_or("_"), display_ty(&param.ty));
+                entries.push(json!({
+                    "index": i + 1,
+                    "slot_passes": display_ty(passes),
+                    "parameter": shown,
+                    "verdict": verdict.wire(),
+                    "because": format!(
+                        "position {}: the slot passes `{}` where the function declares `{shown}`: {rule}",
+                        i + 1,
+                        display_ty(passes)
+                    ),
+                }));
+            }
+            let site = if all {
+                site(
+                    Verdict::WillFail,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), and every \
+                         parameter position the slot passes is a pairing the relation reads in \
+                         full, so a replacement parameter type the slot's argument does not \
+                         satisfy is refused here. The positions are in `parameters`"
+                    ),
+                    Some(code),
+                    "",
+                )
+            } else {
+                site(
+                    Verdict::Undetermined,
+                    format!(
+                        "the checker compared this value against `{slot_ty}` ({kind}), and at \
+                         least one parameter position the slot passes is a pairing the relation \
+                         does not decide; `parameters` names which"
+                    ),
+                    None,
+                    "Glyph raises none for the undecided position; `tsc` on the emitted \
+                     TypeScript is what would report it, on a full `glyph build`",
+                )
+            };
+            ValueReadSite {
+                site,
+                slot_absent: String::new(),
+                parameters: Some(entries),
+            }
+        }
+        _ => decided(Verdict::Undetermined, VALUE_UNREAD_BECAUSE.to_string()),
+    }
+}
+
+const VALUE_NO_SLOT_ABSENT: &str = "the checker compared the value against no function type \
+                                    here, so no code follows from the edit at this site";
 
 /// What one occurrence does under one change, with the reason composed rather
 /// than fixed, for the kinds that decide below the site.
@@ -8475,6 +8895,28 @@ fn tool_impact(args: &Value, server: &mut Server) -> Result<String, String> {
     }
     let subject = resolve_subject(project, &module, &name, field.as_deref())?;
     let plan = plan_for(project, &change, &subject)?;
+    if let Change::Arity { arity: Some(n) } = &change {
+        let declaring = project
+            .searched()
+            .into_iter()
+            .find(|(_, f)| f.module_path == subject.module)
+            .map(|(_, f)| f.file);
+        let today = declaring.and_then(|file| {
+            match glyph_db::decl_ty(&project.db, file, Arc::from(subject.name.as_str())).ty() {
+                Ty::Fn { params, .. } => Some(params.len()),
+                _ => None,
+            }
+        });
+        if today == Some(*n as usize) {
+            return Err(format!(
+                "`change.arity` is {n}, and `{}` takes {n} parameter{} today, so that is no \
+                 change to its arity. Send the number of parameters it takes after the edit, \
+                 or leave `arity` out to have each function value's slot say both outcomes.",
+                subject.entity(),
+                if *n == 1 { "" } else { "s" }
+            ));
+        }
+    }
     let wanted = read_relations_under(args, "relations", &plan.relations())?;
     let subject_origin = symbol_origin(project, &root, &module, &name);
     let (origin_wire, origin_absent) = Origin::pair(subject_origin.as_ref());
@@ -8860,7 +9302,8 @@ fn next_query(answer: &Value, change: &Change) -> Value {
             "the carrier for `{}` is exact at hop 1 and empty at hop 2. Glyph never infers \
              a declaration's type from its body, so a callee's type cannot reach a caller's \
              signature and a change to this entity can only invalidate expressions that \
-             name it. What a second hop would be about is a different edit: the repair one \
+             name it, or name a binding inferred from a value read of it, which the entry \
+             at that read names. What a second hop would be about is a different edit: the repair one \
              of these sites gets, which does not exist yet.",
             change.kind()
         ),
@@ -16480,11 +16923,13 @@ pub fn f() -> number {
         );
     }
 
-    /// `change_arity` splits the two occurrence relations, and the split is
-    /// the answer. A site that applies the name is E0213; a site that reads it
-    /// as a value is a class Glyph does not check at all.
+    /// `change_arity` splits the two occurrence relations. A site that applies
+    /// the name is E0213 for any new arity; a site that reads it as a value is
+    /// decided at the slot the checker compared it in (G531): adding a
+    /// parameter past what the slot passes is refused there, removing one is
+    /// absorbed, and with no `arity` the entry names both outcomes.
     #[test]
-    fn arity_is_proved_where_it_is_applied_and_unchecked_where_it_is_read() {
+    fn arity_is_proved_where_it_is_applied_and_at_the_slot_where_it_is_read() {
         let root = tmp_root();
         std::fs::write(root.join("package.json"), "{\"name\":\"i\",\"glyph\":{}}").unwrap();
         write(
@@ -16504,10 +16949,40 @@ pub fn f() -> number {
             verdicts(&answer),
             BTreeMap::from([
                 ("api::called".to_string(), "WILL_FAIL".to_string()),
-                ("api::sizer".to_string(), "NOT_INDEXED".to_string()),
+                ("api::sizer".to_string(), "UNDETERMINED".to_string()),
             ]),
             "{answer}"
         );
+        let read = answer["impact"].as_array().unwrap().iter().find(|e| e["entity"] == "api::sizer").unwrap();
+        assert_eq!(read["slot"]["type"], "fn(number) -> number", "{read}");
+        assert_eq!(read["slot"]["kind"], "const_annotation", "{read}");
+        let because = read["because"].as_str().unwrap();
+        assert!(because.contains("Adding a parameter") && because.contains("removing one"), "{because}");
+        for (arity, want, code) in [(2, "WILL_FAIL", json!("E0204")), (0, "ABSORBS", Value::Null)] {
+            let a = impact(
+                &mut server,
+                json!({ "entity": "api::width", "change": { "kind": "change_arity", "arity": arity } }),
+            );
+            let read = a["impact"].as_array().unwrap().iter().find(|e| e["entity"] == "api::sizer").unwrap().clone();
+            assert_eq!(read["verdict"], want, "arity {arity}: {read}");
+            assert_eq!(read["diagnostic"], code, "arity {arity}: {read}");
+            let called = a["impact"].as_array().unwrap().iter().find(|e| e["entity"] == "api::called").unwrap().clone();
+            assert_eq!(called["diagnostic"], "E0213", "{called}");
+        }
+        let refused = impact_refused(
+            &mut server,
+            json!({ "entity": "api::width", "change": { "kind": "change_arity", "arity": 1 } }),
+        );
+        assert!(refused.contains("no change"), "{refused}");
+        // `arity` belongs to `change_arity` alone, and is a non-negative integer.
+        for change in [
+            json!({ "kind": "rename", "arity": 2 }),
+            json!({ "kind": "change_arity", "arity": -1 }),
+            json!({ "kind": "change_arity", "arity": "2" }),
+        ] {
+            let refused = impact_refused(&mut server, json!({ "entity": "api::width", "change": change }));
+            assert!(refused.contains("change.arity"), "{refused}");
+        }
         let applied = answer["impact"]
             .as_array()
             .unwrap()
@@ -16524,8 +16999,8 @@ pub fn f() -> number {
             .find(|s| s["relation"] == "REFERENCES")
             .unwrap();
         assert!(
-            !references["not_indexed"].as_array().unwrap().is_empty(),
-            "{references}"
+            !references["not_indexed"].to_string().contains("function value still fits"),
+            "the value-read class is decided now (G531): {references}"
         );
     }
 
@@ -16611,8 +17086,10 @@ pub fn f() -> number {
                 assert!(element.contains("JSX element"), "{kind}: {element}");
                 assert!(element.contains("props record"), "{kind}: {element}");
                 assert!(!element.contains("function value"), "{kind}: {element}");
-                assert!(value.contains("reads the name rather than applying it"), "{kind}: {value}");
-                assert!(value.contains("function value"), "{kind}: {value}");
+                // `let b = Button` is an inferred binding (G531): no slot is
+                // compared, and the reason names the local the edit reaches.
+                assert!(value.contains("binds the local `b`"), "{kind}: {value}");
+                assert!(value.contains("no function type is compared"), "{kind}: {value}");
                 assert_ne!(element, value, "{kind}");
                 if let Some(b) = binding.first() {
                     let import = b["because"].as_str().unwrap_or_default();
@@ -18357,13 +18834,14 @@ pub fn f() -> number {
         }
     }
 
-    /// A function read as a value is NOT_INDEXED under this change, as under
-    /// `change_arity`: nothing compares a function value's parameter types
-    /// against the type its use context expects. The CALLS search names the
-    /// class it does not hold either: a return-type change reaching the typed
-    /// position a call's result flows into.
+    /// A function read as a value is decided at its slot under this change
+    /// (G531): each parameter position the slot passes is the cell a call
+    /// argument gets, and the site fails with the slot's code. The CALLS
+    /// search names the class it does not hold: a return-type change reaching
+    /// the typed position a call's result flows into; the REFERENCES search
+    /// names the return at a value's slot.
     #[test]
-    fn signature_type_value_read_is_not_indexed_and_the_return_class_is_named() {
+    fn signature_type_value_read_is_decided_at_its_slot_and_the_return_class_is_named() {
         let root = tmp_root();
         std::fs::write(root.join("package.json"), "{\"name\":\"i\",\"glyph\":{}}").unwrap();
         write(
@@ -18382,10 +18860,16 @@ pub fn f() -> number {
             verdicts(&answer),
             BTreeMap::from([
                 ("api::called".to_string(), "WILL_FAIL".to_string()),
-                ("api::sizer".to_string(), "NOT_INDEXED".to_string()),
+                ("api::sizer".to_string(), "WILL_FAIL".to_string()),
             ]),
             "{answer}"
         );
+        let read = answer["impact"].as_array().unwrap().iter().find(|e| e["entity"] == "api::sizer").unwrap();
+        assert_eq!(read["diagnostic"], "E0204", "{read}");
+        assert_eq!(read["parameters"][0]["index"], 1, "{read}");
+        assert_eq!(read["parameters"][0]["slot_passes"], "number", "{read}");
+        assert_eq!(read["parameters"][0]["parameter"], "n: number", "{read}");
+        assert_eq!(read["parameters"][0]["verdict"], "WILL_FAIL", "{read}");
         let searches = answer["searches"].as_array().unwrap();
         let calls = searches.iter().find(|s| s["relation"] == "CALLS").unwrap();
         assert!(
@@ -18394,7 +18878,7 @@ pub fn f() -> number {
         );
         let references = searches.iter().find(|s| s["relation"] == "REFERENCES").unwrap();
         assert!(
-            !references["not_indexed"].as_array().unwrap().is_empty(),
+            references["not_indexed"].to_string().contains("return-type change at a function value's slot"),
             "{references}"
         );
         // No search says the kind is unanswerable any more.

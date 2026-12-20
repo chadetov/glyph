@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/teams/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Для команд","item":"https://glyphlang.io/ru/teams/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/teams/#article","headline":"Для команд · что гарантирует Glyph и чего он стоит","description":"Для техлида, который оценивает Glyph: что гарантирует компилятор и где он останавливается, внедрение в приложение на TypeScript, как уйти, фиксация версий и статус до 1.0.","url":"https://glyphlang.io/ru/teams/","inLanguage":"ru","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/teams/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/teams/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Для команд","item":"https://glyphlang.io/ru/teams/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/teams/#article","headline":"Для команд · что гарантирует Glyph и чего он стоит","description":"Для техлида, который оценивает Glyph: что гарантирует компилятор и где он останавливается, внедрение в приложение на TypeScript, как уйти, фиксация версий и статус до 1.0.","url":"https://glyphlang.io/ru/teams/","inLanguage":"ru","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/teams/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/teams/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/teams/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Основная навигация">
         <div class="nav-brand">
           <a href="/ru/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Примечания к выпуску">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Примечания к выпуску">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -439,7 +439,7 @@
       <div class="detail">
         <h2 class="block-label" id="what-it-guarantees">Что он гарантирует<a class="h-anchor" href="#what-it-guarantees" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          Каждое утверждение о том, что ловит Glyph, это случай в каталоге <code>catches/</code> репозитория: одна и та же программа на TypeScript и на Glyph, обе запускаются проверкой в CI. Всего проверенных случаев: 43. Из них случаев в TypeScript: 37, ловушек JavaScript, которых нет в Glyph: 5, и дыр, которые Glyph пока не закрывает: 1. При сборке Glyph отклоняет 28 из них (случаев TypeScript: 23, ловушек: 5). Из ошибок, которые он не отклоняет, на 3 выдаётся предупреждение, 9 это плохие данные, остановленные проверкой на границе во время выполнения, а 2 останавливаются при выполнении. Те, на которые больше всего опирается ревьюер кода от агентов:
+          Каждое утверждение о том, что ловит Glyph, это случай в каталоге <code>catches/</code> репозитория: одна и та же программа на TypeScript и на Glyph, обе запускаются проверкой в CI. Всего проверенных случаев: 42. Из них случаев в TypeScript: 37, ловушек JavaScript, которых нет в Glyph: 5, и дыр, которые Glyph пока не закрывает: 0. При сборке Glyph отклоняет 28 из них (случаев TypeScript: 23, ловушек: 5). Из ошибок, которые он не отклоняет, на 3 выдаётся предупреждение, 9 это плохие данные, остановленные проверкой на границе во время выполнения, а 2 останавливаются при выполнении. Те, на которые больше всего опирается ревьюер кода от агентов:
         </p>
       </div>
 
@@ -465,7 +465,7 @@
 
         <h2 class="block-label" id="where-it-stops">Где он останавливается<a class="h-anchor" href="#where-it-stops" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          Гарантии распространяются на код, написанный на Glyph. Исключение, брошенное внутри зависимости из npm, по-прежнему обходит <code>Result</code>, а у типа, импортированного из <code>.d.ts</code> пакета, нет проверки во время выполнения. Внутри Glyph открытые дыры (1) перечислены с номерами gap в разделе <a href="/ru/catches/#not-yet">что он пока не ловит</a>, а полный реестр лежит в <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Сравнение со строгим TypeScript плюс zod, eslint и ts-pattern, включая то, в чём такой набор пока впереди, есть в ответе <a href="/ru/answers/vs-tooled-ts/">почему не TypeScript с инструментами</a>.
+          Гарантии распространяются на код, написанный на Glyph. Исключение, брошенное внутри зависимости из npm, по-прежнему обходит <code>Result</code>, а у типа, импортированного из <code>.d.ts</code> пакета, нет проверки во время выполнения. Внутри Glyph открытые дыры (0) перечислены с номерами gap в разделе <a href="/ru/catches/#not-yet">что он пока не ловит</a>, а полный реестр лежит в <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Сравнение со строгим TypeScript плюс zod, eslint и ts-pattern, включая то, в чём такой набор пока впереди, есть в ответе <a href="/ru/answers/vs-tooled-ts/">почему не TypeScript с инструментами</a>.
         </p>
 
         <h2 class="block-label" id="adopting-it-inside-an-existing-app">Внедрение в существующее приложение<a class="h-anchor" href="#adopting-it-inside-an-existing-app" aria-label="Ссылка на этот раздел">#</a></h2>
@@ -506,18 +506,18 @@
 
         <h2 class="block-label" id="release-cadence-and-the-breaking-marker">Частота выпусков и пометка Breaking<a class="h-anchor" href="#release-cadence-and-the-breaking-marker" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          На <a href="/versions/">странице версий</a> есть запись для каждого выпуска от 0.1.0 до 0.1.232, всего 231, и 34 из них вышли в период с 1 дек 2026 по 18 дек 2026. Выпуск помечается как Breaking, если он отклоняет программу, которую принимала предыдущая версия; так приходит большинство исправлений корректности. Пометку несут записей: 98. Чтобы её поставить, мы запускаем самую маленькую затронутую программу под обеими версиями. Выпуски до 0.1.99 так не проверялись.
+          На <a href="/versions/">странице версий</a> есть запись для каждого выпуска от 0.1.0 до 0.1.233, всего 232, и 35 из них вышли в период с 1 дек 2026 по 20 дек 2026. Выпуск помечается как Breaking, если он отклоняет программу, которую принимала предыдущая версия; так приходит большинство исправлений корректности. Пометку несут записей: 99. Чтобы её поставить, мы запускаем самую маленькую затронутую программу под обеими версиями. Выпуски до 0.1.99 так не проверялись.
         </p>
         <p>
           Во что на практике обошёлся выпуск Breaking: в каждой недавней заметке сказано, что произошло, когда старую и новую версии прогнали по примерам приложений из репозитория. Вот самые новые выпуски Breaking, цитаты из их заметок:
         </p>
         <ul class="cost-list">
+          <li><a href="/releases/0.1.233/">0.1.233</a>: <span lang="en">&ldquo;Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps.&rdquo;</span></li>
           <li><a href="/releases/0.1.232/">0.1.232</a>: <span lang="en">&ldquo;The generator that compares Glyph with <code>tsc</code> on random programs found no change outside <code>int</code> in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.&rdquo;</span></li>
           <li><a href="/releases/0.1.231/">0.1.231</a>: <span lang="en">&ldquo;No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus.&rdquo;</span></li>
           <li><a href="/releases/0.1.230/">0.1.230</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
           <li><a href="/releases/0.1.229/">0.1.229</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected.&rdquo;</span></li>
           <li><a href="/releases/0.1.228/">0.1.228</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
-          <li><a href="/releases/0.1.227/">0.1.227</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.&rdquo;</span></li>
         </ul>
 
         <p>

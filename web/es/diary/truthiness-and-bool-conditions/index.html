@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Diario","item":"https://glyphlang.io/es/diary/"},{"@type":"ListItem","position":3,"name":"Por qué Glyph rechaza requested || 3 y un 0 suelto en JSX","item":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/#article","headline":"Por qué Glyph rechaza requested || 3 y un 0 suelto en JSX","description":"En JavaScript, || y ! evalúan si un valor es truthy, así que un 0 se convierte en valor por defecto y un None pasa un test. Por qué Glyph exige un bool.","url":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/","inLanguage":"es","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Diario","item":"https://glyphlang.io/es/diary/"},{"@type":"ListItem","position":3,"name":"Por qué Glyph rechaza requested || 3 y un 0 suelto en JSX","item":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/#article","headline":"Por qué Glyph rechaza requested || 3 y un 0 suelto en JSX","description":"En JavaScript, || y ! evalúan si un valor es truthy, así que un 0 se convierte en valor por defecto y un None pasa un test. Por qué Glyph exige un bool.","url":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/","inLanguage":"es","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Principal">
         <div class="nav-brand">
           <a href="/es/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -844,7 +844,7 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">arith.glyph</span>
-<pre><span class="k">module</span> arith
+<pre data-check="expect-error E0264"><span class="k">module</span> arith
 
 <span class="k">pub</span> <span class="k">fn</span> is_even(n: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
   <span class="k">return</span> !(n % <span class="n">2</span>)
@@ -864,6 +864,15 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
         <p>
           Para un entero da la respuesta correcta. Pero es justo la forma que la regla obliga a escribir explícitamente, como <code>n % 2 == 0</code>, y un <code>let rest = n % 2</code> seguido de <code>!rest</code> también pasa. Tipar la aritmética está planificado en el roadmap de versiones. Cuando el checker sepa que <code>n % 2</code> es un <code>number</code>, la regla de operandos se le aplicará como a cualquier otro.
         </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Actualización, 0.1.233.</em> La aritmética ya tiene tipos (G723). Así que <code>n % 2</code> es un <code>number</code>, y las dos funciones de arriba dan E0264 con <code>glyph check --no-tsc</code>. Escribe <code>(n % 2) == 0</code>.
+        </p>
+      </div>
+
+      <div class="detail">
         <p>
           La regla, con sus excepciones, es D99 en la <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">especificación</a>, y E0264 está en la <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">referencia de errores</a>. Las notas de <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> y <a href="/releases/0.1.224/">0.1.224</a> dicen qué cambió cada versión. Cada salida de arriba la produjo el paquete publicado, con <code>npx -y @glyphlang/glyph@0.1.N</code> y <code>tsc</code> 6.0.3. Los ejemplos de JSX se ejecutaron contra <code>@types/react</code> 18.3.32.
         </p>

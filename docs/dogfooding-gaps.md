@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-624 entries, 446 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+625 entries, 446 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+149 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19753,6 +19753,23 @@ and is the owner's to confirm.
   declared `int` keeps it inside a literal. Remaining: `let k = K2` with
   `const K2 = I` widens, although `[K2]` keeps `int`. That is lenient, not a
   refusal, and it is not scheduled.
+
+- **G762. Under a bound that admits a primitive, a written operator result
+  binds `int` at a call and `number` in an array.** With `a: int` and
+  `fn h<T: number>(x: T) -> T`, `h(match c { true => 1 + 2, false => a, })`,
+  `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each
+  bind `int`, so a later `mut .. = 0.5` is E0204, while `g([1 + 2, a])` and
+  `g([match c { true => 1 + 2, false => a, }])` with
+  `fn g<T: number>(xs: Array<T>) -> T` bind `number` and accept it. `tsc`
+  accepts all of them. Both follow the decisions as written: the call path
+  keeps D92's binding, and a written operator widens exactly where a literal
+  widens. Whether a written operator result under a primitive bound should
+  count as a `number` candidate at a call is a D92 question for the owner.
+  Found by record 262.
+
+  *Reproduced against 0.1.233 (the dev build): the three call forms above exit
+  1 under `check --no-tsc` with E0204 on the `0.5` write; the two array forms
+  exit 0.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

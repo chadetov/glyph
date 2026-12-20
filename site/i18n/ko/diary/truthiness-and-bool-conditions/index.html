@@ -1,7 +1,7 @@
 ---
 title: Glyph가 requested || 3과 JSX의 엉뚱한 0을 거부하는 이유 · Glyph
 description: JavaScript에서 ||와 !는 truthy 여부를 검사하므로 0이 기본값으로 바뀌고 None이 검사를 통과합니다. Glyph가 bool을 요구하는 이유와 JSX에서 그것이 뜻하는 바를 다룹니다.
-source_hash: 2d3ee1b4a7d50cb7
+source_hash: 64cb752bd3ae16e3
 next_steps: |
   다음으로 볼 곳
   추천 | /start/ | start | Glyph를 설치하고 프로그램 실행하기 | 설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분. | 여기서 시작하기
@@ -441,14 +441,17 @@ pub fn is_even_direct(n: number) -&gt; bool {
 
       <div class="detail">
         <p>
-          <em>업데이트, 0.1.233.</em> 이제 산술에 타입이 있습니다(G723). 그래서 <code>n % 2</code>는 <code>number</code>이고, 위의 두 함수는 모두 <code>glyph check --no-tsc</code>에서 E0264가 됩니다. <code>(n % 2) == 0</code>으로 쓰세요.
+          정수에 대해서는 올바른 답을 냅니다. 하지만 이것은 규칙이 <code>n % 2 == 0</code>으로 명시하도록 하려는 바로 그 형태입니다. <code>let rest = n % 2</code> 다음의 <code>!rest</code>도 통과합니다. 산술의 타입을 정하는 작업은 릴리스 로드맵에 잡혀 있습니다. 체커가 <code>n % 2</code>가 <code>number</code>라는 것을 알게 되면, 피연산자 규칙이 다른 것과 똑같이 적용됩니다.
         </p>
       </div>
 
       <div class="detail">
         <p>
-          정수에 대해서는 올바른 답을 냅니다. 하지만 이것은 규칙이 <code>n % 2 == 0</code>으로 명시하도록 하려는 바로 그 형태입니다. <code>let rest = n % 2</code> 다음의 <code>!rest</code>도 통과합니다. 산술의 타입을 정하는 작업은 릴리스 로드맵에 잡혀 있습니다. 체커가 <code>n % 2</code>가 <code>number</code>라는 것을 알게 되면, 피연산자 규칙이 다른 것과 똑같이 적용됩니다.
+          <em>업데이트, 0.1.233.</em> 이제 산술에 타입이 있습니다(G723). 그래서 <code>n % 2</code>는 <code>number</code>이고, 위의 두 함수는 모두 <code>glyph check --no-tsc</code>에서 E0264가 됩니다. <code>(n % 2) == 0</code>으로 쓰세요.
         </p>
+      </div>
+
+      <div class="detail">
         <p>
           규칙과 그 예외는 <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">명세</a>의 D99이고, E0264는 <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">오류 레퍼런스</a>에 있습니다. <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a>, <a href="/releases/0.1.224/">0.1.224</a>의 릴리스 노트에 각 릴리스가 바꾼 것이 있습니다. 위의 출력은 모두 공개 패키지로 만들었습니다. <code>npx -y @glyphlang/glyph@0.1.N</code>과 <code>tsc</code> 6.0.3을 썼고, JSX 예제는 <code>@types/react</code> 18.3.32 기준으로 실행했습니다.
         </p>

@@ -1,7 +1,7 @@
 ---
 title: Por que int é um tipo próprio só em chaves de map e literais · Glyph
 description: O TypeScript não tem tipo inteiro. Por que o verificador do Glyph agora separa int de number em chaves de map e literais escritos, e por que para por aí.
-source_hash: 750a11ab2a1e8ef6
+source_hash: 1d90bc2fd893c558
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
@@ -400,7 +400,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          <em>Atualização, 0.1.233.</em> A aritmética agora é tipada (G723). <code>a * b</code> entre dois <code>int</code> é um <code>int</code>. Por isso o <code>glyph check --no-tsc</code> recusa <code>arith.glyph</code> com E0204, "expected <code>string</code>, found <code>int</code>", onde a 0.1.232 deixava isso para o <code>tsc</code>. As notas da release 0.1.233 têm a tabela completa.
+          <em>Atualização, 0.1.233.</em> A aritmética agora é tipada (G723). <code>a * b</code> entre dois <code>int</code> é um <code>int</code>. Por isso o <code>glyph check --no-tsc</code> recusa <code>arith.glyph</code> com E0204, "expected <code>string</code>, found <code>int</code>", onde a 0.1.232 deixava isso para o <code>tsc</code>. As notas da release 0.1.233 listam as regras.
         </p>
       </div>
 

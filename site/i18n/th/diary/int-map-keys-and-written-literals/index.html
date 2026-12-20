@@ -1,7 +1,7 @@
 ---
 title: ทำไม int เป็น type แยกเฉพาะกับ key ของ map และ literal · Glyph
 description: TypeScript ไม่มี type จำนวนเต็ม ทำไมตอนนี้ตัวตรวจของ Glyph แยก int ออกจาก number สำหรับ key ของ map และ literal ที่เขียนไว้ และทำไมจึงหยุดแค่นั้น
-source_hash: 750a11ab2a1e8ef6
+source_hash: 1d90bc2fd893c558
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
@@ -400,7 +400,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          <em>อัปเดต 0.1.233</em> ตอนนี้การคำนวณเลขมี type แล้ว (G723) <code>a * b</code> กับ <code>int</code> สองตัวเป็น <code>int</code> ดังนั้น <code>glyph check --no-tsc</code> จึงปฏิเสธ <code>arith.glyph</code> ด้วย E0204 "expected <code>string</code>, found <code>int</code>" ซึ่งใน 0.1.232 ปล่อยให้ <code>tsc</code> จัดการ ตารางทั้งหมดอยู่ในบันทึกรุ่น 0.1.233
+          <em>อัปเดต 0.1.233</em> ตอนนี้การคำนวณเลขมี type แล้ว (G723) <code>a * b</code> กับ <code>int</code> สองตัวเป็น <code>int</code> ดังนั้น <code>glyph check --no-tsc</code> จึงปฏิเสธ <code>arith.glyph</code> ด้วย E0204 "expected <code>string</code>, found <code>int</code>" ซึ่งใน 0.1.232 ปล่อยให้ <code>tsc</code> จัดการ กฎทั้งหมดอยู่ในบันทึกรุ่น 0.1.233
         </p>
       </div>
 

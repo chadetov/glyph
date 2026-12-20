@@ -1,7 +1,7 @@
 ---
 title: 为什么 Glyph 拒绝 requested || 3 和 JSX 里多出来的 0 · Glyph
 description: 在 JavaScript 中，|| 和 ! 判断的是真值性，所以 0 会被替换成默认值，None 会通过测试。本文讲 Glyph 为什么要求 bool，以及这对 JSX 意味着什么。
-source_hash: 2d3ee1b4a7d50cb7
+source_hash: 64cb752bd3ae16e3
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
@@ -441,14 +441,17 @@ pub fn is_even_direct(n: number) -&gt; bool {
 
       <div class="detail">
         <p>
-          <em>更新，0.1.233。</em>算术现在有类型了（G723），所以 <code>n % 2</code> 是 <code>number</code>，上面两个函数在 <code>glyph check --no-tsc</code> 下都会报 E0264。请写 <code>(n % 2) == 0</code>。
+          对整数来说它给出的答案是对的。但这条规则正是要把这种写法明确写成 <code>n % 2 == 0</code>。先写 <code>let rest = n % 2</code> 再写 <code>!rest</code>，也能通过。为算术运算推断类型已经排进版本路线图。一旦检查器知道 <code>n % 2</code> 是 <code>number</code>，操作数规则就会像对其他值一样作用于它。
         </p>
       </div>
 
       <div class="detail">
         <p>
-          对整数来说它给出的答案是对的。但这条规则正是要把这种写法明确写成 <code>n % 2 == 0</code>。先写 <code>let rest = n % 2</code> 再写 <code>!rest</code>，也能通过。为算术运算推断类型已经排进版本路线图。一旦检查器知道 <code>n % 2</code> 是 <code>number</code>，操作数规则就会像对其他值一样作用于它。
+          <em>更新，0.1.233。</em>算术现在有类型了（G723），所以 <code>n % 2</code> 是 <code>number</code>，上面两个函数在 <code>glyph check --no-tsc</code> 下都会报 E0264。请写 <code>(n % 2) == 0</code>。
         </p>
+      </div>
+
+      <div class="detail">
         <p>
           规则本身及其例外是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D99，E0264 见<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">错误参考</a>。<a href="/releases/0.1.220/">0.1.220</a>、<a href="/releases/0.1.223/">0.1.223</a> 和 <a href="/releases/0.1.224/">0.1.224</a> 的版本说明写明了每个版本的改动。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3。JSX 示例针对 <code>@types/react</code> 18.3.32 运行。
         </p>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"บันทึก","item":"https://glyphlang.io/th/diary/"},{"@type":"ListItem","position":3,"name":"ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX","item":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/#article","headline":"ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX","description":"ใน JavaScript || และ ! ทดสอบความเป็น truthy ค่า 0 จึงกลายเป็นค่า default และ None ผ่านการทดสอบ ทำไม Glyph บังคับให้เป็น bool และสิ่งนี้หมายถึงอะไรใน JSX","url":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/","inLanguage":"th","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"บันทึก","item":"https://glyphlang.io/th/diary/"},{"@type":"ListItem","position":3,"name":"ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX","item":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/#article","headline":"ทำไม Glyph ปฏิเสธ requested || 3 และเลข 0 ที่หลุดใน JSX","description":"ใน JavaScript || และ ! ทดสอบความเป็น truthy ค่า 0 จึงกลายเป็นค่า default และ None ผ่านการทดสอบ ทำไม Glyph บังคับให้เป็น bool และสิ่งนี้หมายถึงอะไรใน JSX","url":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/","inLanguage":"th","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/diary/truthiness-and-bool-conditions/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="เมนูหลัก">
         <div class="nav-brand">
           <a href="/th/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="บันทึกประจำรุ่น">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="บันทึกประจำรุ่น">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -848,7 +848,7 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">arith.glyph</span>
-<pre><span class="k">module</span> arith
+<pre data-check="expect-error E0264"><span class="k">module</span> arith
 
 <span class="k">pub</span> <span class="k">fn</span> is_even(n: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
   <span class="k">return</span> !(n % <span class="n">2</span>)
@@ -868,6 +868,15 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
         <p>
           สำหรับจำนวนเต็มมันให้คำตอบที่ถูก แต่มันเป็นรูปแบบที่กฎนี้มีไว้ให้เขียนออกมาชัดๆ เป็น <code>n % 2 == 0</code> และ <code>let rest = n % 2</code> ตามด้วย <code>!rest</code> ก็ผ่านเช่นกัน การกำหนดชนิดให้การคำนวณเลขอยู่ในตารางของ release roadmap เมื่อตัวตรวจรู้ว่า <code>n % 2</code> เป็น <code>number</code> กฎเรื่อง operand จะใช้กับมันเหมือนตัวอื่น
         </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>อัปเดต 0.1.233</em> ตอนนี้การคำนวณเลขมี type แล้ว (G723) <code>n % 2</code> จึงเป็น <code>number</code> และทั้งสองฟังก์ชันข้างบนได้ E0264 ภายใต้ <code>glyph check --no-tsc</code> ให้เขียน <code>(n % 2) == 0</code>
+        </p>
+      </div>
+
+      <div class="detail">
         <p>
           ตัวกฎและข้อยกเว้นคือ D99 ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">สเปก</a> และ E0264 อยู่ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">คู่มือ error</a> บันทึกรุ่นของ <a href="/releases/0.1.220/">0.1.220</a>, <a href="/releases/0.1.223/">0.1.223</a> และ <a href="/releases/0.1.224/">0.1.224</a> บอกว่าแต่ละรุ่นเปลี่ยนอะไร ทุกผลลัพธ์ด้านบนได้จาก package ที่เผยแพร่แล้ว ด้วย <code>npx -y @glyphlang/glyph@0.1.N</code> และ <code>tsc</code> 6.0.3 ตัวอย่าง JSX รันกับ <code>@types/react</code> 18.3.32
         </p>

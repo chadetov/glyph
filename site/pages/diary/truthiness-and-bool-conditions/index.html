@@ -514,14 +514,6 @@ pub fn is_even_direct(n: number) -&gt; bool {
 
       <div class="detail">
         <p>
-          <em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a
-          <code>number</code> and both functions above are E0264 under
-          <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.
-        </p>
-      </div>
-
-      <div class="detail">
-        <p>
           For an integer it gives the right answer. But it is
           the shape the rule exists to spell out, as <code>n % 2 == 0</code>, and a
           <code>let rest = n % 2</code> followed by <code>!rest</code> passes as well. Typing
@@ -529,6 +521,17 @@ pub fn is_even_direct(n: number) -&gt; bool {
           <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any
           other.
         </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a
+          <code>number</code> and both functions above are E0264 under
+          <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.
+        </p>
+      </div>
+
+      <div class="detail">
         <p>
           The rule itself, with its exceptions, is D99 in the
           <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,

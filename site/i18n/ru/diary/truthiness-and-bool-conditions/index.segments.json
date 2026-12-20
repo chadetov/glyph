@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/truthiness-and-bool-conditions/index.html",
   "locale": "ru",
-  "source_hash": "2d3ee1b4a7d50cb7",
+  "source_hash": "64cb752bd3ae16e3",
   "segments": [
     {
       "id": "title",
@@ -299,16 +299,16 @@
       "tr": "0.1.229, glyph check --no-tsc (код выхода 0)"
     },
     {
-      "id": "h-b1d2e4d3",
-      "kind": "html",
-      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a <code>number</code> and both functions above are E0264 under <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.",
-      "tr": "<em>Обновление, 0.1.233.</em> Арифметика теперь типизирована (G723). Поэтому <code>n % 2</code> имеет тип <code>number</code>, и обе функции выше дают E0264 в <code>glyph check --no-tsc</code>. Пишите <code>(n % 2) == 0</code>."
-    },
-    {
       "id": "h-0a422d6b",
       "kind": "html",
       "en": "For an integer it gives the right answer. But it is the shape the rule exists to spell out, as <code>n % 2 == 0</code>, and a <code>let rest = n % 2</code> followed by <code>!rest</code> passes as well. Typing arithmetic is scheduled in the release roadmap. Once the checker knows that <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any other.",
       "tr": "Для целого числа она даёт правильный ответ. Но это именно та форма, которую правило требует записывать явно, как <code>n % 2 == 0</code>. <code>let rest = n % 2</code> и затем <code>!rest</code> тоже проходят. Типизация арифметики запланирована в дорожной карте выпусков. Когда проверка узнает, что <code>n % 2</code> это <code>number</code>, правило операндов будет применяться к нему как к любому другому."
+    },
+    {
+      "id": "h-b1d2e4d3",
+      "kind": "html",
+      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a <code>number</code> and both functions above are E0264 under <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.",
+      "tr": "<em>Обновление, 0.1.233.</em> Арифметика теперь типизирована (G723). Поэтому <code>n % 2</code> имеет тип <code>number</code>, и обе функции выше дают E0264 в <code>glyph check --no-tsc</code>. Пишите <code>(n % 2) == 0</code>."
     },
     {
       "id": "h-80b3f22f",

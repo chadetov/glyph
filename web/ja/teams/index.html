@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/teams/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"チーム向け","item":"https://glyphlang.io/ja/teams/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/teams/#article","headline":"チーム向け · Glyph が保証するものと、そのコスト","description":"Glyph の導入を検討しているリード向けに：コンパイラが保証するものとその限界、TypeScript アプリへの導入、やめるときの手段、バージョンの固定、1.0 前の現状。","url":"https://glyphlang.io/ja/teams/","inLanguage":"ja","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/teams/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/teams/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"チーム向け","item":"https://glyphlang.io/ja/teams/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/teams/#article","headline":"チーム向け · Glyph が保証するものと、そのコスト","description":"Glyph の導入を検討しているリード向けに：コンパイラが保証するものとその限界、TypeScript アプリへの導入、やめるときの手段、バージョンの固定、1.0 前の現状。","url":"https://glyphlang.io/ja/teams/","inLanguage":"ja","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/teams/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/teams/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/teams/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="メイン">
         <div class="nav-brand">
           <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -443,7 +443,7 @@
       <div class="detail">
         <h2 class="block-label" id="what-it-guarantees">何を保証するか<a class="h-anchor" href="#what-it-guarantees" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          Glyph が何を検出するかについての主張は、どれもリポジトリの <code>catches/</code> ディレクトリにあるケースです。同じプログラムを TypeScript と Glyph で書いたもので、どちらも CI のゲートが実行します。チェック済みのケースは全部で 43 件です。TypeScript のケースが 37 件、Glyph には存在しない JavaScript の落とし穴が 5 件、Glyph がまだ塞いでいない穴が 1 件です。そのうち 28 件はビルド時に Glyph が拒否します（TypeScript のケース 23 件と落とし穴 5 件）。 拒否しないミスのうち、3 件は警告が出て、9 件は実行時の境界での検査で止まる不正なデータで、2 件は実行時に止まります。エージェントが書いたコードをレビューする人が最も頼りにするのは次のものです。
+          Glyph が何を検出するかについての主張は、どれもリポジトリの <code>catches/</code> ディレクトリにあるケースです。同じプログラムを TypeScript と Glyph で書いたもので、どちらも CI のゲートが実行します。チェック済みのケースは全部で 42 件です。TypeScript のケースが 37 件、Glyph には存在しない JavaScript の落とし穴が 5 件、Glyph がまだ塞いでいない穴が 0 件です。そのうち 28 件はビルド時に Glyph が拒否します（TypeScript のケース 23 件と落とし穴 5 件）。 拒否しないミスのうち、3 件は警告が出て、9 件は実行時の境界での検査で止まる不正なデータで、2 件は実行時に止まります。エージェントが書いたコードをレビューする人が最も頼りにするのは次のものです。
         </p>
       </div>
 
@@ -469,7 +469,7 @@
 
         <h2 class="block-label" id="where-it-stops">限界<a class="h-anchor" href="#where-it-stops" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          保証の対象は Glyph で書いたコードです。npm の依存パッケージの中で throw された例外は今も <code>Result</code> を迂回し、パッケージの <code>.d.ts</code> からインポートした型には実行時の検査がありません。Glyph の中では、未解決の穴 1 件が gap 番号とともに<a href="/ja/catches/#not-yet">まだ検出できないもの</a>に載っており、完全な一覧は <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> にあります。strict な TypeScript に zod、eslint、ts-pattern を加えた構成との比較は、その構成がまだ優れている点も含めて、<a href="/ja/answers/vs-tooled-ts/">ツールを揃えた TypeScript ではなぜ駄目か</a>を見てください。
+          保証の対象は Glyph で書いたコードです。npm の依存パッケージの中で throw された例外は今も <code>Result</code> を迂回し、パッケージの <code>.d.ts</code> からインポートした型には実行時の検査がありません。Glyph の中では、未解決の穴 0 件が gap 番号とともに<a href="/ja/catches/#not-yet">まだ検出できないもの</a>に載っており、完全な一覧は <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> にあります。strict な TypeScript に zod、eslint、ts-pattern を加えた構成との比較は、その構成がまだ優れている点も含めて、<a href="/ja/answers/vs-tooled-ts/">ツールを揃えた TypeScript ではなぜ駄目か</a>を見てください。
         </p>
 
         <h2 class="block-label" id="adopting-it-inside-an-existing-app">既存のアプリの中で導入する<a class="h-anchor" href="#adopting-it-inside-an-existing-app" aria-label="このセクションへのリンク">#</a></h2>
@@ -510,18 +510,18 @@
 
         <h2 class="block-label" id="release-cadence-and-the-breaking-marker">リリースの頻度と Breaking の印<a class="h-anchor" href="#release-cadence-and-the-breaking-marker" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          <a href="/versions/">バージョンのページ</a>には、0.1.0 から 0.1.232 までのすべてのリリース、計 231 件の項目があり、そのうち 34 件は 2026年12月1日 から 2026年12月18日 までに出たものです。前のバージョンが受け入れていたプログラムを拒否するリリースには Breaking の印が付きます。正しさに関する修正の多くはこの形で入ります。印が付いている項目は 98 件です。印は、影響を受ける最小のプログラムを両方のバージョンで実行して付けています。0.1.99 より前のリリースは確認していません。
+          <a href="/versions/">バージョンのページ</a>には、0.1.0 から 0.1.233 までのすべてのリリース、計 232 件の項目があり、そのうち 35 件は 2026年12月1日 から 2026年12月20日 までに出たものです。前のバージョンが受け入れていたプログラムを拒否するリリースには Breaking の印が付きます。正しさに関する修正の多くはこの形で入ります。印が付いている項目は 99 件です。印は、影響を受ける最小のプログラムを両方のバージョンで実行して付けています。0.1.99 より前のリリースは確認していません。
         </p>
         <p>
           Breaking のリリースが実際にどれだけのコストになったか：最近のリリースノートにはそれぞれ、リポジトリのサンプルアプリを古いバージョンと新しいバージョンで実行したときに何が起きたかが書かれています。以下は最新の Breaking リリースのノートからの引用です。
         </p>
         <ul class="cost-list">
+          <li><a href="/releases/0.1.233/">0.1.233</a>: <span lang="en">&ldquo;Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps.&rdquo;</span></li>
           <li><a href="/releases/0.1.232/">0.1.232</a>: <span lang="en">&ldquo;The generator that compares Glyph with <code>tsc</code> on random programs found no change outside <code>int</code> in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.&rdquo;</span></li>
           <li><a href="/releases/0.1.231/">0.1.231</a>: <span lang="en">&ldquo;No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus.&rdquo;</span></li>
           <li><a href="/releases/0.1.230/">0.1.230</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
           <li><a href="/releases/0.1.229/">0.1.229</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected.&rdquo;</span></li>
           <li><a href="/releases/0.1.228/">0.1.228</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
-          <li><a href="/releases/0.1.227/">0.1.227</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.&rdquo;</span></li>
         </ul>
 
         <p>

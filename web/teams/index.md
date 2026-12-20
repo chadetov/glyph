@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-18. -->
+<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-20. -->
 
 For teams
 
@@ -8,7 +8,7 @@ Glyph refuses a specific, checked list of cases that a strict TypeScript project
 
 ## What it guarantees
 
-Every claim about what Glyph catches is a case in the repository's `catches/` directory: the same program in TypeScript and in Glyph, both run by a CI gate. There are 43 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 1 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps). Of the mistakes it does not refuse, 3 draw a warning, 9 are bad data stopped at a runtime boundary check, and 2 stop at run time. The ones a reviewer of agent-written code leans on most:
+Every claim about what Glyph catches is a case in the repository's `catches/` directory: the same program in TypeScript and in Glyph, both run by a CI gate. There are 42 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 0 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps). Of the mistakes it does not refuse, 3 draw a warning, 9 are bad data stopped at a runtime boundary check, and 2 stop at run time. The ones a reviewer of agent-written code leans on most:
 
 | Code | What is refused |
 
@@ -24,7 +24,7 @@ Every claim about what Glyph catches is a case in the repository's `catches/` di
 
 ## Where it stops
 
-The guarantees cover code written in Glyph. An exception thrown inside an npm dependency still bypasses `Result`, and a type imported from a package's `.d.ts` has no runtime check. Inside Glyph, the 1 open holes are listed with their gap numbers in [what it does not catch yet](https://glyphlang.io/catches/#not-yet), and the full ledger is [docs/dogfooding-gaps.md](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md). For a comparison with strict TypeScript plus zod, eslint and ts-pattern, including where that setup is still ahead, see [why not tooled TypeScript](https://glyphlang.io/answers/vs-tooled-ts/).
+The guarantees cover code written in Glyph. An exception thrown inside an npm dependency still bypasses `Result`, and a type imported from a package's `.d.ts` has no runtime check. Inside Glyph, the 0 open holes are listed with their gap numbers in [what it does not catch yet](https://glyphlang.io/catches/#not-yet), and the full ledger is [docs/dogfooding-gaps.md](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md). For a comparison with strict TypeScript plus zod, eslint and ts-pattern, including where that setup is still ahead, see [why not tooled TypeScript](https://glyphlang.io/answers/vs-tooled-ts/).
 
 ## Adopting it inside an existing app
 
@@ -56,16 +56,16 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.232, 231 in all, and 34 of them shipped between 1 Dec 2026 and 18 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 98 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.233, 232 in all, and 35 of them shipped between 1 Dec 2026 and 20 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 99 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
+- [0.1.233](https://glyphlang.io/releases/0.1.233/): “Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps.”
 - [0.1.232](https://glyphlang.io/releases/0.1.232/): “The generator that compares Glyph with `tsc` on random programs found no change outside `int` in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.”
 - [0.1.231](https://glyphlang.io/releases/0.1.231/): “No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus.”
 - [0.1.230](https://glyphlang.io/releases/0.1.230/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
 - [0.1.229](https://glyphlang.io/releases/0.1.229/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected.”
 - [0.1.228](https://glyphlang.io/releases/0.1.228/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
-- [0.1.227](https://glyphlang.io/releases/0.1.227/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.”
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

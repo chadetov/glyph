@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"일지","item":"https://glyphlang.io/ko/diary/"},{"@type":"ListItem","position":3,"name":"int가 맵 키와 리터럴에서만 별개의 타입인 이유","item":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/#article","headline":"int가 맵 키와 리터럴에서만 별개의 타입인 이유","description":"TypeScript에는 정수 타입이 없습니다. Glyph 체커가 이제 맵 키와 직접 쓴 리터럴에서 int를 number와 구분하는 이유와, 거기서 멈춘 이유를 다룹니다.","url":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/","inLanguage":"ko","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"일지","item":"https://glyphlang.io/ko/diary/"},{"@type":"ListItem","position":3,"name":"int가 맵 키와 리터럴에서만 별개의 타입인 이유","item":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/#article","headline":"int가 맵 키와 리터럴에서만 별개의 타입인 이유","description":"TypeScript에는 정수 타입이 없습니다. Glyph 체커가 이제 맵 키와 직접 쓴 리터럴에서 int를 number와 구분하는 이유와, 거기서 멈춘 이유를 다룹니다.","url":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/","inLanguage":"ko","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/diary/int-map-keys-and-written-literals/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/int-map-keys-and-written-literals/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/int-map-keys-and-written-literals/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="주 메뉴">
         <div class="nav-brand">
           <a href="/ko/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -795,7 +795,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">arith.glyph</span>
-<pre data-check="expect-error TS2322"><span class="k">module</span> arith
+<pre data-check="expect-error E0204"><span class="k">module</span> arith
 
 <span class="k">pub</span> <span class="k">fn</span> label(a: <span class="t">int</span>, b: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
   <span class="k">let</span> product = a * b
@@ -821,6 +821,12 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 <span class="bx">───╯</span>
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>업데이트, 0.1.233.</em> 이제 산술에 타입이 있습니다(G723). 두 <code>int</code>에 대한 <code>a * b</code>는 <code>int</code>입니다. 그래서 <code>glyph check --no-tsc</code>는 <code>arith.glyph</code>를 E0204, "expected <code>string</code>, found <code>int</code>"로 거부합니다. 0.1.232에서는 이를 <code>tsc</code>에 맡겼습니다. 규칙은 0.1.233 릴리스 노트에 있습니다.
+        </p>
       </div>
 
       <div class="detail">

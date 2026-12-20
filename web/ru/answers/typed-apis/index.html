@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Нужно ли писать валидатор для каждого API вручную?","item":"https://glyphlang.io/ru/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/typed-apis/#article","headline":"Нужно ли писать валидатор для каждого API вручную?","description":"Нет. В Glyph тип сам является своим валидатором во время выполнения, поэтому тела запросов и ответов проверяются без рукописного валидатора, а сами типы можно получить из спецификации OpenAPI или из .d.ts.","url":"https://glyphlang.io/ru/answers/typed-apis/","inLanguage":"ru","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/typed-apis/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Нужно ли писать валидатор для каждого API вручную?","item":"https://glyphlang.io/ru/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/typed-apis/#article","headline":"Нужно ли писать валидатор для каждого API вручную?","description":"Нет. В Glyph тип сам является своим валидатором во время выполнения, поэтому тела запросов и ответов проверяются без рукописного валидатора, а сами типы можно получить из спецификации OpenAPI или из .d.ts.","url":"https://glyphlang.io/ru/answers/typed-apis/","inLanguage":"ru","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/typed-apis/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Основная навигация">
         <div class="nav-brand">
           <a href="/ru/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Примечания к выпуску">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Примечания к выпуску">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -1053,13 +1053,13 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В позиции значения <code>int</code> по-прежнему считается <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробности</summary><div class="body">
-                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Отклоняет это только проверка во время выполнения, например <code>parse</code> или <code>json.parse</code>. Арифметика над <code>int</code> не типизирована до 0.1.233. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
+                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Отклоняет это только проверка во время выполнения, например <code>parse</code> или <code>json.parse</code>. Начиная с 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> и <code>%</code> над двумя <code>int</code> дают <code>int</code>. Так же работают побитовые операторы, операторы сдвига и унарные <code>-</code> и <code>~</code>. <code>/</code> или любой операнд типа <code>number</code> даёт <code>number</code>. Результат <code>int</code> не сильнее объявленного <code>int</code>: <code>int * int</code> может переполниться до <code>Infinity</code>, а <code>int % 0</code> равно <code>NaN</code>. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.232 при каждой сборке. Последнее изменение: <time datetime="2026-12-18">18 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.233 при каждой сборке. Последнее изменение: <time datetime="2026-12-20">20 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/embedding/">
           <span class="dir">&larr; Назад</span>

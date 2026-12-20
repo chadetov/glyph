@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/teams/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Für Teams","item":"https://glyphlang.io/de/teams/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/teams/#article","headline":"Für Teams · was Glyph garantiert und was es kostet","description":"Für Leads, die Glyph abwägen: was der Compiler garantiert und wo er aufhört, die Einführung in einer TypeScript-App, der Ausstiegsweg, Versions-Pinning und der Status vor 1.0.","url":"https://glyphlang.io/de/teams/","inLanguage":"de","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/teams/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/teams/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Für Teams","item":"https://glyphlang.io/de/teams/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/teams/#article","headline":"Für Teams · was Glyph garantiert und was es kostet","description":"Für Leads, die Glyph abwägen: was der Compiler garantiert und wo er aufhört, die Einführung in einer TypeScript-App, der Ausstiegsweg, Versions-Pinning und der Status vor 1.0.","url":"https://glyphlang.io/de/teams/","inLanguage":"de","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/teams/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/teams/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/teams/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="nav-brand">
           <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.232</a>
+          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.233</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -439,7 +439,7 @@
       <div class="detail">
         <h2 class="block-label" id="what-it-guarantees">Was es garantiert<a class="h-anchor" href="#what-it-guarantees" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Jede Aussage darüber, was Glyph findet, ist ein Fall im Verzeichnis <code>catches/</code> des Repositorys: dasselbe Programm in TypeScript und in Glyph, beide von einem CI-Gate ausgeführt. Insgesamt gibt es 43 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 1 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen). Von den Fehlern, die es nicht ablehnt, lösen 3 eine Warnung aus, 9 sind fehlerhafte Daten, die an einer Laufzeitprüfung an der Systemgrenze gestoppt werden, und 2 stoppen zur Laufzeit. Die, auf die sich jemand beim Review von Agenten-Code am meisten stützt:
+          Jede Aussage darüber, was Glyph findet, ist ein Fall im Verzeichnis <code>catches/</code> des Repositorys: dasselbe Programm in TypeScript und in Glyph, beide von einem CI-Gate ausgeführt. Insgesamt gibt es 42 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 0 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen). Von den Fehlern, die es nicht ablehnt, lösen 3 eine Warnung aus, 9 sind fehlerhafte Daten, die an einer Laufzeitprüfung an der Systemgrenze gestoppt werden, und 2 stoppen zur Laufzeit. Die, auf die sich jemand beim Review von Agenten-Code am meisten stützt:
         </p>
       </div>
 
@@ -465,7 +465,7 @@
 
         <h2 class="block-label" id="where-it-stops">Wo es aufhört<a class="h-anchor" href="#where-it-stops" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Die Garantien gelten für Code, der in Glyph geschrieben ist. Eine Exception, die in einer npm-Abhängigkeit geworfen wird, umgeht <code>Result</code> weiterhin, und ein Typ, der aus der <code>.d.ts</code> eines Pakets importiert wird, hat keine Laufzeitprüfung. Innerhalb von Glyph stehen die 1 offenen Lücken mit ihren Gap-Nummern unter <a href="/de/catches/#not-yet">was es noch nicht findet</a>, und die vollständige Liste ist <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Einen Vergleich mit striktem TypeScript plus zod, eslint und ts-pattern, einschließlich der Stellen, an denen dieses Setup noch vorn liegt, findest du unter <a href="/de/answers/vs-tooled-ts/">warum nicht TypeScript mit Tooling</a>.
+          Die Garantien gelten für Code, der in Glyph geschrieben ist. Eine Exception, die in einer npm-Abhängigkeit geworfen wird, umgeht <code>Result</code> weiterhin, und ein Typ, der aus der <code>.d.ts</code> eines Pakets importiert wird, hat keine Laufzeitprüfung. Innerhalb von Glyph stehen die 0 offenen Lücken mit ihren Gap-Nummern unter <a href="/de/catches/#not-yet">was es noch nicht findet</a>, und die vollständige Liste ist <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Einen Vergleich mit striktem TypeScript plus zod, eslint und ts-pattern, einschließlich der Stellen, an denen dieses Setup noch vorn liegt, findest du unter <a href="/de/answers/vs-tooled-ts/">warum nicht TypeScript mit Tooling</a>.
         </p>
 
         <h2 class="block-label" id="adopting-it-inside-an-existing-app">Einführung in einer bestehenden App<a class="h-anchor" href="#adopting-it-inside-an-existing-app" aria-label="Link zu diesem Abschnitt">#</a></h2>
@@ -506,18 +506,18 @@
 
         <h2 class="block-label" id="release-cadence-and-the-breaking-marker">Release-Takt und die Breaking-Markierung<a class="h-anchor" href="#release-cadence-and-the-breaking-marker" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Die <a href="/versions/">Versionsseite</a> hat einen Eintrag für jedes Release von 0.1.0 bis 0.1.232, insgesamt 231, und 34 davon erschienen zwischen dem 1. Dez. 2026 und dem 18. Dez. 2026. Ein Release wird als Breaking markiert, wenn es ein Programm ablehnt, das die vorherige Version akzeptiert hat, und so landen die meisten Korrektheits-Fixes. 98 Einträge tragen die Markierung. Um sie zu setzen, führen wir das kleinste betroffene Programm unter beiden Versionen aus. Releases vor 0.1.99 wurden nicht getestet.
+          Die <a href="/versions/">Versionsseite</a> hat einen Eintrag für jedes Release von 0.1.0 bis 0.1.233, insgesamt 232, und 35 davon erschienen zwischen dem 1. Dez. 2026 und dem 20. Dez. 2026. Ein Release wird als Breaking markiert, wenn es ein Programm ablehnt, das die vorherige Version akzeptiert hat, und so landen die meisten Korrektheits-Fixes. 99 Einträge tragen die Markierung. Um sie zu setzen, führen wir das kleinste betroffene Programm unter beiden Versionen aus. Releases vor 0.1.99 wurden nicht getestet.
         </p>
         <p>
           Was ein Breaking-Release in der Praxis gekostet hat: Jede neuere Release Note sagt, was passiert ist, als die alte und die neue Version über die Beispiel-Apps des Repositorys liefen. Das sind die neuesten Breaking-Releases, zitiert aus ihren Release Notes:
         </p>
         <ul class="cost-list">
+          <li><a href="/releases/0.1.233/">0.1.233</a>: <span lang="en">&ldquo;Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps.&rdquo;</span></li>
           <li><a href="/releases/0.1.232/">0.1.232</a>: <span lang="en">&ldquo;The generator that compares Glyph with <code>tsc</code> on random programs found no change outside <code>int</code> in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.&rdquo;</span></li>
           <li><a href="/releases/0.1.231/">0.1.231</a>: <span lang="en">&ldquo;No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus.&rdquo;</span></li>
           <li><a href="/releases/0.1.230/">0.1.230</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
           <li><a href="/releases/0.1.229/">0.1.229</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected.&rdquo;</span></li>
           <li><a href="/releases/0.1.228/">0.1.228</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
-          <li><a href="/releases/0.1.227/">0.1.227</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.&rdquo;</span></li>
         </ul>
 
         <p>

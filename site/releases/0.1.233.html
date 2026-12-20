@@ -1,0 +1,69 @@
+---
+version: 0.1.233
+month: 2026-12
+date: 2026-12-20
+tags: breaking
+headline: Arithmetic and string + results have a type
+title: Typed arithmetic: Glyph checks x * 2 and string +
+description: Glyph 0.1.233 types arithmetic, string + and bitwise results, so a number used as a string is caught in the editor before tsc runs.
+related: /releases/0.1.232/, /answers/early-errors/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. It checks your program with its own rules first, in the editor, and then runs <code>tsc --strict</code> on what it emits. Until this release, Glyph's own checker gave no type to the result of an arithmetic operator. <code>x * 2</code> or <code>a + b</code> went unchecked until <code>tsc</code> ran.</p>
+            <p>Now operator results have types. A number used as a string is caught by Glyph:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn label(count: number) -&gt; string {
+  let doubled = count * 2
+  let text: string = doubled
+  return text
+}
+// E0204: type mismatch: expected `string`, found `number`</code></pre>
+            <p>0.1.232 passed this program under <code>check --no-tsc</code>, and only <code>tsc</code> refused it. The rules are short. <code>int</code> with <code>int</code> gives an <code>int</code>, except <code>/</code>, which gives a <code>number</code>. Any operator with a <code>number</code> operand gives a <code>number</code>. <code>+</code> with a string on either side gives a <code>string</code>. Comparisons give a <code>bool</code>, as before. Bitwise and shift operators follow the same rules as <code>*</code>.</p>
+            <p>String <code>+</code> is typed too. Returning <code>input + 1</code> from a function declared <code>-&gt; number</code>, with <code>input: string</code>, is now E0204 "expected `number`, found `string`". That closes gap G382.</p>
+            <p>Ordinary arithmetic works as before. A running total that starts at <code>let total = 0</code> and adds numbers in a loop checks clean on both versions, because a number you write widens to <code>number</code> at a <code>let</code>, and so does <code>1 + 2</code>.</p>
+            <p>Two related fixes landed with it. Records that differ in a string field now join field by field, so <code>match c { true =&gt; { s: "a", }, false =&gt; { s: "b", } }</code> has the type <code>{ s: string }</code> (G755). And a whole number written in a <code>match</code> arm now widens the way a plain written number does (G757). So does a <code>const</code> that holds one, where it is read inside an object, an array or a <code>match</code> arm (G758).</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph's own checks run in the editor and under <code>glyph check --no-tsc</code>. An operator result with no type was a hole in all of them: a mistake in arithmetic waited for <code>tsc</code>, and every check after it saw nothing. Arithmetic is everywhere, so the hole was large. The corpus Glyph is measured against has about 1,300 lines with an operator on them.</p>
+            <p>It also blocked the rest of the <code>int</code> work. 0.1.232 gave <code>int</code> its own type in the checker but left arithmetic untyped, so <code>a + b</code> on two <code>int</code>s was not known to be an <code>int</code>. The map-key rule and the whole-number rule could not see through it.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D31, D99, D54 and D92 are amended. D31 now states the arithmetic rules for <code>int</code>. D99 types every operator result and states when it stays undecided: when the operands could be <code>bigint</code> values Glyph cannot see, such as two npm values, because two bigints give a bigint.</p>
+            <p>A computed number is not checked for being whole. <code>let x: int = a / b</code> is accepted. The whole-number rule reads only numbers you write, such as <code>2.5</code>. Folding constants to check them would be a new rule, and no decision names one.</p>
+            <p>A result built only from numbers you wrote widens like a written number. <code>let r = 1 + 2</code> is a <code>number</code>, so <code>mut r = 0.5</code> is accepted. A result with a declared <code>int</code> in it stays an <code>int</code>, so with <code>a: int</code>, <code>let r = a + 1</code> followed by <code>mut r = 0.5</code> is refused.</p>
+            <p>Typing an operator result changes the emitted code in one place. A comparison of two known primitives already compiled to <code>===</code>, and now an operator result counts as one, so <code>(n % 2) == 0</code> now emits <code>((n % 2) === 0)</code>. It used to call Glyph's equality helper. The two give the same answer on every number, string and bigint, including <code>NaN</code> and <code>-0</code>.</p>
+            <p>Operands of the wrong type, such as <code>"a" - 1</code>, still pass Glyph's checker; <code>tsc</code> refuses them. That is filed as G756. Records with different fields still have no joined type (G746).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Arithmetic mistakes show up in the editor as Glyph errors at the line where they happen, with a message that names the types. Agents reading <code>glyph query</code> and the MCP tools now get a type for each operator result whose operands Glyph can type.</p>
+            <p>The <code>int</code> type now carries through arithmetic. An index computed from two <code>int</code>s is an <code>int</code>, and a map keyed by <code>int</code> stays protected when its keys are computed.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.232 and 0.1.233 on the same programs.</p>
+            <p>Under <code>check --no-tsc</code>, errors <code>tsc</code> already reported now appear from Glyph, because operator results have types: E0204 or E0211 where a result reaches a <code>string</code> or a record, E0210 on a member a <code>number</code> does not have, and E0258 where a <code>bigint</code> meets an operator result.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn total(a: int, b: int) -&gt; string {
+  let sum = a + b
+  return sum
+}
+// E0204: type mismatch: expected `string`, found `int`</code></pre>
+            <p>Under <code>check --no-tsc</code> and full <code>check</code>, four existing Glyph rules now reach through arithmetic. <code>tsc</code> accepts each of these programs:</p>
+            <ul>
+              <li>the map-key rule: with <code>i: int</code> and <code>fn keyed&lt;K: number&gt;(k: K) -&gt; Record&lt;K, number&gt;</code>, <code>let w: Record&lt;number, number&gt; = keyed(i + 1)</code> is refused;</li>
+              <li>the whole-number rule: <code>let r = a + 1</code> with <code>a: int</code>, then <code>mut r = 0.5</code>;</li>
+              <li>the <code>bool</code> rule: <code>(a + 1) &amp;&amp; t</code> and <code>!(a % 2)</code> are E0264;</li>
+              <li>a joined record field that holds a declared <code>int</code>, then written <code>0.5</code>.</li>
+            </ul>
+            <p>A <code>match</code> with no catch-all over an arithmetic result now names its type in E0218, such as "match on `int`", where it said "match on `?`".</p>
+            <p>Under full <code>check</code> only, an <code>==</code> between an operator result and a value of a different type, such as <code>(s + "a") == 3</code>, is TS2367, because it now compiles to <code>===</code>. Run-time behaviour does not change.</p>
+            <p>To upgrade, run <code>glyph check</code> and fix what it reports:</p>
+            <ul>
+              <li>give the receiving position the type the operator produces;</li>
+              <li>declare a binding <code>number</code> where it will hold a fraction, as in <code>let r: number = a + 1</code>;</li>
+              <li>key both sides of a map the same way;</li>
+              <li>compare values of the same type;</li>
+              <li>write <code>(n % 2) == 0</code> where a number was used as a condition.</li>
+            </ul>
+            <p>Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps. The emitted TypeScript changes only at 27 comparisons in 15 files, each of which passes full <code>check</code> on both versions.</p>

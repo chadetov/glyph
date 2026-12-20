@@ -13,7 +13,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/agents/</loc>
@@ -418,7 +418,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/typed-apis/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/typed-apis/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/typed-apis/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/answers/upgrades/</loc>
@@ -523,7 +523,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/contribute/</loc>
@@ -583,7 +583,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/design/vs-rescript-gleam-elm/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/design/vs-rescript-gleam-elm/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/diary/generic-inference-that-matches-tsc/</loc>
@@ -628,7 +628,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/int-map-keys-and-written-literals/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/int-map-keys-and-written-literals/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/int-map-keys-and-written-literals/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/diary/react-19-context-and-custom-hooks/</loc>
@@ -658,7 +658,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/truthiness-and-bool-conditions/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/truthiness-and-bool-conditions/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/diary/typescript-numeric-string-keys/</loc>
@@ -688,7 +688,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/evidence/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/evidence/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/evidence/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/from-typescript/</loc>
@@ -718,7 +718,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/hardening/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/hardening/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/hardening/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/maintainers/</loc>
@@ -838,7 +838,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/teams/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/teams/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/teams/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/es/catches/data-from-outside-the-program/</loc>

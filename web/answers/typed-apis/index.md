@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/typed-apis/, generated from the same source as the page. Last changed 2026-12-18. -->
+<!-- Markdown copy of https://glyphlang.io/answers/typed-apis/, generated from the same source as the page. Last changed 2026-12-20. -->
 
 11 · Data boundaries
 
@@ -538,6 +538,6 @@ Boundaries
 
   **Details**
 
-  `let x: int = n` passes when `n` is a `number`, even one holding `3.5`. Only a run-time check, such as `parse` or `json.parse`, refuses it. Arithmetic on `int` is untyped until 0.1.233. `std/math` and `number.parse` return `number`.
+  `let x: int = n` passes when `n` is a `number`, even one holding `3.5`. Only a run-time check, such as `parse` or `json.parse`, refuses it. Since 0.1.233, `+`, `-`, `*` and `%` on two `int`s give an `int`, as do the bitwise and shift operators and unary `-` and `~`; `/`, or any `number` operand, gives a `number`. An `int` result is no stronger than a declared `int`: `int * int` can overflow to `Infinity`, and `int % 0` is `NaN`. `std/math` and `number.parse` return `number`.
 
-Code examples on this page are checked against Glyph 0.1.232 on every build. Last changed 18 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.233 on every build. Last changed 20 Dec 2026.

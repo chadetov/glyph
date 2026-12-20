@@ -1,7 +1,7 @@
 ---
 title: int가 맵 키와 리터럴에서만 별개의 타입인 이유 · Glyph
 description: TypeScript에는 정수 타입이 없습니다. Glyph 체커가 이제 맵 키와 직접 쓴 리터럴에서 int를 number와 구분하는 이유와, 거기서 멈춘 이유를 다룹니다.
-source_hash: 750a11ab2a1e8ef6
+source_hash: 1d90bc2fd893c558
 next_steps: |
   다음으로 볼 곳
   추천 | /start/ | start | Glyph를 설치하고 프로그램 실행하기 | 설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분. | 여기서 시작하기
@@ -400,7 +400,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          <em>업데이트, 0.1.233.</em> 이제 산술에 타입이 있습니다(G723). 두 <code>int</code>에 대한 <code>a * b</code>는 <code>int</code>입니다. 그래서 <code>glyph check --no-tsc</code>는 <code>arith.glyph</code>를 E0204, "expected <code>string</code>, found <code>int</code>"로 거부합니다. 0.1.232에서는 이를 <code>tsc</code>에 맡겼습니다. 전체 표는 0.1.233 릴리스 노트에 있습니다.
+          <em>업데이트, 0.1.233.</em> 이제 산술에 타입이 있습니다(G723). 두 <code>int</code>에 대한 <code>a * b</code>는 <code>int</code>입니다. 그래서 <code>glyph check --no-tsc</code>는 <code>arith.glyph</code>를 E0204, "expected <code>string</code>, found <code>int</code>"로 거부합니다. 0.1.232에서는 이를 <code>tsc</code>에 맡겼습니다. 규칙은 0.1.233 릴리스 노트에 있습니다.
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 ---
 title: Por qué Glyph rechaza requested || 3 y un 0 suelto en JSX · Glyph
 description: En JavaScript, || y ! evalúan si un valor es truthy, así que un 0 se convierte en valor por defecto y un None pasa un test. Por qué Glyph exige un bool.
-source_hash: a7a206e63711503e
+source_hash: 2d3ee1b4a7d50cb7
 next_steps: |
   Adónde ir ahora
   Recomendado | /start/ | start | Instala Glyph y ejecuta un programa | Instala, crea el proyecto, ejecútalo, rómpelo a propósito, lee el error. Unos diez minutos. | Empieza aquí
@@ -437,6 +437,12 @@ pub fn is_even_direct(n: number) -&gt; bool {
       <div class="code">
         <span class="cap">0.1.229, glyph check --no-tsc (exit 0)</span>
 <pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Actualización, 0.1.233.</em> La aritmética ya tiene tipos (G723). Así que <code>n % 2</code> es un <code>number</code>, y las dos funciones de arriba dan E0264 con <code>glyph check --no-tsc</code>. Escribe <code>(n % 2) == 0</code>.
+        </p>
       </div>
 
       <div class="detail">

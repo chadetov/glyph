@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/truthiness-and-bool-conditions/index.html",
   "locale": "ru",
-  "source_hash": "a7a206e63711503e",
+  "source_hash": "2d3ee1b4a7d50cb7",
   "segments": [
     {
       "id": "title",
@@ -297,6 +297,12 @@
       "kind": "html",
       "en": "0.1.229, glyph check --no-tsc (exit 0)",
       "tr": "0.1.229, glyph check --no-tsc (код выхода 0)"
+    },
+    {
+      "id": "h-b1d2e4d3",
+      "kind": "html",
+      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723), so <code>n % 2</code> is a <code>number</code> and both functions above are E0264 under <code>glyph check --no-tsc</code>. Write <code>(n % 2) == 0</code>.",
+      "tr": "<em>Обновление, 0.1.233.</em> Арифметика теперь типизирована (G723). Поэтому <code>n % 2</code> имеет тип <code>number</code>, и обе функции выше дают E0264 в <code>glyph check --no-tsc</code>. Пишите <code>(n % 2) == 0</code>."
     },
     {
       "id": "h-0a422d6b",

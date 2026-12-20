@@ -1,7 +1,7 @@
 ---
 title: 每个 API 都要手写校验器吗？ · Glyph
 description: 不用。在 Glyph 中，类型本身就是它的运行时校验器，所以请求体和响应体无需编写校验器就会被检查，而且类型可以来自 OpenAPI 规范或 .d.ts 文件。
-source_hash: 89e47b4fb2db0e29
+source_hash: 54b30d656e49b81c
 prev: /answers/embedding/ | &larr; 上一篇 | 能在现有应用里引入 Glyph 吗，还是必须全部改写？
 next: /answers/codegen/ | 下一篇 &rarr; | 能根据 API 规范生成类型化的客户端和服务端吗？
 ---
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在值的位置上，<code>int</code> 仍然是 <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>当 <code>n</code> 是 <code>number</code> 时，即使它存的是 <code>3.5</code>，<code>let x: int = n</code> 也能通过。只有运行时检查，例如 <code>parse</code> 或 <code>json.parse</code>，才会拒绝它。<code>int</code> 上的算术在 0.1.233 之前没有类型。<code>std/math</code> 和 <code>number.parse</code> 返回 <code>number</code>。</p>
+                <p>当 <code>n</code> 是 <code>number</code> 时，即使它存的是 <code>3.5</code>，<code>let x: int = n</code> 也能通过。只有运行时检查，例如 <code>parse</code> 或 <code>json.parse</code>，才会拒绝它。从 0.1.233 起，两个 <code>int</code> 之间的 <code>+</code>、<code>-</code>、<code>*</code> 和 <code>%</code> 得到 <code>int</code>。位运算符、移位运算符以及一元的 <code>-</code> 和 <code>~</code> 也一样。<code>/</code>，或者任何一个操作数是 <code>number</code>，结果就是 <code>number</code>。<code>int</code> 结果并不比声明的 <code>int</code> 更可靠：<code>int * int</code> 可能溢出成 <code>Infinity</code>，<code>int % 0</code> 是 <code>NaN</code>。<code>std/math</code> 和 <code>number.parse</code> 返回 <code>number</code>。</p>
               </div></details>
             </li>
           </ul>

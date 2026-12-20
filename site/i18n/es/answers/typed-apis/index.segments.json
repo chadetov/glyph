@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "es",
-  "source_hash": "89e47b4fb2db0e29",
+  "source_hash": "54b30d656e49b81c",
   "segments": [
     {
       "id": "title",
@@ -1001,10 +1001,10 @@
       "tr": "Un <code>int</code> sigue siendo un <code>number</code> en posición de valor"
     },
     {
-      "id": "h-dcdc34ac",
+      "id": "h-b0010c6f",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>let x: int = n</code> pasa cuando <code>n</code> es un <code>number</code>, aunque contenga <code>3.5</code>. Solo una comprobación en tiempo de ejecución, como <code>parse</code> o <code>json.parse</code>, lo rechaza. La aritmética con <code>int</code> no tiene tipo hasta la 0.1.233. <code>std/math</code> y <code>number.parse</code> devuelven <code>number</code>."
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Since 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code>s give an <code>int</code>, as do the bitwise and shift operators and unary <code>-</code> and <code>~</code>; <code>/</code>, or any <code>number</code> operand, gives a <code>number</code>. An <code>int</code> result is no stronger than a declared <code>int</code>: <code>int * int</code> can overflow to <code>Infinity</code>, and <code>int % 0</code> is <code>NaN</code>. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> pasa cuando <code>n</code> es un <code>number</code>, aunque contenga <code>3.5</code>. Solo una comprobación en tiempo de ejecución, como <code>parse</code> o <code>json.parse</code>, lo rechaza. Desde la 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> y <code>%</code> entre dos <code>int</code> dan un <code>int</code>. Lo mismo pasa con los operadores bit a bit y de desplazamiento, y con <code>-</code> y <code>~</code> unarios. <code>/</code>, o cualquier operando <code>number</code>, da un <code>number</code>. Un resultado <code>int</code> no es más fuerte que un <code>int</code> declarado: <code>int * int</code> puede desbordarse a <code>Infinity</code>, y <code>int % 0</code> es <code>NaN</code>. <code>std/math</code> y <code>number.parse</code> devuelven <code>number</code>."
     }
   ]
 }

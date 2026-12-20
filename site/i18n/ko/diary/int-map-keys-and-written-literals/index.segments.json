@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/int-map-keys-and-written-literals/index.html",
   "locale": "ko",
-  "source_hash": "a82fd427fbe01268",
+  "source_hash": "750a11ab2a1e8ef6",
   "segments": [
     {
       "id": "title",
@@ -375,6 +375,12 @@
       "kind": "html",
       "en": "0.1.232, glyph check (exit 1)",
       "tr": "0.1.232, glyph check (종료 코드 1)"
+    },
+    {
+      "id": "h-5f4567d4",
+      "kind": "html",
+      "en": "<em>Update, 0.1.233.</em> Arithmetic is now typed (G723). <code>a * b</code> on two <code>int</code>s is an <code>int</code>, so <code>glyph check --no-tsc</code> refuses <code>arith.glyph</code> with E0204, \"expected <code>string</code>, found <code>int</code>\", where 0.1.232 left it to <code>tsc</code>. The 0.1.233 release notes have the full table.",
+      "tr": "<em>업데이트, 0.1.233.</em> 이제 산술에 타입이 있습니다(G723). 두 <code>int</code>에 대한 <code>a * b</code>는 <code>int</code>입니다. 그래서 <code>glyph check --no-tsc</code>는 <code>arith.glyph</code>를 E0204, \"expected <code>string</code>, found <code>int</code>\"로 거부합니다. 0.1.232에서는 이를 <code>tsc</code>에 맡겼습니다. 전체 표는 0.1.233 릴리스 노트에 있습니다."
     },
     {
       "id": "h-a9d5fbe6",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "th",
-  "source_hash": "89e47b4fb2db0e29",
+  "source_hash": "54b30d656e49b81c",
   "segments": [
     {
       "id": "title",
@@ -1001,10 +1001,10 @@
       "tr": "ในตำแหน่งของค่า <code>int</code> ยังเป็น <code>number</code> อยู่"
     },
     {
-      "id": "h-dcdc34ac",
+      "id": "h-b0010c6f",
       "kind": "html",
-      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
-      "tr": "<code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม มีแค่การตรวจตอน runtime เช่น <code>parse</code> หรือ <code>json.parse</code> ที่ปฏิเสธได้ การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code>"
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. Only a run-time check, such as <code>parse</code> or <code>json.parse</code>, refuses it. Since 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> and <code>%</code> on two <code>int</code>s give an <code>int</code>, as do the bitwise and shift operators and unary <code>-</code> and <code>~</code>; <code>/</code>, or any <code>number</code> operand, gives a <code>number</code>. An <code>int</code> result is no stronger than a declared <code>int</code>: <code>int * int</code> can overflow to <code>Infinity</code>, and <code>int % 0</code> is <code>NaN</code>. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม มีแค่การตรวจตอน runtime เช่น <code>parse</code> หรือ <code>json.parse</code> ที่ปฏิเสธได้ ตั้งแต่ 0.1.233 <code>+</code>, <code>-</code>, <code>*</code> และ <code>%</code> กับ <code>int</code> สองตัวให้ผลเป็น <code>int</code> ตัวดำเนินการ bitwise และ shift รวมถึง <code>-</code> และ <code>~</code> แบบ unary ก็เช่นกัน <code>/</code> หรือ operand ที่เป็น <code>number</code> ตัวใดก็ตามให้ผลเป็น <code>number</code> ผลที่เป็น <code>int</code> ไม่ได้รับประกันมากกว่า <code>int</code> ที่ประกาศไว้: <code>int * int</code> อาจ overflow เป็น <code>Infinity</code> และ <code>int % 0</code> ได้ <code>NaN</code> <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code>"
     }
   ]
 }

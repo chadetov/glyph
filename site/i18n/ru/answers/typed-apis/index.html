@@ -1,7 +1,7 @@
 ---
 title: Нужно ли писать валидатор для каждого API вручную? · Glyph
 description: Нет. В Glyph тип сам является своим валидатором во время выполнения, поэтому тела запросов и ответов проверяются без рукописного валидатора, а сами типы можно получить из спецификации OpenAPI или из .d.ts.
-source_hash: 89e47b4fb2db0e29
+source_hash: 54b30d656e49b81c
 prev: /answers/embedding/ | &larr; Назад | Можно ли внедрить Glyph в моё существующее приложение, или только всё или ничего?
 next: /answers/codegen/ | Далее &rarr; | Можно ли сгенерировать типизированный клиент и сервер из спецификации API?
 ---
@@ -574,7 +574,7 @@ if (amount &lt; 0) throw new Error(...);
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В позиции значения <code>int</code> по-прежнему считается <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробности</summary><div class="body">
-                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Отклоняет это только проверка во время выполнения, например <code>parse</code> или <code>json.parse</code>. Арифметика над <code>int</code> не типизирована до 0.1.233. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
+                <p><code>let x: int = n</code> проходит, когда <code>n</code> имеет тип <code>number</code>, даже если в нём <code>3.5</code>. Отклоняет это только проверка во время выполнения, например <code>parse</code> или <code>json.parse</code>. Начиная с 0.1.233, <code>+</code>, <code>-</code>, <code>*</code> и <code>%</code> над двумя <code>int</code> дают <code>int</code>. Так же работают побитовые операторы, операторы сдвига и унарные <code>-</code> и <code>~</code>. <code>/</code> или любой операнд типа <code>number</code> даёт <code>number</code>. Результат <code>int</code> не сильнее объявленного <code>int</code>: <code>int * int</code> может переполниться до <code>Infinity</code>, а <code>int % 0</code> равно <code>NaN</code>. <code>std/math</code> и <code>number.parse</code> возвращают <code>number</code>.</p>
               </div></details>
             </li>
           </ul>

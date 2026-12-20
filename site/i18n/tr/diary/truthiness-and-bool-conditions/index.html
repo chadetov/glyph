@@ -1,7 +1,7 @@
 ---
 title: Glyph neden requested || 3'ü ve JSX'teki başıboş bir 0'ı reddediyor · Glyph
 description: JavaScript'te || ve ! truthiness'i test eder: bir 0 varsayılana dönüşür, bir None testi geçer. Glyph neden bir bool istiyor ve bu JSX'te ne anlama geliyor.
-source_hash: a7a206e63711503e
+source_hash: 2d3ee1b4a7d50cb7
 next_steps: |
   Buradan sonra nereye
   Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
@@ -437,6 +437,12 @@ pub fn is_even_direct(n: number) -&gt; bool {
       <div class="code">
         <span class="cap">0.1.229, glyph check --no-tsc (çıkış 0)</span>
 <pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Güncelleme, 0.1.233.</em> Aritmetik artık tipli (G723). Bu yüzden <code>n % 2</code> bir <code>number</code>'dır ve yukarıdaki iki fonksiyon da <code>glyph check --no-tsc</code> altında E0264 verir. <code>(n % 2) == 0</code> yazın.
+        </p>
       </div>
 
       <div class="detail">

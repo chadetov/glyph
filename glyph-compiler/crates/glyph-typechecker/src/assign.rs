@@ -34,6 +34,7 @@ mod prelude_issue;
 mod signature;
 mod sql_query;
 mod text;
+use text::is_primitive_union;
 
 pub use signature::{call_fit, read_named_query, signatures_identical, CallFit, NamedQuery, PairFit};
 
@@ -3801,24 +3802,18 @@ impl Assigner<'_> {
                     self.judge_bool_operand(child, BoolSlot::Not);
                 }
                 // `!x` is a `bool` whatever `x` is, as JavaScript and `tsc`
-                // have it (G678, D99). `-n` and `~n` on a `bigint` are a
-                // `bigint` (D38). Every other unary result stays untyped.
+                // have it (G678, D99). `-n` and `~n` are typed by record
+                // 259's table (`unary_result`): a `bigint` on a `bigint`
+                // (D38).
                 let ty = match op {
                     glyph_ast::UnaryOp::Not => Ty::Prim(Primitive::Bool),
                     // `-3` is a literal: D13's grammar has the sign. It is
                     // an `int` in integer form and a `number` otherwise, as
-                    // the literal it negates (record 254, row 6b). `-n` on
-                    // anything else stays untyped until arithmetic is (G723).
+                    // the literal it negates (record 254, row 6b).
                     glyph_ast::UnaryOp::Neg if negated_literal(child).is_some() => {
                         Ty::Prim(negated_literal(child).unwrap_or(Primitive::Number))
                     }
-                    glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot
-                        if self.numeric_prim(&self.read_through_bound(self.tm.get(child.span())))
-                            == Some(Primitive::BigInt) =>
-                    {
-                        Ty::Prim(Primitive::BigInt)
-                    }
-                    _ => Ty::Unknown,
+                    glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot => self.unary_result(child),
                 };
                 self.tm.insert(*span, ty);
             }
@@ -10252,15 +10247,100 @@ impl Assigner<'_> {
     /// it; D54 judges the other operand. A `bigint` operand is D38's
     /// (`bigint_operator`), which also reports E0258.
     fn operator_result(&mut self, op: glyph_ast::BinOp, left: &Expr, right: &Expr, span: Span) -> Ty {
+        use glyph_ast::BinOp as B;
+        use OperandClass as C;
         let bigint = self.bigint_operator(op, left, right, span);
         if !bigint.is_unknown() {
             return bigint;
         }
-        let is_str = |me: &Self, x: &Expr| me.is_string_operand(&me.read_through_bound(me.tm.get(x.span())));
-        if op == glyph_ast::BinOp::Add && (is_str(self, left) || is_str(self, right)) {
-            return Ty::Prim(Primitive::String);
+        if !matches!(
+            op,
+            B::Add | B::Sub | B::Mul | B::Div | B::Rem | B::BitOr | B::BitXor | B::BitAnd | B::Shl | B::Shr | B::UShr
+        ) {
+            return Ty::Unknown;
         }
-        Ty::Unknown
+        let (l, r) = (self.operand_class(left), self.operand_class(right));
+        if op == B::Add {
+            return match (l, r) {
+                (C::Str, _) | (_, C::Str) => Ty::Prim(Primitive::String),
+                (C::Int | C::Number, C::Int | C::Number) if !(l == C::Int && r == C::Int) => {
+                    Ty::Prim(Primitive::Number)
+                }
+                _ => Ty::Unknown,
+            };
+        }
+        match (l, r) {
+            // A `bigint` beside anything else is D38's: E0258 against a
+            // number (reported above), undecided otherwise.
+            (C::BigInt, _) | (_, C::BigInt) | (C::Pending, _) | (_, C::Pending) => Ty::Unknown,
+            (C::Int, C::Int) if op == B::Div => Ty::Prim(Primitive::Number),
+            (C::Int, C::Int) => Ty::Unknown,
+            // Every operand may be a `bigint`, and two bigints give one.
+            (C::MayBeBigInt, C::MayBeBigInt) => Ty::Unknown,
+            // JavaScript gives a number here, or throws when a `bigint`
+            // meets anything else.
+            _ => Ty::Prim(Primitive::Number),
+        }
+    }
+
+    /// The type of `-x` or `~x` when `x` is not a written literal (record
+    /// 259, section 2.2): a `bigint` on a `bigint` (D38), a `number` on any
+    /// operand that cannot be a `bigint`, and undecided on one that may be.
+    fn unary_result(&self, operand: &Expr) -> Ty {
+        match self.operand_class(operand) {
+            OperandClass::BigInt => Ty::Prim(Primitive::BigInt),
+            OperandClass::Int | OperandClass::MayBeBigInt | OperandClass::Pending => Ty::Unknown,
+            OperandClass::Number | OperandClass::Str | OperandClass::Other => Ty::Prim(Primitive::Number),
+        }
+    }
+
+    /// What an operator's operand is, for record 259's table: read through
+    /// a bound, second names and `where` refinements.
+    fn operand_class(&self, operand: &Expr) -> OperandClass {
+        let ty = self.read_through_bound(self.tm.get(operand.span()));
+        if self.is_string_operand(&ty) {
+            return OperandClass::Str;
+        }
+        match self.numeric_prim(&ty) {
+            Some(Primitive::Int) => return OperandClass::Int,
+            Some(Primitive::BigInt) => return OperandClass::BigInt,
+            Some(_) => return OperandClass::Number,
+            None => {}
+        }
+        let mut current = ty;
+        // A chain can cross modules, where the per-module cycle guard cannot
+        // see it; the bound stops a cycle there.
+        for _ in 0..16 {
+            current = match &current {
+                // An undecided value (`extern_ts`, `typeof`, an npm value),
+                // `unknown`, and a type parameter with no bound can each be a
+                // `bigint`.
+                Ty::Unknown | Ty::UnknownTop | Ty::Param { .. } => return OperandClass::MayBeBigInt,
+                // A pending value is E0238's; a type for its arithmetic
+                // would only add a second diagnostic.
+                Ty::Pending(_) => return OperandClass::Pending,
+                Ty::Union { variants } if is_primitive_union(variants) => {
+                    return match variants.iter().any(|v| v.name.as_ref() == "bigint") {
+                        true => OperandClass::MayBeBigInt,
+                        false => OperandClass::Other,
+                    }
+                }
+                Ty::Named { .. } | Ty::Imported { .. } if self.prelude_container(&current).is_none() => {
+                    match self.alias_body(&current, &[]) {
+                        Some(body) => body,
+                        None => return OperandClass::Other,
+                    }
+                }
+                Ty::App { base, args } if self.prelude_container(&current).is_none() => {
+                    match self.alias_body(base, args) {
+                        Some(body) => body,
+                        None => return OperandClass::Other,
+                    }
+                }
+                _ => return OperandClass::Other,
+            };
+        }
+        OperandClass::Other
     }
 
     /// D38, G500: an arithmetic, bitwise or shift operator with a `bigint`
@@ -17635,6 +17715,22 @@ struct LambdaReturn {
 
 /// What a declared function type says about the return of a sync lambda
 /// with no written return type standing in it (D98).
+/// What an arithmetic operand is, for record 259's table (section 2.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OperandClass {
+    Int,
+    Number,
+    BigInt,
+    /// A `string`, a string-literal set, or a name or bound for one.
+    Str,
+    /// Undecided, `unknown`, or a type parameter with no bound.
+    MayBeBigInt,
+    /// A pending value (E0238).
+    Pending,
+    /// Any other type: none of them can be a `bigint`.
+    Other,
+}
+
 struct ReturnContext {
     /// The return keeps the literals the lambda returns.
     keeps: bool,

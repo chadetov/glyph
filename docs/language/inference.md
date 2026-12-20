@@ -892,6 +892,21 @@ and `l && b` with an undecided `l` is undecided, as `tsc` types it `any`.
 The rest of this rule is pinned in `glyph-cli/tests/comparison_results.rs`,
 including the hover on a comparison binding.
 
+An arithmetic result has a type too: `x * 2` with `x: number` is a `number`
+(G723, record 259).
+
+```glyph expect-error E0204
+module main
+
+pub fn double(x: number) -> string {
+  let n = x * 2
+  let s: string = n
+  return s
+}
+```
+
+Glyph: E0204, "expected `string`, found `number`". `tsc`: TS2322.
+
 ## 7. What stays undecided, and where `tsc` takes over
 
 Glyph's checker says nothing where it does not know a type, and full `check`
@@ -902,21 +917,6 @@ below are open gaps. Each example draws the verdict it has today; the release
 that closes the gap changes that verdict, and with it this page.
 
 ### Glyph is silent and `tsc` refuses
-
-G723. Arithmetic and `+` results are untyped, so a lambda whose tail is
-arithmetic binds nothing either.
-
-```glyph expect-error TS2322
-module main
-
-pub fn double(x: number) -> string {
-  let n = x * 2
-  let s: string = n
-  return s
-}
-```
-
-Glyph: exit 0. `tsc`: TS2322, `number` into `string`.
 
 G662. A function returning `void` stands where one returning a value is
 declared.

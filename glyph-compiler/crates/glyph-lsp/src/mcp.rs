@@ -6938,6 +6938,9 @@ fn value_read_site(
                 let passes = &slot_params[i].ty;
                 let param = &params[i];
                 let (verdict, rule) = pairing_cell(Some(passes), &param.ty, scope);
+                // The cell's sentence is written for a call, where the code is
+                // E0211; at a value read the code is the slot's.
+                let rule = rule.replace("E0211", code);
                 all &= verdict == Verdict::WillFail;
                 let shown = format!("{}: {}", param.name.as_deref().unwrap_or("_"), display_ty(&param.ty));
                 entries.push(json!({

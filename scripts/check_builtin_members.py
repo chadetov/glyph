@@ -55,6 +55,14 @@ generation fails when a deprecated method has no entry, an entry names a
 method TypeScript does not deprecate, a replacement is absent or deprecated
 itself, a tag's "Use `X`" disagrees with the entry, or node disagrees with it.
 
+Each row also says whether the method is in the library a Glyph build
+targets (G561): `in_target_lib`, true when the receiver has the method under
+the `lib` the emitted tsconfig names (`glyph-cli/src/runtime.rs`, read here so
+the two cannot drift). The table itself is deliberately `esnext`, so
+`xs.toSorted()` is not refused by the checker; what reads the flag is
+signature search, which must not recommend a method `tsc` refuses with
+TS2550 in every Glyph project.
+
 It also generates the HTML tag list (G600, D85). `html_elements.rs` holds
 every key of TypeScript's `HTMLElementTagNameMap`, the set `dom.HtmlElement<Tag>`
 takes its `Tag` from, with the name of the interface each key maps to, which
@@ -289,6 +297,48 @@ for (const [key, name] of [["array", "Array"], ["string", "String"], ["number", 
 }
 result.deprecatedProperties = [...new Set(deprecatedProperties)].sort();
 console.log(JSON.stringify(result));
+"""
+
+
+# The library a Glyph build targets (G561): the `lib` the emitted tsconfig
+# names, read out of `runtime.rs` rather than copied, so a change to the
+# tsconfig re-renders the column. `TARGET_LIB_PROBE` lists, per receiver, the
+# method names its apparent type has under that library, `Object`'s included.
+RUNTIME_RS = ROOT / "glyph-compiler/crates/glyph-cli/src/runtime.rs"
+TSCONFIG_LIB_RE = re.compile(r'"lib":\s*\[([^\]]*)\]')
+
+
+def target_lib() -> list[str]:
+    m = TSCONFIG_LIB_RE.search(RUNTIME_RS.read_text())
+    if not m:
+        raise SystemExit(f"{RUNTIME_RS.relative_to(ROOT)}: no `\"lib\": [...]` in the tsconfig template")
+    return re.findall(r'"([^"]+)"', m.group(1))
+
+
+TARGET_LIB_PROBE = r"""
+const ts = require(process.argv[1]);
+const lib = JSON.parse(process.argv[2]).map((l) => `lib.${l.toLowerCase()}.d.ts`);
+const file = "probe.ts";
+const text = "declare const a: string[];\ndeclare const s: string;\ndeclare const n: number;\ndeclare const b: boolean;\ndeclare const g: bigint;\n";
+const options = { lib, strict: true, noEmit: true };
+const host = ts.createCompilerHost(options);
+const read = host.getSourceFile.bind(host);
+host.getSourceFile = (name, l) =>
+  name === file ? ts.createSourceFile(file, text, ts.ScriptTarget.ESNext) : read(name, l);
+const program = ts.createProgram([file], options, host);
+const checker = program.getTypeChecker();
+const scope = checker.getSymbolsInScope(program.getSourceFile(file), ts.SymbolFlags.Interface);
+// `Object`'s own members, which every receiver inherits, read under the same library.
+const object = checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(scope.find((s) => s.name === "Object")))
+  .map((p) => p.getName());
+const out = {};
+for (const stmt of program.getSourceFile(file).statements) {
+  const decl = stmt.declarationList.declarations[0];
+  const t = checker.getApparentType(checker.getTypeAtLocation(decl.name));
+  const own = checker.getPropertiesOfType(t).map((p) => p.getName()).filter((n) => !n.startsWith("__@"));
+  out[{ a: "array", s: "string", n: "number", b: "boolean", g: "bigint" }[decl.name.text]] = [...new Set([...object, ...own])];
+}
+console.log(JSON.stringify(out));
 """
 
 
@@ -928,6 +978,8 @@ def render_methods(got: dict) -> str:
         "//! `Option` spelling for every such row. `deprecated` is the text of the",
         "//! member's `@deprecated` tag, read off the declarations (G389, E0244), with",
         "//! the script's `DEPRECATED_REPLACEMENT` entry for what to write instead.",
+        f"//! `in_target_lib` is whether the receiver has the method under `lib: {json.dumps(got['target_lib'])}`,",
+        "//! the library the emitted tsconfig names (G561); signature search reads it.",
         "",
         "use crate::builtin_members::MethodSig::{Rest, Typed, Untyped};",
         "use crate::builtin_members::MethodTy as T;",
@@ -955,9 +1007,10 @@ def render_methods(got: dict) -> str:
             mutates = "true" if name in MUTATING[kind] else "false"
             absent = "true" if row["absent"] else "false"
             deprecated = rust_deprecated(kind, name, row)
+            in_target = "true" if name in got["in_target_lib"][kind] else "false"
             lines.append(
                 f'    BuiltinMethod {{ name: "{name}", mutates: {mutates}, absent: {absent}, '
-                f'deprecated: {deprecated}, sig: {sig} }},'
+                f'deprecated: {deprecated}, in_target_lib: {in_target}, sig: {sig} }},'
             )
         lines.append("];")
     return "\n".join(lines) + "\n"
@@ -1045,6 +1098,16 @@ def main() -> int:
         print("the TypeScript method probe failed:\n" + r.stderr)
         return 1
     methods = json.loads(r.stdout)
+    lib = target_lib()
+    r = subprocess.run(
+        ["node", "-e", TARGET_LIB_PROBE, str(ts_dir), json.dumps(lib)], capture_output=True, text=True, timeout=120
+    )
+    if r.returncode != 0:
+        print("the TypeScript target-library probe failed:\n" + r.stderr)
+        return 1
+    in_target = json.loads(r.stdout)
+    methods["target_lib"] = lib
+    methods["in_target_lib"] = {kind: set(in_target[kind]) for kind in KINDS}
     classified = classification_failures(methods)
     if classified:
         print("builtin members: the mutation split is incomplete or wrong")

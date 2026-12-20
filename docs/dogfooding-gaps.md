@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-622 entries, 444 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+624 entries, 446 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -19766,6 +19766,37 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.232 (the published package) and 0.1.233 (the dev
   build): both print the two messages above.*
+
+- **G760. [FIXED] `~` on an integer literal is not written.** On the
+  0.1.233 build before this fix, `let b = ~3` then `mut b = 0.5` was E0204,
+  and so were `{ n: ~3, }`, `1 + ~3`, `-(~3)` and `(~3) * 2` each written
+  `0.5`, with `[~3]` then `push(0.5)` E0211. `tsc` and 0.1.232 accept all of
+  them. The written mark was guarded so that `-3` stays a literal, and the
+  guard read only the operand, so it excluded `~3` too, while the `const`
+  path counted `~3` as written. Found by record 261 (probes `bitnot`,
+  `bitnot2`).
+
+  Fixed in 0.1.233 (record 261): only `-` over a literal is a literal; `~`
+  over a written operand is a written operator and widens wherever a written
+  literal does. `~a` on a declared `int` keeps the `int`, and `const X = ~3`
+  is an `int`. The arithmetic stream draws unary `~`.
+
+- **G761. [FIXED] A `match` inside an array literal, under a bound that
+  admits a primitive, keeps a written operator's `int`.** On the 0.1.233
+  build before this fix, with `fn g<T: number>(xs: Array<T>) -> T`, `let j =
+  g([match c { true => 1 + 2, false => 3, }])` then `mut j = 0.5` was E0204,
+  and so were `match c { true => 2 * 3, false => 4 * 5, }` and `[match c {
+  true => 1 + 2, false => 3 + 4, }, 5]`. `tsc` and 0.1.232 accept them. The
+  argument-side widening of record 259's bound rule read an element's own
+  written mark, and a `match` has none. Found by record 261 (probe
+  `gbound2`).
+
+  Fixed in 0.1.233 (record 261): a `match` element or field value is read
+  through its arms there, and an arm written with an operator widens before
+  the arms join. `g([match c { true => 1, false => 3, }])` keeps the
+  literals' `int`, as `tsc` keeps `1 | 3`, so its `mut d = 0.5` stays E0204.
+  The arithmetic stream gives such a `match` to an `Array<T>` slot under `T:
+  number`.
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first

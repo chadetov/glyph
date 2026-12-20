@@ -480,6 +480,16 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
+          <em>Update, 0.1.233.</em> Arithmetic is now typed (G723). <code>a * b</code> on two
+          <code>int</code>s is an <code>int</code>, so <code>glyph check --no-tsc</code> refuses
+          <code>arith.glyph</code> with E0204, "expected <code>string</code>, found
+          <code>int</code>", where 0.1.232 left it to <code>tsc</code>. The 0.1.233 release notes
+          have the full table.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
           From 0.1.233 (G723), <code>+</code>, <code>-</code>, <code>*</code> and
           <code>%</code> on two <code>int</code> operands give an <code>int</code>, and so does a
           unary <code>-</code>. Division, and any operator with a <code>number</code> operand,

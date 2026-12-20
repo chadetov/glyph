@@ -295,3 +295,16 @@ fn a_match_element_under_a_primitive_bound_widens_its_operator_arms() {
     let kept = format!("{head}pub fn f(c: bool) -> number {{\n  let d = g([match c {{ true => 1, false => 3, }}])\n  mut d = 0.5\n  return d\n}}\n");
     assert_eq!(codes(&kept), vec!["E0204"]);
 }
+
+/// Record 261, section 4 (P19 `fold`): the accumulator is bound from the
+/// written seed `0`, which widens, so `acc + x` is `number` and so is `t`;
+/// no declared `int` reaches it.
+#[test]
+fn a_fold_seeded_with_a_literal_is_a_number() {
+    let src = "module main\n\nimport std/array\n\npub fn f(xs: Array<int>) -> number {\n  let t = array.fold(xs, 0, fn(acc, x) { acc + x })\n  mut t = 0.5\n  return t\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+    let (tm, _) = check(src);
+    let start = src.rfind("t\n}").expect("the return") as u32;
+    let found = tm.iter().find(|(span, _)| span.start == start && span.end == start + 1).map(|(_, t)| t.clone());
+    assert_eq!(found, Some(NUMBER));
+}

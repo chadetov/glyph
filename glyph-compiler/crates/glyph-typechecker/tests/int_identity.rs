@@ -619,3 +619,89 @@ fn a_declared_int_in_rows_that_differ_in_a_string_field_keeps_int() {
     assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0211"], "{d:?}");
     assert!(d[0].2.contains("expected `int`, found `number`"), "{d:?}");
 }
+
+// Record 260, G757: at an unannotated `let` and a lambda's inferred return,
+// a `match` is read through each arm it ends in, a block arm through its
+// tail, and each arm is widened as it would be alone before the arms join.
+// Each accepted program is refused on 0.1.232 and accepted by `tsc --strict`.
+
+/// The type the checker gives the last occurrence of `name`, a read of the
+/// binding.
+fn binding_ty(src: &str, name: &str) -> Ty {
+    let (tm, _) = check(src);
+    let start = src.rfind(name).expect("name in source") as u32;
+    let end = start + name.len() as u32;
+    let found = tm
+        .iter()
+        .find(|(span, _)| span.start == start && span.end == end)
+        .map(|(_, ty)| ty.clone());
+    found.expect("a type at the read")
+}
+
+/// Record 260, probe `f2b`.
+#[test]
+fn a_declared_int_arm_beside_a_literal_arm_is_a_number_at_a_let() {
+    let src = "module main\n\npub fn f(c: bool, i: int) -> number {\n  let jj = match c {\n    true => i,\n    false => 2,\n  }\n  mut jj = 0.5\n  return jj\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+    assert_eq!(binding_ty(src, "jj"), NUMBER);
+}
+
+/// Record 260, probe `f2c`'s `k`.
+#[test]
+fn a_block_arm_ending_in_a_literal_widens_at_a_let() {
+    let src = "module main\n\npub fn f(c: bool) -> number {\n  let k = match c {\n    true => {\n      print(\"x\")\n      3\n    },\n    false => 4,\n  }\n  mut k = 0.5\n  return k\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 260, probe `v8`.
+#[test]
+fn a_block_arm_ending_in_a_declared_int_beside_a_literal_is_a_number() {
+    let src = "module main\n\npub fn f(c: bool, i: int) -> number {\n  let j = match c {\n    true => {\n      print(\"x\")\n      i\n    },\n    false => 4,\n  }\n  mut j = 0.5\n  return j\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 260, probes `lamc` and `lamb`: the same at a lambda's tail.
+#[test]
+fn match_arms_widen_at_a_lambda_tail() {
+    let lamc = "module main\n\nimport std/array\n\npub fn f(xs: Array<number>) -> number {\n  let ys = array.map(xs, fn(x) {\n    match x > 0 {\n      true => {\n        print(\"x\")\n        1\n      },\n      false => 2,\n    }\n  })\n  mut ys.push(0.5)\n  return ys[0]\n}\n";
+    assert_eq!(diags(lamc), vec![], "{lamc}");
+    let lamb = "module main\n\nimport std/array\n\npub fn f(xs: Array<number>, i: int) -> number {\n  let ys = array.map(xs, fn(x) {\n    match x > 0 {\n      true => i,\n      false => 2,\n    }\n  })\n  mut ys.push(0.5)\n  return ys[0]\n}\n";
+    assert_eq!(diags(lamb), vec![], "{lamb}");
+}
+
+/// Record 260, probe `sblk`: a block arm does not stop a `match` of string
+/// literals widening to `string`.
+#[test]
+fn a_block_arm_ending_in_a_string_literal_widens_at_a_let() {
+    let src = "module main\n\npub fn f(c: bool) -> string {\n  let qq = match c {\n    true => {\n      print(\"x\")\n      \"a\"\n    },\n    false => \"b\",\n  }\n  mut qq = \"c\"\n  return qq\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+    assert_eq!(binding_ty(src, "qq"), Ty::Prim(Primitive::String));
+}
+
+/// Record 260's controls: a declared `int` in every arm keeps it, a generic
+/// call keeps D92's binding, and a `const` keeps its arms.
+#[test]
+fn g757_controls_keep_int() {
+    let v1 = "module main\n\nfn pair<T>(a: T, b: T) -> T {\n  return a\n}\n\npub fn f(i: int) -> number {\n  let j = pair(i, 2)\n  mut j = 0.5\n  return j\n}\n";
+    let d = diags(v1);
+    assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0204"], "{d:?}");
+    let same = "module main\n\npub fn f(c: bool, i: int) -> number {\n  let j = match c {\n    true => i,\n    false => i,\n  }\n  mut j = 0.5\n  return j\n}\n";
+    let d = diags(same);
+    assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0204"], "{d:?}");
+    let block = "module main\n\npub fn f(c: bool, i: int) -> number {\n  let j = match c {\n    true => {\n      print(\"x\")\n      i\n    },\n    false => i,\n  }\n  mut j = 0.5\n  return j\n}\n";
+    let d = diags(block);
+    assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0204"], "{d:?}");
+    let cst = "module main\n\nconst F = true\nconst I: int = 4\nconst CA = match F {\n  true => 1,\n  false => 2,\n}\nconst CB = match F {\n  true => I,\n  false => 2,\n}\n\npub fn f() -> number {\n  return CA + CB\n}\n";
+    assert_eq!(binding_ty(cst, "CA"), INT);
+    assert_eq!(binding_ty(cst, "CB"), INT);
+}
+
+/// Record 260: the widened `string` of a block-arm `match` is judged as the
+/// block-free form is, so a literal-only `match` on it with no `else` is
+/// E0218 (D9).
+#[test]
+fn a_widened_block_arm_match_is_judged_like_the_block_free_form() {
+    let src = "module main\n\npub fn f(c: bool) -> number {\n  let q = match c {\n    true => {\n      print(\"x\")\n      \"a\"\n    },\n    false => \"b\",\n  }\n  return match q {\n    \"a\" => 1,\n    \"b\" => 2,\n  }\n}\n";
+    let d = diags(src);
+    assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0218"], "{d:?}");
+}

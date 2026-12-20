@@ -1795,10 +1795,13 @@ pub fn const_binding_ty(value: &Expr, initializer: Ty, tm: &TypeMap) -> Ty {
         Expr::Number { .. } | Expr::Unary { .. } => produces_fresh_literal(e),
         _ => false,
     };
+    // A block arm is read through its tail (G757, record 260), so a
+    // `const` whose arms are all written literals keeps them either way.
     let keeps_literal = match value {
-        Expr::Match { arms, .. } => arms
-            .iter()
-            .all(|a| matches!(&a.body, MatchArmBody::Expr(e) if scalar(e))),
+        Expr::Match { arms, .. } => arms.iter().all(|a| match &a.body {
+            MatchArmBody::Expr(e) => scalar(e),
+            MatchArmBody::Block(b) => matches!(b.stmts.last(), Some(Stmt::Expr(e)) if scalar(e)),
+        }),
         e => scalar(e),
     };
     let ty = if keeps_literal {
@@ -12734,8 +12737,28 @@ impl Assigner<'_> {
     /// `int` reached through a declared name keeps its type, so `{ n: I, }`
     /// with `I: int` stays `{ n: int }`. A bare literal or call at the top is
     /// left to the rules that read those (`let i = 0`, G658).
+    ///
+    /// At the top of an unannotated `let` or a lambda's inferred return, a
+    /// `match` is read through each arm its value ends in, a block arm
+    /// through its tail, and each arm is widened as it would be alone at that
+    /// site before the arms join (G757, record 260): `match c { true => i,
+    /// false => 2, }` with `i: int` is a `number`, as `[i, 2]` is an
+    /// `Array<number>`. A `const` does not come here; it keeps its arms.
     fn widen_int_literals(&self, value: &Expr, ty: Ty) -> Ty {
+        if let Expr::Match { arms, .. } = value {
+            let widened: Vec<Ty> = arms.iter().filter_map(arm_value).map(|e| self.widen_arm_alone(e)).collect();
+            return merge_int_widening(&ty, &widened);
+        }
         widen_int_literals_in(value, ty, self.tm, true)
+    }
+
+    /// The type `e`, an arm of a `match` at the top of an inferred binding,
+    /// would have alone at that binding (G757): a written literal widens, a
+    /// literal-bound call widens (G658), a declared `int` stays.
+    fn widen_arm_alone(&self, e: &Expr) -> Ty {
+        let t = self.widen_fresh_literals(e, self.tm.get(e.span()).clone());
+        let t = self.widen_written_literal_call(e, t);
+        self.widen_int_literals(e, t)
     }
 
     /// Whether a parameter type mentions one of the call's type parameters
@@ -15895,6 +15918,18 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
     }
 }
 
+/// The value an arm of a `match` ends in: its expression, or a block arm's
+/// tail. `None` for a block with no tail value.
+fn arm_value(arm: &glyph_ast::MatchArm) -> Option<&Expr> {
+    match &arm.body {
+        MatchArmBody::Expr(e) => Some(e),
+        MatchArmBody::Block(b) => match b.stmts.last() {
+            Some(Stmt::Expr(e)) => Some(e),
+            _ => None,
+        },
+    }
+}
+
 /// `recorded`, the joined type of a literal's elements or a `match`'s arms,
 /// with each `int` read as `number` where any of the `widened` types has a
 /// `number` at that position, at any depth (D92: `int` joined with `number`
@@ -16014,9 +16049,14 @@ fn produces_fresh_literal(e: &Expr) -> bool {
                     ArrayElem::Spread(_) => false,
                 })
         }
+        // A block arm is read through its tail, and one with no tail value
+        // hands back nothing to judge (G757, record 260).
         Expr::Match { arms, .. } => arms.iter().all(|a| match &a.body {
             MatchArmBody::Expr(e) => produces_fresh_literal(e),
-            MatchArmBody::Block(_) => false,
+            MatchArmBody::Block(b) => match b.stmts.last() {
+                Some(Stmt::Expr(e)) => produces_fresh_literal(e),
+                _ => true,
+            },
         }),
         _ => false,
     }

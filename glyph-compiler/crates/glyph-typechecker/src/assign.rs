@@ -4177,7 +4177,7 @@ impl Assigner<'_> {
                             false => Ty::Unknown,
                         }
                     }
-                    _ => self.bigint_operator(*op, left, right, *span),
+                    _ => self.operator_result(*op, left, right, *span),
                 };
                 self.tm.insert(*span, ty);
             }
@@ -10244,6 +10244,23 @@ impl Assigner<'_> {
             ),
             span,
         });
+    }
+
+    /// G723, G382 (record 259, section 2.2): the type of an arithmetic,
+    /// bitwise or shift operator's result. `+` with a string operand is a
+    /// `string`, whatever the other operand is, as JavaScript and `tsc` have
+    /// it; D54 judges the other operand. A `bigint` operand is D38's
+    /// (`bigint_operator`), which also reports E0258.
+    fn operator_result(&mut self, op: glyph_ast::BinOp, left: &Expr, right: &Expr, span: Span) -> Ty {
+        let bigint = self.bigint_operator(op, left, right, span);
+        if !bigint.is_unknown() {
+            return bigint;
+        }
+        let is_str = |me: &Self, x: &Expr| me.is_string_operand(&me.read_through_bound(me.tm.get(x.span())));
+        if op == glyph_ast::BinOp::Add && (is_str(self, left) || is_str(self, right)) {
+            return Ty::Prim(Primitive::String);
+        }
+        Ty::Unknown
     }
 
     /// D38, G500: an arithmetic, bitwise or shift operator with a `bigint`

@@ -82,15 +82,14 @@ impl Assigner<'_> {
                     }
                 }
             }
-            // A `+` chain is judged whole (record 139, B1). A `+` result is
-            // `Unknown` until G382 types it, so judging only the two operands
-            // of each node let `"Hello " + name + ", " + u` through: `u`'s
-            // partner is the untyped `"Hello " + name + ", "`. The chain is
-            // flattened left to right (parentheses leave no node), and when
-            // any operand is a known string every operand is judged; an
-            // `Unknown` one stays unjudged. Each enclosing `+` sees the same
-            // operands again, so an operand already refused is not refused
-            // twice.
+            // A `+` chain is judged whole (record 139, B1): it is flattened
+            // left to right (parentheses leave no node), and when any operand
+            // is a known string every operand is judged; an `Unknown` one
+            // stays unjudged. The chain rule predates typed `+` results
+            // (G382, record 259) and still gives the same verdict: in
+            // `"Hello " + name + ", " + u`, `u`'s partner is a `string` now.
+            // Each enclosing `+` sees the same operands again, so an operand
+            // already refused is not refused twice.
             Expr::Binary { op: BinOp::Add, .. } => {
                 let mut operands = Vec::new();
                 flatten_plus(e, &mut operands);
@@ -290,6 +289,14 @@ impl Assigner<'_> {
     }
 
     /// Whether `ty` is a string, a number, a bigint or a bool, through aliases.
+    /// Whether `ty` is a string for an operator (record 259, section 2.1):
+    /// a `string`, a string-literal set, or a second name or `where`
+    /// refinement of one. A type parameter is read through its bound by the
+    /// caller.
+    pub(super) fn is_string_operand(&self, ty: &Ty) -> bool {
+        self.scalar_of(ty) == Some(Scalar::String)
+    }
+
     fn scalar_of(&self, ty: &Ty) -> Option<Scalar> {
         if !matches!(self.text_form(ty), TextForm::TextLike) {
             return None;

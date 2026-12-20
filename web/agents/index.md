@@ -133,9 +133,9 @@ EXACT         table::looks_like_int  importable_from_scope: true
 EXACT         sql::is_digit          importable_from_scope: false
 EXACT         table::is_digits       importable_from_scope: true
 EXACT         std/fs::exists         importable_from_scope: true
-UNDETERMINED  std/nullable::is_null  importable_from_scope: true
-... 10 more
-totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}
+ASSIGNABLE    std/nullable::is_null  importable_from_scope: true
+... 9 more
+totals: {"ASSIGNABLE": 1, "EXACT": 13, "UNDETERMINED": 0}
 ```
 
 ### [Which callers are affected?](https://glyphlang.io/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does)

@@ -572,12 +572,6 @@
         "tr": "names.filter(async (n) => await isActive(n)) 保留了每个名字，因为 Promise 是真值。tsc --strict 接受它，Glyph 拒绝 async 谓词。"
       }
     },
-    "gap-g382-string-plus-number": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
-        "tr": "对字符串做 <code>input + 1</code> 并作为数字返回，只有 <code>tsc</code> 步骤能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具会漏掉它。"
-      }
-    },
     "invalid-date": {
       "page_title": {
         "en": "An invalid date",

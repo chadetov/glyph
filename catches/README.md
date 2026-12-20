@@ -13,9 +13,9 @@ compiler stopped doing.
 
 There are 54 cases. By pillar, 45 are evidence for verifiability, 4 for
 greppability and 5 for abstraction. None is evidence for diff stability, and the
-check prints that zero rather than leaving it off. By kind, 38 are refused, 3
-warned, 10 checked at the boundary, 2 stopped at run time, and 1 is a gap Glyph
-does not catch yet. The check prints these counts on every run.
+check prints that zero rather than leaving it off. By kind, 39 are refused, 3
+warned, 10 checked at the boundary and 2 stopped at run time; none is a gap
+Glyph does not catch yet. The check prints these counts on every run.
 
 A case that stops being demonstrable gets deleted, not softened. Six have been.
 An `await` in a synchronous function looked like a good case until it turned
@@ -241,12 +241,8 @@ guard claiming `User` after checking one field. `median-with-a-fractional-index`
 and `one-step-past-the-end` carry a `ts_ok.ts`, because
 `noUncheckedIndexedAccess` fires on the corrected index too.
 
-What Glyph does not catch yet. Each is a `gap` case, and each fails the check
-the day its gap closes:
-
-| Gap | Case | What Glyph accepts | Fully configured TypeScript |
-|---|---|---|---|
-| G382 | `gap-g382-string-plus-number` | `input + 1` on a string returned as a number, refused only by the `tsc` pass (`TS2322`) | lint `restrict-plus-operands` |
+What Glyph does not catch yet has no case today. A `gap` case fails the check
+the day its gap closes, which is how each of the ones below left this list.
 
 `null-in-optional-field` was the G391 gap case until 0.1.152 closed it. It is
 a `boundary` case now and off the page: `json.parse<Opts>` of
@@ -325,8 +321,13 @@ than kept as a second refused copy: `data.usr.name` on `json.parse(text)`'s
 `unknown` is `E0265` from Glyph's own checker now, and `typo-nobody-sees`
 carries that code. The summary the two gap cases shared also named
 `users.find(...).name`, which Glyph's checker refuses with `E0242`
-(`find-method-without-option`), and `input + 1` on a string, which is still a
-gap: `gap-g382-string-plus-number`, whose arithmetic typing is G723's.
+(`find-method-without-option`), and `input + 1` on a string, which was the
+G382 gap case below.
+
+`string-plus-number` was the G382 gap case until 0.1.233 closed it. It is a
+`refused` case now, with `E0204`: `return input + 1` on a string is a `string`
+to Glyph's own checker, refused against the declared `number`, where the
+TypeScript prints `51` for `"5"`.
 
 ## Adding one
 

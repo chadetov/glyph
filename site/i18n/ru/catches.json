@@ -572,12 +572,6 @@
         "tr": "names.filter(async (n) => await isActive(n)) оставляет все имена, потому что Promise истинен. tsc --strict это принимает, а Glyph отклоняет async-предикат."
       }
     },
-    "gap-g382-string-plus-number": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
-        "tr": "<code>input + 1</code> над строкой, возвращённое как число, ловит только шаг <code>tsc</code>, а не собственный чекер Glyph, поэтому редактор и инструменты агентов его пропускают."
-      }
-    },
     "invalid-date": {
       "page_title": {
         "en": "An invalid date",

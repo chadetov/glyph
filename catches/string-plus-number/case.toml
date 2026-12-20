@@ -1,0 +1,6 @@
+code = "E0204"
+pillar = "verifiability"
+title = "A string plus a number, typed as a number"
+kind = "refused"
+ts_output = "51"
+fullconfig = "lint:restrict-plus-operands"

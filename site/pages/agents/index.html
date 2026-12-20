@@ -184,8 +184,9 @@ uncovered: ["table::build", "main::load_table", "main::load_tables",
             <code>glyph_signatures</code> searches by type, not by meaning. Asking for
             <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the
             names still matter: <code>sql::is_digit</code> tests one character and
-            <code>table::is_digits</code> a whole string. Methods of <code>string</code>,
-            <code>Array</code> and <code>number</code> are not searched.
+            <code>table::is_digits</code> a whole string. Built-in methods are searched too, named
+            like <code>string#trim</code>; the one string method of this shape, <code>isWellFormed</code>,
+            is left out because the <code>es2022</code> library a build compiles against doesn't have it.
           </p>
           <div class="code">
             <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>

@@ -177,7 +177,7 @@ something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it me
       <div class="code term">
         <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
 <pre>{
-  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "totals": { "EXACT": 20, "ASSIGNABLE": 3, "UNDETERMINED": 0 },
   "truncated": true,
   "matches": [
     { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
@@ -198,8 +198,9 @@ something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it me
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">the three tiers, and what is not searched</span></summary><div class="body">
         <p>
           It searches every top-level <code>fn</code> in the project, <code>pub</code> or not,
-          every <code>const</code> declared with a function type, and every stdlib function whose
-          signature the checker holds in full. There is no score. <code>EXACT</code> is the same
+          every <code>const</code> declared with a function type, every stdlib function whose
+          signature the checker holds in full, and the typed methods of <code>string</code>,
+          <code>Array</code>, <code>number</code>, <code>bool</code> and <code>bigint</code>. There is no score. <code>EXACT</code> is the same
           type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types
           type-checks under the checker's own call rules and the result fits the query's return;
           a generic candidate lands here with the binding it got, such as
@@ -209,13 +210,19 @@ something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it me
           its input is not the one you were looking for.
         </p>
         <p>
-          The answer counts what it didn't compare under <code>not_searched</code>: the methods of
-          <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local
-          lambdas, stdlib exports with no full signature, and any file that doesn't parse, by
-          name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A
-          function value's parameters aren't compared yet, so a query with a callback parameter
-          lists every stdlib function over an array, and a bound on a type parameter isn't checked
-          where a call instantiates it.
+          A method is listed as <code>string#trim</code>, with the call it stands for
+          (<code>a0.trim()</code>), and matched receiver first: the query's first parameter is the
+          receiver. The <code>#</code> keeps it apart from <code>std/string::trim</code>, a separate
+          function listed beside it. An <code>Array</code> method is never <code>EXACT</code>, since it
+          is generic in the element. Methods that change their receiver, can return nothing, are
+          deprecated, or are newer than the <code>es2022</code> library a Glyph build compiles against
+          (<code>toSorted</code>, <code>isWellFormed</code>) are left out and counted under
+          <code>excluded</code>, because the compiler or <code>tsc</code> would refuse the call.
+        </p>
+        <p>
+          The answer counts what it didn't compare under <code>not_searched</code>: methods with no
+          single typed signature or a callback among their parameters, npm values, local lambdas,
+          stdlib exports with no full signature, and any file that doesn't parse, by name.
         </p>
       </div></details>
 
@@ -309,7 +316,7 @@ something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it me
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Where it stops</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">No tool here writes: no rename, no applied edit.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> does not compare methods that take a callback (<code>map</code>, <code>filter</code>) or have several overloads (<code>split</code>); it counts them under <code>not_searched</code>.</span><span class="chip gap">G765</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The write side is <code>glyph fix</code>, and it repairs three things</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
                 <p>The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.</p>

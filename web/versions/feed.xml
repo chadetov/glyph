@@ -8,6 +8,13 @@
   <updated>2026-12-20T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.234 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.234/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.234</id>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>Glyph 0.1.234 decides impact where a function is passed as a value, lists built-in methods in signature search, and refuses stdlib objects as strings.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.233 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.233/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.233</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.205</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.205 prints glyph run stack traces at the .glyph file and line, and writes source maps whose sources path resolves in Node, Vite and debuggers.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.204</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.204/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.204</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.204 writes a build output file only when its bytes change, so a save rewrites one module, not every file, and Vite stops forcing full reloads.</summary>
   </entry>
 </feed>

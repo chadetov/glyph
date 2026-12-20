@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Ajanlar ve araç geliştiriciler için","item":"https://glyphlang.io/tr/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/agents/#article","headline":"Ajanlar ve araç geliştiriciler için","description":"Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.","url":"https://glyphlang.io/tr/agents/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Ajanlar ve araç geliştiriciler için","item":"https://glyphlang.io/tr/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/agents/#article","headline":"Ajanlar ve araç geliştiriciler için","description":"Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.","url":"https://glyphlang.io/tr/agents/","inLanguage":"tr","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Ana menü">
         <div class="nav-brand">
           <a href="/tr/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Sürüm notları">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="Sürüm notları">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/agents/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -568,7 +567,7 @@ uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_t
         <li>
           <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#is-there-already-a-function-for-this">İhtiyacım olanı yapan bir fonksiyon zaten var mı?</a></h3>
           <p class="fq-a">
-            <code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. <code>string</code>, <code>Array</code> ve <code>number</code> metotları aranmaz.
+            <code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. Yerleşik metotlar da aranır ve <code>string#trim</code> gibi adlandırılır. Bu biçimdeki tek string metodu olan <code>isWellFormed</code> dışarıda kalır, çünkü bir build'in derlendiği <code>es2022</code> kütüphanesinde yoktur.
           </p>
           <div class="code">
             <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
@@ -576,9 +575,9 @@ uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_t
 EXACT         sql::is_digit          importable_from_scope: false
 EXACT         table::is_digits       importable_from_scope: true
 EXACT         std/fs::exists         importable_from_scope: true
-UNDETERMINED  std/nullable::is_null  importable_from_scope: true
-<span class="cm">... 10 more</span>
-totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+ASSIGNABLE    std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 9 more</span>
+totals: {"ASSIGNABLE": 1, "EXACT": 13, "UNDETERMINED": 0}</pre>
           </div>
         </li>
         <li>

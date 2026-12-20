@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird?","item":"https://glyphlang.io/de/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/impact/#article","headline":"Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird?","description":"glyph_impact nimmt die Deklaration, die du ändern willst, und die Änderung und antwortet für jede Stelle mit einem Urteil und einer Begründung, bevor du die Datei anfasst.","url":"https://glyphlang.io/de/answers/impact/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird?","item":"https://glyphlang.io/de/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/impact/#article","headline":"Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird?","description":"glyph_impact nimmt die Deklaration, die du ändern willst, und die Änderung und antwortet für jede Stelle mit einem Urteil und einer Begründung, bevor du die Datei anfasst.","url":"https://glyphlang.io/de/answers/impact/","inLanguage":"de","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="nav-brand">
           <a href="/de/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.233</a>
+          <a href="/versions/" class="nav-version" title="Release Notes">v0.1.234</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -420,7 +420,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/answers/impact/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -542,24 +541,27 @@
     },
     {
       <span class="pk">"entity"</span>: <span class="s">"reader::sizer"</span>,
-      <span class="pk">"verdict"</span>: <span class="s">"NOT_INDEXED"</span>,
-      <span class="pk">"diagnostic"</span>: <span class="k">null</span>,
-      <span class="pk">"because"</span>: <span class="s">"this site reads the name rather than
-        applying it, so no argument is paired with a
-        parameter here. The checker compares a function
-        value's parameter types against the type its use
-        context expects (G491), but impact does not decide
-        this site: it does not follow the value to the slot
-        it lands in"</span>
+      <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>,
+      <span class="pk">"diagnostic"</span>: <span class="s">"E0204"</span>,
+      <span class="pk">"because"</span>: <span class="s">"the checker compared this value against
+        `fn(string) -&gt; number` (const_annotation), and every
+        parameter position the slot passes is a pairing the
+        relation reads in full, so a replacement parameter
+        type the slot's argument does not satisfy is refused
+        here. The positions are in `parameters`"</span>,
+      <span class="pk">"slot"</span>: { <span class="pk">"type"</span>: <span class="s">"fn(string) -&gt; number"</span>, <span class="pk">"kind"</span>: <span class="s">"const_annotation"</span>, <span class="c">...</span> },
+      <span class="pk">"parameters"</span>: [
+        { <span class="pk">"index"</span>: <span class="n">1</span>, <span class="pk">"slot_passes"</span>: <span class="s">"string"</span>, <span class="pk">"parameter"</span>: <span class="s">"s: string"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="c">...</span> }
+      ]
     }
   ]
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Dieselbe Änderung, drei Stellen, drei Urteile, und das <code>because</code> bei jedem ist der Satz, den der Compiler erzeugt.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Dieselbe Änderung, drei Stellen, und das <code>because</code> bei jeder ist der Satz, den der Compiler erzeugt. Die zwei fehlschlagenden Stellen nennen verschiedene Codes: Ein Aufrufargument ist E0211, ein Wert unter einer <code>fn</code>-Annotation ist E0204.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">der Compiler-Test, dem das entspricht</span></summary><div class="body">
           <p>
-            Das entspricht dem eigenen Test des Compilers für diese Änderung (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): Der Test macht die Änderung danach und prüft, dass E0211 genau dort landet, wo <code>WILL_FAIL</code> es angekündigt hat, und dass der Compiler an der <code>UNDETERMINED</code>-Stelle still bleibt. Der als <code>NOT_INDEXED</code> markierte Wertzugriff bekommt seit 0.1.185 E0204 vom Checker, der einen Funktionswert mit dem Typ vergleicht, unter dem er gespeichert wird; impact verfolgt den Wert noch nicht bis dorthin.
+            Das entspricht dem eigenen Test des Compilers für diese Änderung (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): Der Test macht die Änderung danach und prüft, dass E0211 genau dort landet, wo <code>WILL_FAIL</code> es angekündigt hat, und dass der Compiler an der <code>UNDETERMINED</code>-Stelle still bleibt. Der Wertzugriff wird an der Stelle entschieden, an der der Checker ihn verglichen hat, hier an der <code>const</code>-Annotation. Dort bringt die Änderung E0204. Ein Wertzugriff, den der Checker mit nichts verglichen hat (<code>let e = label</code>, <code>Some(label)</code>, <code>xs.map(label)</code>), ist <code>UNDETERMINED</code> und nennt den Grund in <code>slot_absent</code>. Bei <code>change_arity</code> schickst du <code>arity</code> mit der Zahl der Parameter nach der Änderung. Ein zusätzlicher Parameter über das hinaus, was die Stelle übergibt, wird dort abgelehnt. Ein entfernter Parameter ist <code>ABSORBS</code>.
           </p>
         </div></details>
       </figure>
@@ -776,7 +778,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen: Ein Argument, für das der Checker keinen Typ hat, oder eine Record-Zuordnung mit einem Feld, das keine Regel liest, ist <code>UNDETERMINED</code> (er hat nachgesehen und konnte nicht entscheiden); eine Funktion, die als Wert gelesen statt aufgerufen wird, ist <code>NOT_INDEXED</code> (die Frage ließ sich dort nie stellen).</p>
+                <p><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen: Ein Argument, für das der Checker keinen Typ hat, oder eine Record-Zuordnung mit einem Feld, das keine Regel liest, ist <code>UNDETERMINED</code> (er hat nachgesehen und konnte nicht entscheiden); ein Element einer Komponente ohne Parameter unter <code>change_arity</code> ist <code>NOT_INDEXED</code>, weil das, was es bekommt, vom Props-Record abhängt, den die Änderung hinzufügt und nicht benennt (die Frage ließ sich dort nie stellen).</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> sieht keinen Aufruf über eine Funktion, die in einem Record-Feld gespeichert ist, über einen Parameter mit Funktionstyp oder eine Interface-Methode, und keinen Callback aus npm-Code. Jede Suche nennt diese unter <code>not_indexed</code>, und ein Aufrufer, der nur so erreicht wird, fehlt in der Liste.</span></span></li>
@@ -785,7 +787,7 @@ gate is what reports it (G547)."</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.233 geprüft. Zuletzt geändert: <time datetime="2026-12-17">17. Dez. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.234 geprüft. Zuletzt geändert: <time datetime="2026-12-20">20. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/binary/">
           <span class="dir">&larr; Zurück</span>

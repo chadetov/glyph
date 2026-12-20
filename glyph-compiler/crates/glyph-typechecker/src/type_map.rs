@@ -65,6 +65,11 @@ pub struct TypeMap {
     /// literal inside an object or array literal (D31, records 255 and 256),
     /// which the `const` rule applies from a finished map.
     literal_bound_calls: std::collections::HashSet<(u32, u32)>,
+    /// The `int` expressions that are written without being literal syntax
+    /// (D31, records 259 and 260): a name for an unannotated `const` holding
+    /// a written value (G758), and an operator whose operands are all
+    /// written (G723). They widen wherever a written integer literal does.
+    written_ints: std::collections::HashSet<(u32, u32)>,
 }
 
 impl TypeMap {
@@ -132,6 +137,16 @@ impl TypeMap {
     /// Record that the call at `span` took a literal from a written one.
     pub fn insert_literal_bound_call(&mut self, span: Span) {
         self.literal_bound_calls.insert((span.start, span.end));
+    }
+
+    /// Record that the `int` expression at `span` is written (G758, G723).
+    pub fn insert_written_int(&mut self, span: Span) {
+        self.written_ints.insert((span.start, span.end));
+    }
+
+    /// Whether the `int` expression at `span` is written (G758, G723).
+    pub fn is_written_int(&self, span: Span) -> bool {
+        self.written_ints.contains(&(span.start, span.end))
     }
 
     /// Whether the call at `span` took a literal from a written one.

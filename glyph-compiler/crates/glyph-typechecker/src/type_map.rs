@@ -70,6 +70,11 @@ pub struct TypeMap {
     /// a written value (G758), and an operator whose operands are all
     /// written (G723). They widen wherever a written integer literal does.
     written_ints: HashMap<(u32, u32), Written>,
+    /// G755 (record 259, section 4): what a `match`'s arms or an array
+    /// literal's elements join to field by field, each row widened as it
+    /// would be alone at an inferred binding, where their own types do not
+    /// agree. Read only by the widening of an unannotated binding.
+    row_joins: HashMap<(u32, u32), Ty>,
 }
 
 /// How a written value was written (D31, records 259 and 260): as literals
@@ -167,6 +172,18 @@ impl TypeMap {
     /// Whether the `int` expression at `span` is written (G758, G723).
     pub fn is_written_int(&self, span: Span) -> bool {
         self.written_ints.contains_key(&(span.start, span.end))
+    }
+
+    /// Record the field-by-field join of the rows of the `match` or array
+    /// literal at `span` (G755).
+    pub fn insert_row_join(&mut self, span: Span, ty: Ty) {
+        self.row_joins.insert((span.start, span.end), ty);
+    }
+
+    /// The field-by-field join of the rows of the `match` or array literal at
+    /// `span`, when its rows disagree and join that way (G755).
+    pub fn row_join(&self, span: Span) -> Option<&Ty> {
+        self.row_joins.get(&(span.start, span.end))
     }
 
     /// How the written `int` expression at `span` was written, if it is one.

@@ -48,7 +48,7 @@ use crate::ty::{
     RecordField, SymbolRef, Ty, UnionRef, UnionVariant,
 };
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
-use crate::type_map::{IdentPattern, TypeMap, Written};
+use crate::type_map::{FnSlotKind, FnValueSlot, IdentPattern, TypeMap, Written};
 use crate::{
     MutPlaceOrigin, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
     PropsRefusal, TypeError,
@@ -456,6 +456,10 @@ pub fn assign_types_with_relations(
             assigner.report_unhandled_null_chains();
             let sql = std::mem::take(&mut *assigner.sql_refusals.borrow_mut());
             assigner.errors.extend(sql);
+            let slots = std::mem::take(&mut *assigner.fn_value_slots.borrow_mut());
+            for (span, slot) in slots {
+                assigner.tm.record_fn_value_slot(span, slot);
+            }
         }
     }
     // D25: a second pass over the completed `TypeMap`. `owned` single-
@@ -1550,6 +1554,17 @@ struct Assigner<'a> {
     /// E0239s found by `value_refusal`, which reads `&self`; moved into
     /// `errors` after each declaration's walk.
     sql_refusals: RefCell<Vec<TypeError>>,
+    /// G531: the kind of slot and the code of the position whose value is
+    /// about to be compared, set by the `let`, `const`, `return`, `mut`,
+    /// argument and attribute sites and narrowed to a field or an element by
+    /// the walk into a written literal. `None` everywhere else.
+    fn_slot_context: RefCell<Option<(FnSlotKind, &'static str)>>,
+    /// The value expression `value_refusal_by_type` is comparing, with its
+    /// pair as the relation reads it, while the relation runs on it.
+    fn_slot_target: RefCell<Option<FnSlotTarget>>,
+    /// The function values compared where `fn_mismatch` ran, moved into the
+    /// type map after each declaration's walk (`TypeMap::fn_value_slots`).
+    fn_value_slots: RefCell<Vec<(Span, FnValueSlot)>>,
     /// Which bindings a `mut` reassigns anywhere in the module, computed on
     /// the first `is` arm that asks (record 134, B1).
     reassigned: OnceCell<crate::reassign::Reassigned>,
@@ -1701,6 +1716,9 @@ impl<'a> Assigner<'a> {
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
             sql_refusals: RefCell::new(Vec::new()),
+            fn_slot_context: RefCell::new(None),
+            fn_slot_target: RefCell::new(None),
+            fn_value_slots: RefCell::new(Vec::new()),
             reassigned: OnceCell::new(),
             narrowed_consts: HashMap::new(),
             lambda_contexts: HashMap::new(),
@@ -2257,7 +2275,10 @@ impl Assigner<'_> {
                         &c.value,
                         sql_query::SqlSink::Binding { name: c.name.to_string() },
                     );
-                    for mut r in self.declared_value_refusals(&c.value, &expected, false) {
+                    let fn_slot = self.enter_fn_slot(FnSlotKind::ConstAnnotation, "E0204");
+                    let refusals = self.declared_value_refusals(&c.value, &expected, false);
+                    self.leave_fn_slot(fn_slot);
+                    for mut r in refusals {
                         self.spell_declared(&mut r, Some(te));
                         let accepted = self.accepted_values(&r.expected);
                         self.errors.push(TypeError::TypeMismatch {
@@ -3074,7 +3095,10 @@ impl Assigner<'_> {
     fn judge_disjoint_returns(&mut self, body: &Block, shown: &str, ret: &Ty) {
         let (values, _) = lambda_returned_exprs(body);
         for v in values {
-            for r in self.declared_value_refusals(v, ret, false) {
+            let fn_slot = self.enter_fn_slot(FnSlotKind::Return, "E0204");
+            let refusals = self.declared_value_refusals(v, ret, false);
+            self.leave_fn_slot(fn_slot);
+            for r in refusals {
                 let accepted = self.accepted_values(&r.expected);
                 self.errors.push(TypeError::TypeMismatch {
                     expected: ty_display(&r.expected),
@@ -3311,7 +3335,10 @@ impl Assigner<'_> {
                             sql_query::SqlSink::Binding { name: name.to_string() },
                         );
                     }
-                    for mut r in self.declared_value_refusals(&l.value, &ty, false) {
+                    let fn_slot = self.enter_fn_slot(FnSlotKind::LetAnnotation, "E0204");
+                    let refusals = self.declared_value_refusals(&l.value, &ty, false);
+                    self.leave_fn_slot(fn_slot);
+                    for mut r in refusals {
                         self.spell_declared(&mut r, l.ty.as_ref());
                         let accepted = self.accepted_values(&r.expected);
                         self.errors.push(TypeError::TypeMismatch {
@@ -3578,7 +3605,10 @@ impl Assigner<'_> {
     /// literal's keys to the place, as it does at a `let`.
     fn judge_mut_value(&mut self, target: &Expr, value: &Expr, place_ty: &Ty, origin: MutPlaceOrigin) {
         let shown = self.named_params(place_ty);
-        for r in self.declared_value_refusals(value, place_ty, false) {
+        let fn_slot = self.enter_fn_slot(FnSlotKind::Assignment, "E0204");
+        let refusals = self.declared_value_refusals(value, place_ty, false);
+        self.leave_fn_slot(fn_slot);
+        for r in refusals {
             let place = (r.expected == shown).then(|| {
                 Box::new(crate::MutPlace {
                     place: crate::pending::expr_source(target),
@@ -4701,7 +4731,10 @@ impl Assigner<'_> {
                             continue;
                         }
                         let kind_help = self.fn_kind_help(callee, args, a, &found, &expected);
-                        for mut r in self.declared_value_refusals(a, &expected, false) {
+                        let fn_slot = self.enter_fn_slot(FnSlotKind::Argument, "E0211");
+                        let refusals = self.declared_value_refusals(a, &expected, false);
+                        self.leave_fn_slot(fn_slot);
+                        for mut r in refusals {
                             if kind_help.is_some() {
                                 param_names_into(&p.ty, &mut refused_params);
                             }
@@ -5448,7 +5481,12 @@ impl Assigner<'_> {
             // literal it spells is the one-literal union a written string
             // types as anywhere else.
             let refusal = match written {
-                Some(value) => self.value_refusal(value, &found, &field.ty),
+                Some(value) => {
+                    let fn_slot = self.enter_fn_slot(FnSlotKind::Attribute, "E0211");
+                    let refusal = self.value_refusal(value, &found, &field.ty);
+                    self.leave_fn_slot(fn_slot);
+                    refusal
+                }
                 None => self.assign_incompatible(&found, &field.ty).then(|| {
                     let display = self.found_display(&found, &field.ty);
                     self.refusal(&field.ty, display, attr_span)
@@ -7342,7 +7380,10 @@ impl Assigner<'_> {
         // callable a returned pending value is E0238 and is not compared.
         let is_async = self.return_stack.last().is_some_and(|er| er.is_async);
         self.note_sql_slot(value, sql_query::SqlSink::Return);
-        for mut r in self.declared_value_refusals(value, &expected, is_async) {
+        let fn_slot = self.enter_fn_slot(FnSlotKind::Return, "E0204");
+        let refusals = self.declared_value_refusals(value, &expected, is_async);
+        self.leave_fn_slot(fn_slot);
+        for mut r in refusals {
             self.spell_declared(&mut r, written.as_ref());
             let accepted = self.accepted_values(&r.expected);
             self.errors.push(TypeError::TypeMismatch {
@@ -11310,7 +11351,24 @@ impl Assigner<'_> {
         if let Some(inner) = self.written_literal_refusal(value, expected) {
             return Some(inner);
         }
-        if self.assign_incompatible(found, expected) {
+        // G531: when this position records a slot and the pair is two
+        // function types, the function rule writes the value's slot if
+        // `fn_mismatch` runs on this pair.
+        let target = self.fn_slot_context.borrow().and_then(|(kind, code)| {
+            let f = self.expand_transparent(found);
+            let e = self.expand_transparent(expected);
+            matches!((&f, &e), (Ty::Fn { .. }, Ty::Fn { .. })).then(|| FnSlotTarget {
+                span: value.span(),
+                found: f,
+                expected: e,
+                kind,
+                code,
+            })
+        });
+        let previous_target = self.fn_slot_target.replace(target);
+        let incompatible = self.assign_incompatible(found, expected);
+        *self.fn_slot_target.borrow_mut() = previous_target;
+        if incompatible {
             let shown_found = self.named_params(found);
             let mut r = self.refusal(
                 &self.named_params(expected),
@@ -12364,7 +12422,9 @@ impl Assigner<'_> {
                 let elem = args.first()?.clone();
                 elements.iter().find_map(|el| {
                     let ArrayElem::Expr(e) = el else { return None };
-                    self.value_refusal(e, &self.tm.get(e.span()).clone(), &elem)
+                    self.in_nested_fn_slot(FnSlotKind::Element, || {
+                        self.value_refusal(e, &self.tm.get(e.span()).clone(), &elem)
+                    })
                 })
             }
             Expr::Object { fields, .. } => {
@@ -12377,7 +12437,9 @@ impl Assigner<'_> {
                         return None;
                     }
                     let declared = declared.iter().find(|d| d.name == *key)?;
-                    self.value_refusal(value, &self.tm.get(value.span()).clone(), &declared.ty)
+                    self.in_nested_fn_slot(FnSlotKind::Field, || {
+                        self.value_refusal(value, &self.tm.get(value.span()).clone(), &declared.ty)
+                    })
                 })
             }
             _ => None,
@@ -13776,9 +13838,52 @@ impl Assigner<'_> {
         // parameter contravariantly and by the return, each through this
         // whole relation (`fn_mismatch`).
         if matches!((&found, &expected), (Ty::Fn { .. }, Ty::Fn { .. })) {
-            return self.fn_mismatch(&found, &expected).is_some();
+            let refused = self.fn_mismatch(&found, &expected).is_some();
+            self.note_fn_value_slot(&found, &expected);
+            return refused;
         }
         definitely_incompatible(&found, &expected)
+    }
+
+    /// G531: record the slot of the value `value_refusal_by_type` is
+    /// comparing, when the pair `fn_mismatch` just ran on is that value's own
+    /// pair and not one the relation recursed into. Called from the function
+    /// rule and from nowhere else, so an entry exists exactly where
+    /// `fn_mismatch` compared the value.
+    fn note_fn_value_slot(&self, found: &Ty, expected: &Ty) {
+        let mut target = self.fn_slot_target.borrow_mut();
+        if target.as_ref().is_some_and(|t| t.found == *found && t.expected == *expected) {
+            let t = target.take().expect("checked above");
+            self.fn_value_slots.borrow_mut().push((
+                t.span,
+                FnValueSlot {
+                    ty: t.expected,
+                    kind: t.kind,
+                    code: t.code,
+                },
+            ));
+        }
+    }
+
+    /// Set the slot kind and code the next compared value stands in, and
+    /// return what was set before, for the caller to put back (G531).
+    fn enter_fn_slot(&self, kind: FnSlotKind, code: &'static str) -> Option<(FnSlotKind, &'static str)> {
+        self.fn_slot_context.replace(Some((kind, code)))
+    }
+
+    fn leave_fn_slot(&self, previous: Option<(FnSlotKind, &'static str)>) {
+        *self.fn_slot_context.borrow_mut() = previous;
+    }
+
+    /// Run `f` with the slot narrowed to `kind`, a field or an element of a
+    /// written literal, keeping the enclosing position's code: a field of a
+    /// literal passed as an argument is E0211, one under a `let` E0204.
+    fn in_nested_fn_slot<R>(&self, kind: FnSlotKind, f: impl FnOnce() -> R) -> R {
+        let previous = *self.fn_slot_context.borrow();
+        *self.fn_slot_context.borrow_mut() = previous.map(|(_, code)| (kind, code));
+        let out = f();
+        *self.fn_slot_context.borrow_mut() = previous;
+        out
     }
 
     /// The first reason the function type `found` is refused where the
@@ -15787,6 +15892,17 @@ fn stdlib_variant_payload(ty: &Ty, variant: &Ident) -> Option<Ty> {
         }),
         _ => None,
     }
+}
+
+/// The value `value_refusal_by_type` is comparing (G531): its span, its
+/// pair as the relation's function rule reads it, and the slot it stands in.
+#[derive(Debug, Clone)]
+struct FnSlotTarget {
+    span: Span,
+    found: Ty,
+    expected: Ty,
+    kind: FnSlotKind,
+    code: &'static str,
 }
 
 /// What a type is as a built-in receiver (G288, G561): the receiver and the
@@ -18353,6 +18469,52 @@ mod tests {
         assert!(errs.is_empty(), "errs: {errs:?}");
         let (tm, _ty_errs) = assign_types(&m, &resolved, &prelude);
         (m, resolved, tm)
+    }
+
+    /// G531: the checker writes a function value's slot where `fn_mismatch`
+    /// compared it, with the kind and the code a refusal there raises, and
+    /// writes nothing where it compared no function type: an inferred
+    /// binding, `unknown`, `Some(..)` (G763) and a built-in method's
+    /// callback (G764).
+    #[test]
+    fn a_function_value_slot_is_written_where_fn_mismatch_ran() {
+        let src = "fn width(n: number) -> number {\n  return n\n}\n\
+                   type Box = { f: fn(number) -> number, }\n\
+                   fn apply(f: fn(number) -> number) -> number {\n  return f(1)\n}\n\
+                   fn ret() -> fn(number) -> number {\n  return width\n}\n\
+                   const SIZER: fn(number) -> number = width\n\
+                   fn probe(xs: Array<number>) -> number {\n\
+                   \x20 let a: fn(number) -> number = width\n\
+                   \x20 let b = apply(width)\n\
+                   \x20 let c: Box = { f: width }\n\
+                   \x20 let d: Array<fn(number) -> number> = [width]\n\
+                   \x20 let e = width\n\
+                   \x20 let h: Option<fn(number) -> number> = Some(width)\n\
+                   \x20 let u: unknown = width\n\
+                   \x20 let m = xs.map(width)\n\
+                   \x20 mut a = width\n\
+                   \x20 return b\n\
+                   }\n";
+        let (_, _, tm) = type_map_of(src);
+        let mut got: Vec<(usize, &str, &str, String)> = tm
+            .fn_value_slots()
+            .map(|(span, slot)| {
+                let line = src[..span.start as usize].matches('\n').count() + 1;
+                (line, slot.kind.wire(), slot.code, crate::display_ty(&slot.ty))
+            })
+            .collect();
+        got.sort();
+        let want = [
+            (9, "return", "E0204", "fn(number) -> number"),
+            (11, "const_annotation", "E0204", "fn(number) -> number"),
+            (13, "let_annotation", "E0204", "fn(number) -> number"),
+            (14, "argument", "E0211", "fn(number) -> number"),
+            (15, "field", "E0204", "fn(number) -> number"),
+            (16, "element", "E0204", "fn(number) -> number"),
+            (21, "assignment", "E0204", "fn(number) -> number"),
+        ];
+        let got: Vec<(usize, &str, &str, &str)> = got.iter().map(|(l, k, c, t)| (*l, *k, *c, t.as_str())).collect();
+        assert_eq!(got, want);
     }
 
     /// Convenience: extract the first let statement's value expression from
@@ -25619,6 +25781,9 @@ component View(props: { s: Status }) -> Component {
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
             sql_refusals: RefCell::new(Vec::new()),
+            fn_slot_context: RefCell::new(None),
+            fn_slot_target: RefCell::new(None),
+            fn_value_slots: RefCell::new(Vec::new()),
             reassigned: OnceCell::new(),
             narrowed_consts: HashMap::new(),
             lambda_contexts: HashMap::new(),

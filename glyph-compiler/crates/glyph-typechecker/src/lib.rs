@@ -68,7 +68,7 @@ pub use ty::{
     DeclBounds, ImportedInterfaceDecl, ImportedTypeDecl, IssueSpelling, ModuleKey, ParamOwner, Primitive, RecordField, SymbolRef, Ty,
     UnionVariant,
 };
-pub use type_map::{IdentPattern, TypeMap};
+pub use type_map::{IdentPattern, TypeMap, Written};
 
 pub use glyph_resolver::AlternativesKind;
 

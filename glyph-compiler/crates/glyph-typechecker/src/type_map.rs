@@ -69,7 +69,27 @@ pub struct TypeMap {
     /// (D31, records 259 and 260): a name for an unannotated `const` holding
     /// a written value (G758), and an operator whose operands are all
     /// written (G723). They widen wherever a written integer literal does.
-    written_ints: std::collections::HashSet<(u32, u32)>,
+    written_ints: HashMap<(u32, u32), Written>,
+}
+
+/// How a written value was written (D31, records 259 and 260): as literals
+/// only, or with an operator in it. `tsc` keeps a literal type for the first
+/// under a bound that admits a primitive, and never for the second.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Written {
+    Literal,
+    Operator,
+}
+
+impl Written {
+    /// The join of two written values: an operator anywhere makes the whole
+    /// value one `tsc` types without a literal.
+    pub fn join(self, other: Written) -> Written {
+        match (self, other) {
+            (Written::Literal, Written::Literal) => Written::Literal,
+            _ => Written::Operator,
+        }
+    }
 }
 
 impl TypeMap {
@@ -140,13 +160,18 @@ impl TypeMap {
     }
 
     /// Record that the `int` expression at `span` is written (G758, G723).
-    pub fn insert_written_int(&mut self, span: Span) {
-        self.written_ints.insert((span.start, span.end));
+    pub fn insert_written_int(&mut self, span: Span, how: Written) {
+        self.written_ints.insert((span.start, span.end), how);
     }
 
     /// Whether the `int` expression at `span` is written (G758, G723).
     pub fn is_written_int(&self, span: Span) -> bool {
-        self.written_ints.contains(&(span.start, span.end))
+        self.written_ints.contains_key(&(span.start, span.end))
+    }
+
+    /// How the written `int` expression at `span` was written, if it is one.
+    pub fn written_int(&self, span: Span) -> Option<Written> {
+        self.written_ints.get(&(span.start, span.end)).copied()
     }
 
     /// Whether the call at `span` took a literal from a written one.

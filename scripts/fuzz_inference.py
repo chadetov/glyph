@@ -150,7 +150,8 @@ A harness that cannot see a regression is not a gate (record 236, acceptance
 applies `scripts/fixtures/fuzz-inference/control-NAME.patch` (each reverts one
 shipped binder rule: `g659` the variance order, `g675` the whole-slot arm;
 `g395` removes the relation's `int`/`number` value-position arm and runs the
-`int` population),
+`int` population; `g723` records an operator result over written operands as
+a declared `int`, so it no longer widens, and runs the `int` population),
 builds that compiler, runs the CI seed against it and against this tree's
 compiler, and exits 0 only if some program passes on this tree and FAILS on
 the reverted one (`--control-bin` takes a compiler already built with the
@@ -2572,7 +2573,7 @@ def allowlist_self_test() -> list[str]:
 
 
 # A control that reverts a rule only one population exercises runs that one.
-CONTROL_POPULATION = {"g395": "int"}
+CONTROL_POPULATION = {"g395": "int", "g723": "int"}
 
 
 def main() -> int:
@@ -2584,8 +2585,8 @@ def main() -> int:
     ap.add_argument("--only", type=str, help="comma-separated program indexes; prints each whole")
     ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     ap.add_argument("--keep", type=pathlib.Path, help="keep the generated projects in this directory")
-    ap.add_argument("--control", choices=("g659", "g675", "g395"),
-                    help="the broken-rule control: must FAIL (g395 runs the `int` population)")
+    ap.add_argument("--control", choices=("g659", "g675", "g395", "g723"),
+                    help="the broken-rule control: must FAIL (g395 and g723 run the `int` population)")
     ap.add_argument("--control-bin", type=pathlib.Path,
                     help="with --control, a compiler already built with the control's patch applied")
     ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")

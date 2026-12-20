@@ -45,7 +45,7 @@ use crate::ty::{
     RecordField, SymbolRef, Ty, UnionRef, UnionVariant,
 };
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
-use crate::type_map::{IdentPattern, TypeMap};
+use crate::type_map::{IdentPattern, TypeMap, Written};
 use crate::{
     MutPlaceOrigin, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
     PropsRefusal, TypeError,
@@ -224,7 +224,7 @@ pub trait DeclTyResolver {
     /// (`const_value_written`, G758, record 260). `depth` bounds a chain of
     /// such names across modules. `None` wherever the declaration cannot be
     /// read.
-    fn imported_const_written(&self, _module_path: &str, _const_name: &str, _depth: u8) -> Option<bool> {
+    fn imported_const_written(&self, _module_path: &str, _const_name: &str, _depth: u8) -> Option<Written> {
         None
     }
 
@@ -1801,6 +1801,10 @@ pub fn const_binding_ty(value: &Expr, initializer: Ty, tm: &TypeMap) -> Ty {
     // an `int`, as `tsc` keeps the literal `3`.
     let scalar = |e: &Expr| match e {
         Expr::String { .. } => true,
+        // A written operator and a name for a written `const` keep their
+        // `int` at a `const` too: `const C = 60 * 60` is an `int` (record
+        // 259, section 2.3).
+        _ if tm.is_written_int(e.span()) => true,
         Expr::Number { .. } | Expr::Unary { .. } => produces_fresh_literal(e),
         _ => false,
     };
@@ -2611,6 +2615,7 @@ impl Assigner<'_> {
                             span.start,
                             ReturnContext {
                                 keeps: !ret.is_unknown(),
+                                bound_only: false,
                                 declared,
                                 result,
                             },
@@ -2979,7 +2984,7 @@ impl Assigner<'_> {
     /// written one (`fn() { "a" }` returns `string`, through the rule an
     /// unannotated `let` reads, G658). A set of two or more literals is kept
     /// (`fn() { pair(m, "c") }` returns `Mode | "c"`), as `tsc` keeps it.
-    fn lambda_return_ty(&self, body: &Block, keeps: bool) -> LambdaReturn {
+    fn lambda_return_ty(&self, body: &Block, keeps: bool, bound_only: bool) -> LambdaReturn {
         let (values, ends_without_value) = lambda_returned_exprs(body);
         let undecided = |pending, disjoint| LambdaReturn {
             ty: Ty::Unknown,
@@ -3038,8 +3043,14 @@ impl Assigner<'_> {
         let ty = match &ty {
             Ty::StringLiteralUnion(one) if one.len() == 1 && written && !keeps => Ty::Prim(Primitive::String),
             // A written `int` literal widens to `number` the same way (record
-            // 254): `fn() { 3 }` returns `number`.
-            Ty::Prim(Primitive::Int) if written && !keeps => Ty::Prim(Primitive::Number),
+            // 254): `fn() { 3 }` returns `number`. A bound that admits a
+            // primitive keeps a literal but not an operator's result (record
+            // 259, section 2.3, item 2).
+            Ty::Prim(Primitive::Int)
+                if written && (!keeps || (bound_only && values.iter().any(|v| self.has_written_operator(v)))) =>
+            {
+                Ty::Prim(Primitive::Number)
+            }
             _ => ty,
         };
         LambdaReturn {
@@ -3086,7 +3097,7 @@ impl Assigner<'_> {
     /// records, or an unannotated `const` holding literals. The sources an
     /// unannotated `let` widens.
     fn is_written_literal_source(&self, v: &Expr) -> bool {
-        produces_fresh_literal(v)
+        self.written_value(v)
             || matches!(v, Expr::Call { span, .. } if self.written_literal_calls.contains_key(span))
             || self.const_annotated(v) == Some(false)
     }
@@ -3143,6 +3154,7 @@ impl Assigner<'_> {
             span.start,
             ReturnContext {
                 keeps: bound_keeps || result_keeps,
+                bound_only: bound_keeps && !result_keeps,
                 declared: None,
                 result,
             },
@@ -3759,15 +3771,16 @@ impl Assigner<'_> {
         // written itself, wherever it is read.
         if matches!(e, Expr::Ident { .. } | Expr::Member { optional: false, .. })
             && matches!(self.tm.get(e.span()), Ty::Prim(Primitive::Int))
-            && self.names_written_const(e)
         {
-            self.tm.insert_written_int(e.span());
+            if let Some(how) = self.names_written_const(e) {
+                self.tm.insert_written_int(e.span(), how);
+            }
         }
     }
 
     /// Whether `e` names an unannotated `const` holding a written value, in
     /// this module, through `import m { K }`, or as `m.K` (G758).
-    fn names_written_const(&self, e: &Expr) -> bool {
+    fn names_written_const(&self, e: &Expr) -> Option<Written> {
         let imported = |path: &str, name: &str, depth: u8| self.decl_ty_resolver.imported_const_written(path, name, depth);
         name_holds_written_const(e, self.module, self.resolved, &imported, 0)
     }
@@ -3842,6 +3855,13 @@ impl Assigner<'_> {
                     }
                     glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot => self.unary_result(child),
                 };
+                if matches!(op, glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot)
+                    && negated_literal(child).is_none()
+                    && matches!(ty, Ty::Prim(Primitive::Int))
+                    && self.operand_written(child)
+                {
+                    self.tm.insert_written_int(*span, Written::Operator);
+                }
                 self.tm.insert(*span, ty);
             }
             Expr::Member { object, field, span, optional } => {
@@ -4201,6 +4221,11 @@ impl Assigner<'_> {
                     }
                     _ => self.operator_result(*op, left, right, *span),
                 };
+                // Record 259, section 2.3: an `int` over written operands is
+                // written too, and widens where a written literal does.
+                if matches!(ty, Ty::Prim(Primitive::Int)) && self.operand_written(left) && self.operand_written(right) {
+                    self.tm.insert_written_int(*span, Written::Operator);
+                }
                 self.tm.insert(*span, ty);
             }
             // Indexing. `xs[i]` on an array is not judged for its bound: the
@@ -4486,6 +4511,12 @@ impl Assigner<'_> {
                                 && !self.slot_keeps_literals(&p.ty, &keys) =>
                             {
                                 self.widen_int_literals(a, found)
+                            }
+                            // Under such a bound an operator's result inside
+                            // the literal still widens (record 259, section
+                            // 2.3, item 2).
+                            false if matches!(a, Expr::Object { .. } | Expr::Array { .. }) => {
+                                widen_written_operators(a, found, self.tm)
                             }
                             false => found,
                         };
@@ -4911,7 +4942,8 @@ impl Assigner<'_> {
                 if return_ty.is_none() && !*is_async {
                     let context = self.lambda_return_contexts.remove(&span.start);
                     let keeps = context.as_ref().is_some_and(|c| c.keeps);
-                    let inferred = self.lambda_return_ty(body, keeps);
+                    let bound_only = context.as_ref().is_some_and(|c| c.bound_only);
+                    let inferred = self.lambda_return_ty(body, keeps, bound_only);
                     if inferred.disjoint {
                         if let Some((shown, ret)) = context.and_then(|c| c.declared) {
                             self.judge_disjoint_returns(body, &shown, &ret);
@@ -10290,9 +10322,8 @@ impl Assigner<'_> {
         if op == B::Add {
             return match (l, r) {
                 (C::Str, _) | (_, C::Str) => Ty::Prim(Primitive::String),
-                (C::Int | C::Number, C::Int | C::Number) if !(l == C::Int && r == C::Int) => {
-                    Ty::Prim(Primitive::Number)
-                }
+                (C::Int, C::Int) => Ty::Prim(Primitive::Int),
+                (C::Int | C::Number, C::Int | C::Number) => Ty::Prim(Primitive::Number),
                 _ => Ty::Unknown,
             };
         }
@@ -10301,7 +10332,7 @@ impl Assigner<'_> {
             // number (reported above), undecided otherwise.
             (C::BigInt, _) | (_, C::BigInt) | (C::Pending, _) | (_, C::Pending) => Ty::Unknown,
             (C::Int, C::Int) if op == B::Div => Ty::Prim(Primitive::Number),
-            (C::Int, C::Int) => Ty::Unknown,
+            (C::Int, C::Int) => Ty::Prim(Primitive::Int),
             // Every operand may be a `bigint`, and two bigints give one.
             (C::MayBeBigInt, C::MayBeBigInt) => Ty::Unknown,
             // JavaScript gives a number here, or throws when a `bigint`
@@ -10316,8 +10347,41 @@ impl Assigner<'_> {
     fn unary_result(&self, operand: &Expr) -> Ty {
         match self.operand_class(operand) {
             OperandClass::BigInt => Ty::Prim(Primitive::BigInt),
-            OperandClass::Int | OperandClass::MayBeBigInt | OperandClass::Pending => Ty::Unknown,
+            OperandClass::Int => Ty::Prim(Primitive::Int),
+            OperandClass::MayBeBigInt | OperandClass::Pending => Ty::Unknown,
             OperandClass::Number | OperandClass::Str | OperandClass::Other => Ty::Prim(Primitive::Number),
+        }
+    }
+
+    /// Whether `v` is written: a fresh literal, a written `int` (an operator
+    /// over written operands, a name for a written `const`), or a `match`
+    /// whose every arm ends in one (records 259 and 260).
+    fn written_value(&self, v: &Expr) -> bool {
+        produces_fresh_literal(v)
+            || self.tm.is_written_int(v.span())
+            || matches!(v, Expr::Match { arms, .. } if arms.iter().filter_map(arm_value).all(|e| self.written_value(e)))
+    }
+
+    /// Whether `v` is written with an operator in it (record 259, section
+    /// 2.3, item 2): an operator over written operands, a name for a `const`
+    /// holding one, or a `match` with such an arm.
+    fn has_written_operator(&self, v: &Expr) -> bool {
+        match v {
+            Expr::Match { arms, .. } => arms.iter().filter_map(arm_value).any(|e| self.has_written_operator(e)),
+            _ => self.tm.written_int(v.span()) == Some(Written::Operator),
+        }
+    }
+
+    /// Whether an operator's operand is written (record 259, section 2.3):
+    /// an integer literal, `-N`, a name for a written `const` (G758), or an
+    /// operator over written operands. Parentheses leave no node.
+    fn operand_written(&self, e: &Expr) -> bool {
+        match e {
+            Expr::Number { raw, .. } => number_literal_primitive(raw) == Primitive::Int && !raw.ends_with('n'),
+            Expr::Unary { op: glyph_ast::UnaryOp::Neg, operand, .. } if negated_literal(operand).is_some() => {
+                negated_literal(operand) == Some(Primitive::Int)
+            }
+            _ => self.tm.is_written_int(e.span()),
         }
     }
 
@@ -12720,19 +12784,24 @@ impl Assigner<'_> {
         // reached through a name (record 254): `id(3)` and `pair(3, 4)`,
         // never `id(a)` or `pair(a, 3)` with `a: int`.
         if matches!(returned, Ty::Prim(Primitive::Int)) {
-            if !keys.contains(&key) || self.bound_admits_primitive(&key, subst) {
+            if !keys.contains(&key) {
                 return false;
             }
+            // A bound that admits a primitive keeps a written literal, as
+            // `tsc` keeps `3` under `T: number`; it does not keep an
+            // operator's result, which `tsc` types without a literal (record
+            // 259, section 2.3, item 2), so `g(1 + 2)` widens there.
+            let keeps = self.bound_admits_primitive(&key, subst);
             let (mut written, mut named) = (false, false);
             for (i, own) in bound_by.get(&key).map(Vec::as_slice).unwrap_or_default() {
                 let Some(arg) = args.get(*i) else { continue };
                 if !matches!(own, Ty::Prim(Primitive::Int)) {
                     continue;
                 }
-                if self.carries_written_int(arg) {
-                    written = true;
-                } else {
+                if !self.carries_written_int(arg) {
                     named = true;
+                } else if !keeps || self.has_written_operator(arg) {
+                    written = true;
                 }
             }
             return written && !named;
@@ -12803,7 +12872,7 @@ impl Assigner<'_> {
     /// a written literal: the literal itself, a call or lambda that did, or an
     /// unannotated `const` holding one.
     fn carries_written_int(&self, arg: &Expr) -> bool {
-        produces_fresh_literal(arg)
+        self.written_value(arg)
             || match arg {
                 Expr::Call { span, .. } => self.written_literal_calls.contains_key(span),
                 Expr::Lambda { span, .. } => self.written_literal_lambdas.contains(span),
@@ -15882,6 +15951,10 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
         // Every `int` in a wholly written value came from a written literal,
         // and widens with the strings (record 254).
         widen_int(&widen_literals(&ty))
+    } else if matches!(ty, Ty::Prim(Primitive::Int)) && tm.is_written_int(value.span()) {
+        // An operator over written operands, or a name for a written
+        // `const`, widens as a written literal does (records 259 and 260).
+        Ty::Prim(Primitive::Number)
     } else {
         ty
     }
@@ -15948,50 +16021,66 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
     }
 }
 
-/// Whether a `const`'s initializer `value` is written (D31, record 260): an
-/// integer literal, `-N`, an operator whose operands are all written, a
-/// `match` whose every arm ends in a written value (a block arm through its
-/// tail), or a name for an unannotated `const` holding one. `module` and
-/// `resolved` are the module `value` is written in; `imported` answers for a
-/// `const` another module declares. A chain longer than 16 names is not
-/// written.
+/// Whether a `const`'s initializer `value` is written (D31, record 260), and
+/// how: an integer literal or `-N` is a literal, an operator whose operands
+/// are all written is an operator, a `match` whose every arm ends in a
+/// written value (a block arm through its tail) is the join of its arms, and
+/// a name for an unannotated `const` holding one is what that `const` holds.
+/// `module` and `resolved` are the module `value` is written in; `imported`
+/// answers for a `const` another module declares. A chain longer than 16
+/// names is not written.
 pub fn const_value_written(
     value: &Expr,
     module: &Module,
     resolved: &ResolvedModule,
-    imported: &dyn Fn(&str, &str, u8) -> Option<bool>,
+    imported: &dyn Fn(&str, &str, u8) -> Option<Written>,
     depth: u8,
-) -> bool {
+) -> Option<Written> {
     use glyph_ast::BinOp as B;
     if depth > 16 {
-        return false;
+        return None;
     }
     let again = |e: &Expr| const_value_written(e, module, resolved, imported, depth);
     match value {
-        Expr::Number { raw, .. } => !raw.ends_with('n'),
-        Expr::Unary { op: glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot, operand, .. } => again(operand),
-        Expr::Binary { op, left, right, .. } => {
-            matches!(
+        Expr::Number { raw, .. } => (!raw.ends_with('n')).then_some(Written::Literal),
+        Expr::Unary { op: glyph_ast::UnaryOp::Neg, operand, .. } if negated_literal(operand).is_some() => {
+            Some(Written::Literal)
+        }
+        Expr::Unary { op: glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot, operand, .. } => {
+            again(operand).map(|_| Written::Operator)
+        }
+        Expr::Binary { op, left, right, .. }
+            if matches!(
                 op,
                 B::Add | B::Sub | B::Mul | B::Div | B::Rem | B::BitOr | B::BitXor | B::BitAnd | B::Shl | B::Shr | B::UShr
-            ) && again(left)
-                && again(right)
+            ) =>
+        {
+            again(left)?;
+            again(right)?;
+            Some(Written::Operator)
         }
-        Expr::Match { arms, .. } => arms.iter().filter_map(arm_value).all(again),
+        Expr::Match { arms, .. } => {
+            let mut how: Option<Written> = None;
+            for e in arms.iter().filter_map(arm_value) {
+                let w = again(e)?;
+                how = Some(how.map_or(w, |h| h.join(w)));
+            }
+            how
+        }
         Expr::Ident { .. } | Expr::Member { .. } => name_holds_written_const(value, module, resolved, imported, depth + 1),
-        _ => false,
+        _ => None,
     }
 }
 
 /// Whether `e`, a name or a namespace member, names an unannotated `const`
-/// holding a written value (`const_value_written`).
+/// holding a written value (`const_value_written`), and how it was written.
 pub fn name_holds_written_const(
     e: &Expr,
     module: &Module,
     resolved: &ResolvedModule,
-    imported: &dyn Fn(&str, &str, u8) -> Option<bool>,
+    imported: &dyn Fn(&str, &str, u8) -> Option<Written>,
     depth: u8,
-) -> bool {
+) -> Option<Written> {
     let module_key =
         |path: &glyph_ast::ModulePath| path.segments.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join("/");
     let symbol = |span: Span| match resolved.resolutions.get(span) {
@@ -16002,23 +16091,58 @@ pub fn name_holds_written_const(
         Expr::Ident { span, .. } => match symbol(*span) {
             Some(SymbolKind::Const { decl_idx }) => match module.items.get(*decl_idx as usize) {
                 Some(Decl::Const(c)) if c.ty.is_none() => const_value_written(&c.value, module, resolved, imported, depth),
-                _ => false,
+                _ => None,
             },
-            Some(SymbolKind::ImportNamed { path, original }) => {
-                imported(&module_key(path), original.as_ref(), depth) == Some(true)
-            }
-            _ => false,
+            Some(SymbolKind::ImportNamed { path, original }) => imported(&module_key(path), original.as_ref(), depth),
+            _ => None,
         },
         Expr::Member { object, field, optional: false, .. } => {
-            let Expr::Ident { span, .. } = object.as_ref() else { return false };
+            let Expr::Ident { span, .. } = object.as_ref() else { return None };
             match symbol(*span) {
                 Some(SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. }) => {
-                    imported(&module_key(path), field.as_ref(), depth) == Some(true)
+                    imported(&module_key(path), field.as_ref(), depth)
                 }
-                _ => false,
+                _ => None,
             }
         }
-        _ => false,
+        _ => None,
+    }
+}
+
+/// `ty`, the type of an object or array literal a call takes under a bound
+/// that admits a primitive, with each `int` written with an operator read as
+/// `number` (record 259, section 2.3, item 2): the bound keeps a literal,
+/// which `tsc` keeps, and not an operator's result, which it does not.
+fn widen_written_operators(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
+    match (value, &ty) {
+        (e, Ty::Prim(Primitive::Int)) if tm.written_int(e.span()) == Some(Written::Operator) => {
+            Ty::Prim(Primitive::Number)
+        }
+        (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => Ty::Record {
+            fields: fields
+                .iter()
+                .zip(recorded.iter())
+                .map(|(written, field)| match written {
+                    ObjectField::KeyValue { value, .. } => RecordField {
+                        ty: widen_written_operators(value, field.ty.clone(), tm),
+                        ..field.clone()
+                    },
+                    ObjectField::Spread { .. } => field.clone(),
+                })
+                .collect(),
+        },
+        (Expr::Array { elements, .. }, Ty::App { base, args }) if args.len() == 1 && !elements.is_empty() => {
+            let mut widened = Vec::with_capacity(elements.len());
+            for el in elements {
+                let ArrayElem::Expr(e) = el else { return ty };
+                widened.push(widen_written_operators(e, tm.get(e.span()).clone(), tm));
+            }
+            Ty::App {
+                base: base.clone(),
+                args: vec![merge_int_widening(&args[0], &widened)],
+            }
+        }
+        _ => ty,
     }
 }
 
@@ -17878,6 +18002,10 @@ enum OperandClass {
 struct ReturnContext {
     /// The return keeps the literals the lambda returns.
     keeps: bool,
+    /// `keeps` comes only from a type parameter's bound that admits a
+    /// primitive, which keeps a literal and not an operator's result
+    /// (record 259, section 2.3, item 2).
+    bound_only: bool,
     /// The function type as shown and its return, when the return has
     /// nothing undecided in it (no unbound type parameter): what each value
     /// is held to when the values do not join (record 229, F1).
@@ -19171,6 +19299,9 @@ mod tests {
                 "{arms}: got {:?}",
                 tm.get(first_let_value_span_anywhere(&m))
             );
+            // The binding widens the literal arm as it would alone (G757,
+            // record 260): `x` is a `number`, as `tsc` reads `b ? 5 : exit()`
+            // at a `let`.
             let errs: Vec<String> = errors_of(&src)
                 .iter()
                 .filter(|e| e.code() == "E0204")
@@ -19178,7 +19309,7 @@ mod tests {
                 .collect();
             assert_eq!(
                 errs,
-                vec!["type mismatch: expected `string`, found `int`".to_string()],
+                vec!["type mismatch: expected `string`, found `number`".to_string()],
                 "{arms}"
             );
         }

@@ -1,0 +1,23 @@
+module main
+
+import std/record
+
+type Currency = "EUR" | "USD"
+
+fn digits(c: Currency) -> int {
+  return match c {
+    "EUR" => 2,
+    "USD" => 2,
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  // show
+  let loaded = { EUR: 2, USD: 2, JPY: 0 }
+  let table: Record<Currency, int> = loaded
+  for c in record.keys(table) {
+    print("${c} ${digits(c)}")
+  }
+  // end show
+  return 0
+}

@@ -1,0 +1,10 @@
+{
+  "ts": {
+    "command": "tsx ts.ts",
+    "output": "JPY undefined"
+  },
+  "glyph": {
+    "command": "glyph build",
+    "output": "[E0204] Error: typecheck: type mismatch: expected `Record<Currency, int>`, found `record`: a `Record` keyed by a string-literal union holds every member as a required key and no other key (D30), and `JPY` is not a member of the key type\nHelp: Change the value, or the declared type, so the two agree."
+  }
+}

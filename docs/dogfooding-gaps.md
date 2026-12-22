@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-637 entries, 450 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+638 entries, 451 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 157 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -19932,6 +19932,28 @@ and is the owner's to confirm.
   `Result`, `Nullable` or `unknown` stay E0300. A chain that leaves its
   module through a second import (`cur` re-exports `cur2`'s union as `Code`)
   is still E0300 for `is Code`, while a field of `Code` is checked.
+
+- **G775. [FIXED] A record value is not compared where a `Record` map is
+  declared.** On 0.1.234, `pub const TABLE: Record<Currency, int> = {}` with
+  `type Currency = "EUR" | "USD"` passes `check --no-tsc`, and so do `{ EUR:
+  1 }`, `{ EUR: 1, USD: 2, GBP: 3 }` and `{ EUR: "a", USD: 2 }`. Full
+  `check` refuses the first three only through `tsc` (TS2739, TS2741,
+  TS2353). `glyph query assignable` answers `UNDETERMINED` for every
+  pairing of a `{ … }` value with a `Record`, and for a declared record
+  against a literal-keyed map. A value with a key outside the set, held in a
+  variable first, passes `tsc` too. Found by round 1 of the ledger
+  application (F1), ruled by record 269.
+
+  Fixed in 0.1.235. One rule decides an object literal, an inline record
+  type and a declared record where a `Record<K, V>` is declared. A literal
+  `K` needs exactly its members, each required and each a `V`; a `string`
+  `K` needs every value to be a `V`. A missing member, a key outside `K` and
+  a value that is not a `V` are E0204, or E0211 at an argument, each named
+  with D30 cited. `glyph query assignable` answers `WILL_FAIL` and
+  `COMPATIBLE` for these pairings. A numeric, refined, parameter or opaque
+  key stays `UNDETERMINED`, and the answer names the key's kind. Width
+  subtyping still lets a wider record reach a narrower named record and
+  then the map. Breaking.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

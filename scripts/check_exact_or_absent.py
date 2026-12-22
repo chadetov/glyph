@@ -2786,6 +2786,126 @@ def case_an_opaque_stdlib_type_against_a_primitive() -> tuple[bool, str]:
     return True, "WILL_FAIL both ways in assignable, the impact cell agrees, E0211 lands, unref is gone"
 
 
+RECORD_MAP = pathlib.Path("record-map")
+
+#: G775's relation table, each row asked of `glyph_assignable` and of the
+#: checker: (value type, declared type, the verdict the relation gives).
+#: `main::X` names a declaration; anything else is a type expression.
+RECORD_MAP_ROWS = [
+    ("{ EUR: int }", "Record<Currency, int>", "WILL_FAIL"),
+    ("{ EUR: int, USD: int }", "Record<Currency, int>", "COMPATIBLE"),
+    ("{ EUR: int, USD: int, GBP: int }", "Record<Currency, int>", "WILL_FAIL"),
+    ("{ EUR: string, USD: int }", "Record<Currency, int>", "WILL_FAIL"),
+    ("{ EUR: int, USD?: int }", "Record<Currency, int>", "WILL_FAIL"),
+    ("main::Short", "Record<Currency, int>", "WILL_FAIL"),
+    ("main::Wide", "Record<Currency, int>", "WILL_FAIL"),
+    ("main::Pair", "Record<Code, int>", "COMPATIBLE"),
+    ("main::Pair", "Record<cur.Currency, int>", "COMPATIBLE"),
+    ("{ EUR: int }", "Record<cur.Currency, int>", "WILL_FAIL"),
+    ("{ EUR: int }", "Nullable<Record<Currency, int>>", "WILL_FAIL"),
+    ("{ EUR: int, USD: int }", "Nullable<Record<Currency, int>>", "COMPATIBLE"),
+    ("{ EUR: { EUR: int }, USD: { EUR: int, USD: int } }", "Record<Currency, Record<Currency, int>>", "WILL_FAIL"),
+    ("{ a: int }", "Record<string, int>", "COMPATIBLE"),
+    ("{ a: string }", "Record<string, int>", "WILL_FAIL"),
+    ("{ x: int }", "Record<int, int>", "UNDETERMINED"),
+]
+
+
+def case_record_against_literal_map_both_ways() -> tuple[bool, str]:
+    """A record value where a literal-keyed `Record` is declared is decided
+    in both directions (G775, D30).
+
+    `{}` is WILL_FAIL with E0204 and E0211 named; the exact member set is
+    COMPATIBLE and the rule cites D30. A declared record with a member
+    missing is WILL_FAIL, and one with exactly the members is COMPATIBLE,
+    so the two spellings of a record get one answer.
+    """
+    rows = [
+        ("{}", "Record<Currency, int>", "WILL_FAIL"),
+        ("{ EUR: int, USD: int }", "Record<Currency, int>", "COMPATIBLE"),
+        ("main::Short", "Record<Currency, int>", "WILL_FAIL"),
+        ("main::Pair", "Record<Currency, int>", "COMPATIBLE"),
+    ]
+    for frm, to, want in rows:
+        a = assignable(CORPUS / RECORD_MAP, frm, to)
+        if "error" in a:
+            return False, f"assignable {frm} -> {to} refused: {a['error'][:160]}"
+        if a.get("verdict") != want:
+            return False, f"{frm} -> {to} is {a.get('verdict')}, not {want}: {a.get('because', '')[:200]}"
+        if want == "WILL_FAIL":
+            codes = {d.get("code") for d in a.get("diagnostics") or []}
+            if codes != {"E0204", "E0211"}:
+                return False, f"{frm} -> {to} names {sorted(codes)}, not E0204 and E0211"
+        if want == "COMPATIBLE" and "D30" not in a.get("because", ""):
+            return False, f"{frm} -> {to} accepts without citing D30: {a.get('because', '')[:200]}"
+    return True, "{} WILL_FAIL, the member set COMPATIBLE, and a declared record the same both ways"
+
+
+def case_record_map_assignable_agrees_with_check() -> tuple[bool, str]:
+    """`glyph_assignable` and the checker agree on every row of G775's table.
+
+    Each row is asked of `glyph_assignable`, then written as `pub fn
+    pN(v: FROM) -> TO { return v }` in a copy of the project and checked
+    under `--no-tsc`. COMPATIBLE never stands where `check` refuses, and
+    WILL_FAIL never stands where `check` is silent. UNDETERMINED is silent
+    in `check`, since the relation refuses nothing there.
+    """
+    verdicts = []
+    for frm, to, want in RECORD_MAP_ROWS:
+        a = assignable(CORPUS / RECORD_MAP, frm, to)
+        if "error" in a:
+            return False, f"assignable {frm} -> {to} refused: {a['error'][:160]}"
+        if a.get("verdict") != want:
+            return False, f"{frm} -> {to} is {a.get('verdict')}, not {want}: {a.get('because', '')[:200]}"
+        verdicts.append(a["verdict"])
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp) / "p"
+        shutil.copytree(CORPUS / RECORD_MAP, work)
+        main = work / "src" / "main.glyph"
+        text = main.read_text()
+        first = text.count("\n")
+        lines = []
+        for i, (frm, to, _) in enumerate(RECORD_MAP_ROWS):
+            frm = frm.removeprefix("main::")
+            lines.append(f"pub fn p{i}(v: {frm}) -> {to} {{\n  return v\n}}\n")
+        main.write_text(text + "\n" + "\n".join(lines))
+        sites = error_sites(work)
+    refused = {line for f, line, code in sites if f == "main.glyph" and code == "E0204"}
+    others = {(f, line, code) for f, line, code in sites if not (f == "main.glyph" and code == "E0204")}
+    if others:
+        return False, f"the probes drew other errors: {sorted(others)}"
+    # Each probe is four lines (the blank separator, the head, the return,
+    # the brace); its `return` is the second line of the four.
+    for i, verdict in enumerate(verdicts):
+        at = first + 1 + 4 * i + 1
+        if (at in refused) != (verdict == "WILL_FAIL"):
+            frm, to, _ = RECORD_MAP_ROWS[i]
+            return False, f"{frm} -> {to}: assignable says {verdict}, check {'refuses' if at in refused else 'is silent'}"
+    if len(refused) != verdicts.count("WILL_FAIL"):
+        return False, f"check refused {len(refused)} probes, assignable {verdicts.count('WILL_FAIL')}"
+    return True, f"{len(verdicts)} rows: every WILL_FAIL is an E0204, every other verdict is silent"
+
+
+def case_left_to_tsc_map_key_names_why() -> tuple[bool, str]:
+    """A record against a map whose key is numeric, refined or opaque stays
+    UNDETERMINED, and the answer names the key's kind (G775)."""
+    rows = [
+        ("Record<int, int>", "a numeric key"),
+        ("Record<number, int>", "a numeric key"),
+        ("Record<Slug, int>", "a `where`-refined key"),
+        ("Record<Opaque, int>", "a key the checker does not read"),
+    ]
+    for to, kind in rows:
+        a = assignable(CORPUS / RECORD_MAP, "{ x: int }", to)
+        if "error" in a:
+            return False, f"assignable -> {to} refused: {a['error'][:160]}"
+        if a.get("verdict") != "UNDETERMINED":
+            return False, f"{{ x: int }} -> {to} is {a.get('verdict')}"
+        if kind not in a.get("because", ""):
+            return False, f"{{ x: int }} -> {to} does not say {kind!r}: {a.get('because', '')[:200]}"
+    return True, "numeric, refined and opaque keys are UNDETERMINED and each answer names its kind"
+
+
 METHODS = pathlib.Path("method-signatures")
 
 #: The queries every method match is compiled for (record 263, section 4).
@@ -2955,6 +3075,9 @@ HARD = [
     ("a method match compiles", case_a_method_match_compiles),
     ("every method is listed, excluded or counted", case_every_method_is_listed_excluded_or_counted),
     ("an opaque stdlib type against a primitive", case_an_opaque_stdlib_type_against_a_primitive),
+    ("a record against a literal-keyed map, both ways", case_record_against_literal_map_both_ways),
+    ("assignable and check agree on the map table", case_record_map_assignable_agrees_with_check),
+    ("a map key left to tsc says why", case_left_to_tsc_map_key_names_why),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

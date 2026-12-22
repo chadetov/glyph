@@ -1,0 +1,3 @@
+module cur
+
+pub type Currency = "EUR" | "USD"

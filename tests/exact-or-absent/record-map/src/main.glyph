@@ -1,0 +1,33 @@
+module main
+
+import cur
+
+// A record value where a `Record` map is declared (G775, D30). The key
+// decides the rule: a literal key needs exactly its members, `string` needs
+// only values of the map's value type, and a numeric, refined or opaque key
+// is left to `tsc`.
+pub type Currency = "EUR" | "USD"
+
+pub type Code = Currency
+
+pub type Slug = string where value.length > 0
+
+pub type Opaque = extern_ts("string")
+
+pub type Short = { EUR: int }
+
+pub type Pair = { EUR: int, USD: int }
+
+pub type Wide = { EUR: int, USD: int, GBP: int }
+
+pub fn rates() -> Record<Currency, int> {
+  return { EUR: 2, USD: 2 }
+}
+
+pub fn imported() -> Record<cur.Currency, int> {
+  return { EUR: 2, USD: 2 }
+}
+
+pub fn named(p: Pair) -> Record<Code, int> {
+  return p
+}

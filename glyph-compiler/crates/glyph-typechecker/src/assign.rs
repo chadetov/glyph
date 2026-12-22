@@ -604,6 +604,37 @@ pub fn assignability(
     }
 }
 
+/// G775. Why the checker leaves a record value against a `Record` map
+/// undecided, when the reason is the map's key: a numeric, refined,
+/// parameter or opaque key. `None` for every other pairing.
+pub fn map_key_left_to_tsc(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    found: &Ty,
+    expected: &Ty,
+) -> Option<String> {
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    assigner.map_key_left_to_tsc(found, expected)
+}
+
 /// `ty` with its top read through second names and transparent declarations
 /// (G315): a `type` whose body is a primitive, `unknown`, a type parameter or
 /// a generic application is replaced by that body with the application's
@@ -11403,7 +11434,8 @@ impl Assigner<'_> {
                 !self.assign_incompatible(&unknown_top_unread(&self.canonicalize_aliases(found)), expected);
             r.interface_reason = self
                 .interface_reason(found, expected, &r.found, &ty_display(&r.expected))
-                .or_else(|| self.prelude_issue_reason(found, expected));
+                .or_else(|| self.prelude_issue_reason(found, expected))
+                .or_else(|| self.map_value_reason(found, expected));
             r.fn_cause = self.fn_cause(found, expected);
             return Some(r);
         }
@@ -13626,6 +13658,15 @@ impl Assigner<'_> {
         if let Some(verdict) = self.interface_value_verdict(found, expected) {
             return verdict;
         }
+        // G775. A structural record (an object literal or an inline `{ … }`
+        // type) where a `Record<K, V>` map, or a `Nullable` of one, is
+        // declared. A declared record reaches the same rule through G293's
+        // arm, so both spellings get one answer.
+        if matches!(found, Ty::Record { .. }) {
+            if let Some(fit) = self.record_value_against_map(found, expected) {
+                return matches!(fit, MapFit::Refused(_));
+            }
+        }
         // G293. A generic declaration applied (`Box<string>`) where a
         // `Record<K, V>` map is declared is decided the way the bare name is,
         // by `declared_type_against_map_incompatible`, and not by the base
@@ -14261,6 +14302,15 @@ impl Assigner<'_> {
                  `T` (D45, G738), and that pairing is itself accepted",
             );
         }
+        // G775, the accepting face of the record-against-map rule, for a
+        // structural record and a declared one alike.
+        if let Some(fit) = self.record_value_against_map(found, expected) {
+            return matches!(fit, MapFit::Accepted).then_some(
+                "a record where a `Record<K, V>` is declared is compared key by key (D30, \
+                 G775): its fields are exactly the members of a literal `K`, or any keys \
+                 for a `string` `K`, each required and each holding an accepted `V`",
+            );
+        }
         // Mirrors `assign_incompatible`'s own application arm, which runs
         // before canonicalization and recurses through the whole relation.
         if let (Ty::App { base: fb, args: fa }, Ty::App { base: eb, args: ea }) = (found, expected) {
@@ -14595,56 +14645,235 @@ impl Assigner<'_> {
     ///   `tsc` answers. An optional field is skipped and a required field
     ///   beside it still decides the pairing.
     fn declared_type_against_map_incompatible(&self, found: &Ty, expected: &Ty, args: &[Ty]) -> bool {
-        let [key, value] = args else {
+        if args.len() != 2 {
             return false;
-        };
+        }
+        match self.declared_record_shape(found) {
+            // A tagged union is refused wherever any map is declared.
+            Some(None) => true,
+            Some(Some(_)) => matches!(self.record_value_against_map(found, expected), Some(MapFit::Refused(_))),
+            None => false,
+        }
+    }
+
+    /// The shape of a declared type for the map rules (G293, G775): `None`
+    /// when `found` is not a declaration they read, `Some(None)` for a tagged
+    /// union, and `Some(Some((open, fields)))` for a record, local, imported,
+    /// a stdlib record or a second name of one, with an application's
+    /// arguments substituted.
+    #[allow(clippy::type_complexity)]
+    fn declared_record_shape(&self, found: &Ty) -> Option<Option<(bool, Vec<RecordField>)>> {
         let (base, type_args) = split_type_app(found);
-        // Union or record, and if a record, whether `@open` and its fields.
-        let shape: Option<(bool, Vec<RecordField>)> = if stdlib_union_variants(found).is_some() {
-            None
-        } else if let Some(fields) = stdlib_type_fields(self, found) {
-            Some((false, fields))
-        } else if let Some(td) = self.local_type_decl(found) {
-            match &td.body {
-                TypeExpr::Union { .. } => None,
-                _ => match self.record_decl_fields(td, type_args) {
-                    Some(fields) => Some((glyph_ast::is_open_record(&td.annotations), fields)),
-                    None => return false,
-                },
-            }
-        } else if let Some(decl) = self.imported_union_or_record(base) {
-            match &decl.body {
-                Ty::Union { .. } => None,
-                _ => match self.imported_record_fields(&decl.module, &decl.name, type_args) {
-                    Some(fields) => Some((decl.open, fields)),
-                    None => return false,
-                },
-            }
-        } else {
-            return false;
-        };
-        let Some((open, fields)) = shape else {
-            return true;
-        };
-        if !matches!(key, Ty::Prim(Primitive::String)) {
-            return false;
+        if stdlib_union_variants(found).is_some() {
+            return Some(None);
         }
-        if open {
-            return !matches!(value, Ty::UnknownTop);
+        if let Some(fields) = stdlib_type_fields(self, found) {
+            return Some(Some((false, fields)));
         }
-        // A record can reach itself through a field held against `V`
-        // (`type Node = { kids: Record<string, Node> }`), so a pairing already
-        // being related is assumed to hold, as the interface branch assumes.
+        if let Some(td) = self.local_type_decl(found) {
+            return match &td.body {
+                TypeExpr::Union { .. } => Some(None),
+                _ => self
+                    .record_decl_fields(td, type_args)
+                    .map(|fields| Some((glyph_ast::is_open_record(&td.annotations), fields))),
+            };
+        }
+        if let Some(decl) = self.imported_union_or_record(base) {
+            return match &decl.body {
+                Ty::Union { .. } => Some(None),
+                _ => self
+                    .imported_record_fields(&decl.module, &decl.name, type_args)
+                    .map(|fields| Some((decl.open, fields))),
+            };
+        }
+        None
+    }
+
+    /// G775 (D30 as amended for 0.1.235). A record value where a `Record<K,
+    /// V>` map is declared, under one rule for every spelling of the value:
+    /// an object literal or an inline `{ … }` type (a structural record), and
+    /// a declared record, local, imported or a second name of one. A
+    /// `Nullable` of the map is the pairing against the map (D45). `None`
+    /// when the pairing is not one of these.
+    ///
+    /// - `K` is `string` or a second name of it: refused when a required
+    ///   field's type is refused where `V` is declared, and for an `@open`
+    ///   record unless `V` is `unknown` (G293); accepted when every field is
+    ///   required and accepted where `V` is, `{}` included. An optional field
+    ///   is neither (the map's validator and `tsc` disagree about it).
+    /// - `K` is a string-literal union, a single literal, or a chain or
+    ///   import of one: refused when a member is not a required field, when
+    ///   a field's name is not a member, or when a member field's type is
+    ///   refused where `V` is declared; accepted when the field set is the
+    ///   member set, all required and all accepted, and the record is closed.
+    ///   A key outside `K` is refused on non-fresh values too, beyond `tsc`:
+    ///   the map's validator refuses it, and `record.keys` would hand it out
+    ///   typed as `K` past every exhaustive `match`.
+    /// - Any other key (`int`, `number`, a refinement, a type parameter, an
+    ///   opaque key) is not decided and is left to `tsc`.
+    fn record_value_against_map(&self, found: &Ty, expected: &Ty) -> Option<MapFit> {
+        let found = &self.expand_transparent(found);
+        let mut expected = self.expand_transparent(expected);
+        if let Some(("Nullable", [inner])) = self.prelude_container(&expected) {
+            expected = self.expand_transparent(inner);
+        }
+        let Some(("Record", [key, value])) = self.prelude_container(&expected) else {
+            return None;
+        };
+        let (open, fields) = match found {
+            Ty::Record { fields } => (false, fields.clone()),
+            _ if self.prelude_container(found).is_some() => return None,
+            _ => match self.declared_record_shape(found)? {
+                Some(shape) => shape,
+                None => return None,
+            },
+        };
+        let key = match self.key_domain(key) {
+            KeyDomain::String => None,
+            KeyDomain::Literals(members) => Some(members),
+            _ => return Some(MapFit::Undecided),
+        };
+        // A record can reach itself through a field held against `V`, so a
+        // pairing already being related is assumed to hold.
         let pair = (found.clone(), expected.clone());
-        if self.relating.borrow().contains(&pair) {
-            return false;
+        if self.relating.borrow().contains(&pair) || self.relating.borrow().len() >= RELATING_DEPTH {
+            return Some(MapFit::Undecided);
         }
         self.relating.borrow_mut().push(pair);
-        let refused = fields
-            .iter()
-            .any(|f| !f.optional && self.map_field_incompatible(&f.ty, value));
+        let fit = self.record_fields_against_map(&fields, open, key.as_ref(), value);
         self.relating.borrow_mut().pop();
-        refused
+        Some(fit)
+    }
+
+    /// The body of [`Self::record_value_against_map`] once the pairing is
+    /// read: `members` is `None` for a `string` key and the member set for a
+    /// literal one.
+    fn record_fields_against_map(
+        &self,
+        fields: &[RecordField],
+        open: bool,
+        members: Option<&std::collections::BTreeSet<String>>,
+        value: &Ty,
+    ) -> MapFit {
+        let mut gap = MapGap::default();
+        let held = |f: &RecordField| match members {
+            Some(m) => m.contains(f.name.as_ref()),
+            None => true,
+        };
+        for f in fields {
+            if !held(f) {
+                gap.extra.push(f.name.to_string());
+                continue;
+            }
+            // Under a `string` key an optional field is not decided (G293).
+            if members.is_none() && f.optional {
+                continue;
+            }
+            if self.map_field_incompatible(&f.ty, value) {
+                gap.wrong.push(f.name.to_string());
+                if gap.inner.is_none() {
+                    gap.inner = self.map_value_reason(&f.ty, value);
+                }
+            }
+        }
+        if let Some(members) = members {
+            for m in members {
+                match fields.iter().find(|f| f.name.as_ref() == m.as_str()) {
+                    None => gap.missing.push(m.clone()),
+                    Some(f) if f.optional => gap.optional.push(m.clone()),
+                    Some(_) => {}
+                }
+            }
+        }
+        // An `@open` record admits keys beyond its fields: under a `string`
+        // key their values are unchecked unless `V` is `unknown` (G293).
+        let open_refused = open && members.is_none() && !matches!(value, Ty::UnknownTop);
+        if !gap.is_empty() || open_refused {
+            gap.open = open_refused;
+            gap.literal_key = members.is_some();
+            gap.value = ty_display(value);
+            return MapFit::Refused(gap);
+        }
+        let all_accepted = !open
+            && fields
+                .iter()
+                .all(|f| !f.optional && self.accepting_rule(&f.ty, value).is_some());
+        if all_accepted {
+            MapFit::Accepted
+        } else {
+            MapFit::Undecided
+        }
+    }
+
+    /// The tail of an E0204 or E0211 sentence for a record refused where a
+    /// map is declared (G775), naming each member missing, each key outside
+    /// the set and each field that is not a `V`, and citing D30. `None` for
+    /// every other refusal.
+    fn map_value_reason(&self, found: &Ty, expected: &Ty) -> Option<String> {
+        let Some(MapFit::Refused(gap)) = self.record_value_against_map(found, expected) else {
+            return None;
+        };
+        let list = |xs: &[String]| {
+            xs.iter()
+                .map(|x| format!("`{x}`"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let mut parts = Vec::new();
+        if !gap.missing.is_empty() {
+            parts.push(format!("it lacks {}", list(&gap.missing)));
+        }
+        if !gap.optional.is_empty() {
+            parts.push(format!("{} may be absent", list(&gap.optional)));
+        }
+        if !gap.extra.is_empty() {
+            parts.push(format!("{} is not a member of the key type", list(&gap.extra)));
+        }
+        if !gap.wrong.is_empty() {
+            let inner = gap.inner.as_ref().map(|r| format!(" ({r})")).unwrap_or_default();
+            parts.push(format!(
+                "the value at {} is not {} `{}`{inner}",
+                list(&gap.wrong),
+                article(&gap.value),
+                gap.value
+            ));
+        }
+        if gap.open {
+            parts.push("it is `@open`, so it may hold keys whose values nothing checked".to_string());
+        }
+        let rule = if gap.literal_key {
+            "a `Record` keyed by a string-literal union holds every member as a required key and no other key (D30)"
+        } else {
+            "every value in a `Record` keyed by `string` is of its value type (D30)"
+        };
+        Some(format!("{rule}, and {}", parts.join(", ")))
+    }
+
+    /// Why a record value against a map with a key the checker leaves to
+    /// `tsc` is not decided (G775): the key's kind, or `None` when the
+    /// pairing is not that one.
+    fn map_key_left_to_tsc(&self, found: &Ty, expected: &Ty) -> Option<String> {
+        if !matches!(self.record_value_against_map(found, expected), Some(MapFit::Undecided)) {
+            return None;
+        }
+        let mut map = self.expand_transparent(expected);
+        if let Some(("Nullable", [inner])) = self.prelude_container(&map) {
+            map = self.expand_transparent(inner);
+        }
+        let Some(("Record", [key, _])) = self.prelude_container(&map) else {
+            return None;
+        };
+        let kind = match self.key_domain(key) {
+            KeyDomain::Number | KeyDomain::Int => "a numeric key",
+            KeyDomain::Refined(_) => "a `where`-refined key",
+            KeyDomain::Param(_) => "a type parameter",
+            KeyDomain::Undecided => "a key the checker does not read",
+            KeyDomain::String | KeyDomain::Literals(_) => return None,
+        };
+        Some(format!(
+            "the declared map's key `{}` is {kind}, and a record against a map keyed by a numeric, refined, parameter or opaque key is left to `tsc` (D30, G775)",
+            ty_display(key)
+        ))
     }
 
     /// G536 (record 207, D49, D34). The verdict for a value whose type is an
@@ -15346,6 +15575,42 @@ enum ApparentGap {
     Missing(String),
     /// Both have it, and the relation refuses the value's member there.
     Mismatch(String),
+}
+
+/// The answer of the record-against-map rule (G775).
+enum MapFit {
+    Refused(MapGap),
+    Accepted,
+    /// Neither: the key kind is left to `tsc`, or a field is not decided.
+    Undecided,
+}
+
+/// What a record lacks or carries against a `Record<K, V>` map (G775).
+#[derive(Default)]
+struct MapGap {
+    /// Members of a literal `K` with no field.
+    missing: Vec<String>,
+    /// Members of a literal `K` whose field is optional.
+    optional: Vec<String>,
+    /// Fields whose name is not a member of a literal `K`.
+    extra: Vec<String>,
+    /// Fields whose type is refused where `V` is declared.
+    wrong: Vec<String>,
+    /// An `@open` record under a `string` key whose `V` is not `unknown`.
+    open: bool,
+    /// The key is a string-literal union, not `string`.
+    literal_key: bool,
+    /// The map's value type, as displayed.
+    value: String,
+    /// Why the first refused value is refused, when it is itself a record
+    /// refused where a map is declared (a nested map).
+    inner: Option<String>,
+}
+
+impl MapGap {
+    fn is_empty(&self) -> bool {
+        self.missing.is_empty() && self.optional.is_empty() && self.extra.is_empty() && self.wrong.is_empty()
+    }
 }
 
 struct Refusal {
@@ -31804,14 +32069,16 @@ fn f(a: Answer) -> number {
     }
 
     /// G293. What the map's validator and `tsc` disagree about is not decided
-    /// here, and `tsc` answers it. An optional field: the validator accepts
-    /// the absent key, while `tsc` accepts `nick?: string` and refuses `nick?:
-    /// number` (TS2322), both checked against `glyph check`. A `K` other than
-    /// `string`: `tsc` requires the keys and the validator ignores them. A
-    /// required field that is not a `V` still decides the pairing beside an
-    /// optional one.
+    /// here, and `tsc` answers it. An optional field under a `string` key:
+    /// the validator accepts the absent key, while `tsc` accepts `nick?:
+    /// string` and refuses `nick?: number` (TS2322), both checked against
+    /// `glyph check`. A numeric `K` is left to `tsc` as well. A required
+    /// field that is not a `V` still decides the pairing beside an optional
+    /// one. A string-literal-union `K` is decided since 0.1.235 (G775): `User`
+    /// holds both members of `Key`, and its `age` is not a `string`, which
+    /// `tsc` refuses too (TS2322).
     #[test]
-    fn an_optional_field_and_a_non_string_key_are_left_to_tsc() {
+    fn an_optional_field_and_a_numeric_key_are_left_to_tsc() {
         let errs = errors_of(
             "module m\n\
              type Nick = { name: string, nick?: string, }\n\
@@ -31830,7 +32097,10 @@ fn f(a: Answer) -> number {
         );
         assert_eq!(
             g289_mismatches(&errs),
-            vec![("Record<string, string>".to_string(), "Both".to_string())],
+            vec![
+                ("Record<Key, string>".to_string(), "User".to_string()),
+                ("Record<string, string>".to_string(), "Both".to_string()),
+            ],
             "{errs:?}"
         );
     }

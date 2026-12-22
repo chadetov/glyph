@@ -1,0 +1,19 @@
+module fixb
+
+import std/option
+import std/option { Option }
+
+// The module imports `std/option`, and a parameter named `option` shadows it
+// in `get`, so the rewrite would call through the parameter.
+pub type Rec = { f?: int, }
+
+pub fn first(r: Rec) -> Option<int> {
+  return option.from_optional(r.f)
+}
+
+pub fn get(r: Rec, option: int) -> int {
+  return match r.f {
+    Some(n) => n,
+    None => option,
+  }
+}

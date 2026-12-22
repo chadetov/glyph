@@ -3139,11 +3139,18 @@ def case_e0235_check_agent_and_fix_agree() -> tuple[bool, str]:
 
     Only a `match` on an optional read whose arms are `Some` and `None` has a
     repair, and there `alternatives` is exactly the rewrite `glyph fix`
-    writes. Every other E0235 has no alternatives and no fix.
+    writes. Every other E0235 has no alternatives and no fix. Where the name
+    the rewrite calls through is taken (`fixa.glyph` declares `option`,
+    `fixb.glyph` has a parameter of that name), the same shape has no
+    alternatives, and `glyph fix` declines it and leaves the file alone.
     """
     proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
                           cwd=CORPUS / ABSENT_READ, timeout=300)
-    diags = [d for d in json.loads(proc.stdout).get("diagnostics") or [] if d.get("code") == "E0235"]
+    every = [d for d in json.loads(proc.stdout).get("diagnostics") or [] if d.get("code") == "E0235"]
+    taken = [d for d in every if d.get("file") in ("fixa.glyph", "fixb.glyph")]
+    diags = [d for d in every if d.get("file") == "main.glyph"]
+    if len(taken) != 2 or any(d.get("alternatives") is not None or d.get("alternatives_kind") is not None for d in taken):
+        return False, f"where `option` is taken, E0235 still names a rewrite: {[(d['file'], d.get('alternatives')) for d in taken]}"
     want_lines = {line for line, _ in ABSENT_READS[4:]}
     lines = {d["range"]["start"]["line"] for d in diags}
     if lines != want_lines or len(diags) != len(want_lines):
@@ -3158,17 +3165,20 @@ def case_e0235_check_agent_and_fix_agree() -> tuple[bool, str]:
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp) / "p"
         shutil.copytree(CORPUS / ABSENT_READ, work)
+        before = {f: (work / "src" / f).read_text() for f in ("fixa.glyph", "fixb.glyph")}
         fix = subprocess.run([str(BIN), "fix", "src"], capture_output=True, text=True, cwd=work, timeout=300)
         out = fix.stdout + fix.stderr
-        if out.count("applied E0235") != 1 or "declined E0235" in out:
-            return False, f"glyph fix did not apply exactly the one repair: {out[-300:]}"
+        if out.count("applied E0235") != 1 or out.count("declined E0235") != 2:
+            return False, f"glyph fix did not apply the one repair and decline the two taken ones: {out[-400:]}"
+        if any((work / "src" / f).read_text() != t for f, t in before.items()):
+            return False, "glyph fix changed a file whose rewrite it declined"
         text = (work / "src" / "main.glyph").read_text()
         if "match option.from_optional(r.n) {" not in text:
             return False, "glyph fix did not write the rewrite --agent named"
-        after = {s[1] + 1 for s in error_sites(work) if s[2] == "E0235"}
+        after = {s[1] + 1 for s in error_sites(work) if s[2] == "E0235" and s[0] == "main.glyph"}
         if after != want_lines - {40}:
             return False, f"after the fix, E0235 lines are {sorted(after)}"
-    return True, f"{len(diags)} E0235: one repair, named by --agent and written by fix; the rest have neither"
+    return True, f"{len(every)} E0235: one repair, named by --agent and written by fix; two declined where `option` is taken; the rest have neither"
 
 
 HARD = [

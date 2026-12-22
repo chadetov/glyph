@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-20T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.235 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.235/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.235</id>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>Glyph 0.1.235 lets `is int` narrow an unknown value, checks a record against a Record map keyed by a literal union, and fixes gen dts host types.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.234 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.234/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.206</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.205</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.205/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.205</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.205 prints glyph run stack traces at the .glyph file and line, and writes source maps whose sources path resolves in Node, Vite and debuggers.</summary>
   </entry>
 </feed>

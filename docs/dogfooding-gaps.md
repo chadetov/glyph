@@ -19995,8 +19995,8 @@ and is the owner's to confirm.
   Four cases stay outside the rule. An object literal with a spread is not
   judged (G783). A non-whole literal in a map value is not refused where
   `V` is `int` (G784). An `@open` record against a literal key is refused
-  for a missing member or a wrong value, and otherwise stays
-  `UNDETERMINED`. An optional field under a `string` key is skipped, as
+  for a missing member, a declared key outside the set or a wrong value,
+  and otherwise stays `UNDETERMINED`. An optional field under a `string` key is skipped, as
   G293 rules.
 
 - **G776. [HALF FIXED] `glyph gen dts` writes Glyph that fails `check`.**

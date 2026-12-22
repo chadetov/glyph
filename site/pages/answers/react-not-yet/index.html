@@ -75,7 +75,7 @@ import std/option { Some, None }
 component Card(props: { title: string, children?: ReactNode }) {
   return &lt;section&gt;
     &lt;h2&gt;{props.title}&lt;/h2&gt;
-    {props.children ?? ""}
+    {props.children}
   &lt;/section&gt;
 }
 

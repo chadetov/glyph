@@ -1261,6 +1261,11 @@ pub(crate) struct RecordShape {
     pub(crate) fields: Vec<RecordField>,
 }
 
+/// The literal set of the prelude `Issue`'s optional `code`.
+fn prelude_issue_code_ty() -> Ty {
+    Ty::StringLiteralUnion(prelude_issue::PRELUDE_ISSUE_CODES.iter().map(|c| c.to_string()).collect())
+}
+
 /// Whether every arm of a `match` is a `Some(..)` or `None` pattern, the
 /// shape `glyph fix` rewrites a scrutinee that may be absent for (D102).
 fn arms_are_option_patterns(arms: &[MatchArm]) -> bool {
@@ -4298,24 +4303,15 @@ impl Assigner<'_> {
                 // The prelude `Issue` has no field table here, and its `code`
                 // is declared optional (`glyph-prelude.d.ts`), so its read is
                 // one that may be absent too (D102, record 274).
-                if optional_field.is_none() && field.as_ref() == "code" {
-                    if let Ty::Named { symbol, path } = &obj_ty {
-                        if crate::ty::is_prelude_issue(*symbol, path) {
-                            optional_field = Some(Ty::StringLiteralUnion(
-                                ["missing", "type", "refinement", "unexpected", "depth"]
-                                    .iter()
-                                    .map(|v| v.to_string())
-                                    .collect(),
-                            ));
-                        }
-                    }
+                if optional_field.is_none() && field.as_ref() == "code" && self.is_prelude_issue_ty(&obj_ty) {
+                    optional_field = Some(prelude_issue_code_ty());
                 }
                 let member_ty = self.value_read_ty(e, member_ty);
                 // D102. A plain-dot read of a field declared `f?:` holds the
                 // field's type or `undefined`, so it opens a chain here, as a
                 // `?.` over a `Nullable` does, unless a chain already runs
                 // through this link. A write target is not a read.
-                if let Some(declared) = optional_field {
+                if let Some(declared) = optional_field.filter(|d| !self.renders_undefined(d)) {
                     if !continued && self.assign_target != Some(*span) {
                         self.null_chains.open(
                             *span,
@@ -5411,6 +5407,50 @@ impl Assigner<'_> {
             span,
         });
         true
+    }
+
+    /// E0235 for an object-pattern field over a field declared `f?:` whose
+    /// pattern is anything but a literal or `_` (D102).
+    fn refuse_optional_field_pattern(&mut self, pf: &ObjectPatternField, declared: &Ty) {
+        if matches!(pf.pattern, Some(Pattern::Literal { .. }) | Some(Pattern::Wildcard { .. })) {
+            return;
+        }
+        self.errors.push(TypeError::AbsentRead {
+            kind: crate::AbsentReadKind::Pattern,
+            field: pf.key.to_string(),
+            declared: ty_display(declared),
+            text: pf.key.to_string(),
+            position: "an object pattern binds it or matches it with a pattern that is not a literal".to_string(),
+            repair: None,
+            span: pf.span,
+        });
+    }
+
+    /// Whether `ty`, through second names, is the prelude `Issue`, whose `code`
+    /// is declared optional and has no field table here (D102, record 276).
+    fn is_prelude_issue_ty(&self, ty: &Ty) -> bool {
+        let is = |t: &Ty| matches!(t, Ty::Named { symbol, path } if crate::ty::is_prelude_issue(*symbol, path));
+        is(ty) || is(&self.resolve_alias_chain(ty)) || is(&self.canonicalize_aliases(ty))
+    }
+
+    /// Whether `ty`, through second names, is the prelude `Component` or the
+    /// `ReactNode` of Glyph's React model, under any import spelling. Both
+    /// include JavaScript's `undefined`, which React renders as nothing, so a
+    /// field declared `f?:` of either type is not a read that may be absent:
+    /// the read is exactly its type (D102, record 276).
+    fn renders_undefined(&self, ty: &Ty) -> bool {
+        let is = |t: &Ty| match t {
+            Ty::Imported { module, name } => {
+                module.as_str() == crate::react_model::REACT && name.as_ref() == "ReactNode"
+            }
+            Ty::Named { symbol, path } => {
+                path.len() == 1
+                    && path[0].as_ref() == "Component"
+                    && self.lowerer.prelude.lookup("Component").is_some_and(|id| SymbolRef(id.0) == *symbol)
+            }
+            _ => false,
+        };
+        is(ty) || is(&self.resolve_alias_chain(ty)) || is(&self.canonicalize_aliases(ty))
     }
 
     /// The type of `option.from_optional(arg)` (G393a, D102). The argument
@@ -15551,6 +15591,13 @@ impl Assigner<'_> {
     /// (`{ left: Node({ value: v }) }`) goes back through `bind_arm_payloads`,
     /// which resolves the variant's payload before descending again.
     fn bind_object_pattern(&mut self, fields: &[ObjectPatternField], span: Span, ty: &Ty) {
+        // The prelude `Issue` has no field table, and its `code` is optional
+        // (D102), so a pattern may only compare it with a literal.
+        if self.is_prelude_issue_ty(ty) {
+            for pf in fields.iter().filter(|pf| pf.key.as_ref() == "code") {
+                self.refuse_optional_field_pattern(pf, &prelude_issue_code_ty());
+            }
+        }
         let shape = self
             .record_shape_of(ty)
             .or_else(|| self.record_shape_of(&self.canonicalize_aliases(ty)));
@@ -15588,16 +15635,8 @@ impl Assigner<'_> {
             // compare it with a literal and do nothing else with it: binding
             // holds the value, and a tag, nested or array test on
             // `undefined` throws.
-            if rf.optional && !matches!(pf.pattern, Some(Pattern::Literal { .. }) | Some(Pattern::Wildcard { .. })) {
-                self.errors.push(TypeError::AbsentRead {
-                    kind: crate::AbsentReadKind::Pattern,
-                    field: pf.key.to_string(),
-                    declared: ty_display(&field_ty),
-                    text: pf.key.to_string(),
-                    position: "an object pattern binds it or matches it with a pattern that is not a literal".to_string(),
-                    repair: None,
-                    span: pf.span,
-                });
+            if rf.optional && !self.renders_undefined(&field_ty) {
+                self.refuse_optional_field_pattern(pf, &field_ty);
             }
             if pf.bound_name().is_some() {
                 self.local_tys.insert(pf.span.start, field_ty);

@@ -30,6 +30,7 @@ mod duplicate_names;
 mod element_ref;
 mod hook_pair;
 mod index_key;
+mod key_shape;
 mod prelude_issue;
 mod signature;
 mod sql_query;
@@ -2033,6 +2034,7 @@ impl Assigner<'_> {
                     }
                 }
                 self.check_application_bounds(base, args, *span);
+                self.check_record_key(base, args, *span);
                 if self.is_prelude_named(base, "Nullable") {
                     if let [arg] = args.as_slice() {
                         let lowered = self.lowerer.lower(arg);
@@ -2142,6 +2144,7 @@ impl Assigner<'_> {
                 owner: type_expr_source(base),
                 missing: self.bound_missing_members(arg_ty, &applied),
                 application: true,
+                record_key: false,
                 span,
             });
         }
@@ -12393,6 +12396,7 @@ impl Assigner<'_> {
                     owner: callee_source(callee),
                     missing,
                     application: false,
+                    record_key: false,
                     span: te.span(),
                 });
                 continue;
@@ -33511,6 +33515,84 @@ pub fn f() -> number {
         );
         assert_eq!(diags[0].2, "argument type mismatch: expected `HasName`, found `U`");
         assert_eq!(diags[3].2, "argument type mismatch: expected `HasName`, found `Other`");
+    }
+
+    /// G372, D30. `Record`'s key is bounded: every key kind that is not
+    /// key-shaped is E0251 at the type application, once per site, in every
+    /// type position (field, alias body, parameter, nested return, `let`,
+    /// call type argument, bound), with no E0204 beside it (record 148).
+    /// Every key-shaped kind passes in the same positions.
+    #[test]
+    fn a_record_key_that_is_not_key_shaped_is_e0251_in_every_position() {
+        let decls = "module m\n\
+             type Tier = \"a\" | \"b\"\n\
+             type Doc = { id: int, }\n\
+             type Shape =\n  | Circle({ r: number, })\n  | Square({ s: number, })\n\
+             type Key = bool\n\
+             type Id = string\n\
+             type Slug = string where value.length > 0\n\
+             type Count = int where value >= 0\n\
+             fn id<T>(t: T) -> T {\n  return t\n}\n";
+        // Each site writes `Record<KEY, int>`; `<K>` and `<K: B>` are the
+        // declarations a parameter key needs.
+        let sites = |key: &str, generics: &str| {
+            format!(
+                "type Holder{generics} = {{ m: Record<{key}, int>, }}\n\
+                 type Alias{generics} = Record<{key}, int>\n\
+                 fn p1{generics}(r: Record<{key}, int>) -> int {{\n  return 0\n}}\n\
+                 fn p2{generics}() -> Array<Record<{key}, int>> {{\n  return []\n}}\n\
+                 fn p3{generics}() -> int {{\n  let a: Array<Record<{key}, int>> = []\n  return 0\n}}\n\
+                 fn p4{generics}(xs: Array<Record<{key}, int>>) -> int {{\n  let b = id<Array<Record<{key}, int>>>(xs)\n  return 0\n}}\n\
+                 fn p5<{bound}>(t: T) -> int {{\n  return 0\n}}\n",
+                bound = match generics.strip_prefix('<').and_then(|g| g.strip_suffix('>')) {
+                    Some(own) => format!("{own}, T: Record<{key}, int>"),
+                    None => format!("T: Record<{key}, int>"),
+                }
+            )
+        };
+        let refused = [
+            ("bool", ""),
+            ("bigint", ""),
+            ("unknown", ""),
+            ("Doc", ""),
+            ("Shape", ""),
+            ("Nullable<Tier>", ""),
+            ("Option<string>", ""),
+            ("Array<string>", ""),
+            ("Key", ""),
+            ("K", "<K>"),
+            ("K", "<K: Doc>"),
+        ];
+        for (key, generics) in refused {
+            let src = format!("{decls}{}", sites(key, generics));
+            let errs = errors_of(&src);
+            let codes: Vec<&str> = errs.iter().map(|e| e.code()).filter(|c| c.starts_with("E02")).collect();
+            assert_eq!(codes, vec!["E0251"; 8], "{key} {generics}: {errs:?}");
+            let e = errs.iter().find(|e| e.code() == "E0251").expect("an E0251");
+            assert_eq!(
+                e.to_string(),
+                format!("type argument `{key}` does not satisfy the bound `K: string | number` of `Record`: `{key}` is not assignable to `string | number`")
+            );
+            assert!(e.help().expect("help").contains("`<K: string>`"), "{key}");
+        }
+        let accepted = [
+            ("string", ""),
+            ("int", ""),
+            ("number", ""),
+            ("Tier", ""),
+            ("\"a\"", ""),
+            ("Id", ""),
+            ("Slug", ""),
+            ("Count", ""),
+            ("K", "<K: string>"),
+            ("K", "<K: Tier>"),
+            ("K", "<K: Slug>"),
+        ];
+        for (key, generics) in accepted {
+            let src = format!("{decls}{}", sites(key, generics));
+            let errs = errors_of(&src);
+            assert!(errs.iter().all(|e| !e.code().starts_with("E02")), "{key} {generics}: {errs:?}");
+        }
     }
 
     /// G264. A bound that names its own parameter is checked with the binding

@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-659 entries, 459 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+659 entries, 460 are fixed, 10 are partly fixed, 19 are decided or resolved, and
 170 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -14599,7 +14599,7 @@ and is the owner's to confirm.
 
   *Fixed in 0.1.156 by G412: the parser no longer stands in a written `unknown` for an omitted annotation, so the emitter writes `let f = (w: unknown): string => {`. Re-run against 0.1.157 with the same probe: full `check` passes `tsc --strict` and `glyph run` prints `R: x`.*
 
-- **G372. [HALF FIXED] A `Record` whose key is not key-shaped passes `check --no-tsc`.** Under
+- **G372. [FIXED] A `Record` whose key is not key-shaped passes `check --no-tsc`.** Under
   `check --no-tsc`, `let r: Record<Tier, int> = { a: 1, }`, `{}`, `{ a: 1, b:
   2, c: 3 }`, `mut r["zzz"] = 3` and `Record<bool, int>` or `Record<Doc,
   int>` exit 0; full `check` refuses each through `tsc` (TS2741, TS2739,
@@ -14637,6 +14637,15 @@ and is the owner's to confirm.
   a `K` that is not key-shaped passes `check --no-tsc`, and `tsc` refuses
   it. `Record<bool, int>` and `Record<Doc, int>` are TS2344, and
   `Record<Nullable<Tier>, int> = {}` is TS2739 and TS2344.
+
+  Fixed in 0.1.237 (record 277). `Record`'s `K` is bounded, and a key that
+  is not key-shaped is E0251 at the type application, in every type
+  position and under every import spelling. A key is `string`, `int` or
+  `number`, a string-literal set, a refinement of one of those, or a type
+  parameter bounded by one of those. `Record<bool, int>`, `Record<Doc,
+  int>`, `Record<Nullable<Tier>, int>` and an unbounded `fn f<K>(r:
+  Record<K, int>)` are each one E0251 in both modes. An `extern_ts` key and
+  an npm type are left to `tsc`.
 
 - **G373. [FIXED] A `Record<string, V>` stands where a `Record<K, V>` with a narrower
   key is declared.** `fn f(r: Record<string, int>) -> Record<Tier, int> {

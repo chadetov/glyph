@@ -1969,6 +1969,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             unbounded `U`, since a caller may choose any `U`.\n\n\
             A type argument the arguments infer is not this error: `label(o)` \
             is E0211 at `o`, since the argument is what the program wrote.\n\n\
+            The prelude `Record`'s key is bounded too. A key is `string`, `int` \
+            or `number`, a set of string literals, a refinement of one of \
+            those, or a type parameter bounded by one of those:\n\n\
+            fn f(r: Record<bool, int>)       // E0251: `bool` is not a key\n\
+            fn g<K>(r: Record<K, int>)       // E0251: bound `K`, as `<K: string>`\n\n\
             Pass or write a type that has every member the bound requires. On a \
             call you can leave the type argument out and let the arguments \
             decide it; on a type, the other fix is to loosen the declaration's \

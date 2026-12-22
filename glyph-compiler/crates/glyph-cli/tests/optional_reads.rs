@@ -377,3 +377,135 @@ fn every_other_e0235_has_no_alternatives_and_no_fix() {
     assert!(!out.contains("E0235"), "{out}");
     assert_eq!(std::fs::read_to_string(dir.join("src/main.glyph")).unwrap(), src);
 }
+
+/// Record 276, F1. Where the name the rewrite calls through is taken, by a
+/// declaration (fixA) or by a parameter that shadows `import std/option`
+/// (fixB), the repair is not determined: the help is the general one,
+/// `--agent` names no alternative, and `glyph fix` declines and leaves the
+/// file unchanged.
+#[test]
+fn glyph_fix_declines_where_option_is_taken() {
+    let cases = [
+        (
+            "fixa",
+            "module main\n\ntype Rec = { f?: int, }\n\nfn option(n: int) -> int {\n  return n\n}\n\npub fn get(r: Rec) -> int {\n  return match r.f {\n    Some(n) => option(n),\n    None => 0,\n  }\n}\n",
+        ),
+        (
+            "fixb",
+            "module main\n\nimport std/option\nimport std/option { Option }\n\ntype Rec = { f?: int, }\n\npub fn first(r: Rec) -> Option<int> {\n  return option.from_optional(r.f)\n}\n\npub fn get(r: Rec, option: int) -> int {\n  return match r.f {\n    Some(n) => n,\n    None => option,\n  }\n}\n",
+        ),
+    ];
+    for (label, src) in cases {
+        let errs = errors(src);
+        assert_eq!(errs.iter().map(|e| e.0.as_str()).collect::<Vec<_>>(), vec!["E0235"], "{label}: {errs:?}");
+        assert!(!errs[0].4.contains("glyph fix"), "{label}: the help promises a fix: {}", errs[0].4);
+        let dir = project(label, src);
+        let agent = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .current_dir(&dir)
+            .args(["check", "--no-tsc", "--agent", "src"])
+            .output()
+            .expect("run glyph check --agent");
+        let v: Value = serde_json::from_slice(&agent.stdout).expect("agent JSON");
+        let d = v["diagnostics"].as_array().unwrap().iter().find(|d| d["code"] == "E0235").expect("E0235").clone();
+        assert!(d["alternatives"].is_null() && d["alternatives_kind"].is_null(), "{label}: {d:#}");
+        let out = fix(&dir);
+        assert!(out.contains("declined E0235") && !out.contains("applied E0235"), "{label}: {out}");
+        assert_eq!(std::fs::read_to_string(dir.join("src/main.glyph")).unwrap(), src, "{label}");
+    }
+}
+
+/// The React program record 276 rules on, with the field `kids?: {ty}` read
+/// as a JSX child, a JSX attribute, a `let`, a `return` and an object-pattern
+/// binding.
+fn react_rows(imports: &str, ty: &str) -> String {
+    format!(
+        "module app\n\n{imports}\ntype P = {{ tag: string, kids?: {ty}, }}\n\n\
+         pub component Child(props: P) {{\n  return <section>{{props.kids}}</section>\n}}\n\n\
+         component Shell(props: {{ body: {ty}, }}) {{\n  return <div />\n}}\n\n\
+         pub component Attr(props: P) {{\n  return <Shell body={{props.kids}} />\n}}\n\n\
+         pub fn bound(p: P) -> {ty} {{\n  let k = p.kids\n  return k\n}}\n\n\
+         pub fn returned(p: P) -> {ty} {{\n  return p.kids\n}}\n\n\
+         pub fn pattern(p: P, d: {ty}) -> {ty} {{\n  return match p {{\n    {{ tag: \"a\", kids: k, }} => k,\n    else => d,\n  }}\n}}\n"
+    )
+}
+
+/// A project like [`project`] whose manifest names `react` as a dependency,
+/// so `import react` resolves to Glyph's React model.
+fn react_project(prefix: &str, src: &str) -> PathBuf {
+    let dir = project(prefix, src);
+    std::fs::write(
+        dir.join("package.json"),
+        r#"{ "name": "p", "private": true, "type": "module", "glyph": {}, "dependencies": { "react": "*" } }"#,
+    )
+    .expect("write manifest");
+    std::fs::rename(dir.join("src/main.glyph"), dir.join("src/app.glyph")).expect("rename module");
+    dir
+}
+
+/// The error codes of `check --no-tsc` on a [`react_project`].
+fn react_codes(src: &str) -> Vec<String> {
+    check(&react_project("react", src), true)["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter(|d| d["severity"] == "error")
+        .map(|d| d["code"].as_str().unwrap_or("").to_string())
+        .collect()
+}
+
+/// Record 276, fork 1. A field declared `f?:` whose type is the prelude
+/// `Component` or React's `ReactNode`, under any import spelling and through
+/// a second name, is not a read that may be absent: both include
+/// `undefined`, which React renders as nothing. Every row is clean under
+/// `--no-tsc`, and hover is the bare type. `string` is the control: the same
+/// five reads are E0235.
+#[test]
+fn component_and_react_node_fields_read_as_their_type() {
+    for (label, imports, ty) in [
+        ("component", "", "Component"),
+        ("react-node", "import react { ReactNode }\n", "ReactNode"),
+        ("react-node-namespace", "import react\n", "react.ReactNode"),
+        ("react-node-second-name", "import react { ReactNode }\ntype Kids = ReactNode\n", "Kids"),
+    ] {
+        let src = react_rows(imports, ty);
+        assert!(react_codes(&src).is_empty(), "{label}:\n{src}\n{:?}", react_codes(&src));
+    }
+    let control = react_rows("", "string");
+    let got = react_codes(&control);
+    assert_eq!(got, vec!["E0235"; 5], "{control}");
+
+    let dir = react_project("react-hover", &react_rows("import react { ReactNode }\n", "ReactNode"));
+    // The 0-based line of `{props.kids}` in the child component.
+    let hover = |dir: &Path, file: &str| {
+        let text = std::fs::read_to_string(dir.join(file)).unwrap();
+        let line = text.lines().position(|l| l.contains("<section>")).unwrap().to_string();
+        let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .current_dir(dir)
+            .args(["query", "hover", "--path", file, "--line", &line, "--character", "27"])
+            .output()
+            .expect("run glyph query hover");
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    assert_eq!(hover(&dir, "src/app.glyph"), "\"ReactNode\"");
+    let dir = react_project("string-hover", &control);
+    assert_eq!(hover(&dir, "src/app.glyph"), "\"string, or absent (D102)\"");
+}
+
+/// Record 276, F3. The prelude `Issue`'s `code` is a read that may be absent
+/// under every spelling: through a second name, and in an object pattern
+/// that binds it. A default and a comparison stay clean.
+#[test]
+fn issue_code_is_absent_under_every_spelling() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("is2", "type I = Issue\n\npub fn f(i: I) -> string {\n  return i.code\n}\n", &["E0235"]),
+        ("is3", "pub fn f(i: Issue) -> string {\n  return match i {\n    { message: \"x\", code: c, } => c,\n    else => \"\",\n  }\n}\n", &["E0235"]),
+        ("default", "type I = Issue\n\npub fn f(i: I) -> string {\n  return i.code ?? \"none\"\n}\n", &[]),
+        ("compare", "pub fn f(i: Issue) -> bool {\n  return i.code == \"missing\"\n}\n", &[]),
+        ("literal-pattern", "pub fn f(i: Issue) -> int {\n  return match i {\n    { code: \"missing\", } => 1,\n    else => 0,\n  }\n}\n", &[]),
+    ];
+    for (label, body, want) in cases {
+        let src = format!("module main\n\n{body}");
+        let want: Vec<String> = want.iter().map(|s| s.to_string()).collect();
+        assert_eq!(codes(&src), want, "{label}:\n{src}\n{:?}", errors(&src));
+    }
+}

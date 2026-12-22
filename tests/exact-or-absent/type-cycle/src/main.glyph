@@ -1,0 +1,8 @@
+module main
+
+import a
+import b
+
+pub fn ask(c: a.Choice) -> int {
+  return b.take(c)
+}

@@ -23718,3 +23718,134 @@ fn a_record_against_a_record_map_is_decided_by_its_key() {
         }
     }
 }
+
+/// One kind of declaration for the G796 table: how module `a` declares it,
+/// the type as `a` writes it, how a sibling writes it under a second name,
+/// and the arms of a `match` over it.
+struct CycleKind {
+    decl: &'static str,
+    ty: &'static str,
+    alias_decl: &'static str,
+    alias_ty: &'static str,
+    arms: &'static str,
+}
+
+const CYCLE_KINDS: [(&str, CycleKind); 3] = [
+    (
+        "record",
+        CycleKind {
+            decl: "pub type Choice = { n: int, }",
+            ty: "Choice",
+            alias_decl: "pub type Held = Choice",
+            alias_ty: "Held",
+            arms: "{ n: n, } => n,",
+        },
+    ),
+    (
+        "tagged union",
+        CycleKind {
+            decl: "pub type Choice =\n  | A\n  | B({ n: int, })",
+            ty: "Choice",
+            alias_decl: "pub type Held = Choice",
+            alias_ty: "Held",
+            arms: "A => 0,\n    B({ n }) => n,",
+        },
+    ),
+    (
+        "generic application",
+        CycleKind {
+            decl: "pub type Box<T> = { v: T, }",
+            ty: "Box<int>",
+            alias_decl: "pub type Held<T> = Box<T>",
+            alias_ty: "Held<int>",
+            arms: "{ v: v, } => v,",
+        },
+    ),
+];
+
+/// The functions and the field type a module exposes for one type spelling.
+fn cycle_api(ty: &str) -> String {
+    format!(
+        "pub type Wrap = {{ f: {ty}, }}\n\n\
+         pub fn take(x: {ty}) -> int {{\n  return 0\n}}\n\n\
+         pub fn make() -> {ty} {{\n  return make()\n}}\n\n\
+         pub fn echo(x: {ty}) -> {ty} {{\n  return x\n}}\n"
+    )
+}
+
+/// The five positions, written in `a` against the functions reached through
+/// `p` (`b.` or nothing), for values of type `ty`.
+fn cycle_uses(p: &str, ty: &str, arms: &str, prefix: &str) -> String {
+    format!(
+        "pub fn {prefix}arg(v: {ty}) -> int {{\n  return {p}take(v)\n}}\n\n\
+         pub fn {prefix}bind() -> int {{\n  let w: {ty} = {p}make()\n  return 0\n}}\n\n\
+         pub fn {prefix}ret() -> {ty} {{\n  return {p}make()\n}}\n\n\
+         pub fn {prefix}field(v: {ty}) -> int {{\n  let w: {p}Wrap = {{ f: v, }}\n  return 0\n}}\n\n\
+         pub fn {prefix}scrut(v: {ty}) -> int {{\n  return match {p}echo(v) {{\n    {arms}\n  }}\n}}\n"
+    )
+}
+
+/// G796, D49. One declaration has one identity under every spelling, a
+/// spelling read back through an import cycle included. For a record, a
+/// tagged union and a generic application, each written locally, through a
+/// named import, a namespace import, a second name, and back through a
+/// 3-cycle, every position (argument, `let`, `return`, field, `match`
+/// scrutinee) accepts `a`'s own value. A same-shape declaration of another
+/// module is refused at every one of them (D49).
+#[test]
+fn one_declaration_has_one_identity_through_an_import_cycle() {
+    let spellings = ["local", "named import", "namespace", "second name", "3-cycle"];
+    for (kind_name, k) in CYCLE_KINDS.iter() {
+        for spelling in spellings {
+            let root = unique_tmp("g796");
+            let src = root.join("src");
+            let (imports, p) = match spelling {
+                "local" => (String::new(), ""),
+                _ => ("import b\n".to_string(), "b."),
+            };
+            let base = k.ty.split('<').next().unwrap_or(k.ty);
+            let a_api = if spelling == "local" { cycle_api(k.ty) } else { String::new() };
+            let other_ty = format!("other.{}", k.ty);
+            write_file(
+                &src,
+                "other.glyph",
+                &format!("module other\n\n{}\n", k.decl),
+            );
+            write_file(
+                &src,
+                "a.glyph",
+                &format!(
+                    "module a\n\n{imports}import other\n\n{}\n\n{a_api}\n{}\n{}",
+                    k.decl,
+                    cycle_uses(p, k.ty, k.arms, ""),
+                    cycle_uses(p, &other_ty, k.arms, "n_")
+                ),
+            );
+            match spelling {
+                "named import" => write_file(&src, "b.glyph", &format!("module b\n\nimport a {{ {base} }}\n\n{}", cycle_api(k.ty))),
+                "namespace" => write_file(&src, "b.glyph", &format!("module b\n\nimport a\n\n{}", cycle_api(&format!("a.{}", k.ty)))),
+                "second name" => write_file(
+                    &src,
+                    "b.glyph",
+                    &format!("module b\n\nimport a {{ {base} }}\n\n{}\n\n{}", k.alias_decl, cycle_api(k.alias_ty)),
+                ),
+                "3-cycle" => {
+                    write_file(&src, "c.glyph", &format!("module c\n\nimport a {{ {base} }}\n\n{}\n", k.alias_decl));
+                    write_file(&src, "b.glyph", &format!("module b\n\nimport c\n\n{}", cycle_api(&format!("c.{}", k.alias_ty))));
+                }
+                _ => {}
+            }
+            let report = build_project_inner(&src, &root.join("dist"), false).expect("build");
+            let errors: Vec<&String> = report.diagnostics.iter().filter(|d| d.contains("] Error")).collect();
+            // Five refusals, one per `n_` position, and nothing else.
+            let in_a = |d: &&&String| d.contains("[ a:");
+            assert_eq!(errors.len(), 5, "{kind_name} / {spelling}: {:?}", report.diagnostics);
+            assert!(errors.iter().all(|d| in_a(&d)), "{kind_name} / {spelling}: {errors:?}");
+            let codes: Vec<&str> = errors.iter().map(|d| if d.contains("[E0211]") { "E0211" } else if d.contains("[E0204]") { "E0204" } else { "other" }).collect();
+            let mut sorted = codes.clone();
+            sorted.sort();
+            assert_eq!(sorted, ["E0204", "E0204", "E0204", "E0211", "E0211"], "{kind_name} / {spelling}: {errors:?}");
+            let _ = std::fs::remove_dir_all(&root);
+        }
+    }
+}

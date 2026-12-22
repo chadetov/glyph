@@ -7975,6 +7975,38 @@ impl Assigner<'_> {
     /// declares no `module` line. Empty is not a key anything resolves, which
     /// is the honest answer for that file: its types have names and no
     /// address.
+    /// This module's own `Ty::Named` for `ty`, when `ty` is a
+    /// `Ty::Imported` whose chain of second names ends at a `type` this
+    /// module declares (G796): what a sibling hands back through an import
+    /// cycle. `None` for every other type.
+    fn own_declaration(&self, ty: &Ty) -> Option<Ty> {
+        let Ty::Imported { module, name } = ty else { return None };
+        let (end_module, end_name, _) =
+            imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref())?;
+        if end_module != self.own_module_key() {
+            return None;
+        }
+        let id = self.resolved.symbols.lookup(&end_name)?;
+        let sym = self.resolved.symbols.table.get(id)?;
+        if !matches!(sym.kind, SymbolKind::Type { .. }) {
+            return None;
+        }
+        let local = Ty::Named {
+            symbol: SymbolRef(id.0),
+            path: vec![sym.name.clone()],
+        };
+        // Only a declaration this walk can read: a query compiled beside the
+        // module may share its key without holding its items.
+        self.direct_type_decl(&local).is_some().then_some(local)
+    }
+
+    /// The `(module, name)` a local `type` declaration is addressed by, as
+    /// `ImportedUnionOrRecord::identity` addresses an imported one (G796).
+    fn local_identity(&self, ty: &Ty) -> Option<(String, String)> {
+        let td = self.direct_type_decl(&self.resolve_alias_chain(ty))?;
+        Some((self.own_module_key(), td.name.to_string()))
+    }
+
     fn own_module_key(&self) -> String {
         self.module
             .module_path
@@ -9624,6 +9656,13 @@ impl Assigner<'_> {
     fn canonicalize_structure(&self, ty: &Ty) -> Ty {
         match ty {
             Ty::Named { .. } => self.resolve_alias_chain(ty),
+            // G796, D49. A sibling's type that names this module's own
+            // declaration, read back through an import cycle, is that
+            // declaration: one declaration has one identity.
+            Ty::Imported { .. } => match self.own_declaration(ty) {
+                Some(local) => self.resolve_alias_chain(&local),
+                None => ty.clone(),
+            },
             Ty::App { base, args } => Ty::App {
                 base: Arc::new(self.canonicalize_aliases(base)),
                 args: args.iter().map(|a| self.canonicalize_aliases(a)).collect(),
@@ -15356,8 +15395,10 @@ impl Assigner<'_> {
     ///   record with at least one field (the reverse direction, with the
     ///   zero-field record excluded because tsc lets a `string` satisfy `{}`);
     /// - an imported union or record is a different type from a `type`
-    ///   declaration of this module, and from an imported union or record
-    ///   whose chain ends at a different `(module, name)`. The identity is
+    ///   declaration of this module unless its chain ends at that very
+    ///   declaration (read back through an import cycle, G796), and from an
+    ///   imported union or record whose chain ends at a different
+    ///   `(module, name)`. The identity is
     ///   read after the chain, so `Local`, `Local2` and `Shape` for one
     ///   declaration compare equal, which is what D46 promises.
     ///
@@ -15367,11 +15408,13 @@ impl Assigner<'_> {
     /// leaves the primitive alias, the string-literal union and the opaque
     /// body exactly as silent as the local rule leaves them.
     fn imported_incompatible(&self, found: &Ty, expected: &Ty) -> bool {
+        // A side that canonicalized from an import back to this module's own
+        // declaration (G796) is a local name now, so G201's reading of a
+        // local declaration applies to it here too.
         if let Ty::Prim(p) = expected {
             if is_concrete_scalar(*p)
-                && self
-                    .imported_union_or_record(split_type_app(found).0)
-                    .is_some()
+                && (self.imported_union_or_record(split_type_app(found).0).is_some()
+                    || self.is_declared_union_or_record(found))
             {
                 return true;
             }
@@ -15380,6 +15423,11 @@ impl Assigner<'_> {
             if is_concrete_scalar(*p) {
                 if let Some(decl) = self.imported_union_or_record(split_type_app(expected).0) {
                     if !decl.is_empty_record() {
+                        return true;
+                    }
+                }
+                if let Some(body) = self.declared_union_or_record_body(expected) {
+                    if !matches!(body, TypeExpr::Record { fields, .. } if fields.is_empty()) {
                         return true;
                     }
                 }
@@ -15393,14 +15441,23 @@ impl Assigner<'_> {
                 (Some(f), Some(e)) => f.identity() != e.identity(),
                 _ => false,
             },
-            (Ty::Imported { .. }, Ty::Named { .. }) => {
-                self.imported_union_or_record(found).is_some()
-                    && self.direct_type_decl(expected).is_some()
-            }
-            (Ty::Named { .. }, Ty::Imported { .. }) => {
-                self.direct_type_decl(found).is_some()
-                    && self.imported_union_or_record(expected).is_some()
-            }
+            // An imported declaration against a local one is refused only
+            // when the two are different declarations: the import may be
+            // this module's own, read back through a cycle (G796, D49).
+            (Ty::Imported { .. }, Ty::Named { .. }) => match (
+                self.imported_union_or_record(found),
+                self.local_identity(expected),
+            ) {
+                (Some(f), Some((m, n))) => f.identity() != (m.as_str(), n.as_str()),
+                _ => false,
+            },
+            (Ty::Named { .. }, Ty::Imported { .. }) => match (
+                self.local_identity(found),
+                self.imported_union_or_record(expected),
+            ) {
+                (Some((m, n)), Some(e)) => (m.as_str(), n.as_str()) != e.identity(),
+                _ => false,
+            },
             _ => false,
         }
     }

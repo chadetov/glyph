@@ -1,0 +1,22 @@
+module a
+
+import b
+import other
+
+pub type Choice = { n: int, }
+
+pub type Pick =
+  | A
+  | B({ n: int, })
+
+pub type Box<T> = { v: T, }
+
+pub fn accepted(c: Choice, p: Pick, x: Box<int>) -> int {
+  let made: Choice = b.make()
+  let w: b.Wrap = { c: c, }
+  return b.take(c) + b.pick(p) + b.open(x) + made.n + w.c.n
+}
+
+pub fn refused(c: other.Choice, p: other.Pick, x: other.Box<int>) -> int {
+  return b.take(c) + b.pick(p) + b.open(x)
+}

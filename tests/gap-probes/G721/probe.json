@@ -1,0 +1,237 @@
+{
+  "gap": "G721",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "wrap",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `Array<\"a\">`, found `Array<string>`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "wrap",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `Array<\"a\">`, found `Array<string>`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "const",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "const",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type 'string[]' is not assignable to type '\"a\"[]'."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "await",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `Mode | \"c\"`, found `\"d\"`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "await",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `Mode | \"c\"`, found `\"d\"`"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "7456"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 7456 (p007456)",
+          "  Glyph (check --no-tsc):\n    E0204 [typecheck] line 74:11: type mismatch: expected `Nullable<\"a\">`, found `Mode`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 12 (the generic call): \"Nullable<\\\"a\\\">\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "28499"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 28499 (p028499)",
+          "  Glyph (check --no-tsc):\n    E0204 [typecheck] line 74:11: type mismatch: expected `Nullable<\"c\">`, found `Mode`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 12 (the generic call): \"Nullable<\\\"c\\\">\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "32527"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 32527 (p032527)",
+          "  Glyph (check --no-tsc):\n    E0204 [typecheck] line 74:11: type mismatch: expected `Nullable<\"c\">`, found `string`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 70, column 12 (the generic call): \"Nullable<\\\"c\\\">\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "41266"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 41266 (p041266)",
+          "  Glyph (check --no-tsc):\n    E0204 [typecheck] line 74:11: type mismatch: expected `Nullable<\"a\">`, found `\"d\"`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 70, column 12 (the generic call): \"Nullable<\\\"a\\\">\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "8804"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 8804 (p008804)",
+          "  Glyph (check --no-tsc):\n    E0211 [typecheck] line 73:36: argument type mismatch: expected `\"c\"`, found `Mode`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 19 (the generic call): \"\\\"c\\\"\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "8859"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 8859 (p008859)",
+          "  Glyph (check --no-tsc):\n    E0204 [typecheck] line 74:12: type mismatch: expected `Mode | \"c\"`, found `\"d\"`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 12 (the generic call): \"Array<Mode | \\\"c\\\">\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "9034"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 9034 (p009034)",
+          "  Glyph (check --no-tsc):\n    E0211 [typecheck] line 73:40: argument type mismatch: expected `Mode | \"c\"`, found `string`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 27 (the generic call): \"Mode | \\\"c\\\"\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "29682"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 29682 (p029682)",
+          "  Glyph (check --no-tsc):\n    E0204 [typecheck] line 74:12: type mismatch: expected `\"c\"`, found `\"d\"`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 70, column 12 (the generic call): \"Array<\\\"c\\\">\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "128"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 128 (p000128)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2322 [tsc] line 73:3: Type 'string[]' is not assignable to type '\"c\"[]'.\n  tsc --strict on the projection:\n    TS2322 [tsc] line 73:3: Type 'string[]' is not assignable to type '\"c\"[]'.",
+          "  hover at line 73, column 17 (the generic call): \"Array<\\\"c\\\">\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the `wrap` program is E0204 (\"expected `Array<\"a\">`, found `Array<string>`\") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, \"c\")` then `mut j = \"d\"` is E0204 (\"expected `Mode | \"c\"`, found `\"d\"`\") under both. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<\"a\">`/`Nullable<\"c\">`, `tsc` accepts), seed 1 programs 8804, 8859, 9034 and 29682 (the `Nullable<T>` slot, refused with E0211/E0204, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 \"`string[]` is not assignable to `\"c\"[]`\", hover `Array<\"c\">`) reproduce them with `python3 scripts/fuzz_inference.py --seed N --only M`."
+}

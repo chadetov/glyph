@@ -1,0 +1,54 @@
+{
+  "gap": "G740",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "hand",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `record`, found `Rec`",
+          "return g([{ name: \"x\", n: 2, }], R)"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "16782"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 16782 (p016782)",
+          "  Glyph (check --no-tsc):\n    E0211 [typecheck] line 73:36: argument type mismatch: expected `record`, found `Rec`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 11 (the generic call): null"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "994"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 994 (p000994)",
+          "  Glyph (check --no-tsc):\n    E0211 [typecheck] line 70:18: argument type mismatch: expected `record`, found `Rec`\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 70, column 12 (the generic call): \"{ name: \\\"x\\\", n: number }\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: \"x\", n: 2, }], R)` draws E0211 \"expected `record`, found `Rec`\" under `check --no-tsc`; seed 1 program 16782 (the same call, `tsc` accepts) reproduces it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note)."
+}

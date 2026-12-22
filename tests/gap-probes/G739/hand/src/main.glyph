@@ -1,0 +1,20 @@
+module main
+
+type Shape = Circle(number) | Empty
+
+fn make() -> Nullable<Shape> {
+  return extern_ts("null")
+}
+
+const NS: Nullable<Shape> = make()
+
+fn run() -> number {
+  return match NS {
+    Circle(k) => k,
+    Empty => 0,
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  return run()
+}

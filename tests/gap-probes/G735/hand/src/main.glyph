@@ -1,0 +1,23 @@
+module main
+
+type Shape = Circle(number) | Empty
+type LooseArr = extern_ts("any[]")
+
+fn loose_arr() -> LooseArr {
+  return extern_ts("[]")
+}
+
+fn g<T>(p0: T) -> T {
+  return p0
+}
+
+fn run() -> number {
+  return match g(loose_arr()) {
+    Circle(k) => k,
+    Empty => 0,
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  return run()
+}

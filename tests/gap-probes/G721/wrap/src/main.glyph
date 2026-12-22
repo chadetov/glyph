@@ -1,0 +1,11 @@
+module main
+
+fn wrap<T>(a: T) -> Array<T> {
+  return [a]
+}
+
+fn main(argv: Array<string>) -> number {
+  let xs = wrap("a")
+  mut xs = wrap("b")
+  return xs.length
+}

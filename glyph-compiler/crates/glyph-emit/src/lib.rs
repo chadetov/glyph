@@ -6149,6 +6149,13 @@ impl<'a> Emitter<'a> {
             TypeExpr::Path { segments, .. } if segments.len() == 1 => {
                 if let TypeShape::Typeof(jt) = shape {
                     Some(format!("typeof {m} === \"{jt}\""))
+                } else if shape == TypeShape::Int {
+                    // D31's whole-number check, the one an `int` field gets
+                    // (G774). The `typeof` half narrows `m` to `number`.
+                    Some(format!(
+                        "(typeof {m} === \"number\" && {}.isInteger({m}))",
+                        self.g("Number")
+                    ))
                 } else if self.has_descriptor(segments[0].as_ref()) {
                     Some(self.descriptor_check_call(segments[0].as_ref(), "", m, ""))
                 } else {
@@ -14139,6 +14146,30 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
         // It is an if-chain, not a switch; no scrutinee temporary for an ident.
         assert!(!ts.contains("switch"), "{ts}");
         assert!(!ts.contains("const __m0 = v;"), "{ts}");
+    }
+
+    /// G774: `is int` runs the check an `int` field gets, on the identifier
+    /// itself, so `tsc` narrows it to `number` in the arm. Through 0.1.234 it
+    /// was E0300 while `is Array<int>` and an `int` field were checked.
+    #[test]
+    fn is_int_lowers_to_the_int_field_check() {
+        let ts = emit(
+            "module x\npub fn f(v: unknown) -> string {\n  return match v {\n    is int => \"i\",\n    is number => \"n\",\n    else => \"x\",\n  }\n}\n",
+        );
+        assert!(
+            ts.contains("if ((typeof v === \"number\" && Number.isInteger(v))) {"),
+            "{ts}"
+        );
+        assert!(ts.contains("} else if (typeof v === \"number\") {"), "{ts}");
+        // A non-identifier scrutinee is bound once and checked by name.
+        let ts = emit(
+            "module x\nfn g() -> unknown {\n  return 1\n}\npub fn f() -> bool {\n  return match g() {\n    is int => true,\n    else => false,\n  }\n}\n",
+        );
+        assert!(ts.contains("const __m0 = g();"), "{ts}");
+        assert!(
+            ts.contains("if ((typeof __m0 === \"number\" && Number.isInteger(__m0))) {"),
+            "{ts}"
+        );
     }
 
     #[test]

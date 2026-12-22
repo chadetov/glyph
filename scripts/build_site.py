@@ -654,7 +654,15 @@ def page_url(path: pathlib.Path) -> str:
 
 class LastMod:
     """The date each page's content last changed, kept in site/lastmod.json
-    as {url: {"date": YYYY-MM-DD, "hash": 16 hex digits}}."""
+    as {url: {"date": YYYY-MM-DD, "hash": 16 hex digits}}.
+
+    A translated page whose English source has changed since it was
+    translated also carries "behind": {"since": the Cargo version when a
+    build first saw it behind, "from": its source_hash, "page": the hash of
+    the translated file then}. Later English edits keep the entry, so the
+    version says when the translation first fell behind, and
+    scripts/check_i18n.py counts the releases since. The entry goes away
+    when the translation catches up."""
 
     def __init__(self, stored: dict[str, dict], today: str):
         self.stored, self.today = stored, today
@@ -675,9 +683,15 @@ class LastMod:
         self.now[url] = {"date": date, "hash": digest}
         return date
 
+    def behind(self, url: str, tr: site_i18n.Translation, version: str) -> None:
+        """Record that the translation at `url` is behind its English page."""
+        old = self.stored.get(url, {}).get("behind")
+        if not (old and old.get("from") == tr.fm["source_hash"]):
+            old = {"since": version, "from": tr.fm["source_hash"], "page": site_i18n.english_hash(tr.path)}
+        self.now.setdefault(url, {})["behind"] = old
+
     def text(self) -> str:
-        lines = [f'  {json.dumps(u)}: {{"date": "{e["date"]}", "hash": "{e["hash"]}"}}'
-                 for u, e in sorted(self.now.items())]
+        lines = [f'  {json.dumps(u)}: {json.dumps(e)}' for u, e in sorted(self.now.items())]
         return "{\n" + ",\n".join(lines) + "\n}\n"
 
 
@@ -961,6 +975,12 @@ def expand_pages(path: pathlib.Path) -> list[tuple[str, dict, str]]:
 NOT_FOUND = PAGES / "404.html"
 
 
+def translated_url(eng: pathlib.Path, loc: str) -> str:
+    """Where a translation of the English source `eng` is served, the key
+    of its entry in site/lastmod.json."""
+    return site_i18n.url_for(loc, "/404.html" if eng == NOT_FOUND else page_url(eng))
+
+
 def page_files() -> list[pathlib.Path]:
     return sorted(PAGES.rglob("index.html"),
                   key=lambda p: (p.relative_to(PAGES).parent.as_posix() != ".", p.relative_to(PAGES).as_posix()))
@@ -1045,6 +1065,8 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
                         md_pages.append((url, short_title(vfm["title"]), vfm["description"]))
                 except site_i18n.I18nError as e:
                     raise SiteError(str(e)) from None
+                if tr is not None and tr.stale:
+                    lastmod.behind(here, tr, version)
                 # Only a page that is its own canonical belongs in the sitemap.
                 if vfm.get("canonical", ORIGIN + here) == ORIGIN + here:
                     entries.append({"loc": here, "lastmod": date, "alternates": alternates, "locale": loc})
@@ -1084,6 +1106,8 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
                 loc_titles.get(loc, titles), ids if loc != "en" else None)
         except site_i18n.I18nError as e:
             raise SiteError(str(e)) from None
+        if tr is not None and tr.stale:
+            lastmod.behind(translated_url(NOT_FOUND, loc), tr, version)
     try:
         files["versions/feed.xml"] = site_versions.feed()
     except site_versions.VersionsError as e:

@@ -47,7 +47,7 @@ GATES = [
     ("check_site", "links resolve, sub-nav and sitemap complete"),
     ("check_site_built", "web/ is what site/ generates"),
     ("check_releases", "every released version has notes"),
-    ("check_i18n", "translations are well-formed and marked when stale"),
+    ("check_i18n", "translations are well-formed and at most two releases behind"),
     ("check_apps_are_glyph", "no TypeScript under examples/apps"),
     ("check_catches", "the paired demos still catch what they claim"),
     ("check_exact_or_absent", "no impact edge is manufactured under degeneracy"),

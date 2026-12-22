@@ -1,0 +1,7 @@
+module hooks
+
+import react { useState, Dispatch, SetStateAction }
+
+pub fn counter() -> [number, Dispatch<SetStateAction<number>>] {
+  return useState(0)
+}

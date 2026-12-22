@@ -1,0 +1,9 @@
+module m
+
+type Shape = Circle(number) | Empty
+
+const SH: Shape = Circle(1)
+
+pub fn site() -> void {
+  let _n = SH.n
+}

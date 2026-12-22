@@ -1,0 +1,31 @@
+module local
+
+type Mode = "a" | "b"
+
+interface Sink<X> {
+  fn put(x: X) -> void
+}
+
+interface SinkS {
+  fn put(x: string) -> void
+}
+
+interface SinkM {
+  fn put(x: "a" | "b") -> void
+}
+
+type RecM = {
+  put: fn(x: "a" | "b") -> void,
+}
+
+fn conv(s: Sink<Mode>) -> Sink<string> {
+  return s
+}
+
+fn conv1(s: SinkM) -> SinkS {
+  return s
+}
+
+fn conv2(s: RecM) -> SinkS {
+  return s
+}

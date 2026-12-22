@@ -1,0 +1,19 @@
+module ap
+
+pub interface P<X> {
+  next: P<Array<X>>
+}
+
+pub type R = {
+  next: R,
+}
+
+pub interface Q<X> {
+  next: Q<X>
+  v: X
+}
+
+pub type S = {
+  next: S,
+  v: number,
+}

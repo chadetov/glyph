@@ -1,0 +1,18 @@
+{
+  "gap": "G416",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics.", "tsc --strict passed."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": { "exit": 0, "matches": ["^error: \\[object Object\\]$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `string.from(v)` on the `unknown` that `json.parse(\"{\\\"code\\\":7}\")` returns (bound as `Ok(v)` in a `match`) reports no diagnostics under `check --no-tsc` and full `check`, and `glyph run` prints `error: [object Object]`."
+}

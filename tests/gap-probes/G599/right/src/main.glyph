@@ -1,0 +1,7 @@
+module main
+
+import std/dom
+
+fn f(x: dom.HtmlElement<"input">) -> number {
+  return 0
+}

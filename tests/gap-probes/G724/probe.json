@@ -1,0 +1,38 @@
+{
+  "gap": "G724",
+  "commands": [
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "0"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 0 (p000000)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2322 [tsc] line 70:1: Type 'Mode' is not assignable to type 'Other'.\n    TS2322 [tsc] line 70:20: Type 'Other' is not assignable to type 'Mode'.\n  tsc --strict on the projection:\n    TS2322 [tsc] line 70:1: Type 'Mode' is not assignable to type 'Other'.\n    TS2322 [tsc] line 70:33: Type 'Other' is not assignable to type 'Mode'.",
+          "  hover at line 70, column 19 (the generic call): \"T\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "20"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 20 (p000020)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:9: Argument of type 'Rec' is not assignable to parameter of type 'Mode'.\n    TS2322 [tsc] line 73:11: Type 'string' is not assignable to type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:9: Argument of type 'Rec' is not assignable to parameter of type 'Mode'.\n    TS2322 [tsc] line 73:11: Type 'string' is not assignable to type 'Rec'.",
+          "  hover at line 73, column 10 (the generic call): \"T\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover `T` on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
+}

@@ -1,0 +1,22 @@
+{
+  "gap": "G732",
+  "commands": [
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "5255"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 5255 (p005255)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS18046 [tsc] line 73:3: '__m0' is of type 'unknown'.\n  tsc --strict on the projection:\n    TS18046 [tsc] line 73:3: '__m0' is of type 'unknown'.",
+          "  hover at line 73, column 19 (the generic call): \"unknown\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 \"'__m0' is of type 'unknown'\"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
+}

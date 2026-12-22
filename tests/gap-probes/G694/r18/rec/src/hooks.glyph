@@ -1,0 +1,14 @@
+module hooks
+
+import react { useState, Dispatch, SetStateAction }
+
+pub type Counter = { count: number, set_count: Dispatch<SetStateAction<number>>, }
+
+pub fn use_counter() -> Counter {
+  let [count, set_count] = useState(0)
+  return { count: count, set_count: set_count, }
+}
+
+pub fn poke(r: Counter) -> void {
+  r.set_count("x")
+}

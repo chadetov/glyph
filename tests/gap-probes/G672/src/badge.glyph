@@ -1,0 +1,10 @@
+module badge
+
+pub component Unread(props: { n: bool }) {
+  let n = props.n
+  return <div>
+    <if n>
+      <p>x</p>
+    </if>
+  </div>
+}

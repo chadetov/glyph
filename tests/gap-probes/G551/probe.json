@@ -1,0 +1,25 @@
+{
+  "gap": "G551",
+  "malformed_manifest": true,
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "trailing",
+      "expect": {
+        "exit": 0,
+        "contains": ["invalid ./package.json: trailing comma", "not a Glyph project root", "1 module(s) checked, no diagnostics."]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "src"],
+      "cwd": "trailing",
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."], "absent": ["warning:", "package.json"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "clean",
+      "expect": { "exit": 1, "contains": ["[E0115] Error: import: `std/fs` is banned in this project", "[E0116]"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `{\"glyph\": {\"src\": \"src\", \"banned_imports\": {\"std/fs\": {\"use\": \"storage\"}}},}` beside `src/main.glyph` importing `std/fs` exits 0 under `check --no-tsc .`, printing \"invalid ./package.json: trailing comma ... not a Glyph project root\"; `check --no-tsc src` also exits 0 and prints no warning at all, while the same manifest without the trailing comma gives E0115 (and E0116 for the undeclared `storage`) and exits 1."
+}

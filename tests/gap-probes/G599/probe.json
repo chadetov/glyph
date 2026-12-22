@@ -1,0 +1,52 @@
+{
+  "gap": "G599",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "typo",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, 1 warning(s)."
+        ],
+        "absent": [
+          "Error:"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "typo",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2339] Error: tsc: Property 'inptu' does not exist on type 'HTMLElementTagNameMap'."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "right",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "tsc --strict passed."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `fn f(x: dom.HtmlElement<\"inptu\">)` exits 0 under `check --no-tsc`; full `check` reports TS2339 (\"Property 'inptu' does not exist on type 'HTMLElementTagNameMap'\") and exits 1, while the same function with `\"input\"` passes full `check`."
+}

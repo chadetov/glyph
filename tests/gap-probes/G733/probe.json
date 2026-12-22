@@ -1,0 +1,22 @@
+{
+  "gap": "G733",
+  "commands": [
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "14251"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 14251 (p014251)",
+          "  Glyph (check --no-tsc):\n    E0211 [typecheck] line 73:17: argument type mismatch: expected `void`, found `unknown`\n    E0211 [typecheck] line 73:23: argument type mismatch: expected `fn() -> void`, found `async fn() -> void`: the function is `async` and the slot is not, so the slot gets a pending value\n  tsc --strict (on the projection, since Glyph emits nothing for a refused module):\n    (none: accepted)",
+          "  hover at line 73, column 11 (the generic call): null"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 14251 draws both E0211s (\"expected `void`, found `unknown`\" at the box argument and D40's \"expected `fn() -> void`, found `async fn() -> void`: the function is `async` and the slot is not, so the slot gets a pending value\" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
+}

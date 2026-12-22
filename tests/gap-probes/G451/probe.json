@@ -1,0 +1,14 @@
+{
+  "gap": "G451",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[TS2322] Error: tsc: Type 'number' is not assignable to type 'string'.", "let c: string = i"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `for i, x in [seen]`, `let c: string = i` is accepted under `--no-tsc` and is TS2322 under full `check`."
+}

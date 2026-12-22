@@ -1,0 +1,23 @@
+{
+  "gap": "G552",
+  "commands": [
+    {
+      "args": ["query", "--help"],
+      "expect": {
+        "exit": 0,
+        "contains": ["  symbol  ", "  diagnostics  ", "  assignable  ", "  exports  "],
+        "not_matches": ["(?i)banned"]
+      }
+    },
+    {
+      "args": ["mcp"],
+      "stdin": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"probe\",\"version\":\"0\"}}}\n{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}\n",
+      "expect": {
+        "exit": 0,
+        "contains": ["\"name\":\"glyph_diagnostics\"", "\"name\":\"glyph_assignable\"", "\"name\":\"glyph_exports\""],
+        "not_matches": ["(?i)banned"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): none of the verbs `glyph query --help` lists reads `glyph.banned_imports`, and neither do the `glyph_*` MCP tools `tools/list` returns; neither output mentions a banned import."
+}

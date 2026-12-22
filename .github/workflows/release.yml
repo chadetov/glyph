@@ -192,7 +192,7 @@ jobs:
   build:
     name: Build ${{ matrix.key }}${{ matrix.key2 && format(' + {0}', matrix.key2) || '' }}
     needs: preflight
-    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON('["self-hosted", "macOS", "ARM64", "glyph-release"]') || matrix.os }}
+    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || matrix.os }}
     # A cold release build of the compiler; nothing in this workflow caches
     # anything. The slowest single-target job (windows-latest) has been taking
     # four minutes; the darwin job builds two targets and so takes longer.
@@ -223,7 +223,11 @@ jobs:
           # the arm64 verify was never assigned a runner. The runner is
           # ephemeral and started by hand for a release, so it takes one job and
           # exits. These binaries are built on that machine, not on a clean
-          # GitHub image.
+          # GitHub image. Each job also asks for the label `run-<run id>`, which
+          # the runner only carries while it serves that run, so a self-hosted
+          # runner can never pick up a job from another run, a branch dispatch
+          # or a pull request that copied the label. A job-started hook on the
+          # Mac refuses anything but release.yml for that run.
           - key: darwin-arm64
             os: glyph-release-mac
             target: aarch64-apple-darwin
@@ -315,7 +319,7 @@ jobs:
   verify:
     name: Verify ${{ matrix.key }}
     needs: [preflight, build]
-    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON('["self-hosted", "macOS", "ARM64", "glyph-release"]') || matrix.os }}
+    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || matrix.os }}
     # Download one artifact, untar it, run `--version`. Under ten seconds on
     # every runner across the last five releases.
     timeout-minutes: 10
@@ -560,7 +564,7 @@ jobs:
     name: Smoke ${{ matrix.os }}
     needs: [preflight, publish]
     if: startsWith(github.ref, 'refs/tags/') && !inputs.skip_npm
-    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON('["self-hosted", "macOS", "ARM64", "glyph-release"]') || matrix.os }}
+    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || matrix.os }}
     # These run after `publish`, so npm already has the release and nothing here
     # can prevent it. A bound matters anyway, because an unfinished job holds the
     # release concurrency group. On 0.1.102, the first release to include

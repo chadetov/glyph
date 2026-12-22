@@ -227,6 +227,97 @@ jobs:
           echo "workflow against the tag with skip_npm to cut the archives alone."
           exit 1
 
+  # A job waiting for a runner waits up to GitHub's 24-hour queue limit, and
+  # `timeout-minutes` does not count that wait. The Mac runner is started by
+  # hand for each release, and the hosted macOS pool ran short on 0.1.235, so
+  # a run can sit with nothing to run it.
+  #
+  # The watchdog runs on GitHub-hosted Ubuntu with no `needs`, so it cannot
+  # wait on the machine it is watching. Every 30 seconds it reads this run's
+  # jobs. If one has been queued for 30 minutes and `publish` has not started,
+  # it prints the fallback and cancels the run. Nothing before `publish` is
+  # irreversible, so that cancel is always safe. Once `publish` has started or
+  # finished, or been skipped, it exits without acting, so it never cancels a
+  # run that has reached npm. That keeps `cancel-in-progress: false` and the
+  # rule never to cancel mid-publish true by construction.
+  #
+  # One window is left: `publish` itself queued for 30 minutes and assigned a
+  # runner in the second between the last read and the cancel. Its first
+  # `npm publish` sits behind checkout, setup-node, an npm install and two
+  # registry checks, tens of seconds into the job, and a cancel lands first.
+  watchdog:
+    name: Watchdog
+    runs-on: ubuntu-latest
+    # Preflight's CI wait (up to 20 minutes) plus build and verify, with the
+    # 30-minute queue limit on top.
+    timeout-minutes: 90
+    permissions:
+      # Reading this run's jobs, and cancelling it.
+      actions: write
+    steps:
+      - name: Cancel the run if a job waits 30 minutes for a runner before publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          limit=1800
+          misses=0
+          read_jobs() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+              --jq '.jobs[] | [.name, .status, .created_at] | @tsv'
+          }
+          publish_started() {
+            awk -F'\t' '$1 == "Publish to npm" && ($2 == "in_progress" || $2 == "completed") { found = 1 } END { exit !found }' <<<"$1"
+          }
+          while :; do
+            if ! rows="$(read_jobs)"; then
+              misses=$((misses + 1))
+              echo "could not read the jobs ($misses in a row)"
+              if [ "$misses" -ge 10 ]; then
+                echo "::error::the watchdog cannot read this run's jobs, so it stops without cancelling anything."
+                exit 1
+              fi
+              sleep 30
+              continue
+            fi
+            misses=0
+            if publish_started "$rows"; then
+              echo "publish has started or is settled; the watchdog stands down."
+              exit 0
+            fi
+            now="$(date -u +%s)"
+            stalled=""
+            while IFS=$'\t' read -r name status created; do
+              [ "$status" = "queued" ] || continue
+              age=$(( now - $(date -u -d "$created" +%s) ))
+              if [ "$age" -ge "$limit" ]; then
+                stalled="${stalled}  ${name}: queued for $((age / 60)) minutes"$'\n'
+              fi
+            done <<<"$rows"
+            if [ -n "$stalled" ]; then
+              # Read once more right before acting, so a publish that started
+              # since the last read is never cancelled.
+              if rows="$(read_jobs)" && publish_started "$rows"; then
+                echo "publish started just now; the watchdog stands down."
+                exit 0
+              fi
+              echo "::error::a job has waited 30 minutes for a runner and publish has not started:"
+              printf '%s' "$stalled"
+              echo
+              echo "Nothing has been published. Cancelling this run."
+              echo
+              echo "If the Mac runner was not started, start it for this run, or send"
+              echo "every Mac job to GitHub-hosted runners instead:"
+              echo
+              echo "  gh workflow run release.yml --repo $GITHUB_REPOSITORY --ref $GITHUB_REF_NAME -f runners=hosted"
+              echo
+              echo "A dispatch on the tag runs every publish gate a tag push runs."
+              gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+              exit 1
+            fi
+            sleep 30
+          done
+
   build:
     name: Build ${{ matrix.key }}${{ matrix.key2 && format(' + {0}', matrix.key2) || '' }}
     needs: preflight

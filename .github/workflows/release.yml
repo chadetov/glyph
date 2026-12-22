@@ -192,7 +192,7 @@ jobs:
   build:
     name: Build ${{ matrix.key }}${{ matrix.key2 && format(' + {0}', matrix.key2) || '' }}
     needs: preflight
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON('["self-hosted", "macOS", "ARM64", "glyph-release"]') || matrix.os }}
     # A cold release build of the compiler; nothing in this workflow caches
     # anything. The slowest single-target job (windows-latest) has been taking
     # four minutes; the darwin job builds two targets and so takes longer.
@@ -216,8 +216,16 @@ jobs:
           # of support of 2 November 2026; on that date a stale label stops
           # being assigned a runner, which is precisely how the retired
           # macos-13 failed in the smoke job below.
+          #
+          # The Apple arm64 jobs run on the owner's own Mac, a self-hosted runner
+          # labelled `glyph-release`. GitHub's macos-15 pool was short of
+          # capacity on 0.1.235: the build waited past its timeout twice and
+          # the arm64 verify was never assigned a runner. The runner is
+          # ephemeral and started by hand for a release, so it takes one job and
+          # exits. These binaries are built on that machine, not on a clean
+          # GitHub image.
           - key: darwin-arm64
-            os: macos-15
+            os: glyph-release-mac
             target: aarch64-apple-darwin
             key2: darwin-x64
             target2: x86_64-apple-darwin
@@ -295,7 +303,7 @@ jobs:
   verify:
     name: Verify ${{ matrix.key }}
     needs: [preflight, build]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON('["self-hosted", "macOS", "ARM64", "glyph-release"]') || matrix.os }}
     # Download one artifact, untar it, run `--version`. Under ten seconds on
     # every runner across the last five releases.
     timeout-minutes: 10
@@ -318,7 +326,7 @@ jobs:
             os: macos-15-intel
             runnable: true
           - key: darwin-arm64
-            os: macos-15
+            os: glyph-release-mac
             runnable: true
           - key: linux-x64
             os: ubuntu-latest
@@ -521,7 +529,7 @@ jobs:
     name: Smoke ${{ matrix.os }}
     needs: [preflight, publish]
     if: startsWith(github.ref, 'refs/tags/') && !inputs.skip_npm
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'glyph-release-mac' && fromJSON('["self-hosted", "macOS", "ARM64", "glyph-release"]') || matrix.os }}
     # These run after `publish`, so npm already has the release and nothing here
     # can prevent it. A bound matters anyway, because an unfinished job holds the
     # release concurrency group. On 0.1.102, the first release to include
@@ -562,7 +570,7 @@ jobs:
         # did not exist, and `darwin-x64` shipped six releases with nothing but
         # a successful compile behind it while a job that claimed to execute it
         # sat unschedulable.
-        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
+        os: [ubuntu-latest, macos-15-intel, glyph-release-mac, windows-latest]
     steps:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:

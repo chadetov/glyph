@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use glyph_lsp::generated::{content_hash, Record};
+use glyph_lsp::generated::{content_hash, PackageEntry, Record};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GenError {
@@ -129,14 +129,10 @@ pub fn openapi(
     })?;
 
     let module_name = sanitize_module(stem_of(spec_path));
-    let source_label = spec_path.display().to_string();
+    let source_label = as_given(spec_path);
     // The full, re-runnable invocation. `glyph regen` parses this back out of the
     // header, so it must carry `--out` and every flag, not just the spec path.
-    let mut regen = format!(
-        "glyph gen openapi {} --out {}",
-        spec_path.display(),
-        out_dir.display()
-    );
+    let mut regen = format!("glyph gen openapi {source_label} --out {}", as_given(out_dir));
     if client {
         regen.push_str(" --client");
     }
@@ -161,7 +157,7 @@ pub fn openapi(
     } else {
         (String::new(), String::new())
     };
-    let source = SourceArtifact::of("openapi", spec_path, raw.as_bytes());
+    let source = SourceArtifact::of("openapi", &source_label, raw.as_bytes());
     render_and_write(
         gen, schemas, module_name, source_label, regen, imports, trailer, out_dir, renames,
         &source,
@@ -257,11 +253,14 @@ struct SourceArtifact {
 }
 
 impl SourceArtifact {
-    /// For a generator that already holds the bytes it read.
-    fn of(target: &'static str, path: &Path, bytes: &[u8]) -> SourceArtifact {
+    /// For a generator that already holds the bytes it read. `spelled` is
+    /// the source as the record names it: a package specifier with its
+    /// installed version, or a path as given, relative to the project root
+    /// (G782).
+    fn of(target: &'static str, spelled: &str, bytes: &[u8]) -> SourceArtifact {
         SourceArtifact {
             target,
-            path: path.display().to_string(),
+            path: spelled.to_string(),
             hash: content_hash(bytes),
         }
     }
@@ -271,12 +270,12 @@ impl SourceArtifact {
     /// hash: a record with no hash cannot answer the question it exists for,
     /// and writing one would put a file on disk that claims a provenance edge
     /// nobody can check.
-    fn read(target: &'static str, path: &Path) -> Result<SourceArtifact, GenError> {
+    fn read(target: &'static str, path: &Path, spelled: &str) -> Result<SourceArtifact, GenError> {
         let bytes = std::fs::read(path).map_err(|e| GenError::Read {
             path: path.to_path_buf(),
             source: e,
         })?;
-        Ok(SourceArtifact::of(target, path, &bytes))
+        Ok(SourceArtifact::of(target, spelled, &bytes))
     }
 }
 
@@ -417,6 +416,43 @@ fn with_record(body: &str, record: &str) -> Result<String, GenError> {
     Ok(format!("{}{record}{}", &body[..at], &body[at..]))
 }
 
+/// A path as a generated file spells it (G782): as given when it is relative,
+/// and relative to the directory `gen` runs from, the project root, when it is
+/// an absolute path below it. A generated file is committed and compared
+/// byte for byte by `glyph regen`, so it holds no path that names the machine
+/// it was written on. An absolute path outside the project stays as given:
+/// there is no relative spelling of it that a later run could resolve.
+fn as_given(path: &Path) -> String {
+    if path.is_absolute() {
+        if let Ok(cwd) = std::env::current_dir() {
+            let canonical = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+            if let Ok(rel) = canonical(path).strip_prefix(canonical(&cwd)) {
+                let rel = rel.display().to_string();
+                return if rel.is_empty() { ".".to_string() } else { rel };
+            }
+        }
+    }
+    path.display().to_string()
+}
+
+/// An installed package as a generated file names its source (G782): the
+/// specifier with the version `node_modules` holds, `@electric-sql/pglite@0.6.4`.
+/// The resolved path of its entry file names a directory on one machine, and
+/// the version is what says which declarations were read. A package whose
+/// manifest has no version is named by its specifier alone.
+fn package_spelled(pkg: &str) -> String {
+    let version = std::env::current_dir()
+        .ok()
+        .and_then(|cwd| crate::runtime::find_project_node_modules(&cwd))
+        .and_then(|nm| std::fs::read_to_string(nm.join(pkg).join("package.json")).ok())
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|m| m.get("version").and_then(Value::as_str).map(str::to_string));
+    match version {
+        Some(v) => glyph_lsp::generated::package_spec(pkg, &v),
+        None => pkg.to_string(),
+    }
+}
+
 fn stem_of(path: &Path) -> &str {
     // Strip a compound extension like `.d.ts` down to the base name.
     let mut stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("generated");
@@ -447,11 +483,10 @@ pub fn dts(target: &Path, out_dir: &Path, renames: &Renames) -> Result<GenReport
     // only for arguments that are not files.
     if target.is_file() {
         let module_name = sanitize_module(stem_of(target));
-        let source_label = target.display().to_string();
+        let source_label = as_given(target);
         let regen = format!(
-            "glyph gen dts {} --out {}{}",
-            target.display(),
-            out_dir.display(),
+            "glyph gen dts {source_label} --out {}{}",
+            as_given(out_dir),
             rename_flags(renames)
         );
         // A file inside `node_modules/<package>/` still has a package to anchor
@@ -463,10 +498,10 @@ pub fn dts(target: &Path, out_dir: &Path, renames: &Renames) -> Result<GenReport
     let pkg = target.to_string_lossy().into_owned();
     let resolved = resolve_package_dts(&pkg)?;
     let module_name = sanitize_module(package_module_name(&pkg));
-    let source_label = format!("{pkg} ({})", resolved.display());
+    let source_label = package_spelled(&pkg);
     let regen = format!(
         "glyph gen dts {pkg} --out {}{}",
-        out_dir.display(),
+        as_given(out_dir),
         rename_flags(renames)
     );
     dts_from_file(&resolved, module_name, source_label, regen, Some(pkg), out_dir, renames)
@@ -527,7 +562,7 @@ fn dts_from_file(
     })?;
 
     let warnings = helper_warnings(&doc);
-    let source = SourceArtifact::read("dts", dts_path)?;
+    let source = SourceArtifact::read("dts", dts_path, &source_label)?;
     let generator = Generator {
         extern_package: package,
         ..Generator::default()
@@ -600,74 +635,20 @@ fn resolve_package_entry(pkg: &str, kind: PackageEntry, alt: &str) -> Result<Pat
     resolve_package_entry_in(pkg, &node_modules, kind)
 }
 
-/// What entry of an installed package to resolve: its TypeScript declarations
-/// (for `gen dts`) or its runtime module (for `gen zod`, which executes the
-/// module to read exported schema values).
-#[derive(Clone, Copy)]
-enum PackageEntry {
-    /// `types`/`typings`, or the `types` condition of `exports["."]`; falls back
-    /// to a top-level `index.d.ts`.
-    Types,
-    /// `main`/`module`, or the `import`/`default` condition of `exports["."]`;
-    /// falls back to a top-level `index.js`.
-    Runtime,
-}
-
-impl PackageEntry {
-    fn fallback(self) -> &'static str {
-        match self {
-            PackageEntry::Types => "index.d.ts",
-            PackageEntry::Runtime => "index.js",
+/// A specific, actionable message for a package that declares no entry of
+/// this kind and has no conventional fallback file.
+fn no_entry_reason(kind: PackageEntry) -> &'static str {
+    match kind {
+        PackageEntry::Types => {
+            "the package declares no types (`types`/`typings` in package.json) and has no \
+             top-level `index.d.ts`. It may ship no TypeScript types, or need its \
+             `@types/...` companion installed and passed instead."
+        }
+        PackageEntry::Runtime => {
+            "the package declares no runtime entry (`main`/`module` in package.json) and has \
+             no top-level `index.js`, so there is no module to execute for its zod schemas."
         }
     }
-
-    /// The relative entry path this package.json declares for this kind, if any.
-    fn entry_of(self, manifest: &Value) -> Option<String> {
-        match self {
-            PackageEntry::Types => package_field_entry(manifest, &["types", "typings"], &["types"]),
-            PackageEntry::Runtime => {
-                package_field_entry(manifest, &["module", "main"], &["import", "default"])
-            }
-        }
-    }
-
-    /// A specific, actionable message for a package that declares no entry of
-    /// this kind and has no conventional fallback file.
-    fn no_entry_reason(self) -> &'static str {
-        match self {
-            PackageEntry::Types => {
-                "the package declares no types (`types`/`typings` in package.json) and has no \
-                 top-level `index.d.ts`. It may ship no TypeScript types, or need its \
-                 `@types/...` companion installed and passed instead."
-            }
-            PackageEntry::Runtime => {
-                "the package declares no runtime entry (`main`/`module` in package.json) and has \
-                 no top-level `index.js`, so there is no module to execute for its zod schemas."
-            }
-        }
-    }
-}
-
-/// Read a relative entry path from a package.json: first the top-level string
-/// fields (`top_keys`), then the given conditions of the `"."` subpath in
-/// `exports`. Leading `./` is stripped so the result joins onto the package dir.
-fn package_field_entry(manifest: &Value, top_keys: &[&str], export_conds: &[&str]) -> Option<String> {
-    for key in top_keys {
-        if let Some(s) = manifest.get(key).and_then(Value::as_str) {
-            return Some(s.trim_start_matches("./").to_string());
-        }
-    }
-    let dot = manifest.get("exports")?.get(".")?;
-    // `exports["."]` may be a bare string (its own default) or a conditions map.
-    if let Some(s) = dot.as_str() {
-        return Some(s.trim_start_matches("./").to_string());
-    }
-    for cond in export_conds {
-        if let Some(s) = dot.get(cond).and_then(Value::as_str) {
-            return Some(s.trim_start_matches("./").to_string());
-        }
-    }
-    None
 }
 
 /// Read a package.json's declaration-file entry. Kept as a named helper for the
@@ -709,7 +690,7 @@ fn resolve_package_entry_in(
     let Some(rel) = rel else {
         return Err(GenError::PackageNotResolved {
             pkg: pkg.to_string(),
-            reason: kind.no_entry_reason().to_string(),
+            reason: no_entry_reason(kind).to_string(),
         });
     };
 
@@ -748,11 +729,10 @@ const ZOD_TO_SCHEMA: &str = include_str!("../../../runtime/tools/zod-to-schema.m
 pub fn zod(target: &Path, out_dir: &Path, renames: &Renames) -> Result<GenReport, GenError> {
     if target.is_file() {
         let module_name = sanitize_module(stem_of(target));
-        let source_label = target.display().to_string();
+        let source_label = as_given(target);
         let regen = format!(
-            "glyph gen zod {} --out {}{}",
-            target.display(),
-            out_dir.display(),
+            "glyph gen zod {source_label} --out {}{}",
+            as_given(out_dir),
             rename_flags(renames)
         );
         return zod_from_module(target, module_name, source_label, regen, out_dir, renames);
@@ -761,10 +741,10 @@ pub fn zod(target: &Path, out_dir: &Path, renames: &Renames) -> Result<GenReport
     let pkg = target.to_string_lossy().into_owned();
     let resolved = resolve_package_zod_module(&pkg)?;
     let module_name = sanitize_module(package_module_name(&pkg));
-    let source_label = format!("{pkg} ({})", resolved.display());
+    let source_label = package_spelled(&pkg);
     let regen = format!(
         "glyph gen zod {pkg} --out {}{}",
-        out_dir.display(),
+        as_given(out_dir),
         rename_flags(renames)
     );
     zod_from_module(&resolved, module_name, source_label, regen, out_dir, renames)
@@ -798,7 +778,7 @@ fn zod_from_module(
         path: file.to_path_buf(),
     })?;
 
-    let source = SourceArtifact::read("zod", file)?;
+    let source = SourceArtifact::read("zod", file, &source_label)?;
     render_and_write(
         Generator::default(),
         schemas,

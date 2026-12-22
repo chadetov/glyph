@@ -25,6 +25,7 @@ and the entry should be promoted to a hard assertion in the same change.
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -3214,6 +3215,89 @@ def case_one_declaration_has_one_identity() -> tuple[bool, str]:
         if (tiers.get(entity) == "EXACT") != exact:
             return False, f"signatures `{query}` in a: {entity} is {tiers.get(entity)}"
     return True, "check, assignable and signatures agree: a's own types pass back through the cycle, other's are refused"
+COALESCE = pathlib.Path("coalesce-default")
+
+#: Each `??` in the coalesce-default corpus, as (1-based line, what hover
+#: says at its operator, the code `check` gives it). An accepted `??` hovers
+#: as the type D103 gives it; a refused one hovers as nothing.
+COALESCES = [
+    (10, "number", None), (11, "Nullable<number>", None), (12, "string", None),
+    (13, "string", None), (14, "Mode", None), (15, "number", None),
+    (20, None, "E0204"), (21, None, "E0204"), (22, None, "E0204"), (23, None, "E0204"),
+]
+
+
+def coalesce_positions() -> list[tuple[int, int]]:
+    """The first `??` on each COALESCES line, as (0-based line, character)."""
+    lines = (CORPUS / COALESCE / "src" / "main.glyph").read_text().split("\n")
+    out = []
+    for line, _, _ in COALESCES:
+        col = lines[line - 1].find("??")
+        if col < 0:
+            raise SystemExit(f"coalesce-default corpus line {line} no longer holds a `??`")
+        out.append((line - 1, col))
+    return out
+
+
+def case_an_accepted_coalesce_hovers_as_its_type() -> tuple[bool, str]:
+    """An accepted `??` hovers as exactly the type D103 gives it, and a
+    refused one never does (G432, D103).
+
+    The type is decided once, by the checker, so hover and the verdict read
+    the same fact. A refused `??` has no type: hovering one as the left
+    side's `T` would claim the default fits.
+    """
+    sites = error_sites(CORPUS / COALESCE)
+    for (line, want, code), (l0, ch) in zip(COALESCES, coalesce_positions()):
+        refused = ("main.glyph", line - 1, "E0204") in sites
+        if refused != (code == "E0204"):
+            return False, f"line {line}: check {'refuses' if refused else 'accepts'} the `??`, expected {code or 'accepted'}"
+        h = call(CORPUS / COALESCE, "glyph_hover", {"path": "src/main.glyph", "line": l0, "character": ch})
+        if isinstance(h, dict) and "error" in h:
+            return False, f"line {line}: hover refused: {h['error'][:120]}"
+        if h != want:
+            return False, f"line {line}: the `??` hovers as {h!r}, expected {want!r}"
+    others = {s for s in sites if s[2] != "E0204"}
+    if others:
+        return False, f"the corpus drew other errors: {sorted(others)}"
+    return True, "six accepted `??` hover as their type, four refused ones hover as nothing"
+
+
+def case_e0204_at_a_coalesce_default_check_and_agent_agree() -> tuple[bool, str]:
+    """`check` and `--agent` report the same E0204 at each refused `??`
+    default, `alternatives` is absent, and `glyph fix` writes nothing (G432,
+    D103).
+
+    Which value was meant (the comparison, or the bracketed default) is the
+    author's, so no repair is determined, and naming one would be a guess.
+    """
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
+                          cwd=CORPUS / COALESCE, timeout=300)
+    diags = [d for d in json.loads(proc.stdout).get("diagnostics") or [] if d.get("code") == "E0204"]
+    agent = {(d["range"]["start"]["line"], d["range"]["start"]["col"]) for d in diags}
+    text = subprocess.run([str(BIN), "check", "src", "--no-tsc"], capture_output=True, text=True,
+                          cwd=CORPUS / COALESCE, timeout=300)
+    out = text.stdout + text.stderr
+    plain = set()
+    for m in re.finditer(r"\[E0204\][^\n]*\n\s*╭─\[ main:(\d+):(\d+) \]", out):
+        plain.add((int(m.group(1)), int(m.group(2))))
+    want = {line for line, _, code in COALESCES if code == "E0204"}
+    if {line for line, _ in agent} != want or agent != plain or len(diags) != len(want):
+        return False, f"--agent E0204 at {sorted(agent)}, check at {sorted(plain)}, expected lines {sorted(want)}"
+    for d in diags:
+        if d.get("alternatives") is not None or d.get("alternatives_kind") is not None:
+            return False, f"line {d['range']['start']['line']}: alternatives {d.get('alternatives')}"
+    precedence = [d for d in diags if "binds looser than" in (d.get("help") or "")]
+    if len(precedence) != 1:
+        return False, f"{len(precedence)} E0204 name the precedence, expected the comparison only"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp) / "p"
+        shutil.copytree(CORPUS / COALESCE, work)
+        before = (work / "src" / "main.glyph").read_text()
+        subprocess.run([str(BIN), "fix", "src"], capture_output=True, text=True, cwd=work, timeout=300)
+        if (work / "src" / "main.glyph").read_text() != before:
+            return False, "glyph fix rewrote a refused `??` default"
+    return True, f"{len(diags)} E0204 at the same places in check and --agent, none with alternatives, fix writes nothing"
 
 
 HARD = [
@@ -3281,6 +3365,8 @@ HARD = [
     ("check, --agent and fix agree on E0235", case_e0235_check_agent_and_fix_agree),
     ("a literal-keyed map read hovers as its value", case_a_literal_key_read_hovers_as_its_value),
     ("one declaration has one identity", case_one_declaration_has_one_identity),
+    ("an accepted `??` hovers as its type", case_an_accepted_coalesce_hovers_as_its_type),
+    ("check and --agent agree on a `??` default", case_e0204_at_a_coalesce_default_check_and_agent_agree),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

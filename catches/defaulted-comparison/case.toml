@@ -1,0 +1,7 @@
+code = "E0204"
+pillar = "verifiability"
+title = "A default compared in the wrong order"
+note = "`??` binds looser than `===` in TypeScript and in Glyph, so `r?.asOf ?? fallback === \"x\"` gives the default `fallback === \"x\"`, a boolean, to a string. TypeScript types the result `string | boolean` and accepts it. Glyph holds a `??` default to the type of its left side (D103), refuses the boolean at the default, and the help writes the brackets."
+kind = "refused"
+ts_output = "2024"
+fullconfig = "none"

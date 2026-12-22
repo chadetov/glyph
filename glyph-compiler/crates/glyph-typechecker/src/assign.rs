@@ -2374,6 +2374,7 @@ impl Assigner<'_> {
                             interface_reason: r.interface_reason,
                             fn_cause: r.fn_cause,
                             lambda_slot: None,
+                            coalesce: None,
                             span: r.span,
                         });
                     }
@@ -3193,6 +3194,7 @@ impl Assigner<'_> {
                     interface_reason: r.interface_reason,
                     fn_cause: r.fn_cause,
                     lambda_slot: Some(shown.to_string()),
+                    coalesce: None,
                     span: r.span,
                 });
             }
@@ -3434,6 +3436,7 @@ impl Assigner<'_> {
                             interface_reason: r.interface_reason,
                             fn_cause: r.fn_cause,
                             lambda_slot: None,
+                            coalesce: None,
                             span: r.span,
                         });
                     }
@@ -3741,6 +3744,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 place,
                 lambda_slot: None,
+                coalesce: None,
                 span: r.span,
             });
         }
@@ -7744,6 +7748,7 @@ impl Assigner<'_> {
                 interface_reason: r.interface_reason,
                 fn_cause: r.fn_cause,
                 lambda_slot: None,
+                coalesce: None,
                 span: r.span,
             });
         }
@@ -13099,6 +13104,7 @@ impl Assigner<'_> {
                 interface_reason: r.interface_reason,
                 fn_cause: r.fn_cause,
                 lambda_slot: None,
+                coalesce: None,
                 span: r.span,
             }
         });
@@ -27662,13 +27668,77 @@ fn f(a: Answer) -> number {
         assert!(errs.is_empty(), "{errs:?}");
     }
 
+    /// D103 (G432). A default the left side's type does not accept is E0204
+    /// at the default, once: the `??` is left undecided, so the annotation
+    /// does not refuse it a second time (record 148).
     #[test]
-    fn a_default_that_does_not_fit_leaves_the_coalesce_to_tsc() {
-        // `string | number` has no Glyph spelling; the checker claims nothing.
-        let errs = g304_errors(
-            "fn f(n: Nullable<Note>) -> number {\n  let k: number = n?.name ?? 3\n  return k\n}\n",
+    fn a_default_that_does_not_fit_is_refused_at_the_default() {
+        let src = "fn f(n: Nullable<Note>) -> number {\n  let k: number = n?.name ?? 3\n  return k\n}\n";
+        let errs = g304_errors(src);
+        assert!(
+            matches!(&errs[..], [TypeError::TypeMismatch { expected, found, coalesce: Some(_), .. }]
+                if expected == "string" && found == "int"),
+            "{errs:?}"
         );
-        assert!(errs.is_empty(), "{errs:?}");
+    }
+
+    /// D103 (G432), left kinds by default kinds. Each cell is one `let`
+    /// binding `LEFT ?? DEFAULT`, and the codes are the checker's own. A
+    /// `Nullable`, an optional read and a `?.` chain hold their default to
+    /// their type, accept a `Nullable` of it, and leave a default that may be
+    /// absent to D102. An `Option` field is G429's (E0236). `unknown`,
+    /// `Component` and a type parameter are not judged, nor, in this commit,
+    /// a value that is never absent.
+    #[test]
+    fn a_coalesce_default_is_judged_by_its_left_side() {
+        let head = "module m\n\
+             type C = { x: string, }\n\
+             type U = { middle?: string, o?: Option<number>, kids?: Component, }\n\
+             type Engine = \"v8\" | \"jsc\"\n\
+             const ENGINES: Record<Engine, string> = { v8: \"chrome\", jsc: \"safari\", }\n";
+        let params = "n: Nullable<string>, u: U, c: Nullable<C>, v: unknown, t: T, k: string, xs: Array<string>, \
+             i: int, e: Engine, d: Nullable<C>, s: string, m: Nullable<string>";
+        let lefts = [
+            ("nullable", "n"),
+            ("optional read", "u.middle"),
+            ("chain", "c?.x"),
+            ("option field", "u.o"),
+            ("unknown", "v"),
+            ("component", "u.kids"),
+            ("parameter", "t"),
+            ("required", "k"),
+            ("index", "xs[i]"),
+            ("map read", "ENGINES[e]"),
+        ];
+        let defaults = [
+            ("fits", "s"),
+            ("nullable", "m"),
+            ("may be absent", "d?.x"),
+            ("wrong type", "1"),
+            ("comparison", "s == \"x\""),
+        ];
+        let want: [(&str, [&str; 5]); 10] = [
+            ("nullable", ["", "", "E0235", "E0204", "E0204"]),
+            ("optional read", ["", "", "E0235", "E0204", "E0204"]),
+            ("chain", ["", "", "E0235", "E0204", "E0204"]),
+            ("option field", ["E0236", "E0236", "E0236 E0235", "E0236", "E0236"]),
+            ("unknown", ["", "", "E0235", "", ""]),
+            ("component", ["", "", "E0235", "", ""]),
+            ("parameter", ["", "", "E0235", "", ""]),
+            ("required", ["", "", "E0235", "", ""]),
+            ("index", ["", "", "E0235", "", ""]),
+            ("map read", ["", "", "E0235", "", ""]),
+        ];
+        for ((name, left), (wname, row)) in lefts.iter().zip(want.iter()) {
+            assert_eq!(name, wname);
+            for ((dname, default), code) in defaults.iter().zip(row.iter()) {
+                let src = format!("{head}fn f<T>({params}) -> string {{\n  let r = {left} ?? {default}\n  return \"\"\n}}\n");
+                let codes: Vec<&str> =
+                    errors_of(&src).iter().map(|e| e.code()).filter(|c| *c != "E0107").collect();
+                let expected: Vec<&str> = code.split_whitespace().collect();
+                assert_eq!(codes, expected, "{name} ?? {dname}: `{left} ?? {default}`");
+            }
+        }
     }
 
     #[test]

@@ -116,6 +116,17 @@ pub enum KeyKind {
     Param,
 }
 
+/// The `??` whose default is refused (D103, G432): its left side as
+/// written, and the reading `??`'s precedence hides when the default is a
+/// comparison or a logical operator whose first operand fits.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CoalesceSite {
+    /// The left side as written, when it has a spelling (`r?.as_of`).
+    pub left: Option<String>,
+    /// "`??` binds looser than `==`; write `(r?.as_of ?? fallback) == \"x\"`".
+    pub precedence: Option<String>,
+}
+
 /// The place a `mut` writes, on a value refused there (G501): the place as
 /// written, the type it holds, and where that type came from, so the note can
 /// say why the place holds that type rather than only that it does.
@@ -733,6 +744,9 @@ pub enum TypeError {
         /// do not join and is held to that type's return (D98, record 229).
         /// Named in the note. `None` everywhere else.
         lambda_slot: Option<String>,
+        /// The `??` whose default this is, when the value is refused as a
+        /// `??` default (D103, G432). `None` everywhere else.
+        coalesce: Option<Box<CoalesceSite>>,
         /// G752 (D31 as amended for 0.1.232): the value is a numeric literal
         /// whose value is not a whole number, written where the type is
         /// `int`. Holds the literal as written. `None` everywhere else.
@@ -2474,6 +2488,14 @@ impl TypeError {
 
     /// A one-line, actionable fix (the Elm-quality bar): what to change.
     pub fn help(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::TypeMismatch { coalesce: Some(site), expected, .. } = self {
+            return Some(Cow::Owned(match &site.precedence {
+                Some(reading) => format!("{reading}."),
+                None => format!(
+                    "Give the `??` a default of type `{expected}`, or a `Nullable<{expected}>` to keep the result nullable."
+                ),
+            }));
+        }
         if let TypeError::AbsentRead { kind, text, repair, .. } = self {
             return Some(Cow::Owned(match (kind, repair) {
                 (AbsentReadKind::Escapes, Some(AbsentRepair::Rewrite { binding, .. })) => format!(
@@ -2998,6 +3020,12 @@ impl TypeError {
         {
             return Some(Cow::Owned(format!(
                 "`{lit}` is not a whole number, and an `int` holds only whole numbers (D31)"
+            )));
+        }
+        if let TypeError::TypeMismatch { coalesce: Some(site), expected, .. } = self {
+            let left = site.left.as_deref().map(|l| format!("`{l}`")).unwrap_or_else(|| "the left side".to_string());
+            return Some(Cow::Owned(format!(
+                "a `??` default stands in for {left}, which is a `{expected}` when present, so the default is held to `{expected}` (D103)"
             )));
         }
         if let TypeError::TypeMismatch { lambda_slot: Some(f), .. } = self {

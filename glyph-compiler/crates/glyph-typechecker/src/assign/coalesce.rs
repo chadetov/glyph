@@ -1,5 +1,13 @@
-//! The type of `left ?? right`, and E0236 on a `??` whose left operand is a
-//! prelude `Option` or `Result` (G429, decision record 157, D18).
+//! The type of `left ?? right`; E0204 at a default its left side does not
+//! accept (D103, G432); and E0236 on a `??` whose left operand is a prelude
+//! `Option` or `Result` (G429, decision record 157, D18).
+//!
+//! ```text
+//! let is_x = r?.as_of ?? fallback == "x"
+//! //                     ^ E0204: expected `string`, found `bool`; `??`
+//! //                       binds looser than `==`
+//! let z = n ?? m         // n, m: Nullable<number>; typed `Nullable<number>`
+//! ```
 //!
 //! ```text
 //! let v = array.find(xs, f) ?? 0
@@ -23,11 +31,17 @@
 //!   container is declared. When it is (`b.o ?? None`), the `??` is typed as
 //!   the container, so a `match` over it is held to its arms.
 //!
-//! Not judged: a left operand the checker types `Unknown` or `unknown`, a
-//! type parameter (it may be instantiated as a `Nullable`), a `Nullable`
-//! (D45 covers it), and anything that is not an `Option` or a `Result`. A
-//! `??` whose default disagrees with a `Nullable` or optional left operand is
-//! G432's, not this rule's.
+//! Not judged by E0236: a left operand the checker types `Unknown` or
+//! `unknown`, a type parameter (it may be instantiated as a `Nullable`), a
+//! `Nullable`, and anything that is not an `Option` or a `Result`.
+//!
+//! D103 judges the default of a left side that can be absent: a
+//! `Nullable<T>`, or a read that may be absent (D102) of type `F`. The
+//! default must be accepted where `T` (or `F`) is declared, and the `??` is
+//! then a `T`; or be a `Nullable<T>`, and the `??` is a `Nullable<T>`; or be
+//! a value that may be absent itself, which D102 holds to its places. A
+//! default the checker does not type is not judged. Anything else is E0204 at
+//! the default, with no repair, since which value was meant is the author's.
 
 use glyph_ast::{Expr, Span};
 
@@ -35,7 +49,7 @@ use super::{ty_is_decidable, Assigner};
 use crate::absent::{AbsentRepair, Default};
 use crate::pending::expr_source;
 use crate::ty::{ty_display, Ty};
-use crate::{TaggedContainer, TypeError};
+use crate::{CoalesceSite, TaggedContainer, TypeError};
 
 /// How a `??`'s default stands to the container its left operand is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -77,9 +91,9 @@ impl Assigner<'_> {
     /// `T`, when the default is accepted there by a rule of the relation.
     ///
     /// A left that is an `Option` or a `Result` is judged by
-    /// `coalesce_on_tagged` first: refused, or typed as the container.
-    /// Anything else stays `Unknown` and `tsc` decides, because the union
-    /// TypeScript would give it has no Glyph spelling.
+    /// `coalesce_on_tagged` first: refused, or typed as the container. A
+    /// default the left side does not accept is judged by D103
+    /// (`judge_coalesce_default`). Any other left stays `Unknown`.
     pub(super) fn coalesce_ty(&mut self, node: &Expr, left: &Expr, right: &Expr, whole: Span) -> Ty {
         let handled = self.null_chains.handle(left.span());
         let mut left_ty = self.tm.get(left.span()).clone();
@@ -117,11 +131,112 @@ impl Assigner<'_> {
         {
             return Ty::Unknown;
         }
-        if ty_is_decidable(&target) && self.accepting_rule(&default, &target).is_some() {
-            target
-        } else {
-            Ty::Unknown
+        if !ty_is_decidable(&target) {
+            return Ty::Unknown;
         }
+        let refusal = self.value_refusal(right, &default, &target);
+        if refusal.is_none() && self.accepting_rule(&default, &target).is_some() {
+            return target;
+        }
+        self.judge_coalesce_default(left, right, &default, &target, refusal)
+    }
+
+    /// D103 for a default the left side's `T` does not accept: a
+    /// `Nullable<T>` makes the `??` a `Nullable<T>`, a default that may be
+    /// absent itself (D102) or that the checker does not type is left as it
+    /// is, and anything else is E0204 at the default.
+    fn judge_coalesce_default(
+        &mut self,
+        left: &Expr,
+        right: &Expr,
+        default: &Ty,
+        target: &Ty,
+        refusal: Option<super::Refusal>,
+    ) -> Ty {
+        if let Some(nullable) = crate::stdlib::nullable_ty(self.lowerer.prelude, target.clone()) {
+            if self.nullable_inner(default).is_some() && self.accepting_rule(default, &nullable).is_some() {
+                return nullable;
+            }
+        }
+        // `Some(x)`, `None`, `Ok(x)` and `Err(e)` are an `Option` or a
+        // `Result` whatever their argument is, so where the left side's `T`
+        // is neither, one is refused even when the checker leaves it untyped.
+        let refusal = refusal.or_else(|| self.container_default_refusal(right, target));
+        let undecided = refusal.is_none() && (!ty_is_decidable(default) || self.has_opaque_body(default));
+        if undecided || self.tm.is_maybe_absent(right.span()) || self.null_chains.root_at(right.span()).is_some() {
+            return Ty::Unknown;
+        }
+        let Some(r) = refusal else { return Ty::Unknown };
+        let site = CoalesceSite {
+            left: code(&spell(left)).map(str::to_string),
+            precedence: self.precedence_reading(left, right, target),
+        };
+        // No alternatives: which value was meant is the author's, and the
+        // left side's members would read as a list to pick from.
+        self.errors.push(TypeError::TypeMismatch {
+            expected: ty_display(&r.expected),
+            found: r.found,
+            accepted: None,
+            missing_fields: r.missing_fields,
+            no_common_field: r.no_common_field,
+            record_key: r.record_key,
+            non_whole: r.non_whole,
+            unknown_value: r.unknown_value,
+            place: None,
+            interface_reason: r.interface_reason,
+            fn_cause: r.fn_cause,
+            lambda_slot: None,
+            coalesce: Some(Box::new(site)),
+            span: r.span,
+        });
+        Ty::Unknown
+    }
+
+    /// The refusal of a default written as a prelude constructor where the
+    /// left side's `T` is not an `Option` or a `Result`.
+    fn container_default_refusal(&self, right: &Expr, target: &Ty) -> Option<super::Refusal> {
+        if self.tagged_left(target).is_some() || !ty_is_decidable(target) {
+            return None;
+        }
+        let (name, arg) = self.prelude_ctor(right)?;
+        let container = match name {
+            "Some" | "None" => "Option",
+            _ => "Result",
+        };
+        let found = match arg.map(|a| self.tm.get(a.span())).filter(|t| ty_is_decidable(t)) {
+            Some(t) if container == "Option" => format!("Option<{}>", ty_display(t)),
+            _ => container.to_string(),
+        };
+        Some(self.refusal(target, found, right.span()))
+    }
+
+    /// `(l ?? a) op b`, when the default is `a op b` with a comparison or a
+    /// logical operator and `a` would fit the left side: the reading `??`'s
+    /// precedence hides.
+    fn precedence_reading(&self, left: &Expr, right: &Expr, target: &Ty) -> Option<String> {
+        use glyph_ast::BinOp as B;
+        let Expr::Binary { left: a, op, right: b, .. } = right else { return None };
+        let sym = match op {
+            B::Eq => "==",
+            B::NotEq => "!=",
+            B::Lt => "<",
+            B::Gt => ">",
+            B::LtEq => "<=",
+            B::GtEq => ">=",
+            B::LogicalAnd => "&&",
+            B::LogicalOr => "||",
+            _ => return None,
+        };
+        let a_ty = self.tm.get(a.span());
+        if !ty_is_decidable(a_ty) || self.accepting_rule(a_ty, target).is_none() {
+            return None;
+        }
+        let side = |x: &Expr| match x {
+            Expr::Binary { .. } => format!("({})", spell(x)),
+            _ => spell(x),
+        };
+        let written = format!("({} ?? {}) {sym} {}", side(left), side(a), side(b));
+        code(&written).map(|w| format!("`??` binds looser than `{sym}`; write `{w}`"))
     }
 
     /// The prelude `Option` or `Result` `ty` resolves to, through aliases.

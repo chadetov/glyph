@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-653 entries, 456 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-167 are open. G144, the D28 boundary cast that never reached the returns a
+656 entries, 456 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+170 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14587,7 +14587,7 @@ and is the owner's to confirm.
 
   *Fixed in 0.1.156 by G412: the parser no longer stands in a written `unknown` for an omitted annotation, so the emitter writes `let f = (w: unknown): string => {`. Re-run against 0.1.157 with the same probe: full `check` passes `tsc --strict` and `glyph run` prints `R: x`.*
 
-- **G372. [HALF FIXED] Glyph's checker does not read a `Record`'s key type.** Under
+- **G372. [HALF FIXED] A `Record` whose key is not key-shaped passes `check --no-tsc`.** Under
   `check --no-tsc`, `let r: Record<Tier, int> = { a: 1, }`, `{}`, `{ a: 1, b:
   2, c: 3 }`, `mut r["zzz"] = 3` and `Record<bool, int>` or `Record<Doc,
   int>` exit 0; full `check` refuses each through `tsc` (TS2741, TS2739,
@@ -20268,6 +20268,37 @@ and is the owner's to confirm.
   `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is
   declared is E0204 "expected `Array<RuleHit>`, found `Array<RuleHit>`",
   and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`.*
+
+- **G791. `gen dts` does not anchor a class a bundler re-exports as a type
+  alias and a value.** rollup-plugin-dts writes `type messages_X = X;
+  declare const messages_X: typeof X;` and re-exports `messages_X` inside a
+  namespace, so no public entry exports the class symbol and D101 writes
+  `unknown`. pglite 0.6.4's 19 message classes are `unknown` for this
+  reason. Design: an exported type alias whose body is exactly a reference
+  to the class, with the class's own type parameters in order, and a value
+  export of `typeof C` under the same name, counts as exporting the class
+  under that name. Filed by record 276.
+
+  *Reproduced against 0.1.236 (the dev build): regenerated pglite writes the
+  19 message classes as `unknown`, each with the comment naming
+  `dist/index.d.ts`.*
+
+- **G792. A wider or `string` key on a literal-keyed `Record` read draws two
+  reports.** `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>`
+  is E0204 at the key and E0224 at the read, two reports for one mistake
+  (record 148). Messages. Filed by record 276.
+
+  *Reproduced against 0.1.236 (the dev build): E0204 at 21:18 and E0224 at
+  21:10, as on 0.1.235.*
+
+- **G793. Forwarding an optional prop to an optional prop is E0235.** With
+  `t?: string` on the caller's props and `text?: string` on the child's,
+  `<L text={props.t} />` is E0235 under D102, because a key holding
+  `undefined` is not an absent key (D45). The spellings left are a default
+  and a spread. A design question for React use, for the owner. Filed by
+  record 276.
+
+  *Reproduced against 0.1.236 (the dev build): E0235 at the attribute.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

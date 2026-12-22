@@ -1,6 +1,6 @@
 //! `glyph fix` — apply the repairs the compiler fully determines.
 //!
-//! Three rules. The first drops the dead names out of an `import` (the E0106
+//! The first rule drops the dead names out of an `import` (the E0106
 //! lint). An import whose every bound name is unused loses the whole
 //! declaration; a named import (`import M { a, b, c }`) with only some names
 //! dead (say `b`) keeps the declaration and drops just `b`. Only `Named` can

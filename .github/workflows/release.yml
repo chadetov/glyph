@@ -18,10 +18,32 @@ name: Release
 #
 #   preflight -> build -> verify -> publish -> release
 #                                          \-> smoke
+#   watchdog (alongside, until publish starts)
 #
-# Two of those stages exist because of bugs this pipeline actually shipped, and
-# both are written up in the steps that fix them: the execute bit lost in the
-# artifact round trip, and the tag nobody compared against the manifests.
+# Where it runs. Most jobs run on the owner's Mac, a self-hosted runner
+# started by hand for one release run. Linux and Windows build inside pinned
+# Docker images there, and the Linux binaries are verified and smoked in
+# pinned images too. Four jobs stay GitHub-hosted. `publish` runs on Ubuntu,
+# because npm trusted publishing and provenance accept only cloud-hosted
+# runners. Windows verify and smoke run on windows-latest. The watchdog runs
+# on Ubuntu so it can see a Mac that never showed up. A dispatch with `runners: hosted`
+# sends every Mac job to a GitHub-hosted image instead, with the same
+# containers on Linux.
+#
+# Most of the checks below exist because this pipeline shipped the problem
+# they catch, and each is written up in the step that fixes it:
+#
+# - the execute bit lost in the artifact round trip;
+# - the tag nobody compared against the manifests;
+# - `darwin-x64` executed nowhere for six releases, behind a smoke job whose
+#   runner label had been retired;
+# - every binary up to 0.1.234 carried its builder's home directory (282 times
+#   in darwin-arm64), which on a self-hosted runner would be the owner's;
+# - the Linux binaries needed glibc 2.39, which locked out Ubuntu 22.04,
+#   Debian 12 and RHEL 9, and the only Linux smoke ran on ubuntu-latest, so
+#   nothing noticed;
+# - on 0.1.235 GitHub's macOS pool had no runner for the Apple jobs, and the
+#   run waited with nothing to end the wait.
 #
 # Every job carries a `timeout-minutes`. The concurrency group below is keyed by
 # tag rather than being one global `release`, which is what actually fixed the
@@ -74,7 +96,9 @@ on:
 #
 # The label was retired, not scarce, which is why no wait ever ended. That is
 # fixed at the matrix below; this grouping stays because the hazard it covers
-# is any unfinished job, not that one.
+# is any unfinished job, not that one. The watchdog job now ends a wait for a
+# runner before publish; after publish, an unfinished job still holds the group
+# until its bound or a person ends it.
 #
 # Keying the group by tag keeps the property that matters, since the hazard is
 # two runs publishing the SAME version concurrently, and a re-run of one tag
@@ -323,8 +347,10 @@ jobs:
     needs: preflight
     runs-on: ${{ matrix.mac && (inputs.runners || 'mac') == 'mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || matrix.hosted }}
     # A cold release build of the compiler; nothing in this workflow caches
-    # anything. The slowest single-target job (windows-latest) has been taking
-    # four minutes; the darwin job builds two targets and so takes longer.
+    # anything. On windows-latest the build took about four minutes. In a
+    # local dry run on the Mac, the Linux container built both targets in
+    # 1m42s and the Windows container, CRT and SDK download included, in
+    # 2m04s.
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -338,30 +364,34 @@ jobs:
           # `platform-darwin-x64`, so `verify`, `publish` and `release` see
           # exactly what they saw when these were two jobs. One target failing
           # now fails the other's build too, which costs nothing because
-          # `publish` needs every build anyway. Execution proof for darwin-x64
-          # is unchanged: `verify` runs it on a real Intel runner.
+          # `publish` needs every build anyway. `verify` checks darwin-x64's
+          # header and runs it, under Rosetta on the Mac and on macos-15-intel
+          # on the hosted route.
           #
           # This said macos-14 until macos-14 was deprecated with a stated end
           # of support of 2 November 2026; on that date a stale label stops
           # being assigned a runner, which is precisely how the retired
           # macos-13 failed in the smoke job below.
           #
-          # The Apple arm64 jobs run on the owner's own Mac, a self-hosted runner
-          # labelled `glyph-release`. GitHub's macos-15 pool was short of
-          # capacity on 0.1.235: the build waited past its timeout twice and
-          # the arm64 verify was never assigned a runner. The runner is
-          # ephemeral and started by hand for a release, so it takes one job and
-          # exits. These binaries are built on that machine, not on a clean
-          # GitHub image. Each job also asks for the label `run-<run id>`, which
-          # the runner only carries while it serves that run, so a self-hosted
-          # runner can never pick up a job from another run, a branch dispatch
-          # or a pull request that copied the label. A job-started hook on the
-          # Mac refuses anything but release.yml for that run.
+          # The Mac jobs moved to the owner's own Mac, a self-hosted runner
+          # labelled `glyph-release`, after GitHub's macos-15 pool ran short on
+          # 0.1.235: the build waited past its timeout twice and the arm64
+          # verify was never assigned a runner. The runner instances are
+          # ephemeral and started by hand for one release run; each takes one
+          # job, and its work directory is wiped after it. These binaries are
+          # built on that machine, not on a clean GitHub image. Each job also
+          # asks for the label `run-<run id>`, which the runner only carries
+          # while it serves that run, so a self-hosted runner can never pick up
+          # a job from another run, a branch dispatch or a pull request that
+          # copied the label. A job-started hook on the Mac refuses anything but
+          # release.yml for that run.
           #
-          # Every job runs on one expression: an entry marked `mac: true` goes
-          # to the self-hosted runner unless a dispatch chose `runners: hosted`,
-          # and everything else goes to its `hosted` image. A tag push has no
-          # inputs, so it always takes the Mac.
+          # Every matrix job resolves its runner through one expression: an
+          # entry marked `mac: true` goes to the self-hosted runner unless a
+          # dispatch chose `runners: hosted`, and everything else goes to its
+          # `hosted` image. preflight and release use the same expression with
+          # ubuntu-latest as the hosted image. A tag push has no inputs, so it
+          # always takes the Mac.
           - key: darwin-arm64
             mac: true
             hosted: macos-15
@@ -524,8 +554,10 @@ jobs:
     name: Verify ${{ matrix.key }}
     needs: [preflight, build]
     runs-on: ${{ matrix.mac && (inputs.runners || 'mac') == 'mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || matrix.hosted }}
-    # Download one artifact, untar it, run `--version`. Under ten seconds on
-    # every runner across the last five releases.
+    # Download one artifact, untar it, check its header, run `--version`. That
+    # took under ten seconds on every hosted runner. The Linux entries now
+    # also start two pinned containers, which on a cold Mac means pulling the
+    # images once; still far inside the bound.
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -900,10 +932,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-15-intel is the Intel runner and macos-15 is Apple Silicon.
-        # Both are here because the two darwin binaries are different
-        # artifacts: an arm64 pass says nothing about the x64 package a user on
-        # an Intel Mac actually downloads.
+        # Both darwin entries are here because the two darwin binaries are
+        # different artifacts: an arm64 pass says nothing about the x64
+        # package a user on an Intel Mac downloads. On the Mac, darwin-x64
+        # installs with x64 node under Rosetta; on the hosted route it runs on
+        # macos-15-intel. The script checks node's `process.arch` either way.
+        #
+        # The Linux entries run in the pinned node bookworm image, at the glibc
+        # floor. A smoke on ubuntu-latest alone is how a 2.39 floor shipped
+        # unnoticed: that image always has the newest glibc.
         #
         # This said `macos-13` from 0.1.102 to 0.1.107, and the label was
         # retired in December 2025, nine months before it was written here. It

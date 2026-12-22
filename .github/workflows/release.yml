@@ -85,9 +85,11 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-# Least privilege by default: the workflow-level token can only read.
-# Jobs that need more (provenance, attestations, releases) ask for it themselves.
-permissions: read-all
+# Least privilege by default: the workflow-level token can only read the
+# repository. Jobs that need more (CI status, provenance, attestations,
+# releases) ask for it themselves.
+permissions:
+  contents: read
 
 # Every Linux build runs in a pinned image, named by digest so a re-tag
 # upstream cannot change what builds the release. The Mac cannot use the
@@ -113,7 +115,10 @@ env:
 jobs:
   preflight:
     name: Preflight
-    runs-on: ubuntu-latest
+    # On the Mac it needs git, python3, jq and gh on PATH; GH_TOKEN is passed
+    # explicitly wherever gh runs. The CI wait below holds one runner while it
+    # polls.
+    runs-on: ${{ (inputs.runners || 'mac') == 'mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || 'ubuntu-latest' }}
     # The CI-conclusion step below polls for up to 20 minutes by design. The job
     # itself has been finishing in about five.
     timeout-minutes: 30
@@ -131,6 +136,9 @@ jobs:
         with:
           # Ancestry check below needs real history, not a shallow clone.
           fetch-depth: 0
+          # The repository is public, so the later `git fetch` needs no
+          # credential, and none is left in .git/config on the runner.
+          persist-credentials: false
 
       - name: Read the version from the tag
         id: tag
@@ -295,6 +303,8 @@ jobs:
             via: xwin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # `target2` is empty on the single-target entries, so these two steps
       # name one target there and two on darwin.
@@ -626,6 +636,15 @@ jobs:
     # guard, dispatching from a branch that happened to carry bumped versions
     # published unmerged code to npm as `latest`.
     if: startsWith(github.ref, 'refs/tags/') && !inputs.skip_npm
+    # Always GitHub-hosted, on both routes. npm trusted publishing and npm
+    # provenance accept only cloud-hosted runners. docs.npmjs.com/trusted-
+    # publishers: "Trusted publishing currently supports only cloud-hosted
+    # runners." and "Self-hosted runners are not currently supported". The
+    # provenance docs require "a supported cloud CI/CD provider and a
+    # cloud-hosted runner". Moving this job to the Mac would mean a stored npm
+    # token and no provenance. It only downloads, unpacks and publishes, so it
+    # needs nothing from the Mac, and a Mac that sleeps can never cut it off
+    # between two publishes.
     runs-on: ubuntu-latest
     # Deliberately the loosest bound here. Cancelling this job between its third
     # and fourth `npm publish` is the one outcome with no clean recovery, and a
@@ -646,10 +665,14 @@ jobs:
       VERSION: ${{ needs.preflight.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
+          # Nothing restored from a cache may reach the publish job.
+          package-manager-cache: false
 
       # Trusted publishing needs npm 11.5.1 or later, and Node 22 ships npm 10,
       # which would fall through to token auth, find none, and fail at the first
@@ -907,7 +930,11 @@ jobs:
       always() && startsWith(github.ref, 'refs/tags/')
       && needs.preflight.result == 'success'
       && (needs.publish.result == 'success' || inputs.skip_npm)
-    runs-on: ubuntu-latest
+    # On the Mac it packs with bsdtar, through pack.sh, and needs zip, python3,
+    # gh and sha256sum on PATH. The attestation works from a self-hosted
+    # runner; its certificate records the runner environment as
+    # `self-hosted`, which is where the binaries were built.
+    runs-on: ${{ (inputs.runners || 'mac') == 'mac' && fromJSON(format('["self-hosted", "macOS", "ARM64", "glyph-release", "run-{0}"]', github.run_id)) || 'ubuntu-latest' }}
     # Repack five archives, attest them, create the release. Fifteen seconds so
     # far, and it is the one job that can be re-cut on its own through a
     # `skip_npm` dispatch.
@@ -962,6 +989,8 @@ jobs:
         run: |
           set -euo pipefail
           tag="$TAG"
+          # `ls -l` only prints the mode for the log; the test is `-x`.
+          # shellcheck disable=SC2012
           for key in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
             probe="$(mktemp -d)"
             tar -xzf "dist/glyph-${tag}-${key}.tar.gz" -C "$probe"
@@ -1002,7 +1031,9 @@ jobs:
       # bundle makes the same signature checkable by someone who downloaded a
       # tarball and nothing else.
       - name: Attach the provenance bundle to the release
-        run: cp "${{ steps.attest.outputs.bundle-path }}" "dist/$TAG.intoto.jsonl"
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$BUNDLE" "dist/$TAG.intoto.jsonl"
 
       - name: Create the release with the binaries attached
         env:

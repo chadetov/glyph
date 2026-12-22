@@ -536,6 +536,10 @@ Nullable<number>`, `n ?? 0` is a `number`, `n ?? m` with `m:
 Nullable<number>` is a `Nullable<number>`, and `n ?? "x"` is E0204 at
 `"x"`. `??` binds looser than `==`, as in TypeScript, so bracket a `??`
 inside a comparison or a logical operator: `(r?.as_of ?? fallback) == "x"`.
+Write `??` only on a value that can be absent: a `Nullable`, a field declared
+`f?:` or a `?.` chain. On anything else the default never applies, which is
+E0268, and that includes an index read (`xs[i] ?? 0`), since an index out of
+range throws.
 
 `&&`, `||` and `!` take `bool` operands (E0264, D99). `n || 5` on a number is
 refused, because a real `0` would become `5`, and so is `!s` on a string. Write
@@ -2545,6 +2549,7 @@ written. The full catalogue:
 | E0265 | A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. `tsc` refuses the same reads (TS18046, TS2571). A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged | Check the value first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern narrows the value inside the arm |
 | E0266 | A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement | End the body with the value it returns, or `return` one after the loop or the last statement. For `-> never`, end it in a `-> never` call or a `loop` with no `break` |
 | E0267 | The argument of `option.from_optional` is not a read that may be absent (G393, D102): a value that is always present, or a field declared `f?:` whose type is an `Option` or a `Result`. The call takes a plain-dot read of an optional field, or a `?.` chain, and nothing else, because no Glyph type spells a value JavaScript may hold as `undefined`. `tsc` accepts these calls | For a value that is always present, write `Some(x)`. For an optional `Option` field, write `b.o ?? None`, which is the container itself |
+| E0268 | A `??` whose left side is never null or undefined, so its default never applies (D103, G432): a primitive, a record, an array, a required field, an index read (D77) or a map read whose key is in its literal set (G372). `Option` and `Result` stay E0236. `unknown`, a type parameter, an untyped value, `Component` and `ReactNode` are not judged. `tsc` accepts the dead default | Remove ` ?? d`: the value is the left side either way. `glyph fix` removes it |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |
@@ -2685,6 +2690,8 @@ the tool refuses is listed in `symbols_absent` with the tool's own reason, so
   and only when that variant is one the match is actually missing;
 - a field the record does not declare takes the one declared field a character
   away from it (`E0210`).
+- a `??` whose left side is never null or undefined loses its default, so
+  `k ?? 0` on a `number` becomes `k` (`E0268`).
 
 Nothing here guesses. A rule that cannot settle the answer says so and why, on
 the same output as what it applied: a union no project declares has no payload

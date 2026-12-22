@@ -188,8 +188,9 @@ fn main(argv: Array<string>) -> number {
 ";
 
 /// Checklist 2: each a01 line. Every `??` on an `Option` or `Result` is one
-/// E0236 at its line; `b.n ?? 0`, `x ?? d` on a `T`, `k ?? 0` on a `number`
-/// and the accepted `b.inner?.opt ?? None` draw nothing.
+/// E0236 at its line; `b.n ?? 0`, `x ?? d` on a `T` and the accepted
+/// `b.inner?.opt ?? None` draw nothing. `k ?? 0` on a `number` is E0268
+/// since 0.1.237 (D103).
 #[test]
 fn each_line_of_the_a01_probe() {
     let found = refusals(A01);
@@ -205,6 +206,7 @@ fn each_line_of_the_a01_probe() {
             (33, "E0236"),
             (35, "E0236"),
             (39, "E0236"),
+            (42, "E0268"),
         ],
         "{found:#?}"
     );

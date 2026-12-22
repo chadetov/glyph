@@ -1893,6 +1893,19 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The runtime tests `=== undefined`, so `0`, `\"\"` and `false` are \
             `Some`.",
 
+        "E0268" => "E0268: a `??` default that never applies\n\n\
+            `??` gives its default only when the left side is null or \
+            undefined (D103). A value whose type is not a `Nullable`, not a \
+            read that may be absent and not `unknown` is never either:\n\n\
+            fn f(k: number) -> number { return k ?? 0 }   // E0268\n\
+            xs[i] ?? 0       // E0268: an index read throws out of range (D77)\n\
+            ENGINES[e] ?? d  // E0268: `e` is a key of the map's set (G372)\n\n\
+            `glyph fix` removes ` ?? d`. The value is the left side either \
+            way. An `Option` or a `Result` on the left is E0236 instead. \
+            `unknown`, a type parameter, a value the checker does not type, \
+            and `Component` and React's `ReactNode`, which include \
+            `undefined`, are not judged.",
+
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \
             and every `component`, owes a value on every path through its \
@@ -3221,6 +3234,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "The argument of `option.from_optional` is not a read that may be absent (G393, D102): a value that is always present, or a field declared `f?:` whose type is an `Option` or a `Result`. The call takes a plain-dot read of an optional field, or a `?.` chain, and nothing else, because no Glyph type spells a value JavaScript may hold as `undefined`. `tsc` accepts these calls",
         fix: "For a value that is always present, write `Some(x)`. For an optional `Option` field, write `b.o ?? None`, which is the container itself",
+    },
+    CodeEntry {
+        code: "E0268",
+        phase: "typechecker",
+        meaning: "A `??` whose left side is never null or undefined, so its default never applies (D103, G432): a primitive, a record, an array, a required field, an index read (D77) or a map read whose key is in its literal set (G372). `Option` and `Result` stay E0236. `unknown`, a type parameter, an untyped value, `Component` and `ReactNode` are not judged. `tsc` accepts the dead default",
+        fix: "Remove ` ?? d`: the value is the left side either way. `glyph fix` removes it",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

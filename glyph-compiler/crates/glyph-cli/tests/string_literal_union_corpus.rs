@@ -10,6 +10,11 @@
 //! newly *refused* ones can, and the corpus below is that sweep, kept in the
 //! suite so the rule cannot quietly widen again.
 //!
+//! A `??` after an index read was in seven of the `print` calls. An index read
+//! is its element and throws out of range (D77), so that default never
+//! applies, and since 0.1.237 it is E0268 (D103). The defaults were removed;
+//! each function the corpus fences is unchanged.
+//!
 //! Every program here was run under a published release before it was added
 //! (0.1.121 for the first twelve, 0.1.122 for the six G237 added) and passed
 //! `glyph check` with `tsc --strict` in the loop there. Each one must draw no
@@ -47,7 +52,7 @@ const CORPUS: &[Program] = &[
             "module main\n\
              type Mode = \"read\" | \"write\"\n\
              fn arr() -> Array<Mode> { return [\"read\", \"write\"] }\n\
-             fn main() -> void { print(arr()[0] ?? \"read\") }\n",
+             fn main() -> void { print(arr()[0]) }\n",
         )],
     },
     Program {
@@ -129,7 +134,7 @@ const CORPUS: &[Program] = &[
                  import modes { Mode }\n\
                  fn arr() -> Array<Mode> { return [\"read\", \"write\"] }\n\
                  fn one() -> Mode { return \"write\" }\n\
-                 fn main() -> void { print(arr()[0] ?? one()) }\n",
+                 fn main() -> void { print(arr()[0] + one()) }\n",
             ),
         ],
     },
@@ -157,9 +162,9 @@ const CORPUS: &[Program] = &[
              fn boxedArr() -> Box<Array<Mode>> { return { value: [\"read\"] } }\n\
              fn main() -> void {\n\
              \x20 print(boxed().value)\n\
-             \x20 print(boxedArr().value[0] ?? \"x\")\n\
-             \x20 let row: Array<Mode> = deep()[0] ?? []\n\
-             \x20 print(row[0] ?? \"x\")\n\
+             \x20 print(boxedArr().value[0])\n\
+             \x20 let row: Array<Mode> = deep()[0]\n\
+             \x20 print(row[0])\n\
              }\n",
         )],
     },
@@ -202,7 +207,7 @@ const CORPUS: &[Program] = &[
             "module main\n\
              type Mode = \"read\" | \"write\"\n\
              fn mixed(m: Mode) -> Array<Mode> { return [m, \"read\"] }\n\
-             fn main() -> void { print(mixed(\"write\")[0] ?? \"read\") }\n",
+             fn main() -> void { print(mixed(\"write\")[0]) }\n",
         )],
     },
     // G373 (0.1.153) made a `Record`'s key invariant, so the original
@@ -248,7 +253,7 @@ const CORPUS: &[Program] = &[
              type Mode = \"read\" | \"write\"\n\
              type Cfg = { mode: Mode }\n\
              fn cfgs() -> Array<Cfg> { return [{ mode: \"read\" }] }\n\
-             fn main() -> void { print(cfgs()[0].mode ?? \"read\") }\n",
+             fn main() -> void { print(cfgs()[0].mode) }\n",
         )],
     },
     Program {

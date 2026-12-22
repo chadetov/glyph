@@ -12,5 +12,5 @@ fn wrong() -> Array<Mode> {
 }
 
 fn main() -> string {
-  return wrong()[0] ?? "read"
+  return wrong()[0]
 }

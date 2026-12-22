@@ -42,4 +42,4 @@ Go is included in our density [benchmark](https://github.com/chadetov/glyph/blob
 
 - The cross-language benchmark (Glyph, TS, Go, Python, Rust) grows as the corpus does, so the “small surface” claim stays a measured number.
 
-Code examples on this page are checked against Glyph 0.1.234 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.235 on every build. Last changed 17 Dec 2026.

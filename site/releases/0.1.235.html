@@ -1,0 +1,87 @@
+---
+version: 0.1.235
+month: 2026-12
+date: 2026-12-22
+tags: breaking
+headline: is int works, and a Record map holds exactly its keys
+title: Check unknown JSON for an int and keep Record keys exact
+description: Glyph 0.1.235 lets `is int` narrow an unknown value, checks a record against a Record map keyed by a literal union, and fixes gen dts host types.
+related: /releases/0.1.234/, /answers/verifiability/, /answers/typed-apis/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release comes from building a ledger and payments backend in Glyph. Its first modules hit three problems, and this release fixes them.</p>
+            <p><code>is int</code> now works on an <code>unknown</code> value. It runs the same check an <code>int</code> field of a record gets: the value is a number and a whole number. Before, it failed to compile with E0300. The same check now applies through a second name such as <code>type Seed = int</code>, and to a string-literal union such as <code>type Currency = "EUR" | "USD"</code>.</p>
+<pre><code>module main
+
+import std/io
+import std/json
+
+fn kind(v: unknown) -&gt; string {
+  return match v {
+    is int =&gt; "int",
+    is number =&gt; "number",
+    is string =&gt; "string",
+    else =&gt; "other",
+  }
+}
+
+fn show(text: string) -&gt; string {
+  return match json.parse(text) {
+    Ok(v) =&gt; kind(v),
+    Err(_) =&gt; "bad",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(show("3") + " " + show("3.5") + " " + show("\"x\"") + " " + show("true"))
+}
+// prints: int number string other</code></pre>
+            <p>A record value is now checked where a <code>Record&lt;K, V&gt;</code> is declared. When <code>K</code> is a string-literal union, the value must have every member as a required key, no other key, and a <code>V</code> at each key:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub type Currency = "EUR" | "USD"
+
+pub const TABLE: Record&lt;Currency, int&gt; = {}
+// E0204: a `Record` keyed by a string-literal union holds every member as a
+// required key and no other key (D30), and it lacks `EUR`, `USD`</code></pre>
+            <p><code>glyph gen dts</code> now writes <code>WebAssembly.Module</code>, <code>WebAssembly.Memory</code> and the other <code>WebAssembly</code> classes as host types. Before, it wrote a name nothing declared, and the generated file failed <code>check</code>.</p>
+<pre><code>$ cat wasm.d.ts
+export interface Mod { module: WebAssembly.Module; memory: WebAssembly.Memory; }
+
+$ glyph gen dts wasm.d.ts --out src/gen
+glyph gen: 3 type(s) written to src/gen/wasm.glyph.
+
+$ grep "^pub type" src/gen/wasm.glyph
+pub type Mod = { memory: WebAssemblyMemory, module: WebAssemblyModule }
+pub type WebAssemblyMemory = extern_ts("globalThis.WebAssembly.Memory")
+pub type WebAssemblyModule = extern_ts("globalThis.WebAssembly.Module")</code></pre>
+            <p>On 0.1.234 the same command writes only <code>Mod</code>, and <code>check</code> reports two E0103 errors for the undeclared names.</p>
+
+<h2 id="why">Why</h2>
+            <p>A JSON command carries numbers that must be whole: a count, a seed, an amount in minor units. <code>is int</code> is how Glyph reads one out of <code>unknown</code>, and it did not compile. The program could not get past its first input check.</p>
+            <p>An empty <code>{}</code> passed Glyph's own checker where a <code>Record&lt;Currency, int&gt;</code> was declared. Only <code>tsc</code> caught it. Glyph's editor, its <code>--no-tsc</code> check and its agent tools all run without <code>tsc</code>, so each of them said the program was fine.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>An <code>is T</code> arm runs the check a record field of type <code>T</code> gets. So <code>is int</code>, <code>is Array&lt;int&gt;</code> and an <code>int</code> field inside <code>is Rec</code> accept the same values. D53 is amended to say so. <code>Option</code>, <code>Result</code>, <code>Nullable</code> and <code>unknown</code> stay refused as <code>is</code> targets.</p>
+            <p>A key outside the set is refused even where <code>tsc</code> accepts it. D30 already makes <code>record.keys</code> return <code>Array&lt;K&gt;</code> for a literal key, so an extra key would come out typed as a member and slip past every exhaustive <code>match</code>. D30 is amended. A numeric, refined or generic key is left to <code>tsc</code>.</p>
+            <p>A rule that makes <code>gen</code> output always check (D101) was built and held for 0.1.236. With it, the PGlite client still failed <code>tsc</code>: the generator points at classes the package never exports. That needs its own fix first. The open edges are filed: G781 (an <code>is</code> through a re-exported alias), G783 (a spread inside such a record value) and G784 (a fraction in a map value).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can validate whole numbers from JSON with one <code>match</code> arm. A lookup table keyed by a literal union is checked for missing and extra keys as you type, before <code>tsc</code> runs. A package that uses WebAssembly types no longer gets a dangling name for them in generated Glyph.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.234 and 0.1.235 on the same programs.</p>
+            <p>Under <code>check --no-tsc</code> and in the editor, a program now fails where a record value stands where a <code>Record&lt;K, V&gt;</code> is declared and does not fit: a member of a literal <code>K</code> is missing or optional, a key is outside <code>K</code>, or a value is not a <code>V</code>. It is E0204 at a <code>let</code>, a <code>const</code>, a <code>return</code> or a field, and E0211 at an argument. Full <code>check</code> already refused the missing members.</p>
+            <p>Under full <code>check</code>, two cases are new refusals: a key outside <code>K</code> on a value that is not a fresh literal, and an optional field outside <code>K</code> on a declared record. <code>tsc</code> accepts both.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub type Currency = "EUR" | "USD"
+
+pub fn rates() -&gt; Record&lt;Currency, int&gt; {
+  let r = { EUR: 1, USD: 2, X: 3, }
+  let t: Record&lt;Currency, int&gt; = r
+  return t
+}
+// E0204: ... and `X` is not a member of the key type</code></pre>
+            <p>To upgrade, give the value exactly the members of <code>K</code>, or declare the map as <code>Record&lt;string, V&gt;</code>.</p>
+            <p>Measured: none of 184 corpus units under full <code>check</code>, and none of 408 units under <code>check --no-tsc</code>, change their exit code. One message's ending changed. The <code>is int</code> change only turns an E0300 into a program that compiles, and the generator change only changes generated output.</p>

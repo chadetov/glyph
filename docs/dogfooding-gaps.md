@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-656 entries, 456 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-170 are open. G144, the D28 boundary cast that never reached the returns a
+656 entries, 457 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+169 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20241,7 +20241,7 @@ and is the owner's to confirm.
   rule comparing" for `@open` `OP` against `Record<Currency, int>`, and
   "found `record`" on `= {}`.*
 
-- **G786. A top-level object pattern whose fields only bind names is
+- **G786. [FIXED] A top-level object pattern whose fields only bind names is
   E0300.** It says "not implemented yet", although D44 specifies it. One
   field with a literal, variant, nested or array sub-pattern sends the
   `match` to the pattern chain, and it lowers. With `type P = { x: int, y:
@@ -20251,6 +20251,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the published package): E0300 at the
   pattern in both modes.*
+
+  Fixed in 0.1.237. A `match` with a top-level object pattern lowers to the
+  pattern chain. A field that only binds a name tests nothing, so the arm
+  always matches and binds `const x = m.x` for each field. On `{ x: 2, y: 3,
+  }` the first example prints 5.
 
 - **G787. `std/array` has no `all`.** A program writes
   `!array.any(xs, fn(x) { !p(x) })` for "every element passes". The design

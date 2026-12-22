@@ -5371,6 +5371,14 @@ impl<'a> Emitter<'a> {
             }
         }
 
+        // A top-level object pattern has no tag for a `case` either. One whose
+        // fields only bind names (`{ x: x, y: y, }`) tests nothing, so its arm
+        // always matches and binds `const x = m.x` per field (D44, G786). The
+        // chain lowers that and the field-testing form alike.
+        if arms.iter().any(|a| matches!(a.pattern, Pattern::Object { .. })) {
+            return self.emit_pattern_chain(scrutinee, arms, term);
+        }
+
         // An array pattern arm makes this an array match, lowered to a length-
         // and element-check `if`/`else if` chain (a primitive array has no tag
         // to switch on).
@@ -5437,6 +5445,7 @@ impl<'a> Emitter<'a> {
                 // A literal pattern makes this a value match (a `switch` on the
                 // scrutinee value rather than its `tag`).
                 Pattern::Literal { .. } => {}
+                // Both went to their chains above.
                 Pattern::Object { span, .. } | Pattern::Array { span, .. } => {
                     return Err(EmitError::Unsupported {
                         construct: "an object/array match pattern",

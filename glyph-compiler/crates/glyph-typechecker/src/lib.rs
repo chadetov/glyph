@@ -1315,21 +1315,6 @@ pub enum TypeError {
     #[error("`Nullable<{inner}>`: the argument of `Nullable` may not itself be `Nullable` or `Option`")]
     NullableNested { inner: String, span: Span },
 
-    /// G304, D45: a member read through a `Nullable<R>` that does not handle
-    /// the null. Two forms, one code (E0235):
-    ///
-    /// - `n.f` with the plain dot, where `n` may be null. TypeScript refuses it
-    ///   too (TS18047).
-    /// - the value of an optional chain over one (`n?.f`, `n?.a.b`) standing
-    ///   anywhere but the left of `??` or an operand of `==`/`!=`. That value
-    ///   is an `F` or JavaScript's `undefined`, and Glyph has no type for
-    ///   `undefined`. `tsc` accepts most of these (`let x = n?.f`, an
-    ///   interpolation, an `unknown` argument), which is why the checker is
-    ///   the one that has to say so.
-    ///
-    /// `field` is the field the read names (for a chain, the first one after
-    /// the `?.` over the `Nullable`), and `type_name` the `Nullable` it reads
-    /// through.
     /// D103 (G432): a `??` whose left side has a decided type that is never
     /// null or undefined, so the default never applies: a primitive, a
     /// record, an array, a required field, an index read (D77 types it as
@@ -1374,6 +1359,21 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G304, D45: a member read through a `Nullable<R>` that does not handle
+    /// the null. Two forms, one code (E0235):
+    ///
+    /// - `n.f` with the plain dot, where `n` may be null. TypeScript refuses it
+    ///   too (TS18047).
+    /// - the value of an optional chain over one (`n?.f`, `n?.a.b`) standing
+    ///   anywhere but the left of `??` or an operand of `==`/`!=`. That value
+    ///   is an `F` or JavaScript's `undefined`, and Glyph has no type for
+    ///   `undefined`. `tsc` accepts most of these (`let x = n?.f`, an
+    ///   interpolation, an `unknown` argument), which is why the checker is
+    ///   the one that has to say so.
+    ///
+    /// `field` is the field the read names (for a chain, the first one after
+    /// the `?.` over the `Nullable`), and `type_name` the `Nullable` it reads
+    /// through.
     #[error("{}", nullable_read_message(*.kind, .field, .type_name))]
     NullableRead {
         kind: NullableReadKind,

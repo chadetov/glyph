@@ -7979,10 +7979,6 @@ impl Assigner<'_> {
         })
     }
 
-    /// The module key this file is known by, or the empty string when it
-    /// declares no `module` line. Empty is not a key anything resolves, which
-    /// is the honest answer for that file: its types have names and no
-    /// address.
     /// This module's own `Ty::Named` for `ty`, when `ty` is a
     /// `Ty::Imported` whose chain of second names ends at a `type` this
     /// module declares (G796): what a sibling hands back through an import
@@ -8015,6 +8011,10 @@ impl Assigner<'_> {
         Some((self.own_module_key(), td.name.to_string()))
     }
 
+    /// The module key this file is known by, or the empty string when it
+    /// declares no `module` line. Empty is not a key anything resolves, which
+    /// is the honest answer for that file: its types have names and no
+    /// address.
     fn own_module_key(&self) -> String {
         self.module
             .module_path

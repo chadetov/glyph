@@ -540,6 +540,9 @@ Write `??` only on a value that can be absent: a `Nullable`, a field declared
 `f?:` or a `?.` chain. On anything else the default never applies, which is
 E0268, and that includes an index read (`xs[i] ?? 0`), since an index out of
 range throws.
+A React hook result the compiler models is typed, so a dead default on it is
+E0268 too: `useId() ?? "x"`, and `n ?? 1` after `let [n, set_n] =
+useState(0)`.
 
 `&&`, `||` and `!` take `bool` operands (E0264, D99). `n || 5` on a number is
 refused, because a real `0` would become `5`, and so is `!s` on a string. Write

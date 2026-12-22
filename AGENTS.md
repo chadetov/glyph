@@ -947,8 +947,8 @@ value with `X`'s or `V`'s check, so one whose part type has no runtime check
 is E0304. An `is T` arm runs the check a field of type `T` gets:
 `typeof` for a primitive, `Number.isInteger` for `int`, membership for a
 string-literal union and the descriptor for a record or tagged union, each
-reached through second names (`type Seed = int`, then `is Seed`). A chain
-that leaves its module through a second import is not followed yet (G781).
+reached through second names (`type Seed = int`, then `is Seed`), across
+as many modules as the chain runs through.
 `Option`, `Result`, `Nullable` and `unknown` are not `is` targets (E0300). Every
 `Record<K, V>` check also checks each key against `K`: a
 string-literal union's keys are exactly its members, every member present; a

@@ -341,8 +341,9 @@ glyph gen dts api-types --out src/types
 
 This resolves the installed package's own declaration entry from `node_modules`
 (its `types`/`typings`/`exports` field, or a top-level `index.d.ts`) and writes a
-committed `src/types/api-types.glyph` where each type is a real Glyph record with
-an `is`/`parse`/`schema` descriptor. Import it and validate at the seam:
+committed `src/types/api-types.glyph` where each record and tagged union has an
+`is`/`parse`/`schema` descriptor. A class or host type anchored with `extern_ts`
+has no descriptor. Import it and validate at the seam:
 
 ```glyph
 import types/api_types { Customer }

@@ -1,8 +1,8 @@
 module appended
 
-// Generated from appended.yaml. Every type below is a real Glyph record
-// with a runtime descriptor, so a request or response body validates
-// through `T.parse(value)`. Regenerate with `glyph gen openapi appended.yaml --out src`.
+// Generated from appended.yaml. Each record and tagged union below has a
+// runtime descriptor, so a value validates through `T.parse(value)`.
+// Other declarations have none. Regenerate with `glyph gen openapi appended.yaml --out src`.
 // glyph-graph 1
 // @generated-from source openapi fnv1a:0fff54580e6a622c appended.yaml
 // @generated-from entity appended::Row

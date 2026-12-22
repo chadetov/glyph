@@ -387,9 +387,14 @@ jobs:
       # Packing here puts the mode inside the archive, where the round trip
       # cannot touch it, so every consumer gets it right by construction rather
       # than by remembering to chmod.
+      #
+      # pack.sh also writes every entry as root:root with no extended
+      # attributes. bsdtar on the Mac otherwise records the owner's user name
+      # and can add AppleDouble `._glyph` entries, which would extract next to
+      # the binary and be published with it.
       - name: Pack the staged package, preserving the execute bit
         shell: bash
-        run: tar -czf platform-${{ matrix.key }}.tar.gz -C npm/platform ${{ matrix.key }}
+        run: bash .github/scripts/pack.sh platform-${{ matrix.key }}.tar.gz npm/platform ${{ matrix.key }}
 
       - name: Upload staged platform package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -403,7 +408,7 @@ jobs:
       - name: Pack the second staged package, preserving the execute bit
         if: matrix.key2
         shell: bash
-        run: tar -czf platform-${{ matrix.key2 }}.tar.gz -C npm/platform ${{ matrix.key2 }}
+        run: bash .github/scripts/pack.sh platform-${{ matrix.key2 }}.tar.gz npm/platform ${{ matrix.key2 }}
 
       - name: Upload the second staged platform package
         if: matrix.key2
@@ -665,6 +670,9 @@ jobs:
       - name: Place staged binaries
         run: |
           set -euo pipefail
+          # Every entry root:root, no `._` files, no extended attributes:
+          # whatever is in these tarballs lands in the published packages.
+          python3 .github/scripts/check-archive.py staged/platform-*/platform-*.tar.gz
           for key in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64; do
             tar -xzf "staged/platform-$key/platform-$key.tar.gz" -C npm/platform
           done
@@ -950,6 +958,11 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
     steps:
+      # For the packing scripts only.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Download the staged platform binaries
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -967,9 +980,10 @@ jobs:
             tar -xzf "staged/platform-$key/platform-$key.tar.gz" -C unpacked
           done
           for key in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
-            tar -czf "dist/glyph-${tag}-${key}.tar.gz" -C "unpacked/$key/bin" glyph
+            bash .github/scripts/pack.sh "dist/glyph-${tag}-${key}.tar.gz" "unpacked/$key/bin" glyph
           done
-          ( cd "unpacked/win32-x64/bin" && zip -q "$GITHUB_WORKSPACE/dist/glyph-${tag}-win32-x64.zip" glyph.exe )
+          # -X leaves out extra file attributes, the uid/gid and macOS fields.
+          ( cd "unpacked/win32-x64/bin" && zip -X -q "$GITHUB_WORKSPACE/dist/glyph-${tag}-win32-x64.zip" glyph.exe )
           ls -la dist
 
       # The archives are what a user actually downloads, so the execute bit is
@@ -989,6 +1003,11 @@ jobs:
             fi
             echo "glyph-${tag}-${key}.tar.gz: $(ls -l "$probe/glyph" | awk '{print $1}')"
           done
+
+      # A user's `tar -xzf` as root would otherwise recreate the packing
+      # account's ownership, and on the Mac that account is the owner's.
+      - name: The archives carry no packing user and no macOS metadata
+        run: python3 .github/scripts/check-archive.py dist/glyph-*.tar.gz
 
       # Published SHA-256 checksums for every archive, verifiable with
       # `sha256sum -c SHA256SUMS`.

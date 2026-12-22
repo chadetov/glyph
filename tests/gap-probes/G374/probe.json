@@ -1,0 +1,58 @@
+{
+  "gap": "G374",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "tier",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time",
+          "glyph check: 2 error(s) across 2 module(s)"
+        ],
+        "matches": [
+          "╭─\\[ alone:10:11 \\]",
+          "╭─\\[ main:10:22 \\]"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "str",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics"
+        ],
+        "absent": [
+          "E0304"
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "--no-tsc",
+        "src/main.glyph"
+      ],
+      "cwd": "str",
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^Ok$"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `json.parse<Idx<Tier>>` with `type Idx<K: string> = { m: Record<K, int>, }` is still ``[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time``, and so is `Idx.parse<Tier>(json.parse(s))` checked alone; `json.parse<Idx<string>>` passes `check --no-tsc` and runs."
+}

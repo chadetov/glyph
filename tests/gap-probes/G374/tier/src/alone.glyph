@@ -1,0 +1,17 @@
+module alone
+
+import std/io
+import std/json
+
+type Tier = "gold" | "silver"
+type Idx<K: string> = { m: Record<K, int>, }
+
+pub fn alone() -> number {
+  let r = Idx.parse<Tier>(json.parse("{\"m\":{\"zzz\":1}}"))
+  let msg = match r {
+    Ok(_) => "Ok",
+    Err(e) => e[0].message,
+  }
+  io.println(msg)
+  return 0
+}

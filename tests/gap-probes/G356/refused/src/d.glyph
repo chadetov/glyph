@@ -1,0 +1,13 @@
+module d
+
+import std/io
+import w
+
+fn main(argv: Array<string>) -> number {
+  let v: unknown = { v: 1 }
+  match v {
+    is w.Box<int> => io.println("wbox"),
+    else => io.println("other"),
+  }
+  return 0
+}

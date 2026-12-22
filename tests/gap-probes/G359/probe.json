@@ -1,0 +1,28 @@
+{
+  "gap": "G359",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["missing variants `Paid`, `Cancelled`", "unused import `Paid`", "unused import `Cancelled`"]
+      }
+    },
+    {
+      "args": ["fix", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph fix: removed 2 unused import(s) across 1 file(s).", "declined E0200", "add an arm for each of `Paid`, `Cancelled`"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0200] Error: typecheck: non-exhaustive match on `OrderStatus`: missing variants `Paid`, `Cancelled`"],
+        "absent": ["E0106"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, with `import orders { OrderStatus, Pending, Paid, Cancelled }` and a `match` holding only `Pending`, `glyph fix` prints \"removed 2 unused import(s)\" and then declines the E0200 listing `Paid` and `Cancelled`, and `check` on the fixed file is the same E0200 with no E0106 left."
+}

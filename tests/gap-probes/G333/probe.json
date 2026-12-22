@@ -1,0 +1,14 @@
+{
+  "gap": "G333",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0002] Error: parse: expected JSX element or attribute name, found LAngle", "Help: Add the expected token."],
+        "absent": ["{\"<\"}"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, `<p>a < b</p>` in a `pub component` is ``[E0002] Error: parse: expected JSX element or attribute name, found LAngle`` with the general help, not `{\"<\"}`."
+}

@@ -1,0 +1,13 @@
+module b
+
+import std/io
+import w
+
+fn main(argv: Array<string>) -> number {
+  let v: unknown = { x: 1 }
+  match v {
+    is w.P => io.println("p"),
+    else => io.println("other"),
+  }
+  return 0
+}

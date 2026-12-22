@@ -1,0 +1,18 @@
+{
+  "gap": "G749",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `Nullable<Option<string>>`, found `Option<string>`",
+          "main:11:29",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ],
+        "absent": ["E0227"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `g(o, o)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `o: Option<string>` draws the one E0211 \"expected `Nullable<Option<string>>`, found `Option<string>`\" at main:11:29 under `check --no-tsc`."
+}

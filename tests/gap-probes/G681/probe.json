@@ -1,0 +1,22 @@
+{
+  "gap": "G681",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["[E0107] Warning: lint: unused variable `a`", "1 module(s) checked, 1 warning(s)."],
+        "absent": ["E0266"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2355] Error: tsc: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."],
+        "absent": ["E0266"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `pub fn f() -> number { let die = fn() -> never { process.exit(1) }  die()  let a = 1 }` with `import std/process` exits 0 under `check --no-tsc` (one E0107 warning for the unused `a`) and 1 under full `check` with TS2355."
+}

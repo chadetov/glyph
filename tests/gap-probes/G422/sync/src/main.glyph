@@ -1,0 +1,10 @@
+module main
+
+fn pick<T>(x: T, f: fn(T) -> void) -> T {
+  f(x)
+  return x
+}
+
+pub fn go() -> void {
+  let s: string = pick(5, fn(n) { return })
+}

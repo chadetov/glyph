@@ -1,0 +1,11 @@
+module main
+
+import react { forwardRef }
+
+const Field = forwardRef(fn(props: { label: string }, ref) {
+  return <label>{props.label}</label>
+})
+
+pub component Form() {
+  return <Field label={5} />
+}

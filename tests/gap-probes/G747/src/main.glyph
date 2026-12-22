@@ -1,0 +1,17 @@
+module main
+
+import std/io
+import std/nullable
+
+type Mode = "a" | "b"
+
+fn g<T>(p0: Nullable<T>, p1: T) -> T {
+  return p1
+}
+
+fn main(argv: Array<string>) -> number {
+  let m: Mode = "a"
+  let k: number = g(nullable.none(), m)
+  io.println("${k}")
+  return 0
+}

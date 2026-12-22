@@ -1,0 +1,28 @@
+{
+  "gap": "G564",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics."],
+        "absent": ["E0211"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2345] Error: tsc: Argument of type 'string[]' is not assignable to parameter of type '(a0: string) => string'.",
+          "[TS2345] Error: tsc: Argument of type 'D' is not assignable to parameter of type '(a0: string) => string'.",
+          "[TS2345] Error: tsc: Argument of type 'Option<string>' is not assignable to parameter of type '(a0: string) => string'.",
+          "[TS2345] Error: tsc: Argument of type 'D' is not assignable to parameter of type 'Timer'.",
+          "glyph check: 4 error(s) across 1 module(s)"
+        ],
+        "absent": ["E0211"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the primitive half stays closed (`takes_timer(s)` on a `string` is E0211, so the probe leaves it out); `takes_fn(xs)`, `takes_fn(d)` and `takes_fn(o)` into `fn(string) -> string` and `takes_timer(d)` into `timers.Timer` (with `xs: Array<string>`, a record `D`, `o: Option<string>`) pass `check --no-tsc` with no diagnostics; full `check` reports TS2345 four times."
+}

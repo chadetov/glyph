@@ -1,0 +1,4 @@
+module w
+
+pub type P = { x: int }
+pub type Box<T> = { v: T }

@@ -1,0 +1,12 @@
+type State = | Idle | Loaded
+
+fn label(s: State) -> string {
+    return match s {
+        Idle => "idle",
+        Loadd => "loaded",
+    }
+}
+
+fn main() -> void {
+    print(label(Loaded))
+}

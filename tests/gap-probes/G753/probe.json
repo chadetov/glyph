@@ -1,0 +1,17 @@
+{
+  "gap": "G753",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `\"a\" | \"b\"`, found `\"c\"`",
+          "[E0204] Error: typecheck: type mismatch: expected `\"a\"`, found `\"b\"`",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let ys = [id(\"a\"), id(\"b\")]` then `mut ys.push(\"c\")` is E0211 \"expected `\"a\" | \"b\"`, found `\"c\"`\", and `let o = { s: id(\"a\") }` then `mut o.s = \"b\"` is E0204 \"expected `\"a\"`, found `\"b\"`\", under `check --no-tsc`."
+}

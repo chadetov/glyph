@@ -1,0 +1,3 @@
+module orders
+
+pub type OrderStatus = Pending | Paid | Cancelled

@@ -1,0 +1,34 @@
+{
+  "gap": "G634",
+  "npm": {
+    "ref": { "react": "18.3.1", "@types/react": "18.3.32" },
+    "fwd": { "react": "18.3.1", "@types/react": "18.3.32" }
+  },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "ref",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0210] Error: typecheck: type `{ label: string }` has no field `ref`"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "fwd",
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics."]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "fwd",
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2769] Error: tsc: No overload matches this call."]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with react 18.3.1 and @types/react 18.3.32: the `ref` attribute on `component Field(props: { label: string })` is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`."
+}

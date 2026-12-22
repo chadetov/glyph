@@ -265,3 +265,57 @@ fn main(argv: Array<string>) -> number {
         "mapped to the Glyph source:\n{out}"
     );
 }
+
+/// G776. lib.dom's `WebAssembly` classes are host types. A field typed
+/// `WebAssembly.Module` was written as `WebAssemblyModule`, a name nothing
+/// declared, and `check --no-tsc` was E0103. Each of the eight classes now
+/// anchors to `globalThis.WebAssembly.<Class>` under the flattened name, and
+/// `tsc` resolves every anchor under the `es2022` and `dom` libraries the
+/// generated tsconfig loads.
+#[test]
+fn gen_dts_anchors_the_webassembly_classes_to_the_host() {
+    let classes = [
+        "Module",
+        "Memory",
+        "Instance",
+        "Table",
+        "Global",
+        "CompileError",
+        "LinkError",
+        "RuntimeError",
+    ];
+    let fields: String = classes
+        .iter()
+        .map(|c| format!("w{c}: WebAssembly.{c}; "))
+        .collect();
+    let root = project_with_package("wasm", &format!("export interface Wasm {{ {fields}}}\n"));
+    let Gen::Ok { notes, .. } = gen_dts(&root) else {
+        return;
+    };
+    let text = std::fs::read_to_string(root.join("src/types/marky.glyph")).expect("generated file");
+    for c in classes {
+        assert!(
+            text.contains(&format!("pub type WebAssembly{c} = extern_ts(\"globalThis.WebAssembly.{c}\")")),
+            "{c} anchored; got:\n{text}"
+        );
+        assert!(text.contains(&format!("w{c}: WebAssembly{c},")), "{c} field; got:\n{text}");
+    }
+    assert!(
+        !notes.iter().any(|n| n.contains("could not be resolved")),
+        "every class resolved; notes: {notes:?}"
+    );
+    let diags = check_no_tsc(&root, "src");
+    assert!(diags.is_empty(), "the generated module checks; got: {diags:?}");
+
+    if !tsc_available() {
+        eprintln!("skipping the tsc half: tsc not available");
+        return;
+    }
+    write_file(
+        &root,
+        "src/main.glyph",
+        "module main\n\nimport types/marky { Wasm }\n\nfn main(argv: Array<string>) -> number {\n  return 0\n}\n",
+    );
+    let (passed, out) = build(&root, "src");
+    assert!(passed, "every WebAssembly anchor resolves under es2022 and dom:\n{out}");
+}

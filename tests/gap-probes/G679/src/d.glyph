@@ -1,0 +1,5 @@
+module d
+
+pub fn t<T: unknown>(x: T) -> unknown {
+  return x()
+}

@@ -1,0 +1,26 @@
+module main
+
+import std/io
+import std/json
+import side { SMaybeRec }
+import side as s
+
+type R1 = { t?: SMaybeRec, }
+type R2 = { t?: s.SMaybeRec, }
+type R3 = { t?: Nullable<s.SRec>, }
+
+fn hint<T>(name: string, r: Result<T, Array<Issue>>) {
+  let m = match r {
+    Ok(_) => "Ok",
+    Err(e) => e[0].message,
+  }
+  io.println(name + " " + m)
+}
+
+fn main(argv: Array<string>) -> number {
+  let n = "{\"t\":null}"
+  hint("R1", json.parse<R1>(n))
+  hint("R2", json.parse<R2>(n))
+  hint("R3", json.parse<R3>(n))
+  return 0
+}

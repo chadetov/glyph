@@ -1,0 +1,18 @@
+{
+  "gap": "G401",
+  "commands": [
+    {
+      "args": [
+        "llms",
+        "--json"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "\"name\": \"keys\",\\s*\"kind\": \"value\",\\s*\"signature\": \"fn\\(Record<K, V>\\) -> Array<K>\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph llms --json` still declares `std/record::keys` as `fn(Record<K, V>) -> Array<K>`."
+}

@@ -1,0 +1,7 @@
+module viafetch
+
+import std/fetch
+
+fn a(m: Record<string, string>, k: string) -> string { return m[k] }
+
+fn b(r: fetch.Response, k: string) -> string { return r.headers[k] }

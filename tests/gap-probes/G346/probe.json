@@ -1,0 +1,24 @@
+{
+  "gap": "G346",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "Open it with `match o { Some(n) => n.map(...), None => <default> }`",
+          "declare the type `Nullable<Note>` (D45)",
+          "type `Note` has no field `map`",
+          "Open it with `match parse(...) { Some(n) => n.title, None => <default> }`",
+          "type `Option<?>` has no field `title`",
+          "declare the type `Nullable<?>` (D45)"
+        ]
+      }
+    },
+    {
+      "args": ["llms"],
+      "expect": { "exit": 0, "matches": ["^\\| E0210 \\|.*\\| Fix the field name / add it to the type \\|$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix in `glyph llms` still reads \"Fix the field name / add it to the type\"."
+}

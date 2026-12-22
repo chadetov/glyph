@@ -1,0 +1,18 @@
+module a4
+
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  let a: Array<unknown> = ["x",]
+  let v: unknown = a
+  match v {
+    is Array<string> => {
+      mut a.unshift(5)
+      io.println(v[0].toUpperCase())
+    },
+    _ => {
+      io.println("no")
+    },
+  }
+  return 0
+}

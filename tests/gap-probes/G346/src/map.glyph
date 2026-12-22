@@ -1,0 +1,17 @@
+module map
+
+import std/io
+
+type Note = { title: string, }
+
+fn keep(n: Note) -> Note {
+  return n
+}
+
+pub fn run() -> number {
+  let x: Note = { title: "t", }
+  let o: Option<Note> = Some(x)
+  let m = o.map(keep)
+  io.println("x")
+  return 0
+}

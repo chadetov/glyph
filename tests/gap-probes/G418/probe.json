@@ -1,0 +1,14 @@
+{
+  "gap": "G418",
+  "commands": [
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "5", "--character", "41"],
+      "expect": { "exit": 0, "matches": ["^\"string\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/annotated.glyph", "--line", "5", "--character", "50"],
+      "expect": { "exit": 0, "matches": ["^\"unknown\"$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => \"?\", } }` (bound by a `let` inside `fn main`) answers `\"string\"`; with `q: unknown` declared it answers `\"unknown\"`."
+}

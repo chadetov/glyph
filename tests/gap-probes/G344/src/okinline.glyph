@@ -1,0 +1,12 @@
+module okinline
+
+import std/io
+
+type Note = { title: string, }
+
+pub fn run() -> number {
+  let x: Note = { title: "t", }
+  let v = Ok(x).value
+  io.println(v.title)
+  return 0
+}

@@ -1,0 +1,16 @@
+module call
+
+import std/io
+
+type Note = { title: string, }
+
+fn parse(s: string) -> Option<Note> {
+  let n: Note = { title: s, }
+  return Some(n)
+}
+
+pub fn run() -> number {
+  let t = parse("a").title
+  io.println(t)
+  return 0
+}

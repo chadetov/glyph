@@ -1,0 +1,10 @@
+{
+  "gap": "G371",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["glyph check: 2 module(s) checked, no diagnostics."] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe, from record 112's `q/a_nextline_let` and `q/a_bare`): `let o = h()` then `{ k: 2, }` on the next line, and `{ k: 2, }`, `\"dead\"` and `42` as statements, are `glyph check: 2 module(s) checked, no diagnostics.` under `--no-tsc`."
+}

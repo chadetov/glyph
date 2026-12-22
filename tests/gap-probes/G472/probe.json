@@ -1,0 +1,22 @@
+{
+  "gap": "G472",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics.", "tsc --strict passed."] }
+    },
+    {
+      "args": ["run", "src/a4.glyph"],
+      "expect": { "exit": 1, "contains": ["TypeError: v[__glyph_key(...)].toUpperCase is not a function"] }
+    },
+    {
+      "args": ["run", "src/a5.glyph"],
+      "expect": { "exit": 1, "contains": ["TypeError: u.name.toUpperCase is not a function"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`."
+}

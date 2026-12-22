@@ -1,0 +1,22 @@
+{
+  "gap": "G355",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["3 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["2 error(s) across 3 module(s)", "╭─[ viais:8:11 ]", "╭─[ viafn:9:11 ]"], "matches": ["\\[TS2554\\] Error: tsc: Expected 2 arguments, but got 1\\."] }
+    },
+    {
+      "args": ["run", "--no-tsc", "src/viais.glyph"],
+      "expect": { "exit": 1, "contains": ["TypeError: check is not a function", "at every_at"], "absent": ["is: true", "is: false"] }
+    },
+    {
+      "args": ["run", "--no-tsc", "src/viafn.glyph"],
+      "expect": { "exit": 1, "contains": ["TypeError: check is not a function", "at every_at"], "absent": ["parse: Ok", "parse: Err"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`."
+}

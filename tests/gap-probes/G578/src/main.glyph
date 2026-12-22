@@ -1,0 +1,19 @@
+module main
+
+import std/io
+
+type Inner = { xs: Array<number> }
+
+type Outer = { inner: Nullable<Inner> }
+
+fn first(o: Outer) -> number {
+  io.println("reading")
+
+  return o.inner?.xs[0] ?? 0
+}
+
+fn main(argv: Array<string>) -> number {
+  let o: Outer = { inner: { xs: [1, 2] } }
+  io.println("${first(o)}")
+  return 0
+}

@@ -1,0 +1,3 @@
+module model
+
+pub type Box<T> = { value: T, label: string }

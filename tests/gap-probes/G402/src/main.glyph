@@ -1,0 +1,13 @@
+module main
+
+import std/io
+import std/record
+
+type Tier = "gold" | "silver"
+
+fn main(argv: Array<string>) -> number {
+  let r: Record<Tier, int> = { gold: 1, silver: 2, }
+  let _s = record.set(r, "gold", "oops")
+  io.println("set")
+  return 0
+}

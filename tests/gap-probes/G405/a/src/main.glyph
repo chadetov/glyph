@@ -1,0 +1,11 @@
+module main
+
+fn f(i: Issue) -> number {
+  let p: number = i.path
+  let m: number = i.message
+  return p + m
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

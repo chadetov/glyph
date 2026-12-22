@@ -1,0 +1,16 @@
+{
+  "gap": "G744",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `\"x\"`, found `\"y\"`",
+          "g744:9:19"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let r = g({ name: \"x\", n: 2, })` with `fn g<T>(a: T) -> T`, then `mut r = { name: \"y\", n: 3, }`, is E0204 \"expected `\"x\"`, found `\"y\"`\" at 9:19 under `check --no-tsc` (exit 1)."
+}

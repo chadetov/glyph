@@ -1,0 +1,26 @@
+{
+  "gap": "G354",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "ns",
+      "expect": { "exit": 1, "contains": ["[E0304] Error: emit: cannot validate `m.Box<int>`: `json.parse<m.Box<int>>` has no runtime check to run for it"] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "ns",
+      "expect": { "exit": 1, "contains": ["[E0304]", "`json.parse<m.Box<int>>` has no runtime check to run for it"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "named",
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "named",
+      "expect": { "exit": 0, "matches": ["^Ok$"], "absent": ["E0304"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`."
+}

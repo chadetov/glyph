@@ -1,0 +1,12 @@
+module main
+
+import std/io
+import std/http
+
+fn main(argv: Array<string>) -> number {
+  let name = "<script>alert(1)</script>"
+  let res = http.html(200, "<p>Hello, ${name}</p>")
+  io.println(res.raw)
+  io.println(res.headers["content-type"])
+  return 0
+}

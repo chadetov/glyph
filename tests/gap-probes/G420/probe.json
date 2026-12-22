@@ -1,0 +1,30 @@
+{
+  "gap": "G420",
+  "commands": [
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics.", "tsc --strict passed."] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "17", "--character", "6"],
+      "expect": { "exit": 0, "matches": ["^\"string\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "17", "--character", "10"],
+      "expect": { "exit": 0, "matches": ["^\"string\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "17", "--character", "13"],
+      "expect": { "exit": 0, "matches": ["^\"string\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "17", "--character", "18"],
+      "expect": { "exit": 0, "matches": ["^\"Array<unknown>\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "18", "--character", "24"],
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `\"string\"`, the iterand `v` answers `\"Array<unknown>\"` and the use of `i` in `let n: number = i` answers `null`."
+}

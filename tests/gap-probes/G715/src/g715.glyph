@@ -1,0 +1,9 @@
+module g715
+
+pub component A() {
+  return <div className="a" onClick={fn() -> void {}}>a</div>
+}
+
+pub component B() {
+  return <div class="a" on_click={fn() -> void {}}>b</div>
+}

@@ -1,0 +1,22 @@
+{
+  "gap": "G332",
+  "npm": {
+    ".": {
+      "react": "18.3.1",
+      "react-dom": "18.3.1",
+      "@types/react": "18.3.32",
+      "@types/react-dom": "18.3.7"
+    }
+  },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["<p title=\"&amp;amp;\">x</p>"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with react and react-dom 18.3.1: unchanged, `<p title=\"&amp;\">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and `run` prints `renderToStaticMarkup` of it as `<p title=\"&amp;amp;\">x</p>`, so the attribute holds the five characters `&amp;` where TSX gives `&`."
+}

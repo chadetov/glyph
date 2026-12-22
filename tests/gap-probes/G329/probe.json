@@ -1,0 +1,14 @@
+{
+  "gap": "G329",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[E0003] Error: parse: unexpected token: Comma", "main:9:14"], "absent": ["E0001", "invalid escape"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[E0003] Error: parse: unexpected token: Comma", "main:9:14"], "absent": ["E0001", "invalid escape"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, `let x = f<a, \"\\q\">(1)` in a function body is `[E0003] Error: parse: unexpected token: Comma` at the comma (main:9:14, the probe declares `f<T>` above `main`) under both `check --no-tsc` and full `check`, exit 1."
+}

@@ -1,0 +1,14 @@
+module viais
+
+import std/io
+import types { User, Page }
+
+fn main(argv: Array<string>) -> number {
+  let v: unknown = { items: [{ id: "a", age: 1.5 }], total: 1 }
+  let a = Page.is<User>(v)
+  match a {
+    true => io.println("is: true"),
+    false => io.println("is: false"),
+  }
+  return 0
+}

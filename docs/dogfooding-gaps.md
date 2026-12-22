@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-652 entries, 453 are fixed, 12 are partly fixed, 19 are decided or resolved, and
-168 are open. G144, the D28 boundary cast that never reached the returns a
+652 entries, 454 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+167 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20098,7 +20098,7 @@ and is the owner's to confirm.
   `Code` field. Two modules whose aliases name each other stay E0300 and the
   walk ends. `is cur.Code` through a namespace import stays E0300 (G356).
 
-- **G782. A generated file records the absolute path of its source.**
+- **G782. [FIXED] A generated file records the absolute path of its source.**
   `glyph gen dts @electric-sql/pglite` writes the resolved absolute path of
   the declaration file into `// Generated from …` and into `//
   @generated-from source dts <hash> <path>`. The same command in two
@@ -20113,6 +20113,15 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the dev build): the header carries the
   absolute path of `node_modules/@electric-sql/pglite/dist/index.d.ts`.*
+
+  Fixed in 0.1.236. The header and the generation record name a package as
+  `@electric-sql/pglite@0.6.4`, and a path, an `--out` directory included,
+  relative to the directory `gen` runs from. The same `gen dts` in two
+  projects at different paths writes identical files. `regen` re-runs the
+  recorded command, so a file with the old absolute header is rewritten
+  once. `glyph_references` compares a package source against the entry
+  file `node_modules` holds, so `GENERATED_FROM` still answers `UNCHANGED`
+  or `CHANGED`.
 
 - **G783. An object literal with a spread is not judged against a
   literal-keyed `Record`.** `let base = { EUR: 1 }` then `let t:

@@ -319,3 +319,59 @@ fn gen_dts_anchors_the_webassembly_classes_to_the_host() {
     let (passed, out) = build(&root, "src");
     assert!(passed, "every WebAssembly anchor resolves under es2022 and dom:\n{out}");
 }
+
+/// G782. A generated file names its source as it was given: the package
+/// specifier with the version `node_modules` holds, never the resolved path
+/// of the entry file. The same command in two projects at different paths
+/// writes the same bytes, and no line holds either project's path.
+#[test]
+fn gen_dts_names_the_package_and_version_and_writes_the_same_bytes_anywhere() {
+    let dts = "export interface Doc { title: string; }\n";
+    let a = project_with_package("g782-a", dts);
+    let b = project_with_package("g782-b-deeper", dts);
+    let Gen::Ok { .. } = gen_dts(&a) else {
+        return;
+    };
+    let Gen::Ok { .. } = gen_dts(&b) else {
+        return;
+    };
+    let ta = std::fs::read_to_string(a.join("src/types/marky.glyph")).expect("generated file");
+    let tb = std::fs::read_to_string(b.join("src/types/marky.glyph")).expect("generated file");
+    assert_eq!(ta, tb, "two checkouts wrote different bytes");
+    assert!(ta.contains("// Generated from marky@1.0.0."), "got:\n{ta}");
+    let record = ta.lines().find(|l| l.starts_with("// @generated-from source")).expect("record line");
+    assert!(record.ends_with(" marky@1.0.0"), "got: {record}");
+    let root = a.display().to_string();
+    assert!(!ta.contains(&root) && !ta.contains("node_modules"), "a machine path leaked:\n{ta}");
+}
+
+/// G782. `glyph regen` on a file written before 0.1.236, whose header holds
+/// the absolute path of the entry file, re-runs the recorded command and
+/// rewrites the header once. A second regen changes nothing.
+#[test]
+fn regen_rewrites_an_absolute_path_header_once() {
+    let root = project_with_package("g782-regen", "export interface Doc { title: string; }\n");
+    let Gen::Ok { .. } = gen_dts(&root) else {
+        return;
+    };
+    let path = root.join("src/types/marky.glyph");
+    let fresh = std::fs::read_to_string(&path).expect("generated file");
+    let entry = root.join("node_modules/marky/index.d.ts").display().to_string();
+    let old = fresh
+        .replace("// Generated from marky@1.0.0.", &format!("// Generated from marky ({entry})."))
+        .replace(" marky@1.0.0\n", &format!(" {entry}\n"));
+    assert_ne!(old, fresh);
+    std::fs::write(&path, &old).expect("write old header");
+    let regen = |root: &Path| {
+        let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .args(["regen", "src/types"])
+            .current_dir(root)
+            .output()
+            .expect("run glyph regen");
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    };
+    regen(&root);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), fresh, "regen did not restore the header");
+    regen(&root);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), fresh, "a second regen changed the file");
+}

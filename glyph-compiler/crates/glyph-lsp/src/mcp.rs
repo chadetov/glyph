@@ -1723,6 +1723,8 @@ fn declares_module(text: &str, name: &str) -> bool {
 /// The hash comes before the path because a path is the one field that can
 /// hold a space, so it is the one that has to be last.
 pub mod generated {
+    use serde_json::Value;
+
     /// The format version. A file carrying a version this build does not know
     /// is [`RecordRead::Unreadable`] rather than parsed as far as it goes: a
     /// best-effort read of a newer format would report a subset of the entities
@@ -1771,6 +1773,115 @@ pub mod generated {
         /// The file was generated and its record cannot be read. Carries why.
         /// This is absence of the answer, not absence of the relation.
         Unreadable(String),
+    }
+
+    /// What entry of an installed package to resolve: its TypeScript declarations
+    /// (for `gen dts`) or its runtime module (for `gen zod`, which executes the
+    /// module to read exported schema values).
+    #[derive(Clone, Copy)]
+    pub enum PackageEntry {
+        /// `types`/`typings`, or the `types` condition of `exports["."]`; falls back
+        /// to a top-level `index.d.ts`.
+        Types,
+        /// `main`/`module`, or the `import`/`default` condition of `exports["."]`;
+        /// falls back to a top-level `index.js`.
+        Runtime,
+    }
+
+    impl PackageEntry {
+        pub fn fallback(self) -> &'static str {
+            match self {
+                PackageEntry::Types => "index.d.ts",
+                PackageEntry::Runtime => "index.js",
+            }
+        }
+
+        /// The relative entry path this package.json declares for this kind, if any.
+        pub fn entry_of(self, manifest: &Value) -> Option<String> {
+            match self {
+                PackageEntry::Types => package_field_entry(manifest, &["types", "typings"], &["types"]),
+                PackageEntry::Runtime => {
+                    package_field_entry(manifest, &["module", "main"], &["import", "default"])
+                }
+            }
+        }
+
+        /// The entry a generator reads for its record's source: declarations
+        /// for `dts`, the runtime module for `zod`. `None` for `openapi`, whose
+        /// source is always a file.
+        pub fn for_target(target: &str) -> Option<PackageEntry> {
+            match target {
+                "dts" => Some(PackageEntry::Types),
+                "zod" => Some(PackageEntry::Runtime),
+                _ => None,
+            }
+        }
+    }
+
+    /// Read a relative entry path from a package.json: first the top-level string
+    /// fields (`top_keys`), then the given conditions of the `"."` subpath in
+    /// `exports`. Leading `./` is stripped so the result joins onto the package dir.
+    pub fn package_field_entry(manifest: &Value, top_keys: &[&str], export_conds: &[&str]) -> Option<String> {
+        for key in top_keys {
+            if let Some(s) = manifest.get(key).and_then(Value::as_str) {
+                return Some(s.trim_start_matches("./").to_string());
+            }
+        }
+        let dot = manifest.get("exports")?.get(".")?;
+        // `exports["."]` may be a bare string (its own default) or a conditions map.
+        if let Some(s) = dot.as_str() {
+            return Some(s.trim_start_matches("./").to_string());
+        }
+        for cond in export_conds {
+            if let Some(s) = dot.get(cond).and_then(Value::as_str) {
+                return Some(s.trim_start_matches("./").to_string());
+            }
+        }
+        None
+    }
+
+
+    /// The specifier a generation record names an installed package by (G782):
+    /// its name and the version `node_modules` holds, `@electric-sql/pglite@0.6.4`.
+    pub fn package_spec(pkg: &str, version: &str) -> String {
+        format!("{pkg}@{version}")
+    }
+
+    /// The package name and version of a record source written by
+    /// [`package_spec`], or `None` for a path. The version is after the last `@`
+    /// that does not open a scope, and neither half may be empty or hold a
+    /// path separator past the scope.
+    pub fn split_package_spec(source: &str) -> Option<(&str, &str)> {
+        let at = source.rfind('@').filter(|&i| i > 0)?;
+        let (name, version) = (&source[..at], &source[at + 1..]);
+        let bare = name.strip_prefix('@').map_or(Some(name), |scoped| scoped.split_once('/').map(|(_, n)| n))?;
+        if bare.is_empty() || bare.contains('/') || version.is_empty() || version.contains('/') {
+            return None;
+        }
+        Some((name, version))
+    }
+
+    /// The entry file of the installed package `pkg` that `kind` names, looked up
+    /// in `node_modules` from `from` upward and stopping at a `.git`, the way
+    /// `glyph gen` resolved it. `None` when the package is not installed there or
+    /// declares no such entry.
+    pub fn installed_entry(from: &std::path::Path, pkg: &str, kind: PackageEntry) -> Option<std::path::PathBuf> {
+        let mut dir = from.to_path_buf();
+        loop {
+            let pkg_dir = dir.join("node_modules").join(pkg);
+            if let Ok(text) = std::fs::read_to_string(pkg_dir.join("package.json")) {
+                let manifest: Value = serde_json::from_str(&text).ok()?;
+                let rel = kind
+                    .entry_of(&manifest)
+                    .or_else(|| pkg_dir.join(kind.fallback()).is_file().then(|| kind.fallback().to_string()))?;
+                let entry = pkg_dir.join(rel);
+                return entry.is_file().then_some(entry);
+            }
+            if dir.join(".git").exists() {
+                return None;
+            }
+            dir = dir.parent()?.to_path_buf();
+        }
     }
 
     /// FNV-1a/64, rendered as `fnv1a:` and sixteen hex digits.
@@ -1918,6 +2029,20 @@ pub mod generated {
                 }
                 _ => panic!("a rendered record did not read back:\n{text}"),
             }
+        }
+
+        /// G782: a package source is written `name@version`, a scoped name
+        /// keeps its scope, and a path is never read as a package.
+        #[test]
+        fn a_package_spec_splits_and_a_path_does_not() {
+            assert_eq!(package_spec("@electric-sql/pglite", "0.6.4"), "@electric-sql/pglite@0.6.4");
+            assert_eq!(split_package_spec("@electric-sql/pglite@0.6.4"), Some(("@electric-sql/pglite", "0.6.4")));
+            assert_eq!(split_package_spec("marky@1.0.0"), Some(("marky", "1.0.0")));
+            assert_eq!(split_package_spec("@scope/pkg"), None);
+            assert_eq!(split_package_spec("marky"), None);
+            assert_eq!(split_package_spec("types/mod.d.ts"), None);
+            assert_eq!(split_package_spec("a/b@1.0.0"), None);
+            assert_eq!(split_package_spec("marky@"), None);
         }
 
         /// A path with a space in it survives, because the path is the rest of
@@ -2088,8 +2213,21 @@ fn record_root(module_root: &Path, server_root: &Path) -> PathBuf {
 /// Two states and an absence, and the absence is not rounded to `CHANGED`: an
 /// artifact that is not there was not compared, and reporting that as a
 /// difference would manufacture a fact about content nobody read.
+///
+/// A source named as an installed package (`@electric-sql/pglite@0.6.4`, G782)
+/// is the entry file that package's manifest names in `node_modules`, the file
+/// `gen` read and hashed. Another installed version reads as `CHANGED` when
+/// its bytes differ.
 fn source_state(root: &Path, from: &Path, record: &generated::Record) -> (Value, Value, String) {
-    let path = from.join(&record.source);
+    let mut path = from.join(&record.source);
+    if !path.is_file() {
+        let installed = generated::split_package_spec(&record.source).and_then(|(pkg, _)| {
+            generated::installed_entry(from, pkg, generated::PackageEntry::for_target(&record.target)?)
+        });
+        if let Some(entry) = installed {
+            path = entry;
+        }
+    }
     let where_ = display_path(root, &path);
     match std::fs::read(&path) {
         Ok(bytes) => {
@@ -13970,6 +14108,34 @@ pub fn f() -> number {
         for outside in ["MENTIONS", "calls", "DEPENDENTS", "DECLARED_IN"] {
             assert_eq!(Relation::from_wire(outside), None, "`{outside}` parsed");
         }
+    }
+
+    /// G782: a record whose source is an installed package (`marky@1.0.0`)
+    /// is compared against the entry file that package's manifest names in
+    /// `node_modules`: `UNCHANGED` while it holds the recorded bytes,
+    /// `CHANGED` when it does not, and absent when nothing is installed.
+    #[test]
+    fn a_package_source_is_compared_through_node_modules() {
+        let root = tmp_root();
+        let pkg = root.join("node_modules").join("marky");
+        std::fs::create_dir_all(&pkg).unwrap();
+        std::fs::write(pkg.join("package.json"), r#"{ "name": "marky", "version": "1.0.0", "types": "index.d.ts" }"#)
+            .unwrap();
+        std::fs::write(pkg.join("index.d.ts"), "export interface Doc { title: string; }\n").unwrap();
+        let record = generated::Record {
+            target: "dts".to_string(),
+            source: "marky@1.0.0".to_string(),
+            source_hash: generated::content_hash(b"export interface Doc { title: string; }\n"),
+            entities: vec!["marky::Doc".to_string()],
+        };
+        let (state, now, _) = source_state(&root, &root, &record);
+        assert_eq!(state, json!("UNCHANGED"));
+        assert_eq!(now, json!(record.source_hash));
+        std::fs::write(pkg.join("index.d.ts"), "export interface Doc { name: string; }\n").unwrap();
+        assert_eq!(source_state(&root, &root, &record).0, json!("CHANGED"));
+        std::fs::remove_dir_all(root.join("node_modules")).unwrap();
+        let (state, now, detail) = source_state(&root, &root, &record);
+        assert!(state.is_null() && now.is_null(), "{detail}");
     }
 
     /// `glyph_variants` answers one relation and names it, in the envelope and

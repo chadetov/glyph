@@ -14723,10 +14723,7 @@ impl Assigner<'_> {
         let (open, fields) = match found {
             Ty::Record { fields } => (false, fields.clone()),
             _ if self.prelude_container(found).is_some() => return None,
-            _ => match self.declared_record_shape(found)? {
-                Some(shape) => shape,
-                None => return None,
-            },
+            _ => self.declared_record_shape(found)??,
         };
         let key = match self.key_domain(key) {
             KeyDomain::String => None,

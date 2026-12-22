@@ -1250,7 +1250,7 @@ pub fn explain(code: &str) -> Option<&'static str> {
             predicate (`split`, `replace`, `flat`) stays unchecked, and its \
             call is left to `tsc`; an overload set holding a rest parameter \
             (`splice`) is merged into one checked signature.",
-        "E0235" => "E0235: a read through a `Nullable` that does not handle the null\n\n\
+        "E0235" => "E0235: a value that may be absent stands where a value is needed (D45, D102)\n\n\
             `Nullable<T>` (D45) is `T | null`. A field of a `Nullable<R>` is read \
             with `?.`, and the field is checked against `R` as it would be on an \
             `R` (a typo is E0210). Two reads are refused.\n\n\
@@ -1284,7 +1284,26 @@ pub fn explain(code: &str) -> Option<&'static str> {
             default is some other type the expression is left to `tsc`.\n\n\
             To use the whole value instead, convert it with \
             `nullable.to_option(n)` and `match` on the `Option`. That call is the \
-            greppable record of where null enters the program.",
+            greppable record of where null enters the program.\n\n\
+            An optional field. A field declared `f?:` read with a plain dot \
+            (`u.middle`) holds a `T` or JavaScript's `undefined` too, so it stands \
+            in the same places (D102). A chain it starts (`r.inner?.x`) does as \
+            well, and a plain dot, an index or a call straight after it throws \
+            when the field is absent:\n\n\
+            type User = { name: string, middle?: string, }\n\
+            let m = u.middle                       // E0235\n\
+            let m = u.middle ?? \"\"                 // fine: a `string`\n\
+            let same = u.middle == \"Lee\"          // fine: false when absent\n\
+            match option.from_optional(u.middle) { // fine: an `Option<string>`\n  \
+              Some(m) => m,\n  \
+              None => \"\",\n\
+            }\n\n\
+            An object pattern may compare the field with a literal \
+            (`{ middle: \"x\" }`), and binding it is this error. `glyph fix` \
+            repairs one shape: a `match` on an optional read whose arms are only \
+            `Some` and `None` gets its scrutinee wrapped in \
+            `option.from_optional(...)`. Every other position needs a default or \
+            a comparison only you know.",
         "E0236" => "E0236: `?.` and `??` on an `Option` or a `Result`\n\n\
             `?.` short-circuits on null, and an `Option` or a `Result` is never \
             null: at run time each is a tagged object. So `?.` on one never \
@@ -3075,8 +3094,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0235",
         phase: "typechecker",
-        meaning: "A member read through a `Nullable` that does not handle the null (D45). `n.f` on a `Nullable<R>` (the value may be null), or the value of an optional chain over one (`n?.f`, `n?.a.b`) used anywhere but the left of `??`, an operand of `==`/`!=`, the argument of `option.from_optional`, or the whole call of a `mut` statement (a binding, an argument, a `return`, a field value, an interpolation, a JSX child or attribute, a `match` scrutinee): that value is `F` or `undefined`, and Glyph has no type for `undefined`. TypeScript's TS18047; the escaping forms `tsc` accepts (a JSX child among them) and Glyph does not",
-        fix: "Give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it",
+        meaning: "A value that may be absent stands where a value is needed (D45, D102). Three forms: `n.f` with the plain dot on a `Nullable<R>` (the value may be null); the value of a `?.` chain (`n?.f`, `n?.a.b`, `r.inner?.x`); and a plain-dot read of a field declared `f?:` (`u.middle`), or a chain it starts. A chain or an optional read is used anywhere but the left of `??`, an operand of `==`/`!=`, the argument of `option.from_optional`, the receiver of a further `?.`, or the whole call of a `mut` statement (a binding, an argument, a `return`, a field value, an interpolation, a JSX child or attribute, an operand, a plain-dot read, an index, a call, a `match` scrutinee): that value is `F` or `undefined`, and Glyph has no type for `undefined`. An object pattern that binds an optional field, or matches it with anything but a literal, is the same error. TypeScript's TS18047 and TS18048; the escaping forms `tsc` accepts (an interpolation, an `unknown` argument, a JSX child) and Glyph does not",
+        fix: "Give the absent case a value with `??` (`u.middle ?? \"\"`), compare it with `==`, or turn it into an `Option` with `option.from_optional(u.middle)` and `match` on that. For a `Nullable` as a whole, use `nullable.to_option(n)`",
     },
     CodeEntry {
         code: "E0236",

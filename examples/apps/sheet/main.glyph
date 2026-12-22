@@ -48,9 +48,7 @@ type CellSpec = { ref: string, value: string }
 // what makes an off-the-end paste visible.
 type SheetFile = { name: string, rows: int, cols: int, cells: Array<CellSpec> }
 
-// A single edit. `value` is required and ignored on a clear: an optional
-// `value?: string` is declarable but cannot be read back, because `match` does
-// not narrow `string | undefined` down to `string`.
+// A single edit. `value` is required and ignored on a clear.
 type CommandSpec = { op: "set" | "clear", ref: string, value: string }
 
 // Commands are grouped so a recalculation happens per batch, not per keystroke.

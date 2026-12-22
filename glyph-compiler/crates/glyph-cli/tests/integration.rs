@@ -3157,7 +3157,8 @@ pub type Empty = {
 
 fn first_issue(issues: Array<Issue>) -> string {
   let first = issues[0]
-  return "${first.code}|${first.message}"
+  let code = first.code ?? "none"
+  return "${code}|${first.message}"
 }
 
 fn outcome(v: unknown) -> string {
@@ -3379,7 +3380,8 @@ pub fn named(text: string) -> string {
 
 fn json_text(issues: Array<Issue>) -> string {
   let first = issues[0]
-  return "${issues.length}|${first.code}|${first.path.length}"
+  let code = first.code ?? "none"
+  return "${issues.length}|${code}|${first.path.length}"
 }
 "#;
 
@@ -3577,7 +3579,9 @@ fn a_match_on_issue_code_needs_a_catch_all_before_and_after_depth() {
     // checker types `code` as `string`, so a match listing the codes was
     // already E0218 without a catch-all and adding a fifth code refuses no
     // program that compiled. Pinned so a change to how Glyph types `code`
-    // is a decision, not a side effect.
+    // is a decision, not a side effect. Since D102 the field is a read that
+    // may be absent, so the match is on `i.code ?? "missing"`; a match on
+    // the bare read is E0235 alone (`a_match_on_a_bare_issue_code_is_e0235`).
     let root = unique_tmp("issue_code_match");
     let src = root.join("src");
     write_file(
@@ -3585,7 +3589,7 @@ fn a_match_on_issue_code_needs_a_catch_all_before_and_after_depth() {
         "main.glyph",
         "module main
          pub fn label(i: Issue) -> string {
-         \x20 return match i.code {
+         \x20 return match i.code ?? \"missing\" {
          \x20\x20\x20 \"missing\" => \"m\",
          \x20\x20\x20 \"type\" => \"t\",
          \x20\x20\x20 \"refinement\" => \"r\",
@@ -3601,6 +3605,27 @@ fn a_match_on_issue_code_needs_a_catch_all_before_and_after_depth() {
         "a match on `Issue.code` with no catch-all: {:?}",
         report.diagnostics
     );
+}
+
+/// D102: `Issue.code` is declared `code?:`, so a `match` on the bare read
+/// is E0235, reported once: the arms are not judged against a value that may
+/// be absent, so there is no E0218 beside it.
+#[test]
+fn a_match_on_a_bare_issue_code_is_e0235() {
+    let root = unique_tmp("issue_code_bare");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\npub fn label(i: Issue) -> string {\n  return match i.code {\n    \"missing\" => \"m\",\n    else => \"x\",\n  }\n}\n",
+    );
+    let report = build_project_inner(&src, &root.join("dist"), false).expect("build");
+    let codes: Vec<&str> = report
+        .diagnostics
+        .iter()
+        .filter_map(|d| d.split(']').next().and_then(|h| h.strip_prefix('[')))
+        .collect();
+    assert_eq!(codes, vec!["E0235"], "{:?}", report.diagnostics);
 }
 
 #[test]

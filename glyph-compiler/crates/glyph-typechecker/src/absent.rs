@@ -560,3 +560,26 @@ pub(crate) fn binds_name(module: &Module, name: &str, std_path: &str) -> bool {
         Decl::Interface(i) => i.name.as_ref() == name,
     })
 }
+
+/// The repair for a `match` whose scrutinee is a plain-dot read of a field
+/// declared `f?:` and whose arms are only `Some` and `None` (D102): the
+/// scrutinee wrapped in `option.from_optional(...)`, with `import std/option`
+/// when the module has none. It is the one E0235 whose repair is determined;
+/// every other position needs a default or a comparison only the author
+/// knows.
+pub(crate) fn wrap_in_from_optional(module: &Module, scrutinee: &Expr) -> AbsentRepair {
+    let span = scrutinee.span();
+    let (binding, import) = match std_namespace(module, "option") {
+        Some(name) => (name, None),
+        None => ("option".to_string(), Some("std/option")),
+    };
+    AbsentRepair::Rewrite {
+        edits: vec![
+            (span.start, span.start, format!("{binding}.from_optional(")),
+            (span.end, span.end, ")".to_string()),
+        ],
+        binding,
+        import,
+        node: NodeShape::of(scrutinee),
+    }
+}

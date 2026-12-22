@@ -19,7 +19,7 @@ import index { Index }
 import interp
 import interp { SlotError }
 import model { Machine, Transition, Context, Action }
-import wire { EventSpec, action_list }
+import wire { EventSpec }
 
 // Why a transition was or was not taken.
 pub type Verdict =
@@ -193,7 +193,7 @@ fn step_once(ix: Index, at: int, spec: EventSpec, config: Array<string>, ctx: Co
 
   // The payload lands before anything is chosen, so a guard reads the context
   // the event brought with it.
-  let updates = action_list(spec.updates)
+  let updates = spec.updates ?? []
   let staged = match interp.apply_all(ctx, updates) {
     Ok(next) => next,
     Err(cause) => {

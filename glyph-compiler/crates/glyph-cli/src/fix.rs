@@ -29,6 +29,11 @@
 //!   the module has no `import std/array`, one is added (`ensure_import`),
 //!   unless another binding already has that name.
 //!
+//! * **E0235**, a `match` on a field declared `f?:` whose arms are only
+//!   `Some` and `None` (D102), takes the rewrite the checker attached: the
+//!   scrutinee wrapped in `option.from_optional(...)`, with `import
+//!   std/option` added the same way. Every other E0235 carries no repair.
+//!
 //! * **E0236**, `??` on an `Option` (G429, decision record 157), takes the
 //!   `match` the checker attached: `u ?? 0` becomes `match u { Some(n) => n,
 //!   None => 0, }`. That changes what the program does, to the one thing the
@@ -285,14 +290,14 @@ fn collect_glyph_files(path: &Path, out: &mut Vec<PathBuf>) {
 
 /// The codes this pass reads. A diagnostic with any other code is left alone.
 ///
-/// `E0210`, `E0220`, `E0240` and `E0242` are repaired when the compiler
-/// determines the repair. `E0236` on a `??` is repaired afterwards, one
+/// `E0210`, `E0220`, `E0235`, `E0240` and `E0242` are repaired when the
+/// compiler determines the repair. `E0236` on a `??` is repaired afterwards, one
 /// rewrite at a time with a check after each (`apply_checked_rewrites`); here
 /// only its declines are reported.
 /// `E0200` is read and never repaired: each one is reported as declined, and
 /// its `missing_variants` is what the `E0220` rule asks to learn whether the
 /// variant it would rename a head to is still free.
-const RULE_CODES: [&str; 6] = ["E0200", "E0210", "E0220", "E0236", "E0240", "E0242"];
+const RULE_CODES: [&str; 7] = ["E0200", "E0210", "E0220", "E0235", "E0236", "E0240", "E0242"];
 
 /// Check the tree, then apply every rule that the resulting diagnostics fully
 /// determine. Answers whether the check attached a rewrite that has to be
@@ -690,6 +695,28 @@ fn fix_one_file(
                     let what = match &import {
                         Some(i) => format!("wrote the `Option` form of the call, and `{}`", i.2.trim()),
                         None => "wrote the `Option` form of the call".to_string(),
+                    };
+                    applied.push(Applied { code: d.code.clone(), file: path.to_path_buf(), what });
+                    edits.extend(rewrite);
+                    if let Some(i) = import {
+                        imports.push(i);
+                    }
+                }
+                Err(why) => report.declined.push(Declined {
+                    code: d.code.clone(),
+                    file: path.to_path_buf(),
+                    why,
+                }),
+            },
+            // A `match` on a read that may be absent, whose arms are `Some`
+            // and `None` (D102): the scrutinee wrapped in
+            // `option.from_optional`. Every other E0235 carries no repair, so
+            // there is nothing to write and nothing to decline.
+            "E0235" if d.repair.is_some() => match plan_e0242(&source, d, &edits, &imports).and_then(|v| guard.clone().map(|()| v)) {
+                Ok((rewrite, import)) => {
+                    let what = match &import {
+                        Some(i) => format!("wrapped the `match` scrutinee in `option.from_optional`, and `{}`", i.2.trim()),
+                        None => "wrapped the `match` scrutinee in `option.from_optional`".to_string(),
                     };
                     applied.push(Applied { code: d.code.clone(), file: path.to_path_buf(), what });
                     edits.extend(rewrite);

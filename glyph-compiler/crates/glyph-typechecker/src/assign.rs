@@ -1261,6 +1261,17 @@ pub(crate) struct RecordShape {
     pub(crate) fields: Vec<RecordField>,
 }
 
+/// Whether every arm of a `match` is a `Some(..)` or `None` pattern, the
+/// shape `glyph fix` rewrites a scrutinee that may be absent for (D102).
+fn arms_are_option_patterns(arms: &[MatchArm]) -> bool {
+    !arms.is_empty()
+        && arms.iter().all(|a| match &a.pattern {
+            Pattern::Constructor { path, .. } => path.last().is_some_and(|n| n.as_ref() == "Some"),
+            Pattern::Ident { name, .. } => name.as_ref() == "None",
+            _ => false,
+        })
+}
+
 /// Every arm's pattern paired with its ordinal. The ordinal is half the arm's
 /// identity (the site is the other half), and it is not incidental: `match` is
 /// first-match-wins (D9), so an arm's position is part of what it means.
@@ -1500,6 +1511,12 @@ struct Assigner<'a> {
     /// The optional chains over a `Nullable` whose value has not yet been
     /// handled (G304, D45). See `NullChains`.
     null_chains: NullChains,
+    /// The `match` scrutinees that are a read that may be absent (D102), with
+    /// the repair `glyph fix` writes for one, where there is one: a bare
+    /// optional read whose arms are only `Some` and `None` patterns, wrapped
+    /// in `option.from_optional`. E0235 at a scrutinee suppresses the match's
+    /// arm judgments, so the mistake is reported once (record 148).
+    absent_scrutinees: HashMap<Span, Option<crate::absent::AbsentRepair>>,
     /// The type parameters of the `fn` or `component` whose body is being
     /// walked. A `Record` keyed by one of them is keyed by exactly that
     /// parameter (G373): `Record<K, V>` is not a `Record<string, V>` inside
@@ -1638,27 +1655,50 @@ struct Assigner<'a> {
 /// declaration's walk ends is E0235.
 #[derive(Default)]
 struct NullChains {
-    /// Open chains, in the order they were met: the span of the chain's value,
-    /// the field read through the `Nullable`, and the `Nullable`'s display.
-    open: Vec<(Span, String, String)>,
+    /// Open chains, in the order they were met: the span of the chain's value
+    /// and what opened it.
+    open: Vec<(Span, ChainRoot)>,
     /// Chains already discharged, so a subexpression the walk reaches a second
     /// time is not opened again after its parent handled it.
     handled: HashSet<Span>,
 }
 
+/// What opened a chain whose value may be absent (D45, D102).
+#[derive(Debug, Clone)]
+struct ChainRoot {
+    /// The field read: for a `Nullable`, the first one after the `?.`; for an
+    /// optional read, the field declared `f?:`.
+    field: String,
+    /// The `Nullable`'s display, or the optional field's declared type.
+    type_name: String,
+    /// A plain-dot read of a field declared `f?:` (D102), rather than a `?.`
+    /// over a `Nullable`.
+    optional_read: bool,
+    /// Whether a `?.` link has been written since the chain opened, so a
+    /// further plain-dot, index or call link short-circuits with it. A bare
+    /// optional read has none: `r.f.g` throws when `f` is absent.
+    short_circuits: bool,
+    /// The chain's value as written, for the help.
+    text: String,
+}
+
 impl NullChains {
     /// Open an obligation at `span`, unless that chain was already handled.
-    fn open(&mut self, span: Span, root: (String, String)) {
+    fn open(&mut self, span: Span, root: ChainRoot) {
         if !self.handled.contains(&span) && !self.open.iter().any(|(s, ..)| *s == span) {
-            self.open.push((span, root.0, root.1));
+            self.open.push((span, root));
         }
     }
 
     /// Take the open chain at `span`, to move it to an enclosing link.
-    fn take(&mut self, span: Span) -> Option<(String, String)> {
+    fn take(&mut self, span: Span) -> Option<ChainRoot> {
         let i = self.open.iter().position(|(s, ..)| *s == span)?;
-        let (_, field, ty) = self.open.remove(i);
-        Some((field, ty))
+        Some(self.open.remove(i).1)
+    }
+
+    /// The chain open at `span`, if one is.
+    fn root_at(&self, span: Span) -> Option<&ChainRoot> {
+        self.open.iter().find(|(s, ..)| *s == span).map(|(_, r)| r)
     }
 
     /// Discharge the chain at `span`. True when `span` is a chain over a
@@ -1731,6 +1771,7 @@ impl<'a> Assigner<'a> {
             stdlib_values: HashMap::new(),
             local_stdlib_values: HashMap::new(),
             null_chains: NullChains::default(),
+            absent_scrutinees: HashMap::new(),
             key_generics: Vec::new(),
             enclosing_owner: None,
             enclosing_bounded: HashMap::new(),
@@ -3571,8 +3612,34 @@ impl Assigner<'_> {
             Stmt::Defer(d) => self.walk_expr(&d.expr),
             Stmt::Expr(e) => {
                 self.absent_consumers.insert(e.span(), Ok(()));
-                self.walk_expr(e)
+                self.walk_expr(e);
+                // A call that changes its receiver, written as a statement
+                // without `mut`, is E0240, and its repair writes the `mut`
+                // statement where a `?.` chain is a place (D5, record 274a).
+                // So a chain ending in one is that one mistake, reported
+                // once, as `s.opt?.push(1)` was through 0.1.235.
+                if self.is_receiver_changing_call(e) {
+                    self.null_chains.handle(e.span());
+                }
             }
+        }
+    }
+
+    /// Whether `e` is a call of a method Glyph knows changes its receiver, on
+    /// a receiver it types (E0240's set; `check_mutating_call`).
+    fn is_receiver_changing_call(&self, e: &Expr) -> bool {
+        let Expr::Call { callee, .. } = e else {
+            return false;
+        };
+        let Expr::Member { object, field, .. } = callee.as_ref() else {
+            return false;
+        };
+        match self.mutation_receiver(object) {
+            Some((builtin, _)) => builtin.method(field.as_ref()).is_some_and(|m| m.mutates),
+            None => matches!(
+                self.stdlib_member(object, field.as_ref()),
+                Some(((_, _, _, crate::mutation::MemberClass::Mutating), _))
+            ),
         }
     }
 
@@ -3956,10 +4023,26 @@ impl Assigner<'_> {
                 // a `?.` over a `Nullable<R>` starts one and reads the field
                 // off `R`. The plain dot over one may read null: E0235.
                 let chain = self.null_chains.take(object.span());
+                // D102. A read that may be absent, continued by a plain dot
+                // with no `?.` before it, throws when the value is absent:
+                // `r.f.g`. Refused at the read, and the chain ends there.
+                let chain = match chain {
+                    Some(c) if c.optional_read && !c.short_circuits && !*optional => {
+                        self.report_absent_chain(object.span(), c);
+                        None
+                    }
+                    Some(mut c) => {
+                        c.short_circuits |= *optional;
+                        Some(c)
+                    }
+                    None => None,
+                };
                 // E0236. One refusal at the link the chain starts from, and
                 // the node is `Unknown`, so the links after it read nothing.
+                // A chain an optional read opened ends at the refusal, so the
+                // one mistake is reported once.
                 if *optional && self.refuse_optional_chain_on_tagged(object, &obj_ty, field, *span) {
-                    if let Some(c) = chain {
+                    if let Some(c) = chain.filter(|c| !c.optional_read) {
                         self.null_chains.open(*span, c);
                     }
                     self.tm.insert(*span, Ty::Unknown);
@@ -3981,12 +4064,24 @@ impl Assigner<'_> {
                         self.tm.insert(*span, Ty::Unknown);
                         return;
                     }
-                    root = Some((field.to_string(), through));
+                    root = Some(ChainRoot {
+                        field: field.to_string(),
+                        type_name: through,
+                        optional_read: false,
+                        short_circuits: true,
+                        text: String::new(),
+                    });
                     obj_ty = inner;
                 }
-                if let Some(c) = chain.or(root) {
+                let continued = chain.is_some() || root.is_some();
+                if let Some(mut c) = chain.or(root) {
+                    c.text = crate::pending::expr_source(e);
                     self.null_chains.open(*span, c);
+                    self.tm.mark_maybe_absent(*span);
                 }
+                // D102: whether this link reads a field declared `f?:`, which
+                // opens a chain at the read once the field resolves below.
+                let mut optional_field: Option<Ty> = None;
                 // E0265 (G381): nothing is known to be on an `unknown`. The
                 // node is `Unknown`, so a chain after it reads nothing.
                 let field_use = || crate::UnknownTopUseKind::Member {
@@ -4044,6 +4139,9 @@ impl Assigner<'_> {
                                 *span,
                                 access,
                             );
+                            if f.optional {
+                                optional_field = Some(f.ty.clone());
+                            }
                             f.ty.clone()
                         }
                         None => {
@@ -4197,7 +4295,41 @@ impl Assigner<'_> {
                         }
                     }
                 };
+                // The prelude `Issue` has no field table here, and its `code`
+                // is declared optional (`glyph-prelude.d.ts`), so its read is
+                // one that may be absent too (D102, record 274).
+                if optional_field.is_none() && field.as_ref() == "code" {
+                    if let Ty::Named { symbol, path } = &obj_ty {
+                        if crate::ty::is_prelude_issue(*symbol, path) {
+                            optional_field = Some(Ty::StringLiteralUnion(
+                                ["missing", "type", "refinement", "unexpected", "depth"]
+                                    .iter()
+                                    .map(|v| v.to_string())
+                                    .collect(),
+                            ));
+                        }
+                    }
+                }
                 let member_ty = self.value_read_ty(e, member_ty);
+                // D102. A plain-dot read of a field declared `f?:` holds the
+                // field's type or `undefined`, so it opens a chain here, as a
+                // `?.` over a `Nullable` does, unless a chain already runs
+                // through this link. A write target is not a read.
+                if let Some(declared) = optional_field {
+                    if !continued && self.assign_target != Some(*span) {
+                        self.null_chains.open(
+                            *span,
+                            ChainRoot {
+                                field: field.to_string(),
+                                type_name: ty_display(&declared),
+                                optional_read: true,
+                                short_circuits: false,
+                                text: crate::pending::expr_source(e),
+                            },
+                        );
+                        self.tm.mark_maybe_absent(*span);
+                    }
+                }
                 self.tm.insert(*span, member_ty);
             }
             Expr::Await { expr, span } => {
@@ -4319,8 +4451,15 @@ impl Assigner<'_> {
             } => {
                 self.walk_expr(object);
                 // `n?.xs[0]` is one chain (G304): the index is its value now.
-                if let Some(c) = self.null_chains.take(object.span()) {
-                    self.null_chains.open(*span, c);
+                // A bare optional read indexed throws when absent (D102).
+                if let Some(mut c) = self.null_chains.take(object.span()) {
+                    if c.optional_read && !c.short_circuits {
+                        self.report_absent_chain(object.span(), c);
+                    } else {
+                        c.text = crate::pending::expr_source(e);
+                        self.null_chains.open(*span, c);
+                        self.tm.mark_maybe_absent(*span);
+                    }
                 }
                 self.walk_expr(index);
                 let obj_ty = self.read_through_bound(self.tm.get(object.span()));
@@ -4398,8 +4537,15 @@ impl Assigner<'_> {
                 self.index_callee_args = outer_args;
                 self.call_callee = outer;
                 // `n?.f()` is one chain (G304): the call is its value now.
-                if let Some(c) = self.null_chains.take(callee.span()) {
-                    self.null_chains.open(*span, c);
+                // A bare optional read called throws when absent (D102).
+                if let Some(mut c) = self.null_chains.take(callee.span()) {
+                    if c.optional_read && !c.short_circuits {
+                        self.report_absent_chain(callee.span(), c);
+                    } else {
+                        c.text = crate::pending::expr_source(e);
+                        self.null_chains.open(*span, c);
+                        self.tm.mark_maybe_absent(*span);
+                    }
                 }
                 // A `Dispatch<A>` is called as the `fn(A) -> void` it names
                 // (G257, D82), so the call is checked like any other.
@@ -4966,6 +5112,18 @@ impl Assigner<'_> {
                 }
                 self.absent_consumers.insert(scrutinee.span(), Ok(()));
                 self.walk_expr(scrutinee);
+                // D102: a scrutinee that may be absent is E0235 when the walk
+                // ends, and the arms are not judged against it, so the one
+                // mistake is reported once (record 148).
+                let absent_scrutinee = match self.null_chains.root_at(scrutinee.span()) {
+                    Some(root) => {
+                        let repair = (root.optional_read && !root.short_circuits && arms_are_option_patterns(arms))
+                            .then(|| crate::absent::wrap_in_from_optional(self.module, scrutinee));
+                        self.absent_scrutinees.insert(scrutinee.span(), repair);
+                        true
+                    }
+                    None => false,
+                };
                 // Day-14 exhaustiveness check: when the scrutinee's type
                 // resolves to a user-defined tagged union, verify the
                 // arms cover every variant. Walk the scrutinee FIRST so
@@ -4988,7 +5146,9 @@ impl Assigner<'_> {
                         scrutinee_ty = recovered;
                     }
                 }
-                self.check_match_exhaustiveness(&scrutinee_ty, scrutinee, arms, *span);
+                if !absent_scrutinee {
+                    self.check_match_exhaustiveness(&scrutinee_ty, scrutinee, arms, *span);
+                }
                 for arm in arms {
                     // Type the arm's payload binding from the matched
                     // variant before walking the body, so refs to it inside
@@ -5285,7 +5445,7 @@ impl Assigner<'_> {
                 container: Some(tagged.shown.clone()),
                 span: arg.span(),
             });
-            return read;
+            return Ty::Unknown;
         }
         if read.is_unknown() {
             return Ty::Unknown;
@@ -5298,14 +5458,53 @@ impl Assigner<'_> {
     fn report_unhandled_null_chains(&mut self) {
         let mut open = std::mem::take(&mut self.null_chains.open);
         open.sort_by_key(|(s, ..)| (s.start, s.end));
-        for (span, field, type_name) in open {
+        for (span, root) in open {
+            self.report_absent_chain(span, root);
+        }
+    }
+
+    /// E0235 for the chain `root` whose value at `span` stands where a value
+    /// is needed (D45, D102). A chain over a `Nullable` keeps its message; one
+    /// an optional read opened names the field, its declared type and the
+    /// position, and carries the one repair `glyph fix` writes, where the
+    /// position has one.
+    fn report_absent_chain(&mut self, span: Span, root: ChainRoot) {
+        // A call E0242 refuses already says its value may be `undefined`, and
+        // that is the one mistake at this value (record 148).
+        if self.errors.iter().any(|e| matches!(e, TypeError::AbsentBuiltinResult { span: s, .. } if *s == span)) {
+            return;
+        }
+        if !root.optional_read {
             self.errors.push(TypeError::NullableRead {
                 kind: crate::NullableReadKind::ChainEscapes,
-                field,
-                type_name,
+                field: root.field,
+                type_name: root.type_name,
                 span,
             });
+            return;
         }
+        // The positions E0242 names (`absent_consumers`) say what a position
+        // does with a value; the one about an unannotated `let` goes on to
+        // E0242's own `Option`, which is not this value, so it stops at the
+        // `let`.
+        let position = match (self.absent_scrutinees.get(&span), self.absent_consumers.get(&span)) {
+            (Some(_), _) => "it is a `match` scrutinee".to_string(),
+            (None, Some(Err(where_))) if where_.starts_with("it initializes a `let` with no declared type") => {
+                "it initializes a `let`".to_string()
+            }
+            (None, Some(Err(where_))) => where_.clone(),
+            _ => "it stands where a value is needed".to_string(),
+        };
+        let repair = self.absent_scrutinees.get(&span).cloned().flatten();
+        self.errors.push(TypeError::AbsentRead {
+            kind: crate::AbsentReadKind::Escapes,
+            field: root.field,
+            declared: root.type_name,
+            text: root.text,
+            position,
+            repair,
+            span,
+        });
     }
 
     fn walk_jsx(&mut self, j: &JsxElement) {
@@ -15385,6 +15584,21 @@ impl Assigner<'_> {
                 continue;
             };
             let field_ty = rf.ty.clone();
+            // D102. A field declared `f?:` may be absent, so a pattern may
+            // compare it with a literal and do nothing else with it: binding
+            // holds the value, and a tag, nested or array test on
+            // `undefined` throws.
+            if rf.optional && !matches!(pf.pattern, Some(Pattern::Literal { .. }) | Some(Pattern::Wildcard { .. })) {
+                self.errors.push(TypeError::AbsentRead {
+                    kind: crate::AbsentReadKind::Pattern,
+                    field: pf.key.to_string(),
+                    declared: ty_display(&field_ty),
+                    text: pf.key.to_string(),
+                    position: "an object pattern binds it or matches it with a pattern that is not a literal".to_string(),
+                    repair: None,
+                    span: pf.span,
+                });
+            }
             if pf.bound_name().is_some() {
                 self.local_tys.insert(pf.span.start, field_ty);
                 continue;
@@ -26245,6 +26459,7 @@ component View(props: { s: Status }) -> Component {
             stdlib_values: HashMap::new(),
             local_stdlib_values: HashMap::new(),
             null_chains: NullChains::default(),
+            absent_scrutinees: HashMap::new(),
             key_generics: Vec::new(),
             enclosing_owner: None,
             enclosing_bounded: HashMap::new(),

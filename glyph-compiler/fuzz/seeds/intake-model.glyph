@@ -64,9 +64,9 @@ fn refinement_kind(field: string) -> IssueKind {
 }
 
 fn to_problem(field: string, issue: Issue) -> Problem {
-  let kind = match issue.code {
-    "refinement" => refinement_kind(field),
-    else => BadFormat,
+  let kind = match issue.code == "refinement" {
+    true => refinement_kind(field),
+    false => BadFormat,
   }
   return { field: field, kind: kind, message: issue.message }
 }

@@ -35,6 +35,10 @@ pub enum IdentPattern {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct TypeMap {
     by_span: HashMap<(u32, u32), Ty>,
+    /// The expressions whose value may be absent (D45, D102): a plain-dot
+    /// read of a field declared `f?:`, and every link of a `?.` chain. Their
+    /// type is the field's, and hover says the value may be absent.
+    maybe_absent: std::collections::HashSet<(u32, u32)>,
     /// The checker's classification of every `Pattern::Ident` node inside a
     /// `match` arm, keyed by the node's span. See `IdentPattern`.
     ident_patterns: HashMap<(u32, u32), IdentPattern>,
@@ -260,6 +264,17 @@ impl TypeMap {
     /// Whether the `int` expression at `span` is written (G758, G723).
     pub fn is_written_int(&self, span: Span) -> bool {
         self.written_ints.contains_key(&(span.start, span.end))
+    }
+
+    /// Record that the value at `span` may be absent (D102).
+    pub fn mark_maybe_absent(&mut self, span: Span) {
+        self.maybe_absent.insert((span.start, span.end));
+    }
+
+    /// Whether the value at `span` may be absent (D102): an optional read or
+    /// a `?.` chain.
+    pub fn is_maybe_absent(&self, span: Span) -> bool {
+        self.maybe_absent.contains(&(span.start, span.end))
     }
 
     /// Record the field-by-field join of the rows of the `match` or array

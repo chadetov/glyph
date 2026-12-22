@@ -751,6 +751,10 @@ pub enum AlternativesKind {
     Members,
     /// The names a module exports.
     Exports,
+    /// The one rewrite of the offending expression that repairs it, written
+    /// out (`option.from_optional(u.middle)`, D102), which `glyph fix` also
+    /// writes.
+    Rewrite,
 }
 
 impl AlternativesKind {
@@ -762,6 +766,7 @@ impl AlternativesKind {
             AlternativesKind::Fields => "fields",
             AlternativesKind::Members => "members",
             AlternativesKind::Exports => "exports",
+            AlternativesKind::Rewrite => "rewrite",
         }
     }
 }

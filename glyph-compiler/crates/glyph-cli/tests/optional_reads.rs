@@ -141,3 +141,17 @@ fn from_optional_takes_a_nullable_chain() {
         .collect();
     assert!(errs.is_empty(), "{full:#}");
 }
+
+/// Record 274a. The whole call of a `mut` statement discards its value, so a
+/// `?.` chain there leaves nothing holding the absent case, whatever opened
+/// it: over a `Nullable` (E0235 through 0.1.235) and over an optional field
+/// (accepted already, D5). The same chain bound with `let` stays E0235.
+#[test]
+fn a_mut_statement_chain_is_a_place_and_a_let_of_it_is_not() {
+    let nullable = "module main\n\ntype S = { opt: Nullable<Array<int>>, }\n\npub fn d(s: S) -> void {\n  mut s.opt?.push(1)\n}\n";
+    assert!(codes(nullable).is_empty(), "{:?}", errors(nullable));
+    let optional = "module main\n\ntype S = { opt?: Array<int>, }\n\npub fn d(s: S) -> void {\n  mut s.opt?.push(1)\n}\n";
+    assert!(codes(optional).is_empty(), "{:?}", errors(optional));
+    let bound = "module main\n\ntype S = { opt: Nullable<Array<int>>, }\n\npub fn d(s: S) -> number {\n  let n = s.opt?.push(1)\n  return 0\n}\n";
+    assert_eq!(codes(bound), vec!["E0235"], "{:?}", errors(bound));
+}

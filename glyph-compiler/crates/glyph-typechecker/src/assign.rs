@@ -3491,6 +3491,11 @@ impl Assigner<'_> {
                     let outer = self.mut_call.replace(call.span());
                     self.walk_expr(call);
                     self.mut_call = outer;
+                    // The whole call of a `mut` statement discards its value,
+                    // so a `?.` chain there leaves nothing holding the absent
+                    // case: `mut s.opt?.push(1)`, `mut n?.push(1)` (D5, D45,
+                    // D102; record 274a).
+                    self.null_chains.handle(call.span());
                     self.check_mut_call_changes(call);
                 }
             },

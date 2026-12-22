@@ -647,11 +647,15 @@ for (const { node, qualified, scope, bindings } of collected) {
   definitions[qualified] = schema;
 }
 
+// Host types referenced at an arity the list does not carry, with the arity
+// it does: `Uint8Array<ArrayBuffer>` gives `{ Uint8Array: 0 }`.
+const hostArity = {};
+
 // Anchor every referenced name that is not a declaration the walk produced: a
 // class to the package that declares it, a known host type to the global. Each
 // becomes one synthetic definition the mapper writes as an `extern_ts` alias,
-// so the reference resolves without claiming a wire shape. Anything else is
-// left for the mapper's unresolved-reference note.
+// so the reference resolves without claiming a wire shape. The mapper writes
+// anything else as `unknown` (D101).
 for (const [name, uses] of references) {
   if (declaredNames.has(name)) continue;
   if (classes.has(name)) {
@@ -663,13 +667,11 @@ for (const [name, uses] of references) {
   }
   const params = HOST_TYPES.get(name);
   if (params === undefined) continue;
-  const mismatched = uses.filter((u) => u.argc !== params.length);
-  if (mismatched.length) {
-    for (const u of mismatched) {
-      warnings.push(
-        `\`${u.at}\`: \`${name}\` is referenced with ${u.argc} type argument(s), and the host type is known here with ${params.length}; it is left unresolved rather than declared at a shape \`tsc\` would reject.`,
-      );
-    }
+  // A reference at another arity is not declared at a shape `tsc` would
+  // reject. The mapper writes it as `unknown` (D101), naming the field and
+  // the arity known here.
+  if (uses.some((u) => u.argc !== params.length)) {
+    hostArity[name] = params.length;
     continue;
   }
   const def = {
@@ -679,4 +681,4 @@ for (const [name, uses] of references) {
   definitions[name] = def;
 }
 
-process.stdout.write(JSON.stringify({ definitions, warnings }));
+process.stdout.write(JSON.stringify({ definitions, warnings, host_arity: hostArity }));

@@ -1592,3 +1592,39 @@ fn stages_of_a_file_in_two_projects_are_the_ones_that_ran_in_both() {
     drop(lsp);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The exit code `glyph lsp` ends with after `exit`, with its stdin still
+/// open, or `None` if it is still running 2 s later.
+fn exit_with_stdin_open(shutdown_first: bool) -> Option<i32> {
+    let dir = tmp_dir("exit");
+    let mut lsp = Lsp::start(&dir);
+    // Both messages carry no `params`, as the specification writes them.
+    if shutdown_first {
+        lsp.send(&json!({ "jsonrpc": "2.0", "id": 1000, "method": "shutdown" }));
+        let answered = |m: &Value| m.get("id") == Some(&json!(1000));
+        while !answered(&lsp.inbox.recv_timeout(Duration::from_secs(180)).expect("no answer to shutdown")) {}
+    }
+    lsp.send(&json!({ "jsonrpc": "2.0", "method": "exit" }));
+    let deadline = std::time::Instant::now() + Duration::from_secs(2);
+    let code = loop {
+        if let Some(status) = lsp.child.try_wait().expect("poll glyph lsp") {
+            break status.code();
+        }
+        if std::time::Instant::now() >= deadline {
+            break None;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    drop(lsp);
+    let _ = std::fs::remove_dir_all(&dir);
+    code
+}
+
+/// `exit` ends the server while the editor still holds its stdin open
+/// (G795): code 0 after `shutdown`, 1 without one, as the specification
+/// says. Before the fix the process lived until stdin closed.
+#[test]
+fn exit_ends_the_server_with_stdin_open() {
+    assert_eq!(exit_with_stdin_open(true), Some(0), "after `shutdown`");
+    assert_eq!(exit_with_stdin_open(false), Some(1), "without `shutdown`");
+}

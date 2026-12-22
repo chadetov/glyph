@@ -43,14 +43,17 @@
 // A reference to a `class` the package declares, or to a host type with no
 // Glyph spelling (`RegExp`, `Date`, `Map`), is not a wire shape and gets no
 // record. It is anchored instead: a synthetic definition carrying
-// `x-extern-class` (the class's qualified name; the Rust side writes
-// `extern_ts("import('<package>').Name")`) or `x-extern-host` (the global's own
-// TypeScript name, qualified with `globalThis.` so the module-local alias does
-// not shadow it), once per referenced name. The mapper turns each into a
-// descriptorless `extern_ts` alias, so the reference resolves and `tsc` checks
-// every member access against the real declaration (G108). `Promise` is
-// deliberately not on the host list: an awaited value is an `async fn` result
-// (D40), so a field holding one is left unresolved and noted by field.
+// `x-extern-anchor` (`import('<package>[/subpath]').<ExportedName>`, the public
+// entry that exports the class, found by symbol identity with TypeScript's
+// checker; D101) or `x-extern-host` (the global's own TypeScript name,
+// qualified with `globalThis.` so the module-local alias does not shadow it),
+// once per referenced name. The mapper turns each into a descriptorless
+// `extern_ts` alias, so the reference resolves and `tsc` checks every member
+// access against the real declaration (G108). A class no public entry exports
+// is listed in `unanchored_classes` with why, and the mapper writes a
+// reference to it as `unknown` (D101). `Promise` is deliberately not on the
+// host list: an awaited value is an `async fn` result (D40), so a field
+// holding one is written as `unknown` and noted by field.
 
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -59,14 +62,19 @@ import * as path from "node:path";
 
 const file = process.argv[2];
 if (!file) {
-  process.stderr.write("usage: ts-to-schema.mjs <file.d.ts>\n");
+  process.stderr.write("usage: ts-to-schema.mjs <file.d.ts> [package]\n");
   process.exit(2);
 }
+// The installed package the file belongs to, when `glyph gen` knows it. A
+// class is anchored only through a public entry of this package (D101).
+const packageName = process.argv[3] || null;
 const source = fs.readFileSync(file, "utf8");
 
 // `K` is the SyntaxKind enum; `sf` is the parsed entry source file; `parseFile`
 // parses an additional file with the same compiler (for cross-file re-exports).
-let K, sf, parseFile;
+// `ts` is the classic compiler API, or null on the TypeScript 7 native path,
+// which offers no checker to anchor a class with.
+let K, sf, parseFile, ts;
 {
   const tk = loadToolkit(file, source);
   if (!tk) {
@@ -87,6 +95,7 @@ let K, sf, parseFile;
   K = tk.K;
   sf = tk.sf;
   parseFile = tk.parseFile;
+  ts = tk.ts || null;
 }
 
 /** Load `{ K, sf, parseFile }` from the classic API, else the TypeScript 7
@@ -103,6 +112,7 @@ function loadToolkit(file, source) {
       if (ts && typeof ts.createSourceFile === "function" && ts.ScriptTarget) {
         const mk = (f, s) => ts.createSourceFile(f, s, ts.ScriptTarget.Latest, /*setParentNodes*/ true);
         return {
+          ts,
           K: ts.SyntaxKind,
           sf: mk(file, source),
           // Read and parse any additional `.d.ts` reachable by a relative
@@ -506,7 +516,10 @@ function collect(statements, scope, bindings) {
       // class does not have. A reference to it is anchored to the package.
       const qualified = [...scope, nameText(stmt.name)].join(".");
       if (!classes.has(qualified)) {
-        classes.set(qualified, (stmt.typeParameters || []).map((tp) => nameText(tp.name)));
+        classes.set(qualified, {
+          params: (stmt.typeParameters || []).map((tp) => nameText(tp.name)),
+          file: currentFile,
+        });
       } else {
         warnings.push(
           `class \`${qualified}\` is declared in more than one reachable file; the first is kept and the rest are dropped, so a reference may anchor to the wrong declaration. Rename the collision or materialize the intended file directly.`,
@@ -591,12 +604,15 @@ function resolveModuleFile(fromFile, spec) {
 // `import ... from` / `export ... from` specifier, so a package that splits its
 // types across files (re-exported from an index barrel) materializes fully.
 const visitedFiles = new Set();
+// The file `collect` is reading, recorded on each class it finds.
+let currentFile = null;
 function walkFile(absPath, sourceFile) {
   const real = path.resolve(absPath);
   if (visitedFiles.has(real)) return;
   visitedFiles.add(real);
   const sfi = sourceFile || parseFile(real);
   if (!sfi) return;
+  currentFile = real;
   collect(sfi.statements, [], fileBindings(sfi));
   for (const stmt of sfi.statements) {
     if (
@@ -632,6 +648,153 @@ function resolveRef(name, scope, bindings) {
   return n;
 }
 
+/** The directory of the installed package `packageName` that `file` sits in,
+ *  read off its `node_modules/<name>` segments, or null. */
+function packageDir() {
+  if (!packageName) return null;
+  const parts = path.resolve(file).split(path.sep);
+  const nameParts = packageName.split("/");
+  for (let i = parts.length - nameParts.length - 1; i >= 0; i--) {
+    if (parts[i] === "node_modules" && nameParts.every((n, j) => parts[i + 1 + j] === n)) {
+      return parts.slice(0, i + 1 + nameParts.length).join(path.sep);
+    }
+  }
+  return null;
+}
+
+/** The public specifiers of the package, in tie order (D101, record 274 §3):
+ *  the package itself (its `types`/`typings` entry or `exports["."]`), then
+ *  every non-wildcard `exports` subpath in declaration order. A wildcard
+ *  subpath names no one entry, so a class reachable only through one is not
+ *  anchored. */
+function publicSpecifiers(dir) {
+  const specs = [packageName];
+  let manifest = {};
+  try {
+    manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+  } catch {
+    return specs;
+  }
+  const exp = manifest.exports;
+  if (exp && typeof exp === "object" && !Array.isArray(exp)) {
+    for (const key of Object.keys(exp)) {
+      if (!key.startsWith("./") || key.includes("*")) continue;
+      specs.push(`${packageName}/${key.slice(2)}`);
+    }
+  }
+  return specs;
+}
+
+/** For each class the walk recorded, the anchor `import('<specifier>').<Name>`
+ *  through the first public entry that exports it, found by asking
+ *  TypeScript's checker for each entry's exports and matching the class by
+ *  symbol identity, following aliases. Each entry is resolved by TypeScript's
+ *  own resolver under `moduleResolution: bundler`, the setting of the
+ *  tsconfig `glyph build` writes, so the anchor resolves exactly as the
+ *  consumer's `tsc` resolves it. No path is guessed and no name is matched:
+ *  a class with the same name declared elsewhere is a different symbol. */
+function classAnchors() {
+  const found = new Map();
+  const dir = packageDir();
+  const rel = (f) => (dir ? path.relative(fs.realpathSync(dir), f).split(path.sep).join("/") : path.basename(f));
+  const realOf = (f) => {
+    try {
+      return fs.realpathSync(f);
+    } catch {
+      return path.resolve(f);
+    }
+  };
+  const reason = (kind) => (name) => {
+    const c = classes.get(name);
+    return { kind, file: c && c.file ? rel(realOf(c.file)) : null };
+  };
+  if (classes.size === 0) return { found, why: reason("unexported") };
+  if (!packageName || !dir) return { found, why: reason("no-package") };
+  if (!ts || typeof ts.createProgram !== "function") return { found, why: reason("no-checker") };
+
+  const options = {
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022,
+    noEmit: true,
+    skipLibCheck: true,
+    types: [],
+  };
+  // A file beside the `node_modules` that holds the package: where a
+  // consumer's import of it is resolved from. It need not exist.
+  const nodeModules = dir.split(path.sep).slice(0, -packageName.split("/").length).join(path.sep);
+  const containing = path.join(path.dirname(nodeModules), "__glyph_anchor__.ts");
+  const entries = [];
+  for (const spec of publicSpecifiers(dir)) {
+    const r = ts.resolveModuleName(spec, containing, options, ts.sys).resolvedModule;
+    if (!r || !r.resolvedFileName) continue;
+    if (!/\.d\.(ts|mts|cts)$/.test(r.resolvedFileName)) continue;
+    entries.push({ spec, file: realOf(r.resolvedFileName) });
+  }
+  const classFiles = [...new Set([...classes.values()].map((c) => realOf(c.file)))];
+  const program = ts.createProgram([...entries.map((e) => e.file), ...classFiles], options);
+  const checker = program.getTypeChecker();
+
+  // The symbol of each recorded class, found at its declaration.
+  const declared = new Map();
+  for (const [qualified, c] of classes) {
+    const sfc = program.getSourceFile(realOf(c.file));
+    if (!sfc) continue;
+    const decl = findClass(sfc.statements, qualified.split("."));
+    if (!decl || !decl.name) continue;
+    const sym = checker.getSymbolAtLocation(decl.name);
+    if (sym) declared.set(qualified, resolveAlias(checker, sym));
+  }
+  const bySymbol = new Map();
+  for (const [qualified, sym] of declared) bySymbol.set(sym, qualified);
+
+  for (const { spec, file: entryFile } of entries) {
+    const sfe = program.getSourceFile(entryFile);
+    const moduleSym = sfe && checker.getSymbolAtLocation(sfe);
+    if (!moduleSym) continue;
+    const visit = (container, prefix, depth) => {
+      for (const exp of checker.getExportsOfModule(container)) {
+        const target = resolveAlias(checker, exp);
+        const exported = prefix ? `${prefix}.${exp.name}` : exp.name;
+        const qualified = bySymbol.get(target);
+        if (qualified && !found.has(qualified)) found.set(qualified, `import('${spec}').${exported}`);
+        // An exported namespace's own exports are public through it.
+        if (depth < 4 && target.flags & ts.SymbolFlags.Namespace && !(target.flags & ts.SymbolFlags.Class)) {
+          visit(target, exported, depth + 1);
+        }
+      }
+    };
+    visit(moduleSym, "", 0);
+  }
+  return { found, why: reason("unexported") };
+}
+
+function resolveAlias(checker, sym) {
+  return sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
+}
+
+/** The class declaration `names` (a namespace path, then the class) among
+ *  `statements`, or null. */
+function findClass(statements, names) {
+  const [head, ...rest] = names;
+  for (const stmt of statements) {
+    if (rest.length === 0 && stmt.kind === K.ClassDeclaration && stmt.name && nameText(stmt.name) === head) {
+      return stmt;
+    }
+    if (rest.length && stmt.kind === K.ModuleDeclaration && stmt.name && nameText(stmt.name) === head && stmt.body) {
+      let body = stmt.body;
+      if (body.kind === K.ModuleDeclaration) {
+        const found = findClass([body], rest);
+        if (found) return found;
+      } else if (body.kind === K.ModuleBlock) {
+        const found = findClass(body.statements, rest);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
 const definitions = {};
 for (const { node, qualified, scope, bindings } of collected) {
   const params = (node.typeParameters || []).map((tp) => nameText(tp.name));
@@ -652,17 +815,26 @@ for (const { node, qualified, scope, bindings } of collected) {
 const hostArity = {};
 
 // Anchor every referenced name that is not a declaration the walk produced: a
-// class to the package that declares it, a known host type to the global. Each
-// becomes one synthetic definition the mapper writes as an `extern_ts` alias,
-// so the reference resolves without claiming a wire shape. The mapper writes
-// anything else as `unknown` (D101).
+// class to the public entry of its package that exports it, a known host type
+// to the global. Each becomes one synthetic definition the mapper writes as an
+// `extern_ts` alias, so the reference resolves without claiming a wire shape.
+// A class no public entry exports is listed in `unanchored_classes` with why,
+// and the mapper writes a reference to it, like anything else it cannot
+// write, as `unknown` (D101).
+const anchors = classAnchors();
+const unanchoredClasses = {};
 for (const [name, uses] of references) {
   if (declaredNames.has(name)) continue;
   if (classes.has(name)) {
-    const params = classes.get(name);
-    const def = { "x-extern-class": name };
-    if (params.length) def["x-type-params"] = params;
-    definitions[name] = def;
+    const { params } = classes.get(name);
+    const anchor = anchors.found.get(name);
+    if (anchor) {
+      const def = { "x-extern-anchor": anchor };
+      if (params.length) def["x-type-params"] = params;
+      definitions[name] = def;
+    } else {
+      unanchoredClasses[name] = anchors.why(name);
+    }
     continue;
   }
   const params = HOST_TYPES.get(name);
@@ -681,4 +853,6 @@ for (const [name, uses] of references) {
   definitions[name] = def;
 }
 
-process.stdout.write(JSON.stringify({ definitions, warnings, host_arity: hostArity }));
+process.stdout.write(
+  JSON.stringify({ definitions, warnings, host_arity: hostArity, unanchored_classes: unanchoredClasses }),
+);

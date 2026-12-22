@@ -546,7 +546,8 @@ fn dts_from_file(
     out_dir: &Path,
     renames: &Renames,
 ) -> Result<GenReport, GenError> {
-    let doc = match run_helper(TS_TO_SCHEMA, "glyph-ts-to-schema", "node", dts_path) {
+    let extra: Vec<&str> = package.iter().map(String::as_str).collect();
+    let doc = match run_helper(TS_TO_SCHEMA, "glyph-ts-to-schema", "node", dts_path, &extra) {
         HelperOutcome::Ok(v) => v,
         HelperOutcome::RunnerMissing => return Err(GenError::NodeMissing),
         HelperOutcome::Exit(stderr) => {
@@ -564,11 +565,20 @@ fn dts_from_file(
         path: dts_path.to_path_buf(),
     })?;
 
-    let warnings = helper_warnings(&doc);
+    let mut warnings = helper_warnings(&doc);
     let source = SourceArtifact::read("dts", dts_path, &source_label)?;
+    let unanchored = helper_unanchored_classes(&doc);
+    if package.is_none() {
+        for name in unanchored.keys() {
+            warnings.push(format!(
+                "`{name}` is a class declared by this `.d.ts`, and a class is anchored through the package entry that exports it (`extern_ts(\"import('<package>').{name}\")`); this file was read by path, outside any package, so there is no specifier to write and a reference to it is written as `unknown` (D101). Run `glyph gen dts <package>` on the installed package to anchor it, or reference the class through the package directly."
+            ));
+        }
+    }
     let generator = Generator {
         extern_package: package,
         host_arity: helper_host_arity(&doc),
+        unanchored_classes: unanchored,
         ..Generator::default()
     };
     let mut report = render_and_write(
@@ -601,6 +611,36 @@ fn helper_host_arity(doc: &Value) -> std::collections::BTreeMap<String, usize> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// Why a class the `.d.ts` declares was not anchored (D101).
+#[derive(Debug, Clone)]
+enum Unanchored {
+    /// No public entry of the package exports it; `file` is where it is
+    /// declared, relative to the package directory.
+    Unexported { file: Option<String> },
+    /// The file was read by path, outside any package.
+    NoPackage,
+    /// The TypeScript in use offers no checker to find the export with.
+    NoChecker,
+}
+
+/// The reader's `unanchored_classes`, keyed by Glyph name.
+fn helper_unanchored_classes(doc: &Value) -> std::collections::BTreeMap<String, Unanchored> {
+    let Some(m) = doc.get("unanchored_classes").and_then(|v| v.as_object()) else {
+        return Default::default();
+    };
+    m.iter()
+        .map(|(name, why)| {
+            let file = why.get("file").and_then(Value::as_str).map(str::to_string);
+            let kind = match why.get("kind").and_then(Value::as_str) {
+                Some("no-package") => Unanchored::NoPackage,
+                Some("no-checker") => Unanchored::NoChecker,
+                _ => Unanchored::Unexported { file },
+            };
+            (sanitize_type(name), kind)
+        })
+        .collect()
 }
 
 /// The reader's `warnings` (name collisions across reachable files, etc.),
@@ -778,7 +818,7 @@ fn zod_from_module(
     out_dir: &Path,
     renames: &Renames,
 ) -> Result<GenReport, GenError> {
-    let doc = match run_helper(ZOD_TO_SCHEMA, "glyph-zod-to-schema", "tsx", file) {
+    let doc = match run_helper(ZOD_TO_SCHEMA, "glyph-zod-to-schema", "tsx", file, &[]) {
         HelperOutcome::Ok(v) => v,
         HelperOutcome::RunnerMissing => return Err(GenError::TsxMissing),
         HelperOutcome::Exit(stderr) => {
@@ -855,7 +895,7 @@ fn helper_temp_path(name: &str) -> std::path::PathBuf {
     std::env::temp_dir().join(format!("{name}-{}-{seq}.mjs", std::process::id()))
 }
 
-fn run_helper(script: &str, name: &str, runner: &str, arg: &Path) -> HelperOutcome {
+fn run_helper(script: &str, name: &str, runner: &str, arg: &Path, extra: &[&str]) -> HelperOutcome {
     // The process id alone is not unique enough. Rust runs tests as threads in
     // one process, so two concurrent `gen` calls named the same file, and the
     // first to finish deleted it while the second was still starting node:
@@ -877,7 +917,7 @@ fn run_helper(script: &str, name: &str, runner: &str, arg: &Path) -> HelperOutco
     // never in place of it. Replacing it hid a TypeScript the caller had
     // pointed node at, and the helper reported none installed (G290).
     let mut cmd = std::process::Command::new(runner);
-    cmd.arg(&helper).arg(arg);
+    cmd.arg(&helper).arg(arg).args(extra);
     if let Some(node_path) = helper_node_path(std::env::var_os("NODE_PATH"), global_root) {
         cmd.env("NODE_PATH", node_path);
     }
@@ -965,9 +1005,9 @@ struct Generator {
     /// Host types the `.d.ts` reader knows, keyed by source name, for each one
     /// the source referenced at another arity: the arity the reader knows.
     host_arity: std::collections::BTreeMap<String, usize>,
-    /// Classes the `.d.ts` declares that have no package to anchor to, by
-    /// Glyph name. A reference to one is `unknown` (D101) for that reason.
-    unanchored_classes: std::collections::HashSet<String>,
+    /// Classes the `.d.ts` declares that no public entry anchors, by Glyph
+    /// name, with why. A reference to one is `unknown` (D101) for that reason.
+    unanchored_classes: std::collections::BTreeMap<String, Unanchored>,
 }
 
 /// One D101 replacement: the field or alias `at`, written `unknown` in place
@@ -1016,21 +1056,7 @@ impl Generator {
         if self.written.is_some() {
             return;
         }
-        let anchorable = self.extern_package.is_some();
-        if !anchorable {
-            self.unanchored_classes = schemas
-                .iter()
-                .filter(|(_, schema)| schema.get("x-extern-class").is_some())
-                .map(|(n, _)| sanitize_type(n))
-                .collect();
-        }
-        self.written = Some(
-            schemas
-                .iter()
-                .filter(|(_, schema)| anchorable || schema.get("x-extern-class").is_none())
-                .map(|(n, _)| sanitize_type(n))
-                .collect(),
-        );
+        self.written = Some(schemas.iter().map(|(n, _)| sanitize_type(n)).collect());
     }
 
     /// True when `$ref` target `name` (sanitized) has no declaration in this
@@ -1045,10 +1071,20 @@ impl Generator {
         if raw == "Promise" {
             return "`Promise` has no Glyph type: an awaited value is the result of an `async fn` (D40)".to_string();
         }
-        if self.unanchored_classes.contains(&sanitize_type(raw)) {
-            return format!(
-                "`{raw}` is a class this `.d.ts` declares, and the file was read outside any package, so there is no specifier to anchor it to"
-            );
+        if let Some(why) = self.unanchored_classes.get(&sanitize_type(raw)) {
+            let pkg = self.extern_package.as_deref().unwrap_or("the package");
+            return match why {
+                Unanchored::NoPackage => format!(
+                    "`{raw}` is a class this `.d.ts` declares, and the file was read outside any package, so there is no specifier to anchor it to"
+                ),
+                Unanchored::NoChecker => format!(
+                    "`{raw}` is a class, and the TypeScript in use offers no checker to find the entry of `{pkg}` that exports it"
+                ),
+                Unanchored::Unexported { file: Some(file) } => {
+                    format!("`{raw}` is declared in `{file}`, and no entry of `{pkg}` exports it")
+                }
+                Unanchored::Unexported { file: None } => format!("no entry of `{pkg}` exports the class `{raw}`"),
+            };
         }
         if let Some(known) = self.host_arity.get(raw) {
             return format!(
@@ -1596,17 +1632,12 @@ impl Generator {
         if let Some(raw) = schema.get("x-extern-host").and_then(|v| v.as_str()) {
             return format!("pub type {name}{} = extern_ts(\"{raw}\")\n", type_param_suffix(schema));
         }
-        if let Some(qualified) = schema.get("x-extern-class").and_then(|v| v.as_str()) {
-            let Some(pkg) = self.extern_package.as_deref() else {
-                self.note(format!(
-                    "`{name}` is a class declared by this `.d.ts`, and a class is anchored to the package that declares it (`extern_ts(\"import('<package>').{qualified}\")`); this file was read by path, outside any package, so there is no specifier to write and a reference to it is written as `unknown` (D101). Run `glyph gen dts <package>` on the installed package to anchor it, or reference the class through the package directly."
-                ));
-                return String::new();
-            };
+        // A class, through the public entry of its package that exports it
+        // (D101): the reader resolved `import('<specifier>').<Name>` with the
+        // TypeScript checker.
+        if let Some(anchor) = schema.get("x-extern-anchor").and_then(|v| v.as_str()) {
             let params = type_param_suffix(schema);
-            return format!(
-                "pub type {name}{params} = extern_ts(\"import('{pkg}').{qualified}{params}\")\n"
-            );
+            return format!("pub type {name}{params} = extern_ts(\"{anchor}{params}\")\n");
         }
 
         // A union with a member this module cannot write is `unknown` as a

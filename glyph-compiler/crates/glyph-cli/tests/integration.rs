@@ -11742,7 +11742,7 @@ fn a_sibling_record_key_is_judged_under_every_spelling() {
         for key in ["Flag", "Doc"] {
             assert!(
                 mine.iter().any(|d| d.contains("[E0251]")
-                    && d.contains(&format!("type argument `{q}{key}` does not satisfy the bound `K: string | number` of `Record`"))),
+                    && d.contains(&format!("type argument `{q}{key}` is not a `Record` key"))),
                 "{file} {key}: {mine:?}"
             );
         }

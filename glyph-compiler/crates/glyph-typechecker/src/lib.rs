@@ -1168,7 +1168,7 @@ pub enum TypeError {
     /// them. `application` is true for a type application and false for a
     /// call, which changes the help. `record_key` is true for `Record`'s
     /// `K`, whose bound is the key shape D30 states (G372).
-    #[error("type argument `{arg}` does not satisfy the bound `{param}: {bound}` of `{owner}`: {}", bound_reason(.arg, .bound, .missing))]
+    #[error("{}", type_argument_bound_message(.arg, .param, .bound, .owner, .missing, *.record_key))]
     TypeArgumentBound {
         arg: String,
         param: String,
@@ -2265,6 +2265,20 @@ const RECORD_KEY_HELP: &str = "A `Record` key is `string`, `int` or `number`, a 
     or a refinement of one of those, under any second name. A type parameter used as a key needs one of \
     those as its bound, as in `<K: string>`.";
 
+/// E0251's message. `Record`'s key names the key kinds, since Glyph has no
+/// spelling for the bound (G372).
+fn type_argument_bound_message(arg: &str, param: &str, bound: &str, owner: &str, missing: &[String], record_key: bool) -> String {
+    match record_key {
+        true => format!(
+            "type argument `{arg}` is not a `Record` key: a key is `string`, `int` or `number`, a string-literal set, or a refinement of one"
+        ),
+        false => format!(
+            "type argument `{arg}` does not satisfy the bound `{param}: {bound}` of `{owner}`: {}",
+            bound_reason(arg, bound, missing)
+        ),
+    }
+}
+
 /// The reason E0251 gives after its colon: the bound's members the type
 /// argument lacks, else that it is not assignable to the bound.
 fn bound_reason(arg: &str, bound: &str, missing: &[String]) -> String {
@@ -3269,6 +3283,9 @@ impl TypeError {
             TypeError::TypeMismatch { expected, .. }
             | TypeError::ArgumentTypeMismatch { expected, .. }
             | TypeError::IndexKeyMismatch { expected, .. } => Some(expected),
+            // `Record`'s key bound has no Glyph spelling (G372), so no type
+            // is claimed as the expected one.
+            TypeError::TypeArgumentBound { record_key: true, .. } => None,
             TypeError::TypeArgumentBound { bound, .. } => Some(bound),
             TypeError::JsxSpreadCarriesKey { props, .. } => props.as_deref(),
             // `?` propagates an `E` to the enclosing function's `Result<_, E>`;

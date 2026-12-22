@@ -1,0 +1,11 @@
+module main
+
+fn f<T>(x: number) -> number {
+  return x
+}
+
+fn main(argv: Array<string>) -> number {
+  let a = 1
+  let x = f<a, "\q">(1)
+  return 0
+}

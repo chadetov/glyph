@@ -1,0 +1,46 @@
+{
+  "gap": "G405",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "a",
+      "expect": {
+        "exit": 0,
+        "contains": ["1 module(s) checked, no diagnostics"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "a",
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2322] Error: tsc: Type 'readonly (string | number)[]' is not assignable to type 'number'", "[TS2322] Error: tsc: Type 'string' is not assignable to type 'number'"]
+      }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "3", "--character", "20"],
+      "cwd": "a",
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "4", "--character", "20"],
+      "cwd": "a",
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "3", "--character", "18"],
+      "cwd": "a",
+      "expect": { "exit": 0, "contains": ["\"Issue\""] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "b",
+      "expect": {
+        "exit": 0,
+        "contains": ["1 module(s) checked, no diagnostics", "tsc --strict passed"],
+        "absent": ["E0237"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`."
+}

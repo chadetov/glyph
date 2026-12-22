@@ -12978,6 +12978,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged, `let x = f<a, "\q">(1)` in a function body is `[E0003] Error: parse: unexpected token: Comma` at the comma (main:9:14, the probe declares `f<T>` above `main`) under both `check --no-tsc` and full `check`, exit 1.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, `let x = f<a, "\q">(1)` in a function body is `[E0003] Error: parse: unexpected token: Comma` at the comma (main:9:14, the probe declares `f<T>` above `main`) under both `check --no-tsc` and full `check`, exit 1.*
+
 - **G330. [FIXED] A non-ASCII character in code crashes `glyph check`.**
   `let s = 1 é` exits 101 with a panic in the diagnostic renderer ("end byte
   index 13 is not a char boundary"). The lexer turned the first byte of a
@@ -13077,6 +13079,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and the TypeScript emitted by `build --no-tsc` holds `{ title: "&amp;", children: "x" }`.*
 
   *Reproduced against 0.1.230 (the release build): unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and the TypeScript emitted by `build --no-tsc` holds `{ title: "&amp;", children: "x" }`.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), the TypeScript emitted by `build --no-tsc` holds `{ title: "&amp;", children: "x" }`, and with react-dom 18.3.1 `renderToStaticMarkup` of it prints `<p title="&amp;amp;">x</p>` where the same TSX prints `<p title="&amp;">x</p>`.*
 
 - **G333. A `<` in JSX text is E0002 "expected JSX element or attribute name".**
   `<p>a < b</p>` reads the `<` as the start of an element. The four E0012
@@ -13804,6 +13808,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`.*
+
 - **G355. `Page.is<U>(v)` passes Glyph's checker and fails `tsc`.** A type
   argument on a generic descriptor's `is` is accepted by the checker, and the
   emitted call is refused by `tsc` with TS2554 (wrong number of arguments).
@@ -13852,6 +13858,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
 
   *Reproduced against 0.1.230 (the release build): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
 
 - **G351. [FIXED] An expression followed by `{` on the same line is split into a
   value and an unreachable block.** `return h() { k: 2 }` parses as `return
@@ -13965,6 +13973,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
 
   *Reproduced against 0.1.230 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
+
+  *Reproduced against 0.1.236 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
 
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
@@ -15952,6 +15962,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged despite 0.1.230's candidate-joining inference, `record.set(r, "gold", "oops")` on a `Record<Tier, int>` passes `check --no-tsc` with no diagnostics and is `[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'number'` under full `check`; the published 0.1.229 answers the same.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, `record.set(r, "gold", "oops")` on a `Record<Tier, int>` passes `check --no-tsc` with no diagnostics and is `[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'number'` under full `check`; `stdlib.rs` still types the value slot `unknown()`; the published 0.1.235 answers the same.*
+
 - **G403. E0217 skips the final statement of a block.** `fn tail(s: string)
   -> void { parse(s) }`, where `parse` returns a `Result`, drops it with no
   diagnostic: the warning is raised only for a non-final statement, on the
@@ -15992,6 +16004,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged, `fn tail(s: string) -> void { parse(s) }` with `parse` returning a `Result` is `1 module(s) checked, no diagnostics` with exit 0 under both `check --no-tsc` and full `check`, while the same call followed by another statement draws E0217; the published 0.1.229 answers the same.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, `fn tail(s: string) -> void { parse(s) }` with `parse` returning a `Result` draws nothing under both `check --no-tsc` and full `check` (exit 0), while the same call followed by another statement draws E0217; the published 0.1.235 answers the same.*
+
 - **G404. A dropped promise from an npm package or a host builtin is silent.**
   `import dns/promises { lookup }` then a bare `lookup("localhost")` gets no
   diagnostic from Glyph's checker and none from `tsc`, and `let n: number =
@@ -16030,6 +16044,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged, a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`); the published 0.1.223 answers the same.*
 
   *Reproduced against 0.1.230 (the release build): unchanged, a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`); the published 0.1.229 answers the same.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged, a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`); the published 0.1.235 answers the same.*
 
 - **G405. The prelude `Issue`'s fields are untyped to Glyph's checker.** A
   value read from an `Issue` (the issue type `json.parse` and `T.parse`
@@ -16078,6 +16094,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged, `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`; the published 0.1.223 answers the same.*
 
   *Reproduced against 0.1.230 (the release build): unchanged, `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`; the published 0.1.229 answers the same.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged, `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`; the published 0.1.235 answers the same.*
 
 - **G406. [FIXED] An unannotated sync lambda is typed as returning `void` whatever
   its tail is.** `let f = fn() { 5 }` then `let n: number = f()` is
@@ -16229,6 +16247,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged, `regex.matches("a.c", "abc")` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints `matches true`; the published 0.1.229 answers the same.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, `regex.matches("a.c", "abc")` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints `matches true`; the published 0.1.235 answers the same.*
+
 - **G410. `http.html` sends its body unescaped.** `http.html(200, "<p>Hello,
   ${name}</p>")` with `name` from a request is an XSS: the body goes out as
   `text/html` exactly as built. A constant rule is wrong here, because an
@@ -16268,6 +16288,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged, `http.html(200, "<p>Hello, ${name}</p>")` with `name = "<script>alert(1)</script>"` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`; the published 0.1.223 answers the same.*
 
   *Reproduced against 0.1.230 (the release build): unchanged, `http.html(200, "<p>Hello, ${name}</p>")` with `name = "<script>alert(1)</script>"` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`; the published 0.1.229 answers the same.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged, `http.html(200, "<p>Hello, ${name}</p>")` with `name = "<script>alert(1)</script>"` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`; the published 0.1.235 answers the same.*
 
 - **G411. E0239 gives prose, not a rewrite, for a quoted literal holding more
   than a value.** `db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])`
@@ -16635,6 +16657,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged from 0.1.176, hover on `for`, `i` and `x` at the arm's `for` line, and on the bound names of the arm's `let n` and `let s` lines, answers `string`; the iterand `v` hovers as `Array<unknown>` and the use of `i` in `let n: number = i` answers `null`. The same loop outside a `match` hovers `i` as `unknown`, `x` as `null` and the use of `i` as `unknown`, and the published 0.1.223 answers the same on that probe.*
 
   *Reproduced against 0.1.230 (the release build): unchanged from 0.1.176, hover on `for`, `i` and `x` at the arm's `for` line, and on the bound names of the arm's `let n` and `let s` lines, answers `string`; the iterand `v` hovers as `Array<unknown>` and the use of `i` in `let n: number = i` answers `null`. The same loop outside a `match` hovers `i` as `unknown`, `x` as `null` and the use of `i` as `unknown`, and the published 0.1.229 answers the same on that probe.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged from 0.1.176, in a fresh probe hover on `for`, `i` and `x` at the arm's `for` line, and on the bound names of the arm's `let n` and `let s` lines, answers `string`; the iterand `v` hovers as `Array<unknown>` and the use of `i` in `let n: number = i` answers `null`. In that probe the same loop outside a `match`, over `unknown`, hovers `i` and `x` as `null` and the iterand as `unknown`, and the published 0.1.235 answers the same on that probe.*
 
 - **G421. A function-kind mismatch at a `let`, `const`, `return` or field says
   only ``expected `function`, found `async function` ``.** 0.1.159 refuses
@@ -18777,6 +18801,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged, `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`; the published 0.1.229 answers the same.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`; the published 0.1.235 answers the same.*
+
 - **G527. [HALF] A prelude container and an interface are not compared.** With
   `interface HasName { name: string }`, an `Option<number>`, a `Result<number,
   string>` and a `Record<string, string>` returned where `HasName` is
@@ -19593,6 +19619,8 @@ and is the owner's to confirm.
   0.1.229: the two lines above draw that E0204 under `check --no-tsc` with
   both binaries, and `tsc --strict` accepts the same program written as
   TypeScript.*
+
+  *Reproduced against 0.1.236 (the release build) and the published 0.1.235: `let r = g({ name: "x", n: 2, })` with `fn g<T>(a: T) -> T`, then `mut r = { name: "y", n: 3, }`, draws E0204 "expected `"x"`, found `"y"`" at 9:19 under `check --no-tsc` with both binaries, and `tsc --strict` accepts the same program written as TypeScript.*
 
 - **G745. [FIXED] When the binding fails its bound, `tsc` falls back to the other
   inference.** `tsc`'s `getInferredType` keeps the contravariant (or
@@ -21763,6 +21791,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
+  *Reproduced against 0.1.236 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and
   `type Inner = { xs: Array<number> }`, `return o.inner?.xs[0] ?? 0`
@@ -21787,6 +21817,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): unchanged, `return o.inner?.xs[0] ?? 0` passes `check --no-tsc` (exit 0), full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10, and the emitted read is still `((__glyph$held = o.inner?.xs)[__glyph_key(__glyph$held, 0)] ?? 0)`.*
 
   *Reproduced against 0.1.230 (the release build): unchanged, `return o.inner?.xs[0] ?? 0` passes `check --no-tsc` (exit 0), full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10, and the emitted read is still `((__glyph$held = o.inner?.xs)[__glyph_key(__glyph$held, 0)] ?? 0)`.*
+
+  *Reproduced against 0.1.236 (the release build): unchanged, `return o.inner?.xs[0] ?? 0` passes `check --no-tsc` (exit 0), full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10, and the emitted read is still `((__glyph$held = o.inner?.xs)[__glyph_key(__glyph$held, 0)] ?? 0)`; the published 0.1.235 answers the same.*
 
 - **G579. [FIXED] An emission change opened a D5 bypass that no gate
   measured.** 0.1.200 changed how an index read is emitted (G576), and
@@ -22125,6 +22157,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build), with `@types/react` 18.3.33, using `let p = useState(0)` and `sum(p)` against `xs: Array<number>` in a component `Arr`: unchanged, exit 0 under `check --no-tsc`, exit 1 under full `check` with TS2345 at 11:15.*
 
+  *Reproduced against 0.1.236 (the release build), with `@types/react` 18.3.33, using `let p = useState(0)` and `sum(p)` against `xs: Array<number>` in a component `Arr`: unchanged, exit 0 under `check --no-tsc`, exit 1 under full `check` with TS2345 at 11:15.*
+
 - **G594. [FIXED] An effect that returns a value passes Glyph's checker.**
   `useEffect(fn() { storage.set("k", "v") }, [])` exits 0 under `check
   --no-tsc` and in the editor; full `check` reports `TS2345 '() =>
@@ -22436,6 +22470,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.230 (the release build): `<Box item={3} show={fn(n: number) { return "${n}" }} />` exits 0 under `check --no-tsc`, and full `check` exits 1 with TS2769, `T` inferred as `unknown` on the emitted call (`JSXElementConstructor<{ item: unknown; show: (a0: unknown) => string; }>`).*
 
+  *Reproduced against 0.1.236 (the release build): `<Box item={3} show={fn(n: number) { return "${n}" }} />` exits 0 under `check --no-tsc`, and full `check` exits 1 with TS2769, `T` inferred as `unknown` on the emitted call (`JSXElementConstructor<{ item: unknown; show: (a0: unknown) => string; }>`).*
+
 - **G709. [FIXED] A keyed `<for>` whose body is two or more elements drops
   the key.** `<for x in={xs} key={x}><dt/><dd/></for>` emitted
   `xs.map((x) => [dt, dd])`, with the key nowhere, so React reconciled the
@@ -22544,6 +22580,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.224 (the release build): `<div className="a" onClick={fn() -> void {}}>` and `<div class="a" on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`.*
 
   *Reproduced against 0.1.230 (the release build): `<div className="a" onClick={fn() -> void {}}>` and `<div class="a" on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`.*
+
+  *Reproduced against 0.1.236 (the release build): `<div className="a" onClick={fn() -> void {}}>` and `<div class="a" on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`.*
 
 - **G716. E0304 leaves the generic's own field out of the path to a hole in a type argument.** With `Box<T> = { v: T }` and a private `Hole = { h: timers.Timer }`, a public `Doc` holding `meta: { b: Box<Hole> }` read with `json.parse<Doc>` gives ``cannot validate `Doc`: field `meta.b.h` has type `timers.Timer`, which has no runtime check``. The value's real path is `meta.b.v.h`: the step through `Box`'s field `v` is missing, written directly or through an alias `type BA = Box<Hole>`. Found while re-checking G364 at 0.1.209. Polish: the message points at the right hole with a path that does not exist.
 

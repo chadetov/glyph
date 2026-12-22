@@ -1,0 +1,33 @@
+{
+  "gap": "G410",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics.",
+          "tsc --strict passed."
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^<p>Hello, <script>alert\\(1\\)</script></p>$",
+          "^text/html; charset=utf-8$"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `http.html(200, ...)` with a body that interpolates `name = \"<script>alert(1)</script>\"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`."
+}

@@ -1,0 +1,9 @@
+module g708
+
+component Box<T>(props: { item: T, show: fn(T) -> string, }) {
+  return <div>{props.show(props.item)}</div>
+}
+
+pub component App() {
+  return <Box item={3} show={fn(n: number) { return "${n}" }} />
+}

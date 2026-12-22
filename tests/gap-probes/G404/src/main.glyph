@@ -1,0 +1,9 @@
+module main
+
+import dns/promises { lookup }
+
+fn main(argv: Array<string>) -> number {
+  lookup("localhost")
+  let n: number = lookup("localhost")
+  return 0
+}

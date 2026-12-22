@@ -1,0 +1,14 @@
+module main
+
+import std/io
+import std/json
+import model { Box }
+
+fn main(argv: Array<string>) -> number {
+  let r = json.parse<Box<int>>("{\"value\": 1, \"label\": \"a\"}")
+  match r {
+    Ok(b) => io.println("Ok"),
+    Err(e) => io.println("Err"),
+  }
+  return 0
+}

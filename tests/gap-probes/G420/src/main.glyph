@@ -1,0 +1,38 @@
+module main
+
+import std/io
+import std/json
+
+fn walk(v: unknown) -> string {
+  let out = ""
+  for i, x in v {
+    mut out = out + ","
+  }
+  return out
+}
+
+fn arm(v: unknown) -> string {
+  return match v {
+    is Array<unknown> => {
+      let out = ""
+      for i, x in v {
+        let n: number = i
+        let s = "${n},"
+        mut out = out + s
+      }
+      out
+    },
+    else => "no",
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  match json.parse<unknown>("[10, 20]") {
+    Ok(v) => {
+      io.println(walk(v))
+      io.println(arm(v))
+    },
+    Err(e) => io.println("err"),
+  }
+  return 0
+}

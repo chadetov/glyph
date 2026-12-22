@@ -1,0 +1,11 @@
+module g744
+
+fn g<T>(a: T) -> T {
+  return a
+}
+
+pub fn f() -> number {
+  let r = g({ name: "x", n: 2, })
+  mut r = { name: "y", n: 3, }
+  return r.n
+}

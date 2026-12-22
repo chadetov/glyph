@@ -1,0 +1,26 @@
+module main
+
+import std/io
+
+fn parse(s: string) -> Result<number, string> {
+  return match s {
+    "" => Err("empty"),
+    else => Ok(1),
+  }
+}
+
+fn tail(s: string) -> void {
+  parse(s)
+}
+
+fn mid(s: string) -> void {
+  parse(s)
+  io.println("mid")
+}
+
+fn main(argv: Array<string>) -> number {
+  tail("x")
+  mid("y")
+  io.println("done")
+  return 0
+}

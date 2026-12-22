@@ -1,0 +1,14 @@
+{
+  "gap": "G526",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[TS2559]", "Type 'string' has no properties in common with type 'Weak'"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`."
+}

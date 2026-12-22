@@ -1,0 +1,23 @@
+{
+  "gap": "G715",
+  "npm": { ".": { "react": "18.3.1", "@types/react": "18.3.33" } },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["1 module(s) checked, no diagnostics."],
+        "absent": ["Error:"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["tsc --strict passed."],
+        "absent": ["Error:"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `<div className=\"a\" onClick={fn() -> void {}}>` and `<div class=\"a\" on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`."
+}

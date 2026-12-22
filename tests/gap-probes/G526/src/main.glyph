@@ -1,0 +1,17 @@
+module main
+
+import std/io
+
+interface Weak {
+  label?: string,
+}
+
+fn w(s: string) -> Weak {
+  return s
+}
+
+fn main(argv: Array<string>) -> number {
+  let _x = w("a")
+  io.println("ok")
+  return 0
+}

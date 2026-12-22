@@ -1,0 +1,23 @@
+{
+  "gap": "G403",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["main:17:3", "1 module(s) checked, 1 warning(s)"],
+        "absent": ["main:13:"],
+        "matches": ["^\\[E0217\\] Warning"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["main:17:3", "1 module(s) checked, 1 warning(s)", "tsc --strict passed"],
+        "absent": ["main:13:"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `fn tail(s: string) -> void { parse(s) }` with `parse` returning a `Result` draws nothing under both `check --no-tsc` and full `check` (exit 0), while the same call followed by another statement in `mid` draws E0217, the only warning."
+}

@@ -1,0 +1,22 @@
+{
+  "gap": "G404",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["unused variable `n`", "1 module(s) checked, 1 warning(s)"],
+        "absent": ["E0238", "main:6:"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2322] Error: tsc: Type 'Promise<", "1 error(s) across 1 module(s)"],
+        "absent": ["E0238", "main:6:"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a bare `lookup(\"localhost\")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`)."
+}

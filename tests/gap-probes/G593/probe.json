@@ -1,0 +1,25 @@
+{
+  "gap": "G593",
+  "npm": { ".": { "react": "18.3.1", "@types/react": "18.3.33" } },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["1 module(s) checked, no diagnostics."],
+        "absent": ["Error:"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2345] Error: tsc: Argument of type '[number, Dispatch<SetStateAction<number>>]' is not assignable to parameter of type 'number[]'.",
+          "g593:11:15"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with `@types/react` 18.3.33, using `let p = useState(0)` and `sum(p)` against `xs: Array<number>` in a component `Arr`: exit 0 under `check --no-tsc`, exit 1 under full `check` with TS2345 at 11:15."
+}

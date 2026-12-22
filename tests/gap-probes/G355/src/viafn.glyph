@@ -1,0 +1,15 @@
+module viafn
+
+import std/io
+import types { User, Page }
+
+fn main(argv: Array<string>) -> number {
+  let v: unknown = { items: [{ id: "a", age: 1.5 }], total: 1 }
+  let p = Page.parse
+  let b = p<User>(v)
+  match b {
+    Ok(x) => io.println("parse: Ok"),
+    Err(e) => io.println("parse: Err"),
+  }
+  return 0
+}

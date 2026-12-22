@@ -1,0 +1,43 @@
+{
+  "gap": "G708",
+  "npm": {
+    ".": {
+      "react": "18.3.1",
+      "@types/react": "18.3.33"
+    }
+  },
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ],
+        "absent": [
+          "Error:"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2769] Error: tsc: No overload matches this call.",
+          "JSXElementConstructor<{ item: unknown; show: (a0: unknown) => string; }>"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `<Box item={3} show={fn(n: number) { ... }} />`, the lambda returning `n` in a template string, exits 0 under `check --no-tsc`, and full `check` exits 1 with TS2769, `T` inferred as `unknown` on the emitted call (`JSXElementConstructor<{ item: unknown; show: (a0: unknown) => string; }>`)."
+}

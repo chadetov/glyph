@@ -1,0 +1,13 @@
+module main
+
+import std/io
+import react-dom/server { renderToStaticMarkup }
+
+pub component Tip() {
+  return <p title="&amp;">x</p>
+}
+
+fn main(argv: Array<string>) -> number {
+  io.println(renderToStaticMarkup(<Tip />))
+  return 0
+}

@@ -1,0 +1,10 @@
+module main
+
+import std/io
+import std/string
+import std/regex
+
+fn main(argv: Array<string>) -> number {
+  io.println("matches " + string.from(regex.matches("a.c", "abc")))
+  return 0
+}

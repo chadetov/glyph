@@ -1,0 +1,17 @@
+{
+  "gap": "G578",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2532]", "Object is possibly 'undefined'", "main:12:10"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `return o.inner?.xs[0] ?? 0` with `inner: Nullable<Inner>` passes `check --no-tsc` (exit 0), and full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10."
+}

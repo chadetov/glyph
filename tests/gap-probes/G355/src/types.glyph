@@ -1,0 +1,4 @@
+module types
+
+pub type User = { id: string, age: int }
+pub type Page<T> = { items: Array<T>, total: int }

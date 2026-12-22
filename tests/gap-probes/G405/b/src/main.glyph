@@ -1,0 +1,13 @@
+module main
+
+import std/io
+import std/string
+
+fn g(i: Issue) -> string {
+  return string.from(i.path)
+}
+
+fn main(argv: Array<string>) -> number {
+  io.println("ok")
+  return 0
+}

@@ -3300,6 +3300,53 @@ def case_e0204_at_a_coalesce_default_check_and_agent_agree() -> tuple[bool, str]
     return True, f"{len(diags)} E0204 at the same places in check and --agent, none with alternatives, fix writes nothing"
 
 
+
+DEAD_COALESCE = pathlib.Path("dead-coalesce")
+
+#: The E0268 sites in the dead-coalesce corpus, as (1-based line, the
+#: `??` as written, the left side it leaves).
+DEAD_COALESCES = [(11, "k ?? 0", "k"), (12, "xs[i] ?? \"none\"", "xs[i]"), (13, "ENGINES[e] ?? d", "ENGINES[e]")]
+
+
+def case_e0268_alternatives_are_the_removal_fix_writes() -> tuple[bool, str]:
+    """E0268's `alternatives` is exactly the left side the removal of
+    ` ?? d` leaves, and `glyph fix` writes that removal and nothing else
+    (G432, D103).
+
+    The value is the left side either way, so the repair is determined. A
+    `??` on a type parameter, on `unknown` or on a `Nullable` draws nothing,
+    and a second `glyph fix` changes nothing.
+    """
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
+                          cwd=CORPUS / DEAD_COALESCE, timeout=300)
+    every = [d for d in json.loads(proc.stdout).get("diagnostics") or [] if d.get("severity") == "error"]
+    got = sorted((d["range"]["start"]["line"], d.get("code"), tuple(d.get("alternatives") or ()), d.get("alternatives_kind"))
+                 for d in every)
+    want = sorted((line, "E0268", (left,), "rewrite") for line, _, left in DEAD_COALESCES)
+    if got != want:
+        return False, f"errors {got}, expected {want}"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp) / "p"
+        shutil.copytree(CORPUS / DEAD_COALESCE, work)
+        source = (work / "src" / "main.glyph").read_text()
+        expected = source
+        for _, written, left in DEAD_COALESCES:
+            expected = expected.replace(written, left, 1)
+        fix = subprocess.run([str(BIN), "fix", "src"], capture_output=True, text=True, cwd=work, timeout=300)
+        out = fix.stdout + fix.stderr
+        if out.count("applied E0268") != len(DEAD_COALESCES) or "declined" in out:
+            return False, f"glyph fix did not apply each removal once: {out[-400:]}"
+        after = (work / "src" / "main.glyph").read_text()
+        if after != expected:
+            return False, "glyph fix wrote something other than the removals --agent named"
+        subprocess.run([str(BIN), "fix", "src"], capture_output=True, text=True, cwd=work, timeout=300)
+        if (work / "src" / "main.glyph").read_text() != after:
+            return False, "a second glyph fix changed the file"
+        if error_sites(work):
+            return False, f"after the fix the corpus has errors: {sorted(error_sites(work))}"
+    return True, f"{len(DEAD_COALESCES)} E0268, each with the removal as its one alternative, written by fix and nothing else"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3367,6 +3414,7 @@ HARD = [
     ("one declaration has one identity", case_one_declaration_has_one_identity),
     ("an accepted `??` hovers as its type", case_an_accepted_coalesce_hovers_as_its_type),
     ("check and --agent agree on a `??` default", case_e0204_at_a_coalesce_default_check_and_agent_agree),
+    ("E0268's alternative is the removal fix writes", case_e0268_alternatives_are_the_removal_fix_writes),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

@@ -27725,9 +27725,9 @@ fn f(a: Answer) -> number {
             ("unknown", ["", "", "E0235", "", ""]),
             ("component", ["", "", "E0235", "", ""]),
             ("parameter", ["", "", "E0235", "", ""]),
-            ("required", ["", "", "E0235", "", ""]),
-            ("index", ["", "", "E0235", "", ""]),
-            ("map read", ["", "", "E0235", "", ""]),
+            ("required", ["E0268", "E0268", "E0268 E0235", "E0268", "E0268"]),
+            ("index", ["E0268", "E0268", "E0268 E0235", "E0268", "E0268"]),
+            ("map read", ["E0268", "E0268", "E0268 E0235", "E0268", "E0268"]),
         ];
         for ((name, left), (wname, row)) in lefts.iter().zip(want.iter()) {
             assert_eq!(name, wname);

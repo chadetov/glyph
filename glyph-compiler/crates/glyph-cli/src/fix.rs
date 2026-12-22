@@ -43,6 +43,11 @@
 //!   A `Result` is declined: whether an `Err` is dropped, propagated or
 //!   handled is not determined.
 //!
+//! * **E0268**, a `??` whose left side is never null or undefined (D103),
+//!   takes the removal of ` ?? d` the checker attached: `k ?? 0` becomes
+//!   `k`. The value is unchanged, and the expression gets the left side's
+//!   type, so it goes through the same write-then-check as E0236.
+//!
 //! Neither guesses. Where the compiler does not hold the answer the rule
 //! declines and says why, and the reason reaches the command's output beside
 //! what it did apply.
@@ -291,13 +296,13 @@ fn collect_glyph_files(path: &Path, out: &mut Vec<PathBuf>) {
 /// The codes this pass reads. A diagnostic with any other code is left alone.
 ///
 /// `E0210`, `E0220`, `E0235`, `E0240` and `E0242` are repaired when the
-/// compiler determines the repair. `E0236` on a `??` is repaired afterwards, one
-/// rewrite at a time with a check after each (`apply_checked_rewrites`); here
-/// only its declines are reported.
+/// compiler determines the repair. `E0236` and `E0268` on a `??` are repaired
+/// afterwards, one rewrite at a time with a check after each
+/// (`apply_checked_rewrites`); here only their declines are reported.
 /// `E0200` is read and never repaired: each one is reported as declined, and
 /// its `missing_variants` is what the `E0220` rule asks to learn whether the
 /// variant it would rename a head to is still free.
-const RULE_CODES: [&str; 7] = ["E0200", "E0210", "E0220", "E0235", "E0236", "E0240", "E0242"];
+const RULE_CODES: [&str; 8] = ["E0200", "E0210", "E0220", "E0235", "E0236", "E0240", "E0242", "E0268"];
 
 /// Check the tree, then apply every rule that the resulting diagnostics fully
 /// determine. Answers whether the check attached a rewrite that has to be
@@ -355,6 +360,9 @@ fn apply_diagnostic_rules(
     Ok(has_checked)
 }
 
+/// The codes whose repair is written and then checked (`AbsentRepair::Checked`).
+const CHECKED_CODES: [&str; 2] = ["E0236", "E0268"];
+
 /// E0236 on a `??` (G429): write each `match` the checker attached, check the
 /// tree again, and keep the rewrite only when no new error appears; otherwise
 /// put the file back and decline, naming the error it would have caused.
@@ -379,18 +387,20 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
         }
     }
     // Per file, each rewrite's edits and the line that says what it changes.
-    type Rewrites = Vec<(Vec<Edit>, String, glyph_typechecker::absent::NodeShape)>;
+    type Rewrites = Vec<(&'static str, Vec<Edit>, String, glyph_typechecker::absent::NodeShape)>;
     let targets: Vec<(PathBuf, Rewrites)> = before
         .iter()
         .map(|(path, diags)| {
             let rewrites = diags
                 .iter()
-                .filter(|d| d.code == "E0236")
-                .filter_map(|d| match &d.repair {
-                    Some(glyph_typechecker::AbsentRepair::Checked { edits, what, node }) => {
-                        Some((edits.clone(), what.clone(), node.clone()))
+                .filter_map(|d| {
+                    let code = CHECKED_CODES.iter().copied().find(|c| *c == d.code)?;
+                    match &d.repair {
+                        Some(glyph_typechecker::AbsentRepair::Checked { edits, what, node }) => {
+                            Some((code, edits.clone(), what.clone(), node.clone()))
+                        }
+                        _ => None,
                     }
-                    _ => None,
                 })
                 .collect::<Vec<_>>();
             (path.clone(), rewrites)
@@ -405,10 +415,10 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
         // Reverted rewrites, with the new error's offset in `source` (or
         // its position elsewhere, already final), reported once the file
         // as written is known.
-        let mut reverted: Vec<(String, Option<u32>, String)> = Vec::new();
-        for (edits, what, node) in rewrites {
+        let mut reverted: Vec<(&'static str, String, Option<u32>, String)> = Vec::new();
+        for (code, edits, what, node) in rewrites {
             if !node_holds(&source, &node) {
-                report.declined.push(Declined { code: "E0236".to_string(), file: path.clone(), why: NODE_DRIFT.to_string() });
+                report.declined.push(Declined { code: code.to_string(), file: path.clone(), why: NODE_DRIFT.to_string() });
                 continue;
             }
             let overlaps = edits
@@ -416,7 +426,7 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
                 .any(|(s, e, _)| kept.iter().any(|(ks, ke, _)| s < ke && ks < e && !(s == e && ks == ke)));
             if overlaps {
                 report.declined.push(Declined {
-                    code: "E0236".to_string(),
+                    code: code.to_string(),
                     file: path.clone(),
                     why: "another repair in this file rewrites the same text; run `glyph fix` again".to_string(),
                 });
@@ -441,19 +451,19 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
             match new_error {
                 None => {
                     kept = candidate_edits;
-                    report.applied.push(Applied { code: "E0236".to_string(), file: path.clone(), what });
+                    report.applied.push(Applied { code: code.to_string(), file: path.clone(), what });
                 }
                 Some(e) => {
                     // An offset in the candidate text is carried back into
                     // `source`, so the line reported is one the file has.
                     let offset = e.offset.map(|o| unmap_offset(&candidate_edits, o));
-                    reverted.push((e.what, offset, e.place));
+                    reverted.push((code, e.what, offset, e.place));
                 }
             }
         }
         let settled = apply_edits(&source, kept.clone());
         let file_name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        for (what, offset, place) in reverted {
+        for (code, what, offset, place) in reverted {
             let place = match offset {
                 Some(o) => {
                     let at = map_offset(&kept, o) as usize;
@@ -462,14 +472,17 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
                 }
                 None => place,
             };
-            report.declined.push(Declined {
-                code: "E0236".to_string(),
-                file: path.clone(),
-                why: format!(
+            let why = match code {
+                "E0268" => format!(
+                    "without the `??` the expression has the left side's type, and the check then reports {what}{place}, \
+                     so it was reverted"
+                ),
+                _ => format!(
                     "the rewrite gives the expression its payload's type, and the check then reports {what}{place}, \
                      so it was reverted; the help names the `match` to write"
                 ),
-            });
+            };
+            report.declined.push(Declined { code: code.to_string(), file: path.clone(), why });
         }
         std::fs::write(&path, &settled).map_err(|e| format!("{}: {e}", path.display()))?;
         if !kept.is_empty() && !report.changed.iter().any(|c| same_file(c, &path)) {
@@ -733,7 +746,7 @@ fn fix_one_file(
             // A `??` on an `Option` or a `Result`: its rewrite is applied
             // by `apply_checked_rewrites`, after a check of its own, and a
             // `?.` on one carries no repair and stays the help's.
-            "E0236" => {
+            "E0236" | "E0268" => {
                 if let Some(glyph_typechecker::AbsentRepair::Decline(why)) = &d.repair {
                     report.declined.push(Declined { code: d.code.clone(), file: path.to_path_buf(), why: why.clone() });
                 }

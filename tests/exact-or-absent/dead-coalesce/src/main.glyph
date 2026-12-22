@@ -1,0 +1,21 @@
+module main
+
+type Engine = "v8" | "jsc"
+
+type Fee = { cents: int, }
+
+const ENGINES: Record<Engine, Fee> = { v8: { cents: 1, }, jsc: { cents: 2, }, }
+
+pub fn dead(k: number, xs: Array<string>, i: int, e: Engine, d: Fee) -> string {
+  // the count, kept as written
+  let a = k ?? 0
+  let b = xs[i] ?? "none"
+  let c = ENGINES[e] ?? d
+  return "${a}${b}${c.cents}"
+}
+
+pub fn live<T>(t: T, v: unknown, n: Nullable<number>) -> number {
+  let p = t ?? t
+  let q = v ?? 0
+  return n ?? 0
+}

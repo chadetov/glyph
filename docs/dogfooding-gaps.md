@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-659 entries, 460 are fixed, 10 are partly fixed, 19 are decided or resolved, and
-170 are open. G144, the D28 boundary cast that never reached the returns a
+659 entries, 461 are fixed, 10 are partly fixed, 19 are decided or resolved, and
+169 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -17170,7 +17170,7 @@ and is the owner's to confirm.
   field `to_string`; did you mean `toString`?`` under `check --no-tsc`, the
   refusal `tsc` makes (TS2339).
 
-- **G432. A `??` default that disagrees with a `Nullable` or optional left
+- **G432. [FIXED] A `??` default that disagrees with a `Nullable` or optional left
   side is left unchecked.** On `n: Nullable<number>`, `let z: string = n ??
   "x"` passes `check --no-tsc`: the result is typed `Unknown`, because the
   union TypeScript gives it has no Glyph spelling. The same holds for `b.n ??
@@ -17231,6 +17231,13 @@ and is the owner's to confirm.
   `int` field and round 3's program are E0204 at the default. The help on
   round 3's program writes `(r?.as_of ?? fallback) == "x"`. A
   `Nullable<T>` default is accepted, and the `??` is then a `Nullable<T>`.
+
+  0.1.237 closes the second face too. A `??` whose left side has a decided
+  type that is never null or undefined is E0268: `k ?? 0` on a `number`,
+  `xs[i] ?? 0`, and `ENGINES[e] ?? d` on a literal-keyed map. `glyph fix`
+  removes ` ?? d`. `unknown`, a type parameter, an untyped value,
+  `Component` and `ReactNode` are not judged, and an `Option` or `Result`
+  stays E0236.
 
 - **G435. [FIXED] Spans inside a `${}` start one column early.** In `"n=${b.nik}
   end"`, E0210 underlines `{b.ni`, and its fix reads the field name as `ni`

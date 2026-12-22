@@ -1330,6 +1330,22 @@ pub enum TypeError {
     /// `field` is the field the read names (for a chain, the first one after
     /// the `?.` over the `Nullable`), and `type_name` the `Nullable` it reads
     /// through.
+    /// D103 (G432): a `??` whose left side has a decided type that is never
+    /// null or undefined, so the default never applies: a primitive, a
+    /// record, an array, a required field, an index read (D77 types it as
+    /// its element, and it throws out of range), a literal-keyed map read
+    /// (G372). `left` is the left side's type as displayed, `left_text` and
+    /// `default` the two sides as written when they have a spelling. The
+    /// repair removes ` ?? default`, which leaves the value unchanged.
+    #[error("{}", dead_coalesce_message(.left, .default.as_deref()))]
+    DeadCoalesce {
+        left: String,
+        left_text: Option<String>,
+        default: Option<String>,
+        repair: AbsentRepair,
+        span: Span,
+    },
+
     /// G393a, D102: the argument of `option.from_optional` is not a read
     /// that may be absent, or is one that holds an `Option` or a `Result`.
     /// `arg` is the argument as written; `container` is the container's
@@ -2238,6 +2254,12 @@ fn remove_subject(record: &Option<String>, key: &str) -> String {
     }
 }
 
+/// E0268's message (D103, G432).
+fn dead_coalesce_message(left: &str, default: Option<&str>) -> String {
+    let default = default.map(|d| format!("`?? {d}`")).unwrap_or_else(|| "the default".to_string());
+    format!("the left side is a `{left}` and is never null or undefined, so {default} never applies")
+}
+
 /// E0251's help for `Record`'s key (G372, D30).
 const RECORD_KEY_HELP: &str = "A `Record` key is `string`, `int` or `number`, a set of string literals, \
     or a refinement of one of those, under any second name. A type parameter used as a key needs one of \
@@ -2363,6 +2385,7 @@ impl TypeError {
             TypeError::NullableNested { span, .. } => *span,
             TypeError::NullableRead { span, .. } => *span,
             TypeError::FromOptionalArgument { span, .. } => *span,
+            TypeError::DeadCoalesce { span, .. } => *span,
             TypeError::AbsentRead { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
@@ -2437,6 +2460,7 @@ impl TypeError {
             TypeError::NullableNested { .. } => "E0227",
             TypeError::NullableRead { .. } => "E0235",
             TypeError::FromOptionalArgument { .. } => "E0267",
+            TypeError::DeadCoalesce { .. } => "E0268",
             TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
@@ -2507,6 +2531,12 @@ impl TypeError {
                 (AbsentReadKind::Pattern, _) => {
                     "Match on `option.from_optional(value.field)` to bind the field, or compare it with a literal sub-pattern.".to_string()
                 }
+            }));
+        }
+        if let TypeError::DeadCoalesce { left_text, default, .. } = self {
+            return Some(Cow::Owned(match (left_text, default) {
+                (Some(l), Some(d)) => format!("Remove ` ?? {d}`: the value is `{l}` either way (`glyph fix` removes it)."),
+                _ => "Remove the `??` and its default: the value is the left side either way.".to_string(),
             }));
         }
         if let TypeError::FromOptionalArgument { arg, container, .. } = self {
@@ -2836,6 +2866,7 @@ impl TypeError {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
             TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
+            TypeError::DeadCoalesce { .. } => unreachable!("DeadCoalesce's help is computed above"),
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
@@ -3007,6 +3038,11 @@ impl TypeError {
         if let TypeError::AbsentRead { .. } = self {
             return Some(Cow::Borrowed(
                 "A field declared `f?:` holds its type or JavaScript's `undefined`, and Glyph has no type for `undefined` (D102). `tsc` reads the value as `T | undefined` and accepts several of these positions; at run time an interpolation prints `undefined`, and a record built from the value fails its own check (D45).",
+            ));
+        }
+        if let TypeError::DeadCoalesce { .. } = self {
+            return Some(Cow::Borrowed(
+                "`??` gives its default only when the left side is null or undefined (D103). A value whose type is not a `Nullable`, not a read that may be absent and not `unknown` is never either: an index read throws when it is out of range (D77), and a map read with a key of its literal set is a value (G372). `tsc` accepts the dead default.",
             ));
         }
         if let TypeError::FromOptionalArgument { .. } = self {
@@ -3314,6 +3350,9 @@ impl TypeError {
             TypeError::AbsentRead { text, repair: Some(AbsentRepair::Rewrite { binding, .. }), .. } => {
                 Some(vec![format!("{binding}.from_optional({text})")])
             }
+            TypeError::DeadCoalesce { left_text: Some(l), repair: AbsentRepair::Checked { .. }, .. } => {
+                Some(vec![l.clone()])
+            }
             _ => None,
         }
     }
@@ -3352,6 +3391,9 @@ impl TypeError {
                 suggestion.as_ref().map(|_| AlternativesKind::Literals)
             }
             TypeError::AbsentRead { repair: Some(AbsentRepair::Rewrite { .. }), .. } => Some(AlternativesKind::Rewrite),
+            TypeError::DeadCoalesce { left_text: Some(_), repair: AbsentRepair::Checked { .. }, .. } => {
+                Some(AlternativesKind::Rewrite)
+            }
             _ => None,
         }
     }

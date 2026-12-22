@@ -601,9 +601,9 @@ pub fn from_type_error(
         _ => None,
     })
     .with_repair(match err {
-        TypeError::AbsentBuiltinResult { repair, .. } | TypeError::CoalesceOnTagged { repair, .. } => {
-            Some(repair.clone())
-        }
+        TypeError::AbsentBuiltinResult { repair, .. }
+        | TypeError::CoalesceOnTagged { repair, .. }
+        | TypeError::DeadCoalesce { repair, .. } => Some(repair.clone()),
         TypeError::AbsentRead { repair, .. } => repair.clone(),
         _ => None,
     })
@@ -709,6 +709,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NullableNested { .. }
         | T::NullableRead { .. }
         | T::FromOptionalArgument { .. }
+        | T::DeadCoalesce { .. }
         | T::AbsentRead { .. }
         | T::OptionalChainOnTagged { .. }
         | T::CoalesceOnTagged { .. }

@@ -118,7 +118,12 @@ impl Assigner<'_> {
         } else {
             match self.nullable_inner(&left_ty) {
                 Some(inner) => inner,
-                None => return Ty::Unknown,
+                None => {
+                    if self.never_absent(&left_ty) {
+                        self.refuse_dead_coalesce(node, left, right, whole, &left_ty);
+                    }
+                    return Ty::Unknown;
+                }
             }
         };
         let default = self.tm.get(right.span()).clone();
@@ -237,6 +242,61 @@ impl Assigner<'_> {
         };
         let written = format!("({} ?? {}) {sym} {}", side(left), side(a), side(b));
         code(&written).map(|w| format!("`??` binds looser than `{sym}`; write `{w}`"))
+    }
+
+    /// Whether a value of `ty` is decidably never null or undefined (D103's
+    /// second clause): a primitive other than `void`, a string-literal set, a
+    /// record, an array or map, a tagged union, a function. Not judged:
+    /// `unknown`, a type parameter, a value the checker does not type or
+    /// reads through an opaque body, `never`, `void`, and `Component` and
+    /// React's `ReactNode`, which include `undefined` (record 276).
+    fn never_absent(&self, ty: &Ty) -> bool {
+        if self.renders_undefined(ty) || self.has_opaque_body(ty) {
+            return false;
+        }
+        match self.canonicalize_aliases(ty) {
+            Ty::Unknown | Ty::UnknownTop | Ty::Never | Ty::Pending(_) | Ty::Param { .. } => false,
+            Ty::Prim(crate::ty::Primitive::Void) => false,
+            Ty::Imported { module, name } => {
+                super::imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref()).is_some_and(
+                    |(_, _, decl)| {
+                        matches!(
+                            decl.body,
+                            Ty::Record { .. } | Ty::Union { .. } | Ty::StringLiteralUnion(_)
+                        ) || matches!(decl.body, Ty::Prim(p) if p != crate::ty::Primitive::Void)
+                    },
+                )
+            }
+            other => ty_is_decidable(&other),
+        }
+    }
+
+    /// E0268 on a `??` whose left side is never null or undefined, with the
+    /// removal of ` ?? d` as its repair: the value is the left side either
+    /// way, so the repair is determined.
+    fn refuse_dead_coalesce(&mut self, node: &Expr, left: &Expr, right: &Expr, whole: Span, left_ty: &Ty) {
+        let left_text = code(&spell(left)).map(str::to_string);
+        let default = code(&spell(right)).map(str::to_string);
+        let repair = match &left_text {
+            Some(l) => AbsentRepair::Checked {
+                edits: vec![(left.span().end, whole.end, String::new())],
+                what: match &default {
+                    Some(d) => format!("`{l} ?? {d}` had a default that never applies; it is now `{l}`"),
+                    None => format!("the `??` after `{l}` had a default that never applies; it is now `{l}`"),
+                },
+                node: crate::absent::NodeShape::of(node),
+            },
+            None => AbsentRepair::Decline(
+                "the left side has no spelling a code span can hold; remove the `??` and its default by hand".to_string(),
+            ),
+        };
+        self.errors.push(TypeError::DeadCoalesce {
+            left: ty_display(&self.named_params(left_ty)),
+            left_text,
+            default,
+            repair,
+            span: whole,
+        });
     }
 
     /// The prelude `Option` or `Result` `ty` resolves to, through aliases.

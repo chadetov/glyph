@@ -11706,6 +11706,50 @@ fn a_sibling_bound_is_checked_where_it_is_instantiated_under_both_spellings() {
 }
 
 #[test]
+fn a_sibling_record_key_is_judged_under_every_spelling() {
+    // G372, D30. A sibling's key that is not key-shaped (a second name for
+    // `bool`, a record) is E0251 at the `Record` application under the named
+    // import, the namespace and an aliased namespace, once per site, and a
+    // sibling's literal set and refined `string` pass under all three.
+    let root = unique_tmp("g372sibling");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "cur.glyph",
+        "module cur\n\
+         pub type Flag = bool\n\
+         pub type Doc = { id: int, }\n\
+         pub type Tier = \"a\" | \"b\"\n\
+         pub type Slug = string where value.length > 0\n",
+    );
+    for (file, import, q) in [("named", "import cur { Flag, Doc, Tier, Slug }", ""), ("spaced", "import cur", "cur."), ("aliased", "import cur as c", "c.")] {
+        write_file(
+            &src,
+            &format!("{file}.glyph"),
+            &format!(
+                "module {file}\n\
+                 {import}\n\
+                 pub fn bad(a: Record<{q}Flag, int>, b: Record<{q}Doc, int>) -> int {{\n  return 0\n}}\n\
+                 pub fn good(a: Record<{q}Tier, int>, b: Record<{q}Slug, int>) -> int {{\n  return 0\n}}\n"
+            ),
+        );
+    }
+    let report = build_project_inner(&src, &root.join("dist"), false).expect("build");
+    for (file, q) in [("named", ""), ("spaced", "cur."), ("aliased", "c.")] {
+        let mine: Vec<&String> =
+            report.diagnostics.iter().filter(|d| d.contains(&format!("[ {file}:")) && d.contains("Error")).collect();
+        assert_eq!(mine.len(), 2, "{file}: {:?}", report.diagnostics);
+        for key in ["Flag", "Doc"] {
+            assert!(
+                mine.iter().any(|d| d.contains("[E0251]")
+                    && d.contains(&format!("type argument `{q}{key}` does not satisfy the bound `K: string | number` of `Record`"))),
+                "{file} {key}: {mine:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_sibling_interface_is_judged_by_its_members_under_both_spellings() {
     // G541 (record 211). D34 is a property of the declaration, not of the
     // module holding it: an interface a sibling declares keeps its name and

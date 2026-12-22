@@ -377,7 +377,12 @@ def main() -> int:
         alias = f"S{i}"
         if params:
             generics[alias] = params
-        head = f"pub type {alias}<{', '.join(params)}>" if params else f"pub type {alias}"
+        # A parameter used as a `Record`'s key needs a key-shaped bound in
+        # Glyph (E0251, D30). The alias is written with `string`, and the
+        # emitted header is rewritten to `PropertyKey` below, the bound the
+        # runtime declares.
+        written = [f"{p}: string" if re.search(rf"\bRecord<{p},", sig) else p for p in params]
+        head = f"pub type {alias}<{', '.join(written)}>" if params else f"pub type {alias}"
         sig_lines.append(f"{head} = {sig}")
     # A complete member table is a record alias over the type's own
     # parameters: `pub type M0<T> = { add: fn(T) -> void, ... }`.
@@ -432,7 +437,10 @@ def main() -> int:
         # runtime declares (`std/record`, generic in its key since G373).
         sig_of_alias = {f"S{i}": sig for i, (_, _, sig, _) in enumerate(rows)}
         for alias, params in generics.items():
-            pat = re.compile(rf"^export type {alias}<{re.escape(', '.join(params))}> = ", re.M)
+            emitted_params = [
+                f"{p} extends string" if re.search(rf"\bRecord<{p},", sig_of_alias[alias]) else p for p in params
+            ]
+            pat = re.compile(rf"^export type {alias}<{re.escape(', '.join(emitted_params))}> = ", re.M)
             bound = [
                 f"{p} extends PropertyKey" if re.search(rf"\bRecord<{p},", sig_of_alias[alias]) else p
                 for p in params

@@ -1152,7 +1152,8 @@ pub enum TypeError {
     /// parameters left in (`Cmp<T>`); `missing` is the bound's required
     /// members the type argument does not have, when the checker can list
     /// them. `application` is true for a type application and false for a
-    /// call, which changes the help.
+    /// call, which changes the help. `record_key` is true for `Record`'s
+    /// `K`, whose bound is the key shape D30 states (G372).
     #[error("type argument `{arg}` does not satisfy the bound `{param}: {bound}` of `{owner}`: {}", bound_reason(.arg, .bound, .missing))]
     TypeArgumentBound {
         arg: String,
@@ -1161,6 +1162,7 @@ pub enum TypeError {
         owner: String,
         missing: Vec<String>,
         application: bool,
+        record_key: bool,
         span: Span,
     },
 
@@ -2222,6 +2224,11 @@ fn remove_subject(record: &Option<String>, key: &str) -> String {
     }
 }
 
+/// E0251's help for `Record`'s key (G372, D30).
+const RECORD_KEY_HELP: &str = "A `Record` key is `string`, `int` or `number`, a set of string literals, \
+    or a refinement of one of those, under any second name. A type parameter used as a key needs one of \
+    those as its bound, as in `<K: string>`.";
+
 /// The reason E0251 gives after its colon: the bound's members the type
 /// argument lacks, else that it is not assignable to the bound.
 fn bound_reason(arg: &str, bound: &str, missing: &[String]) -> String {
@@ -2503,6 +2510,9 @@ impl TypeError {
         }
         if let TypeError::NonExhaustiveValueMatch { widened_let: Some(note), .. } = self {
             return Some(Cow::Owned(note.clone()));
+        }
+        if let TypeError::TypeArgumentBound { record_key: true, .. } = self {
+            return Some(Cow::Borrowed(RECORD_KEY_HELP));
         }
         if let TypeError::TypeArgumentBound { param, bound, owner, application, .. } = self {
             return Some(Cow::Owned(match application {

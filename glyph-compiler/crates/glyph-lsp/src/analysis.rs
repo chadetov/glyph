@@ -2889,6 +2889,16 @@ mod tests {
         assert_eq!(a.hover(text, item), Some("unknown".to_string()));
     }
 
+    /// G774: inside an `is int` arm the scrutinee hovers `int`, the type
+    /// the arm's check proves and the type `check` gives it there.
+    #[test]
+    fn hover_shows_int_inside_an_is_int_arm() {
+        let text = "module x\npub fn f(raw: unknown) -> int {\n  return match raw {\n    is int => raw + 1,\n    else => 0,\n  }\n}\n";
+        let a = analyze_full(text).expect("parses");
+        let inside = text.find("raw + 1").unwrap();
+        assert_eq!(a.hover(text, inside), Some("int".to_string()));
+    }
+
     /// Record 134, B1: a name a closure reassigns is not narrowed, so hover
     /// inside the arm shows its declared type.
     #[test]

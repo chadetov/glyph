@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-636 entries, 449 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+637 entries, 449 are fixed, 12 are partly fixed, 19 are decided or resolved, and
 157 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -19909,6 +19909,22 @@ and is the owner's to confirm.
   read `UNDETERMINED` with no slot. Filed by record 264.
 
   *Reproduced against 0.1.233 and 0.1.234 (probe `hal`).*
+
+- **G774. [HALF FIXED] `is int` and `is` on a second name are E0300.** On
+  0.1.234, `match raw { is int => true, else => false, }` is E0300 "TS
+  emission for an `is` check on an unsupported type is not implemented yet".
+  So are `is Seed` with `type Seed = int` and `is Currency` with `type
+  Currency = "EUR" | "USD"`, declared here or imported by name. `is
+  Array<int>` and an `int` field inside `is Rec` compile and check
+  `Number.isInteger`. One type got three answers depending on where it was
+  written. Found by round 1 of the ledger application (F5), ruled by record
+  269.
+
+  `int` is fixed in 0.1.235: `is int` emits `(typeof v === "number" &&
+  Number.isInteger(v))` and narrows an identifier scrutinee to `int`. A
+  second name and a literal union are still E0300.
+
+  *Reproduced against 0.1.234.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

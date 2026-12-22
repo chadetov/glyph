@@ -20158,6 +20158,124 @@ fn an_is_container_pattern_whose_part_has_no_check_is_e0304() {
     );
 }
 
+/// The values G774's agreement table runs each `is` form on, as JSON
+/// texts, with the arm a check of `int` takes for each.
+const G774_VALUES: [&str; 6] = ["3", "3.5", "\"EUR\"", "\"GBP\"", "null", "true"];
+
+/// G774's agreement table for one type `t` (declared by `decls`, with
+/// `sibling` as an optional `cur` module): `is t`, `is Array<t>`, `is
+/// Record<string, t>` and an `is R` whose field is a `t` run on each of
+/// [`G774_VALUES`] (wrapped as `[v]`, `{"a": v}` and `{"f": v}`), and each
+/// line printed is the four verdicts. Every form must agree with the others
+/// and with `expected`, the verdict per value.
+fn g774_agreement(dir: &str, sibling: Option<&str>, decls: &str, t: &str, expected: [bool; 6]) {
+    let lit = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    let body: String = G774_VALUES
+        .iter()
+        .map(|v| format!("  console.log(row(\"{}\"))\n", lit(v)))
+        .collect();
+    let main = format!(
+        "module main\nimport std/console\nimport std/json\n{decls}\
+         type R = {{ f: {t}, }}\n\
+         fn u(s: string) -> unknown {{ return match json.parse(s) {{ Ok(x) => x, Err(e) => \"PARSEERR\", }} }}\n\
+         fn a(v: unknown) -> bool {{ return match v {{ is {t} => true, else => false, }} }}\n\
+         fn b(v: unknown) -> bool {{ return match v {{ is Array<{t}> => true, else => false, }} }}\n\
+         fn c(v: unknown) -> bool {{ return match v {{ is Record<string, {t}> => true, else => false, }} }}\n\
+         fn d(v: unknown) -> bool {{ return match v {{ is R => true, else => false, }} }}\n\
+         fn row(s: string) -> string {{\n\
+         \x20 let arr = u(\"[${{s}}]\")\n\
+         \x20 let map = u(\"{{\\\"a\\\":${{s}}}}\")\n\
+         \x20 let rec = u(\"{{\\\"f\\\":${{s}}}}\")\n\
+         \x20 return \"${{a(u(s))}} ${{b(arr)}} ${{c(map)}} ${{d(rec)}}\"\n}}\n\
+         pub fn main() -> void {{\n{body}}}\n"
+    );
+    let root = unique_tmp(&format!("g774-agree-{dir}"));
+    let src = root.join("src");
+    if let Some(cur) = sibling {
+        write_file(&src, "cur.glyph", cur);
+    }
+    write_file(&src, "main.glyph", &main);
+    let lines = run_main_lines(&src);
+    assert_eq!(lines.len(), G774_VALUES.len(), "{dir}:\n{main}\n{lines:?}");
+    for ((line, v), want) in lines.iter().zip(G774_VALUES).zip(expected) {
+        let w = if want { "true" } else { "false" };
+        assert_eq!(line, &format!("{w} {w} {w} {w}"), "{dir}: the four forms on {v}:\n{main}");
+    }
+}
+
+/// G774: `is int` runs D31's whole-number check, the check an `int` field
+/// gets, so `is int`, `is Array<int>`, `is Record<string, int>` and an
+/// `int` field inside `is R` accept the same values. Through 0.1.234 the
+/// bare `is int` was E0300 while the other three compiled.
+#[test]
+fn is_int_agrees_with_every_other_place_int_is_checked() {
+    g774_agreement("int", None, "", "int", [true, false, false, false, false, false]);
+}
+
+/// G774: the arms of an `is int` match run in order and narrow an
+/// identifier scrutinee to `int`, so `raw + 1` type-checks there. A
+/// scrutinee that is not an identifier is checked once through a
+/// temporary. A `<case is int>` lowers through the same check.
+#[test]
+fn is_int_takes_its_arm_for_whole_numbers_only() {
+    let root = unique_tmp("g774-kind");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\nimport std/console\n\
+         fn kind(v: unknown) -> string {\n  return match v {\n    is int => \"int\",\n    is number => \"number\",\n    is string => \"string\",\n    else => \"other\",\n  }\n}\n\
+         fn next(raw: unknown) -> int {\n  return match raw {\n    is int => raw + 1,\n    else => 0,\n  }\n}\n\
+         fn first(xs: Array<unknown>) -> unknown {\n  return xs[0]\n}\n\
+         fn head(xs: Array<unknown>) -> bool {\n  return match first(xs) {\n    is int => true,\n    else => false,\n  }\n}\n\
+         pub fn main() -> void {\n\
+         \x20 let a: unknown = 3\n  let b: unknown = 3.5\n  let c: unknown = \"x\"\n  let d: unknown = true\n\
+         \x20 console.log(\"${kind(a)} ${kind(b)} ${kind(c)} ${kind(d)}\")\n\
+         \x20 console.log(\"${next(a)} ${next(b)}\")\n\
+         \x20 let xs: Array<unknown> = [3, \"a\"]\n  let ys: Array<unknown> = [2.5]\n\
+         \x20 console.log(\"${head(xs)} ${head(ys)}\")\n}\n",
+    );
+    assert_eq!(run_main_lines(&src), vec!["int number string other", "4 0", "true false"]);
+
+    let root = unique_tmp("g774-jsx");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\ntype Props = { v: unknown, }\n\
+         pub component C(props: Props) -> Component {\n\
+         \x20 return <match value={props.v}>\n\
+         \x20\x20\x20 <case is int><p>whole</p></case>\n\
+         \x20\x20\x20 <case else><p>other</p></case>\n\
+         \x20 </match>\n}\n",
+    );
+    let (code, stderr) = check_no_tsc(&src);
+    assert_eq!(code, 0, "jsx: `<case is int>` compiles:\n{stderr}");
+}
+
+/// G774's boundary: `Option`, `Result`, `Nullable` and `unknown` are not
+/// `is` targets (D53). The `int` lowering leaves them refused, and none of
+/// them falls back to a presence check.
+#[test]
+fn is_on_option_nullable_or_unknown_stays_refused() {
+    for (dir, pat) in [
+        ("option", "Option<int>"),
+        ("result", "Result<int, string>"),
+        ("nullable", "Nullable<int>"),
+        ("unknown", "unknown"),
+    ] {
+        let root = unique_tmp(&format!("g774-refused-{dir}"));
+        let src = root.join("src");
+        let main = format!(
+            "module main\npub fn f(v: unknown) -> bool {{\n  return match v {{\n    is {pat} => true,\n    else => false,\n  }}\n}}\n"
+        );
+        write_file(&src, "main.glyph", &main);
+        let (code, stderr) = check_no_tsc(&src);
+        assert_eq!(code, 1, "{dir}: refused:\n{main}\n{stderr}");
+        assert!(stderr.contains("[E0300]"), "{dir}: E0300:\n{stderr}");
+    }
+}
+
 /// G366: a namespaced generic application is never checked with a local
 /// generic of the same name. Through 0.1.144 the field check looked the
 /// generic up by the last segment of its path, so with `type Box<T> = { q:

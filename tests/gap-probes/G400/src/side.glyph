@@ -1,0 +1,3 @@
+module side
+pub type SRec = { a: int, }
+pub type SMaybeRec = Option<SRec>

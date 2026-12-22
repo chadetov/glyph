@@ -1,0 +1,5 @@
+module a
+
+pub fn t<T>(x: T) -> unknown {
+  return x[0]
+}

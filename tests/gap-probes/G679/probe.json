@@ -1,0 +1,22 @@
+{
+  "gap": "G679",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["4 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["4 error(s) across 4 module(s)"],
+        "matches": [
+          "\\[TS7053\\] Error: tsc: .*can't be used to index type 'unknown'",
+          "\\[TS2349\\] Error: tsc: This expression is not callable",
+          "╭─\\[ a:4:10 \\]", "╭─\\[ b:4:10 \\]", "╭─\\[ c:4:10 \\]", "╭─\\[ d:4:10 \\]"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`."
+}

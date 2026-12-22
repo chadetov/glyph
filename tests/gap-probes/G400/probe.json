@@ -1,0 +1,17 @@
+{
+  "gap": "G400",
+  "commands": [
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "R1 field `t` is null, and its type does not accept null",
+          "R2 field `t` is null, and its type does not accept null",
+          "R3 Ok"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`."
+}

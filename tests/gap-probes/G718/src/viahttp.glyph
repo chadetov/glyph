@@ -1,0 +1,7 @@
+module viahttp
+
+import std/http
+
+fn a(m: Record<string, string>, k: string) -> string { return m[k] }
+
+fn b(r: http.Response, k: string) -> string { return r.headers[k] }

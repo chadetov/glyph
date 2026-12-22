@@ -1,0 +1,23 @@
+{
+  "gap": "G718",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["2 error(s) across 2 module(s)", "╭─[ viahttp:5:63 ]", "╭─[ viafetch:5:63 ]"],
+        "matches": ["\\[E0224\\] Error: typecheck: `Record<string, string>` is a map"],
+        "not_matches": ["╭─\\[ via(http|fetch):7:"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["2 error(s) across 2 module(s)", "╭─[ viahttp:5:63 ]", "╭─[ viafetch:5:63 ]"],
+        "not_matches": ["╭─\\[ via(http|fetch):7:", "\\[TS\\d+\\]"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`)."
+}

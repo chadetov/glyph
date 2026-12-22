@@ -1,0 +1,24 @@
+module a5
+
+import std/io
+
+type User = { name: string, }
+
+fn shout(u: User) -> string {
+  return u.name.toUpperCase()
+}
+
+fn main(argv: Array<string>) -> number {
+  let r: Record<string, unknown> = { name: "x", }
+  let v: unknown = r
+  match v {
+    is User => {
+      mut r["name"] = 5
+      io.println(shout(v))
+    },
+    _ => {
+      io.println("no")
+    },
+  }
+  return 0
+}

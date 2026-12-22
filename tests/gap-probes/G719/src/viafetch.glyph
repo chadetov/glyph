@@ -1,0 +1,9 @@
+module viafetch
+
+import std/fetch
+
+pub async fn go(url: string) -> number {
+  let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual", }
+  let r = await fetch.send(f)
+  return 0
+}

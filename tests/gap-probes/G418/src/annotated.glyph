@@ -1,0 +1,9 @@
+module annotated
+
+import std/io
+
+pub fn run() -> number {
+  let g = fn(q: unknown) -> string { return match q { is string => q, else => "?", } }
+  io.println(g("x"))
+  return 0
+}

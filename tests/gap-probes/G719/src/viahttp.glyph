@@ -1,0 +1,9 @@
+module viahttp
+
+import std/http
+
+pub async fn go(url: string) -> number {
+  let f = { ...http.fetch_of(url, "GET"), redirect: "manual", }
+  let r = await http.send(f)
+  return 0
+}

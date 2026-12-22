@@ -1,0 +1,12 @@
+module main
+
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  let v = extern_ts("[10, 20] as number[]")
+  for i, x in v {
+    let s: string = i
+    io.println(s.toUpperCase())
+  }
+  return 0
+}

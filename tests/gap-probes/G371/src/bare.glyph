@@ -1,0 +1,11 @@
+module bare
+
+import std/io
+
+pub fn run() -> number {
+  { k: 2, }
+  "dead"
+  42
+  io.println("x")
+  return 0
+}

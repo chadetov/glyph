@@ -1,0 +1,18 @@
+{
+  "gap": "G702",
+  "commands": [
+    {
+      "args": ["fix", "."],
+      "expect": { "exit": 0, "contains": ["glyph fix: removed 0 unused import(s) across 0 file(s)."] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[E0013] Error: parse: a top-level item cannot begin on the line where `pub fn a` ends"] }
+    },
+    {
+      "args": ["fmt", "."],
+      "expect": { "exit": 1, "contains": ["[E0013]", "skipped ./src/t.glyph (it does not parse)"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was (\"removed 0 unused import(s) across 0 file(s)\", exit 0, and the file is still E0013), and `glyph fmt` refuses it with E0013."
+}

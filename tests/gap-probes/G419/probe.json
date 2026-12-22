@@ -1,0 +1,14 @@
+{
+  "gap": "G419",
+  "commands": [
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics.", "tsc --strict passed."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": { "exit": 1, "contains": ["TypeError: s.toUpperCase is not a function"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let v = extern_ts(\"[10, 20] as number[]\")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`."
+}

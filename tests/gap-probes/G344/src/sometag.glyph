@@ -1,0 +1,12 @@
+module sometag
+
+import std/io
+
+type Note = { title: string, }
+
+pub fn run() -> number {
+  let x: Note = { title: "t", }
+  let t = Some(x).tag
+  io.println(t)
+  return 0
+}

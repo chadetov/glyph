@@ -1,0 +1,13 @@
+module generic
+
+import std/io
+
+fn first<T>(o: Option<T>) -> number {
+  let v = o.title
+  return 0
+}
+
+pub fn run() -> number {
+  io.println("x")
+  return 0
+}

@@ -247,9 +247,21 @@ jobs:
         run: rustup target add ${{ matrix.target }} ${{ matrix.target2 }}
         working-directory: glyph-compiler
 
+      # Every published binary carried its builder's cargo registry path, kept
+      # for panic locations: 0.1.234's darwin-arm64 holds `/Users/runner/.cargo/
+      # registry/src` 186 times. On a self-hosted runner that path is the
+      # owner's home directory, and npm keeps a version forever. A fresh
+      # CARGO_HOME under the runner's temp directory, remapped to a fixed
+      # prefix, makes the path the same on every machine. `verify` refuses a
+      # binary that still carries a home path.
       - name: Build release binary
         working-directory: glyph-compiler
-        run: cargo build --release --locked -p glyph-cli --target ${{ matrix.target }} ${{ matrix.target2 && format('--target {0}', matrix.target2) || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/cargo"
+          export RUSTFLAGS="--remap-path-prefix=$CARGO_HOME/registry/src=/cargo/registry/src --remap-path-prefix=$GITHUB_WORKSPACE=/glyph"
+          cargo build --release --locked -p glyph-cli --target ${{ matrix.target }} ${{ matrix.target2 && format('--target {0}', matrix.target2) || '' }}
 
       - name: Stage binary into its platform package (unix)
         if: matrix.key != 'win32-x64'
@@ -362,6 +374,25 @@ jobs:
             exit 1
           fi
           echo "executable: $(ls -l "$bin")"
+
+      # No build machine's home directory reaches npm. The build remaps the
+      # cargo registry path; this proves it on the artifact that ships.
+      - name: The binary carries no build-host path
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.key }}" = "win32-x64" ]; then
+            bin="${{ matrix.key }}/bin/glyph.exe"
+          else
+            bin="${{ matrix.key }}/bin/glyph"
+          fi
+          hits="$(LC_ALL=C grep -a -o -E '/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|[A-Za-z]:\\Users\\' "$bin" | sort | uniq -c || true)"
+          if [ -n "$hits" ]; then
+            echo "::error::$bin carries build-host paths:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "no build-host path in $bin"
 
       # The binary runs on the platform it was built for, and it is the version
       # on the tag. This is the check that would have caught both shipped bugs

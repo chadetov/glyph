@@ -944,7 +944,12 @@ keeps private is followed into that record, and is E0304 only for a field the
 record cannot check. A `match … is T` or `<case is T>` pattern is judged the
 same way, and `is Array<X>` and `is Record<K, V>` check every element or
 value with `X`'s or `V`'s check, so one whose part type has no runtime check
-is E0304. Every `Record<K, V>` check also checks each key against `K`: a
+is E0304. An `is T` arm runs the check a field of type `T` gets:
+`typeof` for a primitive, `Number.isInteger` for `int`, membership for a
+string-literal union and the descriptor for a record or tagged union, each
+reached through second names (`type Seed = int`, then `is Seed`). `Option`,
+`Result`, `Nullable` and `unknown` are not `is` targets (E0300). Every
+`Record<K, V>` check also checks each key against `K`: a
 string-literal union's keys are exactly its members, every member present; a
 `where`-refined string's keys pass its predicate; an `int` or `number` key is
 the spelling of a number. A key type with no runtime check is E0304, and so is

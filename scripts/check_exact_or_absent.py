@@ -3053,6 +3053,43 @@ def case_from_optional_publishes_no_signature_and_is_not_searched() -> tuple[boo
     return True, "signature null with a D102 reason, never matched, named as not searched"
 
 
+LITERAL_KEY = pathlib.Path("literal-key-read")
+
+#: (0-based line, character on the read's last character, what check says).
+LITERAL_KEY_READS = [
+    (10, 12, "accepted"),  # m[e], e: Engine
+    (14, 16, "accepted"),  # m.legacy
+    (18, 12, "E0224"),     # m[s], s: string, on a literal key
+    (22, 12, "E0224"),     # m[s] on a `string` key
+]
+
+
+def case_a_literal_key_read_hovers_as_its_value() -> tuple[bool, str]:
+    """A literal-keyed map read that `check` accepts hovers as `V`, and a
+    read E0224 refuses never hovers as `V` (G372, D77).
+
+    The read is typed in one place, the checker, so the hover and the
+    verdict cannot disagree unless one of them reads something else.
+    """
+    sites = error_sites(CORPUS / LITERAL_KEY)
+    for line, ch, want in LITERAL_KEY_READS:
+        refused = (("main.glyph", line, "E0224") in sites)
+        if refused != (want == "E0224"):
+            return False, f"line {line + 1}: check {'refuses' if refused else 'accepts'} the read, expected {want}"
+        h = call(CORPUS / LITERAL_KEY, "glyph_hover", {"path": "src/main.glyph", "line": line, "character": ch})
+        if isinstance(h, dict) and "error" in h:
+            return False, f"line {line + 1}: hover refused: {h['error'][:120]}"
+        if want == "accepted" and h != "Fee":
+            return False, f"line {line + 1}: an accepted read hovers as {h!r}, not `Fee`"
+        if want == "E0224" and isinstance(h, str) and "Fee" in h and "Record" not in h:
+            return False, f"line {line + 1}: a refused read hovers as {h!r}"
+    # A `string` index into a literal key is also outside the key (E0204).
+    others = {s for s in sites if s[2] != "E0224" and s != ("main.glyph", 18, "E0204")}
+    if others:
+        return False, f"the corpus drew other errors: {sorted(others)}"
+    return True, "two accepted reads hover `Fee`, two E0224 reads hover no value"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3114,6 +3151,7 @@ HARD = [
     ("assignable and check agree on the map table", case_record_map_assignable_agrees_with_check),
     ("a map key left to tsc says why", case_left_to_tsc_map_key_names_why),
     ("from_optional has no signature and says why", case_from_optional_publishes_no_signature_and_is_not_searched),
+    ("a literal-keyed map read hovers as its value", case_a_literal_key_read_hovers_as_its_value),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

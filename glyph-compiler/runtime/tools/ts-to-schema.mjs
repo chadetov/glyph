@@ -431,6 +431,19 @@ const HOST_TYPES = new Map([
   ["WebSocket", []],
   ["MessagePort", []],
   ["Worker", []],
+  // The classes of lib.dom's `WebAssembly` namespace, under their qualified
+  // names. Each is written under the flattened name the reader gives it
+  // (`WebAssemblyModule`) and anchored to `globalThis.WebAssembly.Module`.
+  // The namespace's type aliases (`Imports`, `ModuleImports`) are not host
+  // classes and are not listed.
+  ["WebAssembly.Module", []],
+  ["WebAssembly.Memory", []],
+  ["WebAssembly.Instance", []],
+  ["WebAssembly.Table", []],
+  ["WebAssembly.Global", []],
+  ["WebAssembly.CompileError", []],
+  ["WebAssembly.LinkError", []],
+  ["WebAssembly.RuntimeError", []],
   // `Buffer` is deliberately absent: it lives in `@types/node`, and the
   // tsconfig `glyph build` writes loads no ambient type packages, so
   // `globalThis.Buffer` would be TS2694 in every build. It stays a note.

@@ -2938,6 +2938,48 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// G776. A `WebAssembly.Module` or `WebAssembly.Memory` field anchors to
+    /// the lib.dom host class under the flattened name the reader writes, so
+    /// the reference resolves instead of dangling.
+    #[test]
+    fn dts_anchors_a_webassembly_class_to_the_host() {
+        let dir = std::env::temp_dir().join(format!("glyph-dts-wasm-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let src = dir.join("wasm.d.ts");
+        std::fs::write(
+            &src,
+            "export interface Mod { module: WebAssembly.Module; memory: WebAssembly.Memory; }\n",
+        )
+        .unwrap();
+
+        match dts(&src, &dir.join("out"), &Renames::new()) {
+            Ok(report) => {
+                let text = std::fs::read_to_string(&report.out_file).unwrap();
+                assert!(
+                    text.contains("type WebAssemblyModule = extern_ts(\"globalThis.WebAssembly.Module\")"),
+                    "got:\n{text}"
+                );
+                assert!(
+                    text.contains("type WebAssemblyMemory = extern_ts(\"globalThis.WebAssembly.Memory\")"),
+                    "got:\n{text}"
+                );
+                assert!(text.contains("module: WebAssemblyModule"), "got:\n{text}");
+                assert!(
+                    !report.notes.iter().any(|n| n.contains("could not be resolved")),
+                    "notes: {:?}",
+                    report.notes
+                );
+            }
+            Err(GenError::NodeMissing)
+            | Err(GenError::TypescriptMissing)
+            | Err(GenError::TypescriptUnsupported) => crate::test_support::tool_missing("node + a supported typescript"),
+            Err(e) => panic!("unexpected gen dts error: {e}"),
+        }
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// A class can only be anchored to the module that declares it. When the
     /// `.d.ts` is read by a path that is not inside a package, there is no
     /// specifier to write, so the class is left as it was (a reference `glyph

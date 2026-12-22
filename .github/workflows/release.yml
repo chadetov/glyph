@@ -89,6 +89,15 @@ concurrency:
 # Jobs that need more (provenance, attestations, releases) ask for it themselves.
 permissions: read-all
 
+# Every Linux build runs in a pinned image, named by digest so a re-tag
+# upstream cannot change what builds the release. The Mac cannot use the
+# job-level `container:` key (it works on Linux runners only), so each one is
+# an explicit `docker run`.
+env:
+  # Debian bookworm, glibc 2.36. Linking against it holds the binaries' glibc
+  # floor at 2.34; the hosted Ubuntu images had raised it to 2.39.
+  RUST_IMAGE: rust:1.95.0-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082
+
 jobs:
   preflight:
     name: Preflight
@@ -248,21 +257,32 @@ jobs:
             target: aarch64-apple-darwin
             key2: darwin-x64
             target2: x86_64-apple-darwin
-          - key: linux-x64
-            hosted: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
+            via: host
+          # Both Linux targets build in one container and one cargo call, the
+          # same shape as darwin: linux-arm64 natively, linux-x64 cross-compiled
+          # with Debian's cross gcc and cross libc. The image is arm64 on the
+          # Mac and on ubuntu-24.04-arm, so the hosted route runs the identical
+          # commands and the glibc floor does not depend on which one ran.
+          # Cross-compiling matched a native build's speed; the amd64 image
+          # under Rosetta took about 2.4 times as long.
           - key: linux-arm64
+            mac: true
             hosted: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
+            key2: linux-x64
+            target2: x86_64-unknown-linux-gnu
+            via: linux-container
           - key: win32-x64
             hosted: windows-latest
             target: x86_64-pc-windows-msvc
+            via: host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # `target2` is empty on every entry but darwin, so these two steps name
-      # one target there and two on darwin.
+      # `target2` is empty on the single-target entries, so these two steps
+      # name one target there and two on darwin.
       - name: Add the target toolchain
+        if: matrix.via == 'host'
         run: rustup target add ${{ matrix.target }} ${{ matrix.target2 }}
         working-directory: glyph-compiler
 
@@ -274,6 +294,7 @@ jobs:
       # prefix, makes the path the same on every machine. `verify` refuses a
       # binary that still carries a home path.
       - name: Build release binary
+        if: matrix.via == 'host'
         working-directory: glyph-compiler
         shell: bash
         run: |
@@ -281,6 +302,21 @@ jobs:
           export CARGO_HOME="$RUNNER_TEMP/cargo"
           export RUSTFLAGS="--remap-path-prefix=$CARGO_HOME/registry/src=/cargo/registry/src --remap-path-prefix=$GITHUB_WORKSPACE=/glyph"
           cargo build --release --locked -p glyph-cli --target ${{ matrix.target }} ${{ matrix.target2 && format('--target {0}', matrix.target2) || '' }}
+
+      # The script installs the cross toolchain, logs the apt versions it got,
+      # builds both targets with the same path remap as above, and prints the
+      # container's peak memory. `--platform` is explicit so no route can pull
+      # the amd64 image and build under emulation without saying so.
+      - name: Build both Linux binaries in the pinned bookworm image
+        if: matrix.via == 'linux-container'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --platform linux/arm64 \
+            --label "glyph-release-run=$GITHUB_RUN_ID" \
+            -v "$GITHUB_WORKSPACE:/glyph" -w /glyph \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            "$RUST_IMAGE" bash .github/scripts/build-linux.sh
 
       - name: Stage binary into its platform package (unix)
         if: matrix.key != 'win32-x64'

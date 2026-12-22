@@ -97,6 +97,13 @@ env:
   # Debian bookworm, glibc 2.36. Linking against it holds the binaries' glibc
   # floor at 2.34; the hosted Ubuntu images had raised it to 2.39.
   RUST_IMAGE: rust:1.95.0-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082
+  # The oldest system the Linux binaries promise to run on: Debian 12, glibc
+  # 2.36. Verify runs them here rather than in the build image, which would
+  # pass trivially.
+  FLOOR_IMAGE: debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+  # The highest GLIBC_ version a Linux binary may require. Measured on the
+  # bookworm build; a std that raises it fails verify instead of shipping.
+  GLIBC_FLOOR: "2.34"
   # The route this run takes, for the steps that differ between the two. A tag
   # push has no inputs and always takes the Mac.
   ROUTE: ${{ inputs.runners || 'mac' }}
@@ -416,33 +423,56 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # darwin-x64 runs here on a real Intel runner. It used to be absent,
-          # on the reasoning that Rosetta was not guaranteed and that `macos-13`
-          # in the smoke job covered it. The second half was false: that job
-          # never once got a runner, so the binary was executed nowhere and the
-          # only thing behind it was that it compiled.
+          # Every unix binary is checked here before anything is published:
+          # the header says what the package claims, the binary runs, and it
+          # reports the tagged version.
           #
-          # It belongs in `verify` rather than only in `smoke` because `smoke`
-          # needs `publish`, and this file's own rule is that everything
-          # checkable is checked before the irreversible step. An x64 binary
-          # proven only after the version is burned onto npm cannot stop
-          # anything.
+          # On the Mac, darwin-x64 runs under Rosetta and linux-x64 in an amd64
+          # container under Rosetta. A native arm64 Mac would also run an arm64
+          # binary that was wrongly staged as x64, so the header check comes
+          # first: `lipo` and `readelf` must name the right architecture before
+          # the run counts for anything. What a run under Rosetta proves: the
+          # file is a well-formed binary for its OS, the loader resolves every
+          # library and symbol version against a real glibc 2.36 or libSystem,
+          # and it starts and reports the tagged version. It does not prove
+          # behaviour on Intel hardware, and `--version` never claimed to.
+          #
+          # darwin-x64 used to be absent here, on the reasoning that Rosetta
+          # was not guaranteed and that `macos-13` in the smoke job covered it.
+          # That job never once got a runner, so the binary was executed
+          # nowhere. It belongs in `verify` rather than only in `smoke` because
+          # `smoke` needs `publish`, and an x64 binary proven only after the
+          # version is burned onto npm cannot stop anything.
           - key: darwin-x64
+            mac: true
             hosted: macos-15-intel
-            runnable: true
+            check: darwin
+            arch: x86_64
+            # Published as LC_VERSION_MIN_MACOSX 10.12. Rust's default target
+            # minimum produces it; nothing sets MACOSX_DEPLOYMENT_TARGET.
+            minos: "10.12"
           - key: darwin-arm64
             mac: true
             hosted: macos-15
-            runnable: true
+            check: darwin
+            arch: arm64
+            minos: "11.0"
           - key: linux-x64
+            mac: true
             hosted: ubuntu-latest
-            runnable: true
+            check: linux
+            machine: Advanced Micro Devices X86-64
+            platform: linux/amd64
           - key: linux-arm64
+            mac: true
             hosted: ubuntu-24.04-arm
-            runnable: true
+            check: linux
+            machine: AArch64
+            platform: linux/arm64
+          # Windows verify stays on windows-latest on both routes.
           - key: win32-x64
             hosted: windows-latest
-            runnable: true
+            check: windows
     steps:
       - name: Download this platform's staged package
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -469,8 +499,9 @@ jobs:
           fi
           echo "executable: $(ls -l "$bin")"
 
-      # No build machine's home directory reaches npm. The build remaps the
-      # cargo registry path; this proves it on the artifact that ships.
+      # No build machine's home directory or runner directory reaches npm.
+      # The build remaps the cargo registry path; this proves it on the
+      # artifact that ships.
       - name: The binary carries no build-host path
         shell: bash
         run: |
@@ -480,7 +511,7 @@ jobs:
           else
             bin="${{ matrix.key }}/bin/glyph"
           fi
-          hits="$(LC_ALL=C grep -a -o -E '/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|[A-Za-z]:\\Users\\' "$bin" | sort | uniq -c || true)"
+          hits="$(LC_ALL=C grep -a -o -E '/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|[A-Za-z]:\\Users\\|actions-runner[A-Za-z0-9._-]*/|/_work/' "$bin" | sort | uniq -c || true)"
           if [ -n "$hits" ]; then
             echo "::error::$bin carries build-host paths:"
             echo "$hits"
@@ -488,23 +519,87 @@ jobs:
           fi
           echo "no build-host path in $bin"
 
+      # The header names the architecture and the minimum macOS the package
+      # claims. `lipo` must list exactly one architecture, so a fat binary or
+      # one staged under the wrong key stops here.
+      - name: The Mach-O header names the right architecture and minimum macOS
+        if: matrix.check == 'darwin'
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          MINOS: ${{ matrix.minos }}
+        run: |
+          set -euo pipefail
+          bin="${{ matrix.key }}/bin/glyph"
+          archs="$(lipo -archs "$bin")"
+          if [ "$archs" != "$ARCH" ]; then
+            echo "::error::$bin is '$archs', expected exactly '$ARCH'."
+            exit 1
+          fi
+          # arm64 binaries carry LC_BUILD_VERSION (minos); the x86_64 one
+          # carries LC_VERSION_MIN_MACOSX (version).
+          minos="$(otool -l "$bin" | awk '
+            /cmd LC_BUILD_VERSION/ { b = 1 } /cmd LC_VERSION_MIN_MACOSX/ { m = 1 }
+            b && $1 == "minos" { print $2; exit } m && $1 == "version" { print $2; exit }')"
+          if [ "$minos" != "$MINOS" ]; then
+            echo "::error::$bin has minimum macOS '$minos', expected '$MINOS'."
+            exit 1
+          fi
+          echo "$bin: $archs, minimum macOS $minos"
+
+      # The ELF header names the machine, and no versioned glibc symbol is
+      # newer than the floor. readelf comes from the pinned build image, which
+      # has binutils on both routes.
+      - name: The ELF header names the right machine and the glibc floor holds
+        if: matrix.check == 'linux'
+        shell: bash
+        env:
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          docker run --rm --label "glyph-release-run=$GITHUB_RUN_ID" \
+            -v "$PWD/${{ matrix.key }}/bin:/b:ro" -e MACHINE -e GLIBC_FLOOR \
+            "$RUST_IMAGE" bash -euo pipefail -c '
+              machine="$(readelf -h /b/glyph | sed -n "s/^ *Machine: *//p")"
+              if [ "$machine" != "$MACHINE" ]; then
+                echo "::error::the binary is for \"$machine\", expected \"$MACHINE\"."
+                exit 1
+              fi
+              highest="$(readelf -V --wide /b/glyph | grep -o "Name: GLIBC_[0-9.]*" | sed "s/.*GLIBC_//" | sort -V | tail -1)"
+              if [ -z "$highest" ]; then
+                echo "::error::found no GLIBC_ version requirement; the check is reading the wrong thing."
+                exit 1
+              fi
+              if [ "$(printf "%s\n%s\n" "$highest" "$GLIBC_FLOOR" | sort -V | tail -1)" != "$GLIBC_FLOOR" ]; then
+                echo "::error::the binary requires GLIBC_$highest, above the floor of $GLIBC_FLOOR."
+                readelf -V --wide /b/glyph | grep "Name: GLIBC_$highest" || true
+                exit 1
+              fi
+              echo "$machine, highest required GLIBC_$highest (floor $GLIBC_FLOOR)"'
+
       # The binary runs on the platform it was built for, and it is the version
       # on the tag. This is the check that would have caught both shipped bugs
       # at once: a non-executable binary cannot run, and a mis-tagged build
-      # reports the wrong version.
+      # reports the wrong version. darwin runs under `arch`, so the x64 binary
+      # must start as x86_64; Linux runs in the floor image for its platform.
       - name: The binary runs and reports the released version
-        if: matrix.runnable
         shell: bash
         env:
           VERSION: ${{ needs.preflight.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
-          if [ "${{ matrix.key }}" = "win32-x64" ]; then
-            bin="${{ matrix.key }}/bin/glyph.exe"
-          else
-            bin="${{ matrix.key }}/bin/glyph"
-          fi
-          got="$("./$bin" --version)"
+          case "${{ matrix.check }}" in
+            windows) got="$("./${{ matrix.key }}/bin/glyph.exe" --version)" ;;
+            darwin) got="$(arch "-$ARCH" "./${{ matrix.key }}/bin/glyph" --version)" ;;
+            linux)
+              got="$(docker run --rm --platform "$PLATFORM" \
+                --label "glyph-release-run=$GITHUB_RUN_ID" \
+                -v "$PWD/${{ matrix.key }}/bin:/b:ro" \
+                "$FLOOR_IMAGE" /b/glyph --version)" ;;
+            *) echo "::error::unknown check '${{ matrix.check }}'"; exit 1 ;;
+          esac
           echo "reported: $got"
           # Exact match on the version token. A substring test passes 0.1.8
           # against a binary reporting `glyph 0.1.81`, and both of those tags

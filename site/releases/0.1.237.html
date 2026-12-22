@@ -1,0 +1,78 @@
+---
+version: 0.1.237
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: A ?? default must fit, and a type keeps its name through an import cycle
+title: Catch wrong ?? defaults and keep types across import cycles
+description: Glyph 0.1.237 refuses a ?? default of the wrong type or one that never applies, keeps a type's identity through import cycles, and checks Record keys.
+related: /releases/0.1.236/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release comes from the fourth and fifth rounds of a ledger and payments backend written in Glyph.</p>
+            <p>A <code>??</code> default must now have the type of its left side. The common slip is a comparison: <code>??</code> binds looser than <code>==</code>, so the default below is the whole comparison, a <code>bool</code>, and the function returned the timestamp whenever there was one. That is E0204 now, with the bracketed form as the help.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub type Rate = { as_of?: string, }
+
+pub fn is_x(r: Nullable&lt;Rate&gt;, fallback: string) -&gt; bool {
+  return r?.as_of ?? fallback == "x"
+}
+// E0204: expected `string`, found `bool`
+// Help: `??` binds looser than `==`; write `(r?.as_of ?? fallback) == "x"`.</code></pre>
+            <p>A <code>??</code> whose left side can never be null or undefined is E0268, and <code>glyph fix</code> removes the default.</p>
+<pre data-check="expect-error E0268"><code>module main
+
+pub fn total(k: number) -&gt; number {
+  return k ?? 0
+}
+// E0268: the left side is a `number` and is never null or undefined,
+// so `?? 0` never applies</code></pre>
+            <p>When two modules import each other, a type declared in one and imported back by the other is now one type. Before, module <code>a</code> could declare <code>Choice</code>, module <code>b</code> could import it and take it as a parameter, and calling <code>b.start(c)</code> from <code>a</code> was "expected <code>Choice</code>, found <code>Choice</code>". A same-shape <code>Choice</code> from a third module is still refused.</p>
+            <p>An object pattern whose fields only bind names now builds. Before, it was E0300.</p>
+<pre><code>module main
+
+import std/io
+
+pub type Point = { x: number, y: number, }
+
+fn sum(p: Point) -&gt; number {
+  return match p {
+    { x: x, y: y, } =&gt; x + y,
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println("${sum({ x: 2, y: 3, })}")
+}
+// prints: 5</code></pre>
+            <p>A <code>Record</code> key must be a type TypeScript accepts as a key. <code>Record&lt;bool, int&gt;</code> passed <code>check --no-tsc</code> and failed only in <code>tsc</code>. It is E0251 in both modes now.</p>
+<pre data-check="expect-error E0251"><code>module main
+
+pub fn count(r: Record&lt;bool, int&gt;) -&gt; int {
+  return 0
+}
+// E0251: type argument `bool` is not a `Record` key: a key is `string`,
+// `int` or `number`, a string-literal set, or a refinement of one</code></pre>
+            <p><code>glyph lsp</code> now exits when the editor sends <code>exit</code>, even while stdin is still open: code 0 after <code>shutdown</code>, 1 without it.</p>
+
+<h2 id="why">Why</h2>
+            <p>On 0.1.236 the <code>??</code> comparison passed full <code>check</code>, <code>tsc</code> included, and the program printed the timestamp where it meant to print a yes or no. A dead default looks harmless, but it tells the reader a value can be missing when it cannot, and that is the kind of claim an agent copies into the next function.</p>
+            <p>The ledger application stopped on the import cycle. Its entry module declares how to pick a store, and the wiring module imports that type back. The agent tools already answered that the two spellings were compatible, so the checker and the tools disagreed about one type.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D103 holds a <code>??</code> default to the type of its left side, and refuses a default on a value that is never absent. A value the compiler does not type, such as an untyped npm export, is not judged. A React hook result the compiler models, such as <code>useId()</code>, is typed, so a dead default on it is E0268.</p>
+            <p>D49 now says a declaration's identity is the module that declares it and its name. Every spelling of it is that one identity: its own module's name, an import by name or through a namespace, a second name, or a path back through a cycle of any length.</p>
+            <p>A <code>Record</code> key is <code>string</code>, <code>int</code> or <code>number</code>, a string-literal set, or a refinement of one (D30). A type parameter used as a key needs one of those as its bound. A bound written <code>A | B</code> is left to <code>tsc</code> for now (G799).</p>
+            <p>Gaps filed in this release: G794 to G799, including G797 (<code>glyph lsp</code> waits at end of input when the client never answers a registration request) and G798 (a lambda as a <code>??</code> default emits invalid TypeScript).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you mix <code>??</code> with a comparison, Glyph now tells you where the brackets go. If you wrote a default out of habit on a value that is always present, <code>glyph fix</code> deletes it. Both show up in the editor and in the agent tools before <code>tsc</code> runs.</p>
+            <p>Two modules that import each other can now pass a shared type back and forth. You no longer need to move the type into a third module to make the checker accept it.</p>
+            <p>Editors and scripts that start <code>glyph lsp</code> no longer leave a process behind after <code>exit</code>. A client that closes stdin without sending <code>shutdown</code> now sees exit code 1 where it saw 0.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.236 and 0.1.237 on the same programs.</p>
+            <p>These programs exit 0 on 0.1.236 and 1 on 0.1.237, in both modes: a <code>??</code> default of the wrong type, including the comparison above, and a <code>??</code> on a value that is never absent. <code>tsc</code> accepted both. A <code>Record</code> keyed by <code>bool</code> or another non-key type exits 0 on 0.1.236 under <code>check --no-tsc</code> and 1 on 0.1.237. Full <code>check</code> already refused it with TS2344. The import cycle fix, the object pattern fix and the <code>glyph lsp</code> exit only accept more programs or remove a hang.</p>
+            <p>To upgrade, bracket a <code>??</code> inside a comparison, give each default the type of its left side, and run <code>glyph fix</code> to remove dead defaults.</p>
+            <p>Measured: across 536 programs in the repository, the 5 that change outcome are this release's own test programs. No example app changes.</p>

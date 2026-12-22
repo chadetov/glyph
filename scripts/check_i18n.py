@@ -11,6 +11,9 @@ Fails (exit 1) on what is broken:
     expand to generated blocks (numbers may move freely), or any
     <pre> block (code and compiler output stay English, byte for byte)
   - HTML that is not well-formed
+  - a translation behind its English page (its source_hash no longer
+    matches) for more than MAX_LAG (two) releases, or behind at all with
+    --strict; and a page changed by hand while behind
   - a strings.json that is not valid JSON, or a translated string that drops
     or invents a {name} the generator fills in
   - any wording, in any of the site's languages, that says the translation
@@ -23,9 +26,20 @@ Fails (exit 1) on what is broken:
   - a catches.json text, or a UI string with markup, that breaks the same rules
 
 Reports, without failing, what is only out of date or not done yet:
-  - a translation whose source_hash no longer matches its English page (the
-    page itself shows a notice and links to English; an English edit is never
-    blocked on nine translations)
+  - a translation behind its English page whose English changed within the
+    last two releases (the page itself shows a notice and links to English;
+    an English edit is never blocked on nine translations). The structure
+    checks above compare it with an English page it was not translated
+    from, so for such a page they are reported, not failed. Well-formedness,
+    the segments file checks and the wording check still fail.
+
+    When the English changed is the version a build recorded in
+    site/lastmod.json ("behind", see build_site.LastMod) when it first saw
+    the translation behind; a translation the build has not recorded yet
+    fell behind in the current version. Releases are counted over the
+    versions with a page in site/releases/ and the version in Cargo, so
+    a change made while Cargo says 0.1.N may trail through 0.1.N+2 and has
+    to be translated before Cargo says 0.1.N+3.
   - UI strings, sub-nav labels and case texts a locale has not translated yet
     (they show in English)
   - coverage: for each locale, how many of the translatable pages exist, how
@@ -34,8 +48,11 @@ Reports, without failing, what is only out of date or not done yet:
     translations, and its language menu says "not translated yet" meanwhile.
 
     python3 scripts/check_i18n.py                 # check every locale
+    python3 scripts/check_i18n.py --strict        # and fail on any page behind English
     python3 scripts/check_i18n.py --locale es     # one locale, and render its pages in memory
     python3 scripts/check_i18n.py --hash PATH     # the source_hash for an English page
+
+The lag rule is tested by python3 scripts/test_check_i18n_lag.py.
 
 --locale reads only that locale's files and site/i18n/en/, renders the
 English site and that locale's pages in memory, and writes nothing, so a
@@ -58,6 +75,7 @@ from html.parser import HTMLParser  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_site  # noqa: E402
 import site_i18n  # noqa: E402
+import site_versions  # noqa: E402
 
 ROOT = site_i18n.ROOT
 
@@ -278,7 +296,36 @@ def subnav_texts() -> set[str]:
     return out
 
 
-def check(errors: list[str], notes: list[str], locales: list[str] | None = None) -> None:
+# How many releases a translated page may trail its English page by.
+MAX_LAG = 2
+
+
+def release_versions() -> tuple[list[str], str]:
+    """Every version with a release page, plus the version in Cargo, oldest
+    first, and the Cargo version."""
+    current = build_site.workspace_version()
+    released = {p.stem for p in site_versions.RELEASES.glob("*.html")
+                if re.fullmatch(r"\d+\.\d+\.\d+", p.stem)}
+    return sorted(released | {current}, key=site_versions.vkey), current
+
+
+def releases_after(since: str, versions: list[str], current: str) -> int:
+    """The releases after `since`, up to and including `current`."""
+    lo, hi = site_versions.vkey(since), site_versions.vkey(current)
+    return sum(lo < site_versions.vkey(v) <= hi for v in versions)
+
+
+def behind_ledger() -> dict[str, dict]:
+    """{translated url: its "behind" entry} from site/lastmod.json, which
+    the build writes (build_site.LastMod)."""
+    if not build_site.LASTMOD.is_file():
+        return {}
+    stored = json.loads(build_site.LASTMOD.read_text())
+    return {url: e["behind"] for url, e in stored.items() if isinstance(e.get("behind"), dict)}
+
+
+def check(errors: list[str], notes: list[str], locales: list[str] | None = None,
+          strict: bool = False) -> None:
     import i18n_apply
     import i18n_extract as ex
     try:
@@ -288,20 +335,51 @@ def check(errors: list[str], notes: list[str], locales: list[str] | None = None)
         return
 
     stale = []
+    ledger = behind_ledger()
+    versions, current = release_versions()
     for eng, by_loc in sorted(translations.items()):
         efm, ebody = (build_site.parse_front(eng) if eng == build_site.NOT_FOUND
                       else build_site.parse_page(eng))
         for loc, tr in sorted(by_loc.items()):
             where = tr.path.relative_to(ROOT)
-            errors += [f"{where}: {p}" for p in page_problems(ebody, tr.body)]
-            for key in ("next_steps", "prev", "next"):
-                if key in tr.fm and key not in efm:
-                    errors.append(f"{where}: sets {key!r}, which the English page does not have")
-            if tr.stale:
-                stale.append(f"{where} (source_hash {tr.fm['source_hash']}, English is now "
-                             f"{site_i18n.english_hash(eng)})")
+            sk = skeleton(tr.body)
+            if sk.bad or sk.stack:
+                errors.append(f"{where}: not well-formed (bad={sk.bad[:3]} unclosed={sk.stack[-3:]})")
+            against = [p for p in page_problems(ebody, tr.body) if not p.startswith("not well-formed")]
+            against += [f"sets {key!r}, which the English page does not have"
+                        for key in ("next_steps", "prev", "next") if key in tr.fm and key not in efm]
+            if not tr.stale:
+                errors += [f"{where}: {p}" for p in against]
+                continue
+            # The English page has changed since this was translated. The
+            # page renders with a notice linking to English, and it may
+            # trail English by MAX_LAG releases; a structure check against
+            # an English page it was not translated from says nothing about
+            # the translation, so within the window those are notes.
+            entry = ledger.get(build_site.translated_url(eng, loc))
+            if entry and entry.get("from") == tr.fm["source_hash"]:
+                since = entry["since"]
+                if site_i18n.english_hash(tr.path) != entry.get("page"):
+                    errors.append(f"{where}: changed while behind its English page; re-run "
+                                  f"scripts/i18n_extract.py, translate, then scripts/i18n_apply.py")
+            else:
+                since = current  # this tree changed the English; a build records it
+            lag = releases_after(since, versions, current)
+            behind = (f"{where} (English changed in {since}, "
+                      f"{lag} release{'' if lag == 1 else 's'} ago)")
+            if strict:
+                errors.append(f"{behind}: behind its English page (--strict allows no lag)")
+            elif lag > MAX_LAG:
+                errors.append(f"{behind}: behind its English page for more than {MAX_LAG} releases; "
+                              f"translate it (see site/i18n/README.md)")
+            else:
+                stale.append(behind)
+                notes += [f"{where}: {p} (expected while behind)" for p in against]
+                continue
+            errors += [f"{where}: {p}" for p in against]
     if stale:
-        notes.append("translations older than their English page (each shows a notice and links to English):")
+        notes.append(f"translations behind their English page, allowed for {MAX_LAG} releases "
+                     f"(each shows a notice and links to English):")
         notes += [f"  {s}" for s in stale]
 
     en = site_i18n.read_strings("en")["ui"]
@@ -404,13 +482,15 @@ def main() -> int:
     ap.add_argument("--hash", metavar="PATH", help="print the source_hash of an English source page")
     ap.add_argument("--locale", action="append", choices=site_i18n.TRANSLATED,
                     help="check only this locale (repeatable), and render its pages in memory")
+    ap.add_argument("--strict", action="store_true",
+                    help="fail on any translated page behind its English page, however recent")
     args = ap.parse_args()
     if args.hash:
         print(site_i18n.english_hash(pathlib.Path(args.hash).resolve()))
         return 0
     errors: list[str] = []
     notes: list[str] = []
-    check(errors, notes, args.locale)
+    check(errors, notes, args.locale, args.strict)
     rendered = 0
     if args.locale and not errors:
         # Render English and these locales exactly as the build would, in

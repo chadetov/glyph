@@ -1,0 +1,25 @@
+module main
+
+type Rate = { as_of: string, }
+
+type User = { name: string, middle?: string, }
+
+type Mode = "a" | "b"
+
+pub fn accepted(n: Nullable<number>, m: Nullable<number>, u: User, r: Nullable<Rate>, o: Nullable<Mode>) -> string {
+  let a = n ?? 0
+  let b = n ?? m
+  let c = u.middle ?? ""
+  let d = r?.as_of ?? "none"
+  let e = o ?? "a"
+  let f = n ?? m ?? 0
+  return "${a}${b ?? 1}${c}${d}${e}${f}"
+}
+
+pub fn refused(n: Nullable<number>, r: Nullable<Rate>, o: Nullable<Mode>, fallback: string) -> string {
+  let g = n ?? "x"
+  let h = n ?? Some(1)
+  let i = r?.as_of ?? fallback == "x"
+  let j = o ?? "c"
+  return "done"
+}

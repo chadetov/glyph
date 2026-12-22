@@ -1,0 +1,15 @@
+module main
+
+type Rate = { as_of: string, }
+
+fn label(r: Nullable<Rate>, fallback: string) -> string {
+  // show
+  let is_x = r?.as_of ?? fallback == "x"
+  // end show
+  return "${is_x}"
+}
+
+fn main(argv: Array<string>) -> number {
+  print(label({ as_of: "2024", }, "none"))
+  return 0
+}

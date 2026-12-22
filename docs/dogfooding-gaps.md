@@ -17226,6 +17226,12 @@ and is the owner's to confirm.
   gives no type. So the fix is Breaking under full `check` too, not under
   `--no-tsc` only as record 276 said.
 
+  0.1.237 closes the first face under D103. A `??` default must fit the
+  left side's type, so `n ?? "x"`, `n ?? Some(1)`, `n?.count ?? 0.5` on an
+  `int` field and round 3's program are E0204 at the default. The help on
+  round 3's program writes `(r?.as_of ?? fallback) == "x"`. A
+  `Nullable<T>` default is accepted, and the `??` is then a `Nullable<T>`.
+
 - **G435. [FIXED] Spans inside a `${}` start one column early.** In `"n=${b.nik}
   end"`, E0210 underlines `{b.ni`, and its fix reads the field name as `ni`
   and declines. In a second interpolation the drift reaches a byte that

@@ -11,9 +11,9 @@ The cases are also the source for the "mistakes TypeScript lets through" page.
 A case with a `section` is on that page, so the page cannot claim something the
 compiler stopped doing.
 
-There are 56 cases. By pillar, 47 are evidence for verifiability, 4 for
+There are 57 cases. By pillar, 48 are evidence for verifiability, 4 for
 greppability and 5 for abstraction. None is evidence for diff stability, and the
-check prints that zero rather than leaving it off. By kind, 41 are refused, 3
+check prints that zero rather than leaving it off. By kind, 42 are refused, 3
 warned, 10 checked at the boundary and 2 stopped at run time; none is a gap
 Glyph does not catch yet. The check prints these counts on every run.
 

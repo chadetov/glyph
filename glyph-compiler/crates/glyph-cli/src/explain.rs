@@ -551,6 +551,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `Loaded({ users })` where `Loaded` carries an `Array<string>`, in a \
             `match` arm or a JSX `<case>`. Bind the value to one name instead, \
             `Loaded(users)`.\n\n\
+            A `??` default is held to its left side's type (D103). With \
+            `n: Nullable<number>`, `n ?? \"x\"` is this error at `\"x\"`. A \
+            `Nullable<number>` default is accepted and keeps the result \
+            nullable. `??` binds looser than `==`, so `r?.as_of ?? fallback \
+            == \"x\"` gives a `bool` default to a `string`; the help writes \
+            `(r?.as_of ?? fallback) == \"x\"`.\n\n\
             A `Record`'s key must match exactly (D30): `Record<string, int>` and \
             `Record<Tier, int>` do not stand for each other in either direction, \
             and neither do two literal unions with different members, a refined \

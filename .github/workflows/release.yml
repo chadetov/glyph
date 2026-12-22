@@ -97,6 +97,8 @@ env:
   # Debian bookworm, glibc 2.36. Linking against it holds the binaries' glibc
   # floor at 2.34; the hosted Ubuntu images had raised it to 2.39.
   RUST_IMAGE: rust:1.95.0-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082
+  # Node 22 on bookworm, for the Linux smoke tests.
+  NODE_IMAGE: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
   # The oldest system the Linux binaries promise to run on: Debian 12, glibc
   # 2.36. Verify runs them here rather than in the build image, which would
   # pass trivially.
@@ -799,127 +801,93 @@ jobs:
         # a successful compile behind it while a job that claimed to execute it
         # sat unschedulable.
         include:
-          - name: ubuntu-latest
+          - name: linux-x64
+            mac: true
             hosted: ubuntu-latest
-          - name: macos-15-intel
+            platform: linux/amd64
+            node-arch: x64
+          # Nothing executed the published linux-arm64 package before this
+          # entry. It runs natively on the Mac.
+          - name: linux-arm64
+            mac: true
+            hosted: ubuntu-24.04-arm
+            platform: linux/arm64
+            node-arch: arm64
+          - name: darwin-x64
+            mac: true
             hosted: macos-15-intel
-          - name: macos-15
+            node-arch: x64
+          - name: darwin-arm64
             mac: true
             hosted: macos-15
-          - name: windows-latest
+            node-arch: arm64
+          # Windows smoke stays on windows-latest on both routes.
+          - name: win32-x64
             hosted: windows-latest
     steps:
+      # For the smoke script only.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # On the Mac, `architecture: x64` installs x64 node, which runs under
+      # Rosetta and resolves the darwin-x64 package as an Intel Mac would.
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: '!matrix.platform'
         with:
           node-version: "22"
+          architecture: ${{ matrix.node-arch }}
+          package-manager-cache: false
 
       # Install the published package the way a user does and run it. This is
       # the registry round trip: it exercises optionalDependencies resolution,
-      # which nothing else in the pipeline touches.
+      # which nothing else in the pipeline touches. The script is
+      # .github/scripts/smoke.sh, the same on every platform.
       #
       # It does not replace the manual smoke test in the release ceremony, which
       # also covers `glyph init`, `npm install` in a scaffolded project, `glyph
       # run`, and the release's headline feature. This is one of those six.
+      #
+      # Every run gets an empty HOME, npm cache and user config. On the Mac
+      # that keeps the owner's ~/.npm out of it: npm caches a negative
+      # packument, as the retry loop's comments describe, and a cache shared
+      # between releases would carry one over.
       - name: Install from the registry and run it
+        if: '!matrix.platform'
         shell: bash
         env:
           VERSION: ${{ needs.preflight.outputs.version }}
+          EXPECT_ARCH: ${{ matrix.node-arch }}
         run: |
           set -euo pipefail
-          work="$(mktemp -d)"
-          cd "$work"
-          npm init -y >/dev/null
-          # The registry can take a moment to serve a just-published version.
-          # npm SILENTLY SKIPS an optionalDependencies entry it cannot fetch and
-          # still exits 0. Seconds after a publish the platform package may not
-          # be visible yet, so `npm install` "succeeds" having installed only the
-          # launcher, and a retry loop that keys on the exit code never fires.
-          # That is exactly what happened on the 0.1.82 smoke: Windows logged
-          # "added 1 package" and macOS logged "added 2", and the only thing that
-          # noticed was the launcher failing to resolve its binary.
-          #
-          # So the retry keys on the platform package actually being present.
-          # `--prefer-online` is load-bearing, not a nicety. npm caches the
-          # packument including a negative result, so once a runner has been told
-          # 0.1.83 does not exist it keeps believing that from cache and every
-          # retry returns the same ETARGET. That is how the 0.1.83 smoke burned
-          # all ten attempts in 150 seconds while the version was live: two
-          # runners never re-asked. Registry CDNs also serve regionally, so
-          # ubuntu saw the publish while macOS and Windows did not.
-          #
-          # The loop is bounded by wall clock, not by an attempt count. It
-          # used to make ten attempts with a growing back-off (15 s, 30 s, ...
-          # 150 s), which kept the same 825 s budget but spent most of it
-          # asleep: a version that propagated a few seconds after attempt
-          # seven was not seen for another two minutes. Polling every 10 s
-          # finds it within one interval. An attempt count could not express
-          # that budget at a 10 s interval, because 80-odd `npm install`s would
-          # outrun the job's timeout; the deadline can, since it counts the
-          # installs as well as the sleeps. 825 s is the sum of the old
-          # back-off, so the total patience is unchanged.
-          interval=10
-          budget=825
-          deadline=$((SECONDS + budget))
-          installed=""
-          pkg=""
-          attempt=0
-          while :; do
-            attempt=$((attempt + 1))
-            echo "attempt $attempt at $(date -u +%H:%M:%SZ), ${SECONDS}s into the step"
-            # Deliberately not pinned by hash, and it cannot be. This step
-            # exists to fetch the artifact that was just published and prove it
-            # installs and runs; resolving it from a hash recorded beforehand
-            # would test a tree the registry never served. The version is
-            # exact, the registry is the thing under test, and every later
-            # check in this job is an assertion about what came back.
-            npm install "@glyphlang/glyph@$VERSION" --no-audit --no-fund --prefer-online || true
-            if [ -f node_modules/@glyphlang/glyph/bin/resolve.js ]; then
-              pkg="$(node -p "require('./node_modules/@glyphlang/glyph/bin/resolve.js').packageForPlatform(process.platform, process.arch)")"
-              if [ -d "node_modules/$pkg" ]; then
-                installed=yes
-                break
-              fi
-              echo "launcher installed but $pkg is missing (attempt $attempt); the registry may not be serving it yet"
-            else
-              echo "install incomplete (attempt $attempt)"
-            fi
-            # Stop without sleeping when the next attempt could not start
-            # inside the budget. Sleeping after the final failure only delays
-            # the error.
-            if [ $((SECONDS + interval)) -ge "$deadline" ]; then
-              break
-            fi
-            sleep "$interval"
-          done
-          if [ -z "$installed" ]; then
-            echo "::error::@glyphlang/glyph@$VERSION did not install completely within ${budget}s ($attempt attempts)."
-            echo "The launcher resolves its binary from an optional dependency, and npm"
-            echo "skips one it cannot fetch without failing the install."
-            exit 1
-          fi
-          # The mode on the installed platform package, before anything runs
-          # the launcher. Nothing else in the pipeline sees this hop: the
-          # launcher chmods its binary at spawn, so by the time `glyph` runs the
-          # evidence is gone, and `npm/glyph/package.json` has no scripts block
-          # so installing never triggers it. This is the published npm artifact
-          # as it lands on disk.
-          bin="node_modules/$pkg/bin/glyph"
-          if [ "$(node -p process.platform)" != "win32" ]; then
-            if [ ! -x "$bin" ]; then
-              echo "::error::$bin is not executable as published ($(ls -l "$bin"))."
-              exit 1
-            fi
-            echo "published $pkg is executable: $(ls -l "$bin" | awk '{print $1}')"
-          fi
+          export HOME="$RUNNER_TEMP/smoke-home"
+          export npm_config_cache="$RUNNER_TEMP/smoke-npm-cache"
+          export npm_config_userconfig="$RUNNER_TEMP/smoke-npmrc"
+          mkdir -p "$HOME" "$npm_config_cache"
+          : > "$npm_config_userconfig"
+          bash "$GITHUB_WORKSPACE/.github/scripts/smoke.sh"
 
-          got="$(./node_modules/.bin/glyph --version)"
-          echo "reported: $got"
-          got_version="${got##* }"
-          if [ "$got_version" != "$VERSION" ]; then
-            echo "::error::published glyph reports version '$got_version', expected '$VERSION'."
-            exit 1
-          fi
-          echo "published package runs and reports $VERSION."
+      # Linux smoke runs in the pinned node bookworm image for its platform,
+      # amd64 under Rosetta on the Mac, which is also a system at the glibc
+      # floor.
+      - name: Install from the registry and run it in a container
+        if: matrix.platform
+        shell: bash
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          EXPECT_ARCH: ${{ matrix.node-arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          docker run --rm --platform "$PLATFORM" \
+            --label "glyph-release-run=$GITHUB_RUN_ID" \
+            -e VERSION -e EXPECT_ARCH \
+            -e HOME=/tmp/smoke-home \
+            -e npm_config_cache=/tmp/smoke-npm-cache \
+            -e npm_config_userconfig=/tmp/smoke-npmrc \
+            -v "$GITHUB_WORKSPACE/.github/scripts:/scripts:ro" \
+            "$NODE_IMAGE" \
+            bash -c 'mkdir -p "$HOME" "$npm_config_cache" && : > "$npm_config_userconfig" && bash /scripts/smoke.sh'
 
 
   release:

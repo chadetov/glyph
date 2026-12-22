@@ -23590,3 +23590,60 @@ fn an_unread_field_and_an_open_record_keep_their_g647_verdicts() {
     assert_eq!(got.len(), 1, "{got:#?}");
     assert!(got[0].contains("another declaration than `Loose`"), "{got:#?}");
 }
+
+/// G775 (D30 as amended for 0.1.235): a record value where a `Record<K, V>`
+/// map is declared. Through 0.1.234 every row here passed `check --no-tsc`,
+/// and `glyph_assignable` answered `UNDETERMINED` for each. Each row is a
+/// program, whether `check --no-tsc` refuses it, and the words the refusal
+/// must carry. The table covers a literal key (local, a second name of one,
+/// imported), a `string` key and a numeric key, against an object literal,
+/// an inline record type and a declared record, at a `const`, a `let`, a
+/// `return` and an argument, nested and under `Nullable`.
+#[test]
+fn a_record_against_a_record_map_is_decided_by_its_key() {
+    let head = "module main\nimport cur\npub type Currency = \"EUR\" | \"USD\"\npub type Code = Currency\n";
+    let cur = "module cur\npub type Currency = \"EUR\" | \"USD\"\n";
+    let cases: Vec<(&str, &str, Option<&str>, &[&str])> = vec![
+        ("empty", "pub const T: Record<Currency, int> = {}\n", Some("E0204"), &["it lacks `EUR`, `USD`", "(D30)"]),
+        ("missing", "pub const T: Record<Currency, int> = { EUR: 1 }\n", Some("E0204"), &["it lacks `USD`"]),
+        ("extra", "pub const T: Record<Currency, int> = { EUR: 1, USD: 2, GBP: 3 }\n", Some("E0204"), &["`GBP` is not a member"]),
+        ("wrong-value", "pub const T: Record<Currency, int> = { EUR: \"a\", USD: 2 }\n", Some("E0204"), &["the value at `EUR` is not an `int`"]),
+        ("exact", "pub const T: Record<Currency, int> = { EUR: 1, USD: 2 }\n", None, &[]),
+        ("optional-member", "pub fn f(s: { EUR: int, USD?: int }) -> Record<Currency, int> {\n  return s\n}\n", Some("E0204"), &["`USD` may be absent"]),
+        ("nested", "pub const T: Record<Currency, Record<Currency, int>> = { EUR: { EUR: 1, USD: 2 }, USD: { EUR: 1 } }\n", Some("E0204"), &["the value at `USD`", "it lacks `USD`"]),
+        ("nullable", "pub const T: Nullable<Record<Currency, int>> = { EUR: 1 }\n", Some("E0204"), &["it lacks `USD`"]),
+        ("nullable-exact", "pub const T: Nullable<Record<Currency, int>> = { EUR: 1, USD: 2 }\n", None, &[]),
+        ("argument", "fn take(t: Record<Currency, int>) -> int {\n  return 1\n}\npub fn go() -> int {\n  return take({ EUR: 1 })\n}\n", Some("E0211"), &["it lacks `USD`"]),
+        ("declared-short", "type Short = { EUR: int, }\npub fn f(s: Short) -> Record<Currency, int> {\n  return s\n}\n", Some("E0204"), &["found `Short`", "it lacks `USD`"]),
+        ("declared-exact", "type Pair = { EUR: int, USD: int, }\npub fn f(s: Pair) -> Record<Currency, int> {\n  return s\n}\n", None, &[]),
+        ("alias-key", "pub const T: Record<Code, int> = { EUR: 1 }\n", Some("E0204"), &["it lacks `USD`"]),
+        ("imported-key", "pub const T: Record<cur.Currency, int> = { EUR: 1 }\n", Some("E0204"), &["it lacks `USD`"]),
+        ("imported-key-exact", "pub const T: Record<cur.Currency, int> = { EUR: 1, USD: 2 }\n", None, &[]),
+        ("non-fresh-extra", "pub fn go() -> Record<Currency, int> {\n  let r = { EUR: 1, USD: 2, X: 3 }\n  return r\n}\n", Some("E0204"), &["`X` is not a member"]),
+        ("string-empty", "pub const T: Record<string, int> = {}\n", None, &[]),
+        ("string-ok", "pub const T: Record<string, int> = { a: 1 }\n", None, &[]),
+        ("string-wrong", "pub const T: Record<string, int> = { a: \"x\" }\n", Some("E0204"), &["the value at `a` is not an `int`", "keyed by `string`"]),
+        ("int-key", "pub const T: Record<int, string> = {}\n", None, &[]),
+        ("int-key-fields", "pub const T: Record<int, int> = { x: 1 }\n", None, &[]),
+    ];
+    for (dir, body, code, words) in cases {
+        let root = unique_tmp(&format!("g775-{dir}"));
+        let src = root.join("src");
+        write_file(&src, "cur.glyph", cur);
+        let main = format!("{head}{body}");
+        write_file(&src, "main.glyph", &main);
+        let (exit, stderr) = check_no_tsc(&src);
+        let errors: Vec<&str> = stderr.lines().filter(|l| l.contains("] Error:")).collect();
+        match code {
+            None => assert_eq!(exit, 0, "{dir}: accepted:\n{main}\n{stderr}"),
+            Some(code) => {
+                assert_eq!(exit, 1, "{dir}: refused:\n{main}\n{stderr}");
+                assert_eq!(errors.len(), 1, "{dir}: one error:\n{stderr}");
+                assert!(errors[0].contains(&format!("[{code}]")), "{dir}: {code}:\n{stderr}");
+                for w in words {
+                    assert!(errors[0].contains(w), "{dir}: `{w}` in:\n{}", errors[0]);
+                }
+            }
+        }
+    }
+}

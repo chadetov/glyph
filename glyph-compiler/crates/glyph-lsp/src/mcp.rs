@@ -10629,15 +10629,32 @@ fn tool_assignable(args: &Value, server: &mut Server) -> Result<String, String> 
             ),
             None,
         ),
-        glyph_typechecker::Assignability::NoRule => (
-            Verdict::Undetermined,
-            format!(
-                "the checker has no rule comparing a `{from_ty}` value against a \
-                 `{to_ty}` declaration, so a mismatch here is reported by nothing until \
-                 `tsc` reads the emitted TypeScript on a full `glyph build`"
-            ),
-            None,
-        ),
+        glyph_typechecker::Assignability::NoRule => {
+            // G775: a record against a map whose key the checker leaves to
+            // `tsc` says which key kind that is.
+            let head = glyph_typechecker::map_key_left_to_tsc(
+                probe_ast,
+                probe_resolved,
+                db.prelude(),
+                &decls,
+                &from.ty,
+                &to.ty,
+            )
+            .unwrap_or_else(|| {
+                format!(
+                    "the checker has no rule comparing a `{from_ty}` value against a \
+                     `{to_ty}` declaration"
+                )
+            });
+            (
+                Verdict::Undetermined,
+                format!(
+                    "{head}, so a mismatch here is reported by nothing until `tsc` reads \
+                     the emitted TypeScript on a full `glyph build`"
+                ),
+                None,
+            )
+        }
     };
 
     let because = int_article(because);

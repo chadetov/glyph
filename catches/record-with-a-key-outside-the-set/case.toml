@@ -1,0 +1,7 @@
+code = "E0204"
+pillar = "verifiability"
+title = "A key outside the set slips into a map keyed by a union"
+note = "TypeScript refuses the extra key only on a fresh object literal. Glyph refuses it on any record value, because the map's own check refuses the key and its key list would hand it out as a member (D30)."
+kind = "refused"
+ts_output = "JPY undefined"
+fullconfig = "none"

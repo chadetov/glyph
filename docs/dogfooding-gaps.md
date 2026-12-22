@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-648 entries, 451 are fixed, 12 are partly fixed, 19 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+648 entries, 452 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20073,7 +20073,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.234 and 0.1.235 (the dev build): `std/decimal`
   offers no half-even rounding.*
 
-- **G781. `is` on a second name whose chain leaves its module through a
+- **G781. [FIXED] `is` on a second name whose chain leaves its module through a
   second import is E0300, while a field of the same type is checked.**
   `cur` declares `import cur2 { Currency }` and `pub type Code = Currency`.
   Then `import cur { Code }` with `is Code` is E0300, while a record field
@@ -20085,6 +20085,13 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.234 and 0.1.235 (the dev build): E0300 for `is
   Code`.*
+
+  Fixed in 0.1.236. The walk follows the sibling's import to the module it
+  imports from, as many modules on as the chain runs, under one cycle guard.
+  `is Code` gives `true false` on `"EUR"` and `"GBP"` through two modules and
+  through three, and agrees with `Array<Code>`, `Record<string, Code>` and a
+  `Code` field. Two modules whose aliases name each other stay E0300 and the
+  walk ends. `is cur.Code` through a namespace import stays E0300 (G356).
 
 - **G782. A generated file records the absolute path of its source.**
   `glyph gen dts @electric-sql/pglite` writes the resolved absolute path of

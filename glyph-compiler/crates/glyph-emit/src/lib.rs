@@ -6236,21 +6236,8 @@ impl<'a> Emitter<'a> {
         if !seen.insert(name.to_string()) {
             return false;
         }
-        let is_leaf = |leaf: &TypeExpr, origin: Origin| -> Option<bool> {
-            match leaf {
-                TypeExpr::StringLiteralUnion { .. } => Some(true),
-                TypeExpr::Path { segments, .. } if segments.len() == 1 => {
-                    match self.type_shape(leaf, origin) {
-                        TypeShape::Int | TypeShape::Typeof(_) => Some(true),
-                        // Another name: the caller decides whether to follow it.
-                        _ => None,
-                    }
-                }
-                _ => Some(false),
-            }
-        };
         if let Some(leaf) = self.alias_leaf(name) {
-            return match is_leaf(&leaf, Origin::Local) {
+            return match self.is_leaf_answer(&leaf, Origin::Local) {
                 Some(answer) => answer,
                 None => {
                     let TypeExpr::Path { segments, .. } = &leaf else { return false };
@@ -6262,10 +6249,53 @@ impl<'a> Emitter<'a> {
         let Some(module) = self.import_module_path(name) else {
             return false;
         };
-        let Some((_, leaf)) = self.resolve_imported_alias_leaf(&module, name) else {
+        self.sibling_name_ends_at_is_leaf(&module, name, seen)
+    }
+
+    /// Whether `leaf`, the body a chain of second names reached, is a leaf an
+    /// `is` arm checks (`Some(true)`), is not (`Some(false)`), or is another
+    /// bare name the caller decides whether to follow (`None`).
+    fn is_leaf_answer(&self, leaf: &TypeExpr, origin: Origin) -> Option<bool> {
+        match leaf {
+            TypeExpr::StringLiteralUnion { .. } => Some(true),
+            TypeExpr::Path { segments, .. } if segments.len() == 1 => match self.type_shape(leaf, origin) {
+                TypeShape::Int | TypeShape::Typeof(_) => Some(true),
+                _ => None,
+            },
+            _ => Some(false),
+        }
+    }
+
+    /// [`Self::second_name_ends_at_is_leaf`] for the name `name` read in the
+    /// project module `module`'s scope: its alias chain inside that module,
+    /// then, where the chain reaches a name the module imports by name from
+    /// another project module, that module's declaration of it, as many
+    /// modules on as the chain runs (G781). The `seen` set is shared with the
+    /// caller, keyed `module::name`, so two modules whose aliases name each
+    /// other end the walk instead of spinning on it.
+    fn sibling_name_ends_at_is_leaf(&self, module: &str, name: &str, seen: &mut HashSet<String>) -> bool {
+        if !seen.insert(format!("{module}::{name}")) {
             return false;
-        };
-        is_leaf(&leaf, Origin::Sibling(&module)).unwrap_or(false)
+        }
+        if self.ctx.plain_descriptors.contains(&(module.to_string(), name.to_string())) {
+            return false;
+        }
+        if let Some((_, leaf)) = self.resolve_imported_alias_leaf(module, name) {
+            return match self.is_leaf_answer(&leaf, Origin::Sibling(module)) {
+                Some(answer) => answer,
+                None => {
+                    let TypeExpr::Path { segments, .. } = &leaf else { return false };
+                    let next = segments[0].as_ref().to_string();
+                    next != name && self.sibling_name_ends_at_is_leaf(module, &next, seen)
+                }
+            };
+        }
+        match self.sibling_import(module, name) {
+            Some(SiblingImport { module: home, original: Some(original) }) => {
+                self.sibling_name_ends_at_is_leaf(&home, &original, seen)
+            }
+            _ => false,
+        }
     }
 
     /// The check for an `is Record<K, V>` or `is Array<X>` pattern against

@@ -20169,6 +20169,13 @@ const G774_VALUES: [&str; 6] = ["3", "3.5", "\"EUR\"", "\"GBP\"", "null", "true"
 /// line printed is the four verdicts. Every form must agree with the others
 /// and with `expected`, the verdict per value.
 fn g774_agreement(dir: &str, sibling: Option<&str>, decls: &str, t: &str, expected: [bool; 6]) {
+    let siblings: Vec<(&str, &str)> = sibling.map(|cur| ("cur.glyph", cur)).into_iter().collect();
+    g774_agreement_in(dir, &siblings, decls, t, expected);
+}
+
+/// [`g774_agreement`] with any number of sibling modules, as
+/// `(file name, source)` pairs.
+fn g774_agreement_in(dir: &str, siblings: &[(&str, &str)], decls: &str, t: &str, expected: [bool; 6]) {
     let lit = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
     let body: String = G774_VALUES
         .iter()
@@ -20191,8 +20198,8 @@ fn g774_agreement(dir: &str, sibling: Option<&str>, decls: &str, t: &str, expect
     );
     let root = unique_tmp(&format!("g774-agree-{dir}"));
     let src = root.join("src");
-    if let Some(cur) = sibling {
-        write_file(&src, "cur.glyph", cur);
+    for (file, source) in siblings {
+        write_file(&src, file, source);
     }
     write_file(&src, "main.glyph", &main);
     let lines = run_main_lines(&src);
@@ -20225,6 +20232,45 @@ fn is_on_a_second_name_agrees_with_every_other_place_it_is_checked() {
     let cur = "module cur\npub type Currency = \"EUR\" | \"USD\"\npub type Code = Currency\n";
     g774_agreement("imported-currency", Some(cur), "import cur { Currency }\n", "Currency", currency);
     g774_agreement("imported-second-name", Some(cur), "import cur { Code }\n", "Code", currency);
+}
+
+/// G781: a second name whose chain leaves its module through an import of
+/// another project module runs the check its leaf gets, as a field of the
+/// same type does. `cur` imports `Currency` from `cur2` and exports `Code`
+/// for it; `is Code` agrees with `Array<Code>`, `Record<string, Code>` and
+/// a `Code` field, through two modules and through three, for a union and
+/// for `int`. Through 0.1.235 each bare `is` was E0300.
+#[test]
+fn is_on_a_second_name_through_a_re_export_agrees_with_every_other_place() {
+    let currency = [false, false, true, false, false, false];
+    let cur2 = "module cur2\npub type Currency = \"EUR\" | \"USD\"\npub type Whole = int\n";
+    let cur = "module cur\nimport cur2 { Currency, Whole }\npub type Code = Currency\npub type Seed = Whole\n";
+    let two = [("cur2.glyph", cur2), ("cur.glyph", cur)];
+    g774_agreement_in("re-export", &two, "import cur { Code }\n", "Code", currency);
+    g774_agreement_in("re-export-int", &two, "import cur { Seed }\n", "Seed", [true, false, false, false, false, false]);
+    let cur3 = "module cur3\nimport cur2 { Currency }\npub type Mid = Currency\n";
+    let cur_three = "module cur\nimport cur3 { Mid }\npub type Code = Mid\n";
+    let three = [("cur2.glyph", cur2), ("cur3.glyph", cur3), ("cur.glyph", cur_three)];
+    g774_agreement_in("re-export-three-hops", &three, "import cur { Code }\n", "Code", currency);
+}
+
+/// G781's walk ends on a cycle: two modules whose aliases name each other
+/// declare the type nowhere, and `is` on it stays E0300 rather than
+/// spinning, as it was through 0.1.235.
+#[test]
+fn is_on_mutually_aliased_imports_terminates_and_stays_refused() {
+    let root = unique_tmp("g781-cycle");
+    let src = root.join("src");
+    write_file(&src, "a.glyph", "module a\nimport b { BB }\npub type AA = BB\n");
+    write_file(&src, "b.glyph", "module b\nimport a { AA }\npub type BB = AA\n");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\nimport a { AA }\npub fn f(v: unknown) -> bool {\n  return match v {\n    is AA => true,\n    else => false,\n  }\n}\n",
+    );
+    let (code, stderr) = check_no_tsc(&src);
+    assert_eq!(code, 1, "refused:\n{stderr}");
+    assert!(stderr.contains("[E0300]"), "E0300:\n{stderr}");
 }
 
 /// G774: an `is` arm on a declared string-literal union narrows the name

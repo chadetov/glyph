@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-648 entries, 452 are fixed, 12 are partly fixed, 19 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+652 entries, 453 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+168 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -509,6 +509,11 @@ class is that "verified through `glyph build`" is not the same as verified.
   (it has no template-literal mode; that mode is the v1.1 fix). *The error now
   explains the cause and names the workaround (hoist the interpolation into a
   `let`) rather than reporting a bare "expected `}`".*
+
+  An `@example` row has no room for that `let`. `@example greet("a") ==
+  "${"hi"} a"` is "malformed @example" under `check`, which also reports
+  "1 of 0 example(s) failed". Found by round 2 of the ledger application,
+  reproduced against 0.1.235 (the published package).
 
 ## What to fix first (recommended)
 
@@ -20142,6 +20147,48 @@ and is the owner's to confirm.
   *Reproduced against 0.1.235 (the dev build): `UNDETERMINED` with "no
   rule comparing" for `@open` `OP` against `Record<Currency, int>`, and
   "found `record`" on `= {}`.*
+
+- **G786. A top-level object pattern whose fields only bind names is
+  E0300.** It says "not implemented yet", although D44 specifies it. One
+  field with a literal, variant, nested or array sub-pattern sends the
+  `match` to the pattern chain, and it lowers. With `type P = { x: int, y:
+  int, }`, `match p { { x: x, y: y, } => x + y, }` is E0300, while `match p
+  { { x: 0, y: y, } => y, else => 0, }` builds and runs. Found by round 2
+  of the ledger application, ruled by records 274 and 274a.
+
+  *Reproduced against 0.1.235 (the published package): E0300 at the
+  pattern in both modes.*
+
+- **G787. `std/array` has no `all`.** A program writes
+  `!array.any(xs, fn(x) { !p(x) })` for "every element passes". The design
+  is `array.all<T>(xs, predicate) -> bool`, true on `[]`, stopping at the
+  first false, named to pair with `any`. Found by round 1 of the ledger
+  application (as `every`), ruled by record 274.
+
+  *Reproduced against 0.1.235 (the published package): `std/array`
+  exports no `all`.*
+
+- **G788. [FIXED] AGENTS.md and llms.txt left `std/nullable` and
+  `std/regex` undocumented.** They said both were "not detailed here".
+  Agents then wrote `nullable.from_option(None)` for the empty value,
+  `nullable.to_option(x) == Some(…)` to compare, and `string.trim(ch) ==
+  ""` to find whitespace. `nullable.none()`, `==` against `nullable.of(v)`
+  and `regex.matches("\\s", s)` all work on 0.1.235. Found by round 2 of
+  the ledger application, ruled by record 274.
+
+  Fixed in 0.1.236. AGENTS.md, llms.txt and web/llms.txt carry a `std/nullable`
+  block (the five functions, and comparing with `==`) and a `std/regex`
+  block (the seven functions).
+
+- **G789. The npm launcher does not detect a glibc below the binary's
+  floor.** `npm/glyph/bin/resolve.js` detects musl, but on a glibc older
+  than the one the Linux binary needs it starts the binary anyway, and the
+  user sees the loader's raw "version `GLIBC_x' not found". It should say
+  which glibc the binary needs and which one it found. Filed by record 274
+  from record 273's pipeline review.
+
+  *Read against 0.1.235's `resolve.js`: the musl check is the only libc
+  check.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

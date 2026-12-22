@@ -2808,6 +2808,9 @@ RECORD_MAP_ROWS = [
     ("{ a: int }", "Record<string, int>", "COMPATIBLE"),
     ("{ a: string }", "Record<string, int>", "WILL_FAIL"),
     ("{ x: int }", "Record<int, int>", "UNDETERMINED"),
+    ("main::OP", "Record<Currency, int>", "UNDETERMINED"),
+    ("{ a: int, b?: int }", "Record<string, int>", "UNDETERMINED"),
+    ("{ a: number }", "Record<string, int>", "COMPATIBLE"),
 ]
 
 

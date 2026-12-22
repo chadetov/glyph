@@ -727,8 +727,8 @@ single-line one that interpolates in the `"""` spelling.
 ## The standard library
 
 Two ways to read a module's real signatures when it is not written out below
-(`std/regex`, `std/intl`, `std/nullable` and `std/schema` are shipped and
-importable but not detailed here). Import a name it does not export and read
+(`std/intl` and `std/schema` are shipped and importable but not detailed
+here). Import a name it does not export and read
 the error, which lists the ones it does:
 
 ```
@@ -772,6 +772,40 @@ result.map_err(f)           // method: transform the Err value
 
 ```
 type Option<T>              // constructors: Some(value), None
+```
+
+### std/nullable
+
+`Nullable<T>` is TypeScript's `T | null` (D45), the shape a wire field takes
+when the sender writes `null`. There is no `null` literal: write the empty value
+as `nullable.none()` and a present one as `nullable.of(v)`. Compare a `Nullable`
+with `==` or `!=` against a value or against either of those
+(`n == nullable.none()`, `status == nullable.of("chargeback")`). Give it a
+default with `??`. To `match` on it, turn it into an `Option` first.
+
+```
+nullable.to_option<T>(n: Nullable<T>) -> Option<T>    // null becomes None
+nullable.from_option<T>(o: Option<T>) -> Nullable<T>  // None becomes null
+nullable.none<T>() -> Nullable<T>                     // the empty value
+nullable.of<T>(value: T) -> Nullable<T>               // a present value
+nullable.is_null<T>(n: Nullable<T>) -> bool
+```
+
+### std/regex
+
+A pattern is a string compiled to a JavaScript `RegExp` on each call, so
+character classes, anchors and groups work as they do there
+(`regex.matches("\\s", s)` tests for whitespace). Write a pattern with many
+backslashes as a raw `"""..."""` string.
+
+```
+regex.matches(pattern: string, text: string) -> bool
+regex.find_first(pattern: string, text: string) -> string        // "" when nothing matches
+regex.find_all(pattern: string, text: string) -> Array<string>   // every match
+regex.captures(pattern: string, text: string) -> Array<string>   // groups of the first match, from group 1
+regex.captures_all(pattern: string, text: string) -> Array<Array<string>>
+regex.replace_all(pattern: string, text: string, replacement: string) -> string
+regex.split(pattern: string, text: string) -> Array<string>
 ```
 
 ### std/array

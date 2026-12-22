@@ -328,7 +328,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // std/fetch (D96) added its 14 exports with the rows std/http's client
         // names already had: fetch_of modeled, eight partial, five types.
         // std/schema's type-only `Issue` (G644) adds one unmodeled row.
-        (155, 58, 154),
+        // `option.from_optional` (G393a) adds one with its signature
+        // withheld: its parameter is a read no Glyph type spells (D102).
+        (155, 58, 155),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

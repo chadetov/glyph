@@ -3021,6 +3021,38 @@ def case_every_method_is_listed_excluded_or_counted() -> tuple[bool, str]:
     return True, f"{searched} searched + {len(named)} excluded or counted = the table's {table}, each once, each `receiver#name`"
 
 
+def case_from_optional_publishes_no_signature_and_is_not_searched() -> tuple[bool, str]:
+    """`option.from_optional` has no published signature, says why, and is
+    counted as not searched (G393a, D102).
+
+    Its parameter is a read that may be absent, which no Glyph type spells.
+    `fn<T>(T) -> Option<T>` would claim it takes any `T`, and the checker
+    refuses most of them (E0267). So `glyph llms --json` publishes
+    `signature` null with a `signature_absent` naming D102, and a signature
+    search names it under the stdlib functions it did not compare.
+    """
+    out = subprocess.run([str(BIN), "llms", "--json"], capture_output=True, text=True)
+    doc = json.loads(out.stdout)
+    rows = [e for m in doc["stdlib"]["modules"] if m["path"] == "std/option" for e in m["exports"]]
+    row = next((e for e in rows if e["name"] == "from_optional"), None)
+    if row is None:
+        return False, "std/option publishes no from_optional row"
+    if row.get("signature") is not None:
+        return False, f"from_optional publishes a signature: {row['signature']}"
+    absent = row.get("signature_absent") or ""
+    if "D102" not in absent or "may be absent" not in absent:
+        return False, f"the absent reason does not name the read: {absent[:200]}"
+    a = signatures(CORPUS / METHODS, "fn(string) -> Option<string>", path="src/main.glyph")
+    if "error" in a:
+        return False, f"signatures refused: {a['error'][:160]}"
+    if any(m.get("entity") == "std/option::from_optional" for m in a.get("matches") or []):
+        return False, "from_optional is a signature match"
+    unsigned = next((c for c in a.get("not_searched") or [] if c.get("class") == "stdlib functions with no signature"), None)
+    if not unsigned or "std/option::from_optional" not in (unsigned.get("names") or []):
+        return False, "from_optional is not named under the stdlib functions with no signature"
+    return True, "signature null with a D102 reason, never matched, named as not searched"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3081,6 +3113,7 @@ HARD = [
     ("a record against a literal-keyed map, both ways", case_record_against_literal_map_both_ways),
     ("assignable and check agree on the map table", case_record_map_assignable_agrees_with_check),
     ("a map key left to tsc says why", case_left_to_tsc_map_key_names_why),
+    ("from_optional has no signature and says why", case_from_optional_publishes_no_signature_and_is_not_searched),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

@@ -461,16 +461,15 @@ fn stdlib() -> Stdlib {
                 }
                 None => {
                     unmodeled += 1;
-                    (
-                        None,
-                        Some(format!(
+                    let why = match glyph_typechecker::stdlib::stdlib_signature_withheld(path, &name) {
+                        Some(why) => why.to_string(),
+                        None => format!(
                             "the checker models no signature for `{path}::{name}`: the runtime \
                              ships TypeScript no Glyph pass reads, so a use of it is typed \
                              `unknown` here and checked by `tsc` alone"
-                        )),
-                        None,
-                        None,
-                    )
+                        ),
+                    };
+                    (None, Some(why), None, None)
                 }
             };
             let kind = match is_stdlib_type_only(path, &name) {

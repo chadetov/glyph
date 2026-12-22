@@ -4441,6 +4441,14 @@ impl Assigner<'_> {
                 if deferred.iter().any(|d| *d) {
                     self.walk_contextual_args(callee, type_args, args, &deferred, result.as_ref());
                 }
+                // `option.from_optional` takes a read that may be absent, which
+                // no Glyph type spells (D102), so it is typed here rather than
+                // from a signature row (G393a).
+                if matches!(self.stdlib_callee(callee), Some((k, f)) if k == "std/option" && f == "from_optional") {
+                    let ty = self.from_optional_call(args, *span);
+                    self.tm.insert(*span, ty);
+                    return;
+                }
                 // A built-in method's callback slot, for every lambda passed
                 // to one, annotated or not, so the E0238 help reads the slot
                 // the parameters were typed from (D55).
@@ -5238,6 +5246,46 @@ impl Assigner<'_> {
             span,
         });
         true
+    }
+
+    /// The type of `option.from_optional(arg)` (G393a, D102). The argument
+    /// must be a read that may be absent: an open chain, which this call
+    /// handles. Its type is `Option<T>`, `T` the read's type. A value that is
+    /// always present, and a read that holds an `Option` or a `Result`, are
+    /// E0267, and the call is typed as if the help were followed, so the
+    /// mistake is reported once.
+    fn from_optional_call(&mut self, args: &[Expr], span: Span) -> Ty {
+        let [arg] = args else {
+            self.errors.push(TypeError::ArgumentCountMismatch {
+                expected: 1,
+                found: args.len(),
+                takes: None,
+                span,
+            });
+            return Ty::Unknown;
+        };
+        let absent = self.null_chains.handle(arg.span());
+        let read = self.tm.get(arg.span()).clone();
+        let read = if absent { self.nullable_inner(&read).unwrap_or(read) } else { read };
+        let written = crate::pending::expr_source(arg);
+        if !absent {
+            self.errors.push(TypeError::FromOptionalArgument {
+                arg: written,
+                container: None,
+                span: arg.span(),
+            });
+        } else if let Some(tagged) = self.tagged_left(&read) {
+            self.errors.push(TypeError::FromOptionalArgument {
+                arg: written,
+                container: Some(tagged.shown.clone()),
+                span: arg.span(),
+            });
+            return read;
+        }
+        if read.is_unknown() {
+            return Ty::Unknown;
+        }
+        crate::stdlib::option_ty(self.lowerer.prelude, read).unwrap_or(Ty::Unknown)
     }
 
     /// E0235 for every optional chain over a `Nullable` the walk opened and

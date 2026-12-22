@@ -447,10 +447,14 @@ struct Backend {
     root: Arc<Mutex<Option<PathBuf>>>,
     /// Publishes diagnostics, now or after typing pauses.
     publisher: Publisher,
+    /// Set by `shutdown`. `run_stdio` reads it when the connection ends, to
+    /// pick the exit code the specification gives (0 after a `shutdown`,
+    /// 1 without one).
+    shut_down: Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl Backend {
-    fn new(client: Client) -> Self {
+    fn new(client: Client, shut_down: Arc<std::sync::atomic::AtomicBool>) -> Self {
         let ws = Arc::new(Mutex::new(Workspace::new()));
         let root = Arc::new(Mutex::new(None));
         let publisher = Publisher {
@@ -467,6 +471,7 @@ impl Backend {
             ws,
             root,
             publisher,
+            shut_down,
         }
     }
 
@@ -1205,6 +1210,7 @@ impl LanguageServer for Backend {
     }
 
     async fn shutdown(&self) -> Result<()> {
+        self.shut_down.store(true, std::sync::atomic::Ordering::SeqCst);
         Ok(())
     }
 }
@@ -2174,21 +2180,69 @@ fn text_edit(index: &LineIndex, text: &str, start: u32, end: u32, new_text: &str
 }
 
 /// Run the language server over stdio (the transport an editor extension
-/// spawns: `glyph lsp`). Blocks until the client closes the connection.
+/// spawns: `glyph lsp`) and end the process when the connection ends.
+///
+/// The connection ends at the `exit` notification or when the client closes
+/// stdin. The process exits then, with code 0 if `shutdown` came first and 1
+/// otherwise, as the specification says (G795). tower-lsp's server keeps
+/// reading after `exit` and returns only at the next message or at the end of
+/// stdin, so `ExitWatch` reports the `exit` itself. The process exits without
+/// dropping the runtime: `tokio::io::stdin()` reads on a blocking thread, and
+/// dropping the runtime would wait for that read.
 pub fn run_stdio() {
+    let shut_down = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .expect("tokio runtime");
-    runtime.block_on(async {
+    let flag = Arc::clone(&shut_down);
+    runtime.block_on(async move {
         let stdin = tokio::io::stdin();
         let stdout = tokio::io::stdout();
-        let (service, socket) = LspService::build(Backend::new)
+        let (service, socket) = LspService::build(move |client| Backend::new(client, flag))
             .custom_method("glyph/canonicalView", Backend::canonical_view_request)
             .custom_method("glyph/applyEdit", Backend::apply_edit_request)
             .finish();
-        Server::new(stdin, stdout, socket).serve(service).await;
+        let (exited, on_exit) = tokio::sync::oneshot::channel();
+        let service = ExitWatch { inner: service, exited: Some(exited) };
+        tokio::select! {
+            _ = Server::new(stdin, stdout, socket).serve(service) => {}
+            _ = on_exit => {}
+        }
     });
+    let shut_down = shut_down.load(std::sync::atomic::Ordering::SeqCst);
+    std::process::exit(if shut_down { 0 } else { 1 });
+}
+
+/// The language service, with a signal sent when the `exit` notification
+/// has been handed to it.
+struct ExitWatch<S> {
+    inner: S,
+    exited: Option<tokio::sync::oneshot::Sender<()>>,
+}
+
+impl<S> tower_service::Service<tower_lsp::jsonrpc::Request> for ExitWatch<S>
+where
+    S: tower_service::Service<tower_lsp::jsonrpc::Request>,
+{
+    type Response = S::Response;
+    type Error = S::Error;
+    type Future = S::Future;
+
+    fn poll_ready(&mut self, cx: &mut std::task::Context<'_>) -> std::task::Poll<std::result::Result<(), S::Error>> {
+        self.inner.poll_ready(cx)
+    }
+
+    fn call(&mut self, request: tower_lsp::jsonrpc::Request) -> S::Future {
+        let exit = request.method() == "exit";
+        let answer = self.inner.call(request);
+        if exit {
+            if let Some(exited) = self.exited.take() {
+                let _ = exited.send(());
+            }
+        }
+        answer
+    }
 }
 
 #[cfg(test)]

@@ -9,6 +9,9 @@ repository.workspace = true
 
 [dependencies]
 tower-lsp.workspace = true
+# The `Service` trait tower-lsp's server takes, so `run_stdio` can see the
+# `exit` notification pass (G795). tower-lsp already depends on it.
+tower-service = "0.3"
 tokio.workspace = true
 glyph-lexer.workspace = true
 glyph-ast.workspace = true

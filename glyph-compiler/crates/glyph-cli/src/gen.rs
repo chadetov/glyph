@@ -5,8 +5,9 @@
 //! schema, we **generate** a first-class Glyph type for it. Every generated
 //! `type X = { ... }` is greppable, lives in one place, and — because it is an
 //! ordinary Glyph record — carries a D8 runtime descriptor, so a request or
-//! response body validates through `X.parse(...)` for free. An `extern_ts`
-//! anchor and an `unknown` declaration carry none, and the file header says so. That is the whole
+//! response body validates through `X.parse(...)` for free. A record or
+//! tagged union validates that way when each of its fields has a runtime
+//! check; an `extern_ts` declaration has none, and the file header says so. That is the whole
 //! answer to "every API needs a hand-written DTO."
 //!
 //! ## Scope (MVP, the wire-correct 80%)
@@ -1038,9 +1039,9 @@ impl Generator {
             out.push('\n');
         }
         out.push_str(&format!(
-            "// Generated from {source_label}. Each record and tagged union below has a\n\
-             // runtime descriptor, so a value validates through `T.parse(value)`.\n\
-             // Other declarations have none. Regenerate with `{regen_cmd}`.\n\n",
+            "// Generated from {source_label}. A record or tagged union below validates\n\
+             // through `T.parse(value)` when each of its fields has a runtime check.\n\
+             // An `extern_ts` declaration has none. Regenerate with `{regen_cmd}`.\n\n",
         ));
         out.push_str(&types_buf);
         if !trailer.is_empty() {
@@ -2883,7 +2884,10 @@ mod tests {
                 let text = std::fs::read_to_string(&report.out_file).unwrap();
                 // The header claims a descriptor only for what has one.
                 assert!(!text.contains("Every type below"), "got:\n{text}");
-                assert!(text.contains("Each record and tagged union below has a"), "got:\n{text}");
+                assert!(
+                    text.contains("A record or tagged union below validates\n// through `T.parse(value)` when each of its fields has a runtime check."),
+                    "got:\n{text}"
+                );
                 // A class anchors to the package that declares it.
                 assert!(text.contains("type Lexer = extern_ts(\"import('marky').Lexer\")"), "got:\n{text}");
                 assert!(text.contains("type Box<T> = extern_ts(\"import('marky').Box<T>\")"), "got:\n{text}");

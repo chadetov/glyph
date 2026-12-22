@@ -1,0 +1,9 @@
+module other
+
+pub type Choice = { n: int, }
+
+pub type Pick =
+  | A
+  | B({ n: int, })
+
+pub type Box<T> = { v: T, }

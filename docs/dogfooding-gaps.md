@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-658 entries, 458 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+659 entries, 459 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 170 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -2349,7 +2349,9 @@ salsa-memoized. Nobody had written the second query.
   produce the same type. It deliberately carries no `SymbolRef`: a foreign
   module's ids index an unrelated symbol in the consumer's table. Lowering emits
   it without consulting any query, which is why `type Node = { next: Option<Node>
-  }` and a two-module type cycle both terminate with no cycle guard. Resolution
+  }` and a two-module type cycle both terminate with no cycle guard. (Lowering
+  terminates through a cycle; the identity back in the declaring module is
+  G796's, fixed in 0.1.237.) Resolution
   happens in one place, `record_fields_of`, through a single general
   `DeclTyResolver::imported_type_decl(module_path, type_name)` with a `None`
   default; `SalsaDeclTy` answers it from a new tracked `exported_type(db, file,
@@ -20366,6 +20368,25 @@ and is the owner's to confirm.
   service and ends the process at once, with code 0 after `shutdown` and 1
   without it. A test spawns `glyph lsp`, keeps stdin open and checks both
   codes within 2 s.
+
+- **G796. [FIXED] A type loses its identity through an import cycle.** `a`
+  declares `pub type Choice = { n: int }` and imports `b`, and `b` imports
+  `a { Choice }` and declares `start(c: Choice)`. Then `b.start(c)` in `a`,
+  with `c: Choice`, is E0211 "expected `Choice`, found `Choice`", and `query
+  assignable` asked in `b` answers `COMPATIBLE`. The same holds for a tagged
+  union, a `main` declarer, a typed local and a record field. `tsc` accepts
+  it. Found by round 5 of the ledger application. Stopping.
+
+  *Reproduced against 0.1.236 (the published package): E0211 at `a:9:18`
+  under both modes; `query assignable --path src/b.glyph --from a::Choice
+  --to Choice` is `COMPATIBLE`.*
+
+  Fixed in 0.1.237 (record 277a). A sibling's type that names the checking
+  module's own declaration, read back through a cycle, is canonicalized to
+  that module's own name, through generic arguments, arrays, records and
+  functions. The relation's two mixed arms compare declaration identities
+  and refuse only when they differ. A same-shape declaration of another
+  module is still refused (D49). The repro builds, and `run` prints `1`.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

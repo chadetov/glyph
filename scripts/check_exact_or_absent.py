@@ -3181,6 +3181,41 @@ def case_e0235_check_agent_and_fix_agree() -> tuple[bool, str]:
     return True, f"{len(every)} E0235: one repair, named by --agent and written by fix; two declined where `option` is taken; the rest have neither"
 
 
+
+TYPE_CYCLE = pathlib.Path("type-cycle")
+
+
+def case_one_declaration_has_one_identity() -> tuple[bool, str]:
+    """One declaration has one identity, read back through an import cycle
+    or not (G796, D49).
+
+    `a` declares `Choice`, `Pick` and `Box<T>`; `b` imports them back from
+    `a` and takes them. In `a`, `check` accepts `a`'s own values at `b`'s
+    parameters, `let`, field and `return`, and refuses the same-shape
+    declarations of `other`. `glyph_assignable` asked from `b` gives the same
+    verdicts, and `glyph_signatures` asked from `a` puts `b`'s function in
+    EXACT for `a`'s own type and never for `other`'s.
+    """
+    # `error_sites` keeps one entry per line and code: the three refusals of
+    # `other`'s declarations share line 21.
+    sites = error_sites(CORPUS / TYPE_CYCLE)
+    if sites != {("a.glyph", 20, "E0211")}:
+        return False, f"check errors {sorted(sites)}, expected E0211 on line 21 only"
+    for frm, to, verdict in [("a::Choice", "Choice", "COMPATIBLE"), ("a::Pick", "Pick", "COMPATIBLE"),
+                             ("other::Choice", "Choice", "WILL_FAIL"), ("other::Pick", "Pick", "WILL_FAIL")]:
+        a = call(CORPUS / TYPE_CYCLE, "glyph_assignable", {"path": "src/b.glyph", "from": frm, "to": to})
+        if not isinstance(a, dict) or a.get("verdict") != verdict:
+            got = a.get("verdict") if isinstance(a, dict) else a
+            return False, f"assignable {frm} -> {to} in b is {got}, expected {verdict}"
+    for query, entity, exact in [("fn(Choice) -> int", "b::take", True), ("fn(Pick) -> int", "b::pick", True),
+                                 ("fn(Box<int>) -> int", "b::open", True), ("fn(other.Choice) -> int", "b::take", False)]:
+        ans = signatures(CORPUS / TYPE_CYCLE, query, path="src/a.glyph")
+        tiers = {m.get("entity"): m.get("tier") for m in ans.get("matches") or []}
+        if (tiers.get(entity) == "EXACT") != exact:
+            return False, f"signatures `{query}` in a: {entity} is {tiers.get(entity)}"
+    return True, "check, assignable and signatures agree: a's own types pass back through the cycle, other's are refused"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3245,6 +3280,7 @@ HARD = [
     ("a read that may be absent never hovers bare", case_a_read_that_may_be_absent_never_hovers_bare),
     ("check, --agent and fix agree on E0235", case_e0235_check_agent_and_fix_agree),
     ("a literal-keyed map read hovers as its value", case_a_literal_key_read_hovers_as_its_value),
+    ("one declaration has one identity", case_one_declaration_has_one_identity),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

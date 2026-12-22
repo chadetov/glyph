@@ -1,0 +1,21 @@
+module b
+
+import a { Choice, Pick, Box }
+
+pub type Wrap = { c: Choice, }
+
+pub fn take(c: Choice) -> int {
+  return c.n
+}
+
+pub fn pick(p: Pick) -> int {
+  return 0
+}
+
+pub fn open(x: Box<int>) -> int {
+  return x.v
+}
+
+pub fn make() -> Choice {
+  return { n: 1, }
+}

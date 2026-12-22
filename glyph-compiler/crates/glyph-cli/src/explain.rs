@@ -1252,9 +1252,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             A chain that escapes. `n?.name`, and any chain it starts \
             (`n?.inner.name`), is the field's value or JavaScript's `undefined` \
             when `n` is null. Glyph has no type for `undefined`, so the chain may \
-            stand in two places only: as the left of `??`, which replaces the \
-            absence, and as an operand of `==` or `!=`, which compare it without \
-            holding it. A `let`, an argument, a `return`, a field value, a \
+            stand in four places only: as the left of `??`, which replaces the \
+            absence, as an operand of `==` or `!=`, which compare it without \
+            holding it, as the argument of `option.from_optional`, which turns \
+            it into an `Option`, and as the whole call of a `mut` statement \
+            (`mut n?.push(1)`), which discards its value. A `let`, an argument, a `return`, a field value, a \
             `${...}` interpolation, a JSX child or attribute \
             (`<p>{n?.name}</p>`, `<Label text={n?.name} />`) and a `match` \
             scrutinee all hold it, and each is this error. `tsc` accepts several \
@@ -3066,7 +3068,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0235",
         phase: "typechecker",
-        meaning: "A member read through a `Nullable` that does not handle the null (D45). `n.f` on a `Nullable<R>` (the value may be null), or the value of an optional chain over one (`n?.f`, `n?.a.b`) used anywhere but the left of `??` or an operand of `==`/`!=` (a binding, an argument, a `return`, a field value, an interpolation, a JSX child or attribute, a `match` scrutinee): that value is `F` or `undefined`, and Glyph has no type for `undefined`. TypeScript's TS18047; the escaping forms `tsc` accepts (a JSX child among them) and Glyph does not",
+        meaning: "A member read through a `Nullable` that does not handle the null (D45). `n.f` on a `Nullable<R>` (the value may be null), or the value of an optional chain over one (`n?.f`, `n?.a.b`) used anywhere but the left of `??`, an operand of `==`/`!=`, the argument of `option.from_optional`, or the whole call of a `mut` statement (a binding, an argument, a `return`, a field value, an interpolation, a JSX child or attribute, a `match` scrutinee): that value is `F` or `undefined`, and Glyph has no type for `undefined`. TypeScript's TS18047; the escaping forms `tsc` accepts (a JSX child among them) and Glyph does not",
         fix: "Give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it",
     },
     CodeEntry {

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-656 entries, 457 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-169 are open. G144, the D28 boundary cast that never reached the returns a
+658 entries, 458 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+170 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -17210,6 +17210,11 @@ and is the owner's to confirm.
   `false` was meant. A typed default would refuse it. Ruled by record
   274b as this entry's defect, a candidate for 0.1.237.
 
+  Record 277 measured it on 0.1.236. Both `check --no-tsc` and full `check`
+  exit 0, `tsc --strict` passes, `run` prints `2024`, and hover on `is_x`
+  gives no type. So the fix is Breaking under full `check` too, not under
+  `--no-tsc` only as record 276 said.
+
 - **G435. [FIXED] Spans inside a `${}` start one column early.** In `"n=${b.nik}
   end"`, E0210 underlines `{b.ni`, and its fix reads the field name as `ni`
   and declines. In a second interpolation the drift reaches a byte that
@@ -20332,6 +20337,35 @@ and is the owner's to confirm.
   record 276.
 
   *Reproduced against 0.1.236 (the dev build): E0235 at the attribute.*
+
+- **G794. The stdlib's records are not modeled, so a field read on one has
+  no type.** `glyph query symbol std/fetch::Response` (and
+  `std/http::Request`, `std/schema::Issue`) says the compiler models neither
+  a declaration nor a signature for it. So `res.body` on a `fetch.Response`
+  has no type at all, and `io.println(res.body)` passes `check --no-tsc`.
+  Full `check` refuses it (TS2345, `unknown` is not a `string`). A typed
+  `unknown` would be refused: `query assignable --from unknown --to string`
+  is `WILL_FAIL`. D65's rule is not the cause. It ships in its own release,
+  with G718 and stdlib signatures from one source. Filed by record 277.
+
+  *Reproduced against 0.1.236 (the published package): `io.println(res.body)`
+  inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1
+  under full `check` with TS2345.*
+
+- **G795. [FIXED] `glyph lsp` ignores `exit` while stdin is open.** After
+  `initialize`, `initialized`, `shutdown` and `exit`, the server keeps running
+  until the client closes stdin. The specification says the server exits on
+  `exit`, with code 0 after `shutdown` and 1 without it. It blocked LSP probes
+  for G353. Filed by record 277.
+
+  *Reproduced against 0.1.236 (the published package): with stdin held open
+  5 s after `exit`, the process was still running at 5 s, with and without
+  `shutdown`.*
+
+  Fixed in 0.1.237. `run_stdio` sees the `exit` notification pass to the
+  service and ends the process at once, with code 0 after `shutdown` and 1
+  without it. A test spawns `glyph lsp`, keeps stdin open and checks both
+  codes within 2 s.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

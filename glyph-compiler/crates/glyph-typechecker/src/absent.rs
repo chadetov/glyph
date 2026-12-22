@@ -569,16 +569,17 @@ pub(crate) fn binds_name(module: &Module, name: &str, std_path: &str) -> bool {
 /// knows.
 pub(crate) fn wrap_in_from_optional(module: &Module, scrutinee: &Expr) -> AbsentRepair {
     let span = scrutinee.span();
-    let (binding, import) = match std_namespace(module, "option") {
-        Some(name) => (name, None),
-        None => ("option".to_string(), Some("std/option")),
-    };
+    let ns = Ns::of(module, "option", "std/option");
+    if ns.taken {
+        return AbsentRepair::Decline(ns.taken_reason());
+    }
+    let import = (!ns.imported).then_some(ns.path);
     AbsentRepair::Rewrite {
         edits: vec![
-            (span.start, span.start, format!("{binding}.from_optional(")),
+            (span.start, span.start, format!("{}.from_optional(", ns.name)),
             (span.end, span.end, ")".to_string()),
         ],
-        binding,
+        binding: ns.name,
         import,
         node: NodeShape::of(scrutinee),
     }

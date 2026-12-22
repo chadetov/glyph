@@ -1,0 +1,16 @@
+module fixa
+
+// The module binds `option` itself, so the rewrite `glyph fix` would write
+// is not determined, and E0235 here carries no repair.
+pub type Rec = { f?: int, }
+
+fn option(n: int) -> int {
+  return n
+}
+
+pub fn get(r: Rec) -> int {
+  return match r.f {
+    Some(n) => option(n),
+    None => 0,
+  }
+}

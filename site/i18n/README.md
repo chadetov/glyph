@@ -50,6 +50,29 @@ Until you do, the translated page still builds and shows a notice that the
 English version has changed, with a link to it. An English edit is never
 blocked on a translation.
 
+A translation may trail its English page by two releases. The build records
+in `site/lastmod.json` the version in which it first saw the page behind,
+and later English edits keep that version. `check_i18n.py` lists the page as
+behind for the next two releases and fails it in the third. Leave a page
+that is behind as it is: the check fails on a hand edit to it. While a page
+is behind, the check compares its structure with an English page it was not
+translated from, so it reports those differences instead of failing on them.
+
+### Catching up in one batch
+
+Every few releases, bring each language level with English:
+
+```sh
+python3 scripts/check_i18n.py                 # lists the pages behind English, per language
+python3 scripts/i18n_extract.py /start/ es    # for each page behind, in each language
+# fill in every empty "tr"
+python3 scripts/i18n_apply.py /start/ es
+python3 scripts/build_site.py                 # drops the page's "behind" entry
+python3 scripts/check_i18n.py --strict        # fails while any page is still behind
+```
+
+`--strict` passes only when no translated page is behind its English page.
+
 ### Segment kinds
 
 - `title`, `description`, `keywords`: the page's front matter. Keep a title's

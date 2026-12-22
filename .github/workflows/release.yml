@@ -97,6 +97,9 @@ env:
   # Debian bookworm, glibc 2.36. Linking against it holds the binaries' glibc
   # floor at 2.34; the hosted Ubuntu images had raised it to 2.39.
   RUST_IMAGE: rust:1.95.0-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082
+  # The route this run takes, for the steps that differ between the two. A tag
+  # push has no inputs and always takes the Mac.
+  ROUTE: ${{ inputs.runners || 'mac' }}
 
 jobs:
   preflight:
@@ -272,17 +275,22 @@ jobs:
             key2: linux-x64
             target2: x86_64-unknown-linux-gnu
             via: linux-container
+          # win32-x64 keeps the msvc triple and runtime and builds in the same
+          # bookworm image through cargo-xwin, which links with lld-link
+          # against Microsoft's CRT and SDK. On the hosted route it builds
+          # natively on windows-latest, as it always did.
           - key: win32-x64
+            mac: true
             hosted: windows-latest
             target: x86_64-pc-windows-msvc
-            via: host
+            via: xwin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # `target2` is empty on the single-target entries, so these two steps
       # name one target there and two on darwin.
       - name: Add the target toolchain
-        if: matrix.via == 'host'
+        if: matrix.via == 'host' || (matrix.via == 'xwin' && env.ROUTE == 'hosted')
         run: rustup target add ${{ matrix.target }} ${{ matrix.target2 }}
         working-directory: glyph-compiler
 
@@ -294,7 +302,7 @@ jobs:
       # prefix, makes the path the same on every machine. `verify` refuses a
       # binary that still carries a home path.
       - name: Build release binary
-        if: matrix.via == 'host'
+        if: matrix.via == 'host' || (matrix.via == 'xwin' && env.ROUTE == 'hosted')
         working-directory: glyph-compiler
         shell: bash
         run: |
@@ -317,6 +325,36 @@ jobs:
             -v "$GITHUB_WORKSPACE:/glyph" -w /glyph \
             -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             "$RUST_IMAGE" bash .github/scripts/build-linux.sh
+
+      # cargo-xwin downloads the CRT and SDK fresh on every run, about 1.2 GB
+      # in under a minute, and checks each payload against the manifest's
+      # hashes. Nothing here caches it. The manifest is pinned to VS 17, and
+      # the SDK and CRT versions are pinned below, so a version Microsoft
+      # withdraws fails the build loudly and someone moves the pin on purpose.
+      # The script prints the license URL and the versions it unpacked.
+      - name: Build the Windows binary with cargo-xwin in the pinned bookworm image
+        if: matrix.via == 'xwin' && env.ROUTE == 'mac'
+        shell: bash
+        env:
+          XWIN_VERSION: "17"
+          # PLACEHOLDER, not yet pinned. The first dispatch of this branch logs
+          # the versions cargo-xwin resolved; copy them here before merge. A
+          # tag build refuses to run while either is empty.
+          XWIN_SDK_VERSION: ""
+          XWIN_CRT_VERSION: ""
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          set -euo pipefail
+          if [ "$IS_TAG" = "true" ] && { [ -z "$XWIN_SDK_VERSION" ] || [ -z "$XWIN_CRT_VERSION" ]; }; then
+            echo "::error::XWIN_SDK_VERSION and XWIN_CRT_VERSION must be pinned before a tag builds Windows."
+            exit 1
+          fi
+          docker run --rm --platform linux/arm64 \
+            --label "glyph-release-run=$GITHUB_RUN_ID" \
+            -v "$GITHUB_WORKSPACE:/glyph" -w /glyph \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            -e XWIN_VERSION -e XWIN_SDK_VERSION -e XWIN_CRT_VERSION \
+            "$RUST_IMAGE" bash .github/scripts/build-windows.sh
 
       - name: Stage binary into its platform package (unix)
         if: matrix.key != 'win32-x64'

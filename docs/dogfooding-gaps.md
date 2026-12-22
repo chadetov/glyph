@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-652 entries, 454 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+652 entries, 455 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 167 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -20007,7 +20007,7 @@ and is the owner's to confirm.
   and otherwise stays `UNDETERMINED`. An optional field under a `string` key is skipped, as
   G293 rules.
 
-- **G776. [HALF FIXED] `glyph gen dts` writes Glyph that fails `check`.**
+- **G776. [FIXED] `glyph gen dts` writes Glyph that fails `check`.**
   On 0.1.234, `glyph gen dts @electric-sql/pglite` (0.6.4) writes a file
   that draws 8 E0103 under `check --no-tsc`: `EmscriptenFileSystemType` 4
   times, `WebAssemblyModule` twice, `WebAssemblyMemory` once and `Promise`
@@ -20034,10 +20034,18 @@ and is the owner's to confirm.
   regenerated pglite reports 5 E0103, `EmscriptenFileSystemType` 4 times
   and `Promise` once.*
 
-  D101 lands in 0.1.236. Every name the generator cannot write is
+  Fixed in 0.1.236 (D101). Every name the generator cannot write is
   `unknown` at the smallest position holding it, with a comment above the
-  declaration and a note, through every generator. Regenerated pglite
-  passes `check --no-tsc`.
+  declaration and a note, through every generator. A class is anchored only
+  through a public entry of its package that exports it, found by symbol
+  identity with TypeScript's checker, under `moduleResolution: bundler`.
+  Regenerated pglite 0.6.4 passes `check --no-tsc` and full `check` with no
+  diagnostic. It holds 7 `extern_ts` declarations, all host types. Its 19
+  classes are each declared in `dist/index.d.ts` and reached only through
+  `protocol.messages`, whose entries are type aliases rather than the
+  classes, so each is `unknown` with its comment. The others are
+  `PostgresMod`'s four `Emscripten.FileSystemType` fields and
+  `pg_extensions`.
 
 - **G777. A string-literal union cannot be written one member per line.**
   `pub type Code =` followed by `| "A"` and `| "B"` on their own lines is

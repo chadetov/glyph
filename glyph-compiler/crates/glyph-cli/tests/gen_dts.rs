@@ -462,3 +462,78 @@ fn every_generated_module_checks_and_each_replacement_is_a_comment_and_a_note() 
         assert_eq!(texts[0][i], texts[1][i], "{label}: two checkouts wrote different bytes");
     }
 }
+
+/// D101's anchor (record 274 §3). A class is anchored only through a public
+/// entry of its package that exports it, under the name that entry exports
+/// it as, found by symbol identity with TypeScript's checker. `Shown` is
+/// exported as itself, `Inner` is exported as `Outer`, and `SubOnly` only
+/// through the `./sub` subpath. `Hidden` is declared in a chunk no entry
+/// exports, while a different class is exported under the same name, and
+/// `WildOnly` is reachable only through a wildcard subpath: both are
+/// `unknown` with a comment. Through 0.1.235 every class was anchored to the
+/// package entry by name, so `Hidden` named the wrong class and full `check`
+/// gave TS2694 for the rest.
+#[test]
+fn gen_dts_anchors_a_class_only_through_the_public_entry_that_exports_it() {
+    let root = unique_tmp("d101-anchor");
+    write_file(&root, "package.json", r#"{ "name": "proj", "version": "0.0.0", "type": "module", "glyph": {} }"#);
+    write_file(
+        &root,
+        "node_modules/anch/package.json",
+        r#"{ "name": "anch", "version": "2.1.0", "type": "module", "types": "./index.d.ts",
+             "exports": { ".": { "types": "./index.d.ts" }, "./sub": { "types": "./sub.d.ts" },
+                          "./wild/*": { "types": "./wild/*.d.ts" } } }"#,
+    );
+    write_file(
+        &root,
+        "node_modules/anch/index.d.ts",
+        "import { Hidden } from \"./chunk.js\";\n\
+         import { Shown } from \"./shown.js\";\n\
+         import { Inner } from \"./inner.js\";\n\
+         import { SubOnly } from \"./sub.js\";\n\
+         import { WildOnly } from \"./wild/w.js\";\n\
+         export { Shown };\n\
+         export { Inner as Outer };\n\
+         export { Hidden } from \"./other.js\";\n\
+         export interface Doc { shown: Shown; outer: Inner; hidden: Hidden; sub: SubOnly; wild: WildOnly; title: string; }\n",
+    );
+    write_file(&root, "node_modules/anch/chunk.d.ts", "export declare class Hidden { secret(): string; }\n");
+    write_file(&root, "node_modules/anch/other.d.ts", "export declare class Hidden { other(): number; }\n");
+    write_file(&root, "node_modules/anch/shown.d.ts", "export declare class Shown { show(): string; }\n");
+    write_file(&root, "node_modules/anch/inner.d.ts", "export declare class Inner { inner(): string; }\n");
+    write_file(&root, "node_modules/anch/sub.d.ts", "export declare class SubOnly { sub(): string; }\n");
+    write_file(&root, "node_modules/anch/wild/w.d.ts", "export declare class WildOnly { wild(): string; }\n");
+    write_file(
+        &root,
+        "src/main.glyph",
+        "module main\n\nimport types/anch { Doc }\n\npub fn title(d: Doc) -> string {\n  return d.title\n}\n",
+    );
+    let Some(notes) = gen_notes(&root, &["dts", "anch", "--out", "src/types"]) else {
+        return;
+    };
+    let text = std::fs::read_to_string(root.join("src/types/anch.glyph")).expect("generated file");
+    assert!(text.contains("pub type Shown = extern_ts(\"import('anch').Shown\")"), "got:\n{text}");
+    assert!(text.contains("pub type Inner = extern_ts(\"import('anch').Outer\")"), "got:\n{text}");
+    assert!(text.contains("pub type SubOnly = extern_ts(\"import('anch/sub').SubOnly\")"), "got:\n{text}");
+    assert!(!text.contains("import('anch').Hidden"), "the same-named export is a different class:\n{text}");
+    assert!(!text.contains("WildOnly = extern_ts"), "a wildcard subpath anchors nothing:\n{text}");
+    assert!(text.contains("  hidden: unknown,") && text.contains("  wild: unknown,"), "got:\n{text}");
+    assert!(
+        text.contains("// `Doc.hidden` is `unknown`: the source type is `Hidden`, and `Hidden` is declared in `chunk.d.ts`, and no entry of `anch` exports it."),
+        "got:\n{text}"
+    );
+    assert!(
+        notes.iter().any(|n| n.contains("`Doc.wild`") && n.contains("`wild/w.d.ts`") && n.contains("D101")),
+        "notes: {notes:?}"
+    );
+    assert!(check_no_tsc(&root, "src").is_empty(), "the module checks under --no-tsc");
+    if tsc_available() {
+        let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .args(["check", "src"])
+            .current_dir(&root)
+            .output()
+            .expect("run glyph check");
+        let all = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        assert!(out.status.success(), "full check passes, every anchor resolves:\n{all}");
+    }
+}

@@ -456,18 +456,29 @@ field must not report that it did. Construct the
 class with `new Lexer(...)` from the package import (D37) and put the value in
 the record. The host type is qualified with `globalThis.` so the module-local
 alias does not shadow it; the list of host types the reader knows is in
-`runtime/tools/ts-to-schema.mjs`, and a host type used at an arity the list does
-not carry is left unresolved with a note naming the field. A class can only be
-anchored when `gen dts` knows the package: run it on the installed package name
-(or on a path inside `node_modules/<package>/`), not on a copied file.
+`runtime/tools/ts-to-schema.mjs`. A class is anchored through the public entry
+of its package that exports it, under the name that entry uses: the package
+itself, or a subpath in its `exports` map (`import('anch/sub').SubOnly`).
+TypeScript's checker finds the export, so a different class with the same name
+is never chosen. A class can only be anchored when `gen dts` knows the package:
+run it on the installed package name (or on a path inside
+`node_modules/<package>/`), not on a copied file.
 
-Two things stay unresolved, each with a note naming the field. A computed type
-(`Omit<T, K>`, `Pick<T, K>`) would have to be evaluated rather than read, and the
-reader is syntactic with no handling of `extends`, so evaluating it over an
-interface that extends another would produce an empty record whose descriptor
-rejects every real value; it stays a note by name and `glyph build` reports the
-unresolved name. A `Promise<T>` field has no Glyph type on purpose: an awaited
-value is the result of an `async fn` (D40), so a promise is not a wire shape.
+A generated file never names a type it does not declare (D101). Where the
+source has a type the generator cannot write, the smallest position holding it
+becomes `unknown`, with a comment above the declaration and a note:
+
+```glyph
+// `Doc.pending` is `unknown`: the source type is `Promise<string>`, and `Promise` has no Glyph type: an awaited value is the result of an `async fn` (D40).
+@open
+type Doc = { pending: unknown, title: string }
+```
+
+That covers a `Promise<T>` field (D40), a computed type such as `Omit<T, K>` or
+`Pick<T, K>` (the reader does not evaluate them), a host type used at an arity
+the list does not carry, a name no reachable file declares, and a class no
+public entry of the package exports. Narrow an `unknown` field before you use
+it (D65). The generated file passes `glyph check` as it is.
 
 `glyph gen zod` takes a package name too, for a package that *exports zod
 schemas* (a shared-schema package). It resolves the package's runtime entry,

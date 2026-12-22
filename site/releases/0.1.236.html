@@ -1,0 +1,65 @@
+---
+version: 0.1.236
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: Optional fields can no longer pretend to be present
+title: Read optional fields safely with option.from_optional
+description: Glyph 0.1.236 stops an optional field from passing as present, adds option.from_optional, reads literal-keyed maps, and writes generated Glyph that checks.
+related: /releases/0.1.235/, /answers/verifiability/, /answers/typed-apis/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release comes from the second and third rounds of a ledger and payments backend written in Glyph.</p>
+            <p>A field declared <code>f?: T</code> may be missing, and at run time a missing field is JavaScript's <code>undefined</code>. Glyph used to read it as a plain <code>T</code>. Now a read of an optional field stands in five places: the left of <code>??</code>, a side of <code>==</code> or <code>!=</code>, a further <code>?.</code>, the call of a <code>mut</code> statement, and the new <code>option.from_optional</code>. Anywhere else it is E0235.</p>
+<pre data-check="expect-error E0235"><code>module main
+
+pub type Opts = { timeout_ms?: number, }
+
+pub fn doubled(o: Opts) -&gt; number {
+  return o.timeout_ms * 2
+}
+// E0235: `o.timeout_ms` may be absent (`timeout_ms` is declared
+// `timeout_ms?: number`), and it is an operand of an operator</code></pre>
+            <p><code>option.from_optional</code> turns that read into an <code>Option</code>, so a missing field has its own case:</p>
+<pre><code>module main
+
+import std/io
+import std/option
+
+pub type User = { name: string, middle?: string, }
+
+fn show(u: User) -&gt; string {
+  return match option.from_optional(u.middle) {
+    Some(m) =&gt; "Some(${m})",
+    None =&gt; "None",
+  }
+}
+
+pub fn main() -&gt; void {
+  let a: User = { name: "a", }
+  let b: User = { name: "b", middle: "b", }
+  io.println(show(a) + " " + show(b))
+}
+// prints: None Some(b)</code></pre>
+            <p>A <code>Record</code> keyed by a string-literal union can now be read by key. <code>ENGINES[e]</code> on a <code>Record&lt;Engine, FeeEngine&gt;</code> with <code>e: Engine</code> is a <code>FeeEngine</code>. Before, it was E0224, although Glyph already makes every key of such a record present. A <code>string</code> key is still E0224.</p>
+            <p><code>glyph gen</code> now writes only Glyph that checks. A type it cannot write becomes <code>unknown</code>, with a comment that says why. A package class is anchored only through an entry that exports it. The generated header names its source as it was given, such as <code>@electric-sql/pglite@0.6.4</code>, so the same command writes the same file on any machine. An <code>is</code> check now follows an alias whose target that module imports from another module.</p>
+
+<h2 id="why">Why</h2>
+            <p>A missing field read as a <code>T</code> is a value the type says cannot occur. <code>"${u.middle}"</code> printed <code>undefined</code>. Copying the field into a new record built a record that failed its own <code>is</code> check. <code>tsc</code> caught some of these and missed others, and Glyph's own checker caught none.</p>
+            <p>The ledger application hit this three times in one round, and two of Glyph's example apps carried comments saying an optional field could not be read back. A pricing module stopped on the literal-keyed map read, and the PGlite client could not use its generated types because the generated file did not compile.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The rule is D102. A read that may be absent is never given to a binding, so no inferred type carries a claim Glyph cannot spell. Hover says the value may be absent. One bridge, <code>option.from_optional</code>, turns it into an <code>Option</code>. It tests for <code>undefined</code> only, so <code>0</code> and <code>""</code> stay present.</p>
+            <p>Two types are exempt: <code>Component</code> and React's <code>ReactNode</code>. Both already include <code>undefined</code>, which React renders as nothing, so <code>{props.children}</code> with <code>children?: Component</code> stays as it was.</p>
+            <p>Generated output follows D101: never name what cannot be proved. A class reached only through a bundler's type alias becomes <code>unknown</code> for now (G791).</p>
+            <p>Gaps filed in this release include G786 (a binding-only object pattern), G787 (<code>array.all</code>), G789 (a clear error for an old glibc) and G790 to G793.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If a field can be missing, Glyph makes you say what happens when it is. You write <code>?? default</code>, compare with <code>==</code>, or match on <code>option.from_optional</code>. The editor and agent tools show the same refusal before <code>tsc</code> runs. A lookup table keyed by a literal union reads like any record field. <code>mut s.opt?.push(1)</code> on a <code>Nullable</code> array now checks, as D5 always said.</p>
+            <p>The Linux binaries now need glibc 2.34, down from 2.39, so Ubuntu 22.04, Debian 12, RHEL 9 and Amazon Linux 2023 can run Glyph. The release is built on a self-hosted Mac: Linux in a pinned Debian bookworm image, Windows cross-compiled and then run on a Windows runner. npm provenance still names this repository and workflow, but not the machine the binary was compiled on.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.235 and 0.1.236 on the same programs.</p>
+            <p>These programs exit 0 on 0.1.235 and 1 on 0.1.236, in both modes: binding an optional field (<code>let m = u.middle</code>), interpolating one (it printed <code>undefined</code>), copying one into a record field (the copy failed its own <code>is</code> check), a <code>match</code> on one, and passing one to an <code>unknown</code> parameter. These exit 0 on 0.1.235 under <code>check --no-tsc</code> and 1 on 0.1.236, where <code>tsc</code> already refused them: <code>nullable.to_option(u.middle)</code> (TS2322), arithmetic on an optional field (TS18048), and binding one beside a literal in an object pattern (TS2322).</p>
+            <p>To upgrade, write <code>r.f ?? default</code>, compare with <code>r.f == value</code>, match on <code>option.from_optional(r.f)</code>, or copy the record with a spread <code>{ ...u, email: e }</code>. <code>glyph fix</code> writes the <code>option.from_optional</code> rewrite for a <code>match</code> with only <code>Some</code> and <code>None</code> arms.</p>
+            <p>Measured: under <code>check --no-tsc</code>, 3 of 411 programs change outcome (the intake and workflow apps, and a fuzz seed copied from intake). Under full <code>check</code>, 3 of 187 do (intake, workflow, and one test program). Each fails with E0235 at a place D102 names, and each is migrated.</p>

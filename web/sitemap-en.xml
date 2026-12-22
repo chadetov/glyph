@@ -343,7 +343,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/react-not-yet/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/react-not-yet/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/react-not-yet/" />
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/answers/react/</loc>
@@ -812,6 +812,10 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.236/</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
@@ -1782,11 +1786,11 @@
   </url>
   <url>
     <loc>https://glyphlang.io/versions/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/2026-12/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/2026-11/</loc>

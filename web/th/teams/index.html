@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="เมนูหลัก">
         <div class="nav-brand">
           <a href="/th/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="บันทึกประจำรุ่น">v0.1.235</a>
+          <a href="/versions/" class="nav-version" title="บันทึกประจำรุ่น">v0.1.236</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -510,18 +510,18 @@
 
         <h2 class="block-label" id="release-cadence-and-the-breaking-marker">ความถี่ในการออกรุ่น และเครื่องหมาย Breaking<a class="h-anchor" href="#release-cadence-and-the-breaking-marker" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          <a href="/versions/">หน้าเวอร์ชัน</a> มีรายการของทุกรุ่นตั้งแต่ 0.1.0 ถึง 0.1.235 รวม 234 รุ่น และ 37 รุ่นในนั้นออกระหว่าง 1 ธ.ค. 2026 ถึง 22 ธ.ค. 2026 รุ่นจะถูกทำเครื่องหมาย Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนยอมรับ ซึ่งการแก้ความถูกต้องส่วนใหญ่เป็นแบบนี้ มี 101 รายการที่มีเครื่องหมายนี้ เราตั้งเครื่องหมายโดยรันโปรแกรมที่เล็กที่สุดที่ได้รับผลกระทบด้วยทั้งสองรุ่น รุ่นก่อน 0.1.99 ไม่ได้ถูกทดสอบ
+          <a href="/versions/">หน้าเวอร์ชัน</a> มีรายการของทุกรุ่นตั้งแต่ 0.1.0 ถึง 0.1.236 รวม 235 รุ่น และ 38 รุ่นในนั้นออกระหว่าง 1 ธ.ค. 2026 ถึง 23 ธ.ค. 2026 รุ่นจะถูกทำเครื่องหมาย Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนยอมรับ ซึ่งการแก้ความถูกต้องส่วนใหญ่เป็นแบบนี้ มี 102 รายการที่มีเครื่องหมายนี้ เราตั้งเครื่องหมายโดยรันโปรแกรมที่เล็กที่สุดที่ได้รับผลกระทบด้วยทั้งสองรุ่น รุ่นก่อน 0.1.99 ไม่ได้ถูกทดสอบ
         </p>
         <p>
           รุ่น Breaking มีต้นทุนจริงแค่ไหน: บันทึกของรุ่นล่าสุดแต่ละรุ่นบอกว่าเกิดอะไรขึ้นเมื่อรันรุ่นเก่าและรุ่นใหม่กับแอปตัวอย่างใน repository นี่คือรุ่น Breaking ล่าสุด ยกมาจากบันทึกของแต่ละรุ่น:
         </p>
         <ul class="cost-list">
+          <li><a href="/releases/0.1.236/">0.1.236</a>: <span lang="en">&ldquo;The ledger application hit this three times in one round, and two of Glyph's example apps carried comments saying an optional field could not be read back.&rdquo;</span></li>
           <li><a href="/releases/0.1.235/">0.1.235</a>: บันทึกประจำรุ่นไม่ได้ระบุไว้</li>
           <li><a href="/releases/0.1.234/">0.1.234</a>: <span lang="en">&ldquo;Measured: none of Glyph's 405 corpus programs and none of its 32 example apps change outcome or emitted code.&rdquo;</span></li>
           <li><a href="/releases/0.1.233/">0.1.233</a>: <span lang="en">&ldquo;Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps.&rdquo;</span></li>
           <li><a href="/releases/0.1.232/">0.1.232</a>: <span lang="en">&ldquo;The generator that compares Glyph with <code>tsc</code> on random programs found no change outside <code>int</code> in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.&rdquo;</span></li>
           <li><a href="/releases/0.1.231/">0.1.231</a>: <span lang="en">&ldquo;No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus.&rdquo;</span></li>
-          <li><a href="/releases/0.1.230/">0.1.230</a>: <span lang="en">&ldquo;The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.&rdquo;</span></li>
         </ul>
 
         <p>

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/react-not-yet/, generated from the same source as the page. Last changed 2026-12-10. -->
+<!-- Markdown copy of https://glyphlang.io/answers/react-not-yet/, generated from the same source as the page. Last changed 2026-12-22. -->
 
 14 · React: not yet
 
@@ -75,4 +75,4 @@ A row leaves this page in the same pull request that closes its gap, so the page
 - A Vite plugin with Fast Refresh (G638).
 - Not planned: class components (G639), and server components before 1.0 (G640).
 
-Code examples on this page are checked against Glyph 0.1.235 on every build. Last changed 10 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.236 on every build. Last changed 22 Dec 2026.

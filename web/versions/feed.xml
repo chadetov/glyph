@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-23T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.236 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.236/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.236</id>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Glyph 0.1.236 stops an optional field from passing as present, adds option.from_optional, reads literal-keyed maps, and writes generated Glyph that checks.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.235 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.235/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.207</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.207 refuses a React effect whose lambda returns a value, which React would call as its cleanup, with E0261 at the line tsc reports.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.206 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.206/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.206</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type.</summary>
   </entry>
 </feed>

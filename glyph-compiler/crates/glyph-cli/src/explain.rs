@@ -957,7 +957,14 @@ pub fn explain(code: &str) -> Option<&'static str> {
             \x20        match v {\n           \
               is Record<string, unknown> => v[k],\n           \
               else => v,\n         \
-            }",
+            }\n\n\
+            A map whose key is a literal set is not reported when the key read \
+            is one of its members (G372, D77). Every member is there: a value \
+            lacking one is refused where it is written, and `parse` and `is` \
+            check for each. So with `type Engine = \"standard\" | \"legacy\"`, \
+            `engines[e]` on a `Record<Engine, Fee>` with `e: Engine` is a `Fee`, \
+            and so is `engines.legacy`. A `string` key, or a literal outside \
+            the set, is still this error.",
 
         "E0225" => "E0225: a read and a write that straddle an `await`\n\n\
             The value being written was read before the function suspended, so a \
@@ -3002,7 +3009,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0224",
         phase: "typechecker",
-        meaning: "Reading a key out of a `Record<K, V>` map (`m.name` or `m[k]`), where the key may not be there and `V` is not `unknown`. Use `record.get`, which returns `Option<V>`",
+        meaning: "Reading a key out of a `Record<K, V>` map (`m.name` or `m[k]`), where the key may not be there and `V` is not `unknown`. A read is allowed, and typed `V`, where `K` is a literal key (a string-literal union, a single literal or a second name of one) and the key read is one of its members (G372, D77). Elsewhere use `record.get`, which returns `Option<V>`",
         fix: "`record.get(m, k)` returns `Option<V>`; `record.has(m, k)` tests for it. Writing (`mut m[k] = v`) is fine",
     },
     CodeEntry {

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-652 entries, 455 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-167 are open. G144, the D28 boundary cast that never reached the returns a
+653 entries, 455 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+168 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14618,6 +14618,14 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.201 (the release build), changed: the write half is fixed by 0.1.199 (G511, D79). `mut r["zzz"] = 3` on a `Record<Tier, int>` is now E0204 "expected `Tier`, found `"zzz"`" with the note "`r`'s keys are `Tier`" under `check --no-tsc`. Still open: a literal's keys and a key type that is not key-shaped pass `check --no-tsc` and are refused only by `tsc`: `{ a: 1, }` and `{}` (TS2739), `{ a: 1, b: 2, c: 3, d: 4, }` (TS2353), `Record<bool, int>` and `Record<Doc, int>` (TS2344), `Record<Nullable<Tier>, int> = {}` (TS2739 and TS2344).*
 
+  0.1.235 (G775) refuses a literal's missing, empty and extra keys (E0204).
+  0.1.236 (record 274b) allows a read of a literal key's member: `m[t]`,
+  `m["a"]` and `m.a` on a `Record<Tier, V>` are each a `V`, and a `string`
+  or wider key stays E0224. Still open, re-run against the 0.1.236 build:
+  a `K` that is not key-shaped passes `check --no-tsc`, and `tsc` refuses
+  it. `Record<bool, int>` and `Record<Doc, int>` are TS2344, and
+  `Record<Nullable<Tier>, int> = {}` is TS2739 and TS2344.
+
 - **G373. [FIXED] A `Record<string, V>` stands where a `Record<K, V>` with a narrower
   key is declared.** `fn f(r: Record<string, int>) -> Record<Tier, int> {
   return r }`, a `record.set` or `record.remove` result, and record 113's t5
@@ -17157,6 +17165,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.209 stamp's probes g432 and g432b: with `n: Nullable<number>` and a record field `n?: number`, `n ?? "x"`, `b.n ?? 0` and `n ?? Some(1)` bound to a `let ...: string` are still silent under `check --no-tsc` (`n ?? 0` and `b.inner?.opt ?? None` draw E0204, `b.o ?? None` and `b.o ?? 0` on an `Option<number>` field E0236); `b.n ?? None`, `k ?? 0` on a `number` and `xs[0] ?? 0` on an `Array<number>` draw nothing but unused-variable warnings.*
 
   *Reproduced against 0.1.233 (the release build) with minimal probes from the entry's text (g432, g432b, g432c): with `n: Nullable<number>` and a record field `n?: number`, `n ?? "x"`, `b.n ?? 0` and `n ?? Some(1)` bound to a `let ...: string` are still silent under `check --no-tsc` (`n ?? 0` and `b.inner?.opt ?? None` with `opt: Option<number>` draw E0204, `b.o ?? None` and `b.o ?? 0` on an `Option<number>` field E0236); `b.n ?? None`, `k ?? 0` on a `number` and `xs[0] ?? 0` on an `Array<number>` draw nothing but unused-variable warnings.*
+
+  Round 3 of the ledger application hit it from the other side: `??`
+  binds looser than `==`. With `r: Nullable<Rate>` and `fallback:
+  string`, `let is_x = r?.as_of ?? fallback == "x"` parses as `r?.as_of
+  ?? (fallback == "x")`, a `string ?? bool`. It passes `check --no-tsc`
+  and full `check` on 0.1.235, and `"${is_x}"` prints `2024` where
+  `false` was meant. A typed default would refuse it. Ruled by record
+  274b as this entry's defect, a candidate for 0.1.237.
 
 - **G435. [FIXED] Spans inside a `${}` start one column early.** In `"n=${b.nik}
   end"`, E0210 underlines `{b.ni`, and its fix reads the field name as `ni`
@@ -20150,6 +20166,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.235 (the dev build): `--no-tsc` exit 0, full
   `check` TS2741.*
 
+  Since 0.1.236 a literal-keyed map read is typed `V` (G372), so this gap
+  has a second face under `--no-tsc`: after `let t: Record<Currency, int>
+  = { ...base }`, `t["USD"]` is an `int` holding `undefined`. Full `check`
+  refuses the assignment (TS2741), so the read is sound wherever the
+  program passes full `check`. Fixing this entry closes the `--no-tsc`
+  face too (record 274b).
+
 - **G784. G752's non-whole-literal rule does not reach a `Record` map
   value.** `Record<Cur, int> = { EUR: 1.5, USD: 2 }` passes both checkers,
   since `tsc` sees a `number`, while a record field typed `int` and an
@@ -20212,8 +20235,22 @@ and is the owner's to confirm.
   which glibc the binary needs and which one it found. Filed by record 274
   from record 273's pipeline review.
 
-  *Read against 0.1.235's `resolve.js`: the musl check is the only libc
-  check.*
+  *Reproduced against 0.1.236 (the dev build), by reading its
+  `resolve.js`: the musl check is the only libc check.*
+
+- **G790. Two records that share a bare name print the same in one
+  diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
+  `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
+  `expected` and `actual` are just as ambiguous. When two named types in
+  one diagnostic share a bare name, each should print qualified by its
+  module. It is G772's opposite: G772 is one type with two spellings, and
+  this is two types with one spelling. Messages. Found by round 3 of the
+  ledger application, ruled by record 274b.
+
+  *Reproduced against 0.1.236 (the dev build): with `a.RuleHit` and
+  `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is
+  declared is E0204 "expected `Array<RuleHit>`, found `Array<RuleHit>`",
+  and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

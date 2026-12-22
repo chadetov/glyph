@@ -1,0 +1,24 @@
+module main
+
+// A map read whose key is a member of a literal key (G372, D77) is typed
+// as the map's value. A read whose key may be absent is E0224, and hovers
+// as no value at all.
+pub type Engine = "standard" | "legacy"
+
+pub type Fee = { name: Engine, cents: int }
+
+pub fn by_member(m: Record<Engine, Fee>, e: Engine) -> Fee {
+  return m[e]
+}
+
+pub fn by_field(m: Record<Engine, Fee>) -> Fee {
+  return m.legacy
+}
+
+pub fn by_text(m: Record<Engine, Fee>, s: string) -> Fee {
+  return m[s]
+}
+
+pub fn by_wider(m: Record<string, Fee>, s: string) -> Fee {
+  return m[s]
+}

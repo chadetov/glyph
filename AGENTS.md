@@ -1320,6 +1320,10 @@ A `Record`'s key is invariant: `Record<string, V>` and `Record<Tier, V>` do not
 stand for each other in either direction (E0204, E0211). Go from an open map to
 a closed one with `is Record<Tier, V>` or `json.parse<Record<Tier, V>>`.
 
+On a `Record<Tier, V>`, read a member directly: `m[t]` with `t: Tier`,
+`m["free"]` and `m.free` are each a `V`, because every member is there (G372).
+A `string` key, or one outside `Tier`, is E0224; use `record.get` there.
+
 ### std/random
 
 A seeded, reproducible PRNG (mulberry32), not cryptographic (use `std/crypto`
@@ -2478,7 +2482,7 @@ written. The full catalogue:
 | E0221 | Unknown `@annotation` (D27); the recognized set is `@example`, `@doc`, `@redact`, `@open`, `@pure`, `@public` | Use a recognized one: `@example`, `@doc`, `@redact`, `@open`, `@pure`, `@public` |
 | E0222 | `await` outside an `async fn` (the innermost enclosing callable decides, so a sync lambda inside an `async fn` is flagged) | Mark the enclosing callable `async fn` (a sync lambda is its own context) |
 | E0223 | A `match` arm produces no value while the `match` is used as a value (an empty block, or a block whose tail is a `let`/`mut`/`for`/`loop`) | End the arm with an expression, or `return` from it |
-| E0224 | Reading a key out of a `Record<K, V>` map (`m.name` or `m[k]`), where the key may not be there and `V` is not `unknown`. Use `record.get`, which returns `Option<V>` | `record.get(m, k)` returns `Option<V>`; `record.has(m, k)` tests for it. Writing (`mut m[k] = v`) is fine |
+| E0224 | Reading a key out of a `Record<K, V>` map (`m.name` or `m[k]`), where the key may not be there and `V` is not `unknown`. A read is allowed, and typed `V`, where `K` is a literal key (a string-literal union, a single literal or a second name of one) and the key read is one of its members (G372, D77). Elsewhere use `record.get`, which returns `Option<V>` | `record.get(m, k)` returns `Option<V>`; `record.has(m, k)` tests for it. Writing (`mut m[k] = v`) is fine |
 | E0225 | A parameter's field or element (`c.n`, `c[0]`, `m["k"]`, `a[i].n`) is read before an `await`, and a value from that read is written back to it after the `await`, directly or through a `let` derived from it, so a concurrent write in between is lost. A read through `array.get` or `record.get` counts. Inside an `async` lambda, a binding it captures counts as a parameter does. Move the read after the `await` | Move the read after the `await`. A value read again after the `await` is current and is not reported, nor is a local counter across an `await` or an index whose key can change (`c[i + 1]`, or a name some `mut` reassigns) |
 | E0226 | A `match` whose scrutinee has no variant set to count against, where every arm's pattern can fail and no arm is a catch-all. Add an `else` | Add an `else` arm |
 | E0227 | `Nullable<T>` where `T` is itself `Nullable` or `Option` (D45). Two states would share one runtime spelling, or a tagged object would sit under a null-tolerant field. Write `Nullable` over the plain type | Write `Nullable<int>`; convert to an `Option` inside the program with `nullable.to_option` |

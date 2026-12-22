@@ -4095,7 +4095,7 @@ impl Assigner<'_> {
                         // spelling is the one being asked about, and a caller
                         // has to see that this site was reached and not keyed.
                         self.unresolved_field_use(&obj_ty, field, *span, access);
-                        match self.map_read(&obj_ty) {
+                        match self.map_read(&obj_ty, MapKey::Field(field.as_ref())) {
                             Some(Ok(read)) => read,
                             _ => {
                                 self.errors.push(TypeError::MapFieldAccess {
@@ -4347,7 +4347,7 @@ impl Assigner<'_> {
                         None => Ty::Unknown,
                     },
                     Some((elem, IndexedContainer::Array)) => elem,
-                    Some((_, IndexedContainer::Map)) => match self.map_read(&obj_ty) {
+                    Some((_, IndexedContainer::Map)) => match self.map_read(&obj_ty, MapKey::Index(&self.tm.get(index.span()).clone())) {
                         Some(Ok(read)) => read,
                         _ => {
                             self.errors.push(TypeError::MapFieldAccess {
@@ -9633,12 +9633,35 @@ impl Assigner<'_> {
     /// alias. That read is sound: an absent key yields `undefined`, which
     /// `unknown` already admits, and any use of the value has to narrow it
     /// first. `None` when `ty` is not a map.
-    fn map_read(&self, ty: &Ty) -> Option<Result<Ty, ()>> {
+    ///
+    /// A read is also sound, and typed `V`, when the map's key `K` is a
+    /// literal key (a string-literal union, a single literal, or a second
+    /// name of one, classified by G775's `key_domain`) and the key read is
+    /// one of its members: a field name in `K`, or an index whose own type
+    /// is a literal set inside `K` (G372, D77). The validator requires every
+    /// member (0.1.148), keys are invariant (G373), and a written value that
+    /// lacks a member is refused (G775), so a member is there. A spread the
+    /// checker does not judge is the one gap, and `tsc` refuses it (G783).
+    fn map_read(&self, ty: &Ty, key: MapKey<'_>) -> Option<Result<Ty, ()>> {
         let v = self.map_value_ty(ty)?;
-        Some(match self.canonicalize_aliases(&v) {
-            Ty::UnknownTop => Ok(Ty::UnknownTop),
-            _ => Err(()),
-        })
+        if matches!(self.canonicalize_aliases(&v), Ty::UnknownTop) {
+            return Some(Ok(Ty::UnknownTop));
+        }
+        let expanded = self.expand_transparent(ty);
+        let Some(("Record", [k, _])) = self.prelude_container(&expanded) else {
+            return Some(Err(()));
+        };
+        let KeyDomain::Literals(members) = self.key_domain(k) else {
+            return Some(Err(()));
+        };
+        let held = match key {
+            MapKey::Field(name) => members.contains(name),
+            MapKey::Index(index_ty) => match self.key_domain(index_ty) {
+                KeyDomain::Literals(read) => !read.is_empty() && read.is_subset(&members),
+                _ => false,
+            },
+        };
+        Some(if held { Ok(v) } else { Err(()) })
     }
 
     /// E0240 (G380, D5): a call to a method that changes its receiver, on a
@@ -15730,6 +15753,14 @@ enum FnMismatch {
 ///   written a key the first refuses, and the other way a `number` map holds
 ///   keys an `int` map's validator refuses.
 /// - Everything else is `Undecided`, and an undecided key refuses nothing.
+/// The key a map read names (G372): a field name (`m.legacy`), or the type of
+/// an index (`m[e]`).
+#[derive(Clone, Copy)]
+enum MapKey<'a> {
+    Field(&'a str),
+    Index(&'a Ty),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum KeyDomain {
     String,

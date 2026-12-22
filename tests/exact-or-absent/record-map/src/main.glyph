@@ -20,6 +20,9 @@ pub type Pair = { EUR: int, USD: int }
 
 pub type Wide = { EUR: int, USD: int, GBP: int }
 
+@open
+pub type OP = { EUR: int, USD: int }
+
 pub fn rates() -> Record<Currency, int> {
   return { EUR: 2, USD: 2 }
 }

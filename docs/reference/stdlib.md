@@ -79,7 +79,15 @@ result.map_err(f: fn(E) -> F) -> Result<T, F>   // method: transform the Err val
 type Option<T>
 Some(value: T) -> Option<T>                     // a present value
 None                                            // the absent value (a constant)
+option.from_optional(r.f)                       // a read that may be absent, as an Option (D102)
 ```
+
+`option.from_optional` takes a field declared `f?:` read with a plain dot, or a
+`?.` chain, and nothing else. `undefined` becomes `None` and any other value
+`Some(value)`, so `0`, `""` and `false` are `Some`. Its parameter is a read no
+Glyph type spells, so it has no published signature. A value that is always
+present is E0267 (write `Some(x)`), and so is an optional field that holds an
+`Option` (write `b.o ?? None`).
 
 ## std/nullable
 

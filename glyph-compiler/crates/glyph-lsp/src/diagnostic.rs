@@ -707,6 +707,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NonExhaustiveFieldMatch { .. }
         | T::NullableNested { .. }
         | T::NullableRead { .. }
+        | T::FromOptionalArgument { .. }
         | T::OptionalChainOnTagged { .. }
         | T::CoalesceOnTagged { .. }
         | T::SqlFromRuntimeValue { .. }

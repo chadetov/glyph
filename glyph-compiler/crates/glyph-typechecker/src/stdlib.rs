@@ -27,6 +27,22 @@ use crate::ty::{FnParam, ParamOwner, Primitive, RecordField, SymbolRef, Ty};
 /// `glyph llms --json` asks it per module and per export, so the published
 /// stdlib signatures are the checker's own and a name it does not model is
 /// reported absent rather than described by hand.
+/// Why a stdlib function the checker types at its call has no published
+/// signature, or `None` for every other export. `option.from_optional` takes
+/// a read that may be absent (D102), which no Glyph type spells: published as
+/// `fn<T>(T) -> Option<T>`, it would claim to take any `T`, and the checker
+/// refuses most of them (E0267).
+pub fn stdlib_signature_withheld(module_key: &str, field: &str) -> Option<&'static str> {
+    match (module_key, field) {
+        ("std/option", "from_optional") => Some(
+            "the parameter is a read that may be absent, which no Glyph type spells (D102): a field \
+             declared `f?:` read with a plain dot, or a `?.` chain. The checker types the call as \
+             `Option<T>`, `T` the read's type, and refuses any other argument (E0267)",
+        ),
+        _ => None,
+    }
+}
+
 pub fn stdlib_signature(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     fn_ty(prelude, module_key, field)
 }

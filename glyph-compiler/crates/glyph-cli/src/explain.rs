@@ -1844,6 +1844,21 @@ pub fn explain(code: &str) -> Option<&'static str> {
             type, or a lambda parameter nothing typed. A full `check` still \
             runs `tsc` over those.",
 
+        "E0267" => "E0267: `option.from_optional` given something other than a read that may be absent\n\n\
+            `option.from_optional` (D102) turns a value JavaScript may hold as \
+            `undefined` into an `Option`: a field declared `f?:` read with a plain \
+            dot, or a `?.` chain. No Glyph type spells that value, so the call \
+            takes it from those two reads and from nothing else.\n\n\
+            A value that is always present has a type of its own, and a `Some` \
+            says so:\n\n\
+            option.from_optional(\"x\")        // E0267: write `Some(\"x\")`\n\n\
+            A read that holds an `Option` or a `Result` would give one `Option` \
+            inside another. `??` already gives it one spelling:\n\n\
+            type B = { o?: Option<int>, }\n\
+            option.from_optional(b.o)        // E0267: write `b.o ?? None`\n\n\
+            The runtime tests `=== undefined`, so `0`, `\"\"` and `false` are \
+            `Some`.",
+
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \
             and every `component`, owes a value on every path through its \
@@ -3161,6 +3176,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement",
         fix: "End the body with the value it returns, or `return` one after the loop or the last statement. For `-> never`, end it in a `-> never` call or a `loop` with no `break`",
+    },
+    CodeEntry {
+        code: "E0267",
+        phase: "typechecker",
+        meaning: "The argument of `option.from_optional` is not a read that may be absent (G393, D102): a value that is always present, or a field declared `f?:` whose type is an `Option` or a `Result`. The call takes a plain-dot read of an optional field, or a `?.` chain, and nothing else, because no Glyph type spells a value JavaScript may hold as `undefined`. `tsc` accepts these calls",
+        fix: "For a value that is always present, write `Some(x)`. For an optional `Option` field, write `b.o ?? None`, which is the container itself",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

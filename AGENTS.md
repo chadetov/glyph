@@ -772,7 +772,14 @@ result.map_err(f)           // method: transform the Err value
 
 ```
 type Option<T>              // constructors: Some(value), None
+option.from_optional(r.f)   // a read that may be absent, as an Option (D102)
 ```
+
+`option.from_optional` takes a field declared `f?:` read with a plain dot, or a
+`?.` chain, and nothing else: `undefined` becomes `None` and any other value
+`Some(value)`, so `0`, `""` and `false` are `Some`. A value that is always
+present is E0267 (write `Some(x)`), and so is an optional field that holds an
+`Option` (write `b.o ?? None`).
 
 ### std/nullable
 
@@ -2501,6 +2508,7 @@ written. The full catalogue:
 | E0264 | An operand of `&&`, `\|\|` or `!`, or the `cond` of an `<if>`, that is not a `bool` (G386, D99): a `number`, a `string`, a `bigint`, a `Nullable`, an `Option`, a record, an array or an unbounded type parameter. JavaScript reads `0` and `""` as false and every object as true, so `n \|\| 5` replaces a real `0`. A JSX child written as `{cond && <el/>}` is refused whatever `cond` is (G442). `tsc` accepts all of these; the rule is Glyph's own. An operand the checker cannot type is not judged. A comparison or `!` is a `bool`, and a `&&` or `\|\|` is one when both operands are (G678); an operand this rule refuses leaves its `&&` or `\|\|` undecided, so the mistake is reported once | Write the test out: `n != 0`, `s != ""`, `b != 0n`. Give a `Nullable` a default with `??`, and `match` on an `Option`. In JSX, write `<if cond={...}>` with a `bool` condition |
 | E0265 | A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. `tsc` refuses the same reads (TS18046, TS2571). A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged | Check the value first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern narrows the value inside the arm |
 | E0266 | A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement | End the body with the value it returns, or `return` one after the loop or the last statement. For `-> never`, end it in a `-> never` call or a `loop` with no `break` |
+| E0267 | The argument of `option.from_optional` is not a read that may be absent (G393, D102): a value that is always present, or a field declared `f?:` whose type is an `Option` or a `Result`. The call takes a plain-dot read of an optional field, or a `?.` chain, and nothing else, because no Glyph type spells a value JavaScript may hold as `undefined`. `tsc` accepts these calls | For a value that is always present, write `Some(x)`. For an optional `Option` field, write `b.o ?? None`, which is the container itself |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |

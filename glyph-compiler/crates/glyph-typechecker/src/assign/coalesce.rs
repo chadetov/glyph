@@ -55,14 +55,14 @@ enum Fit {
 }
 
 /// The left operand of a judged `??`, as the message, help and fix need it.
-struct Left {
+pub(super) struct Left {
     container: TaggedContainer,
     /// The container resolved through aliases, as the prelude application.
     resolved: Ty,
     /// The payload type (`Option<T>`'s `T`, `Result<T, E>`'s `T`).
     payload: Ty,
     /// `Option<number>`, as the message shows it.
-    shown: String,
+    pub(super) shown: String,
     /// The name the help binds the payload to.
     binding: String,
 }
@@ -125,7 +125,7 @@ impl Assigner<'_> {
     }
 
     /// The prelude `Option` or `Result` `ty` resolves to, through aliases.
-    fn tagged_left(&self, ty: &Ty) -> Option<Left> {
+    pub(super) fn tagged_left(&self, ty: &Ty) -> Option<Left> {
         let prelude = self.lowerer.prelude;
         let (container, resolved, args) = match self.container_through_aliases(ty, 0)? {
             ("Option", args) if args.len() == 1 => (

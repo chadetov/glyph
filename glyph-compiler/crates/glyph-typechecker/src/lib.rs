@@ -1314,6 +1314,17 @@ pub enum TypeError {
     /// `field` is the field the read names (for a chain, the first one after
     /// the `?.` over the `Nullable`), and `type_name` the `Nullable` it reads
     /// through.
+    /// G393a, D102: the argument of `option.from_optional` is not a read
+    /// that may be absent, or is one that holds an `Option` or a `Result`.
+    /// `arg` is the argument as written; `container` is the container's
+    /// display (`Option<int>`) when the read holds one.
+    #[error("{}", from_optional_message(.arg, .container.as_deref()))]
+    FromOptionalArgument {
+        arg: String,
+        container: Option<String>,
+        span: Span,
+    },
+
     #[error("{}", nullable_read_message(*.kind, .field, .type_name))]
     NullableRead {
         kind: NullableReadKind,
@@ -2092,6 +2103,17 @@ fn optional_chain_on_tagged_help(
     }
 }
 
+fn from_optional_message(arg: &str, container: Option<&str>) -> String {
+    match container {
+        None => format!(
+            "`option.from_optional` takes a read that may be absent, and `{arg}` is not one: it is always present"
+        ),
+        Some(ty) => format!(
+            "`{arg}` may be absent and holds a `{ty}`, so `option.from_optional` would wrap one `{ty}` in another"
+        ),
+    }
+}
+
 fn nullable_read_message(kind: NullableReadKind, field: &str, type_name: &str) -> String {
     match kind {
         NullableReadKind::Dot => format!(
@@ -2281,6 +2303,7 @@ impl TypeError {
             TypeError::NonExhaustiveFieldMatch { span } => *span,
             TypeError::NullableNested { span, .. } => *span,
             TypeError::NullableRead { span, .. } => *span,
+            TypeError::FromOptionalArgument { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
             TypeError::SqlFromRuntimeValue { span, .. } => *span,
@@ -2353,6 +2376,7 @@ impl TypeError {
             TypeError::NonExhaustiveFieldMatch { .. } => "E0226",
             TypeError::NullableNested { .. } => "E0227",
             TypeError::NullableRead { .. } => "E0235",
+            TypeError::FromOptionalArgument { .. } => "E0267",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
             TypeError::MutationOutsideMut { .. } => "E0240",
@@ -2403,6 +2427,15 @@ impl TypeError {
 
     /// A one-line, actionable fix (the Elm-quality bar): what to change.
     pub fn help(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::FromOptionalArgument { arg, container, .. } = self {
+            return Some(Cow::Owned(match container.as_deref() {
+                None => format!("Write `Some({arg})`."),
+                Some(ty) if ty.starts_with("Result") => format!(
+                    "Write `{arg} ?? Err(...)` with the error the absent case stands for: the read is then the `{ty}` itself."
+                ),
+                Some(ty) => format!("Write `{arg} ?? None`: the read is then the `{ty}` itself."),
+            }));
+        }
         if let TypeError::ArgumentTypeMismatch { bound: Some(b), .. } = self {
             return Some(Cow::Owned(format!(
                 "Pass a value whose type has every member `{}` requires; `{}` is the type of the value passed here.",
@@ -2717,6 +2750,7 @@ impl TypeError {
             TypeError::MapFieldAccess { .. } => {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
+            TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
             }
@@ -2884,6 +2918,11 @@ impl TypeError {
     }
 
     pub fn note(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::FromOptionalArgument { .. } = self {
+            return Some(Cow::Borrowed(
+                "`option.from_optional` turns a value JavaScript may hold as `undefined` into an `Option` (D102): a field declared `f?:` read with a plain dot, or a `?.` chain. Every other value already has a type, and a `Some` says it is present.",
+            ));
+        }
         if let TypeError::TypeMismatch { non_whole: Some(lit), .. }
         | TypeError::ArgumentTypeMismatch { non_whole: Some(lit), .. }
         | TypeError::IndexKeyMismatch { non_whole: Some(lit), .. } = self

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-659 entries, 461 are fixed, 10 are partly fixed, 19 are decided or resolved, and
-169 are open. G144, the D28 boundary cast that never reached the returns a
+662 entries, 461 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+171 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20438,6 +20438,35 @@ and is the owner's to confirm.
   and refuse only when they differ. A same-shape declaration of another
   module is still refused (D49). The repro builds, and `run` prints `1`.
 
+- **G797. `glyph lsp` never exits at EOF after `initialized` unless the client
+  answers `client/registerCapability`.** `initialized` awaits the reply, and
+  `serve` does not return while it is pending. 0.1.236 and 0.1.237 both
+  hang. A real editor answers the request, so this affects minimal clients,
+  scripts and probes, and a client that dies right after `initialized` leaves
+  an orphan process. Filed by record 280.
+
+  *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
+  package): after `initialize` is answered, `initialized` then a closed stdin
+  leaves the process running 10 s later.*
+
+- **G798. A lambda as a `??` default emits invalid TypeScript.** `f ?? fn(x)
+  { return x }` lowers to `(f ?? (x) => {...})`, which is TS1005 and TS1128.
+  0.1.236 does the same. Filed by record 280.
+
+  *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
+  package): `g ?? fn(x: int) -> int { return x }` with `g: Nullable<fn(int)
+  -> int>` passes `check --no-tsc`, and full `check` reports TS1005, TS1128
+  and TS1134.*
+
+- **G799. E0111 does not fire in a generic bound.** `<K: string | number>` and
+  `<K: Foo | Bar>` pass the collector. `tsc` reads the first as a primitive
+  union and accepts it. Since 0.1.237 a `Record` key bounded this way is left
+  to `tsc`. Filed by record 280.
+
+  *Reproduced against 0.1.237 (the dev build): `fn f<K: string | number>(r:
+  Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K,
+  int>)` passes `--no-tsc` and is TS2304 under full `check`, as on 0.1.236.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -22035,7 +22064,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.231 (the release build): `let s: string = t` with `t: timers.Timer` passes `check --no-tsc` (exit 0); full `check` reports TS2322 (`Type 'Timer' is not assignable to type 'string'`); `glyph query signatures --type 'fn(string) -> string'` lists `std/timers::unref` as `UNDETERMINED`.*
 
-- **G564. A record or a container where a function type is declared, and a
+- **G564. [HALF FIXED] A record or a container where a function type is declared, and a
   record where an opaque stdlib type is declared, pass.** The primitive half
   closed in 0.1.234 with G563: `takes_timer(s)` on a `string` is E0211 now.
   What remains is a record or a container against a function type, and a
@@ -22053,6 +22082,10 @@ and is the owner's to confirm.
   reports each such pairing as undecided, which is most of its `UNDETERMINED`
   noise: `std/timers::unref` is listed for nearly every query. Filed by the
   signature-search builder.
+
+  Primitive half closed in 0.1.234 with G563; record or container against a
+  function type, and record against an opaque stdlib type, reproduced on
+  0.1.237 (record 280).
 
   *Reproduced against 0.1.183 (main at cc9eeda41 plus the signature-search
   branch): `check --no-tsc` exits 0; full `check` reports TS2345 five times.*

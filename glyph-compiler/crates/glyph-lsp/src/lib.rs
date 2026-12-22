@@ -2189,7 +2189,7 @@ fn text_edit(index: &LineIndex, text: &str, start: u32, end: u32, new_text: &str
 /// stdin, so `ExitWatch` reports the `exit` itself. The process exits without
 /// dropping the runtime: `tokio::io::stdin()` reads on a blocking thread, and
 /// dropping the runtime would wait for that read.
-pub fn run_stdio() {
+pub fn run_stdio() -> ! {
     let shut_down = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()

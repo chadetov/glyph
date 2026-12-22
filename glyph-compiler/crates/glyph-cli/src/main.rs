@@ -178,9 +178,10 @@ enum Command {
     /// scrutinee of a `match` on an optional field whose arms are `Some` and
     /// `None` in `option.from_optional` (E0235); rewrite `??` on an `Option`
     /// as the `match` it means, kept only when the tree still checks (E0236);
-    /// write the `mut` before a call that changes its receiver (E0240); and
+    /// write the `mut` before a call that changes its receiver (E0240);
     /// move a built-in method that answers `undefined` to its `std/*` form
-    /// (E0242). Anything else is left alone, and a rule that cannot decide
+    /// (E0242); and remove a `??` default that never applies, kept only when
+    /// the tree still checks (E0268). Anything else is left alone, and a rule that cannot decide
     /// says why. A non-exhaustive match (E0200) is reported and never
     /// repaired: the compiler does not know what a missing arm should do.
     /// Scans a directory or a single file (default: the current dir).
@@ -935,10 +936,9 @@ fn main() {
             }
         }
         Some(Command::Lsp { stdio: _ }) => {
-            // Hands control to the language server; runs until the editor closes
-            // the stdio connection.
-            glyph_lsp::run_stdio();
-            std::process::exit(0);
+            // Hands control to the language server, which ends the process
+            // itself: at `exit`, or when the editor closes stdin.
+            glyph_lsp::run_stdio()
         }
         Some(Command::Mcp { root }) => {
             // The MCP server runs until the agent closes stdin. Default the

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-22. -->
+<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-23. -->
 
 For teams
 
@@ -56,16 +56,16 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.236, 235 in all, and 38 of them shipped between 1 Dec 2026 and 23 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 102 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.237, 236 in all, and 39 of them shipped between 1 Dec 2026 and 23 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 103 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
+- [0.1.237](https://glyphlang.io/releases/0.1.237/): The note does not say.
 - [0.1.236](https://glyphlang.io/releases/0.1.236/): “The ledger application hit this three times in one round, and two of Glyph's example apps carried comments saying an optional field could not be read back.”
 - [0.1.235](https://glyphlang.io/releases/0.1.235/): The note does not say.
 - [0.1.234](https://glyphlang.io/releases/0.1.234/): “Measured: none of Glyph's 405 corpus programs and none of its 32 example apps change outcome or emitted code.”
 - [0.1.233](https://glyphlang.io/releases/0.1.233/): “Measured on Glyph's own code: one corpus program changes outcome, the catch case for G382, and none of the 32 example apps.”
 - [0.1.232](https://glyphlang.io/releases/0.1.232/): “The generator that compares Glyph with `tsc` on random programs found no change outside `int` in 50,000 programs, and Glyph's own corpus and example apps emit the same TypeScript, byte for byte.”
-- [0.1.231](https://glyphlang.io/releases/0.1.231/): “No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus.”
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

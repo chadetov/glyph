@@ -1325,6 +1325,23 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G393, D102: a read that may be absent stands where a value is needed.
+    /// `field` is the field declared `f?:`, `declared` its type, `text` the
+    /// value as written, and `position` what the position does with it. Only
+    /// a `match` on a bare optional read whose arms are `Some` and `None`
+    /// carries a `repair`; every other position needs a value only the author
+    /// knows.
+    #[error("{}", absent_read_message(*.kind, .field, .declared, .text, .position))]
+    AbsentRead {
+        kind: AbsentReadKind,
+        field: String,
+        declared: String,
+        text: String,
+        position: String,
+        repair: Option<AbsentRepair>,
+        span: Span,
+    },
+
     #[error("{}", nullable_read_message(*.kind, .field, .type_name))]
     NullableRead {
         kind: NullableReadKind,
@@ -1926,6 +1943,16 @@ pub enum NullableReadKind {
     ChainEscapes,
 }
 
+/// Which of D102's two forms an E0235 on an optional read is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AbsentReadKind {
+    /// The read, or a chain it starts, stands where a value is needed.
+    Escapes,
+    /// An object pattern binds the field, or matches it with a pattern that
+    /// is not a literal.
+    Pattern,
+}
+
 /// Which spelling of a built-in method read E0234 refuses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MethodReadSpelling {
@@ -2103,13 +2130,24 @@ fn optional_chain_on_tagged_help(
     }
 }
 
+fn absent_read_message(kind: AbsentReadKind, field: &str, declared: &str, text: &str, position: &str) -> String {
+    match kind {
+        AbsentReadKind::Escapes => format!(
+            "`{text}` may be absent (`{field}` is declared `{field}?: {declared}`), and {position}. A read that may be absent stands only at the left of `??`, as an operand of `==` or `!=`, as the receiver of `?.`, as the whole call of a `mut` statement, or as the argument of `option.from_optional`"
+        ),
+        AbsentReadKind::Pattern => format!(
+            "`{field}` is declared `{field}?: {declared}` and may be absent, and {position}. A pattern may compare it with a literal (`{{ {field}: ... }}` with a literal), and do nothing else with it"
+        ),
+    }
+}
+
 fn from_optional_message(arg: &str, container: Option<&str>) -> String {
     match container {
         None => format!(
             "`option.from_optional` takes a read that may be absent, and `{arg}` is not one: it is always present"
         ),
         Some(ty) => format!(
-            "`{arg}` may be absent and holds a `{ty}`, so `option.from_optional` would wrap one `{ty}` in another"
+            "`{arg}` may be absent and its type is `{ty}`, so `option.from_optional` would wrap one `{ty}` in another"
         ),
     }
 }
@@ -2304,6 +2342,7 @@ impl TypeError {
             TypeError::NullableNested { span, .. } => *span,
             TypeError::NullableRead { span, .. } => *span,
             TypeError::FromOptionalArgument { span, .. } => *span,
+            TypeError::AbsentRead { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
             TypeError::SqlFromRuntimeValue { span, .. } => *span,
@@ -2377,6 +2416,7 @@ impl TypeError {
             TypeError::NullableNested { .. } => "E0227",
             TypeError::NullableRead { .. } => "E0235",
             TypeError::FromOptionalArgument { .. } => "E0267",
+            TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
             TypeError::MutationOutsideMut { .. } => "E0240",
@@ -2427,6 +2467,19 @@ impl TypeError {
 
     /// A one-line, actionable fix (the Elm-quality bar): what to change.
     pub fn help(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::AbsentRead { kind, text, repair, .. } = self {
+            return Some(Cow::Owned(match (kind, repair) {
+                (AbsentReadKind::Escapes, Some(AbsentRepair::Rewrite { binding, .. })) => format!(
+                    "Match on `{binding}.from_optional({text})`, which is an `Option` (`glyph fix` writes it)."
+                ),
+                (AbsentReadKind::Escapes, _) => format!(
+                    "Give the absent case a value with `{text} ?? default`, compare it with `{text} == value`, or turn it into an `Option` with `option.from_optional({text})` and `match` on that."
+                ),
+                (AbsentReadKind::Pattern, _) => {
+                    "Match on `option.from_optional(value.field)` to bind the field, or compare it with a literal sub-pattern.".to_string()
+                }
+            }));
+        }
         if let TypeError::FromOptionalArgument { arg, container, .. } = self {
             return Some(Cow::Owned(match container.as_deref() {
                 None => format!("Write `Some({arg})`."),
@@ -2751,6 +2804,7 @@ impl TypeError {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
             TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
+            TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
             }
@@ -2918,6 +2972,11 @@ impl TypeError {
     }
 
     pub fn note(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::AbsentRead { .. } = self {
+            return Some(Cow::Borrowed(
+                "A field declared `f?:` holds its type or JavaScript's `undefined`, and Glyph has no type for `undefined` (D102). `tsc` reads the value as `T | undefined` and accepts several of these positions; at run time an interpolation prints `undefined`, and a record built from the value fails its own check (D45).",
+            ));
+        }
         if let TypeError::FromOptionalArgument { .. } = self {
             return Some(Cow::Borrowed(
                 "`option.from_optional` turns a value JavaScript may hold as `undefined` into an `Option` (D102): a field declared `f?:` read with a plain dot, or a `?.` chain. Every other value already has a type, and a `Some` says it is present.",
@@ -3214,6 +3273,9 @@ impl TypeError {
             | TypeError::UnknownLiteralPattern { suggestion, .. } => {
                 suggestion.as_ref().map(|s| vec![s.clone()])
             }
+            TypeError::AbsentRead { text, repair: Some(AbsentRepair::Rewrite { binding, .. }), .. } => {
+                Some(vec![format!("{binding}.from_optional({text})")])
+            }
             _ => None,
         }
     }
@@ -3251,6 +3313,7 @@ impl TypeError {
             TypeError::UnknownLiteralPattern { suggestion, .. } => {
                 suggestion.as_ref().map(|_| AlternativesKind::Literals)
             }
+            TypeError::AbsentRead { repair: Some(AbsentRepair::Rewrite { .. }), .. } => Some(AlternativesKind::Rewrite),
             _ => None,
         }
     }

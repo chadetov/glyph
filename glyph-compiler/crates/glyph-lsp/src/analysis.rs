@@ -652,7 +652,16 @@ fn expression_hover_at(types: &TypeMap, offset: usize) -> Option<String> {
         if (span.start as usize) <= offset && offset < (span.end as usize) {
             let width = span.end - span.start;
             if best.as_ref().is_none_or(|(w, _)| width < *w) {
-                best = Some((width, with_element_note(ty, display_ty(ty))));
+                let rendered = display_ty(ty);
+                // A read that may be absent (D102): a field declared `f?:`
+                // read with a plain dot, or a `?.` chain. Its type is the
+                // field's, and the value may be `undefined`, so hover never
+                // shows the bare type.
+                let rendered = match types.is_maybe_absent(span) && rendered != "?" {
+                    true => format!("{rendered}, or absent (D102)"),
+                    false => rendered,
+                };
+                best = Some((width, with_element_note(ty, rendered)));
             }
         }
     }

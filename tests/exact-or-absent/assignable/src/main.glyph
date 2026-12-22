@@ -36,6 +36,6 @@ fn widen(o: Order) -> Loose {
 fn main(argv: Array<string>) -> number {
   print(label({ id: "a" }))
   print(tag("b"))
-  print(widen({ id: "c" }).id)
+  print(widen({ id: "c" }).id ?? "")
   return 0
 }

@@ -11,13 +11,14 @@
 module check
 
 import std/array
+import std/option
 import std/option { Option, Some, None }
 import std/record
 import std/result { Result, Ok, Err }
 import std/set
 import model { Machine, State, Transition }
 import text
-import wire { MachineFile, StateSpec, TransitionSpec, action_list, opt_condition, opt_text, text_list, transition_table }
+import wire { MachineFile, StateSpec, TransitionSpec }
 
 // Every way a machine definition can be wrong.
 pub type MachineError =
@@ -37,11 +38,12 @@ pub type MachineError =
 // ---------------------------------------------------------------------------
 
 fn children_spec(s: StateSpec) -> Array<string> {
-  return text_list(s.children)
+  return s.children ?? []
 }
 
 fn transitions_spec(s: StateSpec) -> Record<string, TransitionSpec> {
-  return transition_table(s.on)
+  let none: Record<string, TransitionSpec> = {}
+  return s.on ?? none
 }
 
 // ---------------------------------------------------------------------------
@@ -103,7 +105,7 @@ fn child_errors(ids: set.Set<string>, s: StateSpec) -> Array<MachineError> {
 // third check, which is the honest reading: nothing it names is a child of it.
 fn initial_errors(ids: set.Set<string>, s: StateSpec) -> Array<MachineError> {
   let kids = children_spec(s)
-  return match opt_text(s.initial) {
+  return match option.from_optional(s.initial) {
     None => match array.len(kids) > 0 {
       true => [MissingInitial({ id: s.id })],
       false => [],
@@ -204,8 +206,8 @@ fn transitions_of(s: StateSpec) -> Array<Transition> {
             event: event,
             source: s.id,
             target: spec.target,
-            guard: opt_condition(spec.guard),
-            actions: action_list(spec.actions),
+            guard: option.from_optional(spec.guard),
+            actions: spec.actions ?? [],
           },
         )
       },
@@ -227,7 +229,7 @@ fn build(file: MachineFile, terminal: Array<string>) -> Machine {
           {
             id: s.id,
             children: children_spec(s),
-            initial: opt_text(s.initial),
+            initial: option.from_optional(s.initial),
             transitions: transitions_of(s),
             terminal: array.contains(terminal, s.id),
           },
@@ -251,7 +253,7 @@ pub fn validate(file: MachineFile) -> Result<Machine, Array<MachineError>> {
   }
 
   let ids = declared(file.states)
-  let terminal = text_list(file.terminal)
+  let terminal = file.terminal ?? []
   let errors: Array<MachineError> = []
 
   match ids.has(file.root) {

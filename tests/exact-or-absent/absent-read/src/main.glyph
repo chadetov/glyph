@@ -1,0 +1,51 @@
+module main
+
+import std/option
+
+// A read that may be absent (D102): a field declared `f?:` read with a plain
+// dot, and every `?.` chain. `handled` deals with the absence on the spot.
+// The other three functions hold the value where a value is needed, each read
+// one E0235, and only the `match` in `scrutinee` has a repair.
+pub type Inner = { f: string, }
+
+pub type R = { f?: string, o?: Inner, n?: int, }
+
+fn take(s: string) -> string {
+  return s
+}
+
+fn any(v: unknown) -> bool {
+  return true
+}
+
+pub fn handled(r: R, n: Nullable<Inner>) -> bool {
+  let a = r.f ?? ""
+  let b = n?.f ?? ""
+  let c = r.o?.f ?? ""
+  let d = option.from_optional(r.f)
+  return r.f == a && n?.f != b && r.o?.f == c
+}
+
+pub fn held(r: R, n: Nullable<Inner>) -> string {
+  let a = r.f
+  let b = n?.f
+  let c = r.o?.f
+  let d = any(r.f)
+  let e = take(n?.f)
+  let g = "<${r.o?.f}>"
+  return r.f + ""
+}
+
+pub fn scrutinee(r: R) -> int {
+  return match r.n {
+    Some(v) => v,
+    None => 0,
+  }
+}
+
+pub fn literal_scrutinee(r: R) -> int {
+  return match r.f {
+    "a" => 1,
+    else => 0,
+  }
+}

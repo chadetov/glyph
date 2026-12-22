@@ -691,7 +691,7 @@ fn a_repair_after_a_backslash_in_a_triple_quoted_interpolation_applies() {
 
 import std/io
 
-type Opt = { name: string, nick?: string }
+type Opt = { name: string, nick: string }
 
 fn f(s: string) -> string {
   return s

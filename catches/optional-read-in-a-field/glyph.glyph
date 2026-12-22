@@ -1,0 +1,18 @@
+module main
+
+import std/string
+
+type User = { name: string, middle?: string, }
+
+fn main(argv: Array<string>) -> number {
+  let ann: User = { name: "Ann", }
+  // show
+  let copy: User = { name: ann.name, middle: ann.middle, }
+  let ok = match User.parse(copy) {
+    Ok(_) => true,
+    Err(_) => false,
+  }
+  print(string.from(ok))
+  // end show
+  return 0
+}

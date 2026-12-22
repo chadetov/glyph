@@ -1,0 +1,7 @@
+code = "E0235"
+pillar = "verifiability"
+title = "A copied optional field builds a record that fails its own check"
+note = "TypeScript reads a field declared `middle?: string` as `string | undefined` and lets the copy hold the `undefined` under the key, unless `exactOptionalPropertyTypes` is on. Glyph refuses the read where it stands, because a field value is a place a value is needed (D102), and a key holding `undefined` fails the record's own check (D45)."
+kind = "refused"
+ts_output = "false"
+fullconfig = "flag:exactOptionalPropertyTypes"

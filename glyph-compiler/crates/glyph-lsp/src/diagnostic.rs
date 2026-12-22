@@ -604,6 +604,7 @@ pub fn from_type_error(
         TypeError::AbsentBuiltinResult { repair, .. } | TypeError::CoalesceOnTagged { repair, .. } => {
             Some(repair.clone())
         }
+        TypeError::AbsentRead { repair, .. } => repair.clone(),
         _ => None,
     })
     .with_literal_keys(match err {
@@ -708,6 +709,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NullableNested { .. }
         | T::NullableRead { .. }
         | T::FromOptionalArgument { .. }
+        | T::AbsentRead { .. }
         | T::OptionalChainOnTagged { .. }
         | T::CoalesceOnTagged { .. }
         | T::SqlFromRuntimeValue { .. }

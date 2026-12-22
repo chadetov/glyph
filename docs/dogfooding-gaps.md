@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-653 entries, 455 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-168 are open. G144, the D28 boundary cast that never reached the returns a
+653 entries, 456 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+167 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -15471,7 +15471,7 @@ and is the owner's to confirm.
   catch's `xs.at(-1) ?? 0` program passes full check on 0.1.160 and fails on
   0.1.161.
 
-- **G393. Glyph's checker reads an optional field as its type.** With
+- **G393. [FIXED] Glyph's checker reads an optional field as its type.** With
   `type Opts = { timeout_ms?: number, }` and `fn twice(o: Opts) -> number {
   return o.timeout_ms * 2 }`, `check --no-tsc` passes and full `check`
   reports `[TS18048] 'o.timeout_ms' is possibly 'undefined'`. Spreading a
@@ -15530,6 +15530,18 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.234 and 0.1.235 (the dev build) with that
   program: E0218, exit 1.*
+
+  Fixed in 0.1.236 (D102, records 274 and 274a). A plain-dot read of a field
+  declared `f?:` is a read that may be absent, held to the places a `?.`
+  chain over a `Nullable` is: the left of `??`, an operand of `==` or `!=`,
+  the receiver of a further `?.`, the whole call of a `mut` statement, and
+  the argument of the new `option.from_optional`. Everywhere else it is
+  E0235. `return o.timeout_ms * 2` is E0235 in both modes, and so is F3's
+  `match r.affectedRows { Some(n) => n, None => 0, }`, with no E0218 beside
+  it; `glyph fix` wraps that scrutinee in `option.from_optional(...)`. Hover
+  says the value may be absent. The spread face, a record spread copying an
+  optional field into a required one, is not judged by this rule, since an
+  object literal with a spread has no type here; it moves to G783.
 - **G394. A widened container alias admits writes the original's type
   refuses.** An `Array<Tier>` bound as `let wide: Array<string> = xs`, then
   `mut wide.push("zzz")`, leaves `["a","zzz"]` in the `Array<Tier>`; Glyph
@@ -20172,6 +20184,11 @@ and is the owner's to confirm.
   refuses the assignment (TS2741), so the read is sound wherever the
   program passes full `check`. Fixing this entry closes the `--no-tsc`
   face too (record 274b).
+
+  G393's spread face is this entry's too (record 274): spreading a record
+  whose field is `Nullable` or optional into a record that declares the
+  field required is clean under `--no-tsc` and TS2322 under `tsc`, because
+  a literal with a spread has no type for the checker to judge.
 
 - **G784. G752's non-whole-literal rule does not reach a `Record` map
   value.** `Record<Cur, int> = { EUR: 1.5, USD: 2 }` passes both checkers,

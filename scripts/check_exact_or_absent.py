@@ -3090,6 +3090,87 @@ def case_a_literal_key_read_hovers_as_its_value() -> tuple[bool, str]:
     return True, "two accepted reads hover `Fee`, two E0224 reads hover no value"
 
 
+ABSENT_READ = pathlib.Path("absent-read")
+
+#: The reads in the absent-read corpus, as (1-based line, the read as
+#: written). The first five are handled on the spot; the rest are E0235.
+ABSENT_READS = [
+    (22, "r.f"), (23, "n?.f"), (24, "r.o?.f"), (25, "r.f"),
+    (30, "r.f"), (31, "n?.f"), (32, "r.o?.f"), (33, "r.f"), (34, "n?.f"), (35, "r.o?.f"), (36, "r.f"),
+    (40, "r.n"), (47, "r.f"),
+]
+
+
+def absent_read_positions() -> list[tuple[int, int]]:
+    """Each read in ABSENT_READS as (0-based line, 0-based character of its
+    last character), found in the corpus source."""
+    lines = (CORPUS / ABSENT_READ / "src" / "main.glyph").read_text().split("\n")
+    out = []
+    for line, text in ABSENT_READS:
+        col = lines[line - 1].find(text)
+        if col < 0:
+            raise SystemExit(f"absent-read corpus line {line} no longer holds `{text}`")
+        out.append((line - 1, col + len(text) - 1))
+    return out
+
+
+def case_a_read_that_may_be_absent_never_hovers_bare() -> tuple[bool, str]:
+    """Hover on a read that may be absent names its type and says it may be
+    absent, the same text for an optional read and a `?.` chain, and never
+    prints the bare type (G393, D102).
+
+    The value is the field's type or `undefined`. Hover that said `string`
+    for it would claim the absent case away, the claim the checker refuses
+    to make anywhere else.
+    """
+    seen = set()
+    for line, ch in absent_read_positions():
+        h = call(CORPUS / ABSENT_READ, "glyph_hover", {"path": "src/main.glyph", "line": line, "character": ch})
+        if isinstance(h, dict) and "error" in h:
+            return False, f"line {line + 1}: hover refused: {h['error'][:120]}"
+        if not isinstance(h, str) or not h.endswith(", or absent (D102)"):
+            return False, f"line {line + 1}: a read that may be absent hovers as {h!r}"
+        seen.add(h)
+    return True, f"{len(ABSENT_READS)} reads each hover as their type, or absent ({len(seen)} distinct texts)"
+
+
+def case_e0235_check_agent_and_fix_agree() -> tuple[bool, str]:
+    """`check`, `--agent` and `glyph fix` agree on every E0235 (G393, D102).
+
+    Only a `match` on an optional read whose arms are `Some` and `None` has a
+    repair, and there `alternatives` is exactly the rewrite `glyph fix`
+    writes. Every other E0235 has no alternatives and no fix.
+    """
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
+                          cwd=CORPUS / ABSENT_READ, timeout=300)
+    diags = [d for d in json.loads(proc.stdout).get("diagnostics") or [] if d.get("code") == "E0235"]
+    want_lines = {line for line, _ in ABSENT_READS[4:]}
+    lines = {d["range"]["start"]["line"] for d in diags}
+    if lines != want_lines or len(diags) != len(want_lines):
+        return False, f"E0235 lines {sorted(lines)} ({len(diags)} reports), expected {sorted(want_lines)}"
+    for d in diags:
+        line = d["range"]["start"]["line"]
+        if line == 40:
+            if d.get("alternatives") != ["option.from_optional(r.n)"] or d.get("alternatives_kind") != "rewrite":
+                return False, f"line 40: alternatives {d.get('alternatives')} ({d.get('alternatives_kind')})"
+        elif d.get("alternatives") is not None or d.get("alternatives_kind") is not None:
+            return False, f"line {line}: alternatives {d.get('alternatives')} where no repair is determined"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp) / "p"
+        shutil.copytree(CORPUS / ABSENT_READ, work)
+        fix = subprocess.run([str(BIN), "fix", "src"], capture_output=True, text=True, cwd=work, timeout=300)
+        out = fix.stdout + fix.stderr
+        if out.count("applied E0235") != 1 or "declined E0235" in out:
+            return False, f"glyph fix did not apply exactly the one repair: {out[-300:]}"
+        text = (work / "src" / "main.glyph").read_text()
+        if "match option.from_optional(r.n) {" not in text:
+            return False, "glyph fix did not write the rewrite --agent named"
+        after = {s[1] + 1 for s in error_sites(work) if s[2] == "E0235"}
+        if after != want_lines - {40}:
+            return False, f"after the fix, E0235 lines are {sorted(after)}"
+    return True, f"{len(diags)} E0235: one repair, named by --agent and written by fix; the rest have neither"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3151,6 +3232,8 @@ HARD = [
     ("assignable and check agree on the map table", case_record_map_assignable_agrees_with_check),
     ("a map key left to tsc says why", case_left_to_tsc_map_key_names_why),
     ("from_optional has no signature and says why", case_from_optional_publishes_no_signature_and_is_not_searched),
+    ("a read that may be absent never hovers bare", case_a_read_that_may_be_absent_never_hovers_bare),
+    ("check, --agent and fix agree on E0235", case_e0235_check_agent_and_fix_agree),
     ("a literal-keyed map read hovers as its value", case_a_literal_key_read_hovers_as_its_value),
 ]
 

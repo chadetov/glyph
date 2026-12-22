@@ -4596,7 +4596,7 @@ impl Assigner<'_> {
                 // no Glyph type spells (D102), so it is typed here rather than
                 // from a signature row (G393a).
                 if matches!(self.stdlib_callee(callee), Some((k, f)) if k == "std/option" && f == "from_optional") {
-                    let ty = self.from_optional_call(args, *span);
+                    let ty = self.type_from_optional_call(args, *span);
                     self.tm.insert(*span, ty);
                     return;
                 }
@@ -5419,7 +5419,7 @@ impl Assigner<'_> {
     /// always present, and a read that holds an `Option` or a `Result`, are
     /// E0267, and the call is typed as if the help were followed, so the
     /// mistake is reported once.
-    fn from_optional_call(&mut self, args: &[Expr], span: Span) -> Ty {
+    fn type_from_optional_call(&mut self, args: &[Expr], span: Span) -> Ty {
         let [arg] = args else {
             self.errors.push(TypeError::ArgumentCountMismatch {
                 expected: 1,
@@ -15948,6 +15948,14 @@ enum FnMismatch {
     Return { returned: Ty, declared: Ty },
 }
 
+/// The key a map read names (G372): a field name (`m.legacy`), or the type of
+/// an index (`m[e]`).
+#[derive(Clone, Copy)]
+enum MapKey<'a> {
+    Field(&'a str),
+    Index(&'a Ty),
+}
+
 /// What a `Record`'s key can hold, for the invariance rule (G373, D30). Two
 /// keys are the same domain when they compare equal here.
 ///
@@ -15967,14 +15975,6 @@ enum FnMismatch {
 ///   written a key the first refuses, and the other way a `number` map holds
 ///   keys an `int` map's validator refuses.
 /// - Everything else is `Undecided`, and an undecided key refuses nothing.
-/// The key a map read names (G372): a field name (`m.legacy`), or the type of
-/// an index (`m[e]`).
-#[derive(Clone, Copy)]
-enum MapKey<'a> {
-    Field(&'a str),
-    Index(&'a Ty),
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum KeyDomain {
     String,

@@ -56,9 +56,13 @@ fn codes(dir: &Path, no_tsc: bool) -> Vec<String> {
 /// `(label, declarations, read, codes under --no-tsc, codes under full
 /// check)`. A full code starting `TS` is `tsc`'s; everything Glyph refuses
 /// stops before `tsc`, so its full column repeats the first.
+/// One row of the table: label, declarations, read, codes under --no-tsc,
+/// codes under full check.
+type KeyRow = (&'static str, &'static str, &'static str, &'static [&'static str], &'static [&'static str]);
+
 #[test]
 fn a_literal_key_read_is_typed_and_every_other_key_stays_refused() {
-    let rows: &[(&str, &str, &str, &[&str], &[&str])] = &[
+    let rows: &[KeyRow] = &[
         // A string-literal union key.
         ("union-literal-index", "type K = \"a\" | \"b\"\n", "fn f(m: Record<K, int>) -> int {\n  return m[\"a\"] + 1\n}\n", &[], &[]),
         ("union-typed-index", "type K = \"a\" | \"b\"\n", "fn f(m: Record<K, int>, k: K) -> int {\n  return m[k] + 1\n}\n", &[], &[]),

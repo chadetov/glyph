@@ -1,0 +1,87 @@
+{
+  "gap": "G735",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "hand",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/main.glyph",
+        "--line",
+        "14",
+        "--character",
+        "16"
+      ],
+      "cwd": "hand",
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^\"Shape\"$"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "hand",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2339] Error: tsc: Property 'tag' does not exist on type 'LooseArr'.",
+          "[TS2551] Error: tsc: Property 'value' does not exist on type 'LooseArr'."
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "1816"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 1816 (p001816)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'LooseArr'.\n    TS2551 [tsc] line 73:3: Property 'value' does not exist on type 'LooseArr'. Did you mean 'values'?\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'LooseArr'.\n    TS2551 [tsc] line 73:3: Property 'value' does not exist on type 'LooseArr'. Did you mean 'values'?",
+          "  hover at line 73, column 19 (the generic call): \"Shape\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "1537"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 1537 (p001537)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'string[]' is not assignable to parameter of type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'string[]' is not assignable to parameter of type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.",
+          "  hover at line 73, column 19 (the generic call): \"Shape\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`."
+}

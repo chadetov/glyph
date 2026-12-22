@@ -1,0 +1,15 @@
+module main
+
+fn wrap<T>(a: T) -> Array<T> {
+  return [a]
+}
+
+const XS = wrap("a")
+
+fn get() -> Array<"a"> {
+  return XS
+}
+
+fn main(argv: Array<string>) -> number {
+  return get().length
+}

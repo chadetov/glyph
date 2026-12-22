@@ -1,0 +1,17 @@
+module main
+
+type Mode = "x" | "y"
+
+async fn pick<T>(a: T, b: T) -> T {
+  return a
+}
+
+async fn run(m: Mode) -> string {
+  let j = await pick(m, "c")
+  mut j = "d"
+  return j
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

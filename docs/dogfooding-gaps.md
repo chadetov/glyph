@@ -4057,21 +4057,24 @@ G103 was the case where nothing was said at all.
   `glyph-cli/tests/gen_dts.rs`; the unit and end-to-end tests both fail when
   the class is emitted as a record instead.
 
-  **What remains, and why.** `Omit` and `Pick` stay a note by name. Evaluating
-  them means the reader stops being syntactic, and it has no heritage-clause
-  handling: `Omit<Options, "silent">` over an interface that `extends` another
-  would materialize as an empty record whose strict descriptor rejects every
-  real value, a clean build over a boundary that lies. Two edges found while
-  closing this half are recorded here rather than absorbed. The `new`-and-method
-  confirmation above was run on a copy of the generated file with `pub` added by
-  hand: `gen dts` writes its declarations without `pub`, and `import
-  types/marky { Doc }` on the generated file as written is `[E0105] `Doc` is
-  not exported by `types/marky``, so the flow the guide documents does not
-  reach a second module. And `E0304` is checked only in the module that
-  declares the record: `Doc.parse(v)` called from a sibling that imports `Doc`
-  is `no diagnostics`, for this record and for a control record holding
-  `Array<unknown>`, so the refusal this entry relies on does not cross a module
-  boundary today.
+  **What remains, and why.** Since 0.1.236 (D101) a generated file names
+  nothing it does not declare. `Omit` and `Pick` are written as `unknown`
+  with a comment above the declaration and a note, so `type Trimmed =
+  Omit<Options, "silent">` becomes `type Trimmed = unknown` and the file
+  checks clean. `Promise` fields and host types at an arity the list does not
+  carry are `unknown` the same way, and so is a class read from a `.d.ts`
+  outside any package. The tests above are rewritten to pin that:
+  `dts_materializes_a_class_and_a_host_type_as_extern_ts`,
+  `dts_leaves_a_class_unanchored_when_read_outside_a_package` and
+  `dangling_ref_is_written_as_unknown_with_a_comment_and_a_note` in `gen.rs`,
+  and `gen_dts_anchors_a_class_and_a_host_type_and_writes_omit_as_unknown` in
+  `gen_dts.rs`. One item keeps the entry open: evaluating `Omit` and `Pick`
+  exactly, which would turn those `unknown` leaves into exact types.
+  Evaluating them means the reader stops being syntactic, and it has no
+  heritage-clause handling: `Omit<Options, "silent">` over an interface that
+  `extends` another would materialize as an empty record whose strict
+  descriptor rejects every real value, a clean build over a boundary that
+  lies. Two edges found while closing this half are recorded here rather than absorbed. The `new`-and-method confirmation above was run on a copy of the generated file with `pub` added by hand: `gen dts` writes its declarations without `pub`, and `import types/marky { Doc }` on the generated file as written is `[E0105] `Doc` is not exported by `types/marky``, so the flow the guide documents does not reach a second module. And `E0304` is checked only in the module that declares the record: `Doc.parse(v)` called from a sibling that imports `Doc` is `no diagnostics`, for this record and for a control record holding `Array<unknown>`, so the refusal this entry relies on does not cross a module boundary today.
 
 ## Round 31: four apps, and a loop index that was a string
 
@@ -20030,6 +20033,11 @@ and is the owner's to confirm.
   *Reproduced against 0.1.235 (the dev build): `check --no-tsc` on
   regenerated pglite reports 5 E0103, `EmscriptenFileSystemType` 4 times
   and `Promise` once.*
+
+  D101 lands in 0.1.236. Every name the generator cannot write is
+  `unknown` at the smallest position holding it, with a comment above the
+  declaration and a note, through every generator. Regenerated pglite
+  passes `check --no-tsc`.
 
 - **G777. A string-literal union cannot be written one member per line.**
   `pub type Code =` followed by `| "A"` and `| "B"` on their own lines is

@@ -147,14 +147,15 @@ fn check_no_tsc(root: &Path, dir: &str) -> Vec<String> {
         .collect()
 }
 
-/// G108. The three-group reproduction from the ledger: a class, a utility
-/// type and a host type, each referenced from a record. Before, all three were
-/// references to names never written and `check --no-tsc` on the result was
-/// three `[E0103]`s. Now the class anchors to the package and the host type to
-/// the global, each as an `extern_ts` alias with no descriptor, and the one
-/// diagnostic left is the utility type, which `gen` names in its note.
+/// G108 and D101. The three-group reproduction from the ledger: a class, a
+/// utility type and a host type, each referenced from a record. Before, all
+/// three were references to names never written and `check --no-tsc` on the
+/// result was three `[E0103]`s. The class anchors to the package and the
+/// host type to the global, each as an `extern_ts` alias with no
+/// descriptor. The utility type's alias body is `unknown` (D101), with a
+/// comment and a note, so the file checks clean.
 #[test]
-fn gen_dts_anchors_a_class_and_a_host_type_and_notes_omit_by_name() {
+fn gen_dts_anchors_a_class_and_a_host_type_and_writes_omit_as_unknown() {
     let root = project_with_package(
         "extern",
         "export interface Options { gfm: boolean; silent: boolean; }\n\
@@ -168,18 +169,15 @@ fn gen_dts_anchors_a_class_and_a_host_type_and_notes_omit_by_name() {
     let text = std::fs::read_to_string(root.join("src/types/marky.glyph")).expect("generated file");
     assert!(text.contains("type Lexer = extern_ts(\"import('marky').Lexer\")"), "got:\n{text}");
     assert!(text.contains("type RegExp = extern_ts(\"globalThis.RegExp\")"), "got:\n{text}");
-    assert!(text.contains("type Trimmed = Omit<Options, \"silent\">"), "got:\n{text}");
+    assert!(text.contains("pub type Trimmed = unknown"), "got:\n{text}");
+    assert!(text.contains("// `Trimmed` is `unknown`: the source type is `Omit<"), "got:\n{text}");
 
-    let unresolved: Vec<&String> = notes.iter().filter(|n| n.contains("could not be resolved")).collect();
-    assert_eq!(unresolved.len(), 1, "only the utility type is left; notes: {notes:?}");
-    assert!(unresolved[0].contains("`Omit`"), "notes: {notes:?}");
+    let replaced: Vec<&String> = notes.iter().filter(|n| n.contains("D101")).collect();
+    assert_eq!(replaced.len(), 1, "only the utility type is replaced; notes: {notes:?}");
+    assert!(replaced[0].contains("`Omit") && replaced[0].contains("`Trimmed`"), "notes: {notes:?}");
 
     let diags = check_no_tsc(&root, "src");
-    assert_eq!(diags.len(), 1, "exactly one diagnostic, for Omit; got: {diags:?}");
-    assert!(
-        diags[0].contains("[E0103]") && diags[0].contains("`Omit`"),
-        "got: {diags:?}"
-    );
+    assert!(diags.is_empty(), "the generated file checks clean; got: {diags:?}");
 }
 
 /// `glyph build <dir> --out <out>` at `root`: the diagnostic lines it prints
@@ -374,4 +372,93 @@ fn regen_rewrites_an_absolute_path_header_once() {
     assert_eq!(std::fs::read_to_string(&path).unwrap(), fresh, "regen did not restore the header");
     regen(&root);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), fresh, "a second regen changed the file");
+}
+
+/// Run `glyph gen <args>` at `root`, returning the notes it printed, or
+/// `None` when the toolchain a generator needs is missing here.
+fn gen_notes(root: &Path, args: &[&str]) -> Option<Vec<String>> {
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .arg("gen")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .expect("run glyph gen");
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    if !out.status.success() {
+        if stderr.contains("`node` not found")
+            || stderr.contains("`typescript` package is not resolvable")
+            || stderr.contains("compiler API could not be loaded")
+        {
+            tool_missing("node + typescript");
+            return None;
+        }
+        panic!("glyph gen {args:?} failed:\n{stderr}");
+    }
+    Some(
+        stderr
+            .lines()
+            .filter_map(|l| l.strip_prefix("glyph gen: note: "))
+            .map(String::from)
+            .collect(),
+    )
+}
+
+/// D101's invariant over every generator source that can dangle: a `.d.ts`
+/// package (a `Promise`, a utility type, a host type at another arity, a
+/// name no file declares), an OpenAPI document with a client, and a bare
+/// JSON Schema document. Each generated module passes `check --no-tsc` with
+/// no diagnostic, every replacement is both a comment above its declaration
+/// and a note naming D101, and the same run in a second project at another
+/// path writes the same bytes.
+#[test]
+fn every_generated_module_checks_and_each_replacement_is_a_comment_and_a_note() {
+    let dts = "import { Ghost } from \"./missing\";\n\
+               export type Trimmed = Omit<Doc, \"title\">;\n\
+               export interface Doc { title: string; pending: Promise<string>; bytes: Uint8Array<ArrayBuffer>; \
+               ghost: Ghost; table: Record<string, Promise<number>>; }\n";
+    let openapi = r##"{"openapi": "3.0.0", "info": {"title": "t", "version": "1"},
+        "paths": {"/docs": {"get": {"operationId": "listDocs", "responses": {"200": {"description": "ok",
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Doc"}}}}}}}},
+        "components": {"schemas": {"Doc": {"type": "object", "required": ["id"], "properties": {
+          "id": {"type": "string"}, "owner": {"$ref": "#/components/schemas/Ghost"}}}}}}"##;
+    let schema = r##"{"definitions": {"Panel": {"type": "object", "required": ["main"],
+        "properties": {"main": {"$ref": "#/definitions/Ghost"}, "rows": {"type": "array",
+          "items": {"$ref": "#/definitions/Missing"}}}}}}"##;
+    let runs: [(&str, Vec<&str>, &str); 3] = [
+        ("dts", vec!["dts", "marky", "--out", "src/types"], "src/types/marky.glyph"),
+        ("openapi", vec!["openapi", "api.json", "--out", "src/api", "--client"], "src/api/api.glyph"),
+        ("schema", vec!["openapi", "schema.json", "--out", "src/schema"], "src/schema/schema.glyph"),
+    ];
+    let mut texts: Vec<Vec<String>> = Vec::new();
+    for copy in ["d101-a", "d101-b-deeper"] {
+        let root = project_with_package(copy, dts);
+        write_file(&root, "api.json", openapi);
+        write_file(&root, "schema.json", schema);
+        let mut these = Vec::new();
+        for (label, args, file) in &runs {
+            let Some(notes) = gen_notes(&root, args) else {
+                return;
+            };
+            let text = std::fs::read_to_string(root.join(file)).expect("generated file");
+            let dir = Path::new(file).parent().unwrap().to_str().unwrap();
+            let diags = check_no_tsc(&root, dir);
+            assert!(diags.is_empty(), "{label}: the generated module checks clean; got: {diags:?}\n{text}");
+            let comments: Vec<&str> = text.lines().filter(|l| l.contains("` is `unknown`: the source type is `")).collect();
+            let replaced: Vec<&String> = notes.iter().filter(|n| n.contains("is written as `unknown` (D101)")).collect();
+            assert!(!replaced.is_empty(), "{label}: the fixture has a replacement; notes: {notes:?}");
+            assert_eq!(comments.len(), replaced.len(), "{label}: one comment per note:\n{text}\n{notes:?}");
+            for note in &replaced {
+                let at = note.split('`').nth(1).unwrap();
+                assert!(
+                    comments.iter().any(|c| c.starts_with(&format!("// `{at}` is `unknown`"))),
+                    "{label}: no comment for `{at}`:\n{text}"
+                );
+            }
+            these.push(text);
+        }
+        texts.push(these);
+    }
+    for (i, (label, _, _)) in runs.iter().enumerate() {
+        assert_eq!(texts[0][i], texts[1][i], "{label}: two checkouts wrote different bytes");
+    }
 }

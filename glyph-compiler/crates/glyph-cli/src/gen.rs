@@ -142,6 +142,9 @@ pub fn openapi(
     regen.push_str(&rename_flags(renames));
 
     let mut gen = Generator::default();
+    // The client and handlers name the same types, so they are held to the
+    // same D101 set as the declarations.
+    gen.set_written(&apply_renames(schemas.clone(), renames));
     let (imports, trailer) = if client || handlers {
         let ops = gen.collect_operations(doc.get("paths"));
         let mut parts = Vec::new();
@@ -565,6 +568,7 @@ fn dts_from_file(
     let source = SourceArtifact::read("dts", dts_path, &source_label)?;
     let generator = Generator {
         extern_package: package,
+        host_arity: helper_host_arity(&doc),
         ..Generator::default()
     };
     let mut report = render_and_write(
@@ -583,6 +587,20 @@ fn dts_from_file(
     // first-wins would silently bind to the wrong shape) as gen notes.
     report.notes.splice(0..0, warnings);
     Ok(report)
+}
+
+/// The reader's `host_arity`: each host type the source referenced at an
+/// arity the reader's host list does not carry, with the arity it does. The
+/// generator writes those references as `unknown` (D101) and says why.
+fn helper_host_arity(doc: &Value) -> std::collections::BTreeMap<String, usize> {
+    doc.get("host_arity")
+        .and_then(|v| v.as_object())
+        .map(|m| {
+            m.iter()
+                .filter_map(|(k, v)| Some((k.clone(), usize::try_from(v.as_u64()?).ok()?)))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The reader's `warnings` (name collisions across reachable files, etc.),
@@ -935,43 +953,165 @@ struct Generator {
     /// for a `.d.ts` read by a path outside any package, where a class cannot
     /// be anchored and is noted instead.
     extern_package: Option<String>,
+    /// The Glyph names this module writes a declaration for, set before the
+    /// first type is rendered. A `$ref` to any other name is replaced by
+    /// `unknown` (D101), so no generated file names what it never declares.
+    /// `None` only for a renderer called outside a module (unit tests).
+    written: Option<std::collections::HashSet<String>>,
+    /// The D101 replacements made since the last declaration was finished:
+    /// where, the source type, and why. Each becomes a comment above its
+    /// declaration and a note.
+    replaced: Vec<Replacement>,
+    /// Host types the `.d.ts` reader knows, keyed by source name, for each one
+    /// the source referenced at another arity: the arity the reader knows.
+    host_arity: std::collections::BTreeMap<String, usize>,
+    /// Classes the `.d.ts` declares that have no package to anchor to, by
+    /// Glyph name. A reference to one is `unknown` (D101) for that reason.
+    unanchored_classes: std::collections::HashSet<String>,
 }
+
+/// One D101 replacement: the field or alias `at`, written `unknown` in place
+/// of the source type `source`, for `reason`.
+struct Replacement {
+    at: String,
+    source: String,
+    reason: String,
+}
+
+/// TypeScript's built-in utility types. The generator does not evaluate them,
+/// so a reference to one is replaced by `unknown` with this reason.
+const TS_UTILITY_TYPES: &[&str] = &[
+    "Awaited",
+    "Capitalize",
+    "ConstructorParameters",
+    "Exclude",
+    "Extract",
+    "InstanceType",
+    "Lowercase",
+    "NonNullable",
+    "Omit",
+    "OmitThisParameter",
+    "Parameters",
+    "Partial",
+    "Pick",
+    "Readonly",
+    "Required",
+    "ReturnType",
+    "ThisParameterType",
+    "Uncapitalize",
+    "Uppercase",
+];
 
 impl Generator {
     fn note(&mut self, msg: impl Into<String>) {
         self.notes.push(msg.into());
     }
 
-    /// Note every `$ref` whose target is not a materialized type. This catches
-    /// the reference shapes the `.d.ts` reader cannot follow (aliased or
-    /// `export * as` re-exports), which would otherwise emit a Glyph file that
-    /// only fails later at `glyph build` with an unresolved name.
-    ///
-    /// Each note says where the reference is (`Doc.opts`, or the alias's own
-    /// name), so a reader of forty notes can find the field. `Promise` gets
-    /// the reason as well: it is not a shape the reader failed to model but a
-    /// type Glyph has no spelling for on purpose (D40).
-    fn check_ref_integrity(&mut self, schemas: &[(String, Value)]) {
-        let known: std::collections::HashSet<String> =
-            schemas.iter().map(|(n, _)| sanitize_type(n)).collect();
-        let mut dangling: std::collections::BTreeMap<String, std::collections::BTreeSet<String>> =
-            std::collections::BTreeMap::new();
-        for (owner, schema) in schemas {
-            collect_ref_targets(schema, &known, &mut dangling, &sanitize_type(owner));
+    /// Record the names this module writes a declaration for, so a `$ref` to
+    /// any other name is replaced by `unknown` (D101). A class with no package
+    /// to anchor to is not written, so it is not among them. Idempotent: the
+    /// `openapi` path sets it before it renders a client, and `emit_module`
+    /// keeps that set.
+    fn set_written(&mut self, schemas: &[(String, Value)]) {
+        if self.written.is_some() {
+            return;
         }
-        for (name, at) in dangling {
-            let at: Vec<String> = at.into_iter().map(|a| format!("`{a}`")).collect();
-            let at = at.join(", ");
-            if name == "Promise" {
-                self.note(format!(
-                    "reference to `Promise` (at {at}) could not be resolved to a materialized type: `Promise<T>` has no Glyph type, because an awaited value is the result of an `async fn` (D40), so a field holding a promise is not a wire shape; `glyph build` will report it as an unresolved name."
-                ));
-            } else {
-                self.note(format!(
-                    "reference to `{name}` (at {at}) could not be resolved to a materialized type (its declaration was not among the reachable files, or it is a `.d.ts` shape the reader does not model); `glyph build` will report it as an unresolved name."
-                ));
-            }
+        let anchorable = self.extern_package.is_some();
+        if !anchorable {
+            self.unanchored_classes = schemas
+                .iter()
+                .filter(|(_, schema)| schema.get("x-extern-class").is_some())
+                .map(|(n, _)| sanitize_type(n))
+                .collect();
         }
+        self.written = Some(
+            schemas
+                .iter()
+                .filter(|(_, schema)| anchorable || schema.get("x-extern-class").is_none())
+                .map(|(n, _)| sanitize_type(n))
+                .collect(),
+        );
+    }
+
+    /// True when `$ref` target `name` (sanitized) has no declaration in this
+    /// module, so writing it would leave a name nothing declares.
+    fn dangles(&self, name: &str) -> bool {
+        self.written.as_ref().is_some_and(|w| !w.contains(name))
+    }
+
+    /// Why the source type named `raw` cannot be written, for a D101
+    /// replacement. `argc` is the number of type arguments the source passes.
+    fn dangling_reason(&self, raw: &str, argc: usize) -> String {
+        if raw == "Promise" {
+            return "`Promise` has no Glyph type: an awaited value is the result of an `async fn` (D40)".to_string();
+        }
+        if self.unanchored_classes.contains(&sanitize_type(raw)) {
+            return format!(
+                "`{raw}` is a class this `.d.ts` declares, and the file was read outside any package, so there is no specifier to anchor it to"
+            );
+        }
+        if let Some(known) = self.host_arity.get(raw) {
+            return format!(
+                "`{raw}` is a host type known here with {known} type argument(s), and the source passes {argc}"
+            );
+        }
+        if TS_UTILITY_TYPES.contains(&raw) {
+            return format!("`{raw}` is a TypeScript utility type, and the generator does not evaluate it");
+        }
+        format!("no file the source reaches declares `{raw}`")
+    }
+
+    /// Replace the source type in `schema` at `at` by `unknown` (D101),
+    /// recording why, and answer the Glyph type to write: `unknown`.
+    fn replace_with_unknown(&mut self, at: &str, schema: &Value, reason: String) -> String {
+        self.replaced.push(Replacement {
+            at: at.to_string(),
+            source: source_type_text(schema),
+            reason,
+        });
+        "unknown".to_string()
+    }
+
+    /// The comment lines for every replacement since the last call, one per
+    /// replacement, each also pushed as a note. Empty when there were none.
+    fn take_replacement_comments(&mut self) -> String {
+        let mut out = String::new();
+        for r in std::mem::take(&mut self.replaced) {
+            out.push_str(&format!(
+                "// `{}` is `unknown`: the source type is `{}`, and {}.\n",
+                r.at, r.source, r.reason
+            ));
+            self.notes.push(format!(
+                "`{}`: `{}` is written as `unknown` (D101), because {}.",
+                r.at, r.source, r.reason
+            ));
+        }
+        out
+    }
+
+    /// A `oneOf`/`anyOf` (or a discriminator `mapping`) naming a `$ref` this
+    /// module does not declare, as the first such member. A union holding a
+    /// member that cannot be written becomes `unknown` as a whole (D101).
+    fn dangling_union_member<'v>(&self, schema: &'v Value) -> Option<&'v Value> {
+        // Only a discriminated union is written as a union of its `$ref`s;
+        // any other `oneOf`/`anyOf` is already `unknown` with a note.
+        schema.get("discriminator")?;
+        let members = schema
+            .get("oneOf")
+            .or_else(|| schema.get("anyOf"))
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten();
+        let mapped = schema
+            .get("discriminator")
+            .and_then(|d| d.get("mapping"))
+            .and_then(|m| m.as_object())
+            .into_iter()
+            .flat_map(|m| m.values());
+        members.chain(mapped).find(|m| {
+            let r = m.as_str().or_else(|| m.get("$ref").and_then(|v| v.as_str()));
+            r.is_some_and(|r| self.dangles(&sanitize_type(&ref_name(r))))
+        })
     }
 
     fn emit_module(
@@ -983,11 +1123,14 @@ impl Generator {
         imports: &str,
         trailer: &str,
     ) -> String {
-        // Integrity check: a `$ref` whose target is not among the materialized
-        // types is a dangling reference (an aliased or `export * as` re-export
-        // the `.d.ts` reader does not follow), which would emit an unresolved
-        // name. Note it at gen time rather than let it surface only at build.
-        self.check_ref_integrity(&schemas);
+        // D101: a `$ref` whose target is not among the declarations written
+        // here (an aliased or `export * as` re-export the `.d.ts` reader does
+        // not follow, `Promise`, a utility type) is written as `unknown`, with
+        // a comment above its declaration and a note.
+        self.set_written(&schemas);
+        // Replacements made while rendering a client or handlers sit above
+        // that code, which follows the types.
+        let trailer_comments = self.take_replacement_comments();
 
         // Emit the types into a buffer first: a discriminated union may request
         // extra imports (`discriminant`/`Option`/`Result`) that must appear in
@@ -996,10 +1139,12 @@ impl Generator {
         for (raw_name, schema) in &schemas {
             let name = sanitize_type(raw_name);
             let decl = self.emit_type(&name, schema);
+            let comments = self.take_replacement_comments();
             if decl.is_empty() {
                 // A class with no package to anchor to: noted, not written.
                 continue;
             }
+            types_buf.push_str(&comments);
             types_buf.push_str(&decl);
             types_buf.push('\n');
             self.type_count += 1;
@@ -1025,6 +1170,7 @@ impl Generator {
         ));
         out.push_str(&types_buf);
         if !trailer.is_empty() {
+            out.push_str(&trailer_comments);
             out.push_str(trailer);
         }
         out
@@ -1453,7 +1599,7 @@ impl Generator {
         if let Some(qualified) = schema.get("x-extern-class").and_then(|v| v.as_str()) {
             let Some(pkg) = self.extern_package.as_deref() else {
                 self.note(format!(
-                    "`{name}` is a class declared by this `.d.ts`, and a class is anchored to the package that declares it (`extern_ts(\"import('<package>').{qualified}\")`); this file was read by path, outside any package, so there is no specifier to write and the reference is left as written. Run `glyph gen dts <package>` on the installed package to anchor it, or reference the class through the package directly."
+                    "`{name}` is a class declared by this `.d.ts`, and a class is anchored to the package that declares it (`extern_ts(\"import('<package>').{qualified}\")`); this file was read by path, outside any package, so there is no specifier to write and a reference to it is written as `unknown` (D101). Run `glyph gen dts <package>` on the installed package to anchor it, or reference the class through the package directly."
                 ));
                 return String::new();
             };
@@ -1461,6 +1607,23 @@ impl Generator {
             return format!(
                 "pub type {name}{params} = extern_ts(\"import('{pkg}').{qualified}{params}\")\n"
             );
+        }
+
+        // A union with a member this module cannot write is `unknown` as a
+        // whole (D101): a union with that member dropped would claim less than
+        // the source allows, and the dropped member's values would fail it.
+        if let Some(member) = self.dangling_union_member(schema) {
+            let raw = member
+                .as_str()
+                .or_else(|| member.get("$ref").and_then(|v| v.as_str()))
+                .map(ref_name)
+                .unwrap_or_default();
+            let reason = format!(
+                "it is a union with a member that cannot be written: {}",
+                self.dangling_reason(&raw, 0)
+            );
+            let ty = self.replace_with_unknown(name, schema, reason);
+            return format!("pub type {name}{} = {ty}\n", type_param_suffix(schema));
         }
 
         // A discriminated `oneOf`/`anyOf` → a tagged union of the variants plus
@@ -1537,8 +1700,12 @@ impl Generator {
                     .and_then(|n| n.as_bool())
                     .unwrap_or(false);
                 let optional = !required.contains(&fname.as_str());
+                let before = self.replaced.len();
                 let base = self.type_ref(&format!("{owner}.{fname}"), fschema);
-                let ty = if nullable { format!("Nullable<{base}>") } else { base };
+                // `Nullable<unknown>` is `unknown` (D45); a replaced base keeps
+                // the one `unknown` D101 writes rather than a wrapper of it.
+                let replaced_whole = self.replaced.len() > before && base == "unknown";
+                let ty = if nullable && !replaced_whole { format!("Nullable<{base}>") } else { base };
                 fields.push((fname.clone(), ty, optional));
             }
         } else if let Some(ap) = schema.get("additionalProperties") {
@@ -1620,7 +1787,18 @@ impl Generator {
             return sanitize_type(tp);
         }
         if let Some(r) = schema.get("$ref").and_then(|v| v.as_str()) {
-            let base = sanitize_type(&ref_name(r));
+            let raw = ref_name(r);
+            let base = sanitize_type(&raw);
+            // D101: a name this module does not declare is written `unknown`
+            // at this position, the smallest one holding it.
+            if self.dangles(&base) {
+                let argc = schema
+                    .get("x-type-args")
+                    .and_then(|v| v.as_array())
+                    .map_or(0, |a| a.len());
+                let reason = self.dangling_reason(&raw, argc);
+                return self.replace_with_unknown(ctx, schema, reason);
+            }
             // A generic instantiation (`Page<User>`) carries its arguments.
             if let Some(args) = schema.get("x-type-args").and_then(|v| v.as_array()) {
                 let rendered: Vec<String> = args.iter().map(|a| self.type_ref(ctx, a)).collect();
@@ -1712,43 +1890,54 @@ fn schema_is_closed(schema: &Value) -> bool {
     matches!(schema.get("additionalProperties"), Some(Value::Bool(false)))
 }
 
-/// Recursively collect the sanitized names of every `$ref` target in `schema`
-/// that is not in `known`, each with the dotted location of the field that
-/// holds it (`Doc.opts`; the declaration's own name for a top-level alias), so
-/// a dangling reference can be reported where it is. A type-parameter marker
-/// (`x-type-param`) is not a `$ref` and is skipped.
-fn collect_ref_targets(
-    schema: &Value,
-    known: &std::collections::HashSet<String>,
-    out: &mut std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
-    at: &str,
-) {
-    match schema {
-        Value::Object(map) => {
-            if let Some(r) = map.get("$ref").and_then(|v| v.as_str()) {
-                let name = sanitize_type(&ref_name(r));
-                if !known.contains(&name) {
-                    out.entry(name).or_default().insert(at.to_string());
-                }
-            }
-            for (key, v) in map {
-                if key == "properties" {
-                    if let Value::Object(props) = v {
-                        for (field, fschema) in props {
-                            collect_ref_targets(fschema, known, out, &format!("{at}.{field}"));
-                        }
-                        continue;
-                    }
-                }
-                collect_ref_targets(v, known, out, at);
-            }
+/// The source type a schema stands for, as a reader of the source would write
+/// it, for a D101 comment: a reference by its source name with its type
+/// arguments (`Promise<string>`, `Emscripten.FileSystemType`), a primitive by
+/// its JSON Schema name, an array as `Array<T>`, a union as its members.
+fn source_type_text(schema: &Value) -> String {
+    if schema.get("nullable").and_then(|n| n.as_bool()) == Some(true) {
+        let mut inner = schema.clone();
+        if let Some(m) = inner.as_object_mut() {
+            m.remove("nullable");
         }
-        Value::Array(arr) => {
-            for v in arr {
-                collect_ref_targets(v, known, out, at);
+        return format!("{} | null", source_type_text(&inner));
+    }
+    if let Some(r) = schema.get("$ref").and_then(|v| v.as_str()) {
+        let name = ref_name(r);
+        return match schema.get("x-type-args").and_then(|v| v.as_array()) {
+            Some(args) if !args.is_empty() => {
+                let args: Vec<String> = args.iter().map(source_type_text).collect();
+                format!("{name}<{}>", args.join(", "))
             }
-        }
-        _ => {}
+            _ => name,
+        };
+    }
+    if let Some(tp) = schema.get("x-type-param").and_then(|v| v.as_str()) {
+        return tp.to_string();
+    }
+    if let Some(members) = schema.get("oneOf").or_else(|| schema.get("anyOf")).and_then(|v| v.as_array()) {
+        let parts: Vec<String> = members.iter().map(source_type_text).collect();
+        return parts.join(" | ");
+    }
+    // A literal type is written as the literal, so `Omit<Doc, "title">` is
+    // not reported as `Omit<Doc, string>`.
+    if let Some(c) = schema.get("const") {
+        return c.to_string();
+    }
+    if let Some(values) = schema.get("enum").and_then(|v| v.as_array()) {
+        return values.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(" | ");
+    }
+    match type_of(schema) {
+        Some("array") => match schema.get("items") {
+            Some(it) => format!("Array<{}>", source_type_text(it)),
+            None => "Array".to_string(),
+        },
+        Some("object") => match schema.get("additionalProperties") {
+            Some(ap) if ap.is_object() => format!("Record<string, {}>", source_type_text(ap)),
+            _ => "object".to_string(),
+        },
+        Some(t) => t.to_string(),
+        None => "unknown".to_string(),
     }
 }
 
@@ -2553,23 +2742,30 @@ mod tests {
         );
     }
 
+    /// D101. A `$ref` to a type that was not materialized (an aliased or
+    /// `export * as` re-export the reader can't follow) is written as
+    /// `unknown` at the field, with a comment above the declaration and a
+    /// note, so the file never names what it does not declare.
     #[test]
-    fn dangling_ref_is_noted() {
-        // A `$ref` to a type that was not materialized (an aliased or
-        // `export * as` re-export the reader can't follow) is reported at gen
-        // time, not left to surface only as an unresolved name at build.
-        let (_out, notes) = gen_from(
+    fn dangling_ref_is_written_as_unknown_with_a_comment_and_a_note() {
+        let (out, notes) = gen_from(
             r##"{"definitions":{"Panel":{"type":"object","required":["main"],
                "properties":{"main":{"$ref":"#/definitions/Ghost"}}}}}"##,
         );
+        assert!(out.contains("main: unknown"), "got:\n{out}");
+        assert!(!out.contains("Ghost,") && !out.contains(": Ghost"), "a dangling name was written:\n{out}");
         assert!(
-            notes.iter().any(|n| n.contains("Ghost") && n.contains("could not be resolved")),
+            out.contains("// `Panel.main` is `unknown`: the source type is `Ghost`"),
+            "the comment names the field and the source type:\n{out}"
+        );
+        assert!(
+            notes.iter().any(|n| n.contains("`Panel.main`") && n.contains("`Ghost`") && n.contains("D101")),
             "notes: {notes:?}"
         );
     }
 
-    /// The unresolved-reference note says where the reference is, and for
-    /// `Promise` it says why there is no Glyph type to resolve to (D40).
+    /// The D101 note says where the replacement is, and for `Promise` it says
+    /// why there is no Glyph type to resolve to (D40).
     #[test]
     fn dangling_ref_note_names_the_fields_and_says_d40_for_promise() {
         let (_, notes) = gen_from(
@@ -2882,35 +3078,38 @@ mod tests {
                 assert!(text.contains("pattern: RegExp,"), "got:\n{text}");
                 assert!(text.contains("index: Map<string, number>,"), "got:\n{text}");
                 assert!(text.contains("boxed: Box<string>,"), "got:\n{text}");
-                // The utility type stays as written, a note by name.
-                assert!(text.contains("type Trimmed = Omit<Options, \"silent\">"), "got:\n{text}");
-                // Not materialized: Promise (D40) and a host type at an arity the
-                // table does not carry. Neither gets a declaration.
+                // D101: the utility type's alias body, Promise (D40) and a host
+                // type at an arity the table does not carry are each `unknown`
+                // at the smallest position holding them, with a comment above
+                // the declaration. None of them gets a declaration.
+                assert!(text.contains("pub type Trimmed = unknown"), "got:\n{text}");
+                assert!(text.contains("// `Trimmed` is `unknown`: the source type is `Omit<"), "got:\n{text}");
                 assert!(!text.contains("type Promise"), "got:\n{text}");
                 assert!(!text.contains("type Uint8Array"), "got:\n{text}");
-                assert!(text.contains("bytes: Uint8Array<ArrayBuffer>,"), "got:\n{text}");
-                assert!(text.contains("pending: Promise<string>,"), "got:\n{text}");
+                assert!(text.contains("bytes: unknown,"), "got:\n{text}");
+                assert!(text.contains("pending: unknown,"), "got:\n{text}");
+                assert!(text.contains("// `Doc.pending` is `unknown`: the source type is `Promise<string>`"), "got:\n{text}");
+                assert!(text.contains("// `Doc.bytes` is `unknown`: the source type is `Uint8Array<ArrayBuffer>`"), "got:\n{text}");
                 assert!(glyph_parser::parse(&text).is_ok());
 
-                let unresolved: Vec<&String> =
-                    report.notes.iter().filter(|n| n.contains("could not be resolved")).collect();
-                let names = |needle: &str| unresolved.iter().filter(|n| n.contains(needle)).count();
-                assert_eq!(names("`Omit`"), 1, "notes: {:?}", report.notes);
+                let replaced: Vec<&String> = report.notes.iter().filter(|n| n.contains("D101")).collect();
+                let names = |needle: &str| replaced.iter().filter(|n| n.contains(needle)).count();
+                assert_eq!(names("`Omit"), 1, "notes: {:?}", report.notes);
                 assert!(
-                    unresolved.iter().any(|n| n.contains("`Omit`") && n.contains("`Trimmed`")),
-                    "the note says where the reference is; notes: {:?}",
+                    replaced.iter().any(|n| n.contains("`Omit") && n.contains("`Trimmed`")),
+                    "the note says where the replacement is; notes: {:?}",
                     report.notes
                 );
                 assert!(
-                    unresolved
+                    replaced
                         .iter()
-                        .any(|n| n.contains("`Promise`") && n.contains("`Doc.pending`") && n.contains("D40")),
+                        .any(|n| n.contains("`Promise") && n.contains("`Doc.pending`") && n.contains("D40")),
                     "Promise names the field and the decision; notes: {:?}",
                     report.notes
                 );
                 assert!(
-                    report.notes.iter().any(|n| n.contains("`Uint8Array`") && n.contains("`Doc.bytes`")),
-                    "an arity the table does not carry is a note naming the field; notes: {:?}",
+                    replaced.iter().any(|n| n.contains("`Uint8Array") && n.contains("`Doc.bytes`")),
+                    "an arity the table does not carry names the field; notes: {:?}",
                     report.notes
                 );
                 for anchored in ["`Lexer`", "`RegExp`", "`Date`", "`Map`", "`Box`"] {
@@ -2970,8 +3169,8 @@ mod tests {
 
     /// A class can only be anchored to the module that declares it. When the
     /// `.d.ts` is read by a path that is not inside a package, there is no
-    /// specifier to write, so the class is left as it was (a reference `glyph
-    /// build` reports) with a note saying how to get the anchor.
+    /// specifier to write, so a reference to the class is `unknown` (D101),
+    /// with a comment, and a note says how to get the anchor.
     #[test]
     fn dts_leaves_a_class_unanchored_when_read_outside_a_package() {
         let dir = std::env::temp_dir().join(format!("glyph-dts-nopkg-{}", std::process::id()));
@@ -2989,7 +3188,11 @@ mod tests {
             Ok(report) => {
                 let text = std::fs::read_to_string(&report.out_file).unwrap();
                 assert!(!text.contains("import("), "no specifier to anchor to; got:\n{text}");
-                assert!(text.contains("lexer: Lexer"), "the reference stays as written; got:\n{text}");
+                assert!(text.contains("lexer: unknown"), "the reference is `unknown`; got:\n{text}");
+                assert!(
+                    text.contains("// `Doc.lexer` is `unknown`: the source type is `Lexer`, and `Lexer` is a class this `.d.ts` declares"),
+                    "got:\n{text}"
+                );
                 // The host type needs no package and still anchors.
                 assert!(text.contains("type RegExp = extern_ts(\"globalThis.RegExp\")"), "got:\n{text}");
                 assert!(

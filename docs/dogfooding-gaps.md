@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-643 entries, 451 are fixed, 12 are partly fixed, 19 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+648 entries, 451 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19776,6 +19776,15 @@ and is the owner's to confirm.
   record 259's hand-written `ops.ts` draw TS2362, TS2363, TS2365, TS18046
   and TS18047.*
 
+  Record 271 met the same hole on a field read: with `type Box = { v:
+  unknown }`, `match b.v { is int => b.v + 1, else => 0, }` passes `check
+  --no-tsc`, and full `check` reports TS18046. D53 narrows only a name, so
+  `b.v` stays `unknown` in the arm, and `b.v + 1` on an `unknown` is this
+  entry. `is number` gives the same on 0.1.234.
+
+  *Reproduced against 0.1.235 (the dev build) with that program: `--no-tsc`
+  exit 0, full `check` TS18046.*
+
 - **G757. [FIXED] At an unannotated `let` or a lambda's inferred return, a
   `match` does not widen each arm as it would be alone.** A block arm stopped
   the whole `match` being read as written, so `match c { true => { print("x")
@@ -19983,6 +19992,13 @@ and is the owner's to confirm.
   subtyping still lets a wider record reach a narrower named record and
   then the map. Breaking.
 
+  Four cases stay outside the rule. An object literal with a spread is not
+  judged (G783). A non-whole literal in a map value is not refused where
+  `V` is `int` (G784). An `@open` record against a literal key is refused
+  for a missing member or a wrong value, and otherwise stays
+  `UNDETERMINED`. An optional field under a `string` key is skipped, as
+  G293 rules.
+
 - **G776. [HALF FIXED] `glyph gen dts` writes Glyph that fails `check`.**
   On 0.1.234, `glyph gen dts @electric-sql/pglite` (0.6.4) writes a file
   that draws 8 E0103 under `check --no-tsc`: `EmscriptenFileSystemType` 4
@@ -20056,6 +20072,69 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.234 and 0.1.235 (the dev build): `std/decimal`
   offers no half-even rounding.*
+
+- **G781. `is` on a second name whose chain leaves its module through a
+  second import is E0300, while a field of the same type is checked.**
+  `cur` declares `import cur2 { Currency }` and `pub type Code = Currency`.
+  Then `import cur { Code }` with `is Code` is E0300, while a record field
+  typed `Code` gets the membership check. `second_name_ends_at_is_leaf`
+  follows one imported hop and does not recurse from the sibling's own
+  imports. The fix recurses with the sibling as the origin, under the same
+  cycle guard, in the emitter only, and the agreement table gains the
+  re-export row. Filed by record 271 (probe B21).
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build): E0300 for `is
+  Code`.*
+
+- **G782. A generated file records the absolute path of its source.**
+  `glyph gen dts @electric-sql/pglite` writes the resolved absolute path of
+  the declaration file into `// Generated from …` and into `//
+  @generated-from source dts <hash> <path>`. The same command in two
+  checkouts writes different bytes, so regen equality depends on the
+  machine. Ruled by record 271: the header names the source as it was
+  given, a package specifier with its installed version
+  (`@electric-sql/pglite@0.6.4`) or a path relative to the project root;
+  `regen` resolves a specifier from the project's `node_modules` and still
+  reads the old absolute form; the content hash stays. It ships with D101,
+  so committed gen output changes once. Found by the orchestrator in round
+  1 of the ledger application (F7).
+
+  *Reproduced against 0.1.235 (the dev build): the header carries the
+  absolute path of `node_modules/@electric-sql/pglite/dist/index.d.ts`.*
+
+- **G783. An object literal with a spread is not judged against a
+  literal-keyed `Record`.** `let base = { EUR: 1 }` then `let t:
+  Record<Currency, int> = { ...base }` passes `check --no-tsc`, and full
+  `check` reports TS2741. Design: a spread of a record, or of a
+  literal-keyed `Record`, adds its known keys to the literal's; a spread
+  whose type the checker does not read leaves the pairing undecided. Filed
+  by record 271 (probe A5bad).
+
+  *Reproduced against 0.1.235 (the dev build): `--no-tsc` exit 0, full
+  `check` TS2741.*
+
+- **G784. G752's non-whole-literal rule does not reach a `Record` map
+  value.** `Record<Cur, int> = { EUR: 1.5, USD: 2 }` passes both checkers,
+  since `tsc` sees a `number`, while a record field typed `int` and an
+  `Array<int>` element refuse `1.5`. Filed by record 271 (probes N2, N3,
+  N5).
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build): exit 0 in both
+  modes.*
+
+- **G785. An undecided record-against-map pairing says "no rule", and an
+  object literal prints as `record`.** For an `@open` declared record
+  against a literal-keyed map, or a record with an optional field against
+  `Record<string, V>`, `glyph query assignable` says "the checker has no
+  rule comparing", though G775's rule reads the pairing and declines it. It
+  should say why, as it does for a numeric key. E0204, E0211 and the
+  `--agent` `actual` field print `record` for an object literal, which is
+  not a Glyph type; they should print its field shape. Messages. Filed by
+  record 271.
+
+  *Reproduced against 0.1.235 (the dev build): `UNDETERMINED` with "no
+  rule comparing" for `@open` `OP` against `Record<Currency, int>`, and
+  "found `record`" on `= {}`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

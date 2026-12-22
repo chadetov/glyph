@@ -1,7 +1,9 @@
 // tsc --strict accepts this. An object literal with an extra key is refused
 // only while it is fresh; once it sits in a variable, the extra key passes
-// into a `Record<Currency, number>`. The key list then hands out "JPY" typed
-// as a `Currency`, and the exhaustive switch has no case for it.
+// into a `Record<Currency, number>`. TypeScript types `Object.keys` as
+// `string[]`, so `keys` casts it to `K[]`; that cast mirrors what Glyph's
+// `record.keys` returns for a literal key (D30). The key list then hands out
+// "JPY" typed as a `Currency`, and the exhaustive switch has no case for it.
 type Currency = "EUR" | "USD";
 
 function digits(c: Currency): number {

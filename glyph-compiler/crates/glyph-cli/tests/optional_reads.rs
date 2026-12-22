@@ -187,6 +187,10 @@ fn table_body(place: &str, param: &str, x: &str) -> String {
 /// The last column was measured on the published 0.1.235 and is not asserted
 /// here: it records which refusals go beyond `tsc`. A refusal stops before
 /// `tsc`, so the full column repeats the first.
+/// One row of the position table: receiver, place, codes under --no-tsc,
+/// codes under full check, what `tsc` said on 0.1.235.
+type PlaceRow = (&'static str, &'static str, &'static [&'static str], &'static [&'static str], &'static [&'static str]);
+
 #[test]
 fn every_place_a_read_that_may_be_absent_stands_in() {
     let receivers = [
@@ -194,7 +198,7 @@ fn every_place_a_read_that_may_be_absent_stands_in() {
         ("nullable-chain", "n: Nullable<Inner>", "n?.f"),
         ("chain-over-optional-read", "r: R", "r.o?.f"),
     ];
-    let rows: &[(&str, &str, &[&str], &[&str], &[&str])] = &[
+    let rows: &[PlaceRow] = &[
         ("optional-read", "coalesce", &[], &[], &[]),
         ("optional-read", "compare", &[], &[], &[]),
         ("optional-read", "further-chain", &[], &[], &[]),

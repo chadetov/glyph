@@ -1,0 +1,80 @@
+---
+source: crates/glyph-emit/tests/conformance.rs
+expression: ts
+---
+import "./.glyph-runtime/glyph-bootstrap";
+
+import { Ok as __glyph_ok, Err as __glyph_err, type Result as __GlyphResult } from "./.glyph-runtime/std/result";
+
+import { schema as __glyph_schema } from "./.glyph-runtime/std/schema";
+
+import { MAX_DEPTH as __glyph_MAX_DEPTH, depth_issue as __glyph_depth_issue, depth_refused as __glyph_depth_refused, too_deep as __glyph_too_deep } from "./.glyph-runtime/internal/depth";
+
+export type P = { x: number; y: number };
+export const P = {
+  is(value: unknown): value is P {
+    try {
+      return P.__is(value, 1);
+    } catch (__caught) {
+      return __glyph_depth_refused(__caught);
+    }
+  },
+  __is(value: unknown, __d: number): value is P {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      && (__d <= __glyph_MAX_DEPTH || __glyph_too_deep())
+      && (typeof (value as Record<string, unknown>).x === "number" && Number.isInteger((value as Record<string, unknown>).x))
+      && (typeof (value as Record<string, unknown>).y === "number" && Number.isInteger((value as Record<string, unknown>).y))
+      && Object.keys(value as object).every((__k: string) => __k === "x" || __k === "y");
+  },
+  parse(value: unknown): __GlyphResult<P, Issue[]> {
+    return P.__parse(value, 1);
+  },
+  __parse(value: unknown, __d: number): __GlyphResult<P, Issue[]> {
+    if (Array.isArray(value)) {
+      return __glyph_err([{ path: [], message: "expected P (an object), got an array", code: "type" }]);
+    }
+    if (typeof value !== "object" || value === null) {
+      return __glyph_err([{ path: [], message: "expected P (an object)", code: "type" }]);
+    }
+    if (__d > __glyph_MAX_DEPTH) {
+      return __glyph_err([__glyph_depth_issue([])]);
+    }
+    const __issues: Issue[] = [];
+    if ((value as Record<string, unknown>).x === undefined) {
+      __issues.push({ path: ["x"], message: "field `x` is required", code: "missing" });
+    } else if (!((typeof (value as Record<string, unknown>).x === "number" && Number.isInteger((value as Record<string, unknown>).x)))) {
+      __issues.push({ path: ["x"], message: "field `x` must be int", code: "type" });
+    }
+    if ((value as Record<string, unknown>).y === undefined) {
+      __issues.push({ path: ["y"], message: "field `y` is required", code: "missing" });
+    } else if (!((typeof (value as Record<string, unknown>).y === "number" && Number.isInteger((value as Record<string, unknown>).y)))) {
+      __issues.push({ path: ["y"], message: "field `y` must be int", code: "type" });
+    }
+    for (const __k of Object.keys(value as object)) {
+      if (!(__k === "x" || __k === "y")) __issues.push({ path: [__k], message: "unexpected field `" + __k + "`", code: "unexpected" });
+    }
+    return __issues.length === 0 ? __glyph_ok(value as P) : __glyph_err(__issues);
+  },
+  schema: __glyph_schema<P>("P", (v: unknown, d: number): v is P => P.__is(v, d), (v: unknown, d: number): __GlyphResult<P, Issue[]> => P.__parse(v, d)),
+};
+
+export function sum(p: P): number {
+  const __m0 = p;
+  if (true) {
+    const x = __m0.x;
+    const y = __m0.y;
+    return (x + y);
+  } else {
+    throw new Error("non-exhaustive match");
+  }
+}
+
+export function first(p: P): number {
+  const __m1 = p;
+  if (true) {
+    const a = __m1.x;
+    return a;
+  } else {
+    return 0;
+  }
+}

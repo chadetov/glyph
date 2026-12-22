@@ -1,0 +1,18 @@
+// D44 a top-level object pattern whose fields only bind names always matches
+// and binds each field (G786); a later arm never runs.
+module x
+
+pub type P = { x: int, y: int, }
+
+pub fn sum(p: P) -> int {
+  return match p {
+    { x: x, y: y, } => x + y,
+  }
+}
+
+pub fn first(p: P) -> int {
+  return match p {
+    { x: a, } => a,
+    else => 0,
+  }
+}

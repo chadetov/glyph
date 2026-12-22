@@ -16,8 +16,9 @@ English title marks the translation stale too). Everything structural (layout,
 nav, subnav, article_class, sitemap) comes from the English page, so the two
 cannot disagree about where a page sits. When the English file changes, the
 hash stops matching and the translated page renders a notice that the English
-version has changed since, with a link to it. scripts/check_i18n.py reports
-those and fails on the things that are broken rather than out of date.
+version has changed since, with a link to it. scripts/check_i18n.py lets a
+page trail its English by two releases, fails after that, and fails at once
+on anything broken.
 
 UI strings live in site/i18n/<locale>/strings.json, three objects:
 

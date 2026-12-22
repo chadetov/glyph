@@ -48,7 +48,7 @@ jobs:
         run: python3 scripts/check_site.py
       - name: Check web/ is what site/ renders (edit site/, then run scripts/build_site.py)
         run: python3 scripts/check_site_built.py
-      - name: Check the translations (structure, code blocks, wording; reports stale ones without failing)
+      - name: Check the translations (structure, code blocks, wording; a page may trail its English by two releases)
         run: python3 scripts/check_i18n.py
       - name: Check every released version has notes in site/releases/
         run: python3 scripts/check_releases.py

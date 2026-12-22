@@ -1,8 +1,8 @@
 module legacy
 
-// Generated from legacy.yaml. Every type below is a real Glyph record
-// with a runtime descriptor, so a request or response body validates
-// through `T.parse(value)`. Regenerate with `glyph gen openapi legacy.yaml --out src`.
+// Generated from legacy.yaml. Each record and tagged union below has a
+// runtime descriptor, so a value validates through `T.parse(value)`.
+// Other declarations have none. Regenerate with `glyph gen openapi legacy.yaml --out src`.
 
 @open
 type Invoice = { id: string }

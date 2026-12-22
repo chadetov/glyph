@@ -172,13 +172,18 @@ enum Command {
     },
     /// Apply the repairs the compiler fully determines, in place.
     ///
-    /// Three rules: drop unused names from an import (E0106), rename a match
-    /// arm head to the one variant the checker suggests (E0220), and rename a
-    /// field to the one declared field a character away (E0210). Anything
-    /// else is left alone, and a rule that cannot decide says why. A
-    /// non-exhaustive match (E0200) is reported and never repaired: the
-    /// compiler does not know what a missing arm should do. Scans a directory
-    /// or a single file (default: the current dir).
+    /// The rules: drop unused names from an import (E0106); rename a field to
+    /// the one declared field a character away (E0210); rename a match arm
+    /// head to the one variant the checker suggests (E0220); wrap the
+    /// scrutinee of a `match` on an optional field whose arms are `Some` and
+    /// `None` in `option.from_optional` (E0235); rewrite `??` on an `Option`
+    /// as the `match` it means, kept only when the tree still checks (E0236);
+    /// write the `mut` before a call that changes its receiver (E0240); and
+    /// move a built-in method that answers `undefined` to its `std/*` form
+    /// (E0242). Anything else is left alone, and a rule that cannot decide
+    /// says why. A non-exhaustive match (E0200) is reported and never
+    /// repaired: the compiler does not know what a missing arm should do.
+    /// Scans a directory or a single file (default: the current dir).
     Fix {
         #[arg(value_name = "PATH")]
         path: Option<std::path::PathBuf>,

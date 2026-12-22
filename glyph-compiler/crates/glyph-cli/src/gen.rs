@@ -575,6 +575,11 @@ fn dts_from_file(
             ));
         }
     }
+    if unanchored.values().any(|u| matches!(u, Unanchored::NoChecker)) {
+        warnings.push(
+            "the TypeScript in use is the native API, which has no checker, so every class is written as `unknown` (D101); install the `typescript` package (5.x or 6.x) where `gen` can resolve it to anchor them".to_string(),
+        );
+    }
     let generator = Generator {
         extern_package: package,
         host_arity: helper_host_arity(&doc),
@@ -1078,7 +1083,7 @@ impl Generator {
                     "`{raw}` is a class this `.d.ts` declares, and the file was read outside any package, so there is no specifier to anchor it to"
                 ),
                 Unanchored::NoChecker => format!(
-                    "`{raw}` is a class, and the TypeScript in use offers no checker to find the entry of `{pkg}` that exports it"
+                    "`{raw}` is a class, and the TypeScript in use offers no checker to find the entry of `{pkg}` that exports it; install the `typescript` package (5.x or 6.x) where `gen` can resolve it"
                 ),
                 Unanchored::Unexported { file: Some(file) } => {
                     format!("`{raw}` is declared in `{file}`, and no entry of `{pkg}` exports it")

@@ -12921,6 +12921,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.235 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
+
 - **G329. A lex error inside a generic-call lookahead is replaced by an E0003
   on valid code.** `let x = f<a, "\q">(x)` reports ``unexpected token: Comma``
   at the `,`. The parser's lookahead for a generic call reaches the invalid
@@ -13570,6 +13572,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` and the E0210 row of the error-code table still say `r.value` is refused.*
 
+  *Reproduced against 0.1.235 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` and the E0210 row of the error-code table still say `r.value` is refused.*
+
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
   `o["tag"]` and `{ ...r }` pass with `tsc` as well; `rs[0].value` on an
@@ -13636,6 +13640,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
   *Reproduced against 0.1.229 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
+
+  *Reproduced against 0.1.235 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
 - **G347. [FIXED] A generic record's own fields get no runtime check.** With `type
   Page<T> = { items: Array<T>, h: H }` and `H = extern_ts(...)`,
@@ -14556,6 +14562,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
   *Reproduced against 0.1.229 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
+
+  *Reproduced against 0.1.235 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
 - **G376. [FIXED] A lambda parameter annotated `unknown` is emitted without its
   type.** `let f = fn(w: unknown) -> string { return "x" }` emits `let f =
@@ -15825,6 +15833,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
+  *Reproduced against 0.1.235 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
+
 - **G401. `record.keys`'s published signature says `Array<K>` for every key.**
   Since 0.1.153 the checker types `record.keys(r)` as `Array<K>` for a
   string-like key and `Array<string>` for an `int` or `number` key, and the
@@ -15867,6 +15877,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
 
   *Reproduced against 0.1.229 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
+
+  *Reproduced against 0.1.235 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
 
 - **G402. `record.set`'s value is not checked without `tsc`.** The checker
   types `record.set`'s third argument as `unknown`, so
@@ -16517,6 +16529,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
 
+  *Reproduced against 0.1.235 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
+
 - **G419. `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
   A two-binding `for` over a value Glyph's checker does not type (an
   `extern_ts` value, an npm value with no materialized types) emits
@@ -16555,6 +16569,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.229 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.235 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
 - **G420. Hover on a `for` binding inside a `match` arm answers the arm's
   type.** In `match v { is Array<unknown> => { for i, x in v { .. } } }`,
@@ -18265,6 +18281,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.229 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.235 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
 - **G490. [FIXED] A value of an `extern_ts` type is refused where a string-literal
   union is declared.** With `type Mode = "read" | "write"` and `type Raw =
@@ -20094,6 +20112,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the dev build): `glyph fix` on `pub fn a()
   -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it
   was, and `glyph fmt` refuses it with E0013.*
+
+  *Reproduced against 0.1.235 (the release build): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was ("removed 0 unused import(s) across 0 file(s)", exit 0), and `glyph fmt` refuses it with E0013.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is
@@ -20258,6 +20278,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`). `glyph run` of a program printing `r.headers[url]` after a `fetch.get` prints `undefined`.*
 
+  *Reproduced against 0.1.235 (the release build): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`). `glyph run` of a program printing `r.headers[url]` after a `fetch.get` prints `undefined`.*
+
 - **G719. A spread `Fetch` literal widens `redirect` to `string`, refused by
   `tsc` only.** `let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual" }`
   passed to `fetch.send(f)` (or the same with `http`) passes Glyph's checker,
@@ -20278,6 +20300,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
 
   *Reproduced against 0.1.229 (the release build): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
+
+  *Reproduced against 0.1.235 (the release build): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
 
 - **G720. An E0211 against React's `SetStateAction<S>` shows the found type
   widened to `string`.** With `let [x, set_x] = useState<Mode>("a")` and
@@ -20477,6 +20501,8 @@ and is the owner's to confirm.
   programs 8804, 8859, 9034 and 29682 are refused by 0.1.231 exactly as
   0.1.230 refuses the same programs with the slot written `T`, and `tsc`
   accepts each.*
+
+  *Reproduced against 0.1.235 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both; `tsc` 6.0.3 accepts the first and third and refuses the second. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<"a">`/`Nullable<"c">`, `tsc` accepts), seed 1 programs 8804, 8859, 9034 and 29682 (the `Nullable<T>` slot, refused with E0211/E0204, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 "`string[]` is not assignable to `"c"[]`", hover `Array<"c">`) reproduce them with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
@@ -20929,6 +20955,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
+  *Reproduced against 0.1.235 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)
   -> void, p1: fn() -> T, p2: T) -> T`, `g(fn(x) { }, fn() { jn(M, "c") }, O)`
@@ -21036,6 +21064,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
+  *Reproduced against 0.1.235 (the release build): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Shape>`/`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
 - **G740. E0211 prints an object literal's binding as `` `record` ``.** With
   `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` is
   E0211 "argument type mismatch: expected `record`, found `Rec`": the
@@ -21051,6 +21081,8 @@ and is the owner's to confirm.
   seed 236 program 994 (G724's note).*
 
   *Reproduced against 0.1.229 (the release build): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 programs 16782 and 45324 (`g({ name: "x", n: 2, }, U, U)`: "expected `record`, found `unknown`") reproduce it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note).*
+
+  *Reproduced against 0.1.235 (the release build): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 program 16782 (the same call, `tsc` accepts) reproduces it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note). Seed 1 program 45324 (`g({ name: "x", n: 2, }, U, U)`) is now accepted by Glyph and `tsc` alike, on 0.1.234 as on 0.1.235.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,
@@ -21192,6 +21224,8 @@ and is the owner's to confirm.
   --no-tsc` and 1 under full `check`, with TS7053 and TS2349.*
 
   *Reproduced against 0.1.229 (the release build): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
+
+  *Reproduced against 0.1.235 (the release build): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
 
 - **G681. A `-> never` lambda bound by an unannotated `let` ends a path for
   Glyph's checker and not for `tsc`.** In `fn f() -> number { let die = fn()

@@ -6158,6 +6158,14 @@ impl<'a> Emitter<'a> {
                     ))
                 } else if self.has_descriptor(segments[0].as_ref()) {
                     Some(self.descriptor_check_call(segments[0].as_ref(), "", m, ""))
+                } else if self.second_name_ends_at_is_leaf(segments[0].as_ref(), &mut HashSet::new()) {
+                    // A second name of `int`, a primitive or a string-literal
+                    // union runs the check a field of it gets (G774), reached
+                    // by the same walk, so the two cannot disagree.
+                    match self.field_check(ty, m) {
+                        FieldCheck::Deep(c) => Some(c),
+                        FieldCheck::PresenceOnly | FieldCheck::Unverifiable(_) => None,
+                    }
                 } else {
                     None
                 }
@@ -6213,6 +6221,51 @@ impl<'a> Emitter<'a> {
             },
             _ => None,
         }
+    }
+
+    /// True when the bare name `name`, which has no descriptor, is a second
+    /// name (D46) whose chain ends at a leaf an `is` arm checks: `int`, a
+    /// primitive `typeof` checks, or a string-literal union (G774). The chain
+    /// is followed by the walk a field of `name` takes: [`Self::alias_leaf`]
+    /// for a local alias, then [`Self::resolve_imported_alias_leaf`] for one
+    /// imported by name. A chain ending anywhere else (`unknown`, `Option`,
+    /// `Nullable`, a container, a record with no descriptor, a package type)
+    /// answers false, so its `is` arm stays refused and gets no presence
+    /// floor.
+    fn second_name_ends_at_is_leaf(&self, name: &str, seen: &mut HashSet<String>) -> bool {
+        if !seen.insert(name.to_string()) {
+            return false;
+        }
+        let is_leaf = |leaf: &TypeExpr, origin: Origin| -> Option<bool> {
+            match leaf {
+                TypeExpr::StringLiteralUnion { .. } => Some(true),
+                TypeExpr::Path { segments, .. } if segments.len() == 1 => {
+                    match self.type_shape(leaf, origin) {
+                        TypeShape::Int | TypeShape::Typeof(_) => Some(true),
+                        // Another name: the caller decides whether to follow it.
+                        _ => None,
+                    }
+                }
+                _ => Some(false),
+            }
+        };
+        if let Some(leaf) = self.alias_leaf(name) {
+            return match is_leaf(&leaf, Origin::Local) {
+                Some(answer) => answer,
+                None => {
+                    let TypeExpr::Path { segments, .. } = &leaf else { return false };
+                    let next = segments[0].as_ref();
+                    !self.has_descriptor(next) && self.second_name_ends_at_is_leaf(next, seen)
+                }
+            };
+        }
+        let Some(module) = self.import_module_path(name) else {
+            return false;
+        };
+        let Some((_, leaf)) = self.resolve_imported_alias_leaf(&module, name) else {
+            return false;
+        };
+        is_leaf(&leaf, Origin::Sibling(&module)).unwrap_or(false)
     }
 
     /// The check for an `is Record<K, V>` or `is Array<X>` pattern against
@@ -14170,6 +14223,22 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             ts.contains("if ((typeof __m0 === \"number\" && Number.isInteger(__m0))) {"),
             "{ts}"
         );
+    }
+
+    /// G774: `is` on a second name runs the check its leaf gets: `int`'s
+    /// whole-number check for `type Seed = int`, membership for a declared
+    /// string-literal union and for an alias of one.
+    #[test]
+    fn is_on_a_second_name_lowers_to_its_leaf_check() {
+        let ts = emit(
+            "module x\ntype Seed = int\ntype Currency = \"EUR\" | \"USD\"\ntype Code = Currency\npub fn f(v: unknown) -> string {\n  return match v {\n    is Seed => \"s\",\n    is Currency => \"c\",\n    is Code => \"d\",\n    else => \"x\",\n  }\n}\n",
+        );
+        assert!(
+            ts.contains("if ((typeof v === \"number\" && Number.isInteger(v))) {"),
+            "{ts}"
+        );
+        assert!(ts.contains("} else if ((v === \"EUR\" || v === \"USD\")) {\n    return \"c\";"), "{ts}");
+        assert!(ts.contains("} else if ((v === \"EUR\" || v === \"USD\")) {\n    return \"d\";"), "{ts}");
     }
 
     #[test]

@@ -20212,6 +20212,83 @@ fn is_int_agrees_with_every_other_place_int_is_checked() {
     g774_agreement("int", None, "", "int", [true, false, false, false, false, false]);
 }
 
+/// G774: a second name runs the check its leaf gets, wherever the leaf is
+/// declared. `type Seed = int` agrees with `int`, and a string-literal
+/// union, declared here or imported by name from a sibling, agrees with
+/// itself in all four places. Through 0.1.234 each bare `is` was E0300.
+#[test]
+fn is_on_a_second_name_agrees_with_every_other_place_it_is_checked() {
+    let currency = [false, false, true, false, false, false];
+    g774_agreement("seed", None, "type Seed = int\n", "Seed", [true, false, false, false, false, false]);
+    g774_agreement("seed-chain", None, "type Seed = Whole\ntype Whole = int\n", "Seed", [true, false, false, false, false, false]);
+    g774_agreement("local-currency", None, "type Currency = \"EUR\" | \"USD\"\n", "Currency", currency);
+    let cur = "module cur\npub type Currency = \"EUR\" | \"USD\"\npub type Code = Currency\n";
+    g774_agreement("imported-currency", Some(cur), "import cur { Currency }\n", "Currency", currency);
+    g774_agreement("imported-second-name", Some(cur), "import cur { Code }\n", "Code", currency);
+}
+
+/// G774: an `is` arm on a declared string-literal union narrows the name
+/// to that union, so it passes where the union is declared, for a union
+/// declared here and for one imported by name.
+#[test]
+fn is_on_a_literal_union_narrows_to_the_union() {
+    for (dir, sibling, import) in [
+        ("local", None, "type Currency = \"EUR\" | \"USD\"\n"),
+        ("imported", Some("module cur\npub type Currency = \"EUR\" | \"USD\"\n"), "import cur { Currency }\n"),
+    ] {
+        let root = unique_tmp(&format!("g774-narrow-{dir}"));
+        let src = root.join("src");
+        if let Some(cur) = sibling {
+            write_file(&src, "cur.glyph", cur);
+        }
+        write_file(
+            &src,
+            "main.glyph",
+            &format!(
+                "module main\nimport std/console\n{import}\
+                 fn digits(c: Currency) -> int {{\n  return match c {{ \"EUR\" => 2, \"USD\" => 2, }}\n}}\n\
+                 fn known(raw: unknown) -> int {{\n  return match raw {{\n    is Currency => digits(raw),\n    else => 0,\n  }}\n}}\n\
+                 pub fn main() -> void {{\n\
+                 \x20 let a: unknown = \"EUR\"\n  let b: unknown = \"GBP\"\n\
+                 \x20 console.log(\"${{known(a)}} ${{known(b)}}\")\n}}\n"
+            ),
+        );
+        assert_eq!(run_main_lines(&src), vec!["2 0"], "{dir}");
+    }
+}
+
+/// G774's boundary for second names: a name whose chain ends at a type
+/// that is not an `is` target, or that has no check, stays E0300 and gets
+/// no presence floor, whether the chain is local or imported.
+#[test]
+fn is_on_a_second_name_of_a_refused_type_stays_refused() {
+    let cur = "module cur\nimport std/decimal\npub type U = unknown\npub type M = Option<int>\npub type D = decimal.Decimal\n";
+    for (dir, decls, pat) in [
+        ("unknown", "type L = unknown\n", "L"),
+        ("option", "type L = Option<int>\n", "L"),
+        ("nullable", "type L = Nullable<int>\n", "L"),
+        ("result", "type L = Result<int, string>\n", "L"),
+        ("decimal", "import std/decimal\ntype L = decimal.Decimal\n", "L"),
+        ("extern", "type L = extern_ts(\"{ k: string }\")\n", "L"),
+        ("chain-unknown", "type L = K\ntype K = unknown\n", "L"),
+        ("imported-unknown", "import cur { U }\n", "U"),
+        ("imported-option", "import cur { M }\n", "M"),
+        ("imported-decimal", "import cur { D }\n", "D"),
+        ("local-to-imported-unknown", "import cur { U }\ntype L = U\n", "L"),
+    ] {
+        let root = unique_tmp(&format!("g774-alias-refused-{dir}"));
+        let src = root.join("src");
+        write_file(&src, "cur.glyph", cur);
+        let main = format!(
+            "module main\n{decls}pub fn f(v: unknown) -> bool {{\n  return match v {{\n    is {pat} => true,\n    else => false,\n  }}\n}}\n"
+        );
+        write_file(&src, "main.glyph", &main);
+        let (code, stderr) = check_no_tsc(&src);
+        assert_eq!(code, 1, "{dir}: refused:\n{main}\n{stderr}");
+        assert!(stderr.contains("[E0300]"), "{dir}: E0300:\n{stderr}");
+    }
+}
+
 /// G774: the arms of an `is int` match run in order and narrow an
 /// identifier scrutinee to `int`, so `raw + 1` type-checks there. A
 /// scrutinee that is not an identifier is checked once through a

@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-637 entries, 449 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+637 entries, 450 are fixed, 11 are partly fixed, 19 are decided or resolved, and
 157 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -19910,7 +19910,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 and 0.1.234 (probe `hal`).*
 
-- **G774. [HALF FIXED] `is int` and `is` on a second name are E0300.** On
+- **G774. [FIXED] `is int` and `is` on a second name are E0300.** On
   0.1.234, `match raw { is int => true, else => false, }` is E0300 "TS
   emission for an `is` check on an unsupported type is not implemented yet".
   So are `is Seed` with `type Seed = int` and `is Currency` with `type
@@ -19920,11 +19920,18 @@ and is the owner's to confirm.
   written. Found by round 1 of the ledger application (F5), ruled by record
   269.
 
-  `int` is fixed in 0.1.235: `is int` emits `(typeof v === "number" &&
+  Fixed in 0.1.235. `is int` emits `(typeof v === "number" &&
   Number.isInteger(v))` and narrows an identifier scrutinee to `int`. A
-  second name and a literal union are still E0300.
-
-  *Reproduced against 0.1.234.*
+  name whose chain of second names ends at `int`, a primitive or a
+  string-literal union runs that leaf's field check, for a local `type` and
+  one imported by name. A declared literal union narrows the name to the
+  union in the arm. A test runs `is T`, `is Array<T>`, `is Record<string,
+  T>` and a field of `T` on six values for `int`, `Seed`, a local
+  `Currency` and an imported one, and requires one verdict from all four.
+  `is m.T`, `is decimal.Decimal`, and a name whose chain ends at `Option`,
+  `Result`, `Nullable` or `unknown` stay E0300. A chain that leaves its
+  module through a second import (`cur` re-exports `cur2`'s union as `Code`)
+  is still E0300 for `is Code`, while a field of `Code` is checked.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

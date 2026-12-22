@@ -1,0 +1,35 @@
+{
+  "gap": "G672",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0300] Error: emit: TS emission for a directive missing its required attribute is not implemented yet",
+          "1 error(s) across 1 module(s)"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0300] Error: emit: TS emission for a directive missing its required attribute is not implemented yet",
+          "1 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let n = props.n` then `<if n>` exits 1 under `check --no-tsc` and full `check` with \"[E0300] Error: emit: TS emission for a directive missing its required attribute is not implemented yet\", and the checker does not refuse it first."
+}

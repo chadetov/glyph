@@ -1,0 +1,44 @@
+{
+  "gap": "G695",
+  "npm": {
+    ".": {
+      "react": "18.3.1",
+      "@types/react": "18.3.32"
+    }
+  },
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "2 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "2 error(s) across 2 module(s)",
+          "╭─[ ctx:8:10 ]",
+          "╭─[ ctxnum:8:10 ]"
+        ],
+        "matches": [
+          "\\[TS2769\\] Error: tsc: No overload matches this call."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with react 18.3.1 and @types/react 18.3.32: `<Theme value=\"dark\">` and `<Theme value={5}>` exit 0 under `check --no-tsc` and 1 under full `check` with TS2769."
+}

@@ -1,0 +1,9 @@
+module main
+
+import std/fs
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  io.println(fs.exists("x").toString())
+  return 0
+}

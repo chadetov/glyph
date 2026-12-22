@@ -1,0 +1,11 @@
+module ctx
+
+import react { createContext }
+
+const Theme = createContext("light")
+
+pub component App(props: { n: number }) {
+  return <Theme value="dark">
+    <p>x</p>
+  </Theme>
+}

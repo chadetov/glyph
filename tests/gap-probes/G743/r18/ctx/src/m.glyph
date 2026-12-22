@@ -1,0 +1,14 @@
+module m
+
+import react { createContext }
+
+type Mode = "a" | "b"
+
+const M: Mode = "a"
+const C = createContext(M)
+
+pub component App() {
+  return <C.Provider value="b">
+    <div />
+  </C.Provider>
+}

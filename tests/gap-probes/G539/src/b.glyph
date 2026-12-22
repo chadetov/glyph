@@ -1,0 +1,11 @@
+module b
+
+import sinks { SinkS, SinkM, RecM }
+
+fn conv1(s: SinkM) -> SinkS {
+  return s
+}
+
+fn conv2(s: RecM) -> SinkS {
+  return s
+}

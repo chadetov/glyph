@@ -1,0 +1,14 @@
+{
+  "gap": "G538",
+  "commands": [
+    {
+      "args": ["query", "assignable", "--path", "src/ap.glyph", "--from", "S", "--to", "Q<number>"],
+      "expect": { "exit": 0, "contains": ["\"verdict\":\"UNDETERMINED\"", "\"read_as\":\"Q<number>\""] }
+    },
+    {
+      "args": ["query", "assignable", "--path", "src/apuse.glyph", "--from", "S2", "--to", "Q<number>"],
+      "expect": { "exit": 0, "contains": ["\"verdict\":\"UNDETERMINED\"", "\"read_as\":\"Q<number>\""] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `query assignable` still answers UNDETERMINED for `S` into `Q<number>`, and the same holds when `Q` is imported from another module."
+}

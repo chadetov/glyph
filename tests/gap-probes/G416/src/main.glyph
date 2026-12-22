@@ -1,0 +1,13 @@
+module main
+
+import std/io
+import std/json
+import std/string
+
+fn main(argv: Array<string>) -> number {
+  match json.parse("{\"code\":7}") {
+    Ok(v) => io.println("error: " + string.from(v)),
+    Err(_) => io.println("bad"),
+  }
+  return 0
+}

@@ -1,0 +1,50 @@
+{
+  "gap": "G731",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2339] Error: tsc: Property 'n' does not exist on type 'Shape'.",
+          "let _n = SH.n"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "2238"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 2238 (p002238)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:12: Property 'n' does not exist on type 'Shape'.\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:12: Property 'n' does not exist on type 'Shape'.",
+          "  hover at line 73, column 13 (the generic call): \"Shape\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 \"Property 'n' does not exist on type 'Shape'\"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339."
+}

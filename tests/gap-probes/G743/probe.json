@@ -1,0 +1,114 @@
+{
+  "gap": "G743",
+  "npm": {
+    "r18/ctx": {
+      "react": "18.3.1",
+      "@types/react": "18.3.32"
+    },
+    "r18/ctl": {
+      "react": "18.3.1",
+      "@types/react": "18.3.32"
+    },
+    "r19/ctx": {
+      "react": "19.3.1",
+      "@types/react": "19.3.3"
+    },
+    "r19/ctl": {
+      "react": "19.3.1",
+      "@types/react": "19.3.3"
+    }
+  },
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18/ctx",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18/ctx",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2769] Error: tsc: No overload matches this call.",
+          "╭─[ m:11:10 ]",
+          "Type '\"b\"' is not assignable to type '\"a\"'."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18/ctl",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "tsc --strict passed."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19/ctx",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19/ctx",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2769] Error: tsc: No overload matches this call.",
+          "╭─[ m:11:10 ]",
+          "Type '\"b\"' is not assignable to type '\"a\"'."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19/ctl",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "tsc --strict passed."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `<C.Provider value=\"b\">` over `createContext(M)` with `const M: Mode = \"a\"` exits 0 under `check --no-tsc` and 1 under full `check` with TS2769 at the provider element; the same element over `make(\"a\")`, with `fn make(m: Mode) -> Context<Mode> { return createContext(m) }`, passes full `check`."
+}

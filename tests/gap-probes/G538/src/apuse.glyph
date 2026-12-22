@@ -1,0 +1,12 @@
+module apuse
+
+import ap { P, Q }
+
+pub type R2 = {
+  next: R2,
+}
+
+pub type S2 = {
+  next: S2,
+  v: number,
+}

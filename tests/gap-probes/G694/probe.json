@@ -1,0 +1,118 @@
+{
+  "gap": "G694",
+  "npm": {
+    "r18/fn": {
+      "react": "18.3.1",
+      "@types/react": "18.3.32"
+    },
+    "r18/rec": {
+      "react": "18.3.1",
+      "@types/react": "18.3.32"
+    },
+    "r19/fn": {
+      "react": "19.3.1",
+      "@types/react": "19.3.3"
+    },
+    "r19/rec": {
+      "react": "19.3.1",
+      "@types/react": "19.3.3"
+    }
+  },
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18/fn",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected type expression, found LBracket",
+          "╭─[ hooks:5:21 ]"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18/fn",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected type expression, found LBracket",
+          "╭─[ hooks:5:21 ]"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18/rec",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction<number>`, found `string`",
+          "╭─[ hooks:13:15 ]"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19/fn",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected type expression, found LBracket",
+          "╭─[ hooks:5:21 ]"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19/fn",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected type expression, found LBracket",
+          "╭─[ hooks:5:21 ]"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19/rec",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction<number>`, found `string`",
+          "╭─[ hooks:13:15 ]"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `pub fn counter() -> [number, Dispatch<SetStateAction<number>>]` exits 1 under `check --no-tsc` and full `check` with E0002 at line 5, and the record form with `r.set_count(\"x\")` is E0211 at `\"x\"`."
+}

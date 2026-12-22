@@ -1,0 +1,12 @@
+module main
+
+import std/io
+import std/json
+import model { Page }
+import model as m
+
+fn main(argv: Array<string>) -> number {
+  let r = json.parse<m.Page<int>>("{\"items\":[1],\"total\":1}")
+  io.println("ok")
+  return 0
+}

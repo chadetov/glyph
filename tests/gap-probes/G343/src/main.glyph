@@ -1,0 +1,10 @@
+module main
+
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  let a = 1
+  fn() { return 1 }()
+  io.println("x")
+  return 0
+}

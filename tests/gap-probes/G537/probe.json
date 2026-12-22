@@ -1,0 +1,20 @@
+{
+  "gap": "G537",
+  "commands": [
+    {
+      "args": ["query", "assignable", "--path", "src/ap.glyph", "--from", "R", "--to", "P<number>"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"verdict\":\"UNDETERMINED\"", "the checker has no rule comparing a `R` value against a `P<number>` declaration"]
+      }
+    },
+    {
+      "args": ["query", "assignable", "--path", "src/apuse.glyph", "--from", "R2", "--to", "P<number>"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"verdict\":\"UNDETERMINED\"", "the checker has no rule comparing a `R2` value against a `P<number>` declaration"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `query assignable` answers UNDETERMINED for `R` into `P<number>` with the \"no rule\" sentence, and the same holds when `P` is imported from another module."
+}

@@ -1,0 +1,21 @@
+{
+  "gap": "G539",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "6 error(s) across 4 module(s)",
+          "╭─[ a:6:10 ]", "╭─[ b:6:10 ]", "╭─[ b:10:10 ]",
+          "╭─[ local:22:10 ]", "╭─[ local:26:10 ]", "╭─[ local:30:10 ]",
+          "[E0204] Error: typecheck: type mismatch: expected `Sink<string>`, found `Sink<Mode>`",
+          "[E0204] Error: typecheck: type mismatch: expected `SinkS`, found `SinkM`",
+          "[E0204] Error: typecheck: type mismatch: expected `SinkS`, found `RecM`"
+        ],
+        "absent": ["`put`", "put("]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `Sink<Mode>` returned where `Sink<string>` is declared, and an interface or a record whose `put` takes `\"a\" | \"b\"` returned where `SinkS` is declared, are all E0204 with no member named and no signatures, with the interfaces declared locally or imported."
+}

@@ -1,0 +1,8 @@
+module main
+
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  io.println(array.len([1]))
+  return 0
+}

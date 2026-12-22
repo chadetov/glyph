@@ -1,0 +1,21 @@
+{
+  "gap": "G368",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["[E0106] Warning: lint: unused import `Page`"], "absent": ["E0304"] }
+    },
+    {
+      "args": ["fix", "."],
+      "expect": { "exit": 0, "contains": ["glyph fix: removed 1 unused import(s) across 1 file(s)."] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe: `pub type Page<T>` in `model`, `import model { Page }` plus `import model as m`, `json.parse<m.Page<int>>`): `Page` draws ``[E0106] Warning: lint: unused import `Page` ``, `glyph fix` removes it, and the program is then ``[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it``."
+}

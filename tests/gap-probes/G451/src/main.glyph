@@ -1,0 +1,12 @@
+module main
+
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  let seen = "a"
+  for i, x in [seen] {
+    let c: string = i
+    io.println(c)
+  }
+  return 0
+}

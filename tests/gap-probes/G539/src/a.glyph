@@ -1,0 +1,7 @@
+module a
+
+import sinks { Mode, Sink }
+
+fn conv(s: Sink<Mode>) -> Sink<string> {
+  return s
+}

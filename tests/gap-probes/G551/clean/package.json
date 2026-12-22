@@ -1,0 +1,1 @@
+{"glyph": {"src": "src", "banned_imports": {"std/fs": {"use": "storage"}}}}

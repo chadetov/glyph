@@ -1,0 +1,26 @@
+{
+  "gap": "G440",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "string",
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "string",
+      "expect": { "exit": 1, "contains": ["[TS2693] Error: tsc: 'string' only refers to a type, but is being used as a value here."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "string",
+      "expect": { "exit": 1, "contains": ["[TS2693]", "glyph run: tsc reported type errors; not running."] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "array",
+      "expect": { "exit": 1, "contains": ["[E0103] Error: resolve: unresolved name `array`"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `io.println(string.from(5))` without `import std/string` is `no diagnostics` under `--no-tsc`, full `check` and `glyph run` stop on TS2693 (`'string' only refers to a type`), and `array.len([1])` without its import is E0103."
+}

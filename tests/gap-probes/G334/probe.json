@@ -1,0 +1,21 @@
+{
+  "gap": "G334",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "bom",
+      "expect": { "exit": 1, "contains": ["[E0001] Error: parse: lex error: unexpected character `﻿` at offset 0"], "absent": ["U+"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "nbsp",
+      "expect": { "exit": 1, "contains": ["[E0001] Error: parse: lex error: unexpected character ` ` at offset 76"], "absent": ["U+"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "zwsp",
+      "expect": { "exit": 1, "contains": ["[E0001] Error: parse: lex error: unexpected character `​` at offset 77"], "absent": ["U+"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, a BOM at offset 0, a no-break space and U+200B inside `let a = 1` are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`."
+}

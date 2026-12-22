@@ -1,0 +1,21 @@
+{
+  "gap": "G747",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics."] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "13", "--character", "19"],
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2322]", "Type 'string' is not assignable to type 'number'.", "main:14:3"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 \"Type 'string' is not assignable to type 'number'.\" at main:14:3."
+}

@@ -1,0 +1,24 @@
+{
+  "gap": "G361",
+  "commands": [
+    {
+      "args": ["fix", "."],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "applied E0220 in ./src/main.glyph: renamed the arm head to `Loaded`",
+          "declined E0200 in ./src/main.glyph",
+          "add an arm for each of `Loaded`"
+        ]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics."]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph fix` on a match with the arm `Loadd` applies the E0220 rename to `Loaded` and still declines the E0200 listing `Loaded`, and `check --no-tsc` on the fixed file reports no diagnostics."
+}

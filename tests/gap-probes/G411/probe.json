@@ -1,0 +1,30 @@
+{
+  "gap": "G411",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "glyph check: 3 error(s) across 1 module(s)",
+          "Help: Pass the value as a parameter: `db.query(\"SELECT * FROM users WHERE name = ?\", [name])`."
+        ],
+        "matches": [
+          "(?s)LIKE '%\\$\\{name\\}%'.*?Help: Build the query from constants and pass values in the array",
+          "(?s)'\\$\\{first\\} \\$\\{last\\}'.*?Help: Build the query from constants and pass values in the array"
+        ],
+        "absent": [
+          "LIKE ?",
+          "\"%${name}%\"",
+          "\"${first} ${last}\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a `db.query` whose quoted literal is `LIKE '%` + an interpolated `name` + `%'`, and one whose quoted literal interpolates `first` and `last` with a space between, are each E0239 under `check --no-tsc` with the general help ``Build the query from constants and pass values in the array; a structure that must vary goes through `taint.sanitize` and `sqlite.from_trusted`.`` and no rewrite, while a literal holding only the interpolated `name` gets the `?` rewrite."
+}

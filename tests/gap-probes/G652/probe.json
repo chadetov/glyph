@@ -1,0 +1,17 @@
+{
+  "gap": "G652",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `HasName`, found `HasName`",
+          "[E0211] Error: typecheck: argument type mismatch: expected `HasName`, found `HasName`"
+        ],
+        "absent": ["a.HasName"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a local `type HasName` and `import a` with `a.HasName` print \"expected `HasName`, found `HasName`\" under `check --no-tsc`, as E0204 for a `let` annotation and as E0211 for a call argument."
+}

@@ -1,0 +1,26 @@
+{
+  "gap": "G422",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "async",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: `pick` calls its callback without waiting",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ],
+        "absent": ["E0204"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "sync",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch: expected `string`, found `int`"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `int` ``."
+}

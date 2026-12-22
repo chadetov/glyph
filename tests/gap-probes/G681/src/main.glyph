@@ -1,0 +1,9 @@
+module main
+
+import std/process
+
+pub fn f() -> number {
+  let die = fn() -> never { process.exit(1) }
+  die()
+  let a = 1
+}

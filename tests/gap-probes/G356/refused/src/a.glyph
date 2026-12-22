@@ -1,0 +1,15 @@
+module a
+
+import std/io
+import w
+
+type Box<T> = { v: T, tag: string }
+
+fn main(argv: Array<string>) -> number {
+  let v: unknown = { v: 1 }
+  match v {
+    is w.Box<int> => io.println("wbox"),
+    else => io.println("other"),
+  }
+  return 0
+}

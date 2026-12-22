@@ -1,0 +1,10 @@
+module a
+
+pub type HasName = {
+  name: string,
+  id: number,
+}
+
+pub fn make() -> HasName {
+  return { name: "n", id: 1, }
+}

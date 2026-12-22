@@ -1,0 +1,17 @@
+{
+  "gap": "G748",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `Nullable<Box<number>>`, found `Box<number>`",
+          "[E0204] Error: typecheck: type mismatch: expected `Nullable<Result<number, string>>`, found `Result<number, string>`",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let x: Nullable<Box<number>> = b` with `b: Box<number>` and `let y: Nullable<Result<number, string>> = r` with `r: Result<number, string>` each draw E0204 under `check --no-tsc` (\"expected `Nullable<Box<number>>`, found `Box<number>`\" and the `Result` twin)."
+}

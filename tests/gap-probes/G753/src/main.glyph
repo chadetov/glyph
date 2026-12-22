@@ -1,0 +1,16 @@
+module main
+
+import std/io
+
+fn id<T>(x: T) -> T {
+  return x
+}
+
+fn main(argv: Array<string>) -> number {
+  let ys = [id("a"), id("b")]
+  mut ys.push("c")
+  let o = { s: id("a") }
+  mut o.s = "b"
+  io.println("${ys.length} ${o.s}")
+  return 0
+}

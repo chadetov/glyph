@@ -1,0 +1,17 @@
+module main
+
+import a
+
+type HasName = {
+  name: string,
+}
+
+fn take(h: HasName) -> string {
+  return h.name
+}
+
+pub fn run() -> string {
+  let x: HasName = a.make()
+  let y = take(a.make())
+  return x.name + y
+}

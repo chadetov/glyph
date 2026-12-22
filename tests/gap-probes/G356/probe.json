@@ -1,0 +1,25 @@
+{
+  "gap": "G356",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "refused",
+      "expect": {
+        "exit": 1,
+        "contains": ["glyph check: 3 error(s) across 4 module(s)", "a:11:5", "b:9:5", "d:9:5"],
+        "matches": ["^\\[E0300\\] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet$"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "control",
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics.", "tsc --strict passed."] }
+    },
+    {
+      "args": ["run", "src/ctl.glyph"],
+      "cwd": "control",
+      "expect": { "exit": 0, "matches": ["^p$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, with `import w`, `is w.P`, `is w.Box<int>` and `is w.Box<int>` beside a local `Box` (record 107's b, d and a, rebuilt) are each ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean under `tsc` and runs."
+}

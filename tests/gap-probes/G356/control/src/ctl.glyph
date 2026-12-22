@@ -1,0 +1,13 @@
+module ctl
+
+import std/io
+import w
+
+fn main(argv: Array<string>) -> number {
+  let v: unknown = { x: 1 }
+  match w.P.is(v) {
+    true => io.println("p"),
+    false => io.println("other"),
+  }
+  return 0
+}

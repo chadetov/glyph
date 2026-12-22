@@ -1,0 +1,18 @@
+module main
+
+import std/sqlite
+
+pub fn like(db: sqlite.Db, name: string) -> number {
+  let rows = db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])
+  return rows.length
+}
+
+pub fn full(db: sqlite.Db, first: string, last: string) -> number {
+  let rows = db.query("SELECT * FROM users WHERE name = '${first} ${last}'", [])
+  return rows.length
+}
+
+pub fn exact(db: sqlite.Db, name: string) -> number {
+  let rows = db.query("SELECT * FROM users WHERE name = '${name}'", [])
+  return rows.length
+}

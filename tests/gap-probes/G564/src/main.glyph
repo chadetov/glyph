@@ -1,0 +1,28 @@
+module main
+
+import std/io
+import std/timers
+
+type D = {
+  name: string,
+}
+
+fn takes_fn(g: fn(string) -> string) -> number {
+  return 1
+}
+
+fn takes_timer(t: timers.Timer) -> number {
+  return 2
+}
+
+fn main(argv: Array<string>) -> number {
+  let xs: Array<string> = ["a",]
+  let d: D = { name: "n", }
+  let o: Option<string> = Some("x")
+  let a = takes_fn(xs)
+  let b = takes_fn(d)
+  let c = takes_fn(o)
+  let f = takes_timer(d)
+  io.println("done")
+  return a + b + c + f
+}

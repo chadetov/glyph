@@ -1,0 +1,14 @@
+module main
+
+import std/io
+
+type Box<T> = { v: T }
+
+fn main(argv: Array<string>) -> number {
+  let b: Box<number> = { v: 1 }
+  let x: Nullable<Box<number>> = b
+  let r: Result<number, string> = Ok(1)
+  let y: Nullable<Result<number, string>> = r
+  io.println("${x?.v ?? 0}")
+  return 0
+}

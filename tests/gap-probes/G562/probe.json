@@ -1,0 +1,24 @@
+{
+  "gap": "G562",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, 2 warning(s)."],
+        "absent": ["Error"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type '(a0: number) => void' is not assignable to type 'number[]'.",
+          "[TS2322] Error: tsc: Type '(a0: number) => void' is not assignable to type 'Option<number>'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both."
+}

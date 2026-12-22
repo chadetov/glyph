@@ -1,0 +1,12 @@
+module main
+
+import react { useRef }
+
+component Field(props: { label: string }) {
+  return <label>{props.label}</label>
+}
+
+pub component Form() {
+  let r = useRef(0)
+  return <Field label="x" ref={r} />
+}

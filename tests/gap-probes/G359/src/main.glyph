@@ -1,0 +1,15 @@
+module main
+
+import std/io
+import orders { OrderStatus, Pending, Paid, Cancelled }
+
+fn label(s: OrderStatus) -> string {
+  return match s {
+    Pending => "pending",
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  io.println(label(Pending))
+  return 0
+}

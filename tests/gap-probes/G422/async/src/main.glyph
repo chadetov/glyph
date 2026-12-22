@@ -1,0 +1,14 @@
+module main
+
+async fn save(n: number) -> void {
+  return
+}
+
+fn pick<T>(x: T, f: fn(T) -> void) -> T {
+  f(x)
+  return x
+}
+
+pub fn go() -> void {
+  let s: string = pick(5, async fn(n) { await save(1) })
+}

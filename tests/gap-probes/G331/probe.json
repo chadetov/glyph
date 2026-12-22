@@ -1,0 +1,14 @@
+{
+  "gap": "G331",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0012] Error: parse: `}` cannot appear in JSX text", "main:5:1", "Write a `}` as a string child: `{\"}\"}`."],
+        "absent": ["closing JSX tag"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): unchanged, `return <p>abc` in a `pub component` then the function's `}` is ``[E0012] Error: parse: `}` cannot appear in JSX text`` at that brace (main:5:1) with the `{\"}\"}` help, and nothing names the open `<p>`."
+}

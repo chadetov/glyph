@@ -1,0 +1,5 @@
+module main
+
+pub component Tip() {
+  return <p>a < b</p>
+}

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-638 entries, 451 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-157 are open. G144, the D28 boundary cast that never reached the returns a
+643 entries, 451 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -15496,6 +15496,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with the 0.1.161 minimal probe (`return o.timeout_ms * 2` on `timeout_ms?: number`): `--no-tsc` clean, full `check` `[TS18048] Error: tsc: 'o.timeout_ms' is possibly 'undefined'`.*
 
+
+  Round 1 of the ledger application met the refusing face (F3). With
+  `@open type Res = { affectedRows?: int }`, `match r.affectedRows { Some(n)
+  => n, None => 0, }` is E0218 "non-exhaustive match on `int`: no
+  catch-all for the other values": the checker reads the field as `int`,
+  so a match for its absence cannot be written there. `r.affectedRows ?? 0`
+  passes both checkers.
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build) with that
+  program: E0218, exit 1.*
 - **G394. A widened container alias admits writes the original's type
   refuses.** An `Array<Tier>` bound as `let wide: Array<string> = xs`, then
   `mut wide.push("zzz")`, leaves `["a","zzz"]` in the `Array<Tier>`; Glyph
@@ -19954,6 +19964,80 @@ and is the owner's to confirm.
   key stays `UNDETERMINED`, and the answer names the key's kind. Width
   subtyping still lets a wider record reach a narrower named record and
   then the map. Breaking.
+
+- **G776. [HALF FIXED] `glyph gen dts` writes Glyph that fails `check`.**
+  On 0.1.234, `glyph gen dts @electric-sql/pglite` (0.6.4) writes a file
+  that draws 8 E0103 under `check --no-tsc`: `EmscriptenFileSystemType` 4
+  times, `WebAssemblyModule` twice, `WebAssemblyMemory` once and `Promise`
+  once. `WebAssembly.Module` and `WebAssembly.Memory` are lib.dom host types
+  that the reader flattened to names it never declared.
+  `Emscripten.FileSystemType` comes from `@types/emscripten`, which pglite
+  lists only in its devDependencies, so even `tsc` cannot resolve it.
+  `pg_extensions` is a `Record<string, Promise<Blob | null>>`, and
+  `Promise` has no Glyph type (D40). Found by round 1 of the ledger
+  application (F2), ruled by record 269.
+
+  The host half is fixed in 0.1.235. The eight classes of the `WebAssembly`
+  namespace anchor to `globalThis.WebAssembly.<Class>` under the flattened
+  name, and the generated header says that only records and tagged unions
+  carry a descriptor. D101 is not in 0.1.235: a generated file still names
+  a type it cannot write. Writing `unknown` there, with a comment above the
+  declaration, makes regenerated pglite pass `check --no-tsc`, but full
+  `check` then reports 19 TS2694. pglite declares classes such as
+  `AuthenticationOk` in a chunk file and does not export them from its
+  entry, and the generator anchors each one to
+  `import('@electric-sql/pglite').AuthenticationOk` (G108's class anchor).
+
+  *Reproduced against 0.1.235 (the dev build): `check --no-tsc` on
+  regenerated pglite reports 5 E0103, `EmscriptenFileSystemType` 4 times
+  and `Promise` once.*
+
+- **G777. A string-literal union cannot be written one member per line.**
+  `pub type Code =` followed by `| "A"` and `| "B"` on their own lines is
+  E0002 "expected variant name, found String("A")", while a tagged union in
+  the same form parses. D30's v1 scope names this form as unsupported. A
+  union of 20 codes on one line rewrites the line whenever a code is added.
+  Ruled by record 269: the parser accepts the leading-`|` form only as a
+  `type X =` body, and `glyph fmt` prints every declared literal union that
+  way, with no width threshold. Accepting it changes no program that
+  compiles; the formatter half reformats every existing declaration and
+  committed gen file, and the record that schedules it measures that churn.
+  Found by round 1 of the ledger application (F6).
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build): E0002 at
+  `main:4:5`.*
+
+- **G778. Constant SQL is checked only for `std/sqlite`.** D52 holds a
+  `sqlite.Sql` argument to constant text, and nothing else has the rule: a
+  Postgres client taking `sql: string` accepts interpolated text. Ruled by
+  record 269: a std module `std/sql` declares `pub type Sql` under D52's
+  constant-expression rule, `sqlite.Sql` becomes a second name of `sql.Sql`
+  (D46) so no program changes, and a wrapper that declares `sql: sql.Sql`
+  holds its callers to the rule. Borrowing `sqlite.Sql` in a Postgres client
+  is refused, since it ties that client to `std/sqlite`. Found by round 1
+  of the ledger application (F4).
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build): only
+  `std/sqlite` declares a constant-text type.*
+
+- **G779. `is` on `Option`, `Result`, `Nullable` or `unknown` says "not
+  implemented yet".** `match v { is Nullable<int> => true, else => false,
+  }` is E0300 "TS emission for an `is` check on an unsupported type is not
+  implemented yet", with the help "Rewrite using a construct the v1 emitter
+  supports". `is Option<int>` and `is unknown` read the same. D53 excludes
+  these targets by design, so the message should say so and name the
+  alternative: a `match` on the variants, `??`, or a check of the inner
+  type. Found by record 269.
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build): E0300 with that
+  message for all three.*
+
+- **G780. `std/decimal` rounds only half away from zero.** Money is usually
+  rounded half to even, and round 1's ledger wrote half-even by hand inside
+  its `money.scale`. Filed by record 269; the design goes in its own record.
+
+  *Reproduced against 0.1.234 and 0.1.235 (the dev build): `std/decimal`
+  offers no half-even rounding.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

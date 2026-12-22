@@ -33632,6 +33632,7 @@ pub fn f() -> number {
             ("Key", ""),
             ("K", "<K>"),
             ("K", "<K: Doc>"),
+            ("K", "<K: Shape>"),
         ];
         for (key, generics) in refused {
             let src = format!("{decls}{}", sites(key, generics));
@@ -33641,7 +33642,7 @@ pub fn f() -> number {
             let e = errs.iter().find(|e| e.code() == "E0251").expect("an E0251");
             assert_eq!(
                 e.to_string(),
-                format!("type argument `{key}` does not satisfy the bound `K: string | number` of `Record`: `{key}` is not assignable to `string | number`")
+                format!("type argument `{key}` is not a `Record` key: a key is `string`, `int` or `number`, a string-literal set, or a refinement of one")
             );
             assert!(e.help().expect("help").contains("`<K: string>`"), "{key}");
         }
@@ -33657,6 +33658,9 @@ pub fn f() -> number {
             ("K", "<K: string>"),
             ("K", "<K: Tier>"),
             ("K", "<K: Slug>"),
+            // Written `A | B`, the bound is a tagged union to Glyph and a
+            // primitive union to `tsc`, which accepts it (G799): left to `tsc`.
+            ("K", "<K: string | number>"),
         ];
         for (key, generics) in accepted {
             let src = format!("{decls}{}", sites(key, generics));

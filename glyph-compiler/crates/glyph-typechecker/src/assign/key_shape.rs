@@ -2,8 +2,9 @@
 //!
 //! ```text
 //! fn f(r: Record<bool, int>) -> int { .. }
-//! //      ^ E0251: type argument `bool` does not satisfy the bound
-//! //        `K: string | number` of `Record`
+//! //      ^ E0251: type argument `bool` is not a `Record` key: a key is
+//! //        `string`, `int` or `number`, a string-literal set, or a
+//! //        refinement of one
 //! fn g<K: string>(r: Record<K, int>) -> int { .. }   // accepted
 //! fn h<K>(r: Record<K, int>) -> int { .. }           // E0251, as TS2344
 //! ```
@@ -17,7 +18,10 @@
 //! union, a prelude container (`Nullable`, `Option`, `Array`, ...), a
 //! function type, and a type parameter with no bound. `tsc` refuses the same
 //! programs (TS2344). A key the checker does not read (an `extern_ts` or
-//! `typeof` body, an npm type) is left to `tsc`.
+//! `typeof` body, an npm type) is left to `tsc`, and so is a type parameter
+//! whose bound is written `A | B`: Glyph reads that as a tagged union, while
+//! `tsc` reads `string | number` as a union of primitives and accepts it
+//! (G799).
 
 use glyph_ast::{Span, TypeExpr};
 
@@ -25,8 +29,9 @@ use super::{imported_decl_chain_end, type_expr_source, Assigner};
 use crate::ty::{Primitive, Ty};
 use crate::TypeError;
 
-/// The bound `Record`'s `K` carries, as E0251 shows it.
-const KEY_BOUND: &str = "string | number";
+/// What E0251 names for `Record`'s `K`. Glyph has no spelling for the bound
+/// itself, so the message names the key kinds instead.
+const KEY_BOUND: &str = "a `Record` key";
 
 impl Assigner<'_> {
     /// E0251 when `base<args>` is the prelude `Record` and its key is decidably
@@ -72,6 +77,9 @@ impl Assigner<'_> {
             Ty::Param { name, owner } => {
                 let decl = self.owner_bounds(owner)?;
                 match decl.bounds.get(name) {
+                    // A bound written `A | B` is an inline tagged union to
+                    // Glyph and a primitive union to `tsc`: left to `tsc`.
+                    Some(Some(Ty::Union { .. })) => None,
                     Some(Some(bound)) => self.key_shaped(bound, depth + 1),
                     // Declared with no bound: `tsc` refuses it too (TS2344).
                     Some(None) | None if decl.generics.contains(name) => Some(false),

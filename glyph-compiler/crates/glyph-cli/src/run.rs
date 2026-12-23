@@ -409,12 +409,12 @@ pub fn run_file(
     // and retry rather than reporting a race as an IO error, which is how this
     // surfaced in CI as `concurrent run raced: Err(Io(...NotFound...))`.
     let entry = out.join("__glyph_run.ts");
-    if let Err(e) = std::fs::write(&entry, entrypoint_source(stem)) {
+    if let Err(e) = std::fs::write(&entry, entrypoint_source(&target_rel)) {
         if e.kind() != std::io::ErrorKind::NotFound {
             return Err(e.into());
         }
         std::fs::create_dir_all(&out)?;
-        std::fs::write(&entry, entrypoint_source(stem))?;
+        std::fs::write(&entry, entrypoint_source(&target_rel))?;
     }
 
     // Run from the caller's cwd (program-relative paths resolve there), but
@@ -503,10 +503,15 @@ fn inline_cached_maps(staging: &Path, emitted: &[String]) -> Result<(), RunError
 /// `process.exit` on the next line truncates the diagnostic it just wrote.
 /// `process.exitCode` is set before the wait, so the exit code is right even if
 /// the drain callback never runs.
-fn entrypoint_source(stem: &str) -> String {
+///
+/// `target_rel` is the module's emitted path relative to the output root
+/// (`app/probe.ts` for `src/app/probe.glyph`), the same path `run_file` checks
+/// against the build report. Importing the bare file stem instead sent a
+/// module in a subdirectory to a file that does not exist (G800).
+fn entrypoint_source(target_rel: &str) -> String {
     format!(
         "import \"./.glyph-runtime/glyph-bootstrap.ts\";\n\
-         import {{ main }} from \"./{stem}.ts\";\n\
+         import {{ main }} from \"./{target_rel}\";\n\
          (async () => {{\n\
          \x20 try {{\n\
          \x20   const code = await main(process.argv.slice(2));\n\
@@ -538,7 +543,7 @@ mod entrypoint_tests {
     /// still exits immediately with the same code.
     #[test]
     fn the_success_path_assigns_the_exit_code_rather_than_forcing_it() {
-        let src = entrypoint_source("main");
+        let src = entrypoint_source("main.ts");
         assert!(
             src.contains("if (typeof code === \"number\") process.exitCode = code;"),
             "expected an assignment to process.exitCode, got:\n{src}"
@@ -559,7 +564,7 @@ mod entrypoint_tests {
     /// recorded 1 reported success to its caller.
     #[test]
     fn a_non_numeric_main_result_leaves_the_recorded_exit_code_alone() {
-        let src = entrypoint_source("main");
+        let src = entrypoint_source("main.ts");
         assert!(
             src.contains("if (typeof code === \"number\") process.exitCode = code;"),
             "the exit code must only be assigned when `main` returned one, got:\n{src}"
@@ -576,7 +581,7 @@ mod entrypoint_tests {
     /// drained, so the diagnostic survives a piped stderr.
     #[test]
     fn the_failure_path_terminates_but_only_after_stderr_drains() {
-        let src = entrypoint_source("main");
+        let src = entrypoint_source("main.ts");
         assert!(
             src.contains("process.exitCode = 1;"),
             "the exit code must be set before the wait, got:\n{src}"

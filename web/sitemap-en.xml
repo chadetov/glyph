@@ -613,7 +613,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/int-map-keys-and-written-literals/</loc>
@@ -659,6 +659,10 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/truthiness-and-bool-conditions/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/truthiness-and-bool-conditions/" />
     <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/diary/typed-defaults-for-nullish-coalescing/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/typescript-numeric-string-keys/</loc>
@@ -812,6 +816,10 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.238/</loc>
     <lastmod>2026-12-23</lastmod>
   </url>
   <url>

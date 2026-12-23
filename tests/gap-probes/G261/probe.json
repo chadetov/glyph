@@ -1,0 +1,22 @@
+{
+  "gap": "G261",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["3 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["query", "definition", "--path", "src/ranking.glyph", "--line", "43", "--character", "40"],
+      "expect": { "exit": 0, "contains": ["\"entity\":\"ranking::higher\"", "\"range\":{\"end\":{\"character\":0,\"line\":16},\"start\":{\"character\":0,\"line\":16}}"] }
+    },
+    {
+      "args": ["query", "definition", "--path", "src/ranking.glyph", "--line", "36", "--character", "30"],
+      "expect": { "exit": 0, "contains": ["\"entity\":\"ranking::fold_max\"", "\"range\":{\"end\":{\"character\":0,\"line\":40},\"start\":{\"character\":0,\"line\":40}}"] }
+    },
+    {
+      "args": ["query", "definition", "--path", "src/main.glyph", "--line", "5", "--character", "11"],
+      "expect": { "exit": 0, "contains": ["\"entity\":\"ui::Button\"", "\"range\":{\"end\":{\"character\":1,\"line\":6},\"start\":{\"character\":4,\"line\":4}}"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` gives `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1)."
+}

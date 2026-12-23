@@ -1,0 +1,85 @@
+{
+  "gap": "G746",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "arr",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: 1 module(s) checked, 1 warning(s)."
+        ],
+        "absent": [
+          "E0204",
+          "E0211"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "arr",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: tsc --strict passed."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "match",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "match",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: tsc --strict passed."
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "3094"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 3094 (p003094)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)",
+          "TS2322 [tsc] line 73:3: Type '(string[] | { name: string; n: number; })[]' is not assignable to type '\"a\"[]'.",
+          "  hover at line 73, column 11 (the generic call): \"Array<?>\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let q = [{ n: I, s: \"a\", }, { n: I, s: \"b\", t: 2, }]` then `mut q.push({ n: 0.5, s: \"c\", })` with `I: int`, and the `match` form writing `0.5` into `o.n`, each exit 0 under `check --no-tsc` and under full `check`; seed 236 program 3094 (`return g([\"a\", \"c\"], { name: \"x\", n: 2, })` under `-> Array<\"a\">`) is accepted by `check --no-tsc` with hover `Array<?>` and refused by `tsc` with TS2322, via `python3 scripts/fuzz_inference.py --seed 236 --only 3094`."
+}

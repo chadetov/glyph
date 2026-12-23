@@ -1,0 +1,30 @@
+{
+  "gap": "G259",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["query", "definition", "--path", "src/main.glyph", "--line", "2", "--character", "13"],
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["query", "definition", "--path", "src/ui.glyph", "--line", "4", "--character", "15"],
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "2", "--character", "13"],
+      "expect": { "exit": 0, "contains": ["\"fn(Props) -> Component\""] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/ui.glyph", "--line", "4", "--character", "15"],
+      "expect": { "exit": 0, "contains": ["\"fn(Props) -> Component\""] }
+    },
+    {
+      "args": ["query", "definition", "--path", "src/main.glyph", "--line", "5", "--character", "11"],
+      "expect": { "exit": 0, "contains": ["\"entity\":\"ui::Button\""] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query definition` answers `null` on `Button` in `import ui { Button, Props }` and in `pub component Button`, while hover answers `fn(Props) -> Component` at both and definition at `<Button` resolves to `ui::Button`."
+}

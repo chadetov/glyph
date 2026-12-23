@@ -1,0 +1,50 @@
+{
+  "gap": "G764",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "method",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "method",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2345] Error: tsc: Argument of type '(n: number, m: string) => number' is not assignable to parameter of type '(value: number, index: number, array: number[]) => number'."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "fn",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `fn(number) -> number`, found `fn(number, string) -> number`"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` and full `check` exits 1 with TS2345, where `array.map(xs, width)` is E0211."
+}

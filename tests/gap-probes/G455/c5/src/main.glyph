@@ -1,0 +1,12 @@
+module main
+
+type F = Option<F>
+type G = Option<G>
+
+fn a(x: F) -> G {
+  return x
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

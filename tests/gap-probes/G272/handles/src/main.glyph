@@ -1,0 +1,14 @@
+module main
+
+import std/io
+import std/timers
+
+fn main(argv: Array<string>) -> number {
+  let a = timers.after(1000, fn() {})
+  let b = timers.after(1000, fn() {})
+  let same = a == b
+  io.println(match same { true => "true", false => "false", })
+  timers.cancel(a)
+  timers.cancel(b)
+  return 0
+}

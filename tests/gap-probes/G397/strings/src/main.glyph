@@ -1,0 +1,28 @@
+module main
+
+type P = { s: string, o?: string, }
+
+fn plain(s: string) -> string {
+  return match s {
+    Some(x) => x,
+    None => "none",
+  }
+}
+
+fn req(p: P) -> string {
+  return match p.s {
+    Some(x) => x,
+    None => "none",
+  }
+}
+
+fn opt(p: P) -> string {
+  return match p.o {
+    Some(x) => x,
+    None => "none",
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

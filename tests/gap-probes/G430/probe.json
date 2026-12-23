@@ -1,0 +1,34 @@
+{
+  "gap": "G430",
+  "commands": [
+    {
+      "args": [
+        "fix",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "declined E0242",
+          "it is returned where the declared return is `?`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0242]",
+          "the call to `xs.find` returns `number | undefined`"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the call in place, so `check` still reports E0242."
+}

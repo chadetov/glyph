@@ -1,0 +1,16 @@
+module main
+
+import std/io
+import std/nullable
+
+type Node = { name: string, next: Nullable<Node>, }
+
+fn main(argv: Array<string>) -> number {
+  let a: Node = { name: "x", next: nullable.none(), }
+  let b: Node = { name: "x", next: nullable.none(), }
+  mut a.next = a
+  mut b.next = b
+  let same = a == b
+  io.println(match same { true => "true", false => "false", })
+  return 0
+}

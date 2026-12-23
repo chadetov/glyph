@@ -1,0 +1,18 @@
+module main
+
+import std/io
+import std/json
+
+type Tier = "a" | "b"
+
+fn main(argv: Array<string>) -> number {
+  let xs: Array<Tier> = ["a",]
+  let wide: Array<string> = xs
+  mut wide.push("zzz")
+  io.println(json.stringify(xs))
+  let r: Record<string, Tier> = { "k": "a", }
+  let rw: Record<string, string> = r
+  mut rw["k"] = "zzz"
+  io.println(json.stringify(r))
+  return 0
+}

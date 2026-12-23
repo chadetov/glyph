@@ -1,0 +1,95 @@
+{
+  "gap": "G394",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics",
+          "tsc --strict passed"
+        ]
+      },
+      "cwd": "widened"
+    },
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "[\"a\",\"zzz\"]",
+          "{\"k\":\"zzz\"}"
+        ]
+      },
+      "cwd": "widened"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0240]",
+          "write `mut wide.push(\"zzz\")`"
+        ]
+      },
+      "cwd": "nomut"
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics",
+          "tsc --strict passed"
+        ]
+      },
+      "cwd": "store"
+    },
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^\\[1\\]$"
+        ]
+      },
+      "cwd": "store"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0240]",
+          "mut HITS.update(fn(current) { array.push(current, 1) })"
+        ]
+      },
+      "cwd": "direct"
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `mut wide.push(\"zzz\")` through `let wide: Array<string> = xs` leaves `[\"a\",\"zzz\"]` in the `Array<Tier>`, and `mut rw[\"k\"] = \"zzz\"` through a widened `Record` alias prints `{\"k\":\"zzz\"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push(\"zzz\")` is E0240 whose help writes `mut wide.push(\"zzz\")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })`."
+}

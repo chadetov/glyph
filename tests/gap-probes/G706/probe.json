@@ -1,0 +1,25 @@
+{
+  "gap": "G706",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(Pos) -> number",
+        "--path",
+        "src/lib.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"totals\":{\"ASSIGNABLE\":1,\"EXACT\":1,\"UNDETERMINED\":16}",
+          "\"entity\":\"lib::pos\"",
+          "no rule deciding argument 1 (a `Pos` where `Array<string>` is declared)\",\"entity\":\"main::main\"",
+          "no rule deciding argument 1 (a `Pos` where `number` is declared)\",\"entity\":\"lib::ident\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 16 `UNDETERMINED`, `main::main` (\"a `Pos` where `Array<string>` is declared\") and `lib::ident` (\"a `Pos` where `number` is declared\") among them."
+}

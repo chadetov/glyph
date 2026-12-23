@@ -1,0 +1,14 @@
+module main
+
+import std/decimal
+
+type U = { a: int, }
+
+fn main(argv: Array<string>) -> number {
+  let d = decimal.from_int(1, 2)
+  let u: U = { a: 1, }
+  let ds: Array<decimal.Decimal> = [d,]
+  let o1: Option<number> = Some(d)
+  let o2: Option<number> = Some(u)
+  return 0
+}

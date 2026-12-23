@@ -1,0 +1,73 @@
+{
+  "gap": "G705",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(Person) -> string",
+        "--path",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"entity\":\"lib::by_name\"",
+          "\"entity\":\"lib::by_name2\"",
+          "\"entity\":\"lib::rec\"",
+          "the checker has no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)",
+          "the checker has no rule deciding argument 1 (a `Person` where `{ name: string }` is declared)",
+          "\"totals\":{\"ASSIGNABLE\":0,\"EXACT\":0,\"UNDETERMINED\":3}"
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(Ord) -> Ord",
+        "--path",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"entity\":\"lib::maxof\"",
+          "the checker has no rule deciding the bound of `T` (`Ord` bound where `Cmp<Ord>` is its bound)",
+          "\"ASSIGNABLE\":0,\"EXACT\":0,"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "2 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "2 module(s) checked, no diagnostics",
+          "tsc --strict passed"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` (\"no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)\"; `rec`: \"a `Person` where `{ name: string }` is declared\"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` (\"`Ord` bound where `Cmp<Ord>` is its bound\"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`."
+}

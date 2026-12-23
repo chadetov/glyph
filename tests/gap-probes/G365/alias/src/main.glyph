@@ -1,0 +1,18 @@
+module main
+
+import model { Rows }
+import std/json
+import std/io
+
+fn show(label: string, text: string) -> void {
+  match json.parse<Rows>(text) {
+    Ok(_) => io.println(label + " Ok"),
+    Err(_) => io.println(label + " Err"),
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  show("v0", "{\"v\": 1}")
+  show("v1", "{\"v\": 1.5}")
+  return 0
+}

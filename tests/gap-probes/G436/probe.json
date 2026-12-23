@@ -1,0 +1,56 @@
+{
+  "gap": "G436",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "expected `Array<number>`, found `Array<decimal.Decimal>`",
+          "expected `number`, found `decimal.Decimal`",
+          "2 error(s)"
+        ]
+      },
+      "cwd": "nocheck"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "3 warning(s)"
+        ],
+        "not_matches": [
+          "\\[E0\\d+\\] Error"
+        ]
+      },
+      "cwd": "tsc"
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "Type 'Option<Decimal>' is not assignable to type 'Option<number>'",
+          "Type 'Option<U>' is not assignable to type 'Option<number>'"
+        ]
+      },
+      "cwd": "tsc"
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204."
+}

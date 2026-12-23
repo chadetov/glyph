@@ -1,0 +1,56 @@
+{
+  "gap": "G397",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics"
+        ]
+      },
+      "cwd": "issue"
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2339]",
+          "Property 'tag' does not exist on type"
+        ]
+      },
+      "cwd": "issue"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "non-exhaustive match on `string`: no catch-all for the other values",
+          "[E0235]",
+          "3 error(s)"
+        ],
+        "not_matches": [
+          "\\[E0204\\]"
+        ]
+      },
+      "cwd": "strings"
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `Some`/`None` arms on `i.code ?? \"type\"` for an `Issue` (the `??` added because a bare optional read is E0235 under D102 since 0.1.236) are no diagnostics under `--no-tsc`, and full `check` reports TS2339 (`Property 'tag' does not exist on type ...`) and TS2551; on a plain `string` and a required `string` field the same arms draw only E0218, and on an optional field only E0235, with nothing saying `Some` is not a pattern for a `string`."
+}

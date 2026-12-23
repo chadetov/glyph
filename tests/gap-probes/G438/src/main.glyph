@@ -1,0 +1,9 @@
+module main
+
+type Mode = "read" | "write"
+
+fn f(m: Mode) -> bool { return m == "zzz" }
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

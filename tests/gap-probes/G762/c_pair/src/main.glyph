@@ -1,0 +1,30 @@
+module main
+
+fn one() -> int {
+  return 1
+}
+
+fn h<T: number>(x: T) -> T {
+  return x
+}
+
+fn pair<T: number>(a: T, b: T) -> T {
+  return a
+}
+
+fn pairu<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn g<T: number>(xs: Array<T>) -> T {
+  return xs[0]
+}
+
+const A: int = one()
+
+pub fn f(c: bool) -> number {
+  let a: int = A
+  let r = pair(a, 1 + 2)
+  mut r = 0.5
+  return r
+}

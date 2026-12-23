@@ -1,0 +1,17 @@
+module main
+
+type Loose = extern_ts("any")
+
+fn loose() -> Option<Loose> {
+  return None
+}
+
+fn opt<T>(a: T, b: Option<T>) -> T {
+  return a
+}
+
+fn main(argv: Array<string>) -> number {
+  let u: unknown = argv
+  let p = opt(u, loose())
+  return 0
+}

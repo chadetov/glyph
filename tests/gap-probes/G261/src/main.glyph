@@ -1,0 +1,7 @@
+module main
+
+import ui { Button, Props }
+
+pub component App(p: Props) {
+  return <Button label={p.label} />
+}

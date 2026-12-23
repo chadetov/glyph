@@ -1,0 +1,14 @@
+module main
+
+import std/io
+import std/json
+import std/store { Store, create }
+
+const HITS: Store<Array<number>> = create<Array<number>>([])
+
+fn main(argv: Array<string>) -> number {
+  let xs = HITS.get()
+  mut xs.push(1)
+  io.println(json.stringify(HITS.get()))
+  return 0
+}

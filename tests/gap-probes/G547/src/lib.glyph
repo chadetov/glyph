@@ -1,0 +1,10 @@
+module lib
+
+pub type Item = {
+  name: string,
+}
+
+@example mk("a").name == "a"
+pub fn mk(n: string) -> Item {
+  return { name: n, }
+}

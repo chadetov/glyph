@@ -1,0 +1,38 @@
+{
+  "gap": "G399",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304]",
+          "field `t` has type `Maybe<int>`, which has no runtime check"
+        ]
+      },
+      "cwd": "option"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304]",
+          "field `t` has type `MaybeN<int>`, which has no runtime check"
+        ]
+      },
+      "cwd": "nullable"
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `json.parse<R>` on a record with `t?: Maybe<int>` (`type Maybe<T> = Option<T>`) and on one with `t: MaybeN<int>` (`type MaybeN<T> = Nullable<T>`) is E0304 (``field `t` has type `Maybe<int>`, which has no runtime check``, and the same for `MaybeN<int>`)."
+}

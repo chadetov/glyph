@@ -1,0 +1,25 @@
+module kids
+
+pub component Txt(props: { children: string }) {
+  return <p>{props.children}</p>
+}
+
+pub component Matchkid(props: { n: number }) {
+  return <Txt><match value={props.n}><case 0>zero</case><case else>more</case></match></Txt>
+}
+
+pub component Elemstr() {
+  return <Txt><i>x</i></Txt>
+}
+
+pub component Ifonly(props: { ok: bool }) {
+  return <Txt><if cond={props.ok}>yes</if></Txt>
+}
+
+pub component Ifmulti(props: { ok: bool }) {
+  return <Txt><if cond={props.ok}>a{"b"}</if><else>c</else></Txt>
+}
+
+pub component Forstr(props: { xs: Array<string> }) {
+  return <Txt><for x in={props.xs}>{x}</for></Txt>
+}

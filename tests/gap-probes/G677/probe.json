@@ -1,0 +1,60 @@
+{
+  "gap": "G677",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/main.glyph",
+        "--line",
+        "14",
+        "--character",
+        "6"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^null$"
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/main.glyph",
+        "--line",
+        "13",
+        "--character",
+        "6"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^\"unknown\"$"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, 1 warning(s)",
+          "unused variable `p`"
+        ],
+        "absent": [
+          "Error:"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query hover` on `p` in `let p = opt(u, loose())`, with `type Loose = extern_ts(\"any\")`, `fn opt<T>(a: T, b: Option<T>) -> T` and `u: unknown`, prints `null` while `u` answers `\"unknown\"`; `check --no-tsc` exits 0."
+}

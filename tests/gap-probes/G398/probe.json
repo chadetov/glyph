@@ -1,0 +1,32 @@
+{
+  "gap": "G398",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics",
+          "tsc --strict passed"
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^\\[\\{\"path\":\\[\"t\"\\],\"message\":\"field `t` must be an object\",\"code\":\"type\"\\}\\]\\n\\[\\{\"path\":\\[\"t\"\\],\"message\":\"field `t` must be an object\",\"code\":\"type\"\\}\\]$"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `check` reports no diagnostics, and `glyph run` prints ``[{\"path\":[\"t\"],\"message\":\"field `t` must be an object\",\"code\":\"type\"}]`` for both `{\"t\":{\"a\":\"x\"}}` and `{\"t\":{\"a\":1,\"b\":null}}`."
+}

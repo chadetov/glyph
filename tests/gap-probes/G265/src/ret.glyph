@@ -1,0 +1,25 @@
+module ret
+
+interface Named {
+  name: string,
+}
+
+pub fn s() -> string {
+  return <p>hi</p>
+}
+
+pub component A() -> string {
+  return <p>hi</p>
+}
+
+pub fn sg<T>(x: T) -> string {
+  return <p>hi</p>
+}
+
+pub component G<T>(props: { v: T }) -> string {
+  return <p>hi</p>
+}
+
+pub component B<T: Named>(props: { v: T }) -> string {
+  return <p>hi</p>
+}

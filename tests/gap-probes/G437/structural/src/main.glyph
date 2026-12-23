@@ -1,0 +1,8 @@
+module main
+
+const c = { nick: "n", }
+
+fn main(argv: Array<string>) -> number {
+  let o: { name: string, nick?: string, } = c
+  return 0
+}

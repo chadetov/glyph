@@ -1,0 +1,12 @@
+module main
+
+import ui
+
+pub fn take(p: ui.Props) -> string {
+  let _b = ui.Button
+  return p.label
+}
+
+pub component App(p: ui.Props) {
+  return <ui.Button label={p.label} />
+}

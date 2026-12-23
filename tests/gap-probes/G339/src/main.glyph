@@ -1,0 +1,7 @@
+module main
+
+pub component Box() {
+  return <div
+    // why
+    class="c">hi</div>
+}

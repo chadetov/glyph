@@ -1,0 +1,16 @@
+module main
+
+import std/io
+import std/json
+
+type MaybeN<T> = Nullable<T>
+
+type R = { t: MaybeN<int>, }
+
+fn main(argv: Array<string>) -> number {
+  match json.parse<R>("{\"t\": null}") {
+    Ok(r) => io.println("ok"),
+    Err(e) => io.println("err"),
+  }
+  return 0
+}

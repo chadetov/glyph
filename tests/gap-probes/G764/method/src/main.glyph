@@ -1,0 +1,9 @@
+module main
+
+fn width(n: number, m: string) -> number {
+  return n
+}
+
+pub fn probe(xs: Array<number>) -> Array<number> {
+  return xs.map(width)
+}

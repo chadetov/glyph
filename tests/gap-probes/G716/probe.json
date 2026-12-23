@@ -1,0 +1,51 @@
+{
+  "gap": "G716",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "direct",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304] Error: emit: cannot validate `Doc`: field `meta.b.h` has type `timers.Timer`, which has no runtime check"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "alias",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304] Error: emit: cannot validate `Doc`: field `meta.b.h` has type `timers.Timer`, which has no runtime check"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "inline",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304] Error: emit: cannot validate `Doc`: field `meta.h` has type `timers.Timer`, which has no runtime check"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, `json.parse<Doc>` gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1); written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h`."
+}

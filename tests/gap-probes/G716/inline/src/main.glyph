@@ -1,0 +1,14 @@
+module main
+
+import std/json
+import std/timers
+
+type Box<T> = { v: T, }
+
+type Hole = { h: timers.Timer, }
+
+pub type Doc = { meta: { b: Box<Hole>, }, }
+
+pub fn read(s: string) -> bool {
+  return match json.parse<Doc>(s) { Ok(d) => true, Err(e) => false, }
+}

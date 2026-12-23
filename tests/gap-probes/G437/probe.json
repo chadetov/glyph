@@ -1,0 +1,51 @@
+{
+  "gap": "G437",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "type mismatch: expected `Opt`, found `record`: missing field `name`"
+        ]
+      },
+      "cwd": "annotated"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "type mismatch: expected `Opt`, found `record`: missing field `name`"
+        ]
+      },
+      "cwd": "const"
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "type mismatch: expected `record`, found `record`: missing field `name`"
+        ]
+      },
+      "cwd": "structural"
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let o: Opt = { nick: \"n\", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``."
+}

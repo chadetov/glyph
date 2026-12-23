@@ -1,0 +1,33 @@
+{
+  "gap": "G265",
+  "npm": {
+    ".": {
+      "react": "18.3.1",
+      "react-dom": "18.3.1",
+      "@types/react": "18.3.32",
+      "@types/react-dom": "18.3.7"
+    }
+  },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type 'ReactElement<any, string | JSXElementConstructor<any>>' is not assignable to type 'string'.",
+          "[TS2769] Error: tsc: No overload matches this call.",
+          "glyph check: 10 error(s) across 2 module(s)"
+        ],
+        "matches": [
+          "\\[ ret:8:3 \\]", "\\[ ret:12:3 \\]", "\\[ ret:16:3 \\]", "\\[ ret:20:3 \\]", "\\[ ret:24:3 \\]",
+          "\\[ kids:8:10 \\]", "\\[ kids:12:10 \\]", "\\[ kids:16:10 \\]", "\\[ kids:20:10 \\]", "\\[ kids:24:10 \\]"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with react 18.3.1: `pub fn s() -> string { return <p>hi</p> }`, `component A() -> string` over the same JSX, and the generic forms `fn sg<T>`, `component G<T>` and the bounded `component B<T: Named>` returning JSX as `string` are `no diagnostics` under `--no-tsc` and TS2322 with `tsc`; with `component Txt(props: { children: string })`, the children probes `matchkid`, `elemstr`, `ifonly`, `ifmulti` and `forstr` are each `no diagnostics` under `--no-tsc` and TS2769 under full `check`."
+}

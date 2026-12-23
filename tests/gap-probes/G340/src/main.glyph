@@ -1,0 +1,14 @@
+module main
+
+type Shape =
+  | Rect({ a: number, b: number })
+  | Dot
+
+pub fn area(s: Shape) -> number {
+  return match s {
+    Rect({ a,
+      // why
+      b }) => a * b,
+    Dot => 0,
+  }
+}

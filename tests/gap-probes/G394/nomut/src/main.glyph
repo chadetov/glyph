@@ -1,0 +1,10 @@
+module main
+
+type Tier = "a" | "b"
+
+fn main(argv: Array<string>) -> number {
+  let xs: Array<Tier> = ["a",]
+  let wide: Array<string> = xs
+  wide.push("zzz")
+  return 0
+}

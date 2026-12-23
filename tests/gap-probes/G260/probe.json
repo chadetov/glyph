@@ -1,0 +1,30 @@
+{
+  "gap": "G260",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "5", "--character", "11"],
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "10", "--character", "11"],
+      "expect": { "exit": 0, "matches": ["^null$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "4", "--character", "15"],
+      "expect": { "exit": 0, "matches": ["^\"Props\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "9", "--character", "21"],
+      "expect": { "exit": 0, "matches": ["^\"Props\"$"] }
+    },
+    {
+      "args": ["query", "hover", "--path", "src/main.glyph", "--line", "9", "--character", "24"],
+      "expect": { "exit": 0, "matches": ["^\"Props\"$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query hover` on `ui` gives `null` in `let _b = ui.Button` and in `<ui.Button`, and `\"Props\"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`."
+}

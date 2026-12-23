@@ -1906,6 +1906,23 @@ pub fn explain(code: &str) -> Option<&'static str> {
             and `Component` and React's `ReactNode`, which include \
             `undefined`, are not judged.",
 
+        "E0269" => "E0269: a line that begins with `(` or `[` and whose value is discarded\n\n\
+            A call's `(` and an index's `[` stand on the line of what they \
+            apply to (D104), so one that begins a line starts a new \
+            expression. TypeScript continues the call; Glyph does not. When \
+            such a line is not the last statement of its block and is \
+            neither a call nor an `await`, its value is computed and \
+            dropped:\n\n\
+            let v = xs\n\
+            [0]              // E0269: write `let v = xs[0]`\n\n\
+            let v = twice\n\
+            (4)              // E0269: write `let v = twice(4)`\n\n\
+            [1, 2]           // E0269: nothing uses it\n\n\
+            To call or index the line above, put the `(` or `[` on that \
+            line. To keep it a separate expression, use its value. A block's \
+            last statement is its value, so `(d + 1) * 2` may end one, and \
+            a call such as `(fn() { ... })()` runs for its effect.",
+
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \
             and every `component`, owes a value on every path through its \
@@ -3240,6 +3257,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A `??` whose left side is never null or undefined, so its default never applies (D103, G432): a primitive, a record, an array, a required field, an index read (D77) or a map read whose key is in its literal set (G372). `Option` and `Result` stay E0236. `unknown`, a type parameter, an untyped value, `Component` and `ReactNode` are not judged. `tsc` accepts the dead default",
         fix: "Remove ` ?? d`: the value is the left side either way. `glyph fix` removes it",
+    },
+    CodeEntry {
+        code: "E0269",
+        phase: "parser",
+        meaning: "A statement that begins a line with `(` or `[`, is not the last statement of its block, and is neither a call nor an `await` (D104, G806). Such a line starts a new expression, so its value is discarded. Before D104 it continued the line above: `let v = xs` then `[0]` was `xs[0]`. `tsc` reads the same text as one expression",
+        fix: "To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

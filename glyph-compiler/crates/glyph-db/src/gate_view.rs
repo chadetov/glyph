@@ -76,6 +76,26 @@ pub struct TestRegion {
 }
 
 impl TestRegion {
+    /// A test region built by another reader of the same augmented text: the
+    /// example gate writes its own copy and maps that copy's diagnostics back
+    /// through the same lookup (G808). `pieces` is `(offset in the augmented
+    /// file, offset in the original file, length)`.
+    pub fn new(
+        decl: String,
+        context: TestContext,
+        nth: usize,
+        body: (u32, u32),
+        pieces: Vec<(u32, u32, u32)>,
+    ) -> Self {
+        TestRegion {
+            decl,
+            context,
+            nth,
+            body,
+            pieces,
+        }
+    }
+
     /// Whether `[start, end)` of the augmented file sits inside this test.
     pub fn holds(&self, start: u32, end: u32) -> bool {
         self.body.0 <= start && end <= self.body.1
@@ -247,18 +267,7 @@ pub fn test_view(db: &dyn Db, file: SourceFile) -> TestView {
                 }
                 "doc" => {
                     let fences = glyph_ast::run_fences(glyph_ast::doc_body(&ann.raw_args));
-                    // Where the body sits in the file. The argument of a
-                    // `@doc` is one string token, so it is the slice the
-                    // annotation ends with; a continued `@doc`, whose argument
-                    // was rejoined, has no such slice.
-                    let raw_at = source
-                        .get(..ann.span.end as usize)
-                        .filter(|before| before.ends_with(ann.raw_args.as_str()))
-                        .map(|before| before.len() - ann.raw_args.len());
-                    // `doc_body` strips the opening `"""` or nothing, so the
-                    // body starts three bytes into the argument or at its start.
-                    let stripped = glyph_ast::doc_body(&ann.raw_args).len() != ann.raw_args.len();
-                    let body_at = raw_at.map(|at| at + if stripped { 3 } else { 0 });
+                    let body_at = doc_body_at(source, ann);
                     for fence in fences {
                         runs_here += 1;
                         let Some(body_at) = body_at else {
@@ -405,6 +414,23 @@ fn decl_target(d: &Decl) -> Option<(&str, &[Annotation])> {
     }
 }
 
+/// Where the body of a `@doc` annotation starts in the file, the offset a
+/// fence line's position in the body is counted from.
+///
+/// The argument of a `@doc` is one string token, so it is the slice the
+/// annotation ends with; a continued `@doc`, whose argument was rejoined, has
+/// no such slice and answers `None`.
+pub fn doc_body_at(source: &str, ann: &Annotation) -> Option<usize> {
+    let raw_at = source
+        .get(..ann.span.end as usize)
+        .filter(|before| before.ends_with(ann.raw_args.as_str()))
+        .map(|before| before.len() - ann.raw_args.len());
+    // `doc_body` strips the opening `"""` or nothing, so the body starts three
+    // bytes into the argument or at its start.
+    let stripped = glyph_ast::doc_body(&ann.raw_args).len() != ann.raw_args.len();
+    raw_at.map(|at| at + if stripped { 3 } else { 0 })
+}
+
 /// Where each token of an `@example`'s argument was copied from, as
 /// `(offset in the argument, offset in the file, length)`.
 ///
@@ -414,7 +440,7 @@ fn decl_target(d: &Decl) -> Option<(&str, &[Annotation])> {
 /// instead: the two token streams, newlines aside, must be the same tokens in
 /// the same order, and each pair gives one piece. `None` when they are not,
 /// which no annotation the parser produced is expected to reach.
-fn example_pieces(source: &str, ann: &Annotation) -> Option<Vec<(u32, u32, u32)>> {
+pub fn example_pieces(source: &str, ann: &Annotation) -> Option<Vec<(u32, u32, u32)>> {
     let start = ann.span.start as usize;
     let slice = source.get(start..ann.span.end as usize)?;
     let written: Vec<_> = tokenize(slice)

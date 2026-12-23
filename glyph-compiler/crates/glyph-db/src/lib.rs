@@ -682,7 +682,8 @@ impl_wrapper_salsa_value!(Types);
 
 mod gate_view;
 pub use gate_view::{
-    test_view, test_view_types, TestContext, TestRegion, TestView, UnreadTest,
+    doc_body_at, example_pieces, test_view, test_view_types, TestContext, TestRegion, TestView,
+    UnreadTest,
 };
 
 // ============================================================================

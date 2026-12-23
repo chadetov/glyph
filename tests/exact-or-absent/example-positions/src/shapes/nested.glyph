@@ -1,0 +1,6 @@
+module shapes/nested
+
+@example label("a == b") == stray
+pub fn label(s: string) -> string {
+  return s
+}

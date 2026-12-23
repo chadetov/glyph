@@ -1,0 +1,14 @@
+module shapes/fence
+
+@doc """
+Adds one.
+
+```glyph @run
+let xs = [1, 2]
+[0]
+assert(unknown(1) == 2)
+```
+"""
+pub fn add_one(n: int) -> int {
+  return n + 1
+}

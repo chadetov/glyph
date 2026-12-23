@@ -68,6 +68,33 @@ pub struct ExampleFailure {
     pub detail: String,
     /// The one-line rendering the text path prints.
     pub message: String,
+    /// On a `compile` failure inside a test, which kind of test it sits in:
+    /// `"example"` or `"doc_run"`, the spelling the analysis tools use.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<String>,
+    /// On a `compile` failure, the diagnostic the build of the copy raised,
+    /// carried back to the file the author wrote (G808).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub diagnostic: Option<ExampleDiagnostic>,
+}
+
+/// One diagnostic of the gate's build, with its position in the author's
+/// file rather than in the copy the gate compiled (G808).
+///
+/// `range` has the shape a top-level diagnostic's has. It is never a
+/// position in the copy: when the copy's span cannot be carried back, it is
+/// `null` and `range_absent` says why.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ExampleDiagnostic {
+    pub code: String,
+    pub severity: String,
+    pub message: String,
+    pub help: Option<String>,
+    pub file: String,
+    pub module: Option<String>,
+    pub range: Option<crate::diagnostic::Range>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub range_absent: Option<String>,
 }
 
 impl ExampleFailure {
@@ -81,6 +108,8 @@ impl ExampleFailure {
             nth: None,
             message: detail.clone(),
             detail,
+            context: None,
+            diagnostic: None,
         }
     }
 
@@ -94,6 +123,8 @@ impl ExampleFailure {
             kind: "example".to_string(),
             nth: None,
             detail,
+            context: None,
+            diagnostic: None,
         }
     }
 
@@ -108,6 +139,8 @@ impl ExampleFailure {
             nth: None,
             message: detail.clone(),
             detail,
+            context: None,
+            diagnostic: None,
         }
     }
 }
@@ -125,6 +158,10 @@ pub struct ExampleReport {
     /// Set when the augmented project failed to compile; carries its
     /// diagnostics. Usually means an `@example` references something invalid.
     pub build_failed: Option<Vec<String>>,
+    /// The same diagnostics as `build_failed`, in the same order, each as a
+    /// `compile` failure with the test it sits in and its position in the
+    /// author's file (G808).
+    pub compile: Vec<ExampleFailure>,
     /// Set when the harness ran but did not report on every test: it crashed
     /// while loading a module, exited early, or printed a tally that does not
     /// match what it was given. Carries what the harness said on the way out.
@@ -173,6 +210,22 @@ struct ExampleCase {
     /// The expression awaits (D51), so its wrapper is an `async fn` (G803).
     /// An `await` inside a lambda belongs to the lambda and does not count.
     awaits: bool,
+    /// The left side as the author wrote it, which is what the copy compiles,
+    /// so a diagnostic in it can be carried back to the annotation (G808).
+    left: Copied,
+    /// The right side as written, or `None` for a non-equality example,
+    /// whose right side is `true`.
+    right: Option<Copied>,
+    /// The annotation's span in the file.
+    at: (u32, u32),
+}
+
+/// A piece of the author's text the gate copies into its wrapper verbatim.
+struct Copied {
+    text: String,
+    /// `(offset in text, offset in the file, length)` per token, or `None`
+    /// when the text could not be matched against the file, with the reason.
+    pieces: Result<Vec<(u32, u32, u32)>, &'static str>,
 }
 
 /// One ` ```glyph @run ``` ` block, with the declaration whose `@doc` holds it.
@@ -185,6 +238,12 @@ struct DocRun {
     /// The block awaits outside any lambda, so its wrapper is an `async fn`
     /// (G803).
     awaits: bool,
+    /// `(offset in code, offset in the file, length)` per line, or why there
+    /// is none.
+    pieces: Result<Vec<(u32, u32, u32)>, &'static str>,
+    /// The fence's extent in the file, or the `@doc` annotation's when the
+    /// fence has no position of its own.
+    at: (u32, u32),
 }
 
 /// An `@example` whose argument did not parse, with the declaration it sits
@@ -231,6 +290,8 @@ impl TestId {
             nth: Some(self.nth),
             message: format!("{}: {detail}", self.label()),
             detail,
+            context: None,
+            diagnostic: None,
         }
     }
 }
@@ -253,7 +314,7 @@ fn collect_project(src: &Path) -> Result<(Vec<FileExamples>, usize, usize), Exam
             // here so the example runner does not double-report.
             continue;
         };
-        let (cases, runs, malformed) = collect_tests(&module);
+        let (cases, runs, malformed) = collect_tests(&module, &source);
         if cases.is_empty() && runs.is_empty() && malformed.is_empty() {
             continue;
         }
@@ -323,38 +384,88 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
     // one machine before anybody looked.
     let _cleanup = TempProject(root.clone());
     copy_dir(src, &tsrc)?;
+    let mut written: Vec<WrittenFile> = Vec::new();
     for fe in &per_file {
         if fe.cases.is_empty() && fe.runs.is_empty() {
             continue;
         }
         let path = tsrc.join(&fe.rel);
-        let mut text = read(&path)?;
+        let source = read(&path)?;
+        let mut text = source.clone();
+        let mut tests = Vec::new();
         // These synthesized functions are imported by the external harness, so
         // they must be `pub` to export (0.1.16 module-private default).
-        // A test that awaits gets an `async` wrapper (G803); every other
-        // wrapper is written exactly as before.
+        // A test that awaits gets an `async` wrapper (G803).
+        //
+        // Each side is the author's own text (G808), so a diagnostic the
+        // build raises in it is carried back to the annotation. The copy's
+        // prefix is the file byte for byte, so a span there needs no mapping.
         for (i, case) in fe.cases.iter().enumerate() {
             let prefix = if case.awaits { "async " } else { "" };
+            let start = text.len() as u32;
             text.push_str(&format!(
-                "\npub {prefix}fn __glyph_example_{i}() {{\n  return {{ lhs: {}, rhs: {} }}\n}}\n",
-                case.lhs, case.rhs
+                "\npub {prefix}fn __glyph_example_{i}() {{\n  return {{ lhs: ("
+            ));
+            let mut pieces = Ok(Vec::new());
+            let l_at = text.len() as u32;
+            text.push_str(&case.left.text);
+            shift_into(&mut pieces, &case.left.pieces, l_at);
+            text.push_str("), rhs: (");
+            let r_at = text.len() as u32;
+            match &case.right {
+                Some(right) => {
+                    text.push_str(&right.text);
+                    shift_into(&mut pieces, &right.pieces, r_at);
+                }
+                None => text.push_str("true"),
+            }
+            let body_end = text.len() as u32;
+            text.push_str(") }\n}\n");
+            tests.push(WrittenTest::new(
+                &case.decl,
+                glyph_db::TestContext::Example,
+                case.nth,
+                (l_at, body_end),
+                pieces,
+                (start, text.len() as u32),
+                case.at,
             ));
         }
         for (i, run) in fe.runs.iter().enumerate() {
             let prefix = if run.awaits { "async " } else { "" };
-            text.push_str(&format!(
-                "\npub {prefix}fn __glyph_run_{i}() -> void {{\n{}\n}}\n",
-                run.code
+            let start = text.len() as u32;
+            text.push_str(&format!("\npub {prefix}fn __glyph_run_{i}() -> void {{\n"));
+            let at = text.len() as u32;
+            text.push_str(&run.code);
+            let body_end = text.len() as u32;
+            text.push_str("\n}\n");
+            let mut pieces = Ok(Vec::new());
+            shift_into(&mut pieces, &run.pieces, at);
+            tests.push(WrittenTest::new(
+                &run.decl,
+                glyph_db::TestContext::DocRun,
+                run.nth,
+                (at, body_end),
+                pieces,
+                (start, text.len() as u32),
+                run.at,
             ));
         }
         write(&path, &text)?;
+        written.push(WrittenFile {
+            module_path: fe.module_path.clone(),
+            source,
+            tests,
+        });
     }
 
     // The copy lives in the temp directory, so it is built resolving packages
     // from the real project: otherwise none of its npm imports load (G280).
     let build = build_project_copy(&tsrc, &tout, false, src)?;
     if build.has_errors() {
-        report.build_failed = Some(build.diagnostics);
+        let (rendered, compile) = carry_back(&build, &written);
+        report.build_failed = Some(rendered);
+        report.compile = compile;
         return Ok(report);
     }
 
@@ -410,6 +521,153 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
             path: entry,
             source: e,
         }),
+    }
+}
+
+/// A file of the copy the gate appended tests to, with what it needs to carry
+/// a diagnostic in the copy back to the file the author wrote (G808).
+struct WrittenFile {
+    module_path: String,
+    /// The author's file, which is the copy's prefix byte for byte.
+    source: String,
+    tests: Vec<WrittenTest>,
+}
+
+/// One appended test.
+struct WrittenTest {
+    /// The test's own text in the copy and the pieces of it copied verbatim,
+    /// read through the analysis database's own lookup.
+    region: glyph_db::TestRegion,
+    /// Why the test's text has no pieces to read, when it has none.
+    unread: Option<&'static str>,
+    /// The whole wrapper in the copy, scaffolding included.
+    wrapper: (u32, u32),
+    /// The annotation (or fence) in the file, where a span in the wrapper's
+    /// scaffolding is reported.
+    at: (u32, u32),
+}
+
+impl WrittenTest {
+    fn new(
+        decl: &str,
+        context: glyph_db::TestContext,
+        nth: usize,
+        body: (u32, u32),
+        pieces: Result<Vec<(u32, u32, u32)>, &'static str>,
+        wrapper: (u32, u32),
+        at: (u32, u32),
+    ) -> Self {
+        let (pieces, unread) = match pieces {
+            Ok(p) => (p, None),
+            Err(why) => (Vec::new(), Some(why)),
+        };
+        WrittenTest {
+            region: glyph_db::TestRegion::new(decl.to_string(), context, nth, body, pieces),
+            unread,
+            wrapper,
+            at,
+        }
+    }
+}
+
+/// Append `from`'s pieces, shifted to start at `at` in the copy, to `into`.
+/// A side with no pieces leaves the whole test without them, with its reason.
+fn shift_into(
+    into: &mut Result<Vec<(u32, u32, u32)>, &'static str>,
+    from: &Result<Vec<(u32, u32, u32)>, &'static str>,
+    at: u32,
+) {
+    match (into.as_mut(), from) {
+        (Ok(all), Ok(more)) => all.extend(more.iter().map(|(c, f, n)| (at + c, *f, *n))),
+        (Ok(_), Err(why)) => *into = Err(*why),
+        (Err(_), _) => {}
+    }
+}
+
+/// Every diagnostic of the gate's build, rendered against the author's file
+/// and as a `compile` failure with the test it sits in (G808).
+///
+/// A span in the copy's prefix is already a span of the file. A span inside
+/// an appended test goes back through the test's pieces to the exact text it
+/// covers; one in the wrapper the gate wrote around that text goes to the
+/// whole annotation or fence. No span in the copy is ever reported as it is.
+fn carry_back(
+    build: &crate::build::BuildReport,
+    written: &[WrittenFile],
+) -> (Vec<String>, Vec<ExampleFailure>) {
+    let mut rendered = Vec::with_capacity(build.diagnostics.len());
+    let mut compile = Vec::with_capacity(build.diagnostics.len());
+    for (i, text) in build.diagnostics.iter().enumerate() {
+        let Some(d) = build.structured.get(i) else {
+            rendered.push(text.clone());
+            compile.push(ExampleFailure::gate(E_EXAMPLES_NOT_COMPILED, text.clone()));
+            continue;
+        };
+        let file = d
+            .module
+            .as_deref()
+            .and_then(|m| written.iter().find(|w| w.module_path == m));
+        let (start, end) = (d.range.start.offset, d.range.end.offset);
+        let in_test = file.and_then(|w| {
+            (end as usize > w.source.len())
+                .then(|| {
+                    w.tests
+                        .iter()
+                        .find(|t| t.wrapper.0 <= start && end <= t.wrapper.1)
+                })
+                .flatten()
+                .map(|t| (w, t))
+        });
+        let mut diagnostic = ExampleDiagnostic {
+            code: d.code.clone(),
+            severity: d.severity.clone(),
+            message: d.message.clone(),
+            help: d.help.clone(),
+            file: d.file.clone(),
+            module: d.module.clone(),
+            range: Some(d.range.clone()),
+            range_absent: None,
+        };
+        let Some((w, t)) = in_test else {
+            // The author's own code, or a file the gate did not touch: the
+            // copy holds it unchanged, so the span and the rendering stand.
+            rendered.push(text.clone());
+            compile.push(compile_failure(text.clone(), None, diagnostic));
+            continue;
+        };
+        let (span, range) = match (t.region.map(start, end), t.unread) {
+            (Some(exact), _) => (exact, true),
+            (None, None) => (t.at, true),
+            (None, Some(why)) => {
+                diagnostic.range_absent = Some(why.to_string());
+                (t.at, false)
+            }
+        };
+        diagnostic.range = range.then(|| crate::diagnostic::Range {
+            start: crate::diagnostic::pos_of(&w.source, span.0),
+            end: crate::diagnostic::pos_of(&w.source, span.1),
+        });
+        let again = crate::render::render_structured(&w.module_path, &w.source, span, d, false);
+        rendered.push(again.clone());
+        compile.push(compile_failure(again, Some((w, t)), diagnostic));
+    }
+    (rendered, compile)
+}
+
+fn compile_failure(
+    detail: String,
+    test: Option<(&WrittenFile, &WrittenTest)>,
+    diagnostic: ExampleDiagnostic,
+) -> ExampleFailure {
+    ExampleFailure {
+        code: E_EXAMPLES_NOT_COMPILED.to_string(),
+        entity: test.map(|(w, t)| qualified(&w.module_path, &t.region.decl)),
+        kind: "compile".to_string(),
+        nth: test.map(|(_, t)| t.region.nth),
+        message: detail.clone(),
+        detail,
+        context: test.map(|(_, t)| t.region.context.wire().to_string()),
+        diagnostic: Some(diagnostic),
     }
 }
 
@@ -516,6 +774,7 @@ pub(crate) fn harness_untrusted(
 /// was written above, and is numbered within that declaration.
 fn collect_tests(
     module: &glyph_ast::Module,
+    source: &str,
 ) -> (Vec<ExampleCase>, Vec<DocRun>, Vec<MalformedExample>) {
     let mut cases = Vec::new();
     let mut runs = Vec::new();
@@ -535,15 +794,15 @@ fn collect_tests(
                     examples_here += 1;
                     let parsed = glyph_parser::parse_expression(&ann.raw_args);
                     let awaits = parsed.as_ref().is_ok_and(expr_awaits);
-                    let (lhs, rhs) = match parsed {
+                    let (lhs, rhs, right_at) = match parsed {
                         Ok(Expr::Binary {
                             op: glyph_ast::BinOp::Eq,
                             left,
                             right,
                             ..
-                        }) => (format_expr(&left), format_expr(&right)),
+                        }) => (format_expr(&left), format_expr(&right), Some(right.span().start)),
                         // A non-equality example asserts the expression is `true`.
-                        Ok(other) => (format_expr(&other), "true".to_string()),
+                        Ok(other) => (format_expr(&other), "true".to_string(), None),
                         Err(_) => {
                             malformed.push(MalformedExample {
                                 decl: name.to_string(),
@@ -552,26 +811,52 @@ fn collect_tests(
                             continue;
                         }
                     };
+                    let (left, right) = copied_sides(source, ann, right_at, &lhs, &rhs);
                     cases.push(ExampleCase {
                         decl: name.to_string(),
                         nth: examples_here,
                         lhs,
                         rhs,
                         awaits,
+                        left,
+                        right,
+                        at: (ann.span.start, ann.span.end),
                     });
                 }
                 "doc" => {
                     // The same reader the analysis database resolves these
                     // fences with, so a fence the gate runs is a fence
                     // `glyph_impact` indexes (G506).
+                    let body_at = glyph_db::doc_body_at(source, ann);
                     for fence in glyph_ast::run_fences(glyph_ast::doc_body(&ann.raw_args)) {
                         runs_here += 1;
                         let awaits = run_awaits(&fence.code);
+                        let (pieces, at) = match body_at {
+                            Some(b) => {
+                                let pieces: Vec<(u32, u32, u32)> = fence
+                                    .lines
+                                    .iter()
+                                    .map(|(code, md, n)| (*code as u32, (b + md) as u32, *n as u32))
+                                    .collect();
+                                let at = match (pieces.first(), pieces.last()) {
+                                    (Some(first), Some(last)) => (first.1, last.1 + last.2),
+                                    _ => (ann.span.start, ann.span.end),
+                                };
+                                (Ok(pieces), at)
+                            }
+                            None => (
+                                Err("the `@doc` argument is not one slice of the file, so a \
+                                     position in the fence has no place in it to report"),
+                                (ann.span.start, ann.span.end),
+                            ),
+                        };
                         runs.push(DocRun {
                             decl: name.to_string(),
                             nth: runs_here,
                             code: fence.code,
                             awaits,
+                            pieces,
+                            at,
                         });
                     }
                 }
@@ -580,6 +865,67 @@ fn collect_tests(
         }
     }
     (cases, runs, malformed)
+}
+
+/// The two sides of an `@example` as the author wrote them, each with where
+/// its tokens sit in the file (G808).
+///
+/// The argument is split at the `==` the parser read as the top of the
+/// expression: the last `==` token that ends before the right side starts,
+/// since only opening brackets can stand between the two. Each side keeps its
+/// own text, brackets and spacing included, so the copy compiles what the
+/// author wrote and a span in it is carried back token for token through
+/// `glyph_db::example_pieces`, the reader the analysis database uses for the
+/// same annotation.
+///
+/// When the argument cannot be split as written, the reprinted sides are
+/// copied instead, as the gate always did, and a position in them is not
+/// carried back.
+fn copied_sides(
+    source: &str,
+    ann: &glyph_ast::Annotation,
+    right_at: Option<u32>,
+    lhs: &str,
+    rhs: &str,
+) -> (Copied, Option<Copied>) {
+    let raw = ann.raw_args.as_str();
+    let reprinted = |text: &str| Copied {
+        text: text.to_string(),
+        pieces: Err("the argument could not be split at its `==` as written, so a position \
+                     in it has no place in the file to report"),
+    };
+    let split = match right_at {
+        None => Some((0..raw.len(), None)),
+        Some(right_at) => glyph_lexer::tokenize(raw).ok().and_then(|tokens| {
+            tokens
+                .iter()
+                .rfind(|t| t.token == glyph_lexer::Token::EqEq && t.span.end <= right_at)
+                .map(|op| {
+                    (
+                        0..op.span.start as usize,
+                        Some(op.span.end as usize..raw.len()),
+                    )
+                })
+        }),
+    };
+    let Some((left, right)) = split else {
+        return (reprinted(lhs), right_at.map(|_| reprinted(rhs)));
+    };
+    let pieces = glyph_db::example_pieces(source, ann);
+    let side = |range: std::ops::Range<usize>| Copied {
+        text: raw[range.clone()].to_string(),
+        pieces: match &pieces {
+            Some(all) => Ok(all
+                .iter()
+                .filter(|(at, _, n)| range.start as u32 <= *at && at + n <= range.end as u32)
+                .map(|(at, file, n)| (at - range.start as u32, *file, *n))
+                .collect()),
+            None => Err("its argument could not be matched token for token against the text \
+                         it was read from, so a position in it has no place in the file to \
+                         report"),
+        },
+    };
+    (side(left), right.map(side))
 }
 
 /// A declaration's name together with its annotations. `None` for an `import`,
@@ -872,7 +1218,7 @@ fn triple(n: number) -> number { return n * 3 }
 
     fn file_examples(module_path: &str, source: &str) -> FileExamples {
         let module = glyph_parser::parse(source).expect("the test source parses");
-        let (cases, runs, malformed) = collect_tests(&module);
+        let (cases, runs, malformed) = collect_tests(&module, source);
         FileExamples {
             rel: PathBuf::from(format!("{module_path}.glyph")),
             module_path: module_path.to_string(),
@@ -1034,5 +1380,207 @@ fn double(n: number) -> number { return n * 2 }
         assert!(harness.contains("const __e = await m0.__glyph_example_0();"), "{harness}");
         assert!(harness.contains("const __e = await m0.__glyph_example_1();"), "{harness}");
         assert!(harness.ends_with("process.exit(failed ? 1 : 0);\n})();\n"), "{harness}");
+    }
+
+    // ----- G808: a diagnostic of the gate's build, at the annotation -----
+
+    /// Run the gate over a one-project tree written from `(path, text)` pairs
+    /// and return what it reported.
+    fn gate(name: &str, files: &[(&str, &str)]) -> ExampleReport {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let root = std::env::temp_dir().join(format!(
+            "glyph-g808-{name}-{}-{n}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let src = root.join("src");
+        for (path, text) in files {
+            let p = src.join(path);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, text).unwrap();
+        }
+        std::fs::write(root.join("package.json"), "{\"name\":\"p\",\"private\":true,\"glyph\":{}}")
+            .unwrap();
+        let report = run_examples(&src).expect("the gate runs");
+        let _ = std::fs::remove_dir_all(&root);
+        report
+    }
+
+    /// Every compile failure the gate reported, as `(code, line, col, text the
+    /// range covers, context, entity, nth)`, after checking the invariant every
+    /// one of them has to hold: no generated name and no line past the end of
+    /// its file, in the rendering or the structure.
+    /// `(code, line, col, text the range covers, context, entity, nth)`.
+    type Site = (String, u32, u32, Option<String>, Option<String>, Option<String>, Option<usize>);
+
+    fn compile_sites(report: &ExampleReport, files: &[(&str, &str)]) -> Vec<Site> {
+        let rendered = report.build_failed.as_ref().expect("the examples did not compile");
+        assert_eq!(rendered.len(), report.compile.len());
+        let mut out = Vec::new();
+        for (text, f) in rendered.iter().zip(&report.compile) {
+            assert_eq!(&f.detail, text);
+            assert_eq!(f.kind, "compile");
+            assert_eq!(f.code, E_EXAMPLES_NOT_COMPILED);
+            for s in [text.as_str(), f.diagnostic.as_ref().unwrap().help.as_deref().unwrap_or("")] {
+                assert!(!s.contains("__glyph_example_"), "{s}");
+                assert!(!s.contains("__glyph_run_"), "{s}");
+            }
+            let d = f.diagnostic.as_ref().expect("a compile failure carries its diagnostic");
+            let source = files
+                .iter()
+                .find(|(p, _)| p.trim_end_matches(".glyph") == d.module.as_deref().unwrap())
+                .map(|(_, t)| *t)
+                .unwrap();
+            let lines = source.lines().count() as u32;
+            match &d.range {
+                Some(r) => {
+                    assert!(r.end.line <= lines, "line {} of {lines}: {text}", r.end.line);
+                    assert!(d.range_absent.is_none());
+                    let covered = source[r.start.offset as usize..r.end.offset as usize].to_string();
+                    let header = format!("{}:{}:{} ]", d.module.as_deref().unwrap(), r.start.line, r.start.col);
+                    assert!(text.contains(&header), "rendered at the range: {header}\n{text}");
+                    out.push((d.code.clone(), r.start.line, r.start.col, Some(covered), f.context.clone(), f.entity.clone(), f.nth));
+                }
+                None => {
+                    assert!(d.range_absent.is_some());
+                    out.push((d.code.clone(), 0, 0, None, f.context.clone(), f.entity.clone(), f.nth));
+                }
+            }
+        }
+        out
+    }
+
+    fn site(code: &str, line: u32, col: u32, covered: &str, context: &str, entity: &str, nth: usize) -> Site {
+        (code.to_string(), line, col, Some(covered.to_string()), Some(context.to_string()), Some(entity.to_string()), Some(nth))
+    }
+
+    /// The stored probe for G808, promoted: an unresolved name in an example
+    /// and an un-awaited async call, each at the annotation, with the help
+    /// naming the example rather than its wrapper.
+    #[test]
+    fn an_example_diagnostic_is_reported_at_the_annotation() {
+        let files = [(
+            "main.glyph",
+            "module main\n\n@example nope(2) == 4\npub fn twice(n: int) -> int {\n  return n * 2\n}\n\n\
+             @example later(2) == 4\npub async fn later(n: int) -> int {\n  return n * 2\n}\n",
+        )];
+        let report = gate("probe", &files);
+        assert_eq!(
+            compile_sites(&report, &files),
+            [
+                site("E0103", 3, 10, "nope", "example", "main::twice", 1),
+                site("E0238", 8, 10, "later(2)", "example", "main::later", 1),
+            ]
+        );
+        let help = report.compile[1].diagnostic.as_ref().unwrap().help.clone().unwrap();
+        assert_eq!(
+            help,
+            "Write `await later(2)` in the example; an example that awaits runs as an async \
+             function (D23)."
+        );
+    }
+
+    /// A continued annotation: the name on its second line is reported there,
+    /// and so is one after a note at the end of the first line.
+    #[test]
+    fn a_continued_example_is_reported_on_the_line_it_continues_to() {
+        for first in ["@example twice(2)", "@example twice(2) // the input"] {
+            let text = format!(
+                "module main\n\n{first}\n  == nope(4)\npub fn twice(n: int) -> int {{\n  return n * 2\n}}\n"
+            );
+            let files = [("main.glyph", text.as_str())];
+            let report = gate("continued", &files);
+            assert_eq!(
+                compile_sites(&report, &files),
+                [site("E0103", 4, 6, "nope", "example", "main::twice", 1)]
+            );
+        }
+    }
+
+    /// A `@doc` fence: the second of two fences fails, on its own line.
+    #[test]
+    fn a_fence_diagnostic_is_reported_in_the_fence() {
+        let text = "module main\n\n@doc \"\"\"\nDoubles.\n\n```glyph @run\nassert(twice(2) == 4)\n```\n\n\
+                    ```glyph @run\nlet x = twice(1)\nassert(nope(x) == 2)\n```\n\"\"\"\n\
+                    pub fn twice(n: int) -> int {\n  return n * 2\n}\n";
+        let files = [("main.glyph", text)];
+        let report = gate("fence", &files);
+        assert_eq!(
+            compile_sites(&report, &files),
+            [site("E0103", 12, 8, "nope", "doc_run", "main::twice", 2)]
+        );
+    }
+
+    /// The probe from record 286: a line-start `[` in a fence is E0269 on the
+    /// fence's own line.
+    #[test]
+    fn a_line_start_bracket_in_a_fence_is_reported_in_the_fence() {
+        let text = "module main\n\n@doc \"\"\"\nDoubles.\n\n```glyph @run\nlet xs = [1, 2]\n[0]\n\
+                    assert(twice(2) == 4)\n```\n\"\"\"\npub fn twice(n: int) -> int {\n  return n * 2\n}\n";
+        let files = [("main.glyph", text)];
+        let report = gate("bracket", &files);
+        assert_eq!(
+            compile_sites(&report, &files),
+            [site("E0269", 8, 1, "[0]", "doc_run", "main::twice", 1)]
+        );
+    }
+
+    /// Nested modules, a CRLF file, an unresolved namespace member, a string
+    /// holding `==`, and the second of two examples.
+    #[test]
+    fn example_diagnostics_land_on_the_text_the_author_wrote() {
+        let nested = [
+            ("a/b.glyph", "module a/b\n\n@example nope(2) == 4\npub fn twice(n: int) -> int {\n  return n * 2\n}\n"),
+            ("main.glyph", "module main\n\nimport a/b\n\npub fn f() -> int {\n  return b.twice(1)\n}\n"),
+        ];
+        assert_eq!(
+            compile_sites(&gate("nested", &nested), &nested),
+            [site("E0103", 3, 10, "nope", "example", "a/b::twice", 1)]
+        );
+        let crlf = [("main.glyph", "module main\r\n\r\n@example nope(2) == 4\r\npub fn twice(n: int) -> int {\r\n  return n * 2\r\n}\r\n")];
+        assert_eq!(
+            compile_sites(&gate("crlf", &crlf), &crlf),
+            [site("E0103", 3, 10, "nope", "example", "main::twice", 1)]
+        );
+        let member = [("main.glyph", "module main\n\nimport std/array\n\n@example array.nope([1]) == 1\npub fn one() -> int {\n  return 1\n}\n")];
+        let sites = compile_sites(&gate("member", &member), &member);
+        assert_eq!(sites.len(), 1);
+        assert_eq!((sites[0].0.as_str(), sites[0].1, sites[0].2), ("E0105", 5, 10));
+        let strings = [("main.glyph", "module main\n\n@example label(\"a == b\") == nope\npub fn label(s: string) -> string {\n  return s\n}\n")];
+        assert_eq!(
+            compile_sites(&gate("string", &strings), &strings),
+            [site("E0103", 3, 29, "nope", "example", "main::label", 1)]
+        );
+        let two = [("main.glyph", "module main\n\n@example twice(2) == 4\n@example twice(3) == nope\npub fn twice(n: int) -> int {\n  return n * 2\n}\n")];
+        assert_eq!(
+            compile_sites(&gate("two", &two), &two),
+            [site("E0103", 4, 22, "nope", "example", "main::twice", 2)]
+        );
+    }
+
+    /// A span that starts in one side of an example and ends in the other
+    /// covers the scaffolding the gate wrote between them, and is carried back
+    /// to the author's text from the first side to the second, `==` included.
+    /// A span wholly in the scaffolding goes to the whole annotation.
+    #[test]
+    fn a_span_across_the_two_sides_is_carried_back_whole() {
+        let source = "module main\n\n@example twice(2) == 4\npub fn twice(n: int) -> int {\n  return n * 2\n}\n";
+        let fe = file_examples("main", source);
+        let case = &fe.cases[0];
+        assert_eq!(case.left.text, "twice(2) ");
+        assert_eq!(case.right.as_ref().unwrap().text, " 4");
+        let base = source.len() as u32;
+        let l_at = base + 10;
+        let r_at = l_at + case.left.text.len() as u32 + 9;
+        let mut pieces = Ok(Vec::new());
+        shift_into(&mut pieces, &case.left.pieces, l_at);
+        shift_into(&mut pieces, &case.right.as_ref().unwrap().pieces, r_at);
+        let end = r_at + 2;
+        let t = WrittenTest::new("twice", glyph_db::TestContext::Example, 1, (l_at, end), pieces, (base, end + 5), case.at);
+        let (s, e) = t.region.map(l_at, end).expect("both ends are in copied text");
+        assert_eq!(&source[s as usize..e as usize], "twice(2) == 4");
+        assert_eq!(t.region.map(l_at + 9, r_at), None, "the scaffolding between the sides is not copied text");
+        assert_eq!(&source[case.at.0 as usize..case.at.1 as usize], "@example twice(2) == 4");
     }
 }

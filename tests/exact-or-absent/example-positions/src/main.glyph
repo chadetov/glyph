@@ -1,0 +1,24 @@
+module main
+
+import std/array
+
+@example nope(2) == 4
+pub fn twice(n: int) -> int {
+  return n * 2
+}
+
+@example later(2) == 4
+pub async fn later(n: int) -> int {
+  return n * 2
+}
+
+@example twice(2)
+  == missing(4)
+pub fn continued(n: int) -> int {
+  return n
+}
+
+@example array.absent([1]) == 1
+pub fn member() -> int {
+  return 1
+}

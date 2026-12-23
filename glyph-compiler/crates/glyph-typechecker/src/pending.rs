@@ -1081,6 +1081,16 @@ pub(crate) fn pending_help(
         };
     }
     match (context, position) {
+        // The function is the wrapper the example gate wrote around a test
+        // (D95), which the author never sees, so the help names the test.
+        (WaitContext::SyncFn(f), _)
+            if f.starts_with("__glyph_example_") || f.starts_with("__glyph_run_") =>
+        {
+            format!(
+                "Write `{awaited}` in the example; an example that awaits runs as an async \
+                 function (D23)."
+            )
+        }
         (WaitContext::SyncFn(f), PendingPosition::SyncReturn) => format!(
             "`{f}` is not async, so it cannot wait. Make it `async fn {f}`; it can then return \
              the call, and its callers `await` it."

@@ -3395,6 +3395,57 @@ def case_e0204_at_a_coalesce_default_check_and_agent_agree() -> tuple[bool, str]
 
 
 
+EXAMPLE_POSITIONS = pathlib.Path("example-positions")
+
+
+def case_example_diagnostics_sit_in_the_annotation() -> tuple[bool, str]:
+    """Every diagnostic of the example gate's build sits in the annotation or
+    fence of the declaration it names, or has no range and says why (G808).
+
+    The gate compiles a copy of the file with each test appended as a
+    function. A position in that copy is a line the author never wrote, so
+    reporting one is a manufactured answer. For E0103 the range covers exactly
+    the unresolved name. No rendering names the generated wrapper.
+    """
+    project = CORPUS / EXAMPLE_POSITIONS
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
+                          cwd=project, timeout=300)
+    body = json.loads(proc.stdout)
+    if body.get("diagnostics"):
+        return False, f"the program's own diagnostics changed: {body['diagnostics']}"
+    compiled = [f for f in body.get("examples", {}).get("failures", []) if f.get("kind") == "compile"]
+    if len(compiled) != 6:
+        return False, f"{len(compiled)} compile failures, expected 6"
+    for f in compiled:
+        d = f.get("diagnostic") or {}
+        text = f.get("detail", "")
+        if "__glyph_example_" in text + (d.get("help") or "") or "__glyph_run_" in text + (d.get("help") or ""):
+            return False, f"{f.get('entity')}: names a generated wrapper"
+        module, decl = (f.get("entity") or "::").split("::")
+        source = (project / "src" / f"{module}.glyph").read_text()
+        lines = source.split("\n")
+        r = d.get("range")
+        if r is None:
+            if not d.get("range_absent"):
+                return False, f"{f.get('entity')}: no range and no reason"
+            continue
+        decl_line = next((i + 1 for i, l in enumerate(lines) if re.match(rf"^(pub )?(async )?fn {decl}\b", l)), None)
+        if decl_line is None:
+            return False, f"no declaration {decl} in {module}"
+        closes = [i + 1 for i, l in enumerate(lines[:decl_line - 1]) if l == "}" or l.startswith("import ")]
+        floor = max(closes, default=0)
+        if not (floor < r["start"]["line"] <= r["end"]["line"] < decl_line):
+            return False, f"{f.get('entity')} {d.get('code')}: lines {r['start']['line']}-{r['end']['line']} are not in its annotation ({floor + 1}-{decl_line - 1})"
+        if f"{module}:{r['start']['line']}:{r['start']['col']} ]" not in text:
+            return False, f"{f.get('entity')} {d.get('code')}: rendered somewhere other than its range"
+        covered = source.encode()[r["start"]["offset"]:r["end"]["offset"]].decode()
+        if d.get("code") == "E0103":
+            name = re.search(r"unresolved name `([^`]+)`", d.get("message", ""))
+            if not name or covered != name.group(1):
+                return False, f"{f.get('entity')}: E0103 covers {covered!r}, message {d.get('message')!r}"
+    return True, f"{len(compiled)} example diagnostics, each in its own annotation or fence"
+
+
 DEAD_COALESCE = pathlib.Path("dead-coalesce")
 
 #: The E0268 sites in the dead-coalesce corpus, as (1-based line, the
@@ -3510,6 +3561,7 @@ HARD = [
     ("an accepted `??` hovers as its type", case_an_accepted_coalesce_hovers_as_its_type),
     ("check and --agent agree on a `??` default", case_e0204_at_a_coalesce_default_check_and_agent_agree),
     ("E0268's alternative is the removal fix writes", case_e0268_alternatives_are_the_removal_fix_writes),
+    ("an example diagnostic sits in its annotation", case_example_diagnostics_sit_in_the_annotation),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

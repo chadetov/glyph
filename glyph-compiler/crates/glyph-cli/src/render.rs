@@ -168,6 +168,34 @@ pub fn render_emit_error(
     )
 }
 
+/// Render a diagnostic already in structured form at `span` of `source`. The
+/// example gate uses it to print a diagnostic of the copy it compiled against
+/// the file the author wrote, at the position it was carried back to (G808).
+pub fn render_structured(
+    path: &str,
+    source: &str,
+    span: (u32, u32),
+    d: &crate::diagnostic::Diagnostic,
+    with_color: bool,
+) -> String {
+    let severity = match d.severity.as_str() {
+        "warning" => Severity::Warning,
+        _ => Severity::Error,
+    };
+    build_report(
+        path,
+        source,
+        Span::new(span.0, span.1),
+        &d.stage,
+        &d.message,
+        &d.code,
+        d.help.as_deref(),
+        d.note.as_deref(),
+        with_color,
+        severity,
+    )
+}
+
 /// The help on a `tsc` error whose position landed inside one of the author's
 /// expressions: the caret is already on the piece `tsc` rejected (G285).
 pub const TSC_HELP_EXACT: &str = "TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.";

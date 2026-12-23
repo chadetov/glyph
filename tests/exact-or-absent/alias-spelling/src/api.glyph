@@ -1,0 +1,16 @@
+module api
+
+pub type Acc = { id: string, n: int }
+
+// A second name of a container, and a generic one.
+pub type R2 = Result<Acc, string>
+
+pub type Res<T> = Result<T, string>
+
+// A function-type alias.
+pub type Handler = fn(number) -> number
+
+// The function whose signature the cases change.
+pub fn width(n: number) -> number {
+  return n * 2
+}

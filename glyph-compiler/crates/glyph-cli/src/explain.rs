@@ -1929,6 +1929,26 @@ pub fn explain(code: &str) -> Option<&'static str> {
             a call such as `(pick(flag))(\"y\")` runs for its effect (a \
             lambda called in place still fails full `check`: G343).",
 
+        "E0270" => "E0270: an `==` or `!=` whose operands can never be equal\n\n\
+            A comparison is refused when both operand types are decided and \
+            neither is assignable to the other (G820). No value is both, so \
+            `==` is always false and `!=` always true:\n\n\
+            type UserId = { value: string, }\n\
+            fn find(a: UserId, b: string) -> bool { return a == b }  // E0270\n\
+            fn f(m: Mode) -> bool { return m == \"zzz\" }   // E0270: not one of `Mode`'s values\n\n\
+            To compare the id's text, write `a.value == b`; to compare ids, \
+            make `b` a `UserId`. Two declared records are different types \
+            even with the same fields (D49). `tsc` refuses the same \
+            comparison on primitives (TS2367) and never sees one D42 \
+            compiles to its runtime helper, such as a record, an `Option` or \
+            an array.\n\n\
+            Allowed: a literal union against `string`, `int` against \
+            `number`, an `Option` against `None`, a record against a \
+            structural record whose fields fit. Not judged: `unknown`, a \
+            value the checker does not type, a type parameter, and a \
+            `Nullable<T>` against `T`. A name for an unannotated `const` is \
+            compared as `string` or `number`.",
+
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \
             and every `component`, owes a value on every path through its \
@@ -3275,6 +3295,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "parser",
         meaning: "A statement that begins a line with `(` or `[`, is not the last statement of its block, and is neither a call nor an `await` (D104, G806). Such a line starts a new expression, so its value is discarded. Before D104 it continued the line above: `let v = xs` then `[0]` was `xs[0]`. `tsc` reads the same text as one expression",
         fix: "To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value",
+    },
+    CodeEntry {
+        code: "E0270",
+        phase: "typechecker",
+        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other, so the result never changes (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`",
+        fix: "Compare values of one type: read the field (`a.value == b`) or make the other side the same type",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

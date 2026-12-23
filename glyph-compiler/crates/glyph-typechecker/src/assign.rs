@@ -28,6 +28,7 @@ use glyph_resolver::{
 mod coalesce;
 mod duplicate_names;
 mod element_ref;
+mod equality;
 mod hook_pair;
 mod index_key;
 mod key_shape;
@@ -4407,9 +4408,11 @@ impl Assigner<'_> {
                     // A comparison is a `bool` whatever its operands are,
                     // undecided ones included: JavaScript gives a boolean and
                     // so does `tsc` (G678, D99).
+                    // Operands that can never be equal are E0270 (G820).
                     glyph_ast::BinOp::Eq | glyph_ast::BinOp::NotEq => {
                         self.null_chains.handle(left.span());
                         self.null_chains.handle(right.span());
+                        self.judge_equality(left, right, *op, *span);
                         Ty::Prim(Primitive::Bool)
                     }
                     glyph_ast::BinOp::Lt | glyph_ast::BinOp::Gt | glyph_ast::BinOp::LtEq | glyph_ast::BinOp::GtEq => {

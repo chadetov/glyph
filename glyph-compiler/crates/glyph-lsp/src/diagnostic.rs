@@ -710,6 +710,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NullableRead { .. }
         | T::FromOptionalArgument { .. }
         | T::DeadCoalesce { .. }
+        | T::NoOverlapComparison { .. }
         | T::AbsentRead { .. }
         | T::OptionalChainOnTagged { .. }
         | T::CoalesceOnTagged { .. }

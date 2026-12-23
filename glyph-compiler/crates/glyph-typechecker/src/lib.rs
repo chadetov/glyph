@@ -1331,6 +1331,24 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G820, G438: an `==` or `!=` whose operand types are both decided and
+    /// neither assignable to the other, so no value is both and the result
+    /// never changes. The texts are the operands as written, the types as
+    /// displayed; `help` is the specific repair sentence when one is known
+    /// (a literal outside a declared union, a one-field declared record whose
+    /// field fits the other side). There is no `alternatives`: comparing the
+    /// field and changing the other side's type are both repairs.
+    #[error("{}", no_overlap_message(.left_text, .left_ty, .right_text, .right_ty, *.not_eq))]
+    NoOverlapComparison {
+        left_text: String,
+        left_ty: String,
+        right_text: String,
+        right_ty: String,
+        not_eq: bool,
+        help: Option<String>,
+        span: Span,
+    },
+
     /// G393a, D102: the argument of `option.from_optional` is not a read
     /// that may be absent, or is one that holds an `Option` or a `Result`.
     /// `arg` is the argument as written; `container` is the container's
@@ -2261,6 +2279,47 @@ fn remove_subject(record: &Option<String>, key: &str) -> String {
 }
 
 /// E0268's message (D103, G432).
+/// E0270's message. A written literal operand, whose text is its type,
+/// is named once: "`m` is a `Mode`, which never holds `"zzz"`".
+fn no_overlap_message(left_text: &str, left_ty: &str, right_text: &str, right_ty: &str, not_eq: bool) -> String {
+    // "a `UserId`", "a `union`", "an `unknown`", "an `int`": a `u` before a
+    // consonant and then a vowel is said "you".
+    let article = |shown: &str| {
+        let c: Vec<char> = shown.trim_start_matches('"').to_lowercase().chars().take(3).collect();
+        let vowel = |x: Option<&char>| matches!(x, Some('a' | 'e' | 'i' | 'o' | 'u'));
+        match c.first() {
+            Some('u') if !vowel(c.get(1)) && vowel(c.get(2)) => "a",
+            first if vowel(first) => "an",
+            _ => "a",
+        }
+    };
+    let (symbol, result) = if not_eq { ("!=", "true") } else { ("==", "false") };
+    // An operand the message cannot spell (a record literal, a lambda) is
+    // named by its side.
+    if left_text.contains("...") || right_text.contains("...") {
+        return format!(
+            "the left side is {} `{left_ty}` and the right side is {} `{right_ty}`; no value is both, so this `{symbol}` is always {result}",
+            article(left_ty),
+            article(right_ty)
+        );
+    }
+    let whole = format!("`{left_text} {symbol} {right_text}` is always {result}");
+    if left_text == left_ty && right_text == right_ty {
+        return format!("`{left_text}` and `{right_text}` are different values, so {whole}");
+    }
+    if right_text == right_ty {
+        return format!("`{left_text}` is {} `{left_ty}`, which never holds `{right_text}`, so {whole}", article(left_ty));
+    }
+    if left_text == left_ty {
+        return format!("`{right_text}` is {} `{right_ty}`, which never holds `{left_text}`, so {whole}", article(right_ty));
+    }
+    format!(
+        "`{left_text}` is {} `{left_ty}` and `{right_text}` is {} `{right_ty}`; no value is both, so {whole}",
+        article(left_ty),
+        article(right_ty)
+    )
+}
+
 fn dead_coalesce_message(left: &str, default: Option<&str>) -> String {
     let default = default.map(|d| format!("`?? {d}`")).unwrap_or_else(|| "the default".to_string());
     format!("the left side is a `{left}` and is never null or undefined, so {default} never applies")
@@ -2406,6 +2465,7 @@ impl TypeError {
             TypeError::NullableRead { span, .. } => *span,
             TypeError::FromOptionalArgument { span, .. } => *span,
             TypeError::DeadCoalesce { span, .. } => *span,
+            TypeError::NoOverlapComparison { span, .. } => *span,
             TypeError::AbsentRead { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
@@ -2481,6 +2541,7 @@ impl TypeError {
             TypeError::NullableRead { .. } => "E0235",
             TypeError::FromOptionalArgument { .. } => "E0267",
             TypeError::DeadCoalesce { .. } => "E0268",
+            TypeError::NoOverlapComparison { .. } => "E0270",
             TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
@@ -2557,6 +2618,12 @@ impl TypeError {
             return Some(Cow::Owned(match (left_text, default) {
                 (Some(l), Some(d)) => format!("Remove ` ?? {d}`: the value is `{l}` either way (`glyph fix` removes it)."),
                 _ => "Remove the `??` and its default: the value is the left side either way.".to_string(),
+            }));
+        }
+        if let TypeError::NoOverlapComparison { help, .. } = self {
+            return Some(Cow::Owned(match help {
+                Some(h) => format!("Compare values of one type. {h}"),
+                None => "Compare values of one type.".to_string(),
             }));
         }
         if let TypeError::FromOptionalArgument { arg, container, .. } = self {
@@ -2887,6 +2954,7 @@ impl TypeError {
             }
             TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
             TypeError::DeadCoalesce { .. } => unreachable!("DeadCoalesce's help is computed above"),
+            TypeError::NoOverlapComparison { .. } => unreachable!("NoOverlapComparison's help is computed above"),
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."

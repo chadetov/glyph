@@ -1,0 +1,592 @@
+---
+title: Why a line that starts with ( or [ starts a new expression · Glyph
+description: TypeScript joins a line that starts with ( or [ onto the line above, so xs then [0] is xs[0]. Why Glyph reads a new expression there, and what that refused.
+layout: article
+nav: diary
+date: 2026-12-23
+covers: 0.1.239, 0.1.240
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.239/ | file | The 0.1.239 release notes | The rule, the four kinds of program it changes and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why a line that starts with <code>(</code> or <code>[</code> starts a new expression</h1>
+
+      <p class="short-answer">
+        In TypeScript, a line that starts with <code>(</code> or <code>[</code> continues the line
+        above it. Automatic semicolon insertion does not put a semicolon there, so
+        <code>xs</code> on one line and <code>[0]</code> on the next is <code>xs[0]</code>. Glyph
+        read its own code the same way until 0.1.239. Now such a line starts a new expression, and
+        E0269 refuses one whose value nothing uses. This post covers the bug the old reading
+        caused, the options we turned down, what the change broke and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          JavaScript inserts a semicolon at a line break only when the next token cannot continue
+          the statement. A <code>(</code> can continue it as a call, and a <code>[</code> as an
+          index. So each pair of lines below is one statement, and the file type-checks:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">asi.ts</span>
+<pre>const xs = [10, 20]
+const twice = (n: number) =&gt; n * 2
+
+const first = xs
+[0]
+const doubled = twice
+(4)
+
+console.log(first, doubled)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict passes (exit 0), then node asi.ts (exit 0)</span>
+<pre>10 8</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>first</code> is <code>xs[0]</code> and <code>doubled</code> is
+          <code>twice(4)</code>. If the author meant <code>[0]</code> and <code>(4)</code> as
+          lines of their own, the program now means something else, and no tool says so. Style
+          guides that drop semicolons ask you to start such a line with <code>;</code> for this
+          reason.
+        </p>
+
+        <h2 class="block-label">Glyph had the same reading</h2>
+        <p>
+          Glyph is a statically typed language that compiles to TypeScript. It has no semicolons,
+          and its lexer drops line breaks inside braces, so the parser decided the question the
+          way JavaScript does. Here is the first program from above, written in Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">join.glyph</span>
+<pre data-check="expect-error E0269">module join
+
+import std/io
+
+pub fn main() -&gt; void {
+  let xs = [10, 20]
+  let v = xs
+  [0]
+  io.println("${v}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.238, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.238, glyph run (exit 0)</span>
+<pre>10</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The same reading broke programs that were written correctly. A block in Glyph hands back
+          its last expression, and a function body's last expression is its return value. A body
+          could not end in a value that starts with a bracket:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">grow.glyph</span>
+<pre>module grow
+
+import std/io
+
+fn grow(a: int, b: int) -&gt; int {
+  let d = a - b
+  (d + 1) * 2
+}
+
+pub fn main() -&gt; void {
+  io.println("${grow(5, 2)}")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.238, glyph check --no-tsc (exit 1)</span>
+<pre>[E0103] Error: resolve: unresolved name `d`
+   ╭─[ grow:7:4 ]
+   │
+ 7 │   (d + 1) * 2
+   │    ┬
+   │    ╰── unresolved name `d`
+   │
+   │ Help: Declare it, import it, or fix the spelling.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0103 (or run `glyph --explain E0103`)
+───╯
+
+[E0266] Error: typecheck: `grow` is declared to return `int`, but its body can end without a value
+   ╭─[ grow:6:3 ]
+   │
+ 6 │ ╭─▶   let d = a - b
+ 7 │ ├─▶   (d + 1) * 2
+   │ │
+   │ ╰─────────────────── `grow` is declared to return `int`, but its body can end without a value
+   │
+   │     Help: End the body with the value it returns, or `return` one on every path. A last statement that is a `let`, a `mut` or a `for`, or a `loop` a `break` leaves, hands back nothing.
+   │
+   │     Note: A callable that declares a return other than `void` owes a value on every path (D4). `tsc` refuses the same body (TS2355, or TS2366 when some path returns); the editor and the agent tools run without `tsc`, so the checker refuses it too.
+   │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0266 (or run `glyph --explain E0266`)
+───╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The parser read the two lines as <code>let d = a - b(d + 1) * 2</code>. Inside its own
+          initializer <code>d</code> does not exist yet, hence E0103, and the body then ends in a
+          <code>let</code>, hence E0266. Neither message mentions the line break. A body ending in
+          <code>[d, 1]</code> was E0002 "expected <code>]</code>, found Comma", for the same
+          reason. A ledger application written in Glyph hit the first form inside a
+          <code>match</code> arm, and that report started this work.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          The first option was to keep TypeScript's reading and improve the messages. We turned it
+          down. It keeps the hazard in <code>join.glyph</code>, where one line changes the meaning
+          of the line above it and both checkers pass. A reader should be able to know what a line
+          does from the line itself.
+        </p>
+        <p>
+          The second option was the opposite rule on its own: a <code>(</code> or <code>[</code>
+          at the start of a line starts a new expression. That fixes <code>grow.glyph</code>. It
+          also changes what <code>join.glyph</code> means, without a word. <code>v</code> would
+          hold the whole array, and <code>[0]</code> would be computed and thrown away. A program
+          that passed on 0.1.238 would pass on the next release and behave differently. We turned
+          that down too, for the same reason as the first.
+        </p>
+        <p>
+          The third option, which shipped, is the second rule plus a guard. A line that starts with
+          <code>(</code> or <code>[</code> is a new expression. If nothing uses its value, the
+          compiler refuses it with E0269. Code that relied on the old reading now fails to build
+          where it used to change meaning.
+        </p>
+
+        <h2 class="block-label">The rule</h2>
+        <p>
+          A call's <code>(</code> and an index's <code>[</code> go on the line of what they apply
+          to. That is D104. Under 0.1.239, <code>join.glyph</code> stops at the line that used to
+          join:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.239, glyph check --no-tsc (exit 1)</span>
+<pre>[E0269] Error: parse: this line begins with `[`, so it starts a new expression (D104), and its value is discarded
+   ╭─[ join:8:3 ]
+   │
+ 8 │   [0]
+   │   ─┬─
+   │    ╰─── this line begins with `[`, so it starts a new expression (D104), and its value is discarded
+   │
+   │ Help: To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0269 (or run `glyph --explain E0269`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The help names both readings, because the compiler cannot tell which one was meant.
+          For the same reason <code>glyph fix</code> leaves E0269 alone. And
+          <code>grow.glyph</code> now builds:
+        </p>
+      </div>
+
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.239, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph run (exit 0)</span>
+<pre>8</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The guard has two limits. The last statement of a block is exempt, because its value is
+          the block's value. A line that is a call or an <code>await</code> is exempt, because it
+          runs for its effect. So a function picked at run time can be called at the start of a
+          line:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">callstart.glyph</span>
+<pre>module callstart
+
+import std/io
+
+fn yes(s: string) -&gt; void {
+  io.println("yes ${s}")
+}
+
+fn no(s: string) -&gt; void {
+  io.println("no ${s}")
+}
+
+fn pick(flag: bool) -&gt; fn(string) -&gt; void {
+  return match flag {
+    true =&gt; yes,
+    false =&gt; no,
+  }
+}
+
+pub fn main() -&gt; void {
+  let flag = true
+  (pick(flag))("y")
+  io.println("end")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.238, glyph check --no-tsc (exit 1)</span>
+<pre>[E0103] Error: resolve: unresolved name `flag`
+    ╭─[ callstart:22:9 ]
+    │
+ 22 │   (pick(flag))("y")
+    │         ──┬─
+    │           ╰─── unresolved name `flag`
+    │
+    │ Help: Declare it, import it, or fix the spelling.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0103 (or run `glyph --explain E0103`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph run (exit 0)</span>
+<pre>yes y
+end</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Under 0.1.238 that line was a call on <code>true</code>, inside the
+          <code>let</code> that declares <code>flag</code>. A value with no line above it to join
+          is held to the guard as well. A computed value that is dropped is dead code:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">alone.glyph</span>
+<pre data-check="expect-error E0269">module alone
+
+import std/io
+
+pub fn main() -&gt; void {
+  [1, 2]
+  io.println("done")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph check --no-tsc (exit 1)</span>
+<pre>[E0269] Error: parse: this line begins with `[`, so it starts a new expression (D104), and its value is discarded
+   ╭─[ alone:6:3 ]
+   │
+ 6 │   [1, 2]
+   │   ───┬──
+   │      ╰──── this line begins with `[`, so it starts a new expression (D104), and its value is discarded
+   │
+   │ Help: To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0269 (or run `glyph --explain E0269`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          0.1.239 is marked Breaking: it refuses programs that 0.1.238 accepted. We established
+          that by running both published versions on the same programs. Each cell below is the
+          exit code of <code>glyph check --no-tsc</code>, then <code>glyph check</code>, then
+          <code>glyph run</code>.
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Program</th><th>0.1.238</th><th>0.1.239</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Program"><code>join.glyph</code>, <code>let v = xs</code> then <code>[0]</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>10</code>)</td><td data-label="0.1.239">1, 1, 1 (E0269)</td></tr>
+            <tr><td data-label="Program"><code>paren.glyph</code>, <code>let v = twice</code> then <code>(4)</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>8</code>)</td><td data-label="0.1.239">1, 1, 1 (E0269)</td></tr>
+            <tr><td data-label="Program"><code>alone.glyph</code>, <code>[1, 2]</code> as a statement</td><td data-label="0.1.238">0, 0, 0 (prints <code>done</code>)</td><td data-label="0.1.239">1, 1, 1 (E0269)</td></tr>
+            <tr><td data-label="Program"><code>inner.glyph</code>, <code>twice(xs</code> then <code>[0])</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>20</code>)</td><td data-label="0.1.239">1, 1, 1 (E0002)</td></tr>
+            <tr><td data-label="Program"><code>generic.glyph</code>, <code>let v = id&lt;int&gt;</code> then <code>(3)</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>3</code>)</td><td data-label="0.1.239">1, 1, 1 (E0228)</td></tr>
+            <tr><td data-label="Program"><code>grow.glyph</code>, a body ending in <code>(d + 1) * 2</code></td><td data-label="0.1.238">1, 1, 1 (E0103, E0266)</td><td data-label="0.1.239">0, 0, 0 (prints <code>8</code>)</td></tr>
+            <tr><td data-label="Program"><code>callstart.glyph</code>, <code>(pick(flag))("y")</code></td><td data-label="0.1.238">1, 1, 1 (E0103)</td><td data-label="0.1.239">0, 0, 0 (prints <code>yes y</code>, <code>end</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>paren.glyph</code> is <code>join.glyph</code> with
+          <code>fn twice(n: int) -&gt; int</code> in place of the array. <code>inner.glyph</code>
+          is the same continuation inside a bracket: <code>twice(xs</code> with
+          <code>[0])</code> on the next line was <code>twice(xs[0])</code>, and it is now E0002
+          "expected <code>)</code>, found LBracket". In every case the fix is to join the lines.
+        </p>
+        <p>
+          The release notes describe a wider run. Across 650 programs in the repository, two change
+          outcome, both from failing to passing, and both are tests added in that release. The 32
+          example applications pass the same examples on both versions.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          The first open item is a generic call split across lines. Under 0.1.239,
+          <code>generic.glyph</code> reads <code>id &lt; int &gt; (3)</code> as two comparisons,
+          and the error says only that <code>int</code> is a type:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">generic.glyph</span>
+<pre data-check="expect-error E0002">module generic
+
+import std/io
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn main() -&gt; void {
+  let v = id&lt;int&gt;
+  (3)
+  io.println("${v}")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph check --no-tsc (exit 1)</span>
+<pre>[E0228] Error: typecheck: `int` is a type, not a value; a value is a number literal, with the type on the annotation
+    ╭─[ generic:10:14 ]
+    │
+ 10 │   let v = id&lt;int&gt;
+    │              ─┬─
+    │               ╰─── `int` is a type, not a value; a value is a number literal, with the type on the annotation
+    │
+    │ Help: Write the value in its own form and move the type's name to the annotation on the `let`, the parameter, or the return type.
+    │
+    │ Note: Glyph has no `TypeName { ... }` construction form. A type name appears in an annotation; the only place it stands in an expression is as the receiver of its own descriptor, `T.parse` and `T.is`.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0228 (or run `glyph --explain E0228`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.240 names the line break when the parser can see that the angle brackets hold a type:
+          a primitive type name other than <code>void</code>, a type application such as
+          <code>Array&lt;int&gt;</code>, or a function type. This is the newest published
+          version, 0.1.242:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre>[E0002] Error: parse: this `(` begins a new line, so it does not call `id&lt;int&gt;` (D104)
+    ╭─[ generic:11:3 ]
+    │
+ 11 │   (3)
+    │   ┬
+    │   ╰── this `(` begins a new line, so it does not call `id&lt;int&gt;` (D104)
+    │
+    │ Help: Put the `(` on the line of the `&gt;`: `id&lt;int&gt;(3)`.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0002 (or run `glyph --explain E0002`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A type you declare yourself is a plain name, and the parser cannot tell it from a value.
+          Telling them apart needs name resolution, which runs after parsing. So
+          <code>id&lt;Box&gt;</code> with <code>(b)</code> on the next line still fails with E0228
+          and no word about the line break:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">boxed.glyph</span>
+<pre data-check="expect-error E0228">module boxed
+
+import std/io
+
+type Box = { v: int, }
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn main() -&gt; void {
+  let b: Box = { v: 3, }
+  let v = id&lt;Box&gt;
+  (b)
+  io.println("${v.v}")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre>[E0228] Error: typecheck: `Box` is a type, not a value; a value is the record literal `{ v: ... }`, with the type on the annotation
+    ╭─[ boxed:13:14 ]
+    │
+ 13 │   let v = id&lt;Box&gt;
+    │              ─┬─
+    │               ╰─── `Box` is a type, not a value; a value is the record literal `{ v: ... }`, with the type on the annotation
+    │
+    │ Help: Write the value in its own form and move the type's name to the annotation on the `let`, the parameter, or the return type.
+    │
+    │ Note: Glyph has no `TypeName { ... }` construction form. A type name appears in an annotation; the only place it stands in an expression is as the receiver of its own descriptor, `T.parse` and `T.is`.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0228 (or run `glyph --explain E0228`)
+────╯
+
+[E0210] Error: typecheck: type `bool` has no field `v`
+    ╭─[ boxed:15:17 ]
+    │
+ 15 │   io.println("${v.v}")
+    │                 ─┬─
+    │                  ╰─── type `bool` has no field `v`
+    │
+    │ Help: Check the member name for a typo. `bool` is a JavaScript boolean, so its members are the ones TypeScript's library declares for it and no others.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+────╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          It fails, so the program cannot change meaning. Only the message is wrong.
+        </p>
+        <p>
+          The guard covers lines that start with a bracket. A statement that is a bare name and
+          nothing else still passes, so a call missing its <code>()</code> builds and does nothing:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">bare.glyph</span>
+<pre>module bare
+
+import std/io
+
+fn save() -&gt; void {
+  io.println("saved")
+}
+
+pub fn main() -&gt; void {
+  save
+  io.println("end")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.242, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph run (exit 0)</span>
+<pre>end</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Refusing every statement whose value nothing uses would catch this one too. It is a
+          wider rule with its own cost to measure, and it is scheduled in the release roadmap.
+        </p>
+        <p>
+          The last open item is a function written in place and called at the start of a line.
+          Glyph's checker accepts it, and the TypeScript it compiles to does not parse, because the
+          function is not wrapped in parentheses in the output:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">lambda.glyph</span>
+<pre data-check="expect-error TS1005">module lambda
+
+import std/io
+
+pub fn main() -&gt; void {
+  io.println("start")
+  (fn() -&gt; void { io.println("inside") })()
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph check (exit 1; exit 0 with --no-tsc)</span>
+<pre>[TS1005] Error: tsc: ';' expected.
+   ╭─[ lambda:7:4 ]
+   │
+ 7 │   (fn() -&gt; void { io.println("inside") })()
+   │    ────────────────────┬───────────────────
+   │                        ╰───────────────────── ';' expected.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+[TS1109] Error: tsc: Expression expected.
+   ╭─[ lambda:7:4 ]
+   │
+ 7 │   (fn() -&gt; void { io.println("inside") })()
+   │    ────────────────────┬───────────────────
+   │                        ╰───────────────────── Expression expected.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Under 0.1.238 this line joined the <code>io.println("start")</code> above it, and
+          <code>tsc</code> refused the result with TS2349, "This expression is not callable".
+          D104 made it a statement of its own. Wrapping the function in parentheses in the output
+          is the remaining fix.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rule is D104 in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          and E0269 is in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md">error
+          reference</a>. The release notes for
+          <a href="/releases/0.1.239/">0.1.239</a> and
+          <a href="/releases/0.1.240/">0.1.240</a> say what each release changed. Every Glyph
+          output above came from the published package, <code>@glyphlang/glyph</code> at the
+          version in its caption, installed from npm and run with <code>tsc</code> 6.0.3 and
+          Node 22. The TypeScript example ran on the same <code>tsc</code> and Node.
+        </p>
+      </div>

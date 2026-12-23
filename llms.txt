@@ -2378,7 +2378,8 @@ constructor (e.g. `Ok`) must import it (`import std/result { Ok }`).
   Glyph does not. A block can end in `(d + 1) * 2` or `[d, 1]`. Such a line
   whose value nothing uses, and that is not a call or an `await`, is E0269:
   `let v = xs` then `[0]` (write `let v = xs[0]`), or `[1, 2]` alone. A call
-  such as `(fn() { ... })()` on its own line runs for its effect.
+  such as `(pick(flag))("y")` on its own line runs for its effect (a lambda
+  called in place still fails full `check`: G343).
 - **One top-level item per line.** A `fn`, `type`, `const`, `component`,
   `interface`, `import` or annotation that begins on the line where the item
   before it ended, or on the `module` header's line, is E0013 too: `type A =

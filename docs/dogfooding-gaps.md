@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-684 entries, 481 are fixed, 16 are partly fixed, 19 are decided or resolved, and
+687 entries, 483 are fixed, 16 are partly fixed, 20 are decided or resolved, and
 168 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -20396,7 +20396,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.240 (the release build): under `import std/timers`, `let s: string = t` is E0204 "expected `string`, found `Timer`" when `t` is a written `timers.Timer` parameter and "expected `string`, found `timers.Timer`" when `t` comes from `timers.after(10, tick)`, in one `check --no-tsc` run.*
 
-- **G773. A function value is not compared where a named function type or a
+- **G773. [FIXED] A function value is not compared where a named function type or a
   `Nullable<fn(...)>` is declared.** With `type Handler = fn(number) ->
   number`, `let h: Handler = width`, `Nullable<fn(number) -> number>`,
   `Nullable<Handler>` and `take(h: Handler)` are silent after `width` gains
@@ -20406,6 +20406,32 @@ and is the owner's to confirm.
   *Reproduced against 0.1.233 and 0.1.234 (probe `hal`).*
 
   *Reproduced against 0.1.239 (the release build, probe `hal` plus a `Nullable<Handler>` line): `let h: Handler = width`, `Nullable<fn(number) -> number>`, `Nullable<Handler>` and `take(width)` exit 0 under `check --no-tsc` (as on the published 0.1.238), and full `check` reports three TS2322 and one TS2345.*
+
+  Filed again as G819 at 0.1.242: with `type Maker = fn(string) ->
+  string`, `let m: Maker = make` with `make(x: int)` passed `check
+  --no-tsc`, and full `check` refused it only through `tsc` (TS2322). The
+  inline annotation `let m: fn(string) -> string = make` was E0204. `impact
+  --change change_signature_type` on `make` answered UNDETERMINED for the
+  alias binding ("the checker recorded no comparison") and WILL_FAIL for the
+  inline one.
+
+  *Reproduced against 0.1.241 (the release build, as G819): `let m: Maker =
+  make` with `make(x: int)` reports no diagnostics under `check --no-tsc`,
+  and full `check` reports TS2322; the inline `fn(string) -> string`
+  annotation is E0204. The 0.1.242 dev build gives the same.*
+
+  Fixed in 0.1.243. Before the checker decides whether a declared type is a
+  function type, it reads the type through second names, transparent
+  declarations and function-type aliases (local, imported, generic with its
+  arguments put in, chained), and a `Nullable<T>` through to `T` when `T` is
+  a function type. The value is then compared as against a written `fn(...)`:
+  kind, arity, parameters and return, under D40's kind rule. This holds at a
+  `let`, an argument, a return, a field, an element and a `const`. The
+  comparison is recorded as the written type's is, so `impact` answers an
+  alias binding as it answers the inline one, with its slot. `glyph query
+  assignable` gives one answer for an alias and its body in both directions.
+  A recursive function-type alias (`type F = fn(F) -> number`) is not
+  expanded. The stored probe is now a checker test and is removed.
 
 - **G774. [FIXED] `is int` and `is` on a second name are E0300.** On
   0.1.234, `match raw { is int => true, else => false, }` is E0300 "TS
@@ -21224,7 +21250,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.240 (the release build): the program above is
   E0237 under `check --no-tsc`; 0.1.239 gives the same.*
 
-- **G817. A generic call binds nothing from an argument typed by an alias of
+- **G817. [FIXED] A generic call binds nothing from an argument typed by an alias of
   `Result`.** With `type R2 = Result<Acc, string>` or `type Res<T> =
   Result<T, string>`, a generic call binds no type parameter from an argument
   of that type; the parameter is bound from the other arguments only.
@@ -21241,6 +21267,15 @@ and is the owner's to confirm.
   is E0211 "expected `Result<record, ?>`, found `R2`" under `check --no-tsc`;
   with `Result<Acc, string>` written out it checks clean and prints 2. The
   published 0.1.240 gives the same.*
+
+  Fixed in 0.1.243. The call binder reads both the parameter type and the
+  argument type through second names before it matches them: local,
+  imported, generic with the alias's arguments put in, and chained, with the
+  same expansion the relation uses. `first(r, …)` with `r: R2` binds `T =
+  Acc` and `E = string`, and `err_of(r, "x")` with `r: Res<Acc>` binds `E =
+  string`. A bare type parameter still binds the argument as written, so a
+  binding keeps the name the program wrote. A recursive alias binds nothing.
+  The stored probe is now a checker test and is removed.
 
 - **G818. `glyph query variants` on a second name for a union finds no
   sites.** With `pub type Standing = Status` and `Status` a union, `glyph
@@ -21259,20 +21294,10 @@ and is the owner's to confirm.
   `0 match sites across 0 files`; `--name Status` answers `1 match site
   across 1 file`. The 0.1.242 dev build gives the same.*
 
-- **G819. A function value bound under a function-type alias is not
-  compared.** With `type Maker = fn(string) -> string`, `let m: Maker =
-  make` is not compared by Glyph's checker. With `make(x: int)`, `check
-  --no-tsc` exits 0, and full `check` refuses it only through `tsc`
-  (TS2322). The inline annotation `let m: fn(string) -> string = make` is
-  E0204. `impact --change change_signature_type` on `make` answers
-  UNDETERMINED for the alias binding ("the checker recorded no comparison")
-  and WILL_FAIL for the inline one. Same family as G817: the relation does
-  not read through the alias.
-
-  *Reproduced against 0.1.241 (the release build): `let m: Maker = make`
-  with `make(x: int)` reports no diagnostics under `check --no-tsc`, and
-  full `check` reports TS2322; the inline `fn(string) -> string` annotation
-  is E0204. The 0.1.242 dev build gives the same.*
+- **G819. [DUPLICATE of G773] A function value bound under a function-type
+  alias is not compared.** G773 filed the same reproduction at 0.1.233, with
+  a `Nullable<fn(...)>` face as well. G773 is the canonical number; this
+  entry's reproductions are in G773, which closed in 0.1.243.
 
 - **G820. [FIXED] `==` between types with no overlap is never refused.**
   Glyph's checker did not compare the operands of `==` or `!=`. `x == y`
@@ -21303,6 +21328,50 @@ and is the owner's to confirm.
   nullable.of({ code: "C", })` is E0204 "expected `Nullable<Body>`, found
   `Nullable<record>`", and `let b: Body = { code: "C", }` is E0204
   "expected `Code`, found `"C"`". The 0.1.242 dev build gives the same.*
+
+- **G823. The operands of `<`, `<=`, `>` and `>=` are never checked.**
+  `i <= s` with `i: Instant` (a declared record, `{ ms: int }`) and `s:
+  string`, and `x < s` with `x: int`, pass `check --no-tsc`. Full `check`
+  refuses each only at its `tsc` stage (TS2365). G678 typed the
+  comparison's result as `bool` and left the operands unjudged. Found by
+  the benchmark work, on the ledger application's `fx.latest`. The fix is an
+  ordering operator whose operands must be `number` or `int`, `bigint`, or
+  `string`, of one kind, with E0270's "neither assignable" reasoning
+  extended to ordering. It adds refusals of its own.
+
+  *Reproduced against 0.1.242 (the published package): `return i <= s` and
+  `return x < s` exit 0 under `check --no-tsc`; full `check` exits 1 with
+  TS2365 "Operator '<=' cannot be applied to types 'Instant' and 'string'"
+  and TS2365 "Operator '<' cannot be applied to types 'number' and
+  'string'". The 0.1.243 dev build gives the same.*
+
+- **G824. A record argument to a variant payload is not compared.**
+  `Text(i)`, with `Text(string)` and `i: Instant` (a record), passes `check
+  --no-tsc`, in a return and inside an array literal. `Text(5)` is E0204,
+  so the payload comparison refuses a primitive mismatch and lets a record
+  through. Full `check` refuses it only at its `tsc` stage (TS2345). Related
+  to G344 (constructor results untyped) but distinct: this is the payload
+  argument. Found by the benchmark work, on the ledger application's
+  `store/pg/rows`.
+
+  *Reproduced against 0.1.242 (the published package): `return Text(i)` and
+  `return [Text(i), Num(1)]` exit 0 under `check --no-tsc`; full `check`
+  exits 1 with two TS2345 "Argument of type 'Instant' is not assignable to
+  parameter of type 'string'". `return Text(5)` is E0204 "expected
+  `string`, found `int`". The 0.1.243 dev build gives the same.*
+
+- **G825. E0106 misses an unused `import std/string` when the module writes
+  the type `string`.** The type name `string` in a parameter or a field is
+  counted as a use of the namespace import named `string`, so the unused
+  import is not reported. Likely the same for `import std/array` against
+  `Array<T>`. G225's family: the checker learned to read the type through
+  the namespace in 0.1.120, and the lint still counts it as a use. Found by
+  the benchmark work.
+
+  *Reproduced against 0.1.242 (the published package): with `import
+  std/array`, `import std/string` and a private `fn f(s: string)`, neither
+  import used, E0106 reports `array` and not `string`; with `fn f(n: int)`
+  instead, E0106 reports both. The 0.1.243 dev build gives the same.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

@@ -1,0 +1,25 @@
+module main
+
+import std/io
+
+pub type Acc = { id: string, n: int }
+
+pub type R2 = Result<Acc, string>
+
+fn first<T, E>(r: Result<T, E>, d: T) -> T {
+  return match r {
+    Ok(v) => v,
+    Err(e) => d,
+  }
+}
+
+pub fn b(r: R2) -> int {
+  let v = first(r, { id: "d", n: 0, })
+  return v.n
+}
+
+fn main(argv: Array<string>) -> number {
+  let r: R2 = Ok({ id: "x", n: 2, })
+  io.println("${b(r)}")
+  return 0
+}

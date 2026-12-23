@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-679 entries, 479 are fixed, 15 are partly fixed, 19 are decided or resolved, and
+680 entries, 480 are fixed, 15 are partly fixed, 19 are decided or resolved, and
 166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -20918,7 +20918,7 @@ and is the owner's to confirm.
   scan is listed under `not_indexed` and makes a rename refuse. The exact-or-
   absent case `case_pattern_spelling` pins it; the stored probe is removed.
 
-- **G810. The value of `r.map_err(f)?` has no type in the checker.** A field
+- **G810. [FIXED] The value of `r.map_err(f)?` has no type in the checker.** A field
   read on it lands in `references` `unkeyed` with type `?`. Under `--no-tsc`,
   `let z: int = a.id` and `a.nope` after `let a = make(n).map_err(to_e2)?`
   pass, and full `check` reports TS2322 and TS2339. The same holds with a
@@ -20928,6 +20928,24 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.238 (the dev build): the program above exits 0
   under `check --no-tsc`, and full `check` reports TS2322 and TS2339.*
+
+  Fixed in 0.1.241. A called `map` or `map_err` on a receiver that resolves
+  to `Result<T, E>`, through aliases and second names, is typed as a generic
+  call: `map` is `fn(fn(T) -> U) -> Result<U, E>` and `map_err` is
+  `fn(fn(E) -> F) -> Result<T, F>`. The call binds `U` or `F` from the
+  callback, a generic named callback in G814's second pass, an untyped
+  lambda's parameters from the slot (D55), and the slot's sync kind by D40.
+  An `await` before the chain maps the awaited value, as the emitter places
+  it. Breaking: a read of the mapped value, the error type at `?` and the
+  mapped `Result` where it is returned are judged under `--no-tsc`; a record
+  in `${}` (E0237) and an async callback (E0211) are refused in both modes,
+  which `tsc` accepts. The stored probe is now a checker test and is removed;
+  the exact-or-absent case `mapped-field-reads` pins the keyed reads.
+
+  *Reproduced on 0.1.241 (the release build): the program above is E0204 at
+  `let z: int = a.id` and E0210 "type `Acc` has no field `nope`" under
+  `check --no-tsc`, and `references` on `Acc.id` lists `mapped`, `lam` and
+  `nobang` as reads with nothing unkeyed.*
 
 - **G811. [FIXED] Two concurrent `glyph run`s in one project can run each other's
   `main`.** Two concurrent `glyph run`s of different entry modules in one
@@ -21079,6 +21097,24 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.240 (the release build): the program above is
   E0237 under `check --no-tsc`; 0.1.239 gives the same.*
+
+- **G817. A generic call binds nothing from an argument typed by an alias of
+  `Result`.** With `type R2 = Result<Acc, string>` or `type Res<T> =
+  Result<T, string>`, a generic call binds no type parameter from an argument
+  of that type; the parameter is bound from the other arguments only.
+  `first(r, { id: "d", n: 0, })` with `fn first<T, E>(r: Result<T, E>, d: T)
+  -> T` and `r: R2` is then a false E0211 "argument type mismatch: expected
+  `Result<record, ?>`, found `R2`". With the parameter written `Result<Acc,
+  string>` the same program passes both checks and prints `1 2`. With
+  `Res<Acc>` a parameter can bind from a literal instead (`Result<Acc,
+  "x">`). Same on 0.1.239, 0.1.240 and 0.1.241. G810's method path reads
+  through the alias, so `r.map_err(f)` on an `R2` is typed correctly; a
+  user's generic function is not. Found building 0.1.241 (record 291a).
+
+  *Reproduced against 0.1.241 (the release build): the `first` call on `R2`
+  is E0211 "expected `Result<record, ?>`, found `R2`" under `check --no-tsc`;
+  with `Result<Acc, string>` written out it checks clean and prints 2. The
+  published 0.1.240 gives the same.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

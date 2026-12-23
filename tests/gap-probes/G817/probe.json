@@ -1,0 +1,30 @@
+{
+  "gap": "G817",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "alias",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0211]", "expected `Result<record, ?>`, found `R2`"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "expanded",
+      "expect": {
+        "exit": 0,
+        "contains": ["no diagnostics"]
+      }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "expanded",
+      "expect": {
+        "exit": 0,
+        "contains": ["2"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `first(r, { id: \"d\", n: 0, })` with `r: R2` (`type R2 = Result<Acc, string>`) is E0211 \"expected `Result<record, ?>`, found `R2`\" under `check --no-tsc`; with the parameter written `Result<Acc, string>` the same program checks clean and prints 2."
+}

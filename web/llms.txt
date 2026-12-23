@@ -803,9 +803,14 @@ would bind.
 
 ```
 type Result<T, E>            // constructors: Ok(value), Err(error)
-result.map(f)               // method: transform the Ok value
-result.map_err(f)           // method: transform the Err value
+result.map(f)               // method: transform the Ok value, fn(T) -> U gives Result<U, E>
+result.map_err(f)           // method: transform the Err value, fn(E) -> F gives Result<T, F>
 ```
+
+Both are typed. The callback's parameter is the receiver's `T` or `E`, so an
+untyped lambda reads it from there, and the value after `r.map_err(f)?` has the
+payload's type. An `async` callback is refused (D40). A callback that returns a
+`Result` nests: `map` gives `Result<Result<U, E2>, E>`.
 
 ### std/option
 

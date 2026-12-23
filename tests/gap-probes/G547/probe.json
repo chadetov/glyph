@@ -1,0 +1,23 @@
+{
+  "gap": "G547",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "dependencies",
+        "--entity",
+        "lib::mk"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"FIELD_ACCESS\":{\"edges\":[],",
+          "a field access inside an `@example` or a `@doc` `glyph @run` fence",
+          "(G547)",
+          "\"context\":\"example\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query dependencies --entity lib::mk`, whose `@example mk(\"a\").name == \"a\"` reads a record field, exits 0, lists the example's `CALLS` edge but no `FIELD_ACCESS` edge for it, and names the class under `not_indexed`."
+}

@@ -1,0 +1,11 @@
+module main
+
+fn g(s: string) -> string { return s }
+
+fn h() -> string {
+  return """${g("q${g("x")}")}"""
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

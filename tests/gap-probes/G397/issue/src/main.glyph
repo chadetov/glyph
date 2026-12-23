@@ -1,0 +1,26 @@
+module main
+
+import std/io
+import std/json
+
+type R = { a: int, }
+
+fn describe(i: Issue) -> string {
+  return match i.code ?? "type" {
+    Some("missing") => "m",
+    Some(c) => c,
+    None => "none",
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  match json.parse<R>("{}") {
+    Ok(_) => io.println("Ok"),
+    Err(e) => {
+      for i in e {
+        io.println(describe(i))
+      }
+    },
+  }
+  return 0
+}

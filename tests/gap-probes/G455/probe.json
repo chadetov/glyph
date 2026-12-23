@@ -1,0 +1,81 @@
+{
+  "gap": "G455",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "c3",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `G`, found `F`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "c5",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `G`, found `F`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "b7",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `H`, found `F`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type 'G' is not assignable to type 'number'",
+          "[TS2322] Error: tsc: Type 'G[]' is not assignable to type 'number[]'"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`."
+}

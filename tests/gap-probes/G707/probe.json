@@ -1,0 +1,64 @@
+{
+  "gap": "G707",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(Mode) -> Mode",
+        "--path",
+        "src/lib.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"instantiation\":{\"T\":\"Mode\"}",
+          "\"read_as\":\"fn(T) -> T\",\"signature\":\"fn(T) -> T\",\"tier\":\"ASSIGNABLE\"},{\"because\"",
+          "\"entity\":\"lib::ident\"",
+          "\"entity\":\"lib::only_mode\""
+        ],
+        "not_matches": [
+          "fn<T>"
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/lib.glyph",
+        "--line",
+        "4",
+        "--character",
+        "9"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^\"fn\\(T\\) -> T\"$"
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/lib.glyph",
+        "--line",
+        "14",
+        "--character",
+        "10"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^\"fn\\(T\\) -> T\"$"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`; `glyph query hover` on `ident` at its declaration and at a call prints `fn(T) -> T`, so hover still has no type-parameter list either."
+}

@@ -1,0 +1,12 @@
+module main
+
+fn f(s: string) -> string { return s }
+
+fn h() -> string {
+  let x = "v"
+  return """x${f("a\tb")} \${y} ${x}"""
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

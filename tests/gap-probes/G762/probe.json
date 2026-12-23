@@ -1,0 +1,84 @@
+{
+  "gap": "G762",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "c_h",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `int`, found `number`",
+          "28 │   mut r = 0.5"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "c_pair",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `int`, found `number`",
+          "28 │   mut r = 0.5"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "c_pairu",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `int`, found `number`",
+          "28 │   mut r = 0.5"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "a_op",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "a_match",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `a: int`, `h(match c { true => 1 + 2, false => a, })` under `T: number`, `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each exit 1 under `check --no-tsc` with E0204 on the later `mut r = 0.5`; `g([1 + 2, a])` and `g([match c { true => 1 + 2, false => a, }])` with `fn g<T: number>(xs: Array<T>) -> T` exit 0."
+}

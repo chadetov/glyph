@@ -1,0 +1,13 @@
+module main
+
+import std/io
+import lib { by_name, maxof, rec, Person, Ord }
+
+fn main(argv: Array<string>) -> number {
+  let p: Person = { name: "a", age: 1, }
+  let o: Ord = { cmp: fn(other: Ord) -> number { return 0 }, }
+  io.println(by_name(p))
+  let _m = maxof(o)
+  io.println(rec(p))
+  return 0
+}

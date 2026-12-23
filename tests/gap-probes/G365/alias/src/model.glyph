@@ -1,0 +1,5 @@
+module model
+
+type Box<T> = { v: T }
+
+pub type Rows = Box<int>

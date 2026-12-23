@@ -1,0 +1,34 @@
+module lib
+
+pub interface HasName {
+  name: string,
+}
+
+pub interface Cmp<T> {
+  cmp: fn(other: T) -> number,
+}
+
+pub type Person = {
+  name: string,
+  age: number,
+}
+
+pub type Ord = {
+  cmp: fn(other: Ord) -> number,
+}
+
+pub fn by_name<T: HasName>(x: T) -> string {
+  return x.name
+}
+
+pub fn by_name2<T: HasName>(x: T) -> string {
+  return x.name
+}
+
+pub fn maxof<T: Cmp<T>>(a: T) -> T {
+  return a
+}
+
+pub fn rec(p: { name: string, }) -> string {
+  return p.name
+}

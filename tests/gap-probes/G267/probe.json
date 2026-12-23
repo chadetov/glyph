@@ -1,0 +1,18 @@
+{
+  "gap": "G267",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["2 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["query", "diagnostics", "--path", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["{\"diagnostics\":[]"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[TS1192] Error: tsc: Module", "has no default export.", "glyph check: 1 error(s) across 2 module(s)"], "matches": ["\\[ main:3:1 \\]"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`."
+}

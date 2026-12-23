@@ -1,0 +1,7 @@
+module main
+
+import std/timers { Timer }
+
+pub fn hold(t: Timer) -> Timer {
+  return t
+}

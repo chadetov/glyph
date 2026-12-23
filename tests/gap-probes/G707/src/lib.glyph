@@ -1,0 +1,16 @@
+module lib
+
+pub type Mode = "a" | "b"
+
+pub fn ident<T>(x: T) -> T {
+  return x
+}
+
+pub fn only_mode<T: Mode>(x: T) -> T {
+  return x
+}
+
+pub fn use_it() -> Mode {
+  let m: Mode = "a"
+  return ident(m)
+}

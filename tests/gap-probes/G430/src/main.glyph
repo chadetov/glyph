@@ -1,0 +1,7 @@
+module main
+
+fn main(argv: Array<string>) -> number {
+  let xs: Array<number> = [1, 2, 3,]
+  let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }
+  return 0
+}

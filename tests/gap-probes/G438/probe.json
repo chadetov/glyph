@@ -1,0 +1,33 @@
+{
+  "gap": "G438",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2367] Error: tsc: This comparison appears to be unintentional because the types 'Mode' and '\"zzz\"' have no overlap"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), `fn f(m: Mode) -> bool { return m == \"zzz\" }` with `type Mode = \"read\" | \"write\"`: `--no-tsc` reports no diagnostics; full `check` reports the TS2367 on `m == \"zzz\"`."
+}

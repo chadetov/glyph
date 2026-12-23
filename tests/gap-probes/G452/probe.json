@@ -1,0 +1,24 @@
+{
+  "gap": "G452",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected valid expression inside `${...}` template interpolation, found expected matching `}`",
+          "Help: Add the expected token."
+        ],
+        "matches": [
+          "main:6:10"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), `return \"\"\"${g(\"q${g(\"x\")}\")}\"\"\"`: E0002 at 6:10 with ``expected valid expression inside `${...}` template interpolation, found expected matching `}` ...`` and the help \"Add the expected token\"."
+}

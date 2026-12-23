@@ -1,0 +1,32 @@
+{
+  "gap": "G396",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics",
+          "tsc --strict passed"
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "expected NotA (string where !__glyph_eq(value, \"a\"))"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type NotA = string where value != \"a\"` in a named record field, `json.parse` on `{\"s\":\"a\"}` returns the issue message `expected NotA (string where !__glyph_eq(value, \"a\"))`, verbatim."
+}

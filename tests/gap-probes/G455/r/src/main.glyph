@@ -1,0 +1,15 @@
+module main
+
+type G = Array<G>
+
+fn a(x: G) -> number {
+  return x
+}
+
+fn c(x: Array<G>) -> Array<number> {
+  return x
+}
+
+fn main(argv: Array<string>) -> number {
+  return 0
+}

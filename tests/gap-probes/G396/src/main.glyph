@@ -1,0 +1,20 @@
+module main
+
+import std/io
+import std/json
+
+type NotA = string where value != "a"
+
+type R = { s: NotA, }
+
+fn main(argv: Array<string>) -> number {
+  match json.parse<R>("{\"s\":\"a\"}") {
+    Ok(_) => io.println("Ok"),
+    Err(e) => {
+      for i in e {
+        io.println(i.message)
+      }
+    },
+  }
+  return 0
+}

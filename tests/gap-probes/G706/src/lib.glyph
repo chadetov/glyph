@@ -1,0 +1,11 @@
+module lib
+
+pub type Pos = number where value > 0
+
+pub fn pos(p: Pos) -> number {
+  return p
+}
+
+pub fn ident(x: number) -> number {
+  return x
+}

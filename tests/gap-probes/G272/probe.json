@@ -1,0 +1,26 @@
+{
+  "gap": "G272",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "handles",
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "handles",
+      "expect": { "exit": 0, "matches": ["^false$"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "cycle",
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "cycle",
+      "expect": { "exit": 1, "contains": ["RangeError: Maximum call stack size exceeded", "glyph-bootstrap.ts"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` and the program runs and prints `false`; `a == b` on two distinct self-referencing records (`mut a.next = a` on a `Nullable<Node>` field) is `no diagnostics` under `--no-tsc`, and `run` throws `RangeError: Maximum call stack size exceeded` inside the bootstrap's `__glyph_eq`."
+}

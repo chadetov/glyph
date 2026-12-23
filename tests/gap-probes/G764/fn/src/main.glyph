@@ -1,0 +1,11 @@
+module main
+
+import std/array
+
+fn width(n: number, m: string) -> number {
+  return n
+}
+
+pub fn probe(xs: Array<number>) -> Array<number> {
+  return array.map(xs, width)
+}

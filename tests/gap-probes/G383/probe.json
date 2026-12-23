@@ -1,0 +1,24 @@
+{
+  "gap": "G383",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected `}`, found As",
+          "Help: Add the expected token."
+        ],
+        "absent": [
+          "D15"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `import users { get_user as fetch_user }` is ``[E0002] Error: parse: expected `}`, found As``, with only the generic E0002 help."
+}

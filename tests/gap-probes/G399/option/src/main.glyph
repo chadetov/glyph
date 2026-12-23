@@ -1,0 +1,16 @@
+module main
+
+import std/io
+import std/json
+
+type Maybe<T> = Option<T>
+
+type R = { t?: Maybe<int>, }
+
+fn main(argv: Array<string>) -> number {
+  match json.parse<R>("{}") {
+    Ok(r) => io.println("ok"),
+    Err(e) => io.println("err"),
+  }
+  return 0
+}

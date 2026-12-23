@@ -1,0 +1,40 @@
+{
+  "gap": "G773",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: 1 module(s) checked, 2 warning(s)."
+        ],
+        "absent": [
+          "E0204",
+          "E0211"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type '(n: number, m: number) => number' is not assignable to type 'Handler'.",
+          "[TS2322] Error: tsc: Type '(n: number, m: number) => number' is not assignable to type '(a0: number) => number'.",
+          "[TS2345] Error: tsc: Argument of type '(n: number, m: number) => number' is not assignable to parameter of type 'Handler'.",
+          "glyph check: 4 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type Handler = fn(number) -> number` and a two-parameter `width`, `let h: Handler = width`, `Nullable<fn(number) -> number>`, `Nullable<Handler>` and `take(width)` with `take(h: Handler)` exit 0 under `check --no-tsc` (two unused-variable warnings only); full `check` exits 1 with three TS2322 and one TS2345."
+}

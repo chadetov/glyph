@@ -1,0 +1,19 @@
+module main
+
+import std/io
+import std/json
+
+type A3 = { t?: { a: int, b?: string, }, }
+
+fn show(r: Result<A3, Array<Issue>>) {
+  match r {
+    Ok(_) => io.println("Ok"),
+    Err(e) => io.println(json.stringify(e)),
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  show(json.parse<A3>("{\"t\":{\"a\":\"x\"}}"))
+  show(json.parse<A3>("{\"t\":{\"a\":1,\"b\":null}}"))
+  return 0
+}

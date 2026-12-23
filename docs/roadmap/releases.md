@@ -5718,7 +5718,7 @@ The one number that moved the wrong way is the keystroke's growth exponent, whic
 
 **Rolling lane · G449, `Some(x)` infers no type** (record 171, probes a04 and a07): `let o = Some(seen)` is untyped, so a wrong annotation and a write inside `match o` go unjudged. Give the `Option` its payload type.
 
-**Rolling lane · G450, an array of array literals joins its inner element types** (found building 0.1.168): `[["read"], ["write"]]` is `Array<Array<?>>` today, so a declared `Array<Array<number>>` is not compared. Refusing what it lets through is breaking, so it gets a corpus run of its own.
+**Rolling lane · G450, an array of array literals joins its inner element types** (found building 0.1.168; closed, measured on 0.1.239: E0204 since 0.1.235): `[["read"], ["write"]]` is `Array<Array<?>>` today, so a declared `Array<Array<number>>` is not compared. Refusing what it lets through is breaking, so it gets a corpus run of its own.
 
 **Rolling lane · G451, the index binding of `for i, x` is a `number`** (record 173): `let c: string = i` passes `--no-tsc` and `tsc` refuses it.
 

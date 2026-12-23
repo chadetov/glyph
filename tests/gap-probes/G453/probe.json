@@ -1,0 +1,23 @@
+{
+  "gap": "G453",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0103] Error: resolve: unresolved name `y`"
+        ],
+        "matches": [
+          "main:7:30"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the `\"\"\"` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f(\"a\\tb\")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30."
+}

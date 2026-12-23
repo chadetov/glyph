@@ -1,0 +1,24 @@
+{
+  "gap": "G339",
+  "commands": [
+    {
+      "args": ["fmt", "src/main.glyph"],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "src/main.glyph:5:5: comment inside the tag `<div>` has no canonical place; move it above the statement",
+          "glyph fmt: refused src/main.glyph (left unchanged)"
+        ]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["[E0500] Warning: format: comment inside the tag `<div>` has no canonical place", "glyph check: 1 module(s) checked, 1 warning(s)."],
+        "matches": ["\\[ main:5:5 \\]"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): refused, \"comment inside the tag `<div>` has no canonical place; move it above the statement\"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` reports it as E0500 (a warning, exit 0)."
+}

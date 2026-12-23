@@ -1,0 +1,25 @@
+{
+  "gap": "G341",
+  "commands": [
+    {
+      "args": ["check", "--json", "--no-tsc", "--no-test", "."],
+      "cwd": "both",
+      "expect": {
+        "exit": 0,
+        "contains": ["\"code\": \"E0500\"", "\"entity\": \"main::first\"", "\"warnings\": 1"],
+        "absent": ["\"entity\": \"main::second\""],
+        "matches": ["\"start\": \\{\\s*\"col\": 5,\\s*\"line\": 5,"]
+      }
+    },
+    {
+      "args": ["check", "--json", "--no-tsc", "--no-test", "."],
+      "cwd": "second",
+      "expect": {
+        "exit": 0,
+        "contains": ["\"code\": \"E0500\"", "\"entity\": \"main::second\"", "\"warnings\": 1"],
+        "matches": ["\"start\": \\{\\s*\"col\": 5,\\s*\"line\": 10,"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `check --json --no-tsc` on two refused index comments in two functions (declared `-> number`) reports one E0500, at the first (`main:5:5`, entity `main::first`); the second is reported (`main:10:5`, entity `main::second`) only once the first is deleted. E0500 prints as a warning and check exits 0."
+}

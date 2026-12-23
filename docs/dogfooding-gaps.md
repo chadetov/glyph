@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-676 entries, 473 are fixed, 14 are partly fixed, 19 are decided or resolved, and
-170 are open. G144, the D28 boundary cast that never reached the returns a
+676 entries, 475 are fixed, 14 are partly fixed, 19 are decided or resolved, and
+168 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -10717,6 +10717,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): `glyph query definition` and the editor's `textDocument/definition` answer `null` on `Button` in `import ui { Button, Props }` and in `pub component Button`, while hover answers `fn(Props) -> Component` at both and definition at `<Button` resolves to `ui::Button`.*
 
+  *Reproduced against 0.1.239 (the release build): `glyph query definition` and the editor's `textDocument/definition` answer `null` on `Button` in `import ui { Button, Props }` and in `pub component Button`, while hover answers `fn(Props) -> Component` at both and definition at `<Button` resolves to `ui::Button`.*
+
 - **G260. Hover on a namespace base segment depends on position.** `ui` in
   `ui.Button` (value or element) hovers `null`; `ui` in `ui.Props` hovers
   `Props`, because the type entry spans the whole path.
@@ -10765,6 +10767,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): `glyph query hover` and the editor's `textDocument/hover` on `ui` give `null` in `let _b = ui.Button` and in `<ui.Button`, and `"Props"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`.*
 
   *Reproduced against 0.1.233 (the release build): `glyph query hover` and the editor's `textDocument/hover` on `ui` give `null` in `let _b = ui.Button` and in `<ui.Button`, and `"Props"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`.*
+
+  *Reproduced against 0.1.239 (the release build): `glyph query hover` and the editor's `textDocument/hover` on `ui` give `null` in `let _b = ui.Button` and in `<ui.Button`, and `"Props"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`.*
 
 - **G261. A same-file definition is a zero-width range.** `glyph_definition`
   answers a declaration in the same file as a zero-width range at its start,
@@ -10820,6 +10824,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): `glyph query definition` and the editor's `textDocument/definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` give `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1).*
 
   *Reproduced against 0.1.233 (the release build): `glyph query definition` and the editor's `textDocument/definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` give `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1).*
+
+  *Reproduced against 0.1.239 (the release build): `glyph query definition` and the editor's `textDocument/definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` give `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1).*
 
 - **G262. [FIXED] The prelude `Component` takes type arguments without complaint.**
   `-> Component<string>` passes Glyph; since 0.1.126 lowers `Component` to
@@ -11018,6 +11024,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): `pub fn s() -> string { return <p>hi</p> }`, `component A() -> string` over the same JSX, and the generic forms `fn sg<T>`, `component G<T>` and the bounded `component B<T: Named>` returning JSX as `string` are `no diagnostics` under `--no-tsc` and TS2322 with `tsc`; with `component Txt(props: { children: string })`, the children probes `matchkid`, `elemstr`, `ifonly`, `ifmulti` and `forstr` are each `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
 
+  *Reproduced against 0.1.239 (the release build), with react 18.3.1: `pub fn s() -> string { return <p>hi</p> }`, `component A() -> string` over the same JSX, and the generic forms `fn sg<T>`, `component G<T>` and the bounded `component B<T: Named>` returning JSX as `string` are `no diagnostics` under `--no-tsc` and TS2322 with `tsc`; with `component Txt(props: { children: string })`, the children probes `matchkid`, `elemstr`, `ifonly`, `ifmulti` and `forstr` are each `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
+
 - **G266. [FIXED] A declared `children` type is never compared with what is written
   between the tags.** With `children?: string`, `<Kids title="t">{5}</Kids>`
   passes Glyph and `tsc` alike, because `createElement` children are
@@ -11116,6 +11124,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`.*
 
   *Reproduced against 0.1.233 (the release build): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`.*
+
+  *Reproduced against 0.1.239 (the release build): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`.*
 
 - **G268. [FIXED] Impact gives one pairing two verdicts, at an argument and at an
   attribute.** `take(5)` against `take(x: unknown)` is `UNDETERMINED` (the
@@ -11223,6 +11233,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): the bootstrap's `__glyph_eq` from a fresh `glyph build`, run through tsx on two distinct self-referencing objects, throws `RangeError: Maximum call stack size exceeded`; `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` (that program itself runs and prints `false`).*
 
   *Reproduced against 0.1.233 (the release build): the bootstrap's `__glyph_eq` from a fresh `glyph build`, run through tsx on two distinct self-referencing objects, throws `RangeError: Maximum call stack size exceeded`; `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` (that program itself runs and prints `false`).*
+
+  *Reproduced against 0.1.239 (the release build): the bootstrap's `__glyph_eq` from a fresh `glyph build`, run through tsx on node 22 on two distinct self-referencing objects, throws `RangeError: Maximum call stack size exceeded`; `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` (that program itself runs and prints `false`); `a == b` on two self-referencing Glyph records (`mut a.next = a` on a `Nullable<Node>` field) is `no diagnostics` under `--no-tsc` and `glyph run` throws the same `RangeError` inside `__glyph_eq`.*
 
 - **G273. [FIXED] A fresh object literal with a field the declaration does not name is
   accepted.** `let u: User = { name: "a", extra: 1 }` passes Glyph and is TS2353
@@ -12945,6 +12957,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.239 (the stored probe): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
+
 - **G329. A lex error inside a generic-call lookahead is replaced by an E0003
   on valid code.** `let x = f<a, "\q">(x)` reports ``unexpected token: Comma``
   at the `,`. The parser's lookahead for a generic call reaches the invalid
@@ -13389,6 +13403,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): refused, "comment inside the tag `<div>` has no canonical place; move it above the statement"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` reports it as E0500 (a warning, exit 0).*
 
+  *Reproduced against 0.1.239 (the release build): refused, "comment inside the tag `<div>` has no canonical place; move it above the statement"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` reports it as E0500 (a warning, exit 0).*
+
 - **G340. A comment between the fields of an object pattern is refused.**
   `{ a,` / `// why` / `b }` in a `match` arm has no one-per-line layout, so
   `glyph fmt` refuses it (E0500) since 0.1.137, where a record body or an
@@ -13430,6 +13446,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): `Rect({ a,` / `// why` / `b })` in a `match` arm is refused, "comment inside an object pattern has no canonical place; move it above the match arm"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` prints it as an E0500 warning.*
 
   *Reproduced against 0.1.233 (the release build): `Rect({ a,` / `// why` / `b })` in a `match` arm is refused, "comment inside an object pattern has no canonical place; move it above the match arm"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` prints it as an E0500 warning.*
+
+  *Reproduced against 0.1.239 (the release build): `Rect({ a,` / `// why` / `b })` in a `match` arm is refused, "comment inside an object pattern has no canonical place; move it above the match arm"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` prints it as an E0500 warning.*
 
 - **G341. Only the first refused comment in a file is reported.** A file with
   two comments `glyph fmt` cannot place, in two different functions, draws
@@ -13476,6 +13494,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): `check --json --no-tsc` on two refused index comments in two functions (declared `-> number`) reports one E0500, at the first (`main:5:5`, entity `main::first`); the second is reported (`main:10:5`, entity `main::second`) only once the first is deleted. E0500 prints as a warning and check exits 0.*
 
+  *Reproduced against 0.1.239 (the release build): `check --json --no-tsc` on two refused index comments in two functions (declared `-> number`) reports one E0500, at the first (`main:5:5`, entity `main::first`); the second is reported (`main:10:5`, entity `main::second`) only once the first is deleted. E0500 prints as a warning and check exits 0.*
+
 - **G342. The playground never shows E0500.** `glyph-wasm` does not run the
   formatter, so the refusal `glyph check`, MCP and the editor report is absent
   there, one more surface that disagrees with the rest (G295). Found by the
@@ -13518,6 +13538,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
   *Reproduced against 0.1.233 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
+
+  *Reproduced against 0.1.239 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
 - **G343. [HALF FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
   `let a = 1` then `fn() { return 1 }()` is printed with the second line as
@@ -13618,6 +13640,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` and the E0210 row of the error-code table still say `r.value` is refused.*
 
   *Reproduced against 0.1.235 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` and the E0210 row of the error-code table still say `r.value` is refused.*
+
+  *Reproduced against 0.1.239 (the stored probe): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused.*
 
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
@@ -14444,6 +14468,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) by fresh probes written from record 109's description: `s_alias_privgen` (`pub type Rows = Box<int>` over a private `Box`, read with `json.parse<Rows>`) is E0304 ("`Rows`'s body names `Box`, which `model` declares without `pub`"), while `s_rec_privgen` (`pub type R = { b: Box<int> }`) is `no diagnostics`, passes `tsc --strict` and runs `v0 Ok`, `v1 Err`.*
 
+  *Reproduced against 0.1.239 (the release build) by fresh probes written from record 109's description: `s_alias_privgen` (`pub type Rows = Box<int>` over a private `Box`, read with `json.parse<Rows>`) is E0304 ("`Rows`'s body names `Box`, which `model` declares without `pub`"), while `s_rec_privgen` (`pub type R = { b: Box<int> }`) is `no diagnostics`, passes `tsc --strict` and runs `v0 Ok`, `v1 Err`.*
+
 - **G366. [FIXED] A namespaced generic application is checked with a local
   generic of the same name.** `field_check_in` looked a generic up by its last
   path segment, so in a module with its own `Box`, `json.parse<w.Box<int>>`,
@@ -14638,6 +14664,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
   *Reproduced against 0.1.235 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
+
+  *Reproduced against 0.1.239 (the stored probe, from record 112's `q/a_nextline_let` and `q/a_bare`): `let o = h()` then `{ k: 2, }` on the next line, and `{ k: 2, }`, `"dead"` and `42` as statements, are `glyph check: 2 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
 - **G376. [FIXED] A lambda parameter annotated `unknown` is emitted without its
   type.** `let f = fn(w: unknown) -> string { return "x" }` emits `let f =
@@ -15188,6 +15216,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): `import users { get_user as fetch_user }` is ``[E0002] Error: parse: expected `}`, found As``, with only the generic E0002 help.*
 
+  *Reproduced against 0.1.239 (the release build): `import users { get_user as fetch_user }` is ``[E0002] Error: parse: expected `}`, found As``, with only the generic E0002 help.*
+
 - **G384. [FIXED] An `async` call whose result is dropped is silent.** `save(1)` as a statement inside an `async fn`, where `save` is `async`, and
   `ids.forEach(async fn(id: string) -> void { await save(id) })` both report no
   diagnostics. The first returns before the save finishes and loses its error;
@@ -15676,6 +15706,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with the 0.1.161 minimal probe: `mut wide.push("zzz")` through `let wide: Array<string> = xs` leaves `["a","zzz"]` in the `Array<Tier>`, and `mut rw["k"] = "zzz"` through a widened `Record` alias prints `{"k":"zzz"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push("zzz")` is E0240 whose help writes `mut wide.push("zzz")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })` (with `import std/array`).*
 
+  *Reproduced against 0.1.239 (the release build) with a fresh minimal probe: `mut wide.push("zzz")` through `let wide: Array<string> = xs` leaves `["a","zzz"]` in the `Array<Tier>`, and `mut rw["k"] = "zzz"` through a widened `Record` alias prints `{"k":"zzz"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push("zzz")` is E0240 whose help writes `mut wide.push("zzz")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })` (with `import std/array`).*
+
 - **G395. [FIXED] `int` is erased to `number` in the checker.** The lowerer maps
   `int` to `Primitive::Number`, so `Record<number, int>` passes where
   `Record<int, int>` is declared, and after `mut half[1.5] = 7` the
@@ -15768,6 +15800,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with the 0.1.203 minimal probe (`type NotA = string where value != "a"` in a named record field, `json.parse` on `{"s":"a"}`): the issue message `expected NotA (string where !__glyph_eq(value, \"a\"))`, verbatim.*
 
+  *Reproduced against 0.1.239 (the release build) with a fresh minimal probe (`type NotA = string where value != "a"` in a named record field, `json.parse` on `{"s":"a"}`): the issue message `expected NotA (string where !__glyph_eq(value, "a"))`, verbatim.*
+
 - **G397. An `Option` pattern against a scrutinee that is not an `Option`
   passes Glyph's checker.** `match i.code { Some("missing") => "m", Some(c)
   => c, None => "none" }` on the ambient `Issue.code` passes `check --no-tsc`
@@ -15812,6 +15846,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.209 stamp's probes g397 and g397b: `Some`/`None` arms on `i.code` for an `Issue` are no diagnostics and exit 0 under `--no-tsc`, full `check` TS18048 and TS2339 (and a TS2551 on `value`); on a plain `string`, a required and an optional `string` field, three E0218s and nothing else.*
 
   *Reproduced against 0.1.233 (the release build) with minimal probes from the entry's text: `Some`/`None` arms on `i.code` for an `Issue` are no diagnostics and exit 0 under `--no-tsc`, full `check` TS18048 and TS2339 (and a TS2551 on `value`); on a plain `string`, a required and an optional `string` field, three E0218s and nothing else.*
+
+  *Reproduced against 0.1.239 (the release build) with fresh minimal probes from the entry's text: `Some`/`None` arms on `i.code ?? "type"` for an `Issue` (the `??` added because a bare optional read is E0235 under D102 since 0.1.236) are no diagnostics and exit 0 under `--no-tsc`, full `check` TS2339 (`Property 'tag' does not exist on type ...`) and TS2551; on a plain `string` and a required `string` field the same arms draw only E0218, and on an optional `string` field only E0235, with nothing saying `Some` is not a pattern for a `string`.*
 
 - **G398. An inline record field reports `must be an object` for any inner
   issue.** With `type A3 = { t?: { a: int, b?: string, }, }`,
@@ -15858,6 +15894,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with a minimal probe from the entry's text: `check --no-tsc` reports no diagnostics, and `glyph run` prints ``[{"path":["t"],"message":"field `t` must be an object","code":"type"}]`` for both `{"t":{"a":"x"}}` and `{"t":{"a":1,"b":null}}`.*
 
+  *Reproduced against 0.1.239 (the release build) with a fresh minimal probe from the entry's text: `check` reports no diagnostics and passes `tsc --strict`, and `glyph run` prints ``[{"path":["t"],"message":"field `t` must be an object","code":"type"}]`` for both `{"t":{"a":"x"}}` and `{"t":{"a":1,"b":null}}`.*
+
 - **G399. A generic alias of `Option` or `Nullable` has no run-time check at a
   record field, `json.parse` or `is`.** With `type Maybe<T> = Option<T>` and a
   field `t?: Maybe<int>`, or `type MaybeN<T> = Nullable<T>` and a field
@@ -15903,6 +15941,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with minimal probes from the entry's text (g399 and g399b): `json.parse<R>` on a record with `t?: Maybe<int>` (`type Maybe<T> = Option<T>`) and on one with `t: MaybeN<int>` (`type MaybeN<T> = Nullable<T>`) is E0304 (``field `t` has type `Maybe<int>`, which has no runtime check``, and the same for `MaybeN<int>`) for both aliases.*
 
+  *Reproduced against 0.1.239 (the release build) with minimal probes from the entry's text (g399 and g399b): `json.parse<R>` on a record with `t?: Maybe<int>` (`type Maybe<T> = Option<T>`) and on one with `t: MaybeN<int>` (`type MaybeN<T> = Nullable<T>`) is E0304 (``field `t` has type `Maybe<int>`, which has no runtime check``, and the same for `MaybeN<int>`) for both aliases.*
+
 - **G400. The null hint drops a suggestion the consumer could spell.** With
   `side` declaring `pub type SRec = { a: int, }` and `pub type SMaybeRec =
   Option<SRec>`, a field `t?: s.SMaybeRec` under `import side as s` gets
@@ -15943,6 +15983,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
   *Reproduced against 0.1.235 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
+
+  *Reproduced against 0.1.239 (the stored probe): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
 - **G401. `record.keys`'s published signature says `Array<K>` for every key.**
   Since 0.1.153 the checker types `record.keys(r)` as `Array<K>` for a
@@ -15988,6 +16030,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
 
   *Reproduced against 0.1.235 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
+
+  *Reproduced against 0.1.239 (the stored probe): `glyph llms --json` still declares `std/record::keys` as `fn(Record<K, V>) -> Array<K>`.*
 
 - **G402. `record.set`'s value is not checked without `tsc`.** The checker
   types `record.set`'s third argument as `unknown`, so
@@ -16656,6 +16700,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
 
+  *Reproduced against 0.1.239 (the stored probe): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
+
 - **G419. `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
   A two-binding `for` over a value Glyph's checker does not type (an
   `extern_ts` value, an npm value with no materialized types) emits
@@ -16696,6 +16742,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.235 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.239 (the stored probe): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
 - **G420. Hover on a `for` binding inside a `match` arm answers the arm's
   type.** In `match v { is Array<unknown> => { for i, x in v { .. } } }`,
@@ -17189,6 +17237,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with a minimal probe g430 (the code inside `main`): in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the file unchanged.*
 
+  *Reproduced against 0.1.239 (the release build) with a minimal probe g430 (the code inside `main`): in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the file unchanged.*
+
 - **G431. [FIXED] A member Glyph's checker does not know on a `boolean` passes
   without `tsc`.** `let same = 1 == 2` then `same.to_string()` is `no
   diagnostics` under `check --no-tsc`; full `check` reports `[TS2339]
@@ -17496,6 +17546,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with minimal probes g436 and g436f: `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204.*
 
+  *Reproduced against 0.1.239 (the release build) with minimal probes g436 and g436f: `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204.*
+
 - **G441. [FIXED] An escape inside the `${}` of a `"..."` string moves the nodes
   after it.** In `"a${f(\"x\") + zz}"` the E0103 on `zz` underlines two bytes
   early: the expression is parsed from the string's value, where each `\"` is
@@ -17579,6 +17631,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with minimal probes g437, g437b and g437c: `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
 
+  *Reproduced against 0.1.239 (the release build) with minimal probes g437, g437b and g437c: `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
+
 - **G438. An `==` or `!=` whose operands can never be equal passes without
   `tsc`.** With `m: Mode` and `type Mode = "read" | "write"`, `m == "zzz"`
   is `no diagnostics` under `check --no-tsc`; full `check` reports `[TS2367]
@@ -17617,6 +17671,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.221 run's probe g438, `fn f(m: Mode) -> bool { return m == "zzz" }` with `type Mode = "read" | "write"`: `--no-tsc` reports no diagnostics; full `check` reports the TS2367 on `m == "zzz"`.*
 
   *Reproduced against 0.1.233 (the release build) with a minimal probe g438, `fn f(m: Mode) -> bool { return m == "zzz" }` with `type Mode = "read" | "write"`: `--no-tsc` reports no diagnostics; full `check` reports the TS2367 on `m == "zzz"`.*
+
+  *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probe g438, `fn f(m: Mode) -> bool { return m == "zzz" }` with `type Mode = "read" | "write"`: `--no-tsc` reports no diagnostics; full `check` reports the TS2367 on `m == "zzz"`.*
 
 - **G439. [FIXED] An array index read has no type, so nothing that uses it is checked.**
   `let ys = [1, 2]` then `let b: string = ys[0]` is `no diagnostics` under
@@ -17999,7 +18055,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.238 (the release build) with a minimal probe rebuilt from record 171's a07: it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`; the published 0.1.237 reports the same.*
 
-- **G450. An array of written string-literal arrays with different words has
+- **G450. [FIXED] An array of written string-literal arrays with different words has
   no element type.** `let xs = [["read"], ["write"]]` is typed
   `Array<Array<?>>`: the two inner literals are `Array<"read">` and
   `Array<"write">`, they do not join, and the widening that runs after the
@@ -18036,6 +18092,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.221 run's probes g450 and g450b: `let a: Array<Array<number>> = xs` over `[["read"], ["write"]]` draws nothing under `--no-tsc`, the same line over `[["read"], ["read"]]` is E0204, and full `check` reports TS2322 on the first.*
 
   *Reproduced against 0.1.233 (the release build) with minimal probes from the entry's text: `let a: Array<Array<number>> = xs` over `[["read"], ["write"]]` draws nothing under `--no-tsc`, the same line over `[["read"], ["read"]]` is E0204, and full `check` reports TS2322 on the first.*
+
+  *Fixed, measured against 0.1.239 (the release build): `let a: Array<Array<number>> = xs` over `[["read"], ["write"]]` is E0204 "expected `Array<Array<number>>`, found `Array<Array<string>>`" under `check --no-tsc`, and so is `[["read"], ["read"]]`. The published 0.1.235 through 0.1.238 give the same, so it closed in 0.1.234 or 0.1.235 with no commit naming it.*
 
 
 - **G451. The index binding of `for i, x in [...]` has no type.** With
@@ -18107,6 +18165,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with a minimal probe from the entry's text, `return """${g("q${g("x")}")}"""`: E0002 at 6:10 with ``expected valid expression inside `${...}` template interpolation, found expected matching `}` ...`` and the help "Add the expected token".*
 
+  *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probe g452, `return """${g("q${g("x")}")}"""`: E0002 at 6:10 with ``expected valid expression inside `${...}` template interpolation, found expected matching `}` ...`` and the help "Add the expected token".*
+
 - **G453. A `"""` string cannot hold a literal `${`.** A `"""` string
   decodes no escapes, so `\${y}` inside one is a backslash followed by the
   interpolation `${y}`, not a literal `${y}`, and there is no other
@@ -18139,6 +18199,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.221 run's probe g453: `"""x${f("a\tb")} \${y} ${x}"""` is E0103, ``unresolved name `y` `` at 7:30.*
 
   *Reproduced against 0.1.233 (the release build) with a minimal probe from the entry's text: `"""x${f("a\tb")} \${y} ${x}"""` is E0103, ``unresolved name `y` `` at 7:30.*
+
+  *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probe g453: `"""x${f("a\tb")} \${y} ${x}"""` is E0103, ``unresolved name `y` `` at 7:30.*
 
 - **G455. A recursive type is compared by name, against its own shape and every other.** `type F =
   Array<F>` against `type G = Array<G>`, `type F = Option<F>` against `type
@@ -18190,6 +18252,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.221 run's probes c3, c5, b7 and r: ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
 
   *Reproduced against 0.1.233 (the release build) with minimal probes from the entry's text: ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
+
+  *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probes c3, c5, b7 and r: ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
 
 - **G456. [FIXED] A record field typed by a second name for the enclosing type
   parameter passes where a string map is declared.** With `type One<T> = {
@@ -18258,7 +18322,7 @@ and is the owner's to confirm.
   0.1.170 refuses both with E0204, and full `check` on this build passes
   `tsc --strict`.
 
-- **G454. An object literal is not compared where a `Record<string, V>` is
+- **G454. [FIXED] An object literal is not compared where a `Record<string, V>` is
   declared.** `fn a(x: number) -> Record<string, Array<string>> { return {
   a: x, } }` passes Glyph's checker, and `tsc` refuses it (``TS2322: Type
   'number' is not assignable to type 'string[]'``). The same literal held in
@@ -18295,6 +18359,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.221 run's probes g454 and g454b: `check --no-tsc` exits 0 on the literal `{ a: x, }` returned where `Record<string, Array<string>>` is declared and on the same literal held in a record field declared `Record<string, Array<string>>`; full `check` reports TS2322 for each.*
 
   *Reproduced against 0.1.233 (the release build) with minimal probes from the entry's text: `check --no-tsc` exits 0 on the literal `{ a: x, }` returned where `Record<string, Array<string>>` is declared and on the same literal held in a record field declared `Record<string, Array<string>>`; full `check` reports TS2322 for each.*
+
+  *Fixed, measured against 0.1.239 (the release build): a returned object literal and one held in a record field where `Record<string, Array<string>>` is declared are each E0204 "every value in a `Record` keyed by `string` is of its value type (D30), and the value at `a` is not an `Array<string>`" under `check --no-tsc`. The published 0.1.235 through 0.1.238 give the same, so it closed in 0.1.234 or 0.1.235 with no commit naming it.*
 
 - **G460. [FIXED] An interface value passes where a primitive is declared.** `fn
   z(n: Named) -> string { return n }` with `interface Named { name: string
@@ -18460,6 +18526,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.235 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.239 (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
 - **G490. [FIXED] A value of an `extern_ts` type is refused where a string-literal
   union is declared.** With `type Mode = "read" | "write"` and `type Raw =
@@ -19074,6 +19142,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) by driving `glyph lsp` over stdio on a two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` but not the example call, and `textDocument/rename` leaves the example spelling `dbl`, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`; `global_occurrences_in` (`crates/glyph-lsp/src/analysis.rs`, reached from the server's references and rename in `crates/glyph-lsp/src/lib.rs`) still reads only the file's own resolution table.*
 
+  *Reproduced against 0.1.239 (the release build) by driving `glyph lsp` over stdio on the 0.1.233 run's two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` but not the example call, and `textDocument/rename` leaves the example spelling `dbl`, as the published 0.1.238 does, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`; `global_occurrences_in` (`crates/glyph-lsp/src/analysis.rs`, reached from the server's references and rename in `crates/glyph-lsp/src/lib.rs`) still reads only the file's own resolution table.*
+
 - **G547. A field access or a `match` inside a test is in no relation.** A
   member read inside an `@example` or a `@doc` `glyph @run` fence is not in
   `FIELD_ACCESS`, and a `match` there is not in `MATCH_SITES`, because both
@@ -19103,6 +19173,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) with the 0.1.209 probe: `glyph query dependencies --entity lib::mk`, whose `@example mk("a").name == "a"` reads a record field, exits 0, lists no `FIELD_ACCESS` edge for it and names the class under `not_indexed`, output byte-identical to the 0.1.221 run.*
 
   *Reproduced against 0.1.233 (the release build) with a minimal probe from the entry's text: `glyph query dependencies --entity lib::mk`, whose `@example mk("a").name == "a"` reads a record field, exits 0, lists no `FIELD_ACCESS` edge for it and names the class under `not_indexed`.*
+
+  *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probe: `glyph query dependencies --entity lib::mk`, whose `@example mk("a").name == "a"` reads a record field, exits 0, lists no `FIELD_ACCESS` edge for it and names the class under `not_indexed`, output byte-identical to the published 0.1.238.*
 
 - **G548. [FIXED] Two exact-or-absent cases went stale, and the gate was not
   in CI.** "assignability: no rule is not compatible" expected `number` against
@@ -19823,6 +19895,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.233 (the dev build): record 259's probes `j_d5`
   and `j_d5m` exit 0 under `check --no-tsc` and under full `check`.*
 
+  *Reproduced against 0.1.239 (the release build): record 259's probes `j_d5` and `j_d5m` exit 0 under `check --no-tsc` and under full `check`, as on the published 0.1.238; seed 236 program 3094 is accepted by `check --no-tsc` with hover `Array<?>` and refused by `tsc` with TS2322, via `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
+
 - **G747. `nullable.none()` given to a `Nullable<T>` slot leaves `T`
   undecided.** `tsc` infers nothing from `null` and binds from the other
   arguments. With `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode`,
@@ -20049,6 +20123,8 @@ and is the owner's to confirm.
   1 under `check --no-tsc` with E0204 on the `0.5` write; the two array forms
   exit 0.*
 
+  *Reproduced against 0.1.239 (the release build): the three call forms (`h(match c { true => 1 + 2, false => a, })`, `pair(a, 1 + 2)`, `pairu(a, 1 + 2)`) exit 1 under `check --no-tsc` with E0204 on the later `0.5` write; the two array forms exit 0; the published 0.1.238 gives the same exit codes.*
+
 - **G763. A function value inside `Some(...)` where `Option<fn(...)>` is
   declared is not compared.** `let h: Option<fn(number) -> number> =
   Some(width)` with `width(n: string)` passes `check --no-tsc`, and full
@@ -20058,6 +20134,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.233 (the published package, probe `opt`):
   `check --no-tsc` exits 0; full `check` reports TS2322.*
 
+  *Reproduced against 0.1.239 (the release build, probe `opt`): `check --no-tsc` exits 0; full `check` reports TS2322 ("Type 'Option<(n: string) => number>' is not assignable to type 'Option<(a0: number) => number>'"); the published 0.1.238 also exits 0 under `check --no-tsc`.*
+
 - **G764. A named function passed to a built-in `Array` method's callback slot
   is compared by kind only.** `xs.map(width)` with `width(n: number, m:
   string)` passes `check --no-tsc`, and full `check` reports TS2345, where
@@ -20066,6 +20144,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the published package, probe `cb`):
   `check --no-tsc` exits 0; full `check` reports TS2345.*
+
+  *Reproduced against 0.1.239 (the release build): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` (as on the published 0.1.238) and full `check` reports TS2345, where `array.map(xs, width)` is E0211.*
 
 - **G765. Signature search does not compare a built-in method with a callback,
   overloads or an untyped position.** `map`, `filter`, `every`, `split` and
@@ -20146,6 +20226,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 and 0.1.234.*
 
+  *Reproduced against 0.1.239 (the release build): under `import std/timers { Timer }`, `glyph query assignable --from Timer --to string` exits 2 with "resolves in module `main` to a , imported from `std/timers`, not to a type", the same as the published 0.1.238, while `check --no-tsc` accepts `Timer` as a parameter and return type.*
+
 - **G772. One stdlib type gets two spellings in one E0204 message set.** The
   message prints `Timer` for a written `timers.Timer` parameter and
   `timers.Timer` for a value from `timers.after`. Polish. Filed by record
@@ -20161,6 +20243,8 @@ and is the owner's to confirm.
   read `UNDETERMINED` with no slot. Filed by record 264.
 
   *Reproduced against 0.1.233 and 0.1.234 (probe `hal`).*
+
+  *Reproduced against 0.1.239 (the release build, probe `hal` plus a `Nullable<Handler>` line): `let h: Handler = width`, `Nullable<fn(number) -> number>`, `Nullable<Handler>` and `take(width)` exit 0 under `check --no-tsc` (as on the published 0.1.238), and full `check` reports three TS2322 and one TS2345.*
 
 - **G774. [FIXED] `is int` and `is` on a second name are E0300.** On
   0.1.234, `match raw { is int => true, else => false, }` is E0300 "TS
@@ -20866,6 +20950,8 @@ and is the owner's to confirm.
   was, and `glyph fmt` refuses it with E0013.*
 
   *Reproduced against 0.1.235 (the release build): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was ("removed 0 unused import(s) across 0 file(s)", exit 0), and `glyph fmt` refuses it with E0013.*
+
+  *Reproduced against 0.1.239 (the stored probe): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was ("removed 0 unused import(s) across 0 file(s)", exit 0, and the file is still E0013), and `glyph fmt` refuses it with E0013.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is
@@ -21034,6 +21120,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the release build): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`). `glyph run` of a program printing `r.headers[url]` after a `fetch.get` prints `undefined`.*
 
+  *Reproduced against 0.1.239 (the stored probe): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`).*
+
 - **G719. A spread `Fetch` literal widens `redirect` to `string`, refused by
   `tsc` only.** `let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual" }`
   passed to `fetch.send(f)` (or the same with `http`) passes Glyph's checker,
@@ -21056,6 +21144,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
 
   *Reproduced against 0.1.235 (the release build): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
+
+  *Reproduced against 0.1.239 (the stored probe): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
 
 - **G720. An E0211 against React's `SetStateAction<S>` shows the found type
   widened to `string`.** With `let [x, set_x] = useState<Mode>("a")` and
@@ -21262,6 +21352,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both; `tsc` 6.0.3 accepts the first and third and refuses the second. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<"a">`/`Nullable<"c">`, `tsc` accepts), seed 1 programs 8804, 8859, 9034 and 29682 (the `Nullable<T>` slot, refused with E0211/E0204, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 "`string[]` is not assignable to `"c"[]`", hover `Array<"c">`) reproduce them with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
+  *Reproduced against 0.1.239 (the stored probe): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<"a">`/`Nullable<"c">`, `tsc` accepts), seed 1 programs 8804, 8859, 9034 and 29682 (the `Nullable<T>` slot, refused with E0211/E0204, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 "`string[]` is not assignable to `"c"[]`", hover `Array<"c">`) reproduce them with `python3 scripts/fuzz_inference.py --seed N --only M`.*
+
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
   (`glyph-cli/tests/integration.rs`) runs `glyph run` on a program whose
@@ -21287,6 +21379,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
 
   *Reproduced against 0.1.233 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
+
+  *Reproduced against 0.1.239 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
 
 - **G660. [FIXED] A generic call's declared type does not reach a lambda's
   returned literal.** With `fn ap<T>(f: fn() -> T) -> T` and `type Mode =
@@ -21731,6 +21825,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
+  *Reproduced against 0.1.239 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)
   -> void, p1: fn() -> T, p2: T) -> T`, `g(fn(x) { }, fn() { jn(M, "c") }, O)`
@@ -21840,6 +21936,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the release build): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Shape>`/`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
+  *Reproduced against 0.1.239 (the stored probe): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Shape>`/`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
 - **G740. E0211 prints an object literal's binding as `` `record` ``.** With
   `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` is
   E0211 "argument type mismatch: expected `record`, found `Rec`": the
@@ -21857,6 +21955,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 programs 16782 and 45324 (`g({ name: "x", n: 2, }, U, U)`: "expected `record`, found `unknown`") reproduce it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note).*
 
   *Reproduced against 0.1.235 (the release build): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 program 16782 (the same call, `tsc` accepts) reproduces it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note). Seed 1 program 45324 (`g({ name: "x", n: 2, }, U, U)`) is now accepted by Glyph and `tsc` alike, on 0.1.234 as on 0.1.235.*
+
+  *Reproduced against 0.1.239 (the stored probe): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 program 16782 (the same call, `tsc` accepts) reproduces it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note).*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,
@@ -21950,6 +22050,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): `glyph query hover` on `p` in `let p = opt(u, loose())`, with `type Loose = extern_ts("any")`, `fn opt<T>(a: T, b: Option<T>) -> T` and `u: unknown`, prints `null`, as the published 0.1.232 does; `check --no-tsc` exits 0.*
 
+  *Reproduced against 0.1.239 (the release build): `glyph query hover` on `p` (line 14, character 6) in `let p = opt(u, loose())`, with `type Loose = extern_ts("any")`, `fn opt<T>(a: T, b: Option<T>) -> T` and `u: unknown`, prints `null`, as the published 0.1.238 does; `check --no-tsc` exits 0.*
+
 - **G678. [FIXED] A comparison's result and `!`'s are untyped.** `let same = 1 ==
   2` leaves `same` with no type, so `same.to_string()` passes `check
   --no-tsc` (G431's reproduction), and so does `let n: number = a == b`;
@@ -22000,6 +22102,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
 
   *Reproduced against 0.1.235 (the release build): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
+
+  *Reproduced against 0.1.239 (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
 
 - **G681. A `-> never` lambda bound by an unannotated `let` ends a path for
   Glyph's checker and not for `tsc`.** In `fn f() -> number { let die = fn()
@@ -22500,6 +22604,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build) with a fresh probe from the entry's text, passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"), both outputs byte-identical to the published 0.1.232; a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probe, passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"), both outputs byte-identical to the published 0.1.238 except the stdlib function count (152 to 155); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
+
 - **G706. A `where` type is undecided against every type, so signature search
   fills a query that names one with unrelated candidates.** With `type Pos =
   number where value > 0`, `glyph query signatures --type 'fn(Pos) -> number'`
@@ -22523,6 +22629,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): on a fresh probe declaring `Pos`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`) and 17 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them, output byte-identical to the published 0.1.232 on the same probe.*
 
+  *Reproduced against 0.1.239 (the release build): on a fresh probe declaring `Pos`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 16 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them; the published 0.1.238 gives the same split, differing only in the count of stdlib functions searched (152 against 155).*
+
 - **G707. A generic candidate's signature prints without its type-parameter
   list.** Signature search prints `ident<T>(x: T) -> T` as `fn(T) -> T` in
   both `signature` and `read_as`, and `only_mode<T: Mode>` the same way, so
@@ -22543,6 +22651,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`, byte-identical to the published 0.1.225; `glyph query hover` and the editor's `textDocument/hover` on `ident` (declaration, a value read, a call) print `fn(T) -> T`, so hover still has no type-parameter list either.*
 
   *Reproduced against 0.1.233 (the release build): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`, byte-identical to the published 0.1.232; `glyph query hover` and the editor's `textDocument/hover` on `ident` (declaration, a value read, a call) print `fn(T) -> T`, so hover still has no type-parameter list either.*
+
+  *Reproduced against 0.1.239 (the release build): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`, the same as the published 0.1.238; `glyph query hover` on `ident` (declaration and a call) prints `fn(T) -> T`, so hover still has no type-parameter list either; the editor's `textDocument/hover` was not run.*
 
 - **G613. [FIXED] `glyph run` prints stack frames in the temp cache.** A throw
   in `boom` printed `at boom (/private/var/folders/.../glyph-run-cache/<hash>/main.ts:6:44)`
@@ -23115,6 +23225,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.227 (the release build): `b: Box<Hole>` and `b: BA` with `type BA = Box<Hole>` each give E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1).*
 
   *Reproduced against 0.1.233 (the release build): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, each gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1), the same as the published 0.1.227; written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h` on 0.1.227, 0.1.232 and 0.1.233 alike.*
+
+  *Reproduced against 0.1.239 (the release build): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, `json.parse<Doc>` gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1), the same as the published 0.1.238; written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h` on both.*
 
 - **G717. [RESOLVED - premise wrong] Hover answers nothing on a namespaced type in a component parameter.** With `import ui` and `pub component App(p: ui.Props)`, `glyph query hover` and the editor's `textDocument/hover` answer `null` on every character of `ui.Props`, the `Props` segment included, while in `fn take(p: ui.Props)` the same positions answer `Props` (G260 covers the `ui` segment alone). Found while re-checking G260 at 0.1.209. Polish.
 

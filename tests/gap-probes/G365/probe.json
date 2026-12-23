@@ -1,0 +1,50 @@
+{
+  "gap": "G365",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304]",
+          "`Rows`'s body names `Box`, which `model` declares without `pub`"
+        ]
+      },
+      "cwd": "alias"
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "no diagnostics",
+          "tsc --strict passed"
+        ]
+      },
+      "cwd": "rec"
+    },
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "v0 Ok",
+          "v1 Err"
+        ]
+      },
+      "cwd": "rec"
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `json.parse<Rows>` with `pub type Rows = Box<int>` over a private `Box` is E0304 (\"`Rows`'s body names `Box`, which `model` declares without `pub`\"), while `pub type R = { b: Box<int> }` is `no diagnostics`, passes `tsc --strict` and runs `v0 Ok`, `v1 Err`."
+}

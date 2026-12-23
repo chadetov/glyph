@@ -1,0 +1,8 @@
+module main
+
+import ui { default as f }
+
+pub fn go() -> number {
+  f(1)
+  return 0
+}

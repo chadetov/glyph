@@ -1,0 +1,37 @@
+{
+  "gap": "G763",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: 1 module(s) checked, 1 warning(s)."
+        ],
+        "absent": [
+          "E0204",
+          "E0211"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type 'Option<(n: string) => number>' is not assignable to type 'Option<(a0: number) => number>'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let h: Option<fn(number) -> number> = Some(width)` with `width(n: string)` exits 0 under `check --no-tsc`; full `check` exits 1 with TS2322."
+}

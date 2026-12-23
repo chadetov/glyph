@@ -1,0 +1,14 @@
+module main
+
+fn width(n: string) -> number {
+  return 1
+}
+
+fn apply(f: fn(number) -> number) -> number {
+  return f(1)
+}
+
+pub fn probe() -> number {
+  let h: Option<fn(number) -> number> = Some(width)
+  return 1
+}

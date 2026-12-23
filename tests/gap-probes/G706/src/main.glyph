@@ -1,0 +1,7 @@
+module main
+
+import lib { pos, ident }
+
+pub fn main(args: Array<string>) -> number {
+  return ident(1)
+}

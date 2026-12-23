@@ -1,0 +1,31 @@
+module main
+
+type Mode = "a" | "b"
+type Other = "x" | "y"
+
+fn one() -> int {
+  return 1
+}
+
+fn id<T>(x: T) -> T {
+  return x
+}
+
+fn mode() -> Mode {
+  return "a"
+}
+
+fn other() -> Other {
+  return "x"
+}
+
+const I: int = one()
+const M: Mode = mode()
+const O: Other = other()
+
+pub fn f(c: bool) -> number {
+  let q = [{ n: I, s: "a", }, { n: I, s: "b", t: 2, }]
+  mut q.push({ n: 0.5, s: "c", })
+  let t = q[0].t
+  return 1
+}

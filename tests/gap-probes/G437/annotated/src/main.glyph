@@ -1,0 +1,8 @@
+module main
+
+type Opt = { name: string, nick?: string, }
+
+fn main(argv: Array<string>) -> number {
+  let o: Opt = { nick: "n", }
+  return 0
+}

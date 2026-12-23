@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-662 entries, 461 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-171 are open. G144, the D28 boundary cast that never reached the returns a
+670 entries, 466 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+173 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -3769,6 +3769,9 @@ and stopped on the same sentence: Glyph has no bytes.
   import occurs in practice. The lint's own justification is greppability ("no
   dead imports"), and an import an `@example` needs is not dead.
   *Reproduced against 0.1.72.*
+
+  The type positions this fix did not reach (a lambda's signature and a `let`
+  annotation inside an example) are G801, fixed in 0.1.238.
 
 **Checked and rejected, so it does not become an entry.** A round reported that
 `int / int` yields a fraction: a function declared `-> int` returning
@@ -20438,7 +20441,7 @@ and is the owner's to confirm.
   and refuse only when they differ. A same-shape declaration of another
   module is still refused (D49). The repro builds, and `run` prints `1`.
 
-- **G797. `glyph lsp` never exits at EOF after `initialized` unless the client
+- **G797. [FIXED] `glyph lsp` never exits at EOF after `initialized` unless the client
   answers `client/registerCapability`.** `initialized` awaits the reply, and
   `serve` does not return while it is pending. 0.1.236 and 0.1.237 both
   hang. A real editor answers the request, so this affects minimal clients,
@@ -20449,7 +20452,15 @@ and is the owner's to confirm.
   package): after `initialize` is answered, `initialized` then a closed stdin
   leaves the process running 10 s later.*
 
-- **G798. A lambda as a `??` default emits invalid TypeScript.** `f ?? fn(x)
+  Fixed in 0.1.238. `initialized` sends `client/registerCapability` only when
+  the client's `initialize` offered dynamic registration for
+  `workspace/didChangeWatchedFiles`, as the specification requires, and sends
+  it from its own task, so a pending reply no longer holds the connection open.
+  With no capabilities, and with an offered registration left unanswered, EOF
+  after `initialized` exits 1 within 2 s. A client that supports dynamic
+  registration without advertising it gets no file watching.
+
+- **G798. [FIXED] A lambda as a `??` default emits invalid TypeScript.** `f ?? fn(x)
   { return x }` lowers to `(f ?? (x) => {...})`, which is TS1005 and TS1128.
   0.1.236 does the same. Filed by record 280.
 
@@ -20457,6 +20468,10 @@ and is the owner's to confirm.
   package): `g ?? fn(x: int) -> int { return x }` with `g: Nullable<fn(int)
   -> int>` passes `check --no-tsc`, and full `check` reports TS1005, TS1128
   and TS1134.*
+
+  Fixed in 0.1.238. A lambda operand of a binary operator is emitted inside its
+  own parentheses, `(f ?? ((x) => {...}))`. Every other operand is emitted as
+  before. The typed, untyped and chained forms pass full `check` and run.
 
 - **G799. E0111 does not fire in a generic bound.** `<K: string | number>` and
   `<K: Foo | Bar>` pass the collector. `tsc` reads the first as a primitive
@@ -20466,6 +20481,113 @@ and is the owner's to confirm.
   *Reproduced against 0.1.237 (the dev build): `fn f<K: string | number>(r:
   Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K,
   int>)` passes `--no-tsc` and is TS2304 under full `check`, as on 0.1.236.*
+
+- **G800. [FIXED] `glyph run` on a module in a subdirectory fails in Node.**
+  `glyph run src/app/probe.glyph`, for a module `app/probe` with a `main`,
+  builds and then fails in Node with `Cannot find module './probe.ts'`. The run
+  entrypoint imports `./{stem}.ts`, while the module is emitted at
+  `app/probe.ts`. A module at the root of the source tree runs. Found by round
+  5 of the ledger application.
+
+  *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
+  package): the build succeeds and Node prints `Cannot find module
+  './probe.ts'`.*
+
+  Fixed in 0.1.238. The entrypoint imports the module's emitted path, the one
+  `run_file` already checks against the build report. A module at depth 1 or 2
+  prints and exits 0, a throw maps its frame to the module's own `.glyph`
+  file, and a nested module that shares a root module's stem runs its own
+  `main`, cold and from the run cache.
+
+- **G801. [FIXED] An import an `@example` names only as a type is reported
+  unused.** E0106 calls an import unused when an `@example` names it only as a
+  type: a lambda parameter's or return type (`fn(b: Box) -> int`), a `let`
+  annotation inside an example block, or a pattern head in an example's
+  `match`. Removing the import breaks the example with E0103. G106 fixed the
+  value and type-argument positions. Found by round 4 of the ledger
+  application (`store/pg/rows`).
+
+  *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
+  package): `import other { Box }` used only in `@example size(fn(b: Box) ->
+  int { return b.v }) == 1` exits 0 with E0106 "unused import `Box`" in both
+  modes. A pattern head was already counted on 0.1.237.*
+
+  Fixed in 0.1.238. The example walk reads a lambda's parameter and return
+  types and a block `let`'s annotation, and a type's walk reaches the parts of
+  a function or record type. The lint only ever adds names, and a truly unused
+  import beside them is still E0106.
+
+- **G802. [FIXED] `async fn` as an interface member says nothing about the
+  spelling that works.** `interface S { async fn f() -> int }` is E0002
+  "expected `:` after interface member name, found Fn". The property form `f:
+  async fn() -> int` (D34 with D40) already type-checks, awaits and emits.
+  Found by round 4 of the ledger application.
+
+  *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
+  package): E0002 with that message in both modes.*
+
+  Fixed in 0.1.238 with a message and no new syntax. The parser reports E0002
+  with the property written back from the member's own name, parameters and
+  return type, `f: async fn() -> int`, in the message and the help, so a
+  generic interface keeps its type parameters. `check --agent` carries the same
+  help. Its `alternatives` stay null, because a parse error carries none; the
+  release roadmap records it.
+
+- **G803. [HALF FIXED] An `@example` cannot `await`.** An `@example` on an
+  async function cannot await it. The generated example wrapper is a sync
+  `fn`, so `@example (await twice(2)) == 4` is E0222 at a line of the
+  generated copy, not at the annotation. Without the `await` it is E0238, which
+  is correct. D23 says nothing on it. Found by R5-D.
+
+  *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
+  package): E0222 at `main:9:17`, a line that is not in the user's file.*
+
+  The `await` half is fixed in 0.1.238. A test whose expression awaits outside
+  any lambda gets an `async` wrapper, an `@example` and a `@doc` `@run` block
+  alike, and the harness awaits each wrapper in order. Pass, fail and throw
+  report as a sync test does. Still open: a diagnostic inside an example points
+  at the generated copy, for every example and not only async ones. Without
+  the `await`, E0238 is at `main:9:17` and its help names
+  `__glyph_example_0`.
+
+  *Reproduced against 0.1.238 (the dev build): `@example twice(2) == 4` on
+  `pub async fn twice` is E0238 at `main:9:17`, and `@example twice(nope) ==
+  4` is E0103 at `main:9:23`, as on 0.1.237.*
+
+- **G804. `Option` has no `map` or `unwrap_or`.** `o.map(f)` is E0210 and
+  `std/option` exports neither. Each use is a hand-written `match`. Seen twice,
+  in R4-D and R5-B.
+
+  *Reproduced against 0.1.237 (the published package): `o.map(fn(n: int) ->
+  int { return n + 1 })` is E0210 "type `Option<int>` has no field `map`", and
+  `option.unwrap_or` is E0105 (exports: None, Option, Some, from_optional).*
+
+- **G805. `?` directly after a `match` with block arms.** A `match` with block
+  arms followed directly by `?` (`let v = match … { … }?`) is E0300: the IIFE
+  lowering cannot carry a block arm. This is the open half of G25.
+
+  *Reproduced against 0.1.237 (the published package): E0300 "TS emission for
+  a block body in an arm of a match nested inside a larger expression is not
+  implemented yet" in both modes.*
+
+- **G806. A line that starts with `(` or `[` continues the line before it.**
+  `let d = a - b` then, on the next line, `(d + 1) * 2` as a block's last
+  expression parses as `let d = a - b(d + 1) * 2`, so it is E0103 "unresolved
+  name `d`" at the `d` inside the brackets, in a match arm and in a function
+  body. `let d = a` then `[d, 1]` parses as an index and is E0002 "expected
+  `]`, found Comma". The message misleads. Found by R5-D.
+
+  *Reproduced against 0.1.237 (the published package): the match-arm form is
+  E0103 and E0223, the function-body form E0103 and E0266, and the `[` form
+  E0002, in both modes.*
+
+- **G807. A bare expression statement is silent.** A function name alone as a
+  statement (`g`, where `g` is a function) passes both modes with no
+  diagnostic. A lint candidate, found while checking G806: it is the guard that
+  would make a line D104 reinterprets visible.
+
+  *Reproduced against 0.1.237 (the published package): exit 0 with no
+  diagnostic in both modes.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

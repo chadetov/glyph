@@ -1,0 +1,302 @@
+---
+title: Why r?.as_of ?? fallback == "x" printed a date · Glyph
+description: TypeScript accepts a ?? whose default has another type, and ?? binds looser than ==. Why Glyph now types both sides of ??, and what that refused.
+layout: article
+nav: diary
+date: 2026-12-23
+covers: 0.1.236, 0.1.237
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.237/ | file | The 0.1.237 release notes | The two new `??` refusals, the migration steps and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why <code>r?.as_of ?? fallback == "x"</code> printed a date</h1>
+
+      <p class="short-answer">
+        A ledger application written in Glyph had a line that was meant to answer yes or no. It
+        printed <code>2024-06-30</code>, and <code>tsc --strict</code> passed. The cause is two
+        TypeScript rules working together: <code>??</code> binds looser than <code>==</code>, and
+        the default of a <code>??</code> may have any type. Since 0.1.237 Glyph holds a
+        <code>??</code> default to the type of its left side. This post covers the bug, the two
+        fixes we turned down, the read that had to be typed first, and what the change refused.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">The line</h2>
+        <p>
+          <code>Rate</code> has an optional timestamp. The function wants to know whether the
+          timestamp, or the fallback when there is none, equals <code>"x"</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rate.glyph</span>
+<pre data-check="expect-error E0204">module main
+
+import std/io
+
+pub type Rate = { as_of?: string, }
+
+fn report(r: Nullable&lt;Rate&gt;, fallback: string) -&gt; void {
+  let is_x = r?.as_of ?? fallback == "x"
+  io.println("${is_x}")
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  report({ as_of: "2024-06-30", }, "y")
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.236, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.236, glyph run (exit 0)</span>
+<pre>2024-06-30</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>==</code> binds tighter than <code>??</code>, in Glyph as in TypeScript. So the
+          line means <code>r?.as_of ?? (fallback == "x")</code>. The default is a
+          <code>bool</code>, and when a timestamp is present the whole expression is that
+          timestamp. 0.1.236 emitted the TypeScript the parse describes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.ts, emitted by 0.1.236</span>
+<pre>let is_x = (r?.as_of ?? (fallback === "x"));</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> gives <code>is_x</code> the type <code>string | boolean</code> and
+          accepts the line. Nothing about a mixed result is an error in TypeScript, and the
+          template string turns either kind into text. The bug was found by reading the output.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What changes</th><th>Why we did not take it</th></tr></thead>
+            <tbody>
+              <tr><td>Make <code>??</code> bind tighter than <code>==</code></td><td>The line above means what its author meant</td><td>The same text would mean one thing in Glyph and another in TypeScript, and the emitted code would need brackets the source does not show</td></tr>
+              <tr><td>Leave it to <code>tsc</code></td><td>Nothing</td><td><code>tsc</code> accepts the line, so nothing catches it</td></tr>
+              <tr><td>Type both sides of <code>??</code></td><td>The default must have the left side's type</td><td>Taken. It refuses code <code>tsc</code> accepts</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Changing the precedence fixes this line and breaks the next reader. Someone who knows
+          TypeScript reads <code>a ?? b == c</code> the TypeScript way, and Glyph is written to
+          be read by people and tools that know TypeScript. The rule we chose keeps the parse and
+          refuses the mismatch it produces. That rule is D103 in the spec.
+        </p>
+
+        <h2 class="block-label">First, a type for the left side</h2>
+        <p>
+          The left side here is <code>r?.as_of</code>, a read of a field declared
+          <code>as_of?: string</code>. To hold a default to "the type of the left side", the
+          checker has to know what that type is. Up to 0.1.235 it typed a read of an optional
+          field as the field's type, <code>string</code>, though the value may be
+          <code>undefined</code>. Glyph has no type for <code>undefined</code>, so the read could
+          go anywhere a <code>string</code> goes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">greet.glyph</span>
+<pre data-check="expect-error E0235">module main
+
+import std/io
+
+pub type User = { first: string, middle?: string, }
+
+fn greet(u: User) -&gt; string {
+  return "Hello, ${u.first} ${u.middle}"
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(greet({ first: "Ada", }))
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.235, glyph run (exit 0)</span>
+<pre>Hello, Ada undefined</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.236, glyph check --no-tsc (exit 1)</span>
+<pre>[E0235] Error: typecheck: `u.middle` may be absent (`middle` is declared `middle?: string`), and it is turned into text in a `${}`. A read that may be absent stands only at the left of `??`, as an operand of `==` or `!=`, as the receiver of `?.`, as the whole call of a `mut` statement, or as the argument of `option.from_optional`
+   ╭─[ main:8:31 ]
+   │
+ 8 │   return "Hello, ${u.first} ${u.middle}"
+   │                               ────┬───  
+   │                                   ╰───── `u.middle` may be absent (`middle` is declared `middle?: string`), and it is turned into text in a `${}`. A read that may be absent stands only at the left of `??`, as an operand of `==` or `!=`, as the receiver of `?.`, as the whole call of a `mut` statement, or as the argument of `option.from_optional`
+   │ 
+   │ Help: Give the absent case a value with `u.middle ?? default`, compare it with `u.middle == value`, or turn it into an `Option` with `option.from_optional(u.middle)` and `match` on that.
+   │ 
+   │ Note: A field declared `f?:` holds its type or JavaScript's `undefined`, and Glyph has no type for `undefined` (D102). `tsc` reads the value as `T | undefined` and accepts several of these positions; at run time an interpolation prints `undefined`, and a record built from the value fails its own check (D45).
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0235 (or run `glyph --explain E0235`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Since 0.1.236 (D102) a read that may be absent stands in a few places only: at the left
+          of <code>??</code>, as an operand of <code>==</code> or <code>!=</code>, as the receiver
+          of <code>?.</code>, as the whole call of a <code>mut</code> statement, and as the
+          argument of <code>option.from_optional</code>. Anywhere else it is E0235. With that in
+          place, the left of a <code>??</code> has a known type when present, and the default can
+          be checked against it.
+        </p>
+
+        <h2 class="block-label">What 0.1.237 checks</h2>
+        <p>
+          The default must fit the left side. On <code>rate.glyph</code> the error sits on the
+          default, and the help writes the brackets:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.237, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `bool`
+   ╭─[ main:8:26 ]
+   │
+ 8 │   let is_x = r?.as_of ?? fallback == "x"
+   │                          ───────┬───────  
+   │                                 ╰───────── type mismatch: expected `string`, found `bool`
+   │ 
+   │ Help: `??` binds looser than `==`; write `(r?.as_of ?? fallback) == "x"`.
+   │ 
+   │ Note: a `??` default stands in for `r?.as_of`, which is a `string` when present, so the default is held to `string` (D103)
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          With the brackets the line compiles on every version, and prints <code>false</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fixed.glyph</span>
+<pre>module main
+
+import std/io
+
+pub type Rate = { as_of?: string, }
+
+fn report(r: Nullable&lt;Rate&gt;, fallback: string) -&gt; void {
+  let is_x = (r?.as_of ?? fallback) == "x"
+  io.println("${is_x}")
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  report({ as_of: "2024-06-30", }, "y")
+  return 0
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The same rule has a second half. A <code>??</code> whose left side can never be null or
+          undefined has a default that never runs. It tells the reader a value can be missing
+          when it cannot, and the next function copies that belief. An index read is one such
+          value: in Glyph it throws when the index is out of range, so it is never
+          <code>undefined</code>.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">total.glyph</span>
+<pre data-check="expect-error E0268">module main
+
+pub fn total(prices: Array&lt;number&gt;, i: int) -&gt; number {
+  return prices[i] ?? 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.236, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.237, glyph check --no-tsc (exit 1)</span>
+<pre>[E0268] Error: typecheck: the left side is a `number` and is never null or undefined, so `?? 0` never applies
+   ╭─[ main:4:10 ]
+   │
+ 4 │   return prices[i] ?? 0
+   │          ───────┬──────  
+   │                 ╰──────── the left side is a `number` and is never null or undefined, so `?? 0` never applies
+   │ 
+   │ Help: Remove ` ?? 0`: the value is `prices[i]` either way (`glyph fix` removes it).
+   │ 
+   │ Note: `??` gives its default only when the left side is null or undefined (D103). A value whose type is not a `Nullable`, not a read that may be absent and not `unknown` is never either: an index read throws when it is out of range (D77), and a map read with a key of its literal set is a value (G372). `tsc` accepts the dead default.
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0268 (or run `glyph --explain E0268`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph fix</code> deletes the dead default. A value whose type Glyph does not
+          decide, such as <code>unknown</code>, a type parameter or an untyped npm export, is not
+          judged by either half.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          0.1.237 is marked Breaking, under <code>check --no-tsc</code> and under full
+          <code>check</code>. <code>rate.glyph</code> and <code>total.glyph</code> exit 0 on
+          0.1.236 and 1 on 0.1.237 in both modes, and <code>tsc</code> accepts both. So a green
+          build can go red on upgrade, and the fix is the bracket or the deleted default.
+        </p>
+        <p>
+          We measured the change by running the published 0.1.236 and 0.1.237 over the 536
+          programs the repository keeps for this measurement. Five give a different result, and
+          all five are test programs 0.1.237 added for its own changes. Three of them are
+          <code>??</code> refusals that go from exit 0 to 1. None of the example applications
+          changes.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <ul>
+          <li>A value the compiler does not type is not judged. A React hook result the compiler
+            models, such as <code>useId()</code>, is typed, so a dead default on it is E0268. An
+            npm export with no types is not.</li>
+          <li>Glyph has no bound that covers every <code>Record</code> key, so a key bounded by
+            <code>A | B</code> is left to <code>tsc</code> (G799).</li>
+          <li>A lambda as a default, <code>f ?? fn(x) { return x }</code>, emitted TypeScript
+            that does not parse (G798). The release this post ships with puts the lambda in
+            brackets.</li>
+        </ul>
+        <p>
+          The rules are D102 (a read that may be absent) and D103 (a <code>??</code> default) in
+          the <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          The <a href="/releases/0.1.236/">0.1.236</a> and
+          <a href="/releases/0.1.237/">0.1.237</a> release notes list the migration steps. Every
+          output above was produced by the published package, with
+          <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3.
+        </p>
+      </div>

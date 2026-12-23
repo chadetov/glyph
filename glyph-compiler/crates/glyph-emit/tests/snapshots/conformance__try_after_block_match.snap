@@ -1,0 +1,146 @@
+---
+source: crates/glyph-emit/tests/conformance.rs
+expression: ts
+---
+import "./.glyph-runtime/glyph-bootstrap";
+
+import { Err as __glyph_err } from "./.glyph-runtime/std/result";
+
+import { type Result, Ok, Err } from "./.glyph-runtime/std/result";
+
+function parse(s: string): Result<number, string> {
+  const __m0 = ((s === "bad") as boolean);
+  switch (__m0) {
+    case true: {
+      return Err("bad input");
+    }
+    case false: {
+      return Ok(s.length);
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+}
+
+export function let_form(s: string, flag: boolean): Result<number, string> {
+  let __m1;
+  const __m2 = (flag as boolean);
+  switch (__m2) {
+    case true: {
+      let t = s;
+      __m1 = parse(t);
+      break;
+    }
+    case false: {
+      __m1 = parse(s);
+      break;
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+  const __r3 = __m1;
+  if (__r3.tag === "Err") { return __glyph_err(__r3.value); }
+  let v = __r3.value;
+  return Ok((v + 100));
+}
+
+export function return_form(s: string, flag: boolean): Result<number, string> {
+  let __m4;
+  const __m5 = (flag as boolean);
+  switch (__m5) {
+    case true: {
+      let t = s;
+      __m4 = parse(t);
+      break;
+    }
+    case false: {
+      __m4 = parse(s);
+      break;
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+  const __r6 = __m4;
+  if (__r6.tag === "Err") { return __glyph_err(__r6.value); }
+  return Ok(__r6.value);
+}
+
+export function stmt_form(s: string, flag: boolean): Result<number, string> {
+  let __m7;
+  const __m8 = (flag as boolean);
+  switch (__m8) {
+    case true: {
+      let t = s;
+      __m7 = parse(t);
+      break;
+    }
+    case false: {
+      __m7 = parse(s);
+      break;
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+  const __r9 = __m7;
+  if (__r9.tag === "Err") { return __glyph_err(__r9.value); }
+  return Ok(0);
+}
+
+export function early(s: string, flag: boolean): Result<number, string> {
+  let __m10;
+  const __m11 = (flag as boolean);
+  switch (__m11) {
+    case true: {
+      const __r12 = parse(s);
+      if (__r12.tag === "Err") { return __glyph_err(__r12.value); }
+      let n = __r12.value;
+      __m10 = Ok((n * 2));
+      break;
+    }
+    case false: {
+      return Err("early");
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+  const __r13 = __m10;
+  if (__r13.tag === "Err") { return __glyph_err(__r13.value); }
+  let v = __r13.value;
+  return Ok(v);
+}
+
+export function expression_arms(s: string, flag: boolean): Result<number, string> {
+  const __r14 = (() => {
+    const __m14 = (flag as boolean);
+    switch (__m14) {
+      case true: {
+        return parse(s);
+      }
+      case false: {
+        return parse("x");
+      }
+      default: throw new Error("non-exhaustive match");
+    }
+  })();
+  if (__r14.tag === "Err") { return __glyph_err(__r14.value); }
+  return Ok((__r14.value + 1));
+}
+
+export function looped(xs: Array<string>): Result<number, string> {
+  let total = [0];
+  __loop15: for (const x of xs) {
+    let __m16;
+    const __m17 = ((x === "stop") as boolean);
+    switch (__m17) {
+      case true: {
+        break __loop15;
+      }
+      case false: {
+        let y = x;
+        __m16 = parse(y);
+        break;
+      }
+      default: throw new Error("non-exhaustive match");
+    }
+    const __r18 = __m16;
+    if (__r18.tag === "Err") { return __glyph_err(__r18.value); }
+    let n = __r18.value;
+    total.push(n);
+  }
+  return Ok(total.length);
+}

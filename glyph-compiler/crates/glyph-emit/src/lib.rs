@@ -4293,7 +4293,35 @@ impl<'a> Emitter<'a> {
     /// `Ok` payload (`<tmp>.value`). The typechecker has already proven the
     /// operand is a `Result` and the function returns a compatible `Result`.
     fn emit_try_unwrap(&mut self, operand: &Expr) -> Result<String, EmitError> {
-        let op = self.expr(operand)?;
+        self.emit_try_unwrap_in(operand, false)
+    }
+
+    /// `emit_try_unwrap`, saying whether the `?` sits where it is evaluated
+    /// only on some paths (see `hoist_tries_at`).
+    ///
+    /// G805: a `match` operand with a block arm, or with a `?` in an arm,
+    /// cannot be an arrow's body, since a `return` or a propagated `Err` there
+    /// would leave the arrow and not the function. Where the `?` always runs,
+    /// the match is lowered the way a `let` initializer is, into a fresh
+    /// temporary each arm assigns, and the temporary is unwrapped. A block
+    /// arm's `return` and an arm's `?` then leave the function. Any other
+    /// `match` keeps its value arrow byte for byte, and under a condition the
+    /// refusal stays.
+    fn emit_try_unwrap_in(&mut self, operand: &Expr, conditional: bool) -> Result<String, EmitError> {
+        let op = match operand {
+            Expr::Match { scrutinee, arms, .. }
+                if !conditional && match_needs_statement_lowering(arms) =>
+            {
+                let t = self.fresh_temp("__m");
+                self.line(&format!("let {t};"));
+                let prev = self.assign_target.borrow_mut().replace(t.clone());
+                let res = self.emit_scoped_match(scrutinee, arms, ArmTerm::Assign, false);
+                *self.assign_target.borrow_mut() = prev;
+                res?;
+                t
+            }
+            _ => self.expr(operand)?,
+        };
         let r = self.fresh_temp("__r");
         self.line(&format!("const {r} = {op};"));
         // Propagate by re-wrapping the error (`Err(__r.value)`, a
@@ -4386,14 +4414,24 @@ impl<'a> Emitter<'a> {
     /// awaited call the `await` already sits on that call and the hoisted temp
     /// holds the awaited `Result` rather than a pending Promise.
     fn hoist_tries(&mut self, e: &Expr) -> Result<Expr, EmitError> {
+        self.hoist_tries_at(e, false)
+    }
+
+    /// `hoist_tries`, saying whether `e` is evaluated only on some paths: the
+    /// right operand of `&&`, `||` or `??`, or an argument of a call through
+    /// `?.`. Hoisting already lifts a plain `?` out of such an operand, and
+    /// that is unchanged. A `match` with block arms before `?` is lowered to
+    /// statements only where it always runs (`emit_try_unwrap_in`); under a
+    /// condition it keeps the refusal it had.
+    fn hoist_tries_at(&mut self, e: &Expr, conditional: bool) -> Result<Expr, EmitError> {
         Ok(match e {
             Expr::Postfix {
                 op: PostfixOp::Try,
                 operand,
                 span,
             } => {
-                let operand = self.hoist_tries(operand)?;
-                let r = self.emit_try_unwrap(&operand)?;
+                let operand = self.hoist_tries_at(operand, conditional)?;
+                let r = self.emit_try_unwrap_in(&operand, conditional)?;
                 Expr::Member {
                     object: Box::new(Expr::Ident {
                         name: Arc::from(r.as_str()),
@@ -4409,15 +4447,21 @@ impl<'a> Emitter<'a> {
                 left,
                 right,
                 span,
-            } => Expr::Binary {
-                op: *op,
-                left: Box::new(self.hoist_tries(left)?),
-                right: Box::new(self.hoist_tries(right)?),
-                span: *span,
-            },
+            } => {
+                let short = matches!(
+                    op,
+                    BinOp::LogicalAnd | BinOp::LogicalOr | BinOp::NullishCoalesce
+                );
+                Expr::Binary {
+                    op: *op,
+                    left: Box::new(self.hoist_tries_at(left, conditional)?),
+                    right: Box::new(self.hoist_tries_at(right, conditional || short)?),
+                    span: *span,
+                }
+            }
             Expr::Unary { op, operand, span } => Expr::Unary {
                 op: *op,
-                operand: Box::new(self.hoist_tries(operand)?),
+                operand: Box::new(self.hoist_tries_at(operand, conditional)?),
                 span: *span,
             },
             Expr::Call {
@@ -4426,10 +4470,11 @@ impl<'a> Emitter<'a> {
                 args,
                 span,
             } => {
-                let callee = Box::new(self.hoist_tries(callee)?);
+                let through_optional = callee_is_optional_chain(callee);
+                let callee = Box::new(self.hoist_tries_at(callee, conditional)?);
                 let mut new_args = Vec::with_capacity(args.len());
                 for a in args {
-                    new_args.push(self.hoist_tries(a)?);
+                    new_args.push(self.hoist_tries_at(a, conditional || through_optional)?);
                 }
                 Expr::Call {
                     callee,
@@ -4444,7 +4489,7 @@ impl<'a> Emitter<'a> {
                 optional,
                 span,
             } => Expr::Member {
-                object: Box::new(self.hoist_tries(object)?),
+                object: Box::new(self.hoist_tries_at(object, conditional)?),
                 field: field.clone(),
                 optional: *optional,
                 span: *span,
@@ -4454,20 +4499,20 @@ impl<'a> Emitter<'a> {
                 index,
                 span,
             } => Expr::Index {
-                object: Box::new(self.hoist_tries(object)?),
-                index: Box::new(self.hoist_tries(index)?),
+                object: Box::new(self.hoist_tries_at(object, conditional)?),
+                index: Box::new(self.hoist_tries_at(index, conditional)?),
                 span: *span,
             },
             Expr::Await { expr, span } => Expr::Await {
-                expr: Box::new(self.hoist_tries(expr)?),
+                expr: Box::new(self.hoist_tries_at(expr, conditional)?),
                 span: *span,
             },
             Expr::Array { elements, span } => {
                 let mut els = Vec::with_capacity(elements.len());
                 for el in elements {
                     els.push(match el {
-                        ArrayElem::Expr(e) => ArrayElem::Expr(self.hoist_tries(e)?),
-                        ArrayElem::Spread(e) => ArrayElem::Spread(self.hoist_tries(e)?),
+                        ArrayElem::Expr(e) => ArrayElem::Expr(self.hoist_tries_at(e, conditional)?),
+                        ArrayElem::Spread(e) => ArrayElem::Spread(self.hoist_tries_at(e, conditional)?),
                     });
                 }
                 Expr::Array {
@@ -4482,11 +4527,11 @@ impl<'a> Emitter<'a> {
                         ObjectField::KeyValue { key, key_span, value, span } => ObjectField::KeyValue {
                             key: key.clone(),
                             key_span: *key_span,
-                            value: self.hoist_tries(value)?,
+                            value: self.hoist_tries_at(value, conditional)?,
                             span: *span,
                         },
                         ObjectField::Spread { value, span } => ObjectField::Spread {
-                            value: self.hoist_tries(value)?,
+                            value: self.hoist_tries_at(value, conditional)?,
                             span: *span,
                         },
                     });
@@ -4505,7 +4550,7 @@ impl<'a> Emitter<'a> {
                             span: *span,
                         },
                         TemplatePart::Expr { value, span } => TemplatePart::Expr {
-                            value: self.hoist_tries(value)?,
+                            value: self.hoist_tries_at(value, conditional)?,
                             span: *span,
                         },
                     });
@@ -11313,11 +11358,49 @@ fn stmt_has_captured_jump(stmt: &Stmt, in_switch: bool) -> bool {
 /// Whether emitting `e` puts a `break`/`continue` inside a `switch`. Only a
 /// `match` (which lowers to a `switch`) does so; its arm bodies are scanned with
 /// the jump now considered captured.
+///
+/// A `match` that is the operand of a `?` is lowered to a statement `switch`
+/// too (G805), wherever hoisting reaches that `?`, so those are found along
+/// the same spine `hoist_tries` walks.
 fn expr_has_captured_jump(e: &Expr) -> bool {
     match e {
         Expr::Match { arms, .. } => arms.iter().any(|a| match &a.body {
             MatchArmBody::Expr(e) => expr_has_captured_jump(e),
             MatchArmBody::Block(b) => b.stmts.iter().any(|s| stmt_has_captured_jump(s, true)),
+        }),
+        other => try_match_has_captured_jump(other),
+    }
+}
+
+/// Whether a `match` that is the operand of a `?` somewhere along `e`'s
+/// hoisting spine puts a `break`/`continue` inside its `switch`. A `match`
+/// that is not a `?` operand is an arrow there and is not this walk's.
+fn try_match_has_captured_jump(e: &Expr) -> bool {
+    let go = try_match_has_captured_jump;
+    match e {
+        Expr::Postfix {
+            op: PostfixOp::Try,
+            operand,
+            ..
+        } => match operand.as_ref() {
+            m @ Expr::Match { .. } => expr_has_captured_jump(m),
+            other => go(other),
+        },
+        Expr::Binary { left, right, .. } => go(left) || go(right),
+        Expr::Unary { operand: x, .. }
+        | Expr::Await { expr: x, .. }
+        | Expr::Member { object: x, .. } => go(x),
+        Expr::Index { object, index, .. } => go(object) || go(index),
+        Expr::Call { callee, args, .. } => go(callee) || args.iter().any(go),
+        Expr::Array { elements, .. } => elements.iter().any(|el| match el {
+            ArrayElem::Expr(x) | ArrayElem::Spread(x) => go(x),
+        }),
+        Expr::Object { fields, .. } => fields.iter().any(|f| match f {
+            ObjectField::KeyValue { value, .. } | ObjectField::Spread { value, .. } => go(value),
+        }),
+        Expr::TemplateString { parts, .. } => parts.iter().any(|p| match p {
+            TemplatePart::Expr { value, .. } => go(value),
+            TemplatePart::Text { .. } => false,
         }),
         _ => false,
     }
@@ -11648,6 +11731,24 @@ fn place_awaits(e: &Expr) -> Expr {
 /// body or a nested `match`/JSX — those carry their own statement context.
 fn contains_hoistable_try(e: &Expr) -> bool {
     try_span(e, false).is_some()
+}
+
+/// Whether a `match` before `?` has to be lowered to statements (G805): it has
+/// a block arm, or a `?` in an arm, which are the two shapes the value arrow
+/// refuses.
+fn match_needs_statement_lowering(arms: &[MatchArm]) -> bool {
+    arms.iter().any(|a| matches!(a.body, MatchArmBody::Block(_))) || arm_try_span(arms).is_some()
+}
+
+/// Whether a callee is reached through `?.` anywhere along its member chain,
+/// which makes the call's arguments evaluated only when the chain is present.
+fn callee_is_optional_chain(callee: &Expr) -> bool {
+    match callee {
+        Expr::Member { object, optional, .. } => *optional || callee_is_optional_chain(object),
+        Expr::Call { callee, .. } => callee_is_optional_chain(callee),
+        Expr::Index { object, .. } => callee_is_optional_chain(object),
+        _ => false,
+    }
 }
 
 /// Pin an empty array literal that an arm assigns into a lowered `match`'s

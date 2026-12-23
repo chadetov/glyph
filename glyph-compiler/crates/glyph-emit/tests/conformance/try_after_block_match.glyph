@@ -1,0 +1,85 @@
+// D3, D10: `?` directly after a `match` with block arms. The match is lowered
+// as a `let` initializer is, into a temporary each arm assigns, and the
+// temporary is unwrapped. A block arm's `return` and an arm's own `?` leave
+// the function. A match with expression arms only keeps its arrow (G805).
+module x
+
+import std/result { Result, Ok, Err }
+
+fn parse(s: string) -> Result<int, string> {
+  return match s == "bad" {
+    true => Err("bad input"),
+    false => Ok(s.length),
+  }
+}
+
+pub fn let_form(s: string, flag: bool) -> Result<int, string> {
+  let v = match flag {
+    true => {
+      let t = s
+      parse(t)
+    },
+    false => parse(s),
+  }?
+  return Ok(v + 100)
+}
+
+pub fn return_form(s: string, flag: bool) -> Result<int, string> {
+  return Ok(match flag {
+    true => {
+      let t = s
+      parse(t)
+    },
+    false => parse(s),
+  }?)
+}
+
+pub fn stmt_form(s: string, flag: bool) -> Result<int, string> {
+  match flag {
+    true => {
+      let t = s
+      parse(t)
+    },
+    false => parse(s),
+  }?
+  return Ok(0)
+}
+
+pub fn early(s: string, flag: bool) -> Result<int, string> {
+  let v = match flag {
+    true => {
+      let n = parse(s)?
+      Ok(n * 2)
+    },
+    false => {
+      return Err("early")
+    },
+  }?
+  return Ok(v)
+}
+
+pub fn expression_arms(s: string, flag: bool) -> Result<int, string> {
+  return Ok(match flag {
+    true => parse(s),
+    false => parse("x"),
+  }? + 1)
+}
+
+// A `break` in a block arm of a lowered match leaves the loop, so the loop
+// carries a label: the `switch` would otherwise capture the `break`.
+pub fn looped(xs: Array<string>) -> Result<int, string> {
+  let total = [0]
+  for x in xs {
+    let n = match x == "stop" {
+      true => {
+        break
+      },
+      false => {
+        let y = x
+        parse(y)
+      },
+    }?
+    mut total.push(n)
+  }
+  return Ok(total.length)
+}

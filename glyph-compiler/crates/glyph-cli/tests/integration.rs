@@ -7088,6 +7088,66 @@ fn concurrent_runs_of_two_entries_each_run_their_own_main() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// G805. `?` directly after a `match` with block arms compiles and runs:
+/// the `let`, `return` and statement forms, a block arm with its own `?`,
+/// a block arm that returns early, and a block arm that breaks out of a loop.
+/// On 0.1.238 every one was E0300. The run goes through `tsc`, so the
+/// lowering is accepted there too.
+#[test]
+fn try_after_a_match_with_block_arms_propagates_from_the_function() {
+    if !js_toolchain_available() {
+        eprintln!("skipping G805 run: node/tsx not available");
+        return;
+    }
+    let root = unique_tmp("try_block_match");
+    write_file(&root, "package.json", "{ \"name\": \"g805\", \"private\": true, \"glyph\": {} }\n");
+    let program = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../glyph-emit/tests/conformance/try_after_block_match.glyph"),
+    )
+    .expect("read the conformance program")
+    .replace("module x\n", "module main\n\nimport std/io\n")
+    + "\nfn show(r: Result<int, string>) -> string {\n  return match r {\n    \
+       Ok(n) => \"ok ${n}\",\n    Err(e) => \"err ${e}\",\n  }\n}\n\n\
+       fn main(argv: Array<string>) -> number {\n  \
+       io.println(show(let_form(\"abc\", true)))\n  \
+       io.println(show(let_form(\"bad\", false)))\n  \
+       io.println(show(stmt_form(\"bad\", true)))\n  \
+       io.println(show(early(\"abcd\", true)))\n  \
+       io.println(show(early(\"abcd\", false)))\n  \
+       io.println(show(early(\"bad\", true)))\n  \
+       io.println(show(return_form(\"abc\", false)))\n  \
+       io.println(show(expression_arms(\"ab\", true)))\n  \
+       io.println(show(looped([\"a\", \"bb\", \"stop\", \"bad\"])))\n  \
+       io.println(show(looped([\"a\", \"bad\"])))\n  \
+       return 0\n}\n";
+    write_file(&root, "src/main.glyph", &program);
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(&root)
+        .args(["run", "src/main.glyph"])
+        .output()
+        .expect("run glyph");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(
+        stdout.lines().collect::<Vec<_>>(),
+        [
+            "ok 103",
+            "err bad input",
+            "err bad input",
+            "ok 8",
+            "err early",
+            "err bad input",
+            "ok 3",
+            "ok 3",
+            "ok 3",
+            "err bad input",
+        ],
+        "stderr:\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn run_reports_no_main_for_a_library_instead_of_a_type_error() {
     // C1: running a library module (no `fn main`) reports NoMain with the

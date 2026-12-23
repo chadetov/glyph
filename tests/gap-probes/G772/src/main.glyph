@@ -1,0 +1,17 @@
+module main
+
+import std/timers
+
+fn tick() {
+}
+
+pub fn passed(t: timers.Timer) -> string {
+  let s: string = t
+  return s
+}
+
+pub fn made() -> string {
+  let t = timers.after(10, tick)
+  let s: string = t
+  return s
+}

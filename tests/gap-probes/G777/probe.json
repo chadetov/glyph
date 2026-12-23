@@ -1,0 +1,25 @@
+{
+  "gap": "G777",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "literal",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0002] Error: parse: expected variant name, found String(\"A\")",
+          "main:4:5"
+        ]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "tagged",
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics."]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `pub type Code =` with `| \"A\"` and `| \"B\"` on their own lines is E0002 \"expected variant name, found String(\"A\")\" at `main:4:5` under `check --no-tsc`, while a tagged union `Shape` in the same one-member-per-line form checks with no diagnostics."
+}

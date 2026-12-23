@@ -1,0 +1,35 @@
+module main
+
+import std/bytes
+import std/websocket
+import std/http
+import std/random
+import std/stream
+
+pub fn ws1(x: websocket.Socket) -> string {
+  return x
+}
+pub fn ws2(x: string) -> websocket.Socket {
+  return x
+}
+pub fn rq1(x: http.Request) -> string {
+  return x
+}
+pub fn rq2(x: string) -> http.Request {
+  return x
+}
+pub fn rn1(x: random.Rng) -> string {
+  return x
+}
+pub fn rn2(x: string) -> random.Rng {
+  return x
+}
+pub fn st1(x: stream.Stream) -> string {
+  return x
+}
+pub fn st2(x: string) -> stream.Stream {
+  return x
+}
+pub fn by1(x: bytes.Bytes) -> string {
+  return x
+}

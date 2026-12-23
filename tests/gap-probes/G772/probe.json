@@ -1,0 +1,17 @@
+{
+  "gap": "G772",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `string`, found `Timer`",
+          "[E0204] Error: typecheck: type mismatch: expected `string`, found `timers.Timer`",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): under `import std/timers`, `let s: string = t` is E0204 \"expected `string`, found `Timer`\" when `t` is a written `timers.Timer` parameter and \"expected `string`, found `timers.Timer`\" when `t` comes from `timers.after(10, tick)`, in one `check --no-tsc` run."
+}

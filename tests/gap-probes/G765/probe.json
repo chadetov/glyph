@@ -1,0 +1,41 @@
+{
+  "gap": "G765",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(string) -> string"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"class\":\"built-in methods with no single typed signature\",\"count\":15,",
+          "\"class\":\"built-in methods with an untyped position\",\"count\":27,",
+          "\"Array#filter\"",
+          "\"Array#map\"",
+          "\"string#split\""
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(Array<string>, fn(string) -> bool) -> Array<string>"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"entity\":\"std/array::filter\""
+        ],
+        "absent": [
+          "\"entity\":\"Array#filter\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query signatures --type 'fn(string) -> string'` counts 15 and 27 methods under the two `not_searched` method classes, and `fn(Array<string>, fn(string) -> bool) -> Array<string>` lists `std/array::filter` but not `Array#filter`."
+}

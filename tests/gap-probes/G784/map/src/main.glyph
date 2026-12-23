@@ -1,0 +1,8 @@
+module main
+
+type Cur = "EUR" | "USD"
+
+pub fn rates() -> Record<Cur, int> {
+  let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }
+  return r
+}

@@ -1,0 +1,20 @@
+{
+  "gap": "G768",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "signatures",
+        "--type",
+        "fn(string) -> string"
+      ],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "\"entity\":\"string#slice\"(?:(?!\"entity\":).)*\"read_as\":\"fn\\(string, number, number\\) -> string\",(?:(?!\"entity\":).)*\"signature\":\"fn\\(string, number\\?, number\\?\\) -> string\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): for `fn(string) -> string`, `string#slice` carries `signature` `fn(string, number?, number?) -> string` and `read_as` `fn(string, number, number) -> string`."
+}

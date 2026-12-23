@@ -1,0 +1,13 @@
+module main
+
+type Box = { n: int }
+
+pub fn boxed() -> Box {
+  let b: Box = { n: 1.5 }
+  return b
+}
+
+pub fn listed() -> Array<int> {
+  let xs: Array<int> = [1, 1.5]
+  return xs
+}

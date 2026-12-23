@@ -1,0 +1,5 @@
+module main
+
+pub fn shout(s: string) -> string {
+  return s.toUpperCase()
+}

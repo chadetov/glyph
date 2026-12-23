@@ -1,0 +1,44 @@
+{
+  "gap": "G767",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "impact",
+        "--entity",
+        "main::cmp",
+        "--change",
+        "change_arity",
+        "--arity",
+        "3"
+      ],
+      "cwd": "a",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"slot_absent\":\"a sort comparator: the checker compares it in full (G505) and records no slot (G767)\",\"verdict\":\"UNDETERMINED\""
+        ],
+        "absent": [
+          "\"verdict\":\"BREAKS\""
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "b",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `fn(number, number) -> number`, found `fn(number, number, number) -> number`",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query impact --entity main::cmp --change change_arity --arity 3` answers `UNDETERMINED` at the `toSorted` read; making the edit raises E0211 there."
+}

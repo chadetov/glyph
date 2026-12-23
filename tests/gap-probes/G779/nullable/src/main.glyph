@@ -1,0 +1,8 @@
+module main
+
+pub fn probe(v: unknown) -> bool {
+  return match v {
+    is Nullable<int> => true,
+    else => false,
+  }
+}

@@ -1,0 +1,9 @@
+module main
+
+pub type Shape =
+  | Circle({ r: number })
+  | Square({ s: number })
+
+pub fn unit() -> Shape {
+  return Circle({ r: 1 })
+}

@@ -1,0 +1,17 @@
+{
+  "gap": "G783",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics"], "absent": ["Error:"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2741] Error: tsc: Property 'USD' is missing in type '{ EUR: number; }' but required in type 'Record<Currency, number>'."]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let base = { EUR: 1 }` then `let t: Record<Currency, int> = { ...base }` passes `check --no-tsc` (exit 0), and full `check` reports TS2741 for the missing `USD`."
+}

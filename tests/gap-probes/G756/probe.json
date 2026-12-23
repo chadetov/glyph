@@ -1,0 +1,22 @@
+{
+  "gap": "G756",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics"], "absent": ["Error:"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS18046] Error: tsc: 'b.v' is of type 'unknown'.",
+          "[TS2362] Error: tsc: The left-hand side of an arithmetic operation",
+          "[TS2365] Error: tsc: Operator '+' cannot be applied to types 'boolean' and 'boolean'.",
+          "[TS18046] Error: tsc: 'u' is of type 'unknown'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `match b.v { is int => b.v + 1, else => 0, }` with `b.v: unknown`, plus `s - 1` on a string, `t + t` on a bool and `u + 1` on an `unknown`, pass `check --no-tsc` (exit 0, no diagnostics), and full `check` reports TS18046 twice, TS2362 and TS2365."
+}

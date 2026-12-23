@@ -1,0 +1,20 @@
+{
+  "gap": "G448",
+  "commands": [
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["no diagnostics", "tsc --strict passed."]
+      }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": {
+        "exit": 0,
+        "matches": ["^1 1$"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `via(seen)` through `interface Adder` and `viap(xs)` through `interface Pusher` pass `check` (`tsc --strict passed.`) and `run` prints `1 1`, the set and the array each written once with no `mut`."
+}

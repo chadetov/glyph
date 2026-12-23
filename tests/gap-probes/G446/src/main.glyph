@@ -1,0 +1,10 @@
+module main
+
+fn make() -> Array<number> {
+  return [1, 2, 3]
+}
+
+pub fn take() -> Option<number> {
+  let n = make().pop()
+  return n
+}

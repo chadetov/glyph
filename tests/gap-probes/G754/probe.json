@@ -1,0 +1,41 @@
+{
+  "gap": "G754",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "stray",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0218] Error: typecheck: non-exhaustive match on `number`: no catch-all for the other values",
+          "Add an `else` arm.",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ],
+        "absent": [
+          "<case else>"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "good",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a `<match value={props.n}>` with `<case 0>` and an `<else>` child is E0218 \"non-exhaustive match on `number`\" with the help \"Add an `else` arm\" and nothing on the `<else>` child, under `check --no-tsc`; `<case else>` in its place checks clean."
+}

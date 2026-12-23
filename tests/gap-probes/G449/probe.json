@@ -1,0 +1,14 @@
+{
+  "gap": "G449",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["type mismatch: expected `string`, found `set.Set<number>`", "main:8:19", "glyph check: 1 error(s)"],
+        "absent": ["main:10:19"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`."
+}

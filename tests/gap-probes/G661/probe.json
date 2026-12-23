@@ -1,0 +1,36 @@
+{
+  "gap": "G661",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, 1 warning(s)."
+        ],
+        "absent": [
+          "Error:"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type '() => Promise<number>' is not assignable to type '() => Promise<string>'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let h: async fn() -> string = async fn() { 5 }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 \"Type '() => Promise<number>' is not assignable to type '() => Promise<string>'\"."
+}

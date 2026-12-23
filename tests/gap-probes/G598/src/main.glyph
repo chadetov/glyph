@@ -1,0 +1,7 @@
+module main
+
+import react { useState }
+
+pub fn main() {
+  let [n, _s] = useState(0)
+}

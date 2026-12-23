@@ -1,0 +1,13 @@
+{
+  "gap": "G522",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0211] Error: typecheck: argument type mismatch: expected `string`", "main:4:20", "Pass a value of the expected type, or change the parameter's type."]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `v.indexOf(5)` on an `Array<string>` is E0211 with \"Pass a value of the expected type, or change the parameter's type.\""
+}

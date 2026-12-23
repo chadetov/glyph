@@ -1,0 +1,27 @@
+module main
+
+import std/io
+import std/json
+
+type Tier = "a" | "b" | "c"
+
+type T = { m: Record<Tier, int>, }
+
+fn show(name: string, r: Result<T, Array<Issue>>) {
+  match r {
+    Ok(_) => io.println(name + " Ok"),
+    Err(e) => {
+      for i in e {
+        io.println(name + " " + i.message + " path=" + json.stringify(i.path))
+      }
+    },
+  }
+}
+
+fn main(argv: Array<string>) -> number {
+  show("bad", json.parse<T>("{\"m\":{\"a\":1,\"b\":\"x\",\"c\":3}}"))
+  show("stray", json.parse<T>("{\"m\":{\"a\":1,\"b\":2,\"c\":3,\"q\":4}}"))
+  show("missing", json.parse<T>("{\"m\":{\"a\":1,\"b\":2}}"))
+  show("good", json.parse<T>("{\"m\":{\"a\":1,\"b\":2,\"c\":3}}"))
+  return 0
+}

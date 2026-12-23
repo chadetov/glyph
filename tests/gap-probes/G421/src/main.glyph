@@ -1,0 +1,27 @@
+module main
+
+import std/io
+
+type Holder = { cb: fn(number) -> void, }
+
+async fn save_void(n: number) -> void {
+  io.println("saved")
+}
+
+fn as_let() {
+  let cb: fn(number) -> void = save_void
+  cb(1)
+}
+
+fn as_return() -> fn(number) -> void {
+  return save_void
+}
+
+fn as_field() -> Holder {
+  return { cb: save_void, }
+}
+
+fn main(argv: Array<string>) -> number {
+  as_let()
+  return 0
+}

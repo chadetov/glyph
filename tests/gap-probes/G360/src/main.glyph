@@ -1,0 +1,11 @@
+module main
+
+type State = | Idle | Loaded(number)
+
+pub fn count(s: State) -> number {
+  return match s {
+    Idle => 0,
+    other => 2,
+    Loadd(n) => n,
+  }
+}

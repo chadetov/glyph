@@ -1,0 +1,8 @@
+module main
+
+import std/io
+
+pub fn make() -> number {
+  let h: fn() -> number = fn() { io.println("x") }
+  return 1
+}

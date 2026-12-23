@@ -1,0 +1,25 @@
+{
+  "gap": "G597",
+  "npm": {
+    "gate": { "react": "18.3.1", "@types/react": "18.3.33" },
+    "arm": { "react": "18.3.1", "@types/react": "18.3.33" }
+  },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "gate",
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."], "absent": ["E0262"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "gate",
+      "expect": { "exit": 0, "contains": ["no diagnostics", "tsc --strict passed."], "absent": ["E0262"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "arm",
+      "expect": { "exit": 1, "contains": ["[E0262]", "is called inside a `match` arm", "main:19:13"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with `@types/react` 18.3.33: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check`, while the same call in a `match` arm is E0262."
+}

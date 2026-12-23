@@ -1,0 +1,17 @@
+module main
+
+import std/io
+import std/string
+
+fn main(argv: Array<string>) -> number {
+  let s = "a😀"
+  let a = s[2]
+  let b = s.charAt(2)
+  let c = string.slice(s, 2, 3)
+  let d = match string.char_at(s, 2) {
+    Some(_) => "SOME",
+    None => "NONE",
+  }
+  io.println("${a.length} ${b.length} ${c.length} ${a == b} ${b == c} ${c.charCodeAt(0)} ${d}")
+  return 0
+}

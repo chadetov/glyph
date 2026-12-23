@@ -1,0 +1,10 @@
+module main
+
+type Props = { title: string }
+
+pub component Card(props: Props) {
+  return <div title={props
+    .title
+    // attr
+    .trim()} class="c">{props.title}</div>
+}

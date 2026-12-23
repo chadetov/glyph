@@ -1,0 +1,21 @@
+module main
+
+import react { useState }
+
+type Mode = "a" | "b"
+
+fn pair<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub component Bad1(props: { m: Mode, }) {
+  let [x, set_x] = useState<Mode>("a")
+  set_x("c")
+  return <p>{x}</p>
+}
+
+pub component Bad2(props: { m: Mode, }) {
+  let [x, set_x] = useState<Mode>("a")
+  set_x(pair(props.m, "c"))
+  return <p>{x}</p>
+}

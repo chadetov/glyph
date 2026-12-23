@@ -1,0 +1,19 @@
+module main
+
+type Box<T> = | Full(T) | Empty
+
+type Doc = { b: Box<number> }
+
+pub fn one(v: unknown) -> number {
+  return match v {
+    is number => 1,
+    else => 0,
+  }
+}
+
+pub fn two(v: unknown) -> number {
+  return match v {
+    is Doc => 2,
+    else => 0,
+  }
+}

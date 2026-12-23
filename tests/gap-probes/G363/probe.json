@@ -1,0 +1,40 @@
+{
+  "gap": "G363",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "is",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0304] Error: emit: cannot validate `Doc`", "main:9:5", "glyph check: 1 error(s) across 1 module(s)"],
+        "absent": ["main:16:5"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "is-second",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0304] Error: emit: cannot validate `Doc`", "main:16:5", "glyph check: 1 error(s) across 1 module(s)"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "call",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0304] Error: emit: cannot validate `Doc`", "main:8:10", "glyph check: 1 error(s) across 1 module(s)"],
+        "absent": ["main:12:10"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "call-second",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0304] Error: emit: cannot validate `Doc`", "main:12:10", "glyph check: 1 error(s) across 1 module(s)"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): two refused `is Doc` patterns, and two refused `Doc.is(v)` calls, in two functions draw one E0304 (at the first function only) under `check --no-tsc`; the second appears once the first is made valid."
+}

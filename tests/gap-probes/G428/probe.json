@@ -1,0 +1,14 @@
+{
+  "gap": "G428",
+  "commands": [
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics", "tsc --strict passed"] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": { "exit": 0, "matches": ["^1 1 1 true true 56832 NONE$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `s = \"a😀\"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`."
+}

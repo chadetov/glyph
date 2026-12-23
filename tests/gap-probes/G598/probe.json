@@ -1,0 +1,15 @@
+{
+  "gap": "G598",
+  "npm": { ".": { "react": "18.3.1", "@types/react": "18.3.33" } },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["[E0107] Warning: lint: unused variable `n`", "1 module(s) checked, 1 warning(s)."], "absent": ["Error:"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["1 warning(s).", "tsc --strict passed."], "absent": ["Error:"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with `@types/react` 18.3.33: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check`, with only an E0107 unused-variable warning."
+}

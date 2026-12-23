@@ -1,0 +1,23 @@
+module main
+
+import react { useState }
+
+fn use_flag() -> bool {
+  let [f, _set] = useState(false)
+  return f
+}
+
+fn word(b: bool) -> string {
+  return match b {
+    true => "y",
+    false => "n",
+  }
+}
+
+pub component Arm(props: { on: bool, }) {
+  let m = match props.on {
+    true => use_flag(),
+    false => false,
+  }
+  return <div>{word(m)}</div>
+}

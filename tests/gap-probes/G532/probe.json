@@ -1,0 +1,21 @@
+{
+  "gap": "G532",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["no diagnostics"],
+        "absent": ["Error"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[TS2322]", "main:8:3"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322."
+}

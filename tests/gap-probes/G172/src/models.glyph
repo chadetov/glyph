@@ -1,0 +1,3 @@
+module app/models
+
+pub type Kind = | Alpha | Beta

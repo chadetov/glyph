@@ -1,0 +1,18 @@
+{
+  "gap": "G653",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`",
+          "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `lib.maxof`: `CBad` is not assignable to `Cmp<T>`",
+          "type argument `CNone` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CNone` has no field `cmp`"
+        ],
+        "absent": ["`Cmp<CBad>`"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), local and imported, with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints \"type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`\" (`of lib.maxof` for the imported call). A `CNone` with no `cmp` at all prints \"`CNone` has no field `cmp`\" instead, so the bound is named unsubstituted only when every member is present with a wrong type."
+}

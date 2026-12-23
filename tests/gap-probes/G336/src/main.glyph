@@ -1,0 +1,18 @@
+module main
+
+import std/json
+
+pub fn f() -> number {
+  let n = json
+    // generic head
+    .stringify<number>(1)
+    .length
+  return n
+}
+
+pub fn g() -> number {
+  let n = json.stringify<number>(1)
+    // generic head
+    .length
+  return n
+}

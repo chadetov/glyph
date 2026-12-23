@@ -1,0 +1,29 @@
+module main
+
+import std/io
+import std/set
+
+interface Adder {
+  add: fn(number) -> void,
+}
+
+interface Pusher {
+  push: fn(number) -> number,
+}
+
+fn via(a: Adder) {
+  a.add(1)
+}
+
+fn viap(p: Pusher) {
+  p.push(1)
+}
+
+fn main(argv: Array<string>) -> number {
+  let seen: set.Set<number> = set.create()
+  let xs: Array<number> = []
+  via(seen)
+  viap(xs)
+  io.println("${seen.size()} ${xs.length}")
+  return 0
+}

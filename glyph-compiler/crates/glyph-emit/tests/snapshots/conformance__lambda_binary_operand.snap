@@ -1,0 +1,32 @@
+---
+source: crates/glyph-emit/tests/conformance.rs
+expression: ts
+---
+import "./.glyph-runtime/glyph-bootstrap";
+
+export function typed(g: ((a0: number) => number) | null): (a0: number) => number {
+  return (g ?? ((x: number): number => {
+    return x;
+  }));
+}
+
+export function untyped(g: ((a0: number) => number) | null): (a0: number) => number {
+  return (g ?? ((x) => {
+    return x;
+  }));
+}
+
+export function chained(a: ((a0: number) => number) | null, b: ((a0: number) => number) | null): (a0: number) => number {
+  return (a ?? (b ?? ((x: number): number => {
+    return x;
+  })));
+}
+
+export function unchanged(xs: Array<number>): Array<number> {
+  let double = (x: number): number => {
+    return (x * 2);
+  };
+  return xs.map((x: number): number => {
+    return double(x);
+  });
+}

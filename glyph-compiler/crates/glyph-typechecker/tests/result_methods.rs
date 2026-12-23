@@ -415,13 +415,29 @@ fn type_of_range(tm: &TypeMap, start: usize, end: usize) -> String {
 }
 
 /// The member call's type and the helper call's type at every site of
-/// `src`, as `(site text, member, helper)`.
-fn differential(src: &str) -> Vec<(String, String, String)> {
+/// `src`, as `(site text, member, helper)`. Each `(written, expanded)` pair
+/// is replaced in the rewritten module only: a parameter typed by an alias of `Result` is
+/// written with the alias expanded on the helper's side. The expansion
+/// stands in for G817: the generic binder the helper goes through binds
+/// nothing from an argument typed by such an alias, which is the helper's
+/// defect, not the member's.
+fn differential_expanding(src: &str, expand: &[(&str, &str)]) -> Vec<(String, String, String)> {
     let (tm, _) = check(src);
     let found = sites(src, &tm);
     let mut out = String::new();
     let mut at = Vec::new();
     render(src, &found, 0, src.len(), false, &mut out, &mut at);
+    for (written, expanded) in expand {
+        let p = out.find(written).unwrap_or_else(|| panic!("`{written}` in the rewritten module"));
+        out.replace_range(p..p + written.len(), expanded);
+        let delta = expanded.len() as isize - written.len() as isize;
+        for (_, b, e) in at.iter_mut() {
+            if *b > p {
+                *b = (*b as isize + delta) as usize;
+                *e = (*e as isize + delta) as usize;
+            }
+        }
+    }
     out.push_str(HELPERS);
     let (tm2, _) = check(&out);
     let mut rows: Vec<(String, String, String)> = at
@@ -441,7 +457,11 @@ fn differential(src: &str) -> Vec<(String, String, String)> {
 }
 
 fn assert_agrees(name: &str, src: &str, count: usize) {
-    let rows = differential(src);
+    assert_agrees_expanding(name, src, count, &[]);
+}
+
+fn assert_agrees_expanding(name: &str, src: &str, count: usize, expand: &[(&str, &str)]) {
+    let rows = differential_expanding(src, expand);
     assert_eq!(rows.len(), count, "{name}: every site is found: {rows:?}");
     for (site, member, helper) in &rows {
         assert_ne!(member, "<no entry>", "{name}: `{site}` has no type");
@@ -569,4 +589,97 @@ pub fn mapped(n: int) -> Result<string, E2> {
 }
 "#;
     assert_agrees("shapes", src, 19);
+}
+
+/// The alias rows (record 291a §2). Receivers typed by a second name and by
+/// a generic alias of `Result`, against a helper whose argument is written
+/// with the alias expanded, which stands in for G817.
+#[test]
+fn alias_receivers_type_as_the_expanded_helper_does() {
+    let src = r#"module main
+
+pub type Note = { id: string, body: string }
+
+pub type Acc = { id: string, n: int }
+
+pub type E1 = { m: string }
+
+pub type E2 = { k: string }
+
+type Res<T> = Result<T, string>
+
+type Made = Result<Acc, E1>
+
+fn to_s(e: E1) -> string {
+  return e.m
+}
+
+fn checked(a: Acc) -> Result<int, E2> {
+  return Ok(a.n)
+}
+
+fn len(a: Acc) -> int {
+  return a.n
+}
+
+pub fn aliased(r: Res<Note>, s: Made) -> int {
+  let x = s.map_err(to_s)
+  let y = s.map(checked)
+  let z = s.map(len)
+  let w = r.map(fn(n: Note) -> Result<string, E2> { return Ok(n.id) })
+  let v = r.map_err(fn(e: string) -> int { return 1 })
+  return 1
+}
+"#;
+    let expand = [("r: Res<Note>, s: Made", "r: Result<Note, string>, s: Result<Acc, E1>")];
+    assert_agrees_expanding("aliases", src, 5, &expand);
+    assert_eq!(ty_at(src, "s.map(checked)"), "Result<Result<int, E2>, E1>");
+    assert_eq!(ty_at(src, "r.map_err(fn(e: string) -> int { return 1 })"), "Result<Note, int>");
+}
+
+/// Expected-undecided (record 291a §3): the shape of the frozen ledger
+/// application's `src/app/seed.glyph` lines 319 and 368. `saved` is a
+/// `match` joining `Err(m)` with a call the checker leaves undecided, so
+/// nothing establishes that it is a `Result`, and the call stays undecided
+/// (record 291 §2.6 item 12). The helper assumes a `Result` receiver and
+/// binds `E` from the lambda alone, which over-binds.
+#[test]
+fn a_receiver_nothing_types_stays_undecided_where_the_helper_over_binds() {
+    let body = r#"module main
+
+pub type Rate = { base: string }
+
+pub type Fault = { code: int }
+
+fn read_rate(n: int) -> Result<Rate, string> {
+  return Ok({ base: "EUR" })
+}
+
+async fn insert(r: Rate) -> Result<void, Fault> {
+  return Ok(void)
+}
+
+fn stored<T>(r: Result<T, Fault>) -> Result<T, string> {
+  return match r {
+    Ok(v) => Ok(v),
+    Err(f) => Err("fault"),
+  }
+}
+
+pub async fn load(n: int) -> Result<int, string> {
+  let saved = match read_rate(n) {
+    Err(m) => Err(m),
+    Ok(rate) => stored(await insert(rate)),
+  }
+  let _ = CALL?
+  return Ok(1)
+}
+"#;
+    let member = "saved.map_err(fn(m: string) -> string { m })";
+    let helper = "zz_map_err(saved, fn(m: string) -> string { m })";
+    let src = body.replace("CALL", member);
+    // A typed receiver would type the call; this one stays undecided.
+    assert_eq!(ty_at(&src, member), "?");
+    let emulated = format!("{}{HELPERS}", body.replace("CALL", helper));
+    assert_eq!(ty_at(&emulated, helper), "Result<?, string>");
 }

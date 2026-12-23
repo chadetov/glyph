@@ -6533,11 +6533,15 @@ This release is Breaking through D102 alone, established by running the publishe
 
 **0.1.242 — Shipped 2026-12-23 · G820, refuse an `==` whose operands can never be equal, alone** (decision record 297). `==` and `!=` are E0270 when both operand types are decided and neither is assignable to the other by the relation, the pairing `glyph query assignable` answers WILL_FAIL both ways. A string literal written as the operand keeps its literal type, and so does a declared literal union; every other literal type is widened first, a name for an unannotated `const` included. Refused: a record against a `string` (`u.id == id` with `u.id: UserId`), two distinct declared records with the same fields (D49), `Option<int>` against `string`, `Array<int>` against `Array<string>`, `Result<int, string>` against `int`, `int` against `string`, `bigint` against `number`, a function value against a `string`, and a literal outside a declared union (`m == "zzz"` on a `Mode`, the first half of G438). Allowed: a literal union against `string`, `int` against `number`, an `Option` against `None`, a declared record against a structural record whose fields fit, a second name against its declaration, one declaration under a named and a namespace import, and a refinement against its base. Not judged: `unknown`, an untyped value (a bare `Some(s)` or variant constructor, G344), any type that mentions a type parameter, and a `Nullable<T>` against `T`. The message names both operands and says the result is always false (or always true for `!=`); the help names the field to compare when one side is a one-field declared record, and the union's values for a literal outside it. There is no `alternatives` and `glyph fix` does not touch E0270. The emitted code is unchanged. The exact-or-absent case `eq-overlap` holds E0270 to `glyph_assignable` both ways. Breaking, established by running the published 0.1.241 and 0.1.242 on the same programs, in three classes: (a) primitive operands with no overlap, a literal outside its union included, `--no-tsc` only, full `check` already refused with TS2367; (b) records, unions, `Option`s, arrays and `Result`s against a type they cannot equal, in both modes, since `tsc` never sees a comparison D42 compiles to its runtime helper; (c) two distinct declared records, the same shape included, in both modes. No program in the corpus, none of the 32 apps (434 examples) and nothing in the frozen ledger application (1304 examples) changes its diagnostics or emitted bytes; the only movers are G438's stored probe (exit 0 to 1 under `--no-tsc`) and the new `eq-overlap` case. Filed: G818, G819 and G821, in the rolling lane.
 
-**0.1.243 — Next · not scoped yet.**
+**0.1.243 — Next · G817 and G773, second names are read through where the checker matches a type's structure, alone** (decision record 304). The call binder reads the parameter type and the argument type through second names before it matches them: local, imported, generic with the alias's arguments put in, and chained, with the expansion the relation already uses. `first(r, …)` with `r: R2` and `type R2 = Result<Acc, string>` binds `T = Acc` and `E = string`, so G817's false E0211 is gone. The function-value slot reads its declared type through second names, function-type aliases and `Nullable<T>`, so a function value under `type Handler = fn(number) -> number` or a `Nullable<fn(...)>` is compared as against a written `fn(...)`: kind, arity, parameters and return, under D40's kind rule. That holds at a `let`, an argument, a return, a field, an element and a `const`. `impact` answers an alias binding as it answers the inline one, with its slot, and `glyph query assignable` gives one answer for an alias and its body in both directions. A recursive alias is not expanded and binds nothing. Second names of records and unions keep their identity (D46, D49). There is no emitter or query-layer change; emitted code changes only where a newly typed value lets `!=` lower to `!==`, one line in `examples/apps/watchrun`. The exact-or-absent case `alias-spelling` holds the binder's result, the slot's verdict and `impact`'s verdict to one answer for six alias shapes and their written forms. G819 closes as a duplicate of G773. Breaking, established by running the published 0.1.242 and 0.1.243 on the same programs, in three classes: (a) a function value that does not fit a slot declared through a second name or a `Nullable<fn(...)>` (G773, G819), `--no-tsc` only, full `check` already refused with TS2322 or TS2345; (b) a generic call that now binds through a second name, so its result is typed and later uses are checked (`let y: int = second(q)` with `q: PS<int>` and `type PS<T> = Pair<T, string>`), `--no-tsc` only where `tsc` agrees, and in both modes where a stricter rule such as E0237 reaches the newly typed value, which no measured program does; (c) an `async` function into a function-type alias whose return is `void`, in both modes (D40), which `tsc` accepts. No program in the corpus and none of the 32 apps changes its diagnostics, and the frozen ledger application at `app-v1.1` checks clean with 1304 examples and byte-identical output. The only movers are G773's stored probe (exit 0 to 1 under `--no-tsc`), G817's (1 to 0) and the new `alias-spelling` case. Filed: G823, G824 and G825, in the rolling lane.
 
-**Rolling lane, high · G817, a generic call binds nothing from an argument typed by an alias of `Result`** (record 291a §2). With `type R2 = Result<Acc, string>` or `type Res<T> = Result<T, string>`, a generic call binds no type parameter from that argument. `first(r, { id: "d", n: 0, })` with `r: R2` is a false E0211 "expected `Result<record, ?>`, found `R2`", and the same program with `Result<Acc, string>` written out passes both checks and prints `1 2`. Same on 0.1.239. High priority: it refuses correct code, and a second name is the D46 idiom. The fix reads through the alias chain before the binder collects candidates. G810's method path already reads through it.
+**0.1.244 — Planned · not scoped yet.**
 
-**Rolling lane, high · G819, a function value bound under a function-type alias is not compared** (filed at 0.1.242). With `type Maker = fn(string) -> string`, `let m: Maker = make` with `make(x: int)` passes `check --no-tsc`, and full `check` refuses it only through `tsc` (TS2322), where the inline `fn(string) -> string` annotation is E0204. `impact --change change_signature_type` on `make` answers UNDETERMINED for the alias binding. Same family as G817; the fix reads through the alias.
+**Rolling lane, medium · G823, the operands of `<`, `<=`, `>` and `>=` are never checked** (filed at 0.1.243). `i <= s` with `i` a declared record and `s: string`, and `x < s` with `x: int`, pass `check --no-tsc`; full `check` refuses each only at its `tsc` stage (TS2365). The fix holds an ordering operator's operands to `number` or `int`, `bigint`, or `string`, of one kind, with E0270's "neither assignable" reasoning extended to ordering. It adds refusals of its own, so it ships as its own release.
+
+**Rolling lane, medium · G824, a record argument to a variant payload is not compared** (filed at 0.1.243). `Text(i)` with `Text(string)` and `i` a declared record passes `check --no-tsc` in a return and in an array literal, while `Text(5)` is E0204; full `check` refuses it only at its `tsc` stage (TS2345). Related to G344, distinct: this is the payload argument.
+
+**Rolling lane, low · G825, E0106 misses an unused `import std/string` when the module writes the type `string`** (filed at 0.1.243). The type name is counted as a use of the namespace import, so the unused import is not reported; likely the same for `import std/array` against `Array<T>`. G225's family.
 
 **Rolling lane, medium · G818, `query variants` on a second name for a union finds no sites** (filed at 0.1.242). `--name Standing` with `type Standing = Status` answers `0 match sites across 0 files` and does not name `Status`; `impact --change add_variant` refuses the same way. The answer carries `variants_unavailable`, so no wrong edge is drawn. Follow the alias, or name the target in the refusal.
 
@@ -9341,8 +9345,8 @@ The experiment, in the form it has to take to count:
   pass rate, missed sites, incorrect edits, repair iterations and time to green
   with means, quantiles, a paired test and confidence intervals. Query counts
   and token counts are diagnostic, never the headline.
-- **The failures are published**, in both directions, with the transcript and
-  the patch. If TypeScript wins, that is the finding and it goes out.
+- **The failures are reported**, in both directions, described by category and
+  kind of mistake from the stored transcripts and patches, which stay private.
 
 What comes first, and why the gate waits on it: 0.1.122 (diagnostics as a
 repair protocol, `glyph_dependencies` and `glyph_exports`, G227 and G228) and
@@ -9355,10 +9359,13 @@ What the gate does not decide: the model both agents run on, the harness, the
 domain of the twin codebase and the budget. Those are set when the run is
 scheduled, and the 0.3.0 study below folds into this one.
 
-*Done:* the report exists, with its raw dataset, against a named 0.1.x
-release, and answers with data whether an agent that can ask the compiler
-makes fewer wrong engineering decisions than one relying on text search and
-`tsc`. Then 0.2.0.
+*Done:* the report exists against a named 0.1.x release. It is published with
+its per-run result records and the statistics script that reproduces every
+number in it. The task definitions, both codebases, the oracle, the hidden
+tests and the agents' transcripts and patches stay private and are identified
+by published hashes. The report answers with data whether an agent that can
+ask the compiler makes fewer wrong engineering decisions than one relying on
+text search and `tsc`. Then 0.2.0.
 
 ### 0.2.x — Prove it (the evidence gate)
 
@@ -9444,8 +9451,6 @@ concrete follow-ups, in priority order:
 **G771, `glyph_assignable` refuses a named-import stdlib type with an empty kind word** (filed by record 264): `--from Timer` under `import std/timers { Timer }` says "resolves in module `main` to a , imported from `std/timers`". Read it as the type the checker reads.
 
 **G772, one stdlib type gets two spellings in E0204's messages** (filed by record 264): `Timer` for a written parameter, `timers.Timer` for a value from `timers.after`. Polish.
-
-**G773, a function value against a named function type or a `Nullable<fn(...)>`** (filed by record 264): `let h: Handler = width` with `type Handler = fn(number) -> number` is not compared, and `tsc` reports TS2322. Read the alias through to the function type, and compare against `Nullable`'s argument, as the relation does elsewhere; impact then decides the site at its slot.
 
 **G777, a string-literal union one member per line** (record 269): the parser accepts the leading-`|` form as a `type X =` body, and `glyph fmt` prints every declared literal union that way. The record that schedules it measures the formatter churn on the corpus and on committed gen output first.
 

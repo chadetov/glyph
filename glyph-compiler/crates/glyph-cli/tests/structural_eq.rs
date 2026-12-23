@@ -1,0 +1,305 @@
+//! `==` on values that refer back to themselves (G815, D42).
+//!
+//! `__glyph_eq` compared by structure with no end on a cycle, so two
+//! self-referencing records overflowed the stack. It now treats a pair that
+//! is already being compared on the current path as equal, kept only past a
+//! depth of 64, so every acyclic comparison gets the answer it got before.
+//!
+//! Rows: the probe rows of record 286 run as Glyph programs, then the guard
+//! against the 0.1.239 helper over a generated acyclic corpus, and the cost
+//! on a large acyclic pair.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use glyph_cli::test_support::{js_toolchain_available, tool_missing};
+
+fn project(prefix: &str, src: &str) -> PathBuf {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("glyph_eq_{prefix}_{}_{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).expect("create project");
+    std::fs::write(
+        dir.join("package.json"),
+        "{\"name\":\"p\",\"private\":true,\"type\":\"module\",\"glyph\":{}}\n",
+    )
+    .expect("write package.json");
+    std::fs::write(dir.join("src/main.glyph"), src).expect("write main.glyph");
+    dir
+}
+
+/// `glyph run src/main.glyph`: exit code and stdout.
+fn run(dir: &Path) -> (Option<i32>, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(dir)
+        .args(["run", "src/main.glyph"])
+        .output()
+        .expect("run glyph");
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    (out.status.code(), text)
+}
+
+const NODE: &str = "type Node = { name: string, next: Nullable<Node>, }\n";
+
+/// A program over two `Node`s built by `setup`, printing `a == b`.
+fn nodes(setup: &str) -> String {
+    format!(
+        "module main\n\nimport std/io\nimport std/nullable\n\n{NODE}\n\
+         fn chain(n: int, tail: Node) -> Node {{\n  return match n == 0 {{\n    true => tail,\n    \
+         false => {{ name: \"x\", next: chain(n - 1, tail), }},\n  }}\n}}\n\n\
+         fn main(argv: Array<string>) -> number {{\n{setup}  \
+         io.println(match a == b {{ true => \"true\", false => \"false\", }})\n  return 0\n}}\n"
+    )
+}
+
+fn node(name: &str, var: &str) -> String {
+    format!("  let {var}: Node = {{ name: \"{name}\", next: nullable.none(), }}\n")
+}
+
+#[test]
+fn cyclic_values_compare_by_structure() {
+    if !js_toolchain_available() {
+        tool_missing("tsx");
+        return;
+    }
+    let rows: Vec<(&str, String, &str)> = vec![
+        (
+            "two self-loops of the same shape",
+            format!("{}{}  mut a.next = a\n  mut b.next = b\n", node("x", "a"), node("x", "b")),
+            "true",
+        ),
+        (
+            "cycles of different lengths, one shape",
+            format!(
+                "{}{}{}  mut x.next = y\n  mut y.next = x\n  mut c.next = c\n  let a = x\n  let b = c\n",
+                node("x", "x"),
+                node("x", "y"),
+                node("x", "c")
+            ),
+            "true",
+        ),
+        (
+            "two self-loops with different names",
+            format!("{}{}  mut a.next = a\n  mut b.next = b\n", node("x", "a"), node("y", "b")),
+            "false",
+        ),
+        (
+            "a cycle that first appears deeper than 64",
+            format!(
+                "{}{}  mut ta.next = ta\n  mut tb.next = tb\n  let a = chain(100, ta)\n  let b = chain(100, tb)\n",
+                node("x", "ta"),
+                node("x", "tb")
+            ),
+            "true",
+        ),
+        (
+            "a cycle reached past a different name",
+            format!(
+                "{}{}  mut ta.next = ta\n  mut tb.next = tb\n  let a = chain(80, ta)\n  let b: Node = {{ name: \"y\", next: chain(79, tb), }}\n",
+                node("x", "ta"),
+                node("x", "tb")
+            ),
+            "false",
+        ),
+    ];
+    for (label, setup, want) in rows {
+        let (code, out) = run(&project("node", &nodes(&setup)));
+        assert_eq!(code, Some(0), "{label}:\n{out}");
+        assert_eq!(out.trim(), want, "{label}");
+    }
+
+    // Two cyclic values that differ after the cycle point.
+    let diverge = "module main\n\nimport std/io\nimport std/nullable\n\n\
+        type Node = { name: string, next: Nullable<Node>, extra: string, }\n\n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let a: Node = { name: \"x\", next: nullable.none(), extra: \"same\", }\n\
+        \x20 let b: Node = { name: \"x\", next: nullable.none(), extra: \"other\", }\n\
+        \x20 mut a.next = a\n  mut b.next = b\n\
+        \x20 io.println(match a == b { true => \"true\", false => \"false\", })\n  return 0\n}\n";
+    let (code, out) = run(&project("diverge", diverge));
+    assert_eq!((code, out.trim()), (Some(0), "false"), "{out}");
+
+    // A cycle through an array element.
+    let arr = "module main\n\nimport std/io\n\n\
+        type Box = { items: Array<Box>, tag: string, }\n\n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let a: Box = { items: [], tag: \"t\", }\n\
+        \x20 let b: Box = { items: [], tag: \"t\", }\n\
+        \x20 mut a.items.push(a)\n  mut b.items.push(b)\n\
+        \x20 io.println(match a == b { true => \"true\", false => \"false\", })\n  return 0\n}\n";
+    let (code, out) = run(&project("arr", arr));
+    assert_eq!((code, out.trim()), (Some(0), "true"), "{out}");
+
+    // Two timers are two handles, unequal as before (G272).
+    let timers = "module main\n\nimport std/io\nimport std/timers\n\n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let a = timers.after(1000, fn() {})\n  let b = timers.after(1000, fn() {})\n\
+        \x20 io.println(match a == b { true => \"true\", false => \"false\", })\n\
+        \x20 timers.cancel(a)\n  timers.cancel(b)\n  return 0\n}\n";
+    let (code, out) = run(&project("timers", timers));
+    assert_eq!((code, out.trim()), (Some(0), "false"), "{out}");
+}
+
+/// The runtime's own `glyph-bootstrap.ts`, which installs `__glyph_eq`.
+fn bootstrap() -> PathBuf {
+    [env!("CARGO_MANIFEST_DIR"), "..", "..", "runtime", "glyph-bootstrap.ts"]
+        .iter()
+        .collect::<PathBuf>()
+        .canonicalize()
+        .expect("the runtime bootstrap exists")
+}
+
+/// `__glyph_eq` exactly as 0.1.239 shipped it, the reference the guard is
+/// held to on acyclic values.
+const OLD_EQ: &str = r#"
+function oldEq(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
+    return false;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((x, i) => oldEq(x, b[i]));
+  }
+  const ao = a as Record<string, unknown>;
+  const bo = b as Record<string, unknown>;
+  const ak = Object.keys(ao).filter((k) => typeof ao[k] !== "function");
+  const bk = Object.keys(bo).filter((k) => typeof bo[k] !== "function");
+  if (ak.length !== bk.length) return false;
+  return ak.every((k) => Object.prototype.hasOwnProperty.call(bo, k) && oldEq(ao[k], bo[k]));
+}
+"#;
+
+/// Run a TypeScript harness that imports the bootstrap, and return stdout.
+fn harness(name: &str, body: &str) -> Option<String> {
+    if !js_toolchain_available() {
+        tool_missing("tsx");
+        return None;
+    }
+    let dir = project(name, "module main\n");
+    let file = dir.join("harness.ts");
+    std::fs::write(
+        &file,
+        format!(
+            "import {:?};\n{OLD_EQ}\nconst newEq = (globalThis as any).__glyph_eq as (a: unknown, b: unknown) => boolean;\n{body}\n",
+            bootstrap().to_string_lossy()
+        ),
+    )
+    .unwrap();
+    let out = Command::new("tsx").arg(&file).output().expect("run tsx");
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    Some(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// 12,000 generated acyclic pairs, shared parts and chains deeper than the
+/// guard's 64 included: the new helper and 0.1.239's give the same answer on
+/// every one.
+#[test]
+fn the_guard_changes_no_acyclic_answer() {
+    let body = r#"
+let seed = 239;
+function rnd(n: number): number {
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  return seed % n;
+}
+function value(depth: number, shared: unknown[]): unknown {
+  const k = rnd(depth > 6 ? 4 : 9);
+  if (k === 0) return rnd(3);
+  if (k === 1) return ["a", "b", "c"][rnd(3)];
+  if (k === 2) return rnd(2) === 0;
+  if (k === 3) return null;
+  if (k === 4 && shared.length > 0) return shared[rnd(shared.length)];
+  if (k === 5) {
+    const xs: unknown[] = [];
+    for (let i = rnd(4); i > 0; i--) xs.push(value(depth + 1, shared));
+    shared.push(xs);
+    return xs;
+  }
+  if (k === 6) {
+    // A chain deeper than the guard.
+    let v: unknown = rnd(2);
+    for (let i = 60 + rnd(30); i > 0; i--) v = { tag: "Some", value: v };
+    return v;
+  }
+  const o: Record<string, unknown> = {};
+  for (let i = rnd(4); i > 0; i--) o["f" + rnd(5)] = value(depth + 1, shared);
+  if (rnd(4) === 0) o.m = () => 1;
+  shared.push(o);
+  return o;
+}
+function clone(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(clone);
+  if (v !== null && typeof v === "object") {
+    const o: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) o[k] = typeof x === "function" ? x : clone(x);
+    return o;
+  }
+  return v;
+}
+let differ = 0, equal = 0, total = 0;
+for (let i = 0; i < 12000; i++) {
+  const shared: unknown[] = [];
+  const a = value(0, shared);
+  const r = rnd(3);
+  const b = r === 0 ? clone(a) : r === 1 ? value(0, shared) : a;
+  total++;
+  const o = oldEq(a, b), n = newEq(a, b);
+  if (o !== n) differ++;
+  if (n) equal++;
+}
+console.log(`${total} ${differ} ${equal}`);
+"#;
+    let Some(out) = harness("diff", body) else { return };
+    let nums: Vec<usize> = out.split_whitespace().map(|n| n.parse().unwrap()).collect();
+    let [total, differ, equal] = nums[..] else { panic!("{out}") };
+    eprintln!("{total} pairs, {differ} differ, {equal} equal");
+    assert_eq!(total, 12000);
+    assert_eq!(differ, 0, "{differ} acyclic pairs answered differently");
+    assert!(equal > 1000 && equal < total, "the corpus has both answers: {equal} equal");
+}
+
+/// A 10,000-element array of records and a record holding it: the same answer
+/// as 0.1.239's helper, in no more than 10% more time (best of many runs each,
+/// interleaved).
+#[test]
+fn a_large_acyclic_pair_costs_what_it_did() {
+    let body = r#"
+function make(): unknown {
+  const xs: unknown[] = [];
+  for (let i = 0; i < 10000; i++) xs.push({ id: i, name: "n" + i, tags: [i % 3, i % 5], ok: i % 2 === 0 });
+  return { rows: xs, total: 10000 };
+}
+const a = make(), b = make();
+if (oldEq(a, b) !== true || newEq(a, b) !== true) throw new Error("not equal");
+(b as any).rows[9999].tags[1] = 7;
+if (oldEq(a, b) !== false || newEq(a, b) !== false) throw new Error("not unequal");
+(b as any).rows[9999].tags[1] = 9999 % 5;
+function time(f: (a: unknown, b: unknown) => boolean): number {
+  const t = process.hrtime.bigint();
+  for (let i = 0; i < 5; i++) f(a, b);
+  return Number(process.hrtime.bigint() - t);
+}
+let bestOld = Infinity, bestNew = Infinity;
+for (let r = 0; r < 40; r++) {
+  bestOld = Math.min(bestOld, time(oldEq));
+  bestNew = Math.min(bestNew, time(newEq));
+}
+console.log(`${bestOld} ${bestNew}`);
+"#;
+    let Some(out) = harness("cost", body) else { return };
+    let nums: Vec<f64> = out.split_whitespace().map(|n| n.parse().unwrap()).collect();
+    let [old, new] = nums[..] else { panic!("{out}") };
+    eprintln!("0.1.239 {old} ns, now {new} ns ({:.3}x)", new / old);
+    assert!(new <= old * 1.10, "0.1.239 {old} ns, now {new} ns ({:.2}x)", new / old);
+}

@@ -1,0 +1,13 @@
+module main
+
+pub type Currency = "EUR" | "USD"
+
+@open
+pub type OP = { EUR: int, USD: int }
+
+pub type R = { a: int, }
+
+pub fn f() -> R {
+  let r: R = {}
+  return r
+}

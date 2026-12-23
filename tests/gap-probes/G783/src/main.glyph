@@ -1,0 +1,9 @@
+module main
+
+pub type Currency = "EUR" | "USD"
+
+pub fn f() -> Record<Currency, int> {
+  let base = { EUR: 1 }
+  let t: Record<Currency, int> = { ...base }
+  return t
+}

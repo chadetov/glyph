@@ -1,0 +1,24 @@
+{
+  "gap": "G785",
+  "commands": [
+    {
+      "args": ["query", "assignable", "--path", "src/main.glyph", "--from", "OP", "--to", "Record<Currency, int>"],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "the checker has no rule comparing a `OP` value against a `Record<Currency, int>` declaration",
+          "\"verdict\":\"UNDETERMINED\""
+        ]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[E0204] Error: typecheck: type mismatch: expected `R`, found `record`: missing field `a`"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "--agent", "."],
+      "expect": { "exit": 1, "contains": ["\"code\": \"E0204\"", "\"actual\": \"record\""] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query assignable` answers `UNDETERMINED` with \"the checker has no rule comparing\" for `@open` `OP` against `Record<Currency, int>`, and `let r: R = {}` draws E0204 \"found `record`\", with `\"actual\": \"record\"` under `--agent`."
+}

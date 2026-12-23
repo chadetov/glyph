@@ -292,6 +292,55 @@ Glyph: exit 0, with `x` typed `Mode | "c" | Other`. `tsc`: accepts, with the
 same type. `x` is judged as that type, so `let n: number = x` in its body is
 E0204 (TS2322).
 
+### A generic function passed by name
+
+A generic function passed where a function type is expected (`ident` with
+`fn ident<T>(x: T) -> T`, given to `array.map`) declares type parameters of
+its own, so its return names a `T` the call does not choose. The call binds
+it last, the order `tsc` uses for context-sensitive arguments: every other
+argument binds first, the value is then instantiated against its slot with
+those bindings, and the slot's return binds from the instantiated return
+(G814). A value that cannot be instantiated, because a parameter of its own
+appears only in its return, binds nothing, and the callee's parameter is
+undecided.
+
+```glyph
+module main
+
+import std/array
+
+fn ident<T>(x: T) -> T {
+  return x
+}
+
+pub fn label() -> string {
+  let ys = array.map([1, 2], ident)
+  return "${ys[0]}"
+}
+```
+
+Glyph: exit 0, with `ys` typed `Array<int>`. `tsc`: accepts. Before 0.1.240
+the element was `ident`'s own `T`, and the interpolation was a false E0237.
+
+```glyph expect-error E0211
+module main
+
+import std/option
+
+fn ident<T>(x: T) -> T {
+  return x
+}
+
+pub fn pick(o: Option<int>) -> string {
+  let m: string = option.unwrap_or(option.map(o, ident), "x")
+  return m
+}
+```
+
+Glyph: E0211 at `"x"` and E0204 at the annotation, since `option.map(o,
+ident)` is an `Option<int>`. `tsc`: TS2345 and TS2322. Before 0.1.240 Glyph
+passed it.
+
 ## 2. The literal join
 
 A string-literal candidate joins a string-literal binding made earlier, as

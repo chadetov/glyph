@@ -34,7 +34,7 @@ below.
 | Code | Meaning |
 |------|---------|
 | `E0001` | Lexical error (unterminated string, invalid escape, stray character) |
-| `E0002` | Expected a different token (Glyph is stricter than TS) |
+| `E0002` | Expected a different token (Glyph is stricter than TS). A `(` or `[` that begins a line does not call or index the line above (D104), and the help says so; `id<int>` with its `(` on the next line is this code at the `(` (G813) |
 | `E0003` | Unexpected token in this position |
 | `E0004` | Expected end of file (likely an unbalanced brace) |
 | `E0005` | Construct recognized but not implemented |

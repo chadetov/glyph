@@ -49,6 +49,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `\"\"\"a${f(\"x\")}\"\"\"`, which decodes no escapes and reads a \
             string literal inside `${}` as written. An escape outside the \
             `${}` (`\"a\\n${x}\"`, `\"\\${x}\"`) is unaffected.\n\n\
+            A `(` or `[` that begins a line starts a new expression (D104), so \
+            it does not call or index the line above. When the token found is \
+            one of those, the help says so. A generic call written `id<int>` \
+            with its `(` at the start of the next line is reported here, at the \
+            `(`: put the `(` on the line of the `>`, `id<int>(3)` (G813).\n\n\
             Add the expected token shown in the message.",
         "E0003" => "E0003: unexpected token\n\n\
             This token cannot appear in this position. It is usually a typo, a \
@@ -2313,8 +2318,14 @@ pub fn explain(code: &str) -> Option<&'static str> {
             the module does not import.\n\n\
             Before:  @example count(\"abc\") == \"3\"   // number compared with string\n\
             After:   @example count(\"abc\") == 3\n\n\
-            The diagnostics that follow this code are the ones the copy drew. \
-            Read them against the test text, not against the declaration.",
+            The diagnostics that follow this code are the ones the copy drew, \
+            each at the annotation or `@run` line it came from, never at a line \
+            of the copy (G808). Read them against the test text, not against \
+            the declaration. Under `--json` and `--agent` each one is an \
+            `examples.failures` entry of kind `compile`, with the declaration, \
+            its position among that declaration's tests, `context` (`example` \
+            or `doc_run`) and the diagnostic, whose `range` is in the source \
+            file or is null with `range_absent` saying why.",
         "E0404" => "E0404: the tests could not run\n\n\
             The project has `@example` or `@doc @run` tests, and the gate could \
             not run all of them. Not running a test is not passing it, so this \
@@ -2750,7 +2761,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0002",
         phase: "parser",
-        meaning: "Expected a different token (Glyph is stricter than TS)",
+        meaning: "Expected a different token (Glyph is stricter than TS). A `(` or `[` that begins a line does not call or index the line above (D104), and the help says so; `id<int>` with its `(` on the next line is this code at the `(` (G813)",
         fix: "Match the expected syntax",
     },
     CodeEntry {
@@ -3331,7 +3342,7 @@ pub static CODES: &[CodeEntry] = &[
         code: "E0403",
         phase: "examples",
         meaning: "The copy of the project carrying the `@example` and `@doc @run` tests did not compile, so no test ran",
-        fix: "Read the diagnostics that follow against the test text; the two sides of an example usually disagree on type",
+        fix: "Each diagnostic that follows points at the annotation or `@run` line; under `--agent` it is a `compile` failure with a `range` in the source file. The two sides of an example usually disagree on type",
     },
     CodeEntry {
         code: "E0404",

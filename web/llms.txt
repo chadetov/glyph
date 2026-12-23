@@ -2485,7 +2485,7 @@ written. The full catalogue:
 | Code | Meaning | Fix |
 |---|---|---|
 | E0001 | Lexical error (unterminated string, invalid escape, stray character) | Fix the string/escape/character |
-| E0002 | Expected a different token (Glyph is stricter than TS) | Match the expected syntax |
+| E0002 | Expected a different token (Glyph is stricter than TS). A `(` or `[` that begins a line does not call or index the line above (D104), and the help says so; `id<int>` with its `(` on the next line is this code at the `(` (G813) | Match the expected syntax |
 | E0003 | Unexpected token in this position | Remove or relocate it |
 | E0004 | Expected end of file (likely an unbalanced brace) | Balance your braces |
 | E0005 | Construct recognized but not implemented | Use a supported form |
@@ -2581,7 +2581,7 @@ written. The full catalogue:
 | E0400 | An `@example` compared unequal, or threw while it was evaluated | Fix the code if the example states what you meant, or the example if it does not |
 | E0401 | A fenced block tagged `glyph @run` in a `@doc` comment threw | Fix the function or the block; drop `@run` from a block that is only illustration |
 | E0402 | The text after `@example` does not parse as a Glyph expression | Write it as one expression, usually `call(args) == expected` |
-| E0403 | The copy of the project carrying the `@example` and `@doc @run` tests did not compile, so no test ran | Read the diagnostics that follow against the test text; the two sides of an example usually disagree on type |
+| E0403 | The copy of the project carrying the `@example` and `@doc @run` tests did not compile, so no test ran | Each diagnostic that follows points at the annotation or `@run` line; under `--agent` it is a `compile` failure with a `range` in the source file. The two sides of an example usually disagree on type |
 | E0404 | The tests could not all run: `tsx` is not on `PATH`, the harness could not start, or it exited without a result for every test (`N example(s) not run`) | Install `tsx`, or fix what stopped the harness (often a module it could not load); `--no-test` skips the tests |
 | E0500 | A comment sits where the canonical layout has no place for it (inside an index, a unary or `await` operand, a type annotation, a pattern, or after a call in the middle of a member chain), so `glyph fmt` refuses the file and leaves it unchanged (warning; D14) | Move the comment where the help says, usually above the statement |
 

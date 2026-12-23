@@ -7088,6 +7088,65 @@ fn concurrent_runs_of_two_entries_each_run_their_own_main() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// G811, record 284a. A run that only type-checks keeps the cache directory
+/// earlier runs left, with their entry files in it, and `tsc` must not read
+/// those: in `out` itself they failed the check with TS5097 and TS2554, so
+/// `glyph run --no-check` followed by `glyph run` exited 1. The entry files
+/// live in a dot-directory the tsconfig's `**/*.ts` skips. One target and two.
+#[test]
+fn a_checked_run_after_an_unchecked_one_does_not_type_check_the_entry_files() {
+    if !js_toolchain_available() {
+        eprintln!("skipping run sequence: node/tsx not available");
+        return;
+    }
+    let root = unique_tmp("run_sequence");
+    write_file(&root, "package.json", "{ \"name\": \"seq\", \"private\": true, \"glyph\": {} }\n");
+    // A stamp makes the source tree, and so the cache directory, new to this
+    // test run.
+    let stamp = format!("// {}\n", std::process::id());
+    for (rel, says) in [("src/main.glyph", "root"), ("src/app/probe.glyph", "nested")] {
+        write_file(
+            &root,
+            rel,
+            &format!(
+                "module {}\n\nimport std/io\n\nfn main(argv: Array<string>) -> number {{\n  \
+                 io.println(\"{says}\")\n  return 0\n}}\n{stamp}",
+                if says == "root" { "main" } else { "probe" }
+            ),
+        );
+    }
+    let run = |args: &[&str]| {
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .current_dir(&root)
+            .arg("run")
+            .args(args)
+            .output()
+            .expect("run glyph");
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&out.stdout).trim().to_string(),
+            String::from_utf8_lossy(&out.stderr).to_string(),
+        )
+    };
+    // One target: unchecked, then checked twice.
+    for args in [
+        &["--no-check", "src/main.glyph"][..],
+        &["src/main.glyph"][..],
+        &["src/main.glyph"][..],
+    ] {
+        let (code, stdout, stderr) = run(args);
+        assert_eq!((code, stdout.as_str()), (Some(0), "root"), "{args:?}:\n{stderr}");
+    }
+    // A second target in the same cache directory, then both checked again.
+    let (code, stdout, stderr) = run(&["--no-check", "src/app/probe.glyph"]);
+    assert_eq!((code, stdout.as_str()), (Some(0), "nested"), "{stderr}");
+    for (rel, says) in [("src/app/probe.glyph", "nested"), ("src/main.glyph", "root")] {
+        let (code, stdout, stderr) = run(&[rel]);
+        assert_eq!((code, stdout.as_str()), (Some(0), says), "{rel}:\n{stderr}");
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 /// G805. `?` directly after a `match` with block arms compiles and runs:
 /// the `let`, `return` and statement forms, a block arm with its own `?`,
 /// a block arm that returns early, and a block arm that breaks out of a loop.

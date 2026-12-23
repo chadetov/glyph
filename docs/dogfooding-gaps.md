@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-676 entries, 473 are fixed, 13 are partly fixed, 19 are decided or resolved, and
-171 are open. G144, the D28 boundary cast that never reached the returns a
+676 entries, 473 are fixed, 14 are partly fixed, 19 are decided or resolved, and
+170 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13642,7 +13642,7 @@ and is the owner's to confirm.
   has no field `value` `` under `check --no-tsc`. The index, spread and
   `rs[0].value` forms stay open.
 
-- **G346. E0210's help on an `Option` and its catalogue fix are wrong for the
+- **G346. [HALF FIXED] E0210's help on an `Option` and its catalogue fix are wrong for the
   member set.** For `o.map(f)` the help suggests `match o { Some(n) =>
   n.map(...), ... }`, which is E0210 again on the payload, and it mentions
   `Nullable` (D45), which a plain dot has nothing to do with. For a call
@@ -13687,6 +13687,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.229 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
   *Reproduced against 0.1.235 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
+
+  *Half fixed in 0.1.239 with G804: the help for `o.map(f)` and
+  `o.unwrap_or(d)` names `option.map(o, f)` and `option.unwrap_or(o, d)` and
+  no longer mentions `Nullable`. Still open: any other member on a call
+  receiver is helped to `match parse(...) { ... }` with a `Nullable` mention,
+  a type parameter prints as `Option<?>`, and the catalogue fix still says
+  "add it to the type". The stored probe checks those.*
 
 - **G347. [FIXED] A generic record's own fields get no runtime check.** With `type
   Page<T> = { items: Array<T>, h: H }` and `H = extern_ts(...)`,

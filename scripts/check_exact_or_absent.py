@@ -3518,6 +3518,50 @@ def case_e0268_alternatives_are_the_removal_fix_writes() -> tuple[bool, str]:
     return True, f"{len(DEAD_COALESCES)} E0268, each with the removal as its one alternative, written by fix and nothing else"
 
 
+EQ_OVERLAP = pathlib.Path("eq-overlap")
+
+#: Every `==` and `!=` in the eq-overlap corpus whose operand types are
+#: decided, as (1-based line, left operand type, right operand type), each
+#: spelled as `glyph_assignable` reads it in that file.
+EQ_SITES = [
+    (14, "UserId", "string"), (15, "UserId", "AccountId"), (16, "UserId", "Uid"),
+    (17, "Mode", "string"), (18, "int", "string"), (19, "int", "number"),
+    (20, "Option<int>", "string"), (21, "Array<int>", "Array<string>"),
+    (22, "Result<int, string>", "int"), (23, "Email", "string"), (24, "Nullable<int>", "int"),
+    (25, "bigint", "number"), (26, "Mode", "\"read\""), (27, "Mode", "\"zzz\""),
+]
+
+
+def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
+    """E0270 is reported at a comparison exactly when `glyph_assignable`
+    answers WILL_FAIL in both directions for its two operand types (G820).
+
+    The checker's rule is the relation run both ways, so the two surfaces
+    give one answer: an UNDETERMINED pairing (a refinement against its base)
+    draws nothing. No E0270 names a type parameter or `unknown`; the
+    comparisons over those are not judged.
+    """
+    project = CORPUS / EQ_OVERLAP
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
+                          cwd=project, timeout=300)
+    every = json.loads(proc.stdout).get("diagnostics") or []
+    if any(d.get("code") != "E0270" for d in every):
+        return False, f"other diagnostics: {[(d.get('code'), d.get('message')) for d in every if d.get('code') != 'E0270']}"
+    refused = {d["range"]["start"]["line"]: d for d in every}
+    for d in every:
+        if re.search(r"`(T|unknown)`", d.get("message", "")) or d.get("alternatives"):
+            return False, f"line {d['range']['start']['line']}: {d.get('message')} (alternatives {d.get('alternatives')})"
+    for line, left, right in EQ_SITES:
+        ways = [assignable(project, left, right).get("verdict"), assignable(project, right, left).get("verdict")]
+        fails = ways == ["WILL_FAIL", "WILL_FAIL"]
+        if fails != (line in refused):
+            return False, f"line {line} `{left}` against `{right}`: assignable {ways}, E0270 {'present' if line in refused else 'absent'}"
+    stray = sorted(set(refused) - {line for line, _, _ in EQ_SITES})
+    if stray:
+        return False, f"E0270 at lines with no decided comparison: {stray}"
+    return True, f"{len(EQ_SITES)} comparisons, {len(refused)} E0270, each where assignable fails both ways"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3589,6 +3633,7 @@ HARD = [
     ("check and --agent agree on a `??` default", case_e0204_at_a_coalesce_default_check_and_agent_agree),
     ("E0268's alternative is the removal fix writes", case_e0268_alternatives_are_the_removal_fix_writes),
     ("an example diagnostic sits in its annotation", case_example_diagnostics_sit_in_the_annotation),
+    ("E0270 exactly where assignable fails both ways", case_eq_overlap_is_assignable_both_ways),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

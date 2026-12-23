@@ -17041,17 +17041,19 @@ fn a_comparison_with_an_unannotated_const_keeps_the_structural_helper() {
     assert_eq!(code, 0, "{all}");
     assert!(all.contains("tsc --strict passed."), "{all}");
 
-    // k04 adds `m == "zzz"` on a `Mode`, which `tsc` refuses on every release
-    // and Glyph does not refuse yet (G438). That TS2367 is the only one; the
-    // two comparisons with the constants add none.
+    // k04 adds `m == "zzz"` on a `Mode`. Glyph refuses it itself since
+    // 0.1.242 (E0270, G438), so `tsc` is not reached; the two comparisons
+    // with the constants add nothing, because a name for an unannotated
+    // `const` is compared as `string` or `number`.
     let k04 = "module main\n\nimport std/io\n\ntype Mode = \"read\" | \"write\"\nconst MODE = \"read\"\nconst N = 5\n\n\
                fn f(m: Mode) -> bool {\n  return m == \"zzz\"\n}\n\n\
                fn main(argv: Array<string>) -> number {\n  let s = MODE == \"write\"\n  let t = N == 6\n  \
                io.println(\"${s} ${t}\")\n  return 0\n}\n";
     let (code, all) = full_check_of("g433-k04", k04);
     assert_eq!(code, 1, "{all}");
-    assert_eq!(all.matches("[TS2367]").count(), 1, "{all}");
-    assert!(all.contains("'Mode' and '\"zzz\"'"), "{all}");
+    assert_eq!(all.matches("[E0270]").count(), 1, "{all}");
+    assert!(all.contains("`m` is a `Mode`, which never holds `\"zzz\"`"), "{all}");
+    assert!(!all.contains("[TS2367]"), "{all}");
 
     let root = unique_tmp("g433-emit");
     let src = root.join("src");
@@ -17111,6 +17113,8 @@ fn an_equality_on_a_typed_operator_result_lowers_to_triple_equals() {
     assert_eq!(code, 0, "{stdout}\n{stderr}");
     assert!(stdout.contains("false false true"), "{stdout}");
 
+    // A `string` against an `int` is E0270 in both modes since 0.1.242
+    // (G820): Glyph refuses it before `tsc` would (TS2367).
     let eqdis = "module main\n\npub fn f(s: string) -> bool {\n  let p = (s + \"a\") == 3\n  return p\n}\n";
     let root = unique_tmp("g723-eqdis");
     let src = root.join("src");
@@ -17122,10 +17126,86 @@ fn an_equality_on_a_typed_operator_result_lowers_to_triple_equals() {
         std::ffi::OsStr::new("--no-test"),
         main.as_os_str(),
     ]);
-    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    assert_eq!(code, 1, "{stdout}\n{stderr}");
+    assert!(format!("{stdout}{stderr}").contains("[E0270]"), "{stdout}\n{stderr}");
     let (code, all) = full_check_of("g723-eqdis-full", eqdis);
     assert_eq!(code, 1, "{all}");
-    assert!(all.contains("[TS2367]"), "{all}");
+    assert!(all.contains("[E0270]"), "{all}");
+}
+
+/// `glyph check` over a project directory holding `files`: exit code and
+/// everything it printed.
+fn check_project_of(tag: &str, files: &[(&str, &str)], no_tsc: bool) -> (i32, String) {
+    let root = unique_tmp(tag);
+    write_file(&root, "package.json", "{\"name\":\"p\",\"private\":true,\"glyph\":{}}\n");
+    for (name, text) in files {
+        write_file(&root.join("src"), name, text);
+    }
+    let mut args = vec![std::ffi::OsStr::new("check")];
+    if no_tsc {
+        args.push(std::ffi::OsStr::new("--no-tsc"));
+    }
+    let dir = root.clone();
+    args.push(dir.as_os_str());
+    let (code, stdout, stderr, _) = spawn_glyph(&args);
+    (code, format!("{stdout}\n{stderr}"))
+}
+
+#[test]
+fn a_comparison_with_no_overlap_is_refused_in_both_modes() {
+    // G820, record 297 §3.1 and §3.4. A record against a `string` and two
+    // distinct declared records are written through `__glyph_eq`, so `tsc`
+    // never saw them; E0270 refuses them under `--no-tsc` and full `check`.
+    // `int == string` was TS2367 under full `check` only.
+    let text = "module main\n\npub type UserId = { value: string, }\npub type AccountId = { value: string, }\n\n\
+                pub fn ids(a: UserId, b: string) -> bool {\n  return a == b\n}\n\n\
+                pub fn two(a: UserId, b: AccountId) -> bool {\n  return a != b\n}\n\n\
+                pub fn prim(x: int, y: string) -> bool {\n  return x == y\n}\n";
+    for no_tsc in [true, false] {
+        let (code, all) = check_project_of("g820-modes", &[("main.glyph", text)], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert_eq!(all.matches("[E0270]").count(), 3, "no_tsc={no_tsc}: {all}");
+        assert!(!all.contains("[TS2367]"), "{all}");
+    }
+}
+
+#[test]
+fn a_comparison_of_imported_records_follows_the_declaration() {
+    // G820, record 297 §3.5 (7). Two modules' `UserId`s are two types, named
+    // with their modules; one declaration under a named and a namespace
+    // import is one type.
+    let ids = "module ids\n\npub type UserId = { value: string, }\n";
+    let other = "module other\n\npub type UserId = { value: string, }\n";
+    let main = "module main\n\nimport ids\nimport ids { UserId }\nimport other\n\n\
+                pub fn same(a: ids.UserId, b: UserId) -> bool {\n  return a == b\n}\n\n\
+                pub fn apart(a: ids.UserId, b: other.UserId) -> bool {\n  return a == b\n}\n";
+    let (code, all) =
+        check_project_of("g820-imports", &[("ids.glyph", ids), ("other.glyph", other), ("main.glyph", main)], true);
+    assert_eq!(code, 1, "{all}");
+    assert_eq!(all.matches("[E0270]").count(), 1, "{all}");
+    assert!(all.contains("`a` is an `ids::UserId` and `b` is an `other::UserId`"), "{all}");
+}
+
+#[test]
+fn a_comparison_in_jsx_and_in_an_example_is_judged() {
+    // G820, record 297 §3.5 (2, 3). A comparison inside a JSX attribute is
+    // judged as any other. Inside an `@example`, the nested comparison is
+    // reported at the annotation (G808); the example's own top-level `==`
+    // is the gate's comparison and is not judged.
+    let jsx = "module main\n\npub type UserId = { value: string, }\n\n\
+               pub component Row(props: { a: UserId, b: string, }) {\n  \
+               return <div><if cond={props.a == props.b}><span>same</span></if></div>\n}\n";
+    let (code, all) = check_project_of("g820-jsx", &[("main.glyph", jsx)], true);
+    assert_eq!(code, 1, "{all}");
+    assert_eq!(all.matches("[E0270]").count(), 1, "{all}");
+    assert!(all.contains("`props.a == props.b` is always false"), "{all}");
+
+    let example = "module main\n\n@example yes(1 == 1) == true\n@example yes(\"a\" == 3) == false\n\
+                   pub fn yes(b: bool) -> bool {\n  return b\n}\n";
+    let (code, all) = check_project_of("g820-example", &[("main.glyph", example)], true);
+    assert_eq!(code, 1, "{all}");
+    assert_eq!(all.matches("[E0270]").count(), 1, "{all}");
+    assert!(all.contains("main:4:14"), "reported in the annotation: {all}");
 }
 
 #[test]

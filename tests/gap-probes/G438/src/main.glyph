@@ -1,8 +1,8 @@
 module main
 
-type Mode = "read" | "write"
+const MODE = "read"
 
-fn f(m: Mode) -> bool { return m == "zzz" }
+fn f() -> bool { return MODE == "zzz" }
 
 fn main(argv: Array<string>) -> number {
   return 0

@@ -1,0 +1,7 @@
+module main
+
+import std/timers
+
+pub fn keep(t: timers.Timer) -> timers.Timer {
+  return t
+}

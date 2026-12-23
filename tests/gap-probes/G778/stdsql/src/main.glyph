@@ -1,0 +1,11 @@
+module main
+
+import std/sql
+
+fn pg_query(text: sql.Sql) -> number {
+  return 1
+}
+
+pub fn find() -> number {
+  return pg_query("SELECT 1")
+}

@@ -1,0 +1,34 @@
+{
+  "gap": "G780",
+  "commands": [
+    {
+      "args": [
+        "run",
+        "src/main.glyph"
+      ],
+      "cwd": "rounds",
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^3\\n4\\n0\\.13$"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "halfeven",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0210] Error: typecheck: type `decimal.Decimal` has no field `round_half_even`"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph run` prints `3`, `4` and `0.13` for `from_int(25, 1).round(0)`, `from_int(35, 1).round(0)` and `from_int(1, 0).div(from_int(8, 0), 2)`, all half away from zero (half-even gives `2`, `4` and `0.12`), and `.round_half_even(0)` on a `decimal.Decimal` is E0210 \"has no field `round_half_even`\", so `std/decimal` offers no half-even rounding."
+}

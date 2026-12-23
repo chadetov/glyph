@@ -1,0 +1,65 @@
+{
+  "gap": "G769",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "expected `string`, found `Timer`",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ],
+        "matches": [
+          "^ *14 │   return x$"
+        ],
+        "not_matches": [
+          "^ *(8|11) │   return x$"
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "assignable",
+        "--path",
+        "src/main.glyph",
+        "--from",
+        "MyTimer",
+        "--to",
+        "string"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "the checker has no rule comparing a `MyTimer` value against a `string` declaration",
+          "\"verdict\":\"UNDETERMINED\""
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "assignable",
+        "--path",
+        "src/main.glyph",
+        "--from",
+        "string",
+        "--to",
+        "MyTimer"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "the checker has no rule comparing a `string` value against a `MyTimer` declaration",
+          "\"verdict\":\"UNDETERMINED\""
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways."
+}

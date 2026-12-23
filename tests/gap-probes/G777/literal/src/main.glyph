@@ -1,0 +1,9 @@
+module main
+
+pub type Code =
+  | "A"
+  | "B"
+
+pub fn first() -> Code {
+  return "A"
+}

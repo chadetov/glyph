@@ -1,0 +1,8 @@
+module main
+
+pub fn probe(v: string) -> bool {
+  return match v {
+    is unknown => true,
+    else => false,
+  }
+}

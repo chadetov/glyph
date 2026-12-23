@@ -1,0 +1,15 @@
+module main
+
+import std/timers
+
+type MyTimer = timers.Timer
+
+pub fn al1(x: MyTimer) -> string {
+  return x
+}
+pub fn al2(x: string) -> MyTimer {
+  return x
+}
+pub fn direct(x: timers.Timer) -> string {
+  return x
+}

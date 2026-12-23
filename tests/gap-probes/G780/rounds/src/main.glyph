@@ -1,0 +1,13 @@
+module main
+
+import std/io
+import std/decimal
+
+pub fn main() {
+  let a = decimal.from_int(25, 1)
+  let b = decimal.from_int(35, 1)
+  let c = decimal.from_int(1, 0).div(decimal.from_int(8, 0), 2)
+  io.println(a.round(0).to_string())
+  io.println(b.round(0).to_string())
+  io.println(c.to_string())
+}

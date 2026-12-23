@@ -1,0 +1,9 @@
+module main
+
+fn cmp(a: number, b: number) -> number {
+  return a - b
+}
+
+pub fn sorted(xs: Array<number>) -> Array<number> {
+  return xs.toSorted(cmp)
+}

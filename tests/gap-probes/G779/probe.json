@@ -1,0 +1,54 @@
+{
+  "gap": "G779",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "nullable",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet",
+          "Help: Rewrite using a construct the v1 emitter supports"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "option",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet",
+          "Help: Rewrite using a construct the v1 emitter supports"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "unknown",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet",
+          "Help: Rewrite using a construct the v1 emitter supports"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `match v { is Nullable<int> => true, else => false, }` and the same with `is Option<int>` (both on `v: unknown`) and `is unknown` (on `v: string`) are each E0300 \"TS emission for an `is` check on an unsupported type is not implemented yet\" with the help \"Rewrite using a construct the v1 emitter supports\" under `check --no-tsc`."
+}

@@ -1,0 +1,54 @@
+{
+  "gap": "G778",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "stdsql",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0104] Error: import: unresolved import `std/sql`: the standard library has no module `std/sql`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "pg",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: 1 module(s) checked, no diagnostics."
+        ],
+        "absent": [
+          "E0239"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "sqlite",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0239] Error: typecheck: `wrapped` takes `text` as a `sqlite.Sql`, which is run as SQL"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `import std/sql` is E0104 \"the standard library has no module `std/sql`\"; a Postgres-style `pg_query(sql: string)` called with query text that interpolates the run-time `name` checks with no diagnostics, while the same call into a `text: sqlite.Sql` parameter is E0239, so only `std/sqlite` declares a constant-text type."
+}

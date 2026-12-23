@@ -1,0 +1,9 @@
+module main
+
+fn pg_query(sql: string) -> string {
+  return sql
+}
+
+pub fn find(name: string) -> string {
+  return pg_query("SELECT * FROM users WHERE name = '${name}'")
+}

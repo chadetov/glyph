@@ -1,0 +1,7 @@
+module main
+
+import std/decimal
+
+pub fn even() -> decimal.Decimal {
+  return decimal.from_int(25, 1).round_half_even(0)
+}

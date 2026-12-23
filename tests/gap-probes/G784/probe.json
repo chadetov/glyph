@@ -1,0 +1,30 @@
+{
+  "gap": "G784",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "map",
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics."]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "map",
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics.", "glyph check: tsc --strict passed."]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "control",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch: expected `int`, found `number`", "glyph check: 2 error(s) across 1 module(s)"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 \"expected `int`, found `number`\"."
+}

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-680 entries, 480 are fixed, 15 are partly fixed, 19 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+684 entries, 481 are fixed, 16 are partly fixed, 19 are decided or resolved, and
+168 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -17684,7 +17684,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.239 (the release build) with minimal probes g437, g437b and g437c: `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
 
-- **G438. An `==` or `!=` whose operands can never be equal passes without
+- **G438. [HALF FIXED] An `==` or `!=` whose operands can never be equal passes without
   `tsc`.** With `m: Mode` and `type Mode = "read" | "write"`, `m == "zzz"`
   is `no diagnostics` under `check --no-tsc`; full `check` reports `[TS2367]
   This comparison appears to be unintentional because the types 'Mode' and
@@ -17724,6 +17724,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.233 (the release build) with a minimal probe g438, `fn f(m: Mode) -> bool { return m == "zzz" }` with `type Mode = "read" | "write"`: `--no-tsc` reports no diagnostics; full `check` reports the TS2367 on `m == "zzz"`.*
 
   *Reproduced against 0.1.239 (the release build) with the 0.1.233 run's probe g438, `fn f(m: Mode) -> bool { return m == "zzz" }` with `type Mode = "read" | "write"`: `--no-tsc` reports no diagnostics; full `check` reports the TS2367 on `m == "zzz"`.*
+
+  Half fixed in 0.1.242 (G820). A comparison whose decided operand types
+  are neither assignable to the other is E0270, so `m == "zzz"` on a `Mode`
+  is refused under `--no-tsc` with the help "`"zzz"` is not one of `Mode`'s
+  values (`"read"`, `"write"`)". The open half: a name for an unannotated
+  `const` is compared as `string` or `number`, so `MODE == "zzz"` with
+  `const MODE = "read"` passes both modes, and the emitter still writes
+  `__glyph_eq` for a comparison with such a `const` (G433). Judging the
+  `const` by its literal type is what lets the emitter write `===` there
+  again.
+
+  *Reproduced against 0.1.242 (the dev build) with the stored probe,
+  `fn f() -> bool { return MODE == "zzz" }` with `const MODE = "read"`:
+  `--no-tsc` reports no diagnostics.*
 
 - **G439. [FIXED] An array index read has no type, so nothing that uses it is checked.**
   `let ys = [1, 2]` then `let b: string = ys[0]` is `no diagnostics` under
@@ -21149,6 +21163,68 @@ and is the owner's to confirm.
   is E0211 "expected `Result<record, ?>`, found `R2`" under `check --no-tsc`;
   with `Result<Acc, string>` written out it checks clean and prints 2. The
   published 0.1.240 gives the same.*
+
+- **G818. `glyph query variants` on a second name for a union finds no
+  sites.** With `pub type Standing = Status` and `Status` a union, `glyph
+  query variants --name Standing` answers `0 match sites across 0 files`,
+  and `variants_unavailable` says the variants "belong to whatever that
+  names". It does not name `status::Status`, and it lists none of the sites
+  that match through `Standing`. On `Status` the same project answers `1
+  match site across 1 file`. `impact --change add_variant` on `Standing`
+  refuses with the same reason. The answer is absent with a reason, so no
+  wrong edge is drawn; what misleads is the summary line and the missing
+  target name. The fix follows the alias, or names the target in the
+  refusal.
+
+  *Reproduced against 0.1.241 (the release build): `query variants --path
+  src/status.glyph --name Standing` over a `match` on a `Standing` answers
+  `0 match sites across 0 files`; `--name Status` answers `1 match site
+  across 1 file`. The 0.1.242 dev build gives the same.*
+
+- **G819. A function value bound under a function-type alias is not
+  compared.** With `type Maker = fn(string) -> string`, `let m: Maker =
+  make` is not compared by Glyph's checker. With `make(x: int)`, `check
+  --no-tsc` exits 0, and full `check` refuses it only through `tsc`
+  (TS2322). The inline annotation `let m: fn(string) -> string = make` is
+  E0204. `impact --change change_signature_type` on `make` answers
+  UNDETERMINED for the alias binding ("the checker recorded no comparison")
+  and WILL_FAIL for the inline one. Same family as G817: the relation does
+  not read through the alias.
+
+  *Reproduced against 0.1.241 (the release build): `let m: Maker = make`
+  with `make(x: int)` reports no diagnostics under `check --no-tsc`, and
+  full `check` reports TS2322; the inline `fn(string) -> string` annotation
+  is E0204. The 0.1.242 dev build gives the same.*
+
+- **G820. [FIXED] `==` between types with no overlap is never refused.**
+  Glyph's checker did not compare the operands of `==` or `!=`. `x == y`
+  with `x: int` and `y: string` passed `check --no-tsc`, and only `tsc`
+  refused it (TS2367), because both are primitives and emit `===`. When
+  either operand is not a known primitive, the comparison emits
+  `__glyph_eq(a, b)` (D42), so `tsc` saw nothing either: `a == b` with `a:
+  UserId` (a record) and `b: string` passed `check --no-tsc` and full
+  `check`, and is always false. The same held for `Option<int> == string`
+  and for two unrelated records.
+
+  Fixed in 0.1.242. `==` and `!=` are E0270 when both operand types are
+  decided and neither is assignable to the other, which is the pairing
+  `glyph query assignable` answers WILL_FAIL both ways. Two distinct
+  declared records are refused even with the same fields (D49). A literal
+  union against `string`, `int` against `number`, an `Option` against
+  `None`, `unknown`, an untyped value, a type parameter and a `Nullable<T>`
+  against `T` are not refused. The emitted code is unchanged.
+
+- **G821. E0204 names a record literal by its category inside
+  `nullable.of`.** A string outside its literal set inside `nullable.of({
+  code: "C", })`, where `Nullable<Body>` is declared, is E0204 "expected
+  `Nullable<Body>`, found `Nullable<record>`". Without the wrapper the same
+  mistake names the literal ("expected `Code`, found `"C"`"). Refused in
+  both cases; only the message loses the field.
+
+  *Reproduced against 0.1.241 (the release build): `let b: Nullable<Body> =
+  nullable.of({ code: "C", })` is E0204 "expected `Nullable<Body>`, found
+  `Nullable<record>`", and `let b: Body = { code: "C", }` is E0204
+  "expected `Code`, found `"C"`". The 0.1.242 dev build gives the same.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

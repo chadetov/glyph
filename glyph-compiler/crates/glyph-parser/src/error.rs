@@ -122,6 +122,12 @@ pub enum ParseError {
     #[error("expected `=` after the assignment target, or a method call `x.method(...)` (D5), found a call through a string index")]
     MutCallByIndex { dot: String, span: Span },
 
+    /// `async fn f()` as an interface member (G802). An async member is a
+    /// property whose type is an `async fn(...)` (D34, D40); `rewrite` is that
+    /// property, built from the member as written.
+    #[error("an interface member cannot be an `async fn`; an async member is written as a property: `{rewrite}`")]
+    AsyncInterfaceMember { rewrite: String, span: Span },
+
     #[error("expected end of file, but more tokens remain")]
     ExpectedEof { span: Span },
 
@@ -429,6 +435,7 @@ impl ParseError {
             | ParseError::Expected { span, .. }
             | ParseError::Unexpected { span, .. }
             | ParseError::MutCallByIndex { span, .. }
+            | ParseError::AsyncInterfaceMember { span, .. }
             | ParseError::ExpectedEof { span }
             | ParseError::NotImplemented { span }
             | ParseError::NoConditionalKeyword { span, .. }
@@ -457,7 +464,9 @@ impl ParseError {
     pub fn code(&self) -> &'static str {
         match self {
             ParseError::Lex { .. } => "E0001",
-            ParseError::Expected { .. } | ParseError::MutCallByIndex { .. } => "E0002",
+            ParseError::Expected { .. }
+            | ParseError::MutCallByIndex { .. }
+            | ParseError::AsyncInterfaceMember { .. } => "E0002",
             ParseError::Unexpected { .. } => "E0003",
             ParseError::ExpectedEof { .. } => "E0004",
             ParseError::NotImplemented { .. } => "E0005",
@@ -512,6 +521,9 @@ impl ParseError {
             }
             ParseError::MutCallByIndex { dot, .. } => Cow::Owned(format!(
                 "To call the method, write `{dot}`. A method is called with a dot, and a string index that names one is refused (E0234), so a change to a value has one spelling for `grep` to find (D5)."
+            )),
+            ParseError::AsyncInterfaceMember { rewrite, .. } => Cow::Owned(format!(
+                "Write `{rewrite}`. An async member is a property whose type is an `async fn(...)` (D34, D40), so it has one spelling."
             )),
             ParseError::ExpectedEof { .. } => Cow::Borrowed(
                 "Only declarations appear at the top level. Check for a missing brace or an extra token.",

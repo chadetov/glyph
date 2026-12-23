@@ -331,6 +331,9 @@ fn parse_interface(
 }
 
 fn parse_interface_member(p: &mut Cursor) -> Result<InterfaceMember, ParseError> {
+    if matches!(p.peek(), Token::Async) && matches!(p.peek_at(1), Some(Token::Fn)) {
+        return Err(async_interface_member(p));
+    }
     if matches!(p.peek(), Token::Fn) {
         // `fn name(params) -> ret` — a method signature (no body).
         let fn_span = p.expect(&Token::Fn, "`fn`")?;
@@ -370,6 +373,50 @@ fn parse_interface_member(p: &mut Cursor) -> Result<InterfaceMember, ParseError>
             optional,
             span: Span::new(name_span.start, end),
         }))
+    }
+}
+
+/// `async fn f(params) -> T` inside an interface (G802). An async member has
+/// one spelling, the property `f: async fn(params) -> T` (D34, D40), so this
+/// is E0002 with that property written back from the member's own name,
+/// parameters and return type. When the member does not parse far enough to
+/// write it back, the error is the plain E0002 at the `async`.
+fn async_interface_member(p: &mut Cursor) -> ParseError {
+    let async_span = p.peek_span();
+    // What the parser said before G802, at the `fn` after `async`.
+    let plain = ParseError::Expected {
+        expected: "`:` after interface member name",
+        found: format!("{:?}", Token::Fn),
+        span: p.peek_span_at(1).unwrap_or(async_span),
+    };
+    p.advance();
+    p.advance();
+    let Ok((name, _)) = p.expect_ident("method name") else {
+        return plain;
+    };
+    let Ok(lparen) = p.expect(&Token::LParen, "`(`") else {
+        return plain;
+    };
+    if p.parse_comma_separated(&Token::RParen, true, parse_param).is_err() {
+        return plain;
+    }
+    let Ok(rparen) = p.expect(&Token::RParen, "`)`") else {
+        return plain;
+    };
+    let mut end = rparen.end;
+    let mut rewrite = format!("{name}: async fn{}", p.slice(lparen.start, rparen.end));
+    if matches!(p.peek(), Token::Arrow) {
+        p.advance();
+        let Ok(ty) = types::parse_type(p) else {
+            return plain;
+        };
+        end = ty.span().end;
+        rewrite.push_str(" -> ");
+        rewrite.push_str(p.slice(ty.span().start, end));
+    }
+    ParseError::AsyncInterfaceMember {
+        rewrite,
+        span: Span::new(async_span.start, end),
     }
 }
 

@@ -141,9 +141,10 @@ fn decl_annotations(d: &Decl) -> &[glyph_ast::Annotation] {
 /// itself and the blocks a `match` arm or lambda body can carry, since an
 /// `@example` expression is not confined to the block-free grammar `let`/
 /// `return` walks assume. Pattern heads (a `match` arm's own constructor
-/// name, e.g. `Some` in `Some(x) => ...`) are not collected; an `@example`
-/// that names an import only through a match pattern is not covered by this
-/// pass and keeps drawing E0106.
+/// name, e.g. `Some` in `Some(x) => ...`) count through
+/// [`collect_pattern_idents`], and the types an example writes (a lambda's
+/// parameter and return types, a block `let`'s annotation) through
+/// [`collect_type_idents`] (G801).
 fn collect_idents(e: &Expr, out: &mut HashSet<Box<str>>) {
     match e {
         Expr::Ident { name, .. } => {
@@ -219,7 +220,20 @@ fn collect_idents(e: &Expr, out: &mut HashSet<Box<str>>) {
                 }
             }
         }
-        Expr::Lambda { body, .. } => collect_block_idents(body, out),
+        Expr::Lambda { params, return_ty, body, .. } => {
+            // `fn(b: Box) -> int { ... }` names `Box` as a type. A name an
+            // example writes only in a lambda's signature was reported unused,
+            // and removing the import broke the example (G801).
+            for p in params {
+                if let Some(t) = &p.ty {
+                    collect_type_idents(t, out);
+                }
+            }
+            if let Some(t) = return_ty {
+                collect_type_idents(t, out);
+            }
+            collect_block_idents(body, out)
+        }
         _ => {}
     }
 }
@@ -240,6 +254,21 @@ fn collect_type_idents(t: &TypeExpr, out: &mut HashSet<Box<str>>) {
             collect_type_idents(base, out);
             for a in args {
                 collect_type_idents(a, out);
+            }
+        }
+        // A function or record type names what its parts name, so
+        // `fn(f: fn(Box) -> int)` and `{ b: Box, }` use `Box` (G801).
+        TypeExpr::Fn { params, return_ty, .. } => {
+            for p in params {
+                collect_type_idents(&p.ty, out);
+            }
+            if let Some(t) = return_ty {
+                collect_type_idents(t, out);
+            }
+        }
+        TypeExpr::Record { fields, .. } => {
+            for f in fields {
+                collect_type_idents(&f.ty, out);
             }
         }
         _ => {}
@@ -278,7 +307,13 @@ fn collect_pattern_idents(p: &Pattern, out: &mut HashSet<Box<str>>) {
 fn collect_block_idents(b: &Block, out: &mut HashSet<Box<str>>) {
     for s in &b.stmts {
         match s {
-            Stmt::Let(l) => collect_idents(&l.value, out),
+            Stmt::Let(l) => {
+                // `let b: Box = ...` names `Box` (G801).
+                if let Some(t) = &l.ty {
+                    collect_type_idents(t, out);
+                }
+                collect_idents(&l.value, out)
+            }
             Stmt::Mut(m) => match &m.kind {
                 glyph_ast::MutKind::Assign { target, value } => {
                     collect_idents(target, out);
@@ -632,5 +667,50 @@ mod tests {
             vec![("unused".to_string(), "unused"), ("tail".to_string(), "tail")],
             "{errs:?}"
         );
+    }
+
+    /// G801: every place an `@example` can name an imported type or variant
+    /// counts as a use of that import. Each row is checked twice: with the
+    /// example naming the import (no E0106) and with an example that names
+    /// nothing imported (E0106 stays). The type-argument and value rows are
+    /// G106's controls.
+    #[test]
+    fn an_import_named_anywhere_in_an_example_is_clean() {
+        let rows: [(&str, &str); 7] = [
+            ("lambda parameter type", "size(fn(b: Box) -> int { return b.v }) == 1"),
+            ("lambda return type", "size(fn(b: { v: int, }) -> Box { return b }) == 1"),
+            ("nested function type", "size(fn(b: { g: fn(Box) -> int, }) -> int { return 1 }) == 1"),
+            (
+                "let annotation",
+                "size(fn(b: { v: int, }) -> int {\n  let c: Box = b\n  return c.v\n}) == 1",
+            ),
+            (
+                "match pattern head",
+                "size(fn(b: { v: int, }) -> int { return match pick(b.v) { Box(n) => n, else => 0, } }) == 1",
+            ),
+            ("type argument (G106)", "json.parse<Box>(\"{}\") == json.parse<Box>(\"{}\")"),
+            ("value (G106)", "size(Box) == 1"),
+        ];
+        for (shape, example) in rows {
+            let with = format!(
+                "module m\nimport other {{ Box }}\n\n@example {example}\npub fn size(f: unknown) -> int {{ return 1 }}\n"
+            );
+            let errs = lints_of(&with);
+            assert!(!has(&errs, "E0106"), "{shape}: the example names `Box`: {errs:?}");
+
+            let without = "module m\nimport other { Box }\n\n@example size(1) == 1\npub fn size(f: unknown) -> int { return 1 }\n";
+            let errs = lints_of(without);
+            assert!(has(&errs, "E0106"), "{shape}: control, `Box` is unused: {errs:?}");
+        }
+    }
+
+    /// A name that appears only inside an example's string literal is not a
+    /// use: the walk reads identifiers, not text.
+    #[test]
+    fn a_name_inside_an_example_string_is_not_a_use() {
+        let errs = lints_of(
+            "module m\nimport other { Box }\n\n@example size(\"Box\") == 1\npub fn size(f: unknown) -> int { return 1 }\n",
+        );
+        assert!(has(&errs, "E0106"), "{errs:?}");
     }
 }

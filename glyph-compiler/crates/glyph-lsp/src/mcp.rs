@@ -45,8 +45,8 @@ use glyph_typechecker::{
 use crate::analysis::{
     analyze_full, call_argument_spans, enclosing_decl_name, extern_ts_escape,
     global_relations_in, jsx_component_tags, module_outline, outline_of, relations_at,
-    symbol_target_at, visit_component_elements, Definition, JsxTag, LineIndex, OutlineSymbol,
-    RelatedSpan, Relation, SymbolTarget,
+    symbol_target_at, unscanned_pattern_sites, visit_component_elements, Definition, JsxTag,
+    LineIndex, OutlineSymbol, RelatedSpan, Relation, SymbolTarget,
 };
 use crate::{collect_glyph_files, module_path_of};
 
@@ -2729,6 +2729,17 @@ fn tool_references(args: &Value, server: &mut Server) -> Result<String, String> 
         else {
             continue;
         };
+        not_indexed.extend(unscanned_patterns(
+            &root,
+            fpath,
+            ftext,
+            &gate,
+            fresolved,
+            &entry.module_path,
+            &sym_module,
+            &name,
+            vtext,
+        ));
         let spans = global_relations_in(
             fmodule,
             fresolved,
@@ -6176,6 +6187,20 @@ fn impact_occurrences(
         else {
             continue;
         };
+        let unscanned = unscanned_patterns(
+            root,
+            fpath,
+            ftext,
+            &gate,
+            fresolved,
+            &entry.module_path,
+            &plan.module,
+            &plan.name,
+            vtext,
+        );
+        for search in &mut searches {
+            search.not_indexed.extend(unscanned.iter().cloned());
+        }
         let spans = global_relations_in(
             fmodule,
             fresolved,
@@ -6517,6 +6542,45 @@ const BEHAVIOR_NOT_INDEXED: &[&str] = &[
 /// A test the example gate runs that the analysis could not read, as a
 /// `not_indexed` line. Named one by one, because a site missing from the list
 /// would otherwise read as no site at all (G506).
+/// A constructor pattern that names the symbol and whose path text the
+/// segment scanner could not read, named one by one (G809). Its token has no
+/// range to report, so the site is listed here rather than dropped.
+#[allow(clippy::too_many_arguments)]
+fn unscanned_patterns(
+    root: &Path,
+    fpath: &Path,
+    ftext: &str,
+    gate: &glyph_db::TestView,
+    resolved: &glyph_resolver::ResolvedModule,
+    this_module: &str,
+    sym_module: &str,
+    name: &str,
+    vtext: &str,
+) -> Vec<String> {
+    let index = LineIndex::new(ftext);
+    unscanned_pattern_sites(resolved, this_module, sym_module, name, vtext)
+        .into_iter()
+        .map(|(start, end)| {
+            let at = match gate.region_of(start, end) {
+                Some(region) => region.map(start, end).map(|(s, _)| s),
+                None => Some(start),
+            };
+            let place = match at {
+                Some(s) => {
+                    let (line, character) = index.position(ftext, s as usize);
+                    format!("line {}, character {}", line + 1, character)
+                }
+                None => "a test the example gate runs".to_string(),
+            };
+            format!(
+                "the match pattern at {place} in {}: its path names `{sym_module}::{name}` \
+                 and its text did not read as `segment.segment`, so the segment has no range",
+                display_path(root, fpath)
+            )
+        })
+        .collect()
+}
+
 fn unread_test(root: &Path, fpath: &Path, module: &str, test: &glyph_db::UnreadTest) -> String {
     format!(
         "the {} number {} on `{module}::{}` in {}: {}",

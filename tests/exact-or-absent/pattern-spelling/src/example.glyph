@@ -1,0 +1,8 @@
+module example
+
+import st as q
+
+@example match make(2) { q.Done(d) => d.n, q.Open => 0, } == 2
+pub fn make(n: int) -> q.St {
+  return q.Done({ n: n })
+}

@@ -1204,6 +1204,9 @@ impl LanguageServer for Backend {
                     let Some((t2, a2)) = ws.view(&root, &u2) else {
                         continue;
                     };
+                    if !a2.unscanned_pattern_sites(&fm, &module, &name, t2).is_empty() {
+                        return Err(rename_error(RenameError::UnreadPatternSite));
+                    }
                     let idx2 = LineIndex::new(t2);
                     let edits: Vec<TextEdit> = a2
                         .global_occurrences(&fm, &module, &name, t2, true)
@@ -1253,6 +1256,10 @@ fn rename_error(e: RenameError) -> tower_lsp::jsonrpc::Error {
         RenameError::InvalidIdentifier => "not a valid Glyph identifier",
         RenameError::ReservedKeyword => "that name is a reserved Glyph keyword",
         RenameError::NoBinding => "there is no renameable symbol at the cursor",
+        RenameError::UnreadPatternSite => {
+            "a match pattern names this symbol and its path could not be read token by \
+             token, so the rename would miss it"
+        }
         RenameError::ModuleLevelUnsupported => {
             "renaming a module-level declaration is not supported yet (it may be \
              referenced from other files); a local binding can be renamed"

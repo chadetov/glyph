@@ -1,0 +1,10 @@
+module spaced
+
+import st as q
+
+pub fn label(s: q.St) -> int {
+  return match s {
+    q . Open => 0,
+    q . Done ( d ) => d.n,
+  }
+}

@@ -66,6 +66,19 @@ pub struct QualifiedTypeRef {
     pub closing_tag: bool,
 }
 
+/// A constructor pattern's path as written: `Done(d)`, `q.Done(d)`,
+/// `q.St.Open`, `St.Done(d)`. Recorded for every `Pattern::Constructor` at any
+/// depth, so a tool can name each segment of the path. The head keeps its
+/// resolution keyed on `span`, and nothing the checker or the emitter reads
+/// comes from this list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatternPath {
+    /// The segments in source order, one or more.
+    pub segments: Vec<Ident>,
+    /// The whole pattern, arguments included. It starts at the first segment.
+    pub span: Span,
+}
+
 /// The output of `resolve_module`: the symbol table + a span-indexed
 /// resolution map.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,6 +90,9 @@ pub struct ResolvedModule {
     /// `verify_qualified_type_refs`, so `import catalog` + `catalog.Secret` on a
     /// non-`pub` type reports the same E0105 the named spelling reports.
     pub qualified_type_refs: Vec<QualifiedTypeRef>,
+    /// Every constructor pattern's path, in source order (G809). Read by the
+    /// references index, which reports each segment at its own token.
+    pub pattern_paths: Vec<PatternPath>,
 }
 
 impl ResolvedModule {
@@ -141,6 +157,7 @@ pub fn resolve_module(
         resolutions: ResolutionMap::new(),
         errors: Vec::new(),
         qualified_type_refs: Vec::new(),
+        pattern_paths: Vec::new(),
     };
 
     for item in &module.items {
@@ -151,6 +168,7 @@ pub fn resolve_module(
         resolutions,
         errors,
         qualified_type_refs,
+        pattern_paths,
         ..
     } = walker;
     (
@@ -158,6 +176,7 @@ pub fn resolve_module(
             symbols,
             resolutions,
             qualified_type_refs,
+            pattern_paths,
         },
         errors,
     )
@@ -215,6 +234,7 @@ struct Resolver<'a> {
     resolutions: ResolutionMap,
     errors: Vec<ResolveError>,
     qualified_type_refs: Vec<QualifiedTypeRef>,
+    pattern_paths: Vec<PatternPath>,
 }
 
 impl Resolver<'_> {
@@ -838,6 +858,10 @@ impl Resolver<'_> {
                 if let Some(first) = path.first() {
                     self.resolve_name_ref(first, *span);
                 }
+                self.pattern_paths.push(PatternPath {
+                    segments: path.clone(),
+                    span: *span,
+                });
                 for arg in args {
                     self.walk_pattern(arg);
                 }
@@ -1421,5 +1445,52 @@ type Bundle = { finding: Finding }
              fn k<U: Array<T>, T>(x: U) -> U { return x }\n",
         );
         assert!(errs.is_empty(), "errs: {errs:?}");
+    }
+
+    /// G809. Every constructor pattern records its path as written, at any
+    /// depth, and the head keeps its resolution keyed on the whole pattern.
+    #[test]
+    fn every_constructor_pattern_records_its_path() {
+        let src = "module x\n\
+                   import st as q\n\
+                   import st { St }\n\
+                   type F = | Ld | Dn({ n: int, })\n\
+                   fn f(s: q.St, o: Option<q.St>, r: { s: q.St, }) -> int {\n\
+                   let a = match s { q.Done(d) => d.n, q.St.Open => 0, St.Done(e) => e.n, q . Done ( g ) => g.n, else => 1, }\n\
+                   let b = match o { Some(q.Done(h)) => h.n, else => 0, }\n\
+                   let c = match r { { s: q.Done(k) } => k.n, else => 0, }\n\
+                   let z: F = Ld\n\
+                   let w = match z { Dn(m) => m.n, Ld => 0, }\n\
+                   return a + b + c + w\n\
+                   }\n";
+        let (r, _) = resolve(src);
+        let shapes: Vec<(String, &str)> = r
+            .pattern_paths
+            .iter()
+            .map(|p| {
+                let segs: Vec<&str> = p.segments.iter().map(|s| s.as_ref()).collect();
+                (segs.join("."), &src[p.span.start as usize..p.span.end as usize])
+            })
+            .collect();
+        assert_eq!(
+            shapes,
+            [
+                ("q.Done".to_string(), "q.Done(d)"),
+                ("q.St.Open".to_string(), "q.St.Open"),
+                ("St.Done".to_string(), "St.Done(e)"),
+                ("q.Done".to_string(), "q . Done ( g )"),
+                ("Some".to_string(), "Some(q.Done(h))"),
+                ("q.Done".to_string(), "q.Done(h)"),
+                ("q.Done".to_string(), "q.Done(k)"),
+                ("Dn".to_string(), "Dn(m)"),
+            ]
+        );
+        // The head's resolution stays on the whole pattern, which is what the
+        // checker reads.
+        for p in &r.pattern_paths {
+            assert!(r.resolutions.get(p.span).is_some(), "{:?}", p.segments);
+        }
+        // A nullary bare name is an `Ident` pattern and records no path.
+        assert!(r.pattern_paths.iter().all(|p| p.segments.len() > 1 || p.segments[0].as_ref() != "Ld"));
     }
 }

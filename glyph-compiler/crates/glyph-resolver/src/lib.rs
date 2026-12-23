@@ -51,7 +51,7 @@ pub use stdlib_types::{
 };
 pub use prelude::{build_prelude, prelude_declaring_module, Prelude};
 pub use resolve::{
-    resolve_module, QualifiedTypeRef, ResolutionMap, ResolvedModule, ResolvedRef,
+    resolve_module, PatternPath, QualifiedTypeRef, ResolutionMap, ResolvedModule, ResolvedRef,
 };
 pub use symbol::{DeclKey, PreludeKind, Symbol, SymbolId, SymbolKind, SymbolTable};
 

@@ -26,11 +26,11 @@ use glyph_ast::{
 };
 use glyph_db::{Db, ParsedModule, Resolved, SourceFile, Types};
 use glyph_resolver::{
-    build_prelude, collect_module_symbols, resolve_module, Prelude, QualifiedTypeRef,
-    ResolvedModule, ResolvedRef, SymbolId, SymbolKind,
+    build_prelude, collect_module_symbols, resolve_module, ModuleGraph, Prelude,
+    QualifiedTypeRef, ResolvedModule, ResolvedRef, StdlibStubs, SymbolId, SymbolKind,
 };
 #[cfg(test)]
-use glyph_resolver::{module_lints, verify_imports, StdlibStubs};
+use glyph_resolver::{module_lints, verify_imports};
 use glyph_typechecker::{
     assign_types, display_ty, imported_decl_chain_end, DeclTyResolver, Lowerer, RecordField, Ty,
     TypeMap, UnionVariant as TyUnionVariant,
@@ -450,6 +450,204 @@ fn qualified_ref_at<'a>(
         .find(|q| covers(qualified_name_span(q, text), offset))
 }
 
+/// Who declares the name one segment of a constructor pattern reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum SegmentOwner {
+    /// Another module, as an `import` spells its path.
+    Module(String),
+    /// The module the pattern is written in.
+    Here,
+}
+
+/// One segment of a constructor pattern that names a module-level symbol: a
+/// variant (`Done` in `q.Done(d)`), or the union a variant is read out of
+/// (`St` in `St.Done(d)` and `q.St.Open`). A namespace segment (`q`) names a
+/// module, not a symbol in it, and is not one.
+#[derive(Debug, Clone)]
+struct PatternSegment {
+    /// The name as the owning module declares it.
+    name: String,
+    owner: SegmentOwner,
+    /// The segment's own token, or `None` when the text of the path did not
+    /// scan. Such a site is reported as not indexed and never dropped.
+    span: Option<(u32, u32)>,
+    /// The whole pattern, arguments included.
+    path_span: (u32, u32),
+}
+
+/// The token span of each segment of a constructor path that starts at
+/// `start`, read off the source: an identifier, then `.` and an identifier for
+/// each further segment, with whitespace and `//` comment runs allowed around
+/// each dot. `None` when the text is anything else, so a caller can name the
+/// site it could not read instead of guessing at a range.
+fn scan_path_segments(text: &str, start: u32, segments: &[glyph_ast::Ident]) -> Option<Vec<(u32, u32)>> {
+    let bytes = text.as_bytes();
+    let skip_trivia = |mut i: usize| -> usize {
+        loop {
+            match bytes.get(i) {
+                Some(b' ' | b'\t' | b'\r' | b'\n') => i += 1,
+                Some(b'/') if bytes.get(i + 1) == Some(&b'/') => {
+                    while bytes.get(i).is_some_and(|b| *b != b'\n') {
+                        i += 1;
+                    }
+                }
+                _ => return i,
+            }
+        }
+    };
+    let mut i = start as usize;
+    if text[..i.min(text.len())].chars().next_back().is_some_and(is_ident_char) {
+        return None;
+    }
+    let mut out = Vec::with_capacity(segments.len());
+    for (k, seg) in segments.iter().enumerate() {
+        if k > 0 {
+            i = skip_trivia(i);
+            if bytes.get(i) != Some(&b'.') {
+                return None;
+            }
+            i = skip_trivia(i + 1);
+        }
+        let name = seg.as_ref();
+        if text.get(i..i + name.len())? != name {
+            return None;
+        }
+        let end = i + name.len();
+        if text[end..].chars().next().is_some_and(is_ident_char) {
+            return None;
+        }
+        out.push((i as u32, end as u32));
+        i = end;
+    }
+    Some(out)
+}
+
+/// Every segment of every constructor pattern in this file that names a
+/// module-level symbol, each at its own token (G809).
+///
+/// The identity of a segment follows the head of the path, which the resolver
+/// bound:
+/// - `Done(d)`: the head is the variant itself, as the resolution table has it;
+/// - `q.Done(d)` and `q.St.Open`, with `q` a namespace or aliased import: every
+///   later segment is read out of the module `q` was imported from;
+/// - `St.Done(d)`, with `St` a named import or a local type: `St` is that
+///   symbol, and `Done` is read out of the module that declares `St`.
+///
+/// A head bound to a local binding or a prelude name has no `module::name`
+/// identity, so its path yields nothing; neither does a path longer than the
+/// shapes above, which the checker refuses.
+///
+/// A stdlib module's variants are not module-level names: `fs.ErrorKind`
+/// is exported and `NotFound` in `fs.ErrorKind.NotFound` is not. A segment
+/// read out of a `std/` module is kept only when that module exports the
+/// name, so no identity is minted that nothing declares.
+fn pattern_segments(resolved: &ResolvedModule, text: &str) -> Vec<PatternSegment> {
+    let mut out = Vec::new();
+    let mut stdlib: Option<StdlibStubs> = None;
+    let mut declared = |path: &glyph_ast::ModulePath, name: &str| -> bool {
+        if path.segments.first().map(|s| s.as_ref()) != Some("std") {
+            return true;
+        }
+        stdlib
+            .get_or_insert_with(StdlibStubs::new)
+            .exports_of(path)
+            .is_some_and(|e| e.contains(name))
+    };
+    for p in &resolved.pattern_paths {
+        let Some(ResolvedRef::Module(id)) = resolved.resolutions.get(p.span) else {
+            continue;
+        };
+        let Some(sym) = resolved.symbols.table.get(id) else {
+            continue;
+        };
+        let spans = scan_path_segments(text, p.span.start, &p.segments);
+        let path_span = (p.span.start, p.span.end);
+        let mut push = |k: usize, name: String, owner: SegmentOwner| {
+            out.push(PatternSegment {
+                name,
+                owner,
+                span: spans.as_ref().map(|v| v[k]),
+                path_span,
+            });
+        };
+        let segs = &p.segments;
+        match &sym.kind {
+            SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. } => {
+                let module = join_segments(&path.segments);
+                if (2..=3).contains(&segs.len()) {
+                    for (k, seg) in segs.iter().enumerate().skip(1) {
+                        if declared(path, seg.as_ref()) {
+                            push(k, seg.to_string(), SegmentOwner::Module(module.clone()));
+                        }
+                    }
+                }
+            }
+            SymbolKind::Prelude { .. } => {}
+            SymbolKind::ImportNamed { path, original } => {
+                let owner = SegmentOwner::Module(join_segments(&path.segments));
+                if segs.len() <= 2 {
+                    push(0, original.to_string(), owner.clone());
+                }
+                if segs.len() == 2 && declared(path, segs[1].as_ref()) {
+                    push(1, segs[1].to_string(), owner);
+                }
+            }
+            _ => match segs.len() {
+                1 => push(0, sym.name.to_string(), SegmentOwner::Here),
+                2 => {
+                    push(0, sym.name.to_string(), SegmentOwner::Here);
+                    push(1, segs[1].to_string(), SegmentOwner::Here);
+                }
+                _ => {}
+            },
+        }
+    }
+    out
+}
+
+impl PatternSegment {
+    /// The `(module, name)` identity of the segment, from inside `this_module`.
+    fn global(&self, this_module: &str) -> (String, String) {
+        let module = match &self.owner {
+            SegmentOwner::Module(m) => m.clone(),
+            SegmentOwner::Here => this_module.to_string(),
+        };
+        (module, self.name.clone())
+    }
+}
+
+/// The constructor-pattern segment whose token covers `offset`, or `None`.
+fn pattern_segment_at(resolved: &ResolvedModule, text: &str, offset: usize) -> Option<PatternSegment> {
+    pattern_segments(resolved, text)
+        .into_iter()
+        .find(|seg| covers(seg.span, offset))
+}
+
+/// The constructor patterns in this file that name `(sym_module, name)` and
+/// whose text did not scan, as the whole pattern's span. A references or
+/// impact answer lists each as not indexed, and a rename refuses, because the
+/// token to report or rewrite could not be located.
+pub fn unscanned_pattern_sites(
+    resolved: &ResolvedModule,
+    this_module: &str,
+    sym_module: &str,
+    name: &str,
+    text: &str,
+) -> Vec<(u32, u32)> {
+    let mut out: Vec<(u32, u32)> = pattern_segments(resolved, text)
+        .into_iter()
+        .filter(|seg| seg.span.is_none())
+        .filter(|seg| {
+            let (m, n) = seg.global(this_module);
+            m == sym_module && n == name
+        })
+        .map(|seg| seg.path_span)
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
 /// Why a rename request was refused.
 #[derive(Debug, PartialEq, Eq)]
 pub enum RenameError {
@@ -463,6 +661,10 @@ pub enum RenameError {
     /// cross-file workspace index (not yet built), since the declaration may be
     /// referenced from other modules.
     ModuleLevelUnsupported,
+    /// A constructor pattern names the symbol and its path text did not scan,
+    /// so the token to rewrite could not be located (G809). Renaming the
+    /// rest would leave that site naming the old name.
+    UnreadPatternSite,
 }
 
 /// A top-level declaration's name and whole-declaration span `(start, end)`, or
@@ -1332,6 +1534,21 @@ pub fn definition_at(resolved: &ResolvedModule, text: &str, offset: usize) -> Op
             name: q.name.to_string(),
         });
     }
+    // A segment of a constructor pattern goes to the declaration it names,
+    // the same one `symbol_target_at` gives it an identity for (G809).
+    if let Some(seg) = pattern_segment_at(resolved, text, offset) {
+        return match seg.owner {
+            SegmentOwner::Module(module_path) => Some(Definition::InModule {
+                module_path,
+                name: seg.name,
+            }),
+            SegmentOwner::Here => {
+                let id = resolved.symbols.lookup(&seg.name)?;
+                let start = resolved.symbols.table.get(id)?.span.start;
+                Some(Definition::Here(start, start))
+            }
+        };
+    }
     match innermost_ref(resolved, offset)? {
         ResolvedRef::Local(def_start) => Some(Definition::Here(def_start, def_start)),
         ResolvedRef::Module(id) => {
@@ -1574,6 +1791,14 @@ pub fn symbol_target_at(
             name: q.name.to_string(),
         });
     }
+    // 0b. A segment of a constructor pattern (G809). The resolution table
+    // holds one entry for the path, keyed on the whole pattern and naming its
+    // head, so the cursor on `Done` in `St.Done(d)` would otherwise address
+    // `St`, and on `Done` in `q.Done(d)` nothing at all.
+    if let Some(seg) = pattern_segment_at(resolved, text, offset) {
+        let (module, name) = seg.global(this_module);
+        return Some(SymbolTarget::Global { module, name });
+    }
     // 1. A reference position.
     if let Some(r) = innermost_ref(resolved, offset) {
         return match r {
@@ -1673,7 +1898,19 @@ pub fn global_occurrences_in(
     include_decl: bool,
 ) -> Vec<(u32, u32)> {
     let mut out: Vec<(u32, u32)> = Vec::new();
+    // A constructor pattern's resolution is keyed on the whole pattern, which
+    // would report `Done(d)` where the name is `Done` and hand rename the
+    // binding to overwrite. Its segments are read off `pattern_segments`
+    // instead, each at its own token.
+    let pattern_spans: BTreeSet<(u32, u32)> = resolved
+        .pattern_paths
+        .iter()
+        .map(|p| (p.span.start, p.span.end))
+        .collect();
     for (span, r) in resolved.resolutions.iter() {
+        if pattern_spans.contains(&(span.start, span.end)) {
+            continue;
+        }
         if let ResolvedRef::Module(id) = r {
             if module_global_of(resolved, id, this_module)
                 .as_ref()
@@ -1689,6 +1926,17 @@ pub fn global_occurrences_in(
     // alone cannot see it: `render.label` records one resolution, for `render`,
     // and it points at the module.
     out.extend(qualified_occurrences_in(resolved, sym_module, name, text));
+    // Every arm that names the symbol, whichever way the path is spelled
+    // (G809). A segment whose text did not scan has no token to report; it is
+    // listed by `unscanned_pattern_sites` instead.
+    for seg in pattern_segments(resolved, text) {
+        let (m, n) = seg.global(this_module);
+        if m == sym_module && n == name {
+            if let Some(span) = seg.span {
+                out.push(span);
+            }
+        }
+    }
     if include_decl {
         if this_module == sym_module {
             // The declaration in the defining module: a top-level decl name,
@@ -2143,8 +2391,15 @@ pub fn global_dependencies_in(
     let callees = callee_name_spans(module);
     let inside = |start: u32, end: u32| within.0 <= start && end <= within.1;
     let mut out: Vec<DependencySpan> = Vec::new();
+    // Constructor patterns are read segment by segment below, as
+    // `global_occurrences_in` reads them (G809).
+    let pattern_spans: BTreeSet<(u32, u32)> = resolved
+        .pattern_paths
+        .iter()
+        .map(|p| (p.span.start, p.span.end))
+        .collect();
     for (span, r) in resolved.resolutions.iter() {
-        if !inside(span.start, span.end) {
+        if !inside(span.start, span.end) || pattern_spans.contains(&(span.start, span.end)) {
             continue;
         }
         let ResolvedRef::Module(id) = r else { continue };
@@ -2176,6 +2431,24 @@ pub fn global_dependencies_in(
             },
             module: join_segments(&q.module.segments),
             name: q.name.to_string(),
+        });
+    }
+    for seg in pattern_segments(resolved, text) {
+        let Some((start, end)) = seg.span else {
+            continue;
+        };
+        if !inside(start, end) {
+            continue;
+        }
+        let (module, name) = seg.global(this_module);
+        out.push(DependencySpan {
+            span: RelatedSpan {
+                start,
+                end,
+                relation: relation_of(&callees, start, end),
+            },
+            module,
+            name,
         });
     }
     out.sort_by_key(|d| (d.span.start, d.span.end));
@@ -2374,6 +2647,17 @@ impl Analysis {
         this_module: &str,
     ) -> Option<SymbolTarget> {
         symbol_target_at(self.module(), self.resolution(), offset, text, this_module)
+    }
+
+    /// See [`unscanned_pattern_sites`].
+    pub fn unscanned_pattern_sites(
+        &self,
+        this_module: &str,
+        sym_module: &str,
+        name: &str,
+        text: &str,
+    ) -> Vec<(u32, u32)> {
+        unscanned_pattern_sites(self.resolution(), this_module, sym_module, name, text)
     }
 
     /// See [`global_occurrences_in`].
@@ -3326,6 +3610,44 @@ mod tests {
                 name: "foo".to_string()
             })
         );
+    }
+
+    /// G809. Each segment of a constructor pattern is an occurrence at its own
+    /// token, whichever way the path is spelled, and the whole pattern is not.
+    #[test]
+    fn every_segment_of_a_match_arm_is_an_occurrence_at_its_token() {
+        let text = "module b\nimport st as q\nimport st { St }\n\
+                    fn f(s: q.St) -> int {\n  return match s {\n    q.\n      // split\n      Done(d) => d.n,\n    \
+                    St.Open => 0,\n  }\n}\n";
+        let an = analyze_full(text).expect("parses");
+        let done = an.global_occurrences("b", "st", "Done", text, true);
+        assert_eq!(spans_text(text, &done), ["Done"], "{done:?}");
+        let open = an.global_occurrences("b", "st", "Open", text, true);
+        assert_eq!(spans_text(text, &open), ["Open"], "{open:?}");
+        // `St` in `St.Open` is the union, at its own token, beside the import
+        // token and the parameter annotation.
+        let st = an.global_occurrences("b", "st", "St", text, true);
+        assert_eq!(spans_text(text, &st), ["St", "St", "St"], "{st:?}");
+        // The cursor on `Done` addresses the variant, not the namespace.
+        assert_eq!(
+            an.symbol_target(text.find("Done").unwrap(), text, "b"),
+            Some(SymbolTarget::Global { module: "st".to_string(), name: "Done".to_string() })
+        );
+        assert!(an.unscanned_pattern_sites("b", "st", "Done", text).is_empty());
+    }
+
+    /// G809. A path whose text does not read as `segment.segment` fails closed:
+    /// it is named as an unscanned site and never reported at a guessed range.
+    #[test]
+    fn a_pattern_path_that_does_not_scan_is_named_not_dropped() {
+        let text = "module b\nimport st as q\nfn f(s: q.St) -> int {\n  \
+                    return match s {\n    q.Done(d) => d.n,\n    else => 0,\n  }\n}\n";
+        let an = analyze_full(text).expect("parses");
+        // The same bytes with the variant's name changed under the parse.
+        let skewed = text.replace("q.Done(d)", "q.Dxne(d)");
+        assert!(an.global_occurrences("b", "st", "Done", &skewed, false).is_empty());
+        let unscanned = an.unscanned_pattern_sites("b", "st", "Done", &skewed);
+        assert_eq!(spans_text(&skewed, &unscanned), ["q.Dxne(d)"]);
     }
 
     #[test]

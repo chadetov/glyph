@@ -1,0 +1,10 @@
+module nstype
+
+import st as q
+
+pub fn label(s: q.St) -> int {
+  return match s {
+    q.St.Open => 0,
+    q.St.Done(d) => d.n,
+  }
+}

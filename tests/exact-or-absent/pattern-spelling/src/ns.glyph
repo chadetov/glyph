@@ -1,0 +1,10 @@
+module ns
+
+import st
+
+pub fn label(s: st.St) -> int {
+  return match s {
+    st.Open => 0,
+    st.Done(d) => d.n,
+  }
+}

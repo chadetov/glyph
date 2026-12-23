@@ -1,0 +1,10 @@
+module typehead
+
+import st { St }
+
+pub fn label(s: St) -> int {
+  return match s {
+    St.Open => 0,
+    St.Done(d) => d.n,
+  }
+}

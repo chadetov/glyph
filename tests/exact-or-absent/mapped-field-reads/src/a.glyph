@@ -1,0 +1,40 @@
+module a
+
+pub type Acc = { id: string, n: int }
+
+pub type E1 = { m: string }
+
+pub type E2 = { k: string }
+
+fn to_e2(e: E1) -> E2 {
+  return { k: e.m }
+}
+
+@example make(1).map(fn(a: Acc) -> string { a.id }) == Ok("x")
+pub fn make(n: int) -> Result<Acc, E1> {
+  return Ok({ id: "x", n: n })
+}
+
+@example plain(1) == Ok("x")
+pub fn plain(n: int) -> Result<string, E1> {
+  let a = make(n)?
+  return Ok(a.id)
+}
+
+@example mapped(1) == Ok("x")
+pub fn mapped(n: int) -> Result<string, E2> {
+  let a = make(n).map_err(to_e2)?
+  return Ok(a.id)
+}
+
+@example lam(1) == Ok("x")
+pub fn lam(n: int) -> Result<string, E2> {
+  let a = make(n).map_err(fn(e: E1) -> E2 { return { k: e.m } })?
+  return Ok(a.id)
+}
+
+@example nobang(1) == "x"
+pub fn nobang(n: int) -> string {
+  let r = make(n).map_err(to_e2)
+  return match r { Ok(a) => a.id, Err(e) => e.k, }
+}

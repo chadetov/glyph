@@ -4300,7 +4300,8 @@ impl Assigner<'_> {
                                     builtin_method_ty(&m.sig, &elem, |t| self.array_ty(t))
                                 }
                                 None => self
-                                    .stdlib_member_ty(object, field)
+                                    .result_method_ty(&obj_ty, field, *span)
+                                    .or_else(|| self.stdlib_member_ty(object, field))
                                     .or_else(|| self.descriptor_member_ty(object, field))
                                     .unwrap_or(Ty::Unknown),
                             },
@@ -5362,6 +5363,68 @@ impl Assigner<'_> {
             payload,
             receiver,
             binding,
+        })
+    }
+
+    /// G810: the signature of a called `map` or `map_err` on a receiver that
+    /// resolves to the prelude `Result<T, E>`, through aliases and second
+    /// names, with the receiver's `T` and `E` put in. The member is a generic
+    /// function with one type parameter of its own, so the call binds it the
+    /// way it binds any generic call: from the callback, a generic named
+    /// callback in the second pass (G814), an untyped lambda's parameters
+    /// from the slot (D55), and the slot's sync kind judged (D40).
+    ///
+    /// - `map`: `fn(fn(T) -> U) -> Result<U, E>`;
+    /// - `map_err`: `fn(fn(E) -> F) -> Result<T, F>`.
+    ///
+    /// A callback that returns a `Result` is not flattened: `map` gives a
+    /// `Result<Result<U, E2>, E>`, as the runtime builds it. A read that is
+    /// not called keeps no type, as before.
+    fn result_method_ty(&self, obj_ty: &Ty, field: &Ident, span: Span) -> Option<Ty> {
+        if self.call_callee != Some(span) {
+            return None;
+        }
+        let ("Result", args) = self.container_through_aliases(obj_ty, 0)? else {
+            return None;
+        };
+        let [ok, err] = args.as_slice() else {
+            return None;
+        };
+        let (method, own, takes_name) = match field.as_ref() {
+            "map" => ("map", "U", "value"),
+            "map_err" => ("map_err", "F", "error"),
+            _ => return None,
+        };
+        let fresh = Ty::Param {
+            name: Ident::from(own),
+            owner: ParamOwner::std_callable("std/result", method),
+        };
+        let prelude = self.lowerer.prelude;
+        let (takes, result) = match method {
+            "map" => (ok.clone(), crate::stdlib::result_ty(prelude, fresh.clone(), err.clone())?),
+            _ => (err.clone(), crate::stdlib::result_ty(prelude, ok.clone(), fresh.clone())?),
+        };
+        let callback = Ty::Fn {
+            params: vec![FnParam {
+                name: Some(Ident::from(takes_name)),
+                owned: false,
+                ty: takes,
+                optional: false,
+            }],
+            return_ty: Arc::new(fresh),
+            is_async: false,
+            type_params: Some(Vec::new()),
+        };
+        Some(Ty::Fn {
+            params: vec![FnParam {
+                name: Some(Ident::from("f")),
+                owned: false,
+                ty: callback,
+                optional: false,
+            }],
+            return_ty: Arc::new(result),
+            is_async: false,
+            type_params: Some(vec![Ident::from(own)]),
         })
     }
 

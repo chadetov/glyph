@@ -1645,6 +1645,32 @@ def case_field_entity() -> tuple[bool, str]:
     )
 
 
+def case_mapped_field_reads() -> tuple[bool, str]:
+    """A field read off a value out of `map_err` is keyed to its record (G810).
+
+    `mapped` binds `make(n).map_err(to_e2)?`, `lam` does the same with a lambda,
+    and `nobang` opens `make(n).map_err(to_e2)` with a `match`. Each reads
+    `a.id`. Before 0.1.241 the value had no type, so all three reads were
+    unkeyed; now `map_err` returns `Result<Acc, E2>` and each read is a proven
+    site of `Acc.id`. An unkeyed list that still named one of them would say
+    the compiler could not decide a read it has decided.
+    """
+    root = CORPUS / "mapped-field-reads"
+    a = references(root, "src/a.glyph", "Acc.id")
+    if "error" in a:
+        return False, f"refused a record field: {a['error'][:140]}"
+    if a.get("entity") != "a::Acc.id":
+        return False, f"the answer is not about the field that was asked for: {a.get('entity')}"
+    proven = [(s.get("declaration"), s.get("access")) for s in a.get("sites", [])]
+    for decl in ("a::plain", "a::mapped", "a::lam", "a::nobang"):
+        if (decl, "read") not in proven:
+            return False, f"the read in {decl} is not a site of Acc.id: {proven}"
+    unkeyed = [s.get("declaration") for s in a.get("unkeyed", [])]
+    if unkeyed:
+        return False, f"a read the checker typed is still unkeyed: {unkeyed}"
+    return True, "the reads after map_err, a lambda and a match are keyed; nothing unkeyed"
+
+
 def summary_arithmetic(a: dict, buckets_key: str) -> str:
     """Why `a`'s summary is not arithmetic over the list beside it, or "".
 
@@ -3519,6 +3545,7 @@ HARD = [
     ("REFERENCES is everything else, with coverage", case_references_relation),
     ("provenance: proved vs asserted", case_provenance_is_proved_or_asserted),
     ("a record field is an entity, with its limits", case_field_entity),
+    ("a read after map_err is keyed to its record", case_mapped_field_reads),
     ("origin is a node attribute, not a key", case_origin_is_a_node_attribute),
     ("an opaque-ts node gets no inside verdict", case_opaque_node_gets_no_inside_verdict),
     ("GENERATED_FROM is read from a record", case_generated_from_is_answered_from_a_record),

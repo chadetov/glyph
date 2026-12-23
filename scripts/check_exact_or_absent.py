@@ -512,6 +512,100 @@ def case_import_spelling() -> tuple[bool, str]:
     return True, "both spellings name the declaration and the call, at the name"
 
 
+PATTERN_SPELLING = CORPUS / "pattern-spelling"
+
+
+def case_pattern_spelling() -> tuple[bool, str]:
+    """Every match arm that names a variant is a REFERENCES site, at the name.
+
+    `st` declares `St = | Open | Done({ n: int })`, and each consumer matches it
+    under one spelling: `Open` and `Done(d)` under a named import, `st.Done(d)`,
+    `q.Done(d)`, `q.St.Done(d)`, `St.Done(d)`, `q . Done ( d )`, the arm nested
+    in `Some(...)` and in an object-pattern field, and an arm inside an
+    `@example`.
+
+    Was G809. On 0.1.238 only the named spelling was a site, and its range was
+    the whole `Done(d)`, which LSP rename then overwrote, binding and all.
+
+    For each variant and each declaration `glyph_variants` lists, the
+    REFERENCES edges from that declaration equal the arms naming the variant
+    there. Every covered text is the variant's name (or the union's, for the
+    `St` segment). The rename impact carries the same (path, range) set as the
+    references relation. The nested and example arms, which `glyph_variants`
+    does not list, are pinned one by one.
+    """
+    project = PATTERN_SPELLING
+    v = call(project, "glyph_variants", {"path": "src/st.glyph", "name": "St"})
+    if "error" in v:
+        return False, f"variants refused: {v['error'][:120]}"
+    arms: dict = {}
+    for site in v.get("sites") or []:
+        for arm in site.get("arms") or []:
+            key = (site.get("declaration"), arm.get("variant"))
+            arms[key] = arms.get(key, 0) + 1
+    if len({d for d, _ in arms}) != 6:
+        return False, f"expected six listed match sites, got {sorted(arms)}"
+    extra = {
+        ("nested::maybe", "Done"): (1, None),
+        ("nested::field", "Done"): (1, None),
+        ("example::make", "Done"): (1, "example"),
+        ("example::make", "Open"): (1, "example"),
+    }
+    for variant in ("Open", "Done"):
+        a = references(project, "src/st.glyph", variant, "REFERENCES")
+        if "error" in a:
+            return False, f"references {variant} refused: {a['error'][:120]}"
+        entry = (a.get("relations") or {}).get("REFERENCES") or {}
+        if entry.get("not_indexed"):
+            return False, f"{variant}: a site went unread: {entry['not_indexed']}"
+        edges = edges_of(a, "REFERENCES")
+        wide = sorted({covered(project, e) for e in edges} - {variant})
+        if wide:
+            return False, f"{variant}: a site covers more than the name: {wide}"
+        counts: dict = {}
+        for e in edges:
+            key = (e.get("from"), e.get("context"))
+            counts[key] = counts.get(key, 0) + 1
+        for (decl, var), n in arms.items():
+            if var == variant and counts.get((decl, None), 0) != n:
+                return False, (
+                    f"{variant}: {decl} has {n} arm(s) naming it and "
+                    f"{counts.get((decl, None), 0)} REFERENCES edge(s)"
+                )
+        for (decl, var), (n, ctx) in extra.items():
+            if var == variant and counts.get((decl, ctx), 0) != n:
+                return False, f"{variant}: {decl} (context {ctx}) has {counts.get((decl, ctx), 0)} edges, expected {n}"
+        i = impact(project, f"st::{variant}", {"kind": "rename"})
+        if "error" in i:
+            return False, f"impact rename {variant} refused: {i['error'][:120]}"
+        refs = {
+            (e["path"], json.dumps(e["range"], sort_keys=True))
+            for e in edges if e["path"] != "src/st.glyph"
+        }
+        hits = {
+            (e["path"], json.dumps(e["range"], sort_keys=True))
+            for e in i.get("impact") or [] if e.get("relation") == "REFERENCES"
+        }
+        if refs != hits:
+            return False, f"{variant}: references and rename impact disagree: {sorted(refs ^ hits)}"
+    a = references(project, "src/st.glyph", "St", "REFERENCES")
+    if "error" in a:
+        return False, f"references St refused: {a['error'][:120]}"
+    texts = sorted({covered(project, e) for e in edges_of(a, "REFERENCES")})
+    if texts != ["St"]:
+        return False, f"St: a site covers more than the name: {texts}"
+    arm_lines = sorted(
+        (e["path"], e["range"]["start"]["line"]) for e in edges_of(a, "REFERENCES")
+        if e["path"] in ("src/nstype.glyph", "src/typehead.glyph")
+        and e["range"]["start"]["line"] in (6, 7)
+    )
+    want = [("src/nstype.glyph", 6), ("src/nstype.glyph", 7),
+            ("src/typehead.glyph", 6), ("src/typehead.glyph", 7)]
+    if arm_lines != want:
+        return False, f"St: the union segment of an arm is missing: {arm_lines}"
+    return True, "every spelling of an arm is a site at the name, and rename impact agrees"
+
+
 CALL_SPELLING = CORPUS / "call-spelling"
 
 
@@ -3362,6 +3456,7 @@ HARD = [
      case_symbol_keys_a_prelude_identity_and_still_refuses_an_unkeyable_one),
     ("missing identity (as a change)", case_missing_identity_change),
     ("references under either import spelling", case_import_spelling),
+    ("a match arm under any spelling is a site", case_pattern_spelling),
     ("a component element under any import spelling", case_element_spelling),
     ("its dependencies and impact under any spelling", case_element_spelling_dependencies_and_impact),
     ("definition and hover under any spelling", case_member_spelling_definition_and_hover),

@@ -1,0 +1,17 @@
+module nested
+
+import st as q
+
+pub fn maybe(o: Option<q.St>) -> int {
+  return match o {
+    Some(q.Done(d)) => d.n,
+    else => 0,
+  }
+}
+
+pub fn field(r: { s: q.St }) -> int {
+  return match r {
+    { s: q.Done(d) } => d.n,
+    else => 0,
+  }
+}

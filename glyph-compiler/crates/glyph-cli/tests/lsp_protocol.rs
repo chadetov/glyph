@@ -324,6 +324,134 @@ fn definition_and_hover_on_a_member_are_the_named_imports_answer() {
     }
 }
 
+/// The union and three consumers for the rename round trip, one per import
+/// spelling: `Done(d)` under a named import, `q.Done(d)` under an alias and
+/// `st.Done(d)` under a namespace import.
+const RENAME_FILES: [(&str, &str); 4] = [
+    ("st.glyph", "module st\n\npub type St =\n  | Open\n  | Done({ n: int })\n"),
+    (
+        "b.glyph",
+        "module b\n\nimport st { St, Open, Done }\n\npub fn label(s: St) -> int {\n  \
+         return match s {\n    Open => 0,\n    Done(d) => d.n,\n  }\n}\n",
+    ),
+    (
+        "c.glyph",
+        "module c\n\nimport st as q\n\npub fn label(s: q.St) -> int {\n  \
+         return match s {\n    q.Open => 0,\n    q.Done(d) => d.n,\n  }\n}\n",
+    ),
+    (
+        "d.glyph",
+        "module d\n\nimport st\n\npub fn label(s: st.St) -> int {\n  \
+         return match s {\n    st.Open => 0,\n    st.Done(d) => d.n,\n  }\n}\n\n\
+         pub fn make() -> st.St {\n  return st.Done({ n: 1 })\n}\n",
+    ),
+];
+
+/// Byte offset of an LSP `(line, character)` in `text`. The fixtures are ASCII.
+fn offset_of(text: &str, position: &Value) -> usize {
+    let line = position["line"].as_u64().expect("line") as usize;
+    let character = position["character"].as_u64().expect("character") as usize;
+    text.split_inclusive('\n').take(line).map(str::len).sum::<usize>() + character
+}
+
+/// `glyph query variants` over the union in `dir`, as each site's arms.
+fn variant_arms(dir: &Path) -> Vec<(String, Vec<String>)> {
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(dir)
+        .args(["query", "variants", "--path", "st.glyph", "--name", "St"])
+        .output()
+        .expect("run glyph query variants");
+    let answer: Value = serde_json::from_slice(&out.stdout)
+        .unwrap_or_else(|_| panic!("variants: {}", String::from_utf8_lossy(&out.stderr)));
+    let mut sites: Vec<(String, Vec<String>)> = answer["sites"]
+        .as_array()
+        .expect("sites")
+        .iter()
+        .map(|s| {
+            let arms = s["arms"]
+                .as_array()
+                .expect("arms")
+                .iter()
+                .map(|a| a["variant"].as_str().expect("variant").to_string())
+                .collect();
+            (s["path"].as_str().expect("path").to_string(), arms)
+        })
+        .collect();
+    sites.sort();
+    sites
+}
+
+/// G809, over the protocol. Renaming a variant rewrites the variant's name at
+/// every arm that names it, under every import spelling, and nothing else.
+/// On 0.1.238 the rename overwrote the whole `Done(d)` in `b`, deleting the
+/// binding, and left the arms in `c` and `d` naming the old variant. After
+/// applying the edits the project checks clean and `glyph_variants` sees the
+/// same three sites with the new name.
+#[test]
+fn renaming_a_variant_rewrites_every_arm_at_the_name() {
+    let names: Vec<&str> = RENAME_FILES.iter().map(|(n, _)| *n).collect();
+    let (dir, mut lsp) = gate_project_open("rename_arms", &RENAME_FILES, &names);
+    let before = variant_arms(&dir);
+    assert_eq!(before.len(), 3, "{before:?}");
+    let st = dir.join("st.glyph");
+    let answer = lsp.request(
+        "textDocument/rename",
+        json!({
+            "textDocument": { "uri": uri(&st) },
+            "position": { "line": 4, "character": 5 },
+            "newName": "Finished",
+        }),
+    );
+    drop(lsp);
+    let changes = answer["changes"].as_object().expect("a workspace edit");
+    let mut per_file = 0;
+    for (name, text) in RENAME_FILES {
+        let path = dir.join(name);
+        let Some(edits) = changes.get(&uri(&path)) else {
+            panic!("no edit in {name}: {answer}");
+        };
+        let mut spans: Vec<(usize, usize)> = edits
+            .as_array()
+            .expect("edits")
+            .iter()
+            .map(|e| (offset_of(text, &e["range"]["start"]), offset_of(text, &e["range"]["end"])))
+            .collect();
+        spans.sort_unstable();
+        for &(s, e) in &spans {
+            assert_eq!(&text[s..e], "Done", "{name}: an edit covers more than the name");
+        }
+        let mut out = text.to_string();
+        for &(s, e) in spans.iter().rev() {
+            out.replace_range(s..e, "Finished");
+        }
+        assert!(!out.contains("Done"), "{name} still names the old variant:\n{out}");
+        std::fs::write(&path, out).expect("apply the edits");
+        per_file += 1;
+    }
+    assert_eq!(per_file, 4);
+    let check = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(&dir)
+        .args(["check", "--no-tsc", "."])
+        .output()
+        .expect("run glyph check");
+    assert!(
+        check.status.success(),
+        "the renamed project does not check:\n{}{}",
+        String::from_utf8_lossy(&check.stdout),
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let after = variant_arms(&dir);
+    let renamed: Vec<(String, Vec<String>)> = before
+        .into_iter()
+        .map(|(p, arms)| {
+            let arms = arms.into_iter().map(|a| if a == "Done" { "Finished".to_string() } else { a }).collect();
+            (p, arms)
+        })
+        .collect();
+    assert_eq!(after, renamed);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// `glyph check --json --no-tsc` over `dir`: each diagnostic in `main.glyph`
 /// as its code, severity and zero-based start, which is what an editor shows.
 fn check_codes(dir: &Path) -> Vec<(String, String, u64, u64)> {

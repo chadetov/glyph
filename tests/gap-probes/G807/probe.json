@@ -1,0 +1,14 @@
+{
+  "gap": "G807",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["glyph check: 1 module(s) checked, no diagnostics."], "absent": ["E0269"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["glyph check: tsc --strict passed."], "not_matches": ["\\[E\\d{4}\\]"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a bare `g` statement, where `g` is a function, before a `print` call exits 0 with no diagnostic in both modes."
+}

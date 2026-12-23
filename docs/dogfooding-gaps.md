@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-678 entries, 475 are fixed, 14 are partly fixed, 19 are decided or resolved, and
-170 are open. G144, the D28 boundary cast that never reached the returns a
+679 entries, 480 are fixed, 14 are partly fixed, 19 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -11239,6 +11239,11 @@ and is the owner's to confirm.
   The same crash on two self-referencing Glyph records is G815, split out
   by record 285a. This entry keeps the opaque-handle face.
 
+  Since 0.1.240 the cycle guard G815 added to `__glyph_eq` also ends a cycle
+  through a handle, so the comparison no longer overflows the stack. What
+  stays open is the question this entry was filed for: whether `==` on an
+  opaque handle should be a checker refusal.
+
 - **G273. [FIXED] A fresh object literal with a field the declaration does not name is
   accepted.** `let u: User = { name: "a", extra: 1 }` passes Glyph and is TS2353
   under `tsc`, because the relation is width subtyping and a type cannot say
@@ -20799,7 +20804,7 @@ and is the owner's to confirm.
   that begins a line with `(` or `[`, is not its block's last, and is neither
   a call nor an `await`. A bare name statement (`g`) is still silent.
 
-- **G808. A diagnostic inside an example points at the generated copy.** A
+- **G808. [FIXED] A diagnostic inside an example points at the generated copy.** A
   compile error inside an `@example` or a `@doc` `@run` block is reported at a
   line of the generated copy, not at the annotation. `@example nope(2) == 4` is
   E0103 at `main:9:17` in a 6-line file. A missing `await` is E0238 at
@@ -20816,6 +20821,25 @@ and is the owner's to confirm.
   in a 6-line file is E0103 at `main:9:17`. In a 10-line file beside it,
   `@example later(2) == 4` on `pub async fn later` is E0238 at `main:18:17`
   with help naming `__glyph_example_1`, and the E0103 is at `main:14:17`.*
+
+  Fixed in 0.1.240. The gate writes each side of an `@example` into its copy
+  as the author wrote it and copies each fence verbatim, then carries every
+  diagnostic of the copy's build back to the file through the token-for-token
+  pieces the analysis database already uses. A span in the wrapper the gate
+  wrote around a test goes to the whole annotation or fence, and one with no
+  pieces has a null range and a reason under `--agent`. Under `--json` and
+  `--agent` each diagnostic is a `compile` failure with the declaration, its
+  position among that declaration's tests, `context` and the diagnostic with
+  its range. E0238 in a wrapper says to write `await` in the example. Results,
+  counts and FAIL text are unchanged across the 434 examples of the 32 apps.
+  The exact-or-absent case `example-positions` pins the ranges; the stored
+  probe is now a test in `examples.rs` and is removed.
+
+  *Reproduced on 0.1.240 (the release build): `@example nope(2) == 4` is
+  E0103 at `main:3:10`, `@example twice(2) == 4` on `pub async fn twice` is
+  E0238 at `main:8:10` with help "Write `await twice(2)` in the example", and
+  a `[0]` line in a fence is E0269 at its own line. 0.1.239 reported
+  `main:9:17`, `main:18:17` and `main:18:1`.*
 
 - **G809. [FIXED] `glyph query references` omits a match arm that names a variant
   through a module.** `glyph query references` on a variant omits match arms
@@ -20874,7 +20898,7 @@ and is the owner's to confirm.
   finds a complete cache directory in place keeps it. The two probes above
   give 0 wrong runs of 24 each, and `run --no-check` then `run` exits 0.
 
-- **G812. A `match` on a namespace-qualified constructor call binds
+- **G812. [FIXED] A `match` on a namespace-qualified constructor call binds
   `.value`.** A `match` whose scrutinee is a namespace-qualified constructor
   call, or a `let` bound to one (`q.Done({ n: 2 })` under `import st as q`),
   binds a record-payload arm's value as `.value`. Full `check` gives TS2339,
@@ -20887,7 +20911,23 @@ and is the owner's to confirm.
   `check` is TS2339, and `run --no-tsc` throws "Cannot read properties of
   undefined (reading 'n')".*
 
-- **G813. A generic call whose `(` begins the next line is refused as a
+  Fixed in 0.1.240 in the emitter. When the scrutinee is not `Ty::Imported`
+  and the arm's path has two or more segments whose head is a namespace or
+  alias import of a module, or a type imported from one, the payload's shape
+  is read off that module and the arm's last segment, before the by-name
+  fallback. `q.St.Done(d)`, `Some(q.Done(d))` and a single-value `q.Hit(n)`
+  read the same way; arms over a typed scrutinee emit as before.
+
+  The checker face is still open: a qualified constructor call is not typed
+  as its union, so hover on `let w = q.Done({ n: 2 })` is null. It is
+  recorded here for a later checker item.
+
+  *Reproduced on 0.1.240 (the release build): the four scrutinee shapes
+  under `import st as q` pass full `check` and `run` prints `2 2 2 2`; `b()`
+  and `c()` emit `const d = __m1;` and `const d = __m2;`, where 0.1.239
+  emitted `.value` and failed with TS2339.*
+
+- **G813. [FIXED] A generic call whose `(` begins the next line is refused as a
   type used as a value.** A generic call whose `(` begins the next line
   (`id<int>` then `(3)`) is read as comparisons under D104, and the error is
   E0228 "`int` is a type, not a value", which does not mention the line break
@@ -20902,7 +20942,21 @@ and is the owner's to confirm.
   `}` (closing JSX attribute expression)". Neither names the line break or
   D104. The fix is the same: the message names the line break.
 
-- **G814. A generic function passed by name as a callback leaves its own type
+  Fixed in 0.1.240 in the parser. `id<int>` with its `(` at the start of the
+  next line is E0002 at the `(`: "this `(` begins a new line, so it does not
+  call `id<int>` (D104)", with help that writes `id<int>(3)`. Only a `<`
+  written against its callee takes it; a spaced `a < b >` with `(c)` below
+  still parses as the comparison it was, so no exit code changes. Any other
+  E0002 whose found token is a `(` or `[` that begins a line keeps its
+  message and adds to its help that the opener does not call or index the
+  line above (D104).
+
+  *Reproduced on 0.1.240 (the release build): `let v = id<int>` then `(3)`
+  is E0002 at the `(`; `twice(xs` then `[0])` and `title={props.f` then
+  `(1)}` are E0002 with the D104 sentence in the help. All three exit 1, as
+  on 0.1.239.*
+
+- **G814. [FIXED] A generic function passed by name as a callback leaves its own type
   parameter in the result.** `array.map([1, 2], ident)` with `fn ident<T>(x:
   T) -> T`, and `option.map(o, ident)` with `o: Option<int>`, give results
   whose element is `T`. Interpolating one is E0237 "a `T` may be a record",
@@ -20915,7 +20969,20 @@ and is the owner's to confirm.
   array.map([1, 2], ident)` is E0237, and the `option.unwrap_or` line passes
   `--no-tsc` and is TS2322 and TS2345 under full `check`.*
 
-- **G815. `==` on two self-referencing Glyph records recurses without end.**
+  Fixed in 0.1.240. A call binds in two passes: every argument that is not a
+  generic function value first, then each generic function value in a
+  function-typed slot, instantiated against the slot with those bindings,
+  binds the slot's return from its instantiated return. A value that cannot
+  be instantiated binds nothing and leaves the callee's parameter undecided.
+  Breaking under `check --no-tsc`. An async generic callback in a sync slot is
+  now refused by D40's kind rule, as a non-generic one already was, which
+  `tsc` accepts; the stored probes are now checker tests and are removed.
+
+  *Reproduced on 0.1.240 (the release build): `array.map([1, 2], ident)`
+  then `"${ys[0]}"` passes both checks and prints `1 1`; the
+  `option.unwrap_or` line is E0211 at `"x"` and E0204 under `--no-tsc`.*
+
+- **G815. [FIXED] `==` on two self-referencing Glyph records recurses without end.**
   With `type Node = { name: string, next: Nullable<Node>, }`, `mut a.next = a`
   and `mut b.next = b`, `a == b` passes `check --no-tsc` and full `check`, and
   `glyph run` throws `RangeError: Maximum call stack size exceeded` in the
@@ -20928,6 +20995,28 @@ and is the owner's to confirm.
   *Reproduced against 0.1.239 (the release build): the program above passes
   `check --no-tsc` and full `check`, and `glyph run` throws the `RangeError`
   in `__glyph_eq`; the published 0.1.238 does the same.*
+
+  Fixed in 0.1.240. D42 now says what `==` means on a cycle: a pair already
+  being compared on the current path counts as equal. `__glyph_eq` keeps
+  those pairs once a comparison is 64 levels deep, so every acyclic
+  comparison gives the answer it gave before; a test holds it to 0.1.239's
+  helper over 12,000 generated acyclic pairs. The stored probe is removed.
+
+  *Reproduced on 0.1.240 (the release build): the program above prints
+  `true`; two cycles of different lengths and one shape print `true`, two
+  self-loops that differ after the cycle point print `false`, and two timers
+  still print `false`.*
+
+- **G816. A call that leaves a type parameter unbound returns it as a type.**
+  With `fn wrap<A, B>(a: A) -> B`, `let y = wrap(1)` is typed `B`, the
+  callee's own parameter, and `"${y}"` is E0237 "a `B` may be a record",
+  which `tsc` accepts (it infers `unknown`). The parameter nothing bound
+  should be undecided in the result. Same on 0.1.239. Found building 0.1.240,
+  checking G814's invariant: a call's result names no type parameter of
+  another declaration. G814 restores that for a generic callback only.
+
+  *Reproduced against 0.1.240 (the release build): the program above is
+  E0237 under `check --no-tsc`; 0.1.239 gives the same.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

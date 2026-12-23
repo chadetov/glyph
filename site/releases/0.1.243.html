@@ -1,0 +1,71 @@
+---
+version: 0.1.243
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: Type aliases of Result and of function types now check like the types they name
+title: Type aliases that check like the types they stand for
+description: Glyph 0.1.243 reads type aliases through in generic calls and function slots, so an alias of Result or of a function type checks like its body.
+related: /releases/0.1.242/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release makes type aliases behave like the type they name in two places where they did not: a generic function call, and a slot declared with a function type.</p>
+            <p>A generic function now infers its type parameters through an alias. Before, passing a value typed by an alias of <code>Result</code> to a generic function was refused with a confusing mismatch. This program now checks and prints 2.</p>
+<pre><code>module main
+
+import std/io
+
+type Acc = { id: string, n: int, }
+
+type Loaded = Result&lt;Acc, string&gt;
+
+fn value_or&lt;T, E&gt;(r: Result&lt;T, E&gt;, fallback: T) -&gt; T {
+  return match r {
+    Ok(v) =&gt; v,
+    Err(e) =&gt; fallback,
+  }
+}
+
+pub fn main() -&gt; void {
+  let r: Loaded = Ok({ id: "a1", n: 2, })
+  let a = value_or(r, { id: "none", n: 0, })
+  io.println("${a.n}")
+}
+// prints: 2</code></pre>
+            <p>On 0.1.242 the call to <code>value_or</code> was E0211, "expected <code>Result&lt;record, ?&gt;</code>, found <code>Loaded</code>". Writing <code>Result&lt;Acc, string&gt;</code> out in full worked, so the alias was the only difference.</p>
+            <p>A function stored under a function-type alias is now compared with the alias. Before, Glyph's checker let this through and only <code>tsc</code> refused it.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Formatter = fn(string) -&gt; string
+
+fn shout(n: int) -&gt; string {
+  return "${n}!"
+}
+
+pub fn pick() -&gt; Formatter {
+  let f: Formatter = shout
+  return f
+}
+// E0204: expected `Formatter`, found `fn(int) -&gt; string`: parameter 1:
+// the slot passes a `string`, which the function's `int` parameter does not take</code></pre>
+            <p>The same holds for a function stored where <code>Nullable&lt;fn(...)&gt;</code> is declared, and for an <code>async</code> function placed where an alias declares a function that returns <code>void</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>An alias is a second name for a type. Code that reads the same with or without the alias should check the same. Before this release it did not, so renaming a type to an alias could make correct code fail, and a wrong function could pass Glyph's own checker. <code>glyph query impact</code> also answered "undetermined" for a function bound through an alias, where the written-out type gave a definite answer.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The checker now reads an alias as its body when it matches a type's structure: in the call binder, and in the check that compares a function value with the slot it fills (D46). Local, imported, generic and chained aliases all read through. A recursive alias, such as <code>type F = Array&lt;F&gt;</code>, expands one step at a time and binds nothing it cannot finish. Aliases of unions and records keep their identity as before, because there the name is what makes the type distinct (D49).</p>
+            <p>A test holds the two spellings to one answer: for each shape of alias, the inferred type, the slot verdict, the <code>impact</code> verdict and <code>query assignable</code> are the same for the alias and for its written-out body.</p>
+            <p>This release fixes G817 and G773. G819 turned out to be the same gap as G773. Three gaps are filed: G823, where the operands of <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> are not checked by Glyph's checker; G824, where a record passed as a variant's payload is not compared; and G825, where the unused-import warning misses <code>import std/string</code> when the type <code>string</code> appears in the module.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can give a long <code>Result</code> or function type a short name and use it everywhere, including in calls to your own generic functions. A function that does not fit its declared alias is now caught by <code>glyph check --no-tsc</code>, with a message that names the parameter that differs.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.242 and 0.1.243 on the same programs.</p>
+            <ul>
+              <li>A function value that does not fit a slot declared with a function-type alias, or with <code>Nullable&lt;fn(...)&gt;</code>. Now refused under <code>check --no-tsc</code>. Full <code>check</code> already refused it through <code>tsc</code>.</li>
+              <li>A generic call that now infers its type through an alias, so later uses of its result are checked. Refused under <code>check --no-tsc</code> where the result is misused; full <code>check</code> already refused those through <code>tsc</code>.</li>
+              <li>An <code>async</code> function placed where an alias declares a function returning <code>void</code>. Refused in both modes; <code>tsc</code> accepts it.</li>
+            </ul>
+            <p>Some programs that 0.1.242 refused now pass, such as the first example above. No program in the repository corpus or the 32 example applications changes outcome apart from the new test case written for this release. One example application emits <code>!==</code> where it used to call the structural equality helper, because a value in it is now typed.</p>

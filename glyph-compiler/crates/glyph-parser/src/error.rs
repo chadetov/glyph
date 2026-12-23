@@ -338,7 +338,8 @@ pub enum ParseError {
     /// value is computed and dropped. Before D104 it continued the line above
     /// (`let v = xs` then `[0]` indexed `xs`), and a program that relied on
     /// that would change meaning silently without this refusal. A call
-    /// (`(fn() { ... })()`) runs for its effect and is allowed.
+    /// (`(pick(flag))("y")`) runs for its effect and is allowed. A lambda
+    /// called in place still fails full `check` (G343).
     #[error("this line begins with `{opener}`, so it starts a new expression (D104), and its value is discarded")]
     DiscardedLineValue { opener: char, span: Span },
 

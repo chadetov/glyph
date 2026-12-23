@@ -1,0 +1,14 @@
+module main
+
+import std/io
+import std/array
+
+fn ident<T>(x: T) -> T {
+  return x
+}
+
+fn main(argv: Array<string>) -> number {
+  let ys = array.map([1, 2], ident)
+  io.println("${ys[0]}")
+  return 0
+}

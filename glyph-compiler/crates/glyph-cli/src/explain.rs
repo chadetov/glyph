@@ -1921,7 +1921,8 @@ pub fn explain(code: &str) -> Option<&'static str> {
             To call or index the line above, put the `(` or `[` on that \
             line. To keep it a separate expression, use its value. A block's \
             last statement is its value, so `(d + 1) * 2` may end one, and \
-            a call such as `(fn() { ... })()` runs for its effect.",
+            a call such as `(pick(flag))(\"y\")` runs for its effect (a \
+            lambda called in place still fails full `check`: G343).",
 
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \

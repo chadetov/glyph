@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-676 entries, 475 are fixed, 14 are partly fixed, 19 are decided or resolved, and
-168 are open. G144, the D28 boundary cast that never reached the returns a
+677 entries, 475 are fixed, 14 are partly fixed, 19 are decided or resolved, and
+169 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13714,10 +13714,13 @@ and is the owner's to confirm.
 
   *Half fixed in 0.1.239 with G804: the help for `o.map(f)` and
   `o.unwrap_or(d)` names `option.map(o, f)` and `option.unwrap_or(o, d)` and
-  no longer mentions `Nullable`. Still open: any other member on a call
-  receiver is helped to `match parse(...) { ... }` with a `Nullable` mention,
-  a type parameter prints as `Option<?>`, and the catalogue fix still says
-  "add it to the type". The stored probe checks those.*
+  no longer mentions `Nullable`. Still open: for any member other than `map`
+  and `unwrap_or`, on any receiver, the help still opens the value into
+  `Some(i) => i.<member>`, which is E0210 again, and mentions `Nullable`. On a
+  call receiver even the `map`/`unwrap_or` help writes `parse(...)`, which
+  cannot be pasted back. A type parameter prints as `Option<?>`, and the
+  catalogue fix says "add it to the type". The stored probe checks the
+  call-receiver, `Option<?>` and catalogue faces.*
 
 - **G347. [FIXED] A generic record's own fields get no runtime check.** With `type
   Page<T> = { items: Array<T>, h: H }` and `H = extern_ts(...)`,
@@ -20890,6 +20893,24 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.239 (the dev build): `let v = id<int>` then `(3)`
   is E0228 and E0204; on 0.1.238 it was a call and printed `3`.*
+
+  The same holds inside a bracket: `twice(xs` then `[0])` is E0002 "expected
+  `)`, found LBracket", and `title={props.xs` then `[0]}` is E0002 "expected
+  `}` (closing JSX attribute expression)". Neither names the line break or
+  D104. The fix is the same: the message names the line break.
+
+- **G814. A generic function passed by name as a callback leaves its own type
+  parameter in the result.** `array.map([1, 2], ident)` with `fn ident<T>(x:
+  T) -> T`, and `option.map(o, ident)` with `o: Option<int>`, give results
+  whose element is `T`. Interpolating one is E0237 "a `T` may be a record",
+  which `tsc` accepts. `let m: string = option.unwrap_or(option.map(o,
+  ident), "x")` passes `--no-tsc`, and full `check` gives TS2322 and TS2345.
+  `array.map` behaves the same on 0.1.238. Found by the 0.1.239 build review
+  (record 285).
+
+  *Reproduced against 0.1.239 (the dev build): `"${ys[0]}"` after `let ys =
+  array.map([1, 2], ident)` is E0237, and the `option.unwrap_or` line passes
+  `--no-tsc` and is TS2322 and TS2345 under full `check`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

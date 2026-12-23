@@ -1,0 +1,26 @@
+{
+  "gap": "G799",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "a",
+      "expect": { "exit": 0, "contains": ["glyph check: 1 module(s) checked, no diagnostics."], "absent": ["E0111"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "a",
+      "expect": { "exit": 0, "contains": ["glyph check: tsc --strict passed."], "absent": ["E0111"] }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "b",
+      "expect": { "exit": 0, "contains": ["glyph check: 1 module(s) checked, no diagnostics."], "absent": ["E0111"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": "b",
+      "expect": { "exit": 1, "contains": ["[TS2304] Error: tsc: Cannot find name 'Bar'."], "absent": ["E0111"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `fn f<K: string | number>(r: Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K, int>)` passes `--no-tsc` and is TS2304 under full `check`, with no E0111 in either."
+}

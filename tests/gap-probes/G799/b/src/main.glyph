@@ -1,0 +1,7 @@
+fn f<K: Foo | Bar>(r: Record<K, int>) -> int {
+  return 1
+}
+
+fn main() {
+  print("ok")
+}

@@ -20945,6 +20945,8 @@ and is the owner's to confirm.
   Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K,
   int>)` passes `--no-tsc` and is TS2304 under full `check`, as on 0.1.236.*
 
+  *Reproduced against 0.1.243 (the release build): `fn f<K: string | number>(r: Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K, int>)` passes `--no-tsc` and is TS2304 under full `check`, with no E0111 in either, as on 0.1.237.*
+
 - **G800. [FIXED] `glyph run` on a module in a subdirectory fails in Node.**
   `glyph run src/app/probe.glyph`, for a module `app/probe` with a `main`,
   builds and then fails in Node with `Cannot find module './probe.ts'`. The run
@@ -21077,6 +21079,8 @@ and is the owner's to confirm.
   0.1.239 shipped a narrow guard for the D104 case only: E0269, a statement
   that begins a line with `(` or `[`, is not its block's last, and is neither
   a call nor an `await`. A bare name statement (`g`) is still silent.
+
+  *Reproduced against 0.1.243 (the release build): a bare `g` statement, where `g` is a function, before a `print` call exits 0 with no diagnostic in both modes; no E0269.*
 
 - **G808. [FIXED] A diagnostic inside an example points at the generated copy.** A
   compile error inside an `@example` or a `@doc` `@run` block is reported at a
@@ -21548,6 +21552,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.231 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
 
   *Reproduced against 0.1.237 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
+
+  *Reproduced against 0.1.243 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
 
 - **G639. [DECIDED - not planned] Class components.** Glyph has no classes,
   so `class Old extends Component { }` is E0003 at `class`. Decision record

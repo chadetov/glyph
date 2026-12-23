@@ -1,0 +1,8 @@
+module main
+
+import a
+import b
+
+pub fn hits(xs: Array<a.RuleHit>) -> Array<b.RuleHit> {
+  return xs
+}

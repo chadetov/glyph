@@ -1,0 +1,14 @@
+module main
+
+type Engine = "flat" | "tiered"
+
+type FeeEngine = { rate: number }
+
+const ENGINES: Record<Engine, FeeEngine> = {
+  flat: { rate: 1 },
+  tiered: { rate: 2 },
+}
+
+pub fn pick(s: string) -> FeeEngine {
+  return ENGINES[s]
+}

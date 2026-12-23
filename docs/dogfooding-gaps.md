@@ -14073,6 +14073,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.236 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
 
+  *Reproduced against 0.1.242 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
+
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
   `glyph fmt --check` passes the file. The manifesto listed "Sorted imports"
@@ -20699,6 +20701,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.236 (the dev build), by reading its
   `resolve.js`: the musl check is the only libc check.*
 
+  *Reproduced against 0.1.242 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
+
 - **G790. Two records that share a bare name print the same in one
   diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
   `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
@@ -20712,6 +20716,8 @@ and is the owner's to confirm.
   `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is
   declared is E0204 "expected `Array<RuleHit>`, found `Array<RuleHit>`",
   and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`.*
+
+  *Reproduced against 0.1.242 (the release build): with `a.RuleHit` and `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is declared is E0204 "expected `Array<RuleHit>`, found `Array<RuleHit>`", and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`.*
 
 - **G791. `gen dts` does not anchor a class a bundler re-exports as a type
   alias and a value.** rollup-plugin-dts writes `type messages_X = X;
@@ -20727,6 +20733,8 @@ and is the owner's to confirm.
   19 message classes as `unknown`, each with the comment naming
   `dist/index.d.ts`.*
 
+  *Reproduced against 0.1.242 (the release build): regenerated pglite 0.6.4 writes the 19 message classes as `unknown`, each with the comment naming `dist/index.d.ts`.*
+
 - **G792. A wider or `string` key on a literal-keyed `Record` read draws two
   reports.** `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>`
   is E0204 at the key and E0224 at the read, two reports for one mistake
@@ -20734,6 +20742,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.236 (the dev build): E0204 at 21:18 and E0224 at
   21:10, as on 0.1.235.*
+
+  *Reproduced against 0.1.242 (the release build): `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>` is E0204 at the key (13:18) and E0224 at the read (13:10), two reports for one mistake.*
 
 - **G793. Forwarding an optional prop to an optional prop is E0235.** With
   `t?: string` on the caller's props and `text?: string` on the child's,
@@ -20743,6 +20753,8 @@ and is the owner's to confirm.
   record 276.
 
   *Reproduced against 0.1.236 (the dev build): E0235 at the attribute.*
+
+  *Reproduced against 0.1.242 (the release build): E0235 at the attribute (12:19), `<L text={props.t} />` with `t?: string` and `text?: string`.*
 
 - **G794. The stdlib's records are not modeled, so a field read on one has
   no type.** `glyph query symbol std/fetch::Response` (and
@@ -20757,6 +20769,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.236 (the published package): `io.println(res.body)`
   inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1
   under full `check` with TS2345.*
+
+  *Reproduced against 0.1.242 (the release build): `io.println(res.body)` inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1 under full `check` with TS2345.*
 
 - **G795. [FIXED] `glyph lsp` ignores `exit` while stdin is open.** After
   `initialize`, `initialized`, `shutdown` and `exit`, the server keeps running
@@ -22830,6 +22844,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.230 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
   *Reproduced against 0.1.236 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
+  *Reproduced against 0.1.242 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and

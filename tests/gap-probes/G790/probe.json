@@ -1,0 +1,20 @@
+{
+  "gap": "G790",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch: expected `Array<RuleHit>`, found `Array<RuleHit>`"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "--agent", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["\"actual\": \"Array<RuleHit>\"", "\"expected\": \"Array<RuleHit>\"", "\"code\": \"E0204\""]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `a.RuleHit` and `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is declared is E0204 \"expected `Array<RuleHit>`, found `Array<RuleHit>`\", and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`."
+}

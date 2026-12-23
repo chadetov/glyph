@@ -39,6 +39,10 @@ static STAGING_COUNTER: AtomicU64 = AtomicU64::new(0);
 /// Written into a run-cache directory once its build is complete.
 const BUILD_MARKER: &str = ".glyph-build-ok";
 
+/// The directory inside a run-cache directory that holds the entry files. A
+/// dot-directory, so the tsconfig's `**/*.ts` never hands one to `tsc`.
+const ENTRY_DIR: &str = ".glyph-run";
+
 /// `remove_dir_all` that tolerates the concurrent-run race: a missing directory
 /// is success (someone already removed it), and a transient failure while
 /// another process is writing into the same path (`DirectoryNotEmpty`, and the
@@ -428,8 +432,15 @@ pub fn run_file(
     // source tree, so two entries of one project share it, and a single
     // `__glyph_run.ts` let a concurrent run of another entry overwrite the
     // import between this write and `tsx` reading it.
-    let entry = out.join(entry_file_name(&target_rel));
-    write_entry(&out, &entry, &entrypoint_source(&target_rel))?;
+    //
+    // The entry files live in `out/.glyph-run/`. `tsc` type-checks `out`
+    // through the tsconfig's `**/*.ts`, which skips a dot-directory, and a
+    // run that only type-checks keeps a complete `out` with the entry files
+    // earlier runs left there. In `out` itself `tsc` read them and failed
+    // (TS5097, TS2554); no entry file may reach `tsc`.
+    let entry_dir = out.join(ENTRY_DIR);
+    let entry = entry_dir.join(entry_file_name(&target_rel));
+    write_entry(&entry_dir, &entry, &entrypoint_source(&target_rel))?;
 
     // Run from the caller's cwd (program-relative paths resolve there), but
     // point `tsx` at the generated tsconfig so `std/*` resolves.
@@ -466,15 +477,16 @@ fn entry_file_name(target_rel: &str) -> String {
     format!("__glyph_run.{:016x}.ts", hasher.finish())
 }
 
-/// Write the entry file whole: into a temporary file scoped to this process
-/// and call, then renamed into place, so a concurrent run of the same target
-/// never reads it half written. The temporary name does not end in `.ts`, so
-/// neither the build's output scan nor `tsc` sees it.
-fn write_entry(out: &Path, entry: &Path, source: &str) -> Result<(), RunError> {
+/// Write the entry file whole into `dir`: into a temporary file scoped to this
+/// process and call, then renamed into place, so a concurrent run of the same
+/// target never reads it half written. `dir` is created first, and again if a
+/// concurrent run swapped `out` away underneath it.
+fn write_entry(dir: &Path, entry: &Path, source: &str) -> Result<(), RunError> {
     let n = STAGING_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let name = entry.file_name().and_then(|n| n.to_str()).unwrap_or("__glyph_run.ts");
-    let tmp = out.join(format!(".{name}.{}-{n}.tmp", std::process::id()));
+    let tmp = dir.join(format!(".{name}.{}-{n}.tmp", std::process::id()));
     let attempt = || -> std::io::Result<()> {
+        std::fs::create_dir_all(dir)?;
         std::fs::write(&tmp, source)?;
         std::fs::rename(&tmp, entry)
     };
@@ -483,7 +495,6 @@ fn write_entry(out: &Path, entry: &Path, source: &str) -> Result<(), RunError> {
         if e.kind() != std::io::ErrorKind::NotFound {
             return Err(e.into());
         }
-        std::fs::create_dir_all(out)?;
         if let Err(e) = attempt() {
             let _ = std::fs::remove_file(&tmp);
             return Err(e.into());
@@ -561,8 +572,8 @@ fn inline_cached_maps(staging: &Path, emitted: &[String]) -> Result<(), RunError
 /// module in a subdirectory to a file that does not exist (G800).
 fn entrypoint_source(target_rel: &str) -> String {
     format!(
-        "import \"./.glyph-runtime/glyph-bootstrap.ts\";\n\
-         import {{ main }} from \"./{target_rel}\";\n\
+        "import \"../.glyph-runtime/glyph-bootstrap.ts\";\n\
+         import {{ main }} from \"../{target_rel}\";\n\
          (async () => {{\n\
          \x20 try {{\n\
          \x20   const code = await main(process.argv.slice(2));\n\

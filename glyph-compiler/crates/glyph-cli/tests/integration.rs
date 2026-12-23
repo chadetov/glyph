@@ -7551,6 +7551,93 @@ fn namespaced_record_payload_union_match_binds_whole_object() {
     assert!(ts.contains("const v = __m0;"), "{ts}");
 }
 
+/// The four scrutinee shapes of G812 under `import st as q`, plus the named
+/// spelling. A scrutinee the checker does not pin to `Ty::Imported` (a
+/// constructor call written in place, or a `let` bound to one) is read off
+/// the module the arm itself names, so `q.Done(d)` binds the whole object
+/// there as it does over a typed value.
+const G812_ST: &str = "module st\n\npub type St =\n  | Open\n  | Done({ n: int })\n  | Hit(int)\n\npub fn mk() -> St {\n  return Done({ n: 2 })\n}\n";
+const G812_MAIN: &str = "module main\n\
+     import std/io\n\
+     import st as q\n\
+     fn a() -> int {\n  let v = q.mk()\n  return match v {\n    q.Done(d) => d.n,\n    q.Hit(n) => n,\n    q.Open => 0,\n  }\n}\n\
+     fn b() -> int {\n  return match q.Done({ n: 3 }) {\n    q.Done(d) => d.n,\n    q.Hit(n) => n,\n    q.Open => 0,\n  }\n}\n\
+     fn c() -> int {\n  let w = q.Done({ n: 4 })\n  return match w {\n    q.Done(d) => d.n,\n    q.Hit(n) => n,\n    q.Open => 0,\n  }\n}\n\
+     fn e() -> int {\n  return match q.mk() {\n    q.Done(d) => d.n,\n    q.Hit(n) => n,\n    q.Open => 0,\n  }\n}\n\
+     fn h() -> int {\n  return match q.Hit(6) {\n    q.Done(d) => d.n,\n    q.Hit(n) => n,\n    q.Open => 0,\n  }\n}\n\
+     fn three() -> int {\n  return match q.Done({ n: 7 }) {\n    q.St.Done(d) => d.n,\n    q.St.Hit(n) => n,\n    q.St.Open => 0,\n  }\n}\n\
+     fn nested() -> int {\n  return match Some(q.Done({ n: 8 })) {\n    Some(q.Done(d)) => d.n,\n    else => 0,\n  }\n}\n\
+     fn main(argv: Array<string>) -> number {\n  io.println(\"${a()} ${b()} ${c()} ${e()} ${h()} ${three()} ${nested()}\")\n  return 0\n}\n";
+
+#[test]
+fn a_qualified_arm_reads_its_payload_off_the_module_it_names() {
+    let root = unique_tmp("g812");
+    let out = root.join("dist");
+    let src = root.join("src");
+    write_file(&src, "st.glyph", G812_ST);
+    write_file(&src, "main.glyph", G812_MAIN);
+    let report = build_project_inner(&src, &out, false).expect("build ok");
+    assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
+    let ts = std::fs::read_to_string(out.join("main.ts")).unwrap();
+    let binds: Vec<&str> = ts
+        .lines()
+        .map(str::trim)
+        .filter(|l| l.starts_with("const d = ") || l.starts_with("const n = "))
+        .collect();
+    // a, b, c, e and h: `Done` binds the tag object, `Hit` its `value`, over
+    // every scrutinee shape. Then the three-segment path and the nested arm.
+    assert_eq!(
+        binds,
+        [
+            "const d = __m0;", "const n = __m0.value;",
+            "const d = __m1;", "const n = __m1.value;",
+            "const d = __m2;", "const n = __m2.value;",
+            "const d = __m3;", "const n = __m3.value;",
+            "const d = __m4;", "const n = __m4.value;",
+            "const d = __m5;", "const n = __m5.value;",
+            "const d = __m8;",
+        ],
+        "{ts}"
+    );
+
+    // The named-import spelling over a typed scrutinee is unchanged.
+    let root = unique_tmp("g812named");
+    let out = root.join("dist");
+    let src = root.join("src");
+    write_file(&src, "st.glyph", G812_ST);
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\nimport st { St, Open, Done, Hit, mk }\n\
+         pub fn a() -> int {\n  let v: St = mk()\n  return match v {\n    Done(d) => d.n,\n    Hit(n) => n,\n    Open => 0,\n  }\n}\n",
+    );
+    let report = build_project_inner(&src, &out, false).expect("build ok");
+    assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
+    let ts = std::fs::read_to_string(out.join("main.ts")).unwrap();
+    assert!(ts.contains("const d = __m0;") && ts.contains("const n = __m0.value;"), "{ts}");
+}
+
+/// The same program runs under `tsc --strict` and prints every arm's value.
+#[test]
+fn a_qualified_arm_over_a_constructor_call_runs() {
+    let root = unique_tmp("g812run");
+    let src = root.join("src");
+    write_file(&src, "st.glyph", G812_ST);
+    write_file(&src, "main.glyph", G812_MAIN);
+    std::fs::write(root.join("package.json"), "{\"name\":\"p\",\"private\":true,\"glyph\":{}}").unwrap();
+    match glyph_cli::run::run_file(&src.join("main.glyph"), &[], false, true)
+        .expect("run_file ok")
+        .outcome
+    {
+        glyph_cli::run::RunOutcome::Ran(code) => assert_eq!(code, 0),
+        glyph_cli::run::RunOutcome::TsxNotFound => tool_missing("tsx"),
+        glyph_cli::run::RunOutcome::TscMissing => tool_missing("tsc"),
+        glyph_cli::run::RunOutcome::BuildFailed(r) => panic!("{:?}", r.diagnostics),
+        glyph_cli::run::RunOutcome::TypeCheckFailed(msg) => panic!("tsc refused it:\n{msg}"),
+        other => panic!("unexpected outcome: {other:?}"),
+    }
+}
+
 #[test]
 fn namespaced_variant_shape_comes_from_the_scrutinee_not_a_same_named_import() {
     // Two modules declare a variant of the same name with different payload

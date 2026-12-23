@@ -4790,7 +4790,8 @@ impl<'a> Emitter<'a> {
     /// single-value one. Prelude variants (`Ok`/`Err`/`Some`) are always
     /// single-value, so this returns false for them and for any type whose
     /// union declaration cannot be resolved (mirroring `union_variant_names`).
-    fn variant_payload_is_record(&self, ty: &Ty, variant: &str) -> bool {
+    fn variant_payload_is_record(&self, ty: &Ty, path: &[Ident]) -> bool {
+        let variant = path.last().map(|v| v.as_ref()).unwrap_or("");
         // The same base and the same chain `union_variant_names` reads, so the
         // payload shape and the variant list come off one declaration.
         let base = split_type_app(ty).0;
@@ -4810,6 +4811,16 @@ impl<'a> Emitter<'a> {
         if let Ty::Imported { module, .. } = &end {
             return self.imported_variant_carries_record(module.as_str(), variant);
         }
+        // The arm names the module itself: `q.Done(d)` under `import st as q`,
+        // or `St.Done(d)` with `St` imported from `st`. A scrutinee the checker
+        // did not pin to a `Ty::Imported` (a constructor call written in place,
+        // `match q.Done({ n: 2 }) { ... }`) is then read off the module the
+        // arm names, as `variants` and the rename reader read a qualified arm
+        // (G812). It comes before the by-name fallback, which asks about any
+        // symbol of this name and so gets `b.Hit(n)` wrong beside an `a.Hit`.
+        if let Some(carries) = self.qualified_arm_carries_record(path) {
+            return carries;
+        }
         // Cross-module fallback for a scrutinee the checker did not pin to a
         // `Ty::Imported` (an inferred `let` bound to a cross-module call has no
         // type at all today). Resolve the variant to its source module via its
@@ -4827,6 +4838,27 @@ impl<'a> Emitter<'a> {
             .iter()
             .find(|v| v.name.as_ref() == variant)
             .is_some_and(|v| matches!(v.payload, Some(TypeExpr::Record { .. })))
+    }
+
+    /// For a constructor pattern written with a qualified path, whether its
+    /// variant carries a record payload in the module the path's head names:
+    /// a namespace or alias import of that module, or a type imported from
+    /// it. `None` when the path is a bare name, the head names no imported
+    /// module, or that module declares no union with this variant.
+    fn qualified_arm_carries_record(&self, path: &[Ident]) -> Option<bool> {
+        let [head, .., variant] = path else {
+            return None;
+        };
+        let &sym_id = self.resolved.symbols.by_name.get(head.as_ref())?;
+        let module = match &self.resolved.symbols.table.get(sym_id)?.kind {
+            SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. } => {
+                glyph_resolver::path_key(path)
+            }
+            SymbolKind::ImportNamed { path, .. } => glyph_resolver::path_key(path),
+            _ => return None,
+        };
+        self.ctx.decls.imported_union_of_variant(&module, variant.as_ref())?;
+        Some(self.imported_variant_carries_record(&module, variant.as_ref()))
     }
 
     /// Whether `variant` is an imported record-payload variant, resolved via its
@@ -5595,7 +5627,7 @@ impl<'a> Emitter<'a> {
                     let variant = path.last().expect("constructor path is non-empty");
                     check_case_label(&mut case_labels, variant, arm.span)?;
                     let record_payload =
-                        self.variant_payload_is_record(&self.scrutinee_ty(scrutinee), variant);
+                        self.variant_payload_is_record(&self.scrutinee_ty(scrutinee), path);
                     self.line(&format!("case \"{variant}\": {{"));
                     self.indent += 1;
                     self.emit_arm_binds(&m, args, record_payload);
@@ -6031,7 +6063,7 @@ impl<'a> Emitter<'a> {
                 let variant = path.last().expect("constructor path is non-empty");
                 out.push(format!("{access}.{TAG} === \"{variant}\""));
                 let [sub] = args.as_slice() else { return Ok(()) };
-                let Some(child) = self.payload_access(access, variant, sub, ty, span)? else {
+                let Some(child) = self.payload_access(access, path, sub, ty, span)? else {
                     return Ok(());
                 };
                 self.pattern_conditions(&child, sub, &self.pattern_ty(sub), out, span)
@@ -6082,12 +6114,12 @@ impl<'a> Emitter<'a> {
     fn payload_access(
         &self,
         access: &str,
-        variant: &Ident,
+        path: &[Ident],
         sub: &Pattern,
         ty: &Ty,
         span: Span,
     ) -> Result<Option<String>, EmitError> {
-        match self.payload_shape(ty, variant) {
+        match self.payload_shape(ty, path) {
             PayloadShape::Flat => Ok(Some(access.to_string())),
             PayloadShape::Boxed => Ok(Some(format!("{access}.{PAYLOAD}"))),
             // Every sub-pattern but a wildcard needs to know whether the payload
@@ -6114,7 +6146,8 @@ impl<'a> Emitter<'a> {
     /// the declaring module's declaration names every record-payload variant
     /// it has, so a miss there is an answer and not an absence. Anything else
     /// is `Unknown`.
-    fn payload_shape(&self, ty: &Ty, variant: &Ident) -> PayloadShape {
+    fn payload_shape(&self, ty: &Ty, path: &[Ident]) -> PayloadShape {
+        let variant = path.last().expect("constructor path is non-empty");
         // Unwrap the application the way `variant_payload_is_record` and
         // `union_variant_names` both do. Without this an imported *generic*
         // union is `Ty::App { base: Ty::Imported }`, falls past every arm, and
@@ -6122,7 +6155,7 @@ impl<'a> Emitter<'a> {
         // completely. Local generic and imported non-generic both worked; only
         // the combination did not.
         let ty = split_type_app(ty).0;
-        if self.variant_payload_is_record(ty, variant.as_ref()) {
+        if self.variant_payload_is_record(ty, path) {
             return PayloadShape::Flat;
         }
         if is_prelude_variant(variant) {
@@ -6154,12 +6187,11 @@ impl<'a> Emitter<'a> {
                 self.line(&format!("const {name} = {access};"));
             }
             Pattern::Constructor { path, args, .. } => {
-                let variant = path.last().expect("constructor path is non-empty");
                 let [sub] = args.as_slice() else { return Ok(()) };
                 // A single name against a record payload binds the whole tag
                 // object (its fields are spread flat), matching `emit_arm_binds`;
                 // `payload_access` is the one place that decides which.
-                if let Some(child) = self.payload_access(access, variant, sub, ty, span)? {
+                if let Some(child) = self.payload_access(access, path, sub, ty, span)? {
                     let child_ty = self.pattern_ty(sub);
                     self.emit_pattern_binds(&child, sub, &child_ty, span)?;
                 }

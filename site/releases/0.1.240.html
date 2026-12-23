@@ -1,0 +1,74 @@
+---
+version: 0.1.240
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: Example errors point at your code, == ends on cyclic records, and generic callbacks are typed
+title: Example errors point at your code, and cyclic == ends
+description: Glyph 0.1.240 reports @example errors at the annotation, ends == on self-referencing records, and types generic functions passed as callbacks.
+related: /releases/0.1.239/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release changes what the compiler reports more than what it accepts.</p>
+            <p>A compile error inside an <code>@example</code> or a <code>@doc</code> block is now reported at your own code. Before, it pointed at a line of the generated copy the examples run from, here <code>main:9:17</code> in a six-line file. It is now <code>main:3:10</code>, under <code>nope</code>.</p>
+<pre data-check="expect-error E0103"><code>module main
+
+@example nope(2) == 4
+pub fn twice(n: int) -&gt; int {
+  return n * 2
+}</code></pre>
+            <p>Under <code>--agent</code>, the same error is a <code>compile</code> failure with a <code>range</code> in the source file. An example that calls an async function without <code>await</code> now says to write <code>await twice(2)</code> in the example, not to change a function you cannot see.</p>
+            <p><code>==</code> on two records that point to themselves now ends. Before, it overflowed the stack at run time.</p>
+<pre><code>module main
+
+import std/io
+import std/nullable
+
+type Node = { name: string, next: Nullable&lt;Node&gt;, }
+
+pub fn main() -&gt; void {
+  let a: Node = { name: "n", next: nullable.none(), }
+  let b: Node = { name: "n", next: nullable.none(), }
+  mut a.next = a
+  mut b.next = b
+  io.println("${a == b}")
+}
+// prints: true</code></pre>
+            <p>A generic function passed by name as a callback is now typed at the call. Before, <code>ident</code>'s own <code>T</code> leaked into the result, and interpolating it was a false E0237.</p>
+<pre><code>module main
+
+import std/array
+import std/io
+
+fn ident&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+pub fn main() -&gt; void {
+  let ys = array.map([1, 2], ident)
+  io.println("${ys[0]}")
+}
+// prints: 1</code></pre>
+            <p>A <code>match</code> on a module-qualified constructor call, such as <code>match q.Done({ n: 2 }) { q.Done(d) =&gt; d.n, ... }</code> under <code>import st as q</code>, now binds the record. Before, full <code>check</code> failed with TS2339, and <code>check --no-tsc</code> let through a program that crashed at run time.</p>
+            <p>A generic call whose <code>(</code> is on the next line, such as <code>id&lt;int&gt;</code> followed by <code>(3)</code>, now says the <code>(</code> begins a new line and does not call <code>id&lt;int&gt;</code> (D104), and offers <code>id&lt;int&gt;(3)</code>. A continued line inside parentheses or a JSX <code>{}</code> names the line break in its help.</p>
+
+<h2 id="why">Why</h2>
+            <p>An error at a line you did not write sends you, or an agent, looking in the wrong place. Examples are where Glyph keeps its tests next to the code, so their errors should land there too. The structured range lets an agent jump to the line without parsing text.</p>
+            <p>The cyclic <code>==</code> passed both checks and then crashed. The generic callback was wrong in two directions at once: a false refusal when the result was interpolated, and a missed refusal when it was assigned to the wrong type.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D42 gains a sentence: a value that refers back to itself compares by structure as far as the structure goes, so a pair already being compared on the current path counts as equal. Acyclic values get the same answer as before, and the comparison is no slower.</p>
+            <p>A generic function value is instantiated against the callback slot before its return type binds anything, the order TypeScript uses. Where nothing binds a type parameter, the result stays undecided. A type parameter from another declaration never reaches it.</p>
+            <p>The new D104 message fires only when what sits between <code>&lt;</code> and <code>&gt;</code> cannot be a value: a primitive type name other than <code>void</code> (which is also a value in Glyph), a type application, or a function type written <code>fn(…)</code>. A user type name such as <code>json.parse&lt;User&gt;</code> with <code>(s)</code> on the next line keeps the old E0228, because the parser cannot tell a type name from a value (G813 stays half open). Gap filed in this release: G816, a generic function called directly whose return type nothing binds.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Example failures are now as easy to act on as any other error. Linked or cyclic records can be compared without guarding against a stack overflow. Passing a generic helper like <code>ident</code> to <code>array.map</code> or <code>option.map</code> gives you the type you expect.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.239 and 0.1.240 on the same programs.</p>
+            <p>Two kinds of program change, both from typing generic callbacks:</p>
+            <ul>
+              <li>Under <code>check --no-tsc</code>, a value computed through a generic function passed by name is now typed. <code>let m: string = option.unwrap_or(option.map(o, ident), "x")</code> with <code>o: Option&lt;int&gt;</code> is now refused with E0211 and E0204. Full <code>check</code> already refused it.</li>
+              <li>In both modes, an <code>async</code> generic function passed where a sync callback is expected, such as <code>array.map(xs, later)</code> with <code>async fn later&lt;T&gt;(x: T) -&gt; T</code>, is now E0211, as the non-generic one already was. It used to produce an array of pending values.</li>
+            </ul>
+            <p>No program in the 667-program repository corpus or the 32 example applications changes outcome.</p>

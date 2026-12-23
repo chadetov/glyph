@@ -109,7 +109,16 @@ pub enum ParseError {
         expected: &'static str,
         found: String,
         span: Span,
+        /// `(` or `[` when the token found begins a line, so it does not call
+        /// or index the line above (D104) and the help says so (G813).
+        line_start: Option<char>,
     },
+
+    /// `id<int>` with its `(` at the start of the next line (G813). D104 keeps
+    /// a call's `(` on the line of what it calls, so this is not a call;
+    /// `callee` is `id<int>` as written and `call` the call joined up.
+    #[error("this `(` begins a new line, so it does not call `{callee}` (D104)")]
+    GenericCallOnNextLine { callee: String, call: String, span: Span },
 
     #[error("unexpected token: {found}")]
     Unexpected { found: String, span: Span },
@@ -447,6 +456,7 @@ impl ParseError {
             | ParseError::Unexpected { span, .. }
             | ParseError::MutCallByIndex { span, .. }
             | ParseError::AsyncInterfaceMember { span, .. }
+            | ParseError::GenericCallOnNextLine { span, .. }
             | ParseError::ExpectedEof { span }
             | ParseError::NotImplemented { span }
             | ParseError::NoConditionalKeyword { span, .. }
@@ -478,7 +488,8 @@ impl ParseError {
             ParseError::Lex { .. } => "E0001",
             ParseError::Expected { .. }
             | ParseError::MutCallByIndex { .. }
-            | ParseError::AsyncInterfaceMember { .. } => "E0002",
+            | ParseError::AsyncInterfaceMember { .. }
+            | ParseError::GenericCallOnNextLine { .. } => "E0002",
             ParseError::Unexpected { .. } => "E0003",
             ParseError::ExpectedEof { .. } => "E0004",
             ParseError::NotImplemented { .. } => "E0005",
@@ -527,9 +538,15 @@ impl ParseError {
                 "Check for an unterminated string, an invalid escape (only \\n \\t \\r \\\" \\\\ \
                  \\u{HEX} are allowed), or a stray character.",
             ),
-            ParseError::Expected { .. } => Cow::Borrowed(
+            ParseError::Expected { line_start: None, .. } => Cow::Borrowed(
                 "Add the expected token. Glyph is deliberately stricter than TypeScript (e.g. trailing commas required, no `if`/`else`).",
             ),
+            ParseError::Expected { line_start: Some(opener), .. } => Cow::Owned(format!(
+                "Add the expected token. Glyph is deliberately stricter than TypeScript (e.g. trailing commas required, no `if`/`else`). This `{opener}` begins a new line, so it does not call or index the line above (D104); put it on that line."
+            )),
+            ParseError::GenericCallOnNextLine { call, .. } => Cow::Owned(format!(
+                "Put the `(` on the line of the `>`: `{call}`."
+            )),
             ParseError::Unexpected { .. } => {
                 Cow::Borrowed("Remove or correct this token; it can't appear here.")
             }

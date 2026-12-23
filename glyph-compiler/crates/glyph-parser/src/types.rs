@@ -40,6 +40,7 @@ pub(crate) fn parse_type(p: &mut Cursor) -> Result<TypeExpr, ParseError> {
             expected: "`Option<T>` (the `T?` optional-type shorthand is not supported in v1)",
             found: "`?`".to_string(),
             span: p.peek_span(),
+            line_start: None,
         });
     }
     Ok(first)
@@ -68,6 +69,7 @@ fn parse_string_literal_union(p: &mut Cursor, first: TypeExpr) -> Result<TypeExp
                     expected: "a string literal (a string-literal union mixes only `\"...\"` members)",
                     found: format!("{other:?}"),
                     span: p.peek_span(),
+                    line_start: p.opener_at_line_start(),
                 })
             }
         }
@@ -116,6 +118,7 @@ pub(crate) fn parse_type_decl_body(p: &mut Cursor) -> Result<TypeExpr, ParseErro
             expected: "`Option<T>` (the `T?` optional-type shorthand is not supported in v1)",
             found: "`?`".to_string(),
             span: p.peek_span(),
+            line_start: None,
         });
     }
     Ok(first)
@@ -154,6 +157,7 @@ fn parse_atom_type(p: &mut Cursor) -> Result<TypeExpr, ParseError> {
                 expected: "type expression",
                 found: format!("{other:?}"),
                 span: p.peek_span(),
+                line_start: p.opener_at_line_start(),
             },
         }),
     }
@@ -231,6 +235,7 @@ fn parse_extern_ts_type(p: &mut Cursor, start: u32) -> Result<TypeExpr, ParseErr
                 expected: "a string literal of raw TypeScript inside `extern_ts(\"...\")`",
                 found: format!("{other:?}"),
                 span: p.peek_span(),
+                line_start: p.opener_at_line_start(),
             })
         }
     };

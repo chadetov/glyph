@@ -120,6 +120,7 @@ pub(crate) fn parse_jsx_element(p: &mut Cursor, placement: Placement) -> Result<
             expected: "closing tag matching the opening tag",
             found: format!("</{}>", close_name.as_ref()),
             span: close_name_span,
+            line_start: None,
         });
     }
     let close = expect_tag_end(p, split_end, "`>` (end of closing tag)")?;
@@ -166,6 +167,7 @@ fn parse_jsx_children(p: &mut Cursor) -> Result<Vec<JsxChild>, ParseError> {
                 expected: "closing JSX tag (reached EOF)",
                 found: "EOF".to_string(),
                 span: p.peek_span(),
+                line_start: None,
             });
         }
 
@@ -281,6 +283,7 @@ fn parse_jsx_attr(p: &mut Cursor) -> Result<JsxAttr, ParseError> {
                     expected: "string literal or `{expr}` after `=` in JSX attribute",
                     found: format!("{other:?}"),
                     span: p.peek_span(),
+                    line_start: p.opener_at_line_start(),
                 }),
             }
         }

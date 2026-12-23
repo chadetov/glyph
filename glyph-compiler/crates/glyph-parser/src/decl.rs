@@ -71,6 +71,7 @@ fn parse_module_decl(p: &mut Cursor) -> Result<ModulePath, ParseError> {
             expected: "newline after module declaration",
             found: format!("{:?}", p.peek()),
             span: p.peek_span(),
+            line_start: p.opener_at_line_start(),
         });
     }
     Ok(path)
@@ -269,6 +270,7 @@ fn parse_top_level(p: &mut Cursor) -> Result<Decl, ParseError> {
                     expected: "`fn` after `async`",
                     found: format!("{:?}", p.peek()),
                     span: p.peek_span(),
+                    line_start: p.opener_at_line_start(),
                 });
             }
             parse_fn(p, true, annotations, is_public).map(Decl::Fn)
@@ -388,6 +390,7 @@ fn async_interface_member(p: &mut Cursor) -> ParseError {
         expected: "`:` after interface member name",
         found: format!("{:?}", Token::Fn),
         span: p.peek_span_at(1).unwrap_or(async_span),
+        line_start: None,
     };
     p.advance();
     p.advance();
@@ -770,6 +773,7 @@ fn parse_import(p: &mut Cursor) -> Result<ImportDecl, ParseError> {
             expected: "newline after import",
             found: format!("{:?}", p.peek()),
             span: p.peek_span(),
+            line_start: p.opener_at_line_start(),
         });
     }
 

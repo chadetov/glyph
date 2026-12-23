@@ -195,6 +195,17 @@ impl<'a> Cursor<'a> {
         }
     }
 
+    /// `(` or `[` when the current token is one and it begins a line (D104),
+    /// which an E0002 about it names in its help (G813).
+    pub fn opener_at_line_start(&mut self) -> Option<char> {
+        let opener = match self.peek() {
+            Token::LParen => '(',
+            Token::LBracket => '[',
+            _ => return None,
+        };
+        self.line_break_before_current().then_some(opener)
+    }
+
     /// The token just consumed, or `None` at the start of the file.
     pub fn previous_token(&self) -> Option<&Token> {
         self.pos.checked_sub(1).map(|prev| &self.buf[prev].token.token)
@@ -397,6 +408,7 @@ impl<'a> Cursor<'a> {
                 expected,
                 found: format!("{:?}", self.peek()),
                 span: self.peek_span(),
+                line_start: self.opener_at_line_start(),
             })
         }
     }
@@ -441,6 +453,7 @@ impl<'a> Cursor<'a> {
                     expected,
                     found: format!("{other:?}"),
                     span,
+                    line_start: self.opener_at_line_start(),
                 },
             }),
         }
@@ -482,6 +495,7 @@ impl<'a> Cursor<'a> {
                         expected,
                         found: format!("{other:?}"),
                         span,
+                        line_start: self.opener_at_line_start(),
                     })
                 }
             }

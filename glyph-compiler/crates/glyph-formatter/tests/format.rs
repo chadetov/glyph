@@ -2108,10 +2108,13 @@ fn a_line_that_begins_with_an_opener_is_not_a_chain_link() {
             "module m\n\npub fn f(t: { rows: Array<Array<number>> }) -> number {\n  return t\n    .rows[0] // the first row\n    [1]\n}\n",
             Parses(&["E0204", "E0204"]),
         ),
+        // A generic call's `(` on the next line is refused at the `(`
+        // (G813), where it used to parse as a comparison the checker then
+        // refused with E0228.
         (
             "p13",
             "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse<number> // read it\n    (s)\n}\n",
-            Parses(&["E0204", "E0228"]),
+            Refused("E0002"),
         ),
         (
             "an argument list after a name",

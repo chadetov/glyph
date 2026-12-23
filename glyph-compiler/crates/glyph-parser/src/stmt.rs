@@ -298,6 +298,7 @@ fn parse_mut(p: &mut Cursor) -> Result<MutStmt, ParseError> {
                     expected: "an assignable target before `=` (a name, field access, or index)",
                     found: format!("{target:?}"),
                     span: target.span(),
+                    line_start: None,
                 });
             }
             Ok(MutStmt {
@@ -327,6 +328,7 @@ fn parse_mut(p: &mut Cursor) -> Result<MutStmt, ParseError> {
                 expected: "`=` after the assignment target, or a method call `x.method(...)` (D5)",
                 found: format!("{:?}", p.peek()),
                 span: p.peek_span(),
+                line_start: p.opener_at_line_start(),
             }),
         },
     }

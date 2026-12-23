@@ -299,8 +299,22 @@ fn parse_postfix(p: &mut Cursor) -> Result<Expr, ParseError> {
             // receiver-shape filter runs first so the full scan only fires on
             // callable expressions.
             Token::LAngle => {
-                if !(is_callable_receiver(&expr) && looks_like_generic_call(p)) {
+                if !is_callable_receiver(&expr) {
                     break;
+                }
+                let lt = p.peek_span().start;
+                let tight = p.slice(expr.span().end, lt).is_empty();
+                match looks_like_generic_call(p) {
+                    GenericLookahead::Call => {}
+                    GenericLookahead::Comparison => break,
+                    // Only a `<` written against its callee, `id<int>`, the
+                    // way a generic call is written. A spaced `a < b >` with
+                    // `(c)` below is a comparison and parses as one, as it
+                    // did before G813.
+                    GenericLookahead::ParenOnNextLine { close, open } if tight => {
+                        return Err(generic_call_on_next_line(p, &expr, close, open));
+                    }
+                    GenericLookahead::ParenOnNextLine { .. } => break,
                 }
                 let type_args = parse_generic_call_type_args(p)?;
                 let open = p.peek_span();
@@ -414,7 +428,9 @@ fn parse_primary(p: &mut Cursor) -> Result<Expr, ParseError> {
         Token::New => {
             p.advance();
             let callee = parse_new_callee(p)?;
-            let type_args = if matches!(p.peek(), Token::LAngle) && looks_like_generic_call(p) {
+            let type_args = if matches!(p.peek(), Token::LAngle)
+                && matches!(looks_like_generic_call(p), GenericLookahead::Call)
+            {
                 parse_generic_call_type_args(p)?
             } else {
                 Vec::new()
@@ -525,6 +541,7 @@ fn parse_extern_ts_expr(p: &mut Cursor, start: u32) -> Result<Expr, ParseError> 
                 expected: "a string literal of raw TypeScript inside `extern_ts(\"...\")`",
                 found: format!("{other:?}"),
                 span: p.peek_span(),
+                line_start: p.opener_at_line_start(),
             })
         }
     };
@@ -574,6 +591,7 @@ fn parse_match(p: &mut Cursor, start_span: Span) -> Result<Expr, ParseError> {
                 expected: "`,` after match arm (D2)",
                 found: format!("{:?}", p.peek()),
                 span: p.peek_span(),
+                line_start: p.opener_at_line_start(),
             });
         }
         p.skip_newlines();
@@ -705,6 +723,7 @@ fn parse_object_field(p: &mut Cursor) -> Result<ObjectField, ParseError> {
                     expected: "a plain string key (interpolation is not allowed in object keys)",
                     found: "interpolated string".to_string(),
                     span: key_span,
+                    line_start: None,
                 });
             }
             p.advance();
@@ -901,6 +920,7 @@ fn split_template_parts(
                     expected: "matching `}` for `${...}` (a nested string literal inside `${...}` is not supported in v1 — hoist it into a `let`)",
                     found: "end of string literal".to_string(),
                     span,
+                    line_start: None,
                 });
             }
             let interp_source: String = chars[interp_start..i].iter().collect();
@@ -925,6 +945,7 @@ fn split_template_parts(
                     expected: "valid expression inside `${...}` template interpolation",
                     found: format!("{e}"),
                     span,
+                    line_start: None,
                 },
             })?;
             parts.push(TemplatePart::Expr {
@@ -1010,14 +1031,35 @@ fn is_callable_receiver(e: &Expr) -> bool {
 /// This is the standard "speculate at `<`" heuristic; TypeScript uses a
 /// similar approach. False positives are possible for code like `a < b > (c)`
 /// where the parens are unrelated — that's an accepted limitation.
-fn looks_like_generic_call(p: &mut Cursor) -> bool {
+fn looks_like_generic_call(p: &mut Cursor) -> GenericLookahead {
+    match scan_generic_call(p) {
+        Some(found) => found,
+        None => GenericLookahead::Comparison,
+    }
+}
+
+/// What the scan at a `<` after a callable found.
+enum GenericLookahead {
+    /// `f<T>(x)`: a generic call.
+    Call,
+    /// `<` is a comparison.
+    Comparison,
+    /// `f<T>` with its `(` at the start of the next line (G813). D104 keeps a
+    /// call's `(` on the line of what it calls, so this is not a call; it
+    /// would have been one with the `(` moved up. `close` is the `>`'s
+    /// lookahead offset and `open` the `(`'s.
+    ParenOnNextLine { close: usize, open: usize },
+}
+
+fn scan_generic_call(p: &mut Cursor) -> Option<GenericLookahead> {
     debug_assert!(matches!(p.peek(), Token::LAngle));
+    let no = Some(GenericLookahead::Comparison);
     // O(1) first-token filter — a type expression must begin with an
     // identifier, `void`, `fn`, or an inline record `{`. Anything else means
     // the `<` was a comparison.
     match p.peek_at(1) {
         Some(Token::Identifier(_) | Token::Void | Token::Fn | Token::LBrace) => {}
-        _ => return false,
+        _ => return no,
     }
     let mut angle: i32 = 0;
     let mut paren: i32 = 0;
@@ -1027,10 +1069,10 @@ fn looks_like_generic_call(p: &mut Cursor) -> bool {
     loop {
         let tok = match p.peek_at(i) {
             Some(t) => t,
-            None => return false,
+            None => return no,
         };
         match tok {
-            Token::Eof | Token::Newline => return false,
+            Token::Eof | Token::Newline => return no,
             // Tokens that can't appear inside a type expression. Hitting any
             // of these means the `<` was a comparison after all.
             Token::Equals
@@ -1056,26 +1098,26 @@ fn looks_like_generic_call(p: &mut Cursor) -> bool {
             | Token::Continue
             | Token::If
             | Token::Await
-            | Token::FatArrow => return false,
+            | Token::FatArrow => return no,
             Token::LParen => paren += 1,
             Token::RParen => {
                 paren -= 1;
                 if paren < 0 {
-                    return false;
+                    return no;
                 }
             }
             Token::LBracket => bracket += 1,
             Token::RBracket => {
                 bracket -= 1;
                 if bracket < 0 {
-                    return false;
+                    return no;
                 }
             }
             Token::LBrace => brace += 1,
             Token::RBrace => {
                 brace -= 1;
                 if brace < 0 {
-                    return false;
+                    return no;
                 }
             }
             Token::LAngle if paren == 0 && bracket == 0 && brace == 0 => angle += 1,
@@ -1084,20 +1126,76 @@ fn looks_like_generic_call(p: &mut Cursor) -> bool {
                 if angle == 0 {
                     // D104: the call's `(` stands on the line of the `>`. One
                     // that begins the next line starts a new expression, so
-                    // the `<` was not a generic call's.
-                    let same_line = match (p.peek_span_at(i), p.peek_span_at(i + 1)) {
-                        (Some(close), Some(open)) => !p.slice(close.end, open.start).contains('\n'),
+                    // the `<` was not a generic call's (G813 names that case).
+                    let mut open = i + 1;
+                    while matches!(p.peek_at(open), Some(Token::Newline)) {
+                        open += 1;
+                    }
+                    if !matches!(p.peek_at(open), Some(Token::LParen)) {
+                        return no;
+                    }
+                    let same_line = match (p.peek_span_at(i), p.peek_span_at(open)) {
+                        (Some(close), Some(paren)) => !p.slice(close.end, paren.start).contains('\n'),
                         _ => false,
                     };
-                    return same_line && matches!(p.peek_at(i + 1), Some(Token::LParen));
+                    return Some(match same_line {
+                        true => GenericLookahead::Call,
+                        false => GenericLookahead::ParenOnNextLine { close: i, open },
+                    });
                 }
             }
             _ => {}
         }
         i += 1;
         if i > 200 {
-            return false;
+            return no;
         }
+    }
+}
+
+/// E0002 for `f<T>` followed by a `(` that begins the next line (G813): the
+/// line break makes it something other than the call it would be with the `(`
+/// on the line of the `>` (D104). The message names the callee as written and
+/// the help writes the call joined up.
+fn generic_call_on_next_line(
+    p: &mut Cursor,
+    callee: &Expr,
+    close: usize,
+    open: usize,
+) -> ParseError {
+    let start = callee.span().start;
+    let close_span = p.peek_span_at(close).unwrap_or_else(|| p.peek_span());
+    let open_span = p.peek_span_at(open).unwrap_or(close_span);
+    let written = p.slice(start, close_span.end).to_string();
+    // The argument list up to its matching `)`, when the scan finds it.
+    let mut depth = 0i32;
+    let mut args = None;
+    let mut k = open;
+    while let Some(tok) = p.peek_at(k) {
+        match tok {
+            Token::LParen => depth += 1,
+            Token::RParen => {
+                depth -= 1;
+                if depth == 0 {
+                    args = p.peek_span_at(k).map(|end| p.slice(open_span.start, end.end).to_string());
+                    break;
+                }
+            }
+            Token::Eof => break,
+            _ => {}
+        }
+        k += 1;
+        if k > open + 400 {
+            break;
+        }
+    }
+    let joined = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+    let callee = joined(&written);
+    let call = format!("{callee}{}", joined(args.as_deref().unwrap_or("(...)")));
+    ParseError::GenericCallOnNextLine {
+        callee,
+        call,
+        span: open_span,
     }
 }
 

@@ -1,0 +1,21 @@
+// D4 lambdas as operands of a binary operator (G798). An arrow function is
+// not a valid bare operand in TS, so a lambda operand is parenthesized. A
+// lambda as a call argument or a `let` value is emitted as before.
+module x
+
+pub fn typed(g: Nullable<fn(int) -> int>) -> fn(int) -> int {
+  return g ?? fn(x: int) -> int { return x }
+}
+
+pub fn untyped(g: Nullable<fn(int) -> int>) -> fn(int) -> int {
+  return g ?? fn(x) { return x }
+}
+
+pub fn chained(a: Nullable<fn(int) -> int>, b: Nullable<fn(int) -> int>) -> fn(int) -> int {
+  return a ?? b ?? fn(x: int) -> int { return x }
+}
+
+pub fn unchanged(xs: Array<int>) -> Array<int> {
+  let double = fn(x: int) -> int { return x * 2 }
+  return xs.map(fn(x: int) -> int { return double(x) })
+}

@@ -10143,11 +10143,17 @@ impl<'a> Emitter<'a> {
                         self.compared_operand(right)?
                     )
                 } else {
+                    // A lambda operand lowers to an arrow function, which TS
+                    // does not accept bare as an operand: `(f ?? (x) => {...})`
+                    // is TS1005. It is parenthesized; every other operand is
+                    // emitted as before (G798).
+                    let l = self.expr(left)?;
+                    let r = self.expr(right)?;
                     format!(
                         "({} {} {})",
-                        self.expr(left)?,
+                        arrow_operand(left, l),
                         bin_op(*op),
-                        self.expr(right)?
+                        arrow_operand(right, r)
                     )
                 }
             }
@@ -10982,6 +10988,15 @@ fn literal_label(value: &LiteralPattern) -> String {
         LiteralPattern::String(s) => escape_double_quoted(s),
         LiteralPattern::Bool(b) => b.to_string(),
         LiteralPattern::Void => "undefined".to_string(),
+    }
+}
+
+/// A binary operand's emitted text, parenthesized when the operand is a
+/// lambda. An arrow function is not a valid bare operand in TS (G798).
+fn arrow_operand(operand: &Expr, text: String) -> String {
+    match operand {
+        Expr::Lambda { .. } => format!("({text})"),
+        _ => text,
     }
 }
 

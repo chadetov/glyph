@@ -1,0 +1,20 @@
+{
+  "gap": "G360",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0216] Error: typecheck: unreachable match arm: an earlier arm already matches every value", "[E0220] Error: typecheck: `Loadd` is not a variant of `State`; did you mean `Loaded`?"]
+      }
+    },
+    {
+      "args": ["fix", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["declined E0220 in ./src/main.glyph: this match is missing no case because its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `other => 2` before `Loadd(n) => n`, the `glyph fix` decline (worded as E0220, \"this match is missing no case because ...\") still says \"its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it\", while the checker reports the head as E0216."
+}

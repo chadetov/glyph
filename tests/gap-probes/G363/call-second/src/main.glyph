@@ -1,0 +1,13 @@
+module main
+
+type Box<T> = | Full(T) | Empty
+
+type Doc = { b: Box<number> }
+
+pub fn one(v: unknown) -> bool {
+  return false
+}
+
+pub fn two(v: unknown) -> bool {
+  return Doc.is(v)
+}

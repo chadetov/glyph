@@ -1,0 +1,8 @@
+module main
+
+import std/string
+import std/array
+
+pub fn f(xs: Array<string>) -> bool {
+  return array.contains(xs, "a") && string.contains("ab", "a")
+}

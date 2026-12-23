@@ -1,0 +1,28 @@
+{
+  "gap": "G336",
+  "commands": [
+    {
+      "args": ["canonical", "src/main.glyph"],
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^L006    let n = json$",
+          "^L007      // generic head$",
+          "^L008      \\.stringify<number>\\(1\\)$",
+          "^L014    let n = json$",
+          "^L015      \\.stringify<number>\\(1\\)$",
+          "^L016      // generic head$"
+        ]
+      }
+    },
+    {
+      "args": ["fmt", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["glyph fmt: 1 formatted, 0 already formatted, 0 failed"] }
+    },
+    {
+      "args": ["fmt", "--check", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["glyph fmt --check: 0 would reformat, 1 already formatted, 0 failed"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `json` / `// generic head` / `.stringify<number>(1)` / `.length` is a fixed point of `glyph fmt`, and `json.stringify<number>(1)` followed by a comment is laid out with `.stringify<number>(1)` on its own line."
+}

@@ -1,0 +1,24 @@
+{
+  "gap": "G751",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0224] Error: typecheck: `Record<int, number>` is a map, so `that key` may not be there",
+          "main:4:10",
+          "main:4:17",
+          "Use `record.get(map, \"key\")`",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `return r[3] + r[k]` with `r: Record<int, number>` and `k: int` exits 1 under `check --no-tsc` with E0224 \"`Record<int, number>` is a map, so `that key` may not be there\" at both indexes, each with the help `record.get(map, \"key\")`."
+}

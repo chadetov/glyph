@@ -1,0 +1,31 @@
+module main
+
+import lib
+
+interface Cmp<X> {
+  fn cmp(o: X) -> number
+  v: X
+}
+
+fn maxof<T: Cmp<T>>(a: T, b: T) -> T {
+  return match a.cmp(b) > 0 {
+    true => a,
+    false => b,
+  }
+}
+
+type CBad = { v: number, cmp: fn(string) -> number, }
+
+pub fn local(a: CBad, b: CBad) -> CBad {
+  return maxof<CBad>(a, b)
+}
+
+pub fn imported(a: CBad, b: CBad) -> CBad {
+  return lib.maxof<CBad>(a, b)
+}
+
+type CNone = { v: number, }
+
+pub fn missing(a: CNone, b: CNone) -> CNone {
+  return maxof<CNone>(a, b)
+}

@@ -1,0 +1,21 @@
+{
+  "gap": "G427",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."], "absent": ["toSorted", "findLastIndex"] }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2550] Error: tsc: Property 'toSorted' does not exist on type 'number[]'.",
+          "[TS2550] Error: tsc: Property 'findLastIndex' does not exist on type 'number[]'.",
+          "Try changing the 'lib' compiler option to 'es2023' or later."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `xs.toSorted(cmp)` and `xs.findLastIndex(pred)` give no diagnostics under `--no-tsc` and TS2550 (\"Try changing the 'lib' compiler option to 'es2023' or later\") under full `check`; the emitted tsconfig lib is still `[\"es2022\", \"dom\"]` (runtime.rs:265), while builtin_methods.rs is still generated from `[\"esnext\", \"dom\"]`."
+}

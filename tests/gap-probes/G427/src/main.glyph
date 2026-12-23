@@ -1,0 +1,19 @@
+module main
+
+import std/io
+
+fn cmp(p: number, q: number) -> number {
+  return p - q
+}
+
+fn pred(x: number) -> bool {
+  return x > 1
+}
+
+fn main(argv: Array<string>) -> number {
+  let xs: Array<number> = [3, 1, 2]
+  let ys = xs.toSorted(cmp)
+  let i = xs.findLastIndex(pred)
+  io.println("${ys.length} ${i}")
+  return 0
+}

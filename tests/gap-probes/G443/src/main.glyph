@@ -1,0 +1,7 @@
+module main
+
+type Props = { n: number, }
+
+pub component Count(props: Props) {
+  return <div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>
+}

@@ -1,0 +1,5 @@
+module main
+
+pub fn f(r: Record<int, number>, k: int) -> number {
+  return r[3] + r[k]
+}

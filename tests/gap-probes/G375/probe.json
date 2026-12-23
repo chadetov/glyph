@@ -1,0 +1,23 @@
+{
+  "gap": "G375",
+  "commands": [
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["no diagnostics", "tsc --strict passed"] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "bad field `m` must be Record<Tier, int> path=[\"m\"]",
+          "stray field `m` must be Record<Tier, int> path=[\"m\"]",
+          "missing field `m` must be Record<Tier, int> path=[\"m\"]",
+          "good Ok"
+        ],
+        "absent": ["unexpected field `q`", "\"m\",\"q\"", "\"m\",\"c\"", "\"m\",\"b\""]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): ``field `m` must be Record<Tier, int>`` with path `[\"m\"]` for a map with a bad value, a stray key and a missing member, one issue each and no entry path; the probe passes full `check`."
+}

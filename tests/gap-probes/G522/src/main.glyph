@@ -1,0 +1,5 @@
+module main
+
+pub fn find(v: Array<string>) -> number {
+  return v.indexOf(5)
+}

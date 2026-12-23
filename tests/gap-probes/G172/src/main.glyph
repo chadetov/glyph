@@ -1,0 +1,9 @@
+module main
+
+import std/io
+import models { Kind }
+
+fn main(argv: Array<string>) -> number {
+  io.println("x")
+  return 0
+}

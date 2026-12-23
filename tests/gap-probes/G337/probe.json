@@ -1,0 +1,18 @@
+{
+  "gap": "G337",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["glyph check: 1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["fmt", "--check", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["glyph fmt --check: 0 would reformat, 1 already formatted, 0 failed"] }
+    },
+    {
+      "args": ["canonical", "src/main.glyph"],
+      "expect": { "exit": 0, "matches": ["^L009      \\.trim\\(\\)\\} class=\"c\">\\{props\\.title\\}</div>$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `.trim()} class=\"c\">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0."
+}

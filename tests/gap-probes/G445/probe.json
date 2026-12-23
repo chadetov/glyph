@@ -1,0 +1,38 @@
+{
+  "gap": "G445",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "a",
+      "expect": { "exit": 0, "contains": ["1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["fmt", "src/main.glyph"],
+      "cwd": "a",
+      "expect": { "exit": 0, "contains": ["glyph fmt: 1 formatted"] }
+    },
+    {
+      "args": ["canonical", "src/main.glyph"],
+      "cwd": "a",
+      "expect": {
+        "exit": 0,
+        "matches": [
+          "^L007    return <section>\\{match waiting > 0 \\{$",
+          "^L010    \\}\\}\\{match props\\.invites\\.length \\{$",
+          "^L013    \\}\\}</section>$"
+        ]
+      }
+    },
+    {
+      "args": ["fmt", "--check", "src/main.glyph"],
+      "cwd": "a",
+      "expect": { "exit": 0, "contains": ["0 would reformat, 1 already formatted"] }
+    },
+    {
+      "args": ["fmt", "--check", "src/main.glyph"],
+      "cwd": "b",
+      "expect": { "exit": 0, "contains": ["0 would reformat, 1 already formatted"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph fmt` on a section with each `{match ...}` child on its own lines produces `<section>{match waiting > 0 {` ... `}}{match props.invites.length {` ... `}}</section>`, the closing `}}` glued to the next `{match`, and that output is stable under `fmt --check`; the `<match>`-element version, one `<match>` child per line, is already formatted under `fmt --check`."
+}

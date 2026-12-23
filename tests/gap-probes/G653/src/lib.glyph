@@ -1,0 +1,13 @@
+module lib
+
+pub interface Cmp<X> {
+  fn cmp(o: X) -> number
+  v: X
+}
+
+pub fn maxof<T: Cmp<T>>(a: T, b: T) -> T {
+  return match a.cmp(b) > 0 {
+    true => a,
+    false => b,
+  }
+}

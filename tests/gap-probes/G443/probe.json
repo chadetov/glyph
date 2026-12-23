@@ -1,0 +1,22 @@
+{
+  "gap": "G443",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0003] Error: parse: unexpected token: Slash", "main:6:35", "Help: Remove or correct this token; it can't appear here."],
+        "absent": ["E0013"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0003] Error: parse: unexpected token: Slash", "main:6:35"],
+        "absent": ["E0013"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is `[E0003] parse: unexpected token: Slash` at the `/` of `</p>` with help \"Remove or correct this token; it can't appear here.\", under both `check` and `check --no-tsc`."
+}

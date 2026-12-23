@@ -1,0 +1,18 @@
+{
+  "gap": "G358",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["glyph check: 1 module(s) checked, no diagnostics."] }
+    },
+    {
+      "args": ["fmt", "--check", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["glyph fmt --check: 0 would reformat, 1 already formatted, 0 failed"] }
+    },
+    {
+      "args": ["canonical", "src/main.glyph"],
+      "expect": { "exit": 0, "matches": ["^L003  import std/string$", "^L004  import std/array$"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `import std/string` above `import std/array` is left in that order by `glyph fmt`, and `fmt --check` exits 0."
+}

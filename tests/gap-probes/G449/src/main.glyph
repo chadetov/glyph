@@ -1,0 +1,11 @@
+module main
+
+import std/set
+
+pub fn probe() {
+  let seen: set.Set<number> = set.create()
+  let v = seen
+  let u: string = v
+  let o = Some(seen)
+  let z: string = o
+}

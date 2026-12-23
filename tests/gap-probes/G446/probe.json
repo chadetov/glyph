@@ -1,0 +1,19 @@
+{
+  "gap": "G446",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "`make().pop()` changes `make()` in place, and its value is used here",
+          "read the last element first with `let last = array.get(make(), array.len(make()) - 1)`",
+          "then write `mut make().pop()` as its own statement",
+          "`.pop()` removes from the new array `make()` returns, and nothing keeps it",
+          "follow:11:7"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 (\"removes from the new array `make()` returns, and nothing keeps it\")."
+}

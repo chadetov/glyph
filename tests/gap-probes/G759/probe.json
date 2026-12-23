@@ -1,0 +1,39 @@
+{
+  "gap": "G759",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "inline",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304] Error: emit: cannot validate `Doc`: field `meta` has type `an object`, which has no runtime check"
+        ],
+        "absent": [
+          "meta.b"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "named",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0304] Error: emit: cannot validate `Doc`: field `meta.b` has type `Box<Hole>`, which has no runtime check"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and `json.parse<Doc>(t)` are E0304 \"field `meta` has type `an object`, which has no runtime check\" under `check --no-tsc`; with the field record named `Meta` the same check says \"field `meta.b` has type `Box<Hole>`\"."
+}

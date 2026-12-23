@@ -1,0 +1,28 @@
+module main
+
+import std/io
+
+type Tree = { n: int, kids: Array<Tree>, }
+
+fn build(d: int) -> Tree {
+  return match d <= 0 {
+    true => { n: 0, kids: [], },
+    false => { n: d, kids: [build(d - 1)], },
+  }
+}
+
+fn check(d: int) {
+  let a = build(d)
+  let b = build(d)
+  let same = a == b
+  io.println("depth ${d} equal ${same}")
+}
+
+fn main(argv: Array<string>) -> number {
+  check(10)
+  check(500)
+  check(1000)
+  check(1300)
+  check(10000)
+  return 0
+}

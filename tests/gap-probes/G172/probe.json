@@ -1,0 +1,14 @@
+{
+  "gap": "G172",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["[E0106] Warning: lint: unused import `Kind`", "glyph check: 2 module(s) checked, 1 warning(s)."],
+        "absent": ["app/models", "Error:"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `src/models.glyph` headed `module app/models` and imported from `main` as `models` is `glyph check --no-tsc --no-test` with one unused-import warning and exit 0, nothing naming the disagreement."
+}

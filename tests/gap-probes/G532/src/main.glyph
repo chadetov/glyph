@@ -1,0 +1,10 @@
+module main
+
+fn first<T>(xs: Array<T>) -> number {
+  return xs.length
+}
+
+pub fn probe() -> number {
+  let k2: fn(string) -> number = first
+  return k2("a")
+}

@@ -1,0 +1,25 @@
+module main
+
+type Props = { invites: Array<string> }
+
+pub component Panel(props: Props) {
+  let waiting = props.invites.length
+  return <section>
+    <match value={waiting > 0}>
+      <case true>
+        <p>waiting</p>
+      </case>
+      <case false>
+        <p>none</p>
+      </case>
+    </match>
+    <match value={props.invites.length}>
+      <case 0>
+        <p>empty</p>
+      </case>
+      <case else>
+        <p>some</p>
+      </case>
+    </match>
+  </section>
+}

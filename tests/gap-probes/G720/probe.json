@@ -1,0 +1,86 @@
+{
+  "gap": "G720",
+  "npm": {
+    "r18": {
+      "react": "18.3.1",
+      "@types/react": "18.3.33"
+    },
+    "r19": {
+      "react": "19.3.1",
+      "@types/react": "19.3.4"
+    }
+  },
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`",
+          "main:13:9",
+          "main:19:9",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r18",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`",
+          "main:13:9",
+          "main:19:9",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`",
+          "main:13:9",
+          "main:19:9",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "r19",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`",
+          "main:13:9",
+          "main:19:9",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), with @types/react 18.3.33 and 19.3.4: `set_x(\"c\")` and `set_x(pair(props.m, \"c\"))` each draw E0211 \"expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`\" under both `check --no-tsc` and full `check`, on both majors."
+}

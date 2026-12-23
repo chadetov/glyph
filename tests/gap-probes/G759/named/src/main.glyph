@@ -1,0 +1,17 @@
+module main
+
+import std/json
+
+type Box<T> = { h: T, }
+type Hole = extern_ts("{ x: number }")
+type Meta = { b: Box<Hole>, }
+type Doc = { meta: Meta, }
+
+pub fn a(v: unknown) -> bool {
+  return Doc.is(v)
+}
+
+pub fn b(t: string) -> bool {
+  let r = json.parse<Doc>(t)
+  return match r { Ok(_) => true, Err(_) => false, }
+}

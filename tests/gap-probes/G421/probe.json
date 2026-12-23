@@ -1,0 +1,20 @@
+{
+  "gap": "G421",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0204] Error: typecheck: type mismatch: expected `fn(number) -> void`, found `async fn(number) -> void`: the function is `async` and the slot is not, so the slot gets a pending value",
+          "main:12:32",
+          "main:17:10",
+          "main:21:16",
+          "Help: Change the value, or the declared type, so the two agree.",
+          "glyph check: 3 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe), still changed in part: the message names both kinds, ``expected `fn(number) -> void`, found `async fn(number) -> void`: the function is `async` and the slot is not, so the slot gets a pending value``, at the `let`, the `return` and the record field; the help is still the general \"Change the value, or the declared type, so the two agree.\", so the half of this gap about a help that compiles stands."
+}

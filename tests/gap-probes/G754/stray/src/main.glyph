@@ -1,0 +1,10 @@
+module main
+
+pub component View(props: { n: number, }) {
+  return <div>
+    <match value={props.n}>
+      <case 0><p>zero</p></case>
+      <else><p>other</p></else>
+    </match>
+  </div>
+}

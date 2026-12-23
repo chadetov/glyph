@@ -1111,7 +1111,7 @@ fn collect_ts_outputs(
         } else if meta.is_file()
             && (name.ends_with(".ts") || name.ends_with(".ts.map"))
             && !name.ends_with(".d.ts")
-            && name != "__glyph_run.ts"
+            && !(name.starts_with("__glyph_run") && name.ends_with(".ts"))
         {
             let rel = path
                 .strip_prefix(root)

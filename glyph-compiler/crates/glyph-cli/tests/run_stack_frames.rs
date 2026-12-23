@@ -75,7 +75,7 @@ fn assert_user_frames_exist(stderr: &str) {
             continue;
         };
         let path = path.strip_prefix("file://").unwrap_or(path);
-        if path.starts_with("node:") || path.contains("__glyph_run.ts") || path.contains("/tsx/") {
+        if path.starts_with("node:") || path.contains("__glyph_run") || path.contains("/tsx/") {
             continue;
         }
         assert!(
@@ -134,7 +134,7 @@ fn a_thrown_error_prints_its_frames_at_the_glyph_source() {
     // print at the run cache; no frame names an emitted module's `.ts`.
     for line in stderr.lines().filter(|l| l.contains("glyph-run-cache")) {
         assert!(
-            line.contains("__glyph_run.ts"),
+            line.contains("__glyph_run"),
             "a frame other than the entrypoint shim names the run cache: `{line}`\n{stderr}"
         );
     }

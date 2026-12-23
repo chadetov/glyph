@@ -36,6 +36,9 @@ const DIAGNOSTICS_CACHE: &str = ".glyph-diagnostics.json";
 /// threads (the pid alone repeats — the concurrent-run test shares one process).
 static STAGING_COUNTER: AtomicU64 = AtomicU64::new(0);
 
+/// Written into a run-cache directory once its build is complete.
+const BUILD_MARKER: &str = ".glyph-build-ok";
+
 /// `remove_dir_all` that tolerates the concurrent-run race: a missing directory
 /// is success (someone already removed it), and a transient failure while
 /// another process is writing into the same path (`DirectoryNotEmpty`, and the
@@ -293,7 +296,7 @@ pub fn run_file(
     // completion — not by the target `.ts` merely existing, so a build that
     // errored after writing the target (or a partially-deleted dir) is not
     // mistaken for a hit.
-    let build_marker = out.join(".glyph-build-ok");
+    let build_marker = out.join(BUILD_MARKER);
     // A cached build is usable only if its diagnostics came back with it: the
     // cache hit is what makes the report unavailable, so the report is cached
     // too. A hit whose sidecar is missing or unreadable counts as a miss.
@@ -341,16 +344,28 @@ pub fn run_file(
             let _ = std::fs::write(staging.join(DIAGNOSTICS_CACHE), json);
         }
 
-        // Move staging into place. If `out` reappeared meanwhile (another run of
-        // the identical fingerprint built it — same content), just drop staging
-        // and use theirs.
-        remove_dir_all_retry(&out)?;
+        // The build marker goes in with the rest of the build, so an `out` that
+        // carries it is complete from the moment it appears.
+        std::fs::write(staging.join(BUILD_MARKER), b"")?;
+
+        // Move staging into place. If `out` is already there and complete
+        // (another run of the identical fingerprint built it, same content),
+        // drop staging and use theirs. Removing it instead deleted the entry
+        // file that run had just written, between its write and `tsx` reading
+        // it, so a cold cache could fail a concurrent run with a missing
+        // module (G811). An `out` without its marker or its diagnostics is
+        // incomplete, and only that is removed and replaced.
         if std::fs::rename(&staging, &out).is_err() {
+            let complete = build_marker.exists() && out.join(DIAGNOSTICS_CACHE).exists();
+            if !complete {
+                remove_dir_all_retry(&out)?;
+                if std::fs::rename(&staging, &out).is_ok() {
+                    // The fresh output has not been type-checked yet.
+                    let _ = std::fs::remove_file(&tsc_marker);
+                }
+            }
             let _ = remove_dir_all_retry(&staging);
         }
-        // The fresh output has not been type-checked yet; mark the build complete.
-        let _ = std::fs::remove_file(&tsc_marker);
-        let _ = std::fs::write(&build_marker, b"");
     }
 
     // Type-check before running so type errors surface as diagnostics rather
@@ -408,14 +423,13 @@ pub fn run_file(
     // the directory it is writing to was correct when it was chosen. Recreate
     // and retry rather than reporting a race as an IO error, which is how this
     // surfaced in CI as `concurrent run raced: Err(Io(...NotFound...))`.
-    let entry = out.join("__glyph_run.ts");
-    if let Err(e) = std::fs::write(&entry, entrypoint_source(&target_rel)) {
-        if e.kind() != std::io::ErrorKind::NotFound {
-            return Err(e.into());
-        }
-        std::fs::create_dir_all(&out)?;
-        std::fs::write(&entry, entrypoint_source(&target_rel))?;
-    }
+    //
+    // Each target has its own entry file (G811). `out` is keyed on the whole
+    // source tree, so two entries of one project share it, and a single
+    // `__glyph_run.ts` let a concurrent run of another entry overwrite the
+    // import between this write and `tsx` reading it.
+    let entry = out.join(entry_file_name(&target_rel));
+    write_entry(&out, &entry, &entrypoint_source(&target_rel))?;
 
     // Run from the caller's cwd (program-relative paths resolve there), but
     // point `tsx` at the generated tsconfig so `std/*` resolves.
@@ -439,6 +453,43 @@ pub fn run_file(
         }
         Err(e) => Err(RunError::Io(e)),
     }
+}
+
+/// The entry file for one target: `__glyph_run.{key}.ts`, where `key` is a
+/// 16-hex hash of the target's emitted path. One target always gets the same
+/// name and the same content; two targets never share one. The hash also keeps
+/// any character of the module path out of the file name.
+fn entry_file_name(target_rel: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    target_rel.hash(&mut hasher);
+    format!("__glyph_run.{:016x}.ts", hasher.finish())
+}
+
+/// Write the entry file whole: into a temporary file scoped to this process
+/// and call, then renamed into place, so a concurrent run of the same target
+/// never reads it half written. The temporary name does not end in `.ts`, so
+/// neither the build's output scan nor `tsc` sees it.
+fn write_entry(out: &Path, entry: &Path, source: &str) -> Result<(), RunError> {
+    let n = STAGING_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let name = entry.file_name().and_then(|n| n.to_str()).unwrap_or("__glyph_run.ts");
+    let tmp = out.join(format!(".{name}.{}-{n}.tmp", std::process::id()));
+    let attempt = || -> std::io::Result<()> {
+        std::fs::write(&tmp, source)?;
+        std::fs::rename(&tmp, entry)
+    };
+    if let Err(e) = attempt() {
+        let _ = std::fs::remove_file(&tmp);
+        if e.kind() != std::io::ErrorKind::NotFound {
+            return Err(e.into());
+        }
+        std::fs::create_dir_all(out)?;
+        if let Err(e) = attempt() {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e.into());
+        }
+    }
+    Ok(())
 }
 
 /// The run-cache key: the sources' fingerprint plus the absolute source root.

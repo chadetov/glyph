@@ -7042,6 +7042,52 @@ fn concurrent_runs_of_one_program_do_not_race_on_the_temp_dir() {
     }
 }
 
+/// G811. Two entries of one project share the run cache, which is keyed on
+/// the whole source tree. With one `__glyph_run.ts` per cache, a run of one
+/// entry could import the other's `main`: on 0.1.238 a root module and a
+/// nested module with the same stem ran each other's program 15 times in 15.
+/// Each target now has its own entry file, so every concurrent run prints its
+/// own output.
+#[test]
+fn concurrent_runs_of_two_entries_each_run_their_own_main() {
+    if !js_toolchain_available() {
+        eprintln!("skipping concurrent entry runs: node/tsx not available");
+        return;
+    }
+    let root = unique_tmp("two_entries");
+    write_file(&root, "package.json", "{ \"name\": \"two\", \"private\": true, \"glyph\": {} }\n");
+    for (rel, module, says) in [
+        ("src/probe.glyph", "probe", "root probe"),
+        ("src/app/probe.glyph", "probe", "nested probe"),
+    ] {
+        write_file(
+            &root,
+            rel,
+            &format!(
+                "module {module}\n\nimport std/io\n\nfn main(argv: Array<string>) -> number {{\n  \
+                 io.println(\"{says}\")\n  return 0\n}}\n"
+            ),
+        );
+    }
+    let run = |rel: &'static str, root: PathBuf| {
+        std::thread::spawn(move || {
+            let out = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+                .current_dir(&root)
+                .args(["run", "--no-tsc", "--no-test", rel])
+                .output()
+                .expect("run glyph");
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        })
+    };
+    for round in 0..10 {
+        let a = run("src/probe.glyph", root.clone());
+        let b = run("src/app/probe.glyph", root.clone());
+        assert_eq!(a.join().expect("thread"), "root probe", "round {round}");
+        assert_eq!(b.join().expect("thread"), "nested probe", "round {round}");
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn run_reports_no_main_for_a_library_instead_of_a_type_error() {
     // C1: running a library module (no `fn main`) reports NoMain with the

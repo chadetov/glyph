@@ -53,6 +53,15 @@ element), and an undecided one leaves `T` undecided (rule 3). That is how
 the naked `T` (D92, G680, G738). A field of a record-alias slot (`Box<T>`)
 gives no candidate yet (G724).
 
+The slot and the argument are matched through second names (D46, G817). When
+one side is an alias of a container or a function type and the two sides do
+not already line up, the binder reads that side as its body first: local,
+imported, generic with the alias's arguments put in, and chained. So `r: R2`
+with `type R2 = Result<Acc, string>` gives `T` the candidate `Acc` and `E` the
+candidate `string` against `Result<T, E>`, as the written type does. A bare
+`T` slot takes the argument as written, so a binding keeps the name the
+program wrote. A recursive alias (`type F = Array<F>`) gives no candidate.
+
 The choice goes in this order:
 
 1. An undecided covariant candidate leaves the parameter undecided (rule 3).

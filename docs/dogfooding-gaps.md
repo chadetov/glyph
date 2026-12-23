@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-677 entries, 475 are fixed, 14 are partly fixed, 19 are decided or resolved, and
-169 are open. G144, the D28 boundary cast that never reached the returns a
+678 entries, 475 are fixed, 14 are partly fixed, 19 are decided or resolved, and
+170 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -11236,6 +11236,9 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.239 (the release build): the bootstrap's `__glyph_eq` from a fresh `glyph build`, run through tsx on node 22 on two distinct self-referencing objects, throws `RangeError: Maximum call stack size exceeded`; `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` (that program itself runs and prints `false`); `a == b` on two self-referencing Glyph records (`mut a.next = a` on a `Nullable<Node>` field) is `no diagnostics` under `--no-tsc` and `glyph run` throws the same `RangeError` inside `__glyph_eq`.*
 
+  The same crash on two self-referencing Glyph records is G815, split out
+  by record 285a. This entry keeps the opaque-handle face.
+
 - **G273. [FIXED] A fresh object literal with a field the declaration does not name is
   accepted.** `let u: User = { name: "a", extra: 1 }` passes Glyph and is TS2353
   under `tsc`, because the relation is width subtyping and a type cannot say
@@ -20911,6 +20914,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.239 (the dev build): `"${ys[0]}"` after `let ys =
   array.map([1, 2], ident)` is E0237, and the `option.unwrap_or` line passes
   `--no-tsc` and is TS2322 and TS2345 under full `check`.*
+
+- **G815. `==` on two self-referencing Glyph records recurses without end.**
+  With `type Node = { name: string, next: Nullable<Node>, }`, `mut a.next = a`
+  and `mut b.next = b`, `a == b` passes `check --no-tsc` and full `check`, and
+  `glyph run` throws `RangeError: Maximum call stack size exceeded` in the
+  bootstrap's `__glyph_eq`. D42 does not say what `==` means on a cycle. Same
+  on 0.1.238 and 0.1.239. Found by the 0.1.239 stale-gap re-check, under
+  G272, and split out by record 285a: G272 is about opaque host handles,
+  where a checker refusal fits, and D42 makes `==` value equality on every
+  record, so this face needs a cycle-safe `__glyph_eq` or a ruling.
+
+  *Reproduced against 0.1.239 (the release build): the program above passes
+  `check --no-tsc` and full `check`, and `glyph run` throws the `RangeError`
+  in `__glyph_eq`; the published 0.1.238 does the same.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

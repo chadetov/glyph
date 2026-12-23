@@ -6523,6 +6523,12 @@ This release is Breaking through D102 alone, established by running the publishe
 
 **Rolling lane, first after the run · G808, an example's diagnostic points at the annotation** (record 283; high priority). Map every example diagnostic's span back to the annotation's line, give the `--agent` failure a structured range, and stop the E0238 help naming `__glyph_example_N`. Not breaking: positions and one help text change. It touches every example diagnostic and wants its own measurement, so it is not in 0.1.239.
 
+**Rolling lane, after the run · G812, a `match` on a namespace-qualified constructor call binds `.value`** (record 284a; medium priority). `match q.Done({ n: 2 })` under `import st as q`, or a `let` bound to that call, binds a record-payload arm's value as `.value`: full `check` gives TS2339 and `run --no-tsc` throws. The scrutinee's type for a qualified constructor call is what is missing, in the emitter or the checker. `q.mk()` and the named-import spelling already bind the whole object.
+
+**Rolling lane · G813, a generic call whose `(` begins the next line** (record 284a; low priority). Under D104 `id<int>` then `(3)` is read as comparisons and refused with E0228 "`int` is a type, not a value". It fails loudly; the message should name the line break and D104.
+
+**Rolling lane, after the run · remove the formatter's unreachable chain-comment branches** (record 284a §1). Under D104 a comment can no longer sit between a callee or index and a `(` or `[` that continues it, so the formatter's refusals "after the arguments of `.x` … before a later `(`/`[`", "between `g` and its argument list" and "between the type arguments of `.parse` and its argument list" cannot be reached. Remove them with a test that shows they are unreachable. Not a G: dead code changes no output.
+
 **Rolling lane · G807, a bare expression statement is silent** (record 281). A function name alone as a statement passes both modes with no diagnostic. A lint candidate, and the guard that would make a line D104 reinterprets visible; D104 does not need it.
 
 **0.1.149 — Shipped 2026-11-19 · G370, two statements on one line are a parse error** (record 112; breaking)
@@ -9549,7 +9555,7 @@ concrete follow-ups, in priority order:
 
 **G344, G345 and G346, what 0.1.139's member check does not reach yet** (record 100): a constructor result is not typed as an `Option` or a `Result`, an index, spread, array element or untyped lambda parameter is not checked, and E0210's help on an `Option` method leads to a second E0210. G344 first, since it is the common spelling.
 
-**G343, `glyph fmt` starts a statement with `(` around a lambda call**, which the next pass glues onto the line above, the G335 hazard on a lambda head instead of a try; the fix takes the same rule, never print a `(` that opens a statement. Found by record 99.
+**G343, the emitted lambda callee is not parenthesized** (half fixed in 0.1.239). `fn() { return 1 }()` emits `(): number => {...}()`, which full `check` refuses with TS1005 and TS1109; `(fn() -> void { ... })()` on its own line does the same. The formatter half closed with D104: a line that begins with `(` starts a new expression, so the second `glyph fmt` pass no longer glues it onto the line above. The same family as G798. Found by record 99.
 
 **G341, only the first refused comment in a file is reported**, so an agent
 learns about E0500s one run at a time; the formatter should carry on past a

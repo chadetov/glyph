@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-674 entries, 468 are fixed, 13 are partly fixed, 19 are decided or resolved, and
-174 are open. G144, the D28 boundary cast that never reached the returns a
+676 entries, 473 are fixed, 13 are partly fixed, 19 are decided or resolved, and
+171 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -4926,7 +4926,7 @@ An app matched an imported union through its namespace (`outcome.Failed(d)`)
 rather than through a named import. The typechecker treated the two spellings
 alike; the emitter did not.
 
-- **G132. [FIXED] [HALF FIXED] A namespace-qualified match arm on an imported
+- **G132. [FIXED] A namespace-qualified match arm on an imported
   record-payload variant bound `.value` and failed under `tsc`.** A union
   declared in one module with an inline-record payload, matched from another
   through the namespace spelling, emitted `const d = __m0.value;`. The runtime
@@ -5016,6 +5016,11 @@ alike; the emitter did not.
   ```
 
   *Reproduced against 0.1.87.*
+
+  *0.1.239 (the dev build): the inferred-`let` half no longer reproduces:
+  `let v = a.make()` then `match v` binds the whole object. A scrutinee that
+  is a namespace-qualified constructor call still binds `.value`; that is a
+  different input, filed as G812.*
 
 - **G133. [FIXED] The checker has no cross-module function signature, so every call
   into another module returns `Unknown`.** `DeclTyResolver` reaches across
@@ -20396,7 +20401,7 @@ and is the owner's to confirm.
   always matches and binds `const x = m.x` for each field. On `{ x: 2, y: 3,
   }` the first example prints 5.
 
-- **G787. `std/array` has no `all`.** A program writes
+- **G787. [FIXED] `std/array` has no `all`.** A program writes
   `!array.any(xs, fn(x) { !p(x) })` for "every element passes". The design
   is `array.all<T>(xs, predicate) -> bool`, true on `[]`, stopping at the
   first false, named to pair with `any`. Found by round 1 of the ledger
@@ -20404,6 +20409,9 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.235 (the published package): `std/array`
   exports no `all`.*
+
+  Fixed in 0.1.239. `array.all(xs, predicate)`, `fn(Array<T>, fn(T) -> bool)
+  -> bool`, is true on `[]` and stops at the first false.
 
 - **G788. [FIXED] AGENTS.md and llms.txt left `std/nullable` and
   `std/regex` undocumented.** They said both were "not detailed here".
@@ -20634,7 +20642,7 @@ and is the owner's to confirm.
   harness awaits each wrapper in order. Pass, fail and throw report as a sync
   test does. Where an example's diagnostic points is G808.
 
-- **G804. `Option` has no `map` or `unwrap_or`.** `o.map(f)` is E0210 and
+- **G804. [FIXED] `Option` has no `map` or `unwrap_or`.** `o.map(f)` is E0210 and
   `std/option` exports neither. Each use is a hand-written `match`. Seen twice,
   in R4-D and R5-B.
 
@@ -20642,13 +20650,25 @@ and is the owner's to confirm.
   int { return n + 1 })` is E0210 "type `Option<int>` has no field `map`", and
   `option.unwrap_or` is E0105 (exports: None, Option, Some, from_optional).*
 
-- **G805. `?` directly after a `match` with block arms.** A `match` with block
+  Fixed in 0.1.239. `std/option` exports `map`, `fn(Option<T>, fn(T) -> U) ->
+  Option<U>`, and `unwrap_or`, `fn(Option<T>, T) -> T`, as module functions.
+  `Option` still has no methods; `o.map(f)` stays E0210, and its help names
+  `option.map(o, f)` and `option.unwrap_or(o, d)`.
+
+- **G805. [FIXED] `?` directly after a `match` with block arms.** A `match` with block
   arms followed directly by `?` (`let v = match … { … }?`) is E0300: the IIFE
   lowering cannot carry a block arm. This is the open half of G25.
 
   *Reproduced against 0.1.237 (the published package): E0300 "TS emission for
   a block body in an arm of a match nested inside a larger expression is not
   implemented yet" in both modes.*
+
+  Fixed in 0.1.239. Where the `?` always runs, a `match` with a block arm, or
+  with a `?` in an arm, is lowered into a temporary each arm assigns, which is
+  then unwrapped. The `let`, `return` and statement forms compile; a block
+  arm's `return` and an arm's own `?` leave the function, and a `break` takes
+  the loop's label. A `match` under `&&`, `||` or `??` keeps E0300, and an
+  expression-arm match keeps its arrow byte for byte.
 
 - **G806. [FIXED] A line that starts with `(` or `[` continues the line before it.**
   `let d = a - b` then, on the next line, `(d + 1) * 2` as a block's last
@@ -20700,7 +20720,7 @@ and is the owner's to confirm.
   `@example later(2) == 4` on `pub async fn later` is E0238 at `main:18:17`
   with help naming `__glyph_example_1`, and the E0103 is at `main:14:17`.*
 
-- **G809. `glyph query references` omits a match arm that names a variant
+- **G809. [FIXED] `glyph query references` omits a match arm that names a variant
   through a module.** `glyph query references` on a variant omits match arms
   that name it through a module, `st.Done(d) =>` or `q.Done(d) =>` under
   `import st as q`. An arm that names it unqualified (`import st { Done }`,
@@ -20716,6 +20736,17 @@ and is the owner's to confirm.
   the arm in `src/b.glyph` and no edge in `src/c.glyph`, with `not_indexed`
   empty.*
 
+  Fixed in 0.1.239. Every constructor pattern is one REFERENCES site per
+  segment, at that segment's token, under every spelling: `Done(d)`,
+  `st.Done(d)`, `q.Done(d)`, `q.St.Done(d)`, `St.Done(d)` and `q . Done ( d )`,
+  at any depth. References, impact, dependencies, definition and LSP rename
+  read the same segments. The same cause broke LSP rename: renaming `Done` to
+  `Finished` overwrote the whole `Done(d)`, deleting the binding `d`, and
+  left the arms in `c` and `d` naming `Done`. Now it rewrites only the `Done`
+  tokens and the renamed project checks clean. A path whose text does not
+  scan is listed under `not_indexed` and makes a rename refuse. The exact-or-
+  absent case `case_pattern_spelling` pins it; the stored probe is removed.
+
 - **G810. The value of `r.map_err(f)?` has no type in the checker.** A field
   read on it lands in `references` `unkeyed` with type `?`. Under `--no-tsc`,
   `let z: int = a.id` and `a.nope` after `let a = make(n).map_err(to_e2)?`
@@ -20727,7 +20758,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.238 (the dev build): the program above exits 0
   under `check --no-tsc`, and full `check` reports TS2322 and TS2339.*
 
-- **G811. Two concurrent `glyph run`s in one project can run each other's
+- **G811. [FIXED] Two concurrent `glyph run`s in one project can run each other's
   `main`.** Two concurrent `glyph run`s of different entry modules in one
   project share the cache directory's single `__glyph_run.ts`. One of them
   runs the other's `main` with exit 0. Two root modules give 10 wrong runs of
@@ -20738,6 +20769,36 @@ and is the owner's to confirm.
   *Reproduced against 0.1.238 (the dev build): `glyph run src/one.glyph` in
   the background and `glyph run src/two.glyph` at once, 10 times, gave 10
   wrong runs of 20.*
+
+  Fixed in 0.1.239. Each target has its own entry file,
+  `.glyph-run/__glyph_run.{key}.ts` in the cache directory, where `key` hashes
+  the target's emitted path, written whole and renamed into place. The
+  dot-directory keeps the entry files out of `tsc`'s `**/*.ts`. A run that
+  finds a complete cache directory in place keeps it. The two probes above
+  give 0 wrong runs of 24 each, and `run --no-check` then `run` exits 0.
+
+- **G812. A `match` on a namespace-qualified constructor call binds
+  `.value`.** A `match` whose scrutinee is a namespace-qualified constructor
+  call, or a `let` bound to one (`q.Done({ n: 2 })` under `import st as q`),
+  binds a record-payload arm's value as `.value`. Full `check` gives TS2339,
+  and `run --no-tsc` throws. The same match over `q.mk()`, over a `let` from
+  it, or over the named-import `Done({ n: 2 })` binds the whole object. Same
+  on 0.1.238 and 0.1.239. Found building 0.1.239 (record 284a).
+
+  *Reproduced against 0.1.239 (the dev build): `match q.Done({ n: 2 }) {
+  q.Done(d) => d.n, q.Open => 0, }` emits `const d = __m0.value`, full
+  `check` is TS2339, and `run --no-tsc` throws "Cannot read properties of
+  undefined (reading 'n')".*
+
+- **G813. A generic call whose `(` begins the next line is refused as a
+  type used as a value.** A generic call whose `(` begins the next line
+  (`id<int>` then `(3)`) is read as comparisons under D104, and the error is
+  E0228 "`int` is a type, not a value", which does not mention the line break
+  or D104. It fails loudly; only the message is wrong. Found building 0.1.239
+  (record 284a).
+
+  *Reproduced against 0.1.239 (the dev build): `let v = id<int>` then `(3)`
+  is E0228 and E0204; on 0.1.238 it was a call and printed `3`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

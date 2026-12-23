@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-674 entries, 467 are fixed, 12 are partly fixed, 19 are decided or resolved, and
-176 are open. G144, the D28 boundary cast that never reached the returns a
+674 entries, 468 are fixed, 13 are partly fixed, 19 are decided or resolved, and
+174 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13514,7 +13514,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.233 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
-- **G343. `glyph fmt` starts a statement with `(` around a lambda call.**
+- **G343. [HALF FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
   `let a = 1` then `fn() { return 1 }()` is printed with the second line as
   `(fn() { return 1 })()`, and a second `glyph fmt` reads that line as a call
   on `1` and prints `let a = 1(fn() { return 1 })()`. So the first pass is not
@@ -13560,6 +13560,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.234 (the release build): the first `glyph fmt` pass prints `(fn() { return 1 })()`, the second `let a = 1(fn() { return 1 })()`; the original source passes `--no-tsc` and is TS1005 and TS1109 under full `check`.*
 
   *Reproduced against 0.1.238 (the stored probe): the first `glyph fmt` pass prints `(fn() { return 1 })()`, the second `let a = 1(fn() { return 1 })()`; the original source passes `--no-tsc` and is TS1005 and TS1109 under full `check`.*
+
+  *Half fixed in 0.1.239 by D104: a line that begins with `(` starts a new
+  expression, so the second `glyph fmt` pass keeps `let a = 1` and
+  `(fn() { return 1 })()` as two statements, and the first pass is a fixed
+  point. Still open: the emitted callee is not parenthesized
+  (`(): number => {...}()`), so full `check` is TS1005 and TS1109, the same
+  family as G798. The stored probe now checks only that half.*
 
 - **G344. A value built with `Some(x)` or `Ok(x)` is not typed as an
   `Option` or a `Result`, so its members are not checked.** `let r = Ok(x)`
@@ -20643,7 +20650,7 @@ and is the owner's to confirm.
   a block body in an arm of a match nested inside a larger expression is not
   implemented yet" in both modes.*
 
-- **G806. A line that starts with `(` or `[` continues the line before it.**
+- **G806. [FIXED] A line that starts with `(` or `[` continues the line before it.**
   `let d = a - b` then, on the next line, `(d + 1) * 2` as a block's last
   expression parses as `let d = a - b(d + 1) * 2`, so it is E0103 "unresolved
   name `d`" at the `d` inside the brackets, in a match arm and in a function
@@ -20654,6 +20661,15 @@ and is the owner's to confirm.
   E0103 and E0223, the function-body form E0103 and E0266, and the `[` form
   E0002, in both modes.*
 
+  Fixed in 0.1.239 by D104: a call's `(` and an index's `[` stand on the line
+  of what they apply to, so one that begins a line starts a new expression. A
+  block ends in `(d + 1) * 2` or `[d, 1]`, and a function body's last
+  expression is its implicit return. Such a line whose value nothing uses, and
+  that is not a call or an `await`, is E0269. Breaking: `let v = xs` then `[0]`
+  was `xs[0]` and is now E0269; `[1, 2]` alone as a statement is E0269; and
+  `id<int>` then `(3)` on the next line is read as comparisons (G813).
+  Measured against 0.1.238: no corpus unit and none of the 32 apps changes.
+
 - **G807. A bare expression statement is silent.** A function name alone as a
   statement (`g`, where `g` is a function) passes both modes with no
   diagnostic. A lint candidate, found while checking G806: it is the guard that
@@ -20661,6 +20677,10 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.237 (the published package): exit 0 with no
   diagnostic in both modes.*
+
+  0.1.239 shipped a narrow guard for the D104 case only: E0269, a statement
+  that begins a line with `(` or `[`, is not its block's last, and is neither
+  a call nor an `await`. A bare name statement (`g`) is still silent.
 
 - **G808. A diagnostic inside an example points at the generated copy.** A
   compile error inside an `@example` or a `@doc` `@run` block is reported at a

@@ -21,6 +21,15 @@ pub(crate) fn parse_block(p: &mut Cursor) -> Result<Block, ParseError> {
             if matches!(p.peek(), Token::RBrace) {
                 break;
             }
+            // D104: a statement that begins a line with `(` or `[` starts a
+            // new expression rather than calling or indexing the line above.
+            let opens_line = match p.peek() {
+                Token::LParen => Some('('),
+                Token::LBracket => Some('['),
+                _ => None,
+            }
+            .filter(|_| p.line_break_before_current());
+            let line_start = p.peek_span().start;
             let s = parse_stmt(p)?;
             // G351, G370: a statement does not begin on the line where the
             // previous one ended. Greedy parsing (D1) ends `let x = h()`
@@ -42,8 +51,23 @@ pub(crate) fn parse_block(p: &mut Cursor) -> Result<Block, ParseError> {
                     });
                 }
             }
-            stmts.push(s);
             p.skip_newlines();
+            // E0269: such a line that is not the block's last statement, and
+            // is neither a call nor an `await`, computes a value and drops it.
+            // Before D104 the same line continued the one above it, so this is
+            // where a program that relied on that would otherwise change
+            // meaning without a word (G806). The block's last statement is a
+            // value (a match-arm or lambda tail) and is not checked here.
+            if let (Some(opener), Stmt::Expr(e)) = (opens_line, &s) {
+                let last = matches!(p.peek(), Token::RBrace);
+                if !last && !matches!(e, Expr::Call { .. } | Expr::Await { .. }) {
+                    return Err(ParseError::DiscardedLineValue {
+                        opener,
+                        span: discarded_line_span(p, line_start, e.span().end),
+                    });
+                }
+            }
+            stmts.push(s);
         }
         Ok(stmts)
     })?;
@@ -543,4 +567,25 @@ fn parse_return(p: &mut Cursor) -> Result<ReturnStmt, ParseError> {
         value,
         span: Span::new(ret_span.start, end),
     })
+}
+
+/// The span of a refused line from its opener to the end of what it wrote. A
+/// parenthesized expression's own span leaves out its parentheses, so the
+/// closing ones still open in `start..end` are taken in, on the same line.
+fn discarded_line_span(p: &Cursor, start: u32, end: u32) -> Span {
+    let written = p.slice(start, end);
+    let mut open = written.matches('(').count().saturating_sub(written.matches(')').count());
+    let rest = p.slice(end, p.source().len() as u32);
+    let mut stop = end;
+    for (i, c) in rest.char_indices() {
+        match c {
+            ' ' | '\t' => {}
+            ')' if open > 0 => {
+                open -= 1;
+                stop = end + i as u32 + 1;
+            }
+            _ => break,
+        }
+    }
+    Span::new(start, stop)
 }

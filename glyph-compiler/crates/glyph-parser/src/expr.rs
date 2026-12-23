@@ -261,6 +261,13 @@ fn parse_unary(p: &mut Cursor) -> Result<Expr, ParseError> {
 fn parse_postfix(p: &mut Cursor) -> Result<Expr, ParseError> {
     let mut expr = parse_primary(p)?;
     loop {
+        // D104: a call's `(` and an index's `[` stand on the line of what they
+        // apply to, so one that begins a line starts a new expression instead
+        // of calling or indexing the line above. The lexer drops newlines
+        // inside braces (D1), so the source is the only record of the break.
+        if matches!(p.peek(), Token::LParen | Token::LBracket) && p.line_break_before_current() {
+            break;
+        }
         match p.peek() {
             // Level 1: member access
             Token::Dot => {
@@ -1075,7 +1082,14 @@ fn looks_like_generic_call(p: &mut Cursor) -> bool {
             Token::RAngle if paren == 0 && bracket == 0 && brace == 0 => {
                 angle -= 1;
                 if angle == 0 {
-                    return matches!(p.peek_at(i + 1), Some(Token::LParen));
+                    // D104: the call's `(` stands on the line of the `>`. One
+                    // that begins the next line starts a new expression, so
+                    // the `<` was not a generic call's.
+                    let same_line = match (p.peek_span_at(i), p.peek_span_at(i + 1)) {
+                        (Some(close), Some(open)) => !p.slice(close.end, open.start).contains('\n'),
+                        _ => false,
+                    };
+                    return same_line && matches!(p.peek_at(i + 1), Some(Token::LParen));
                 }
             }
             _ => {}

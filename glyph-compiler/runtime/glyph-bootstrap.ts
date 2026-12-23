@@ -70,21 +70,63 @@ function __glyph_key<K>(container: unknown, key: K): K {
   return key;
 }
 
+// `==` compares by structure (D42). A value that refers back to itself
+// compares as far as the structure goes: a pair already being compared on the
+// current path counts as equal, so two cyclic values of the same shape are
+// equal and the comparison ends (G815).
+//
+// The pairs on the path are kept only past a depth of 64, so a comparison that
+// never goes that deep does exactly what it did before. A pair is pushed when
+// its comparison starts and popped when it ends, so only a value that contains
+// itself can meet its own pair again; an acyclic value, shared parts included,
+// gets the answer it always got.
 function __glyph_eq(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
     return false;
   }
+  const mark = __glyph_eq_path.length;
+  try {
+    return __glyph_eq_parts(a, b, 1);
+  } finally {
+    __glyph_eq_path.length = mark;
+  }
+}
+
+// The pairs being compared on the current path past the guard's depth, flat:
+// `[a0, b0, a1, b1, ...]`. A comparison runs to its end before another starts,
+// and `__glyph_eq` restores the length it found however it leaves.
+const __glyph_eq_path: object[] = [];
+
+function __glyph_eq_at(a: unknown, b: unknown, depth: number): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
+    return false;
+  }
+  if (depth < 64) return __glyph_eq_parts(a, b, depth + 1);
+  const path = __glyph_eq_path;
+  for (let i = 0; i < path.length; i += 2) {
+    if (path[i] === a && path[i + 1] === b) return true;
+  }
+  path.push(a, b);
+  const same = __glyph_eq_parts(a, b, depth + 1);
+  path.length -= 2;
+  return same;
+}
+
+function __glyph_eq_parts(a: object, b: object, next: number): boolean {
   if (Array.isArray(a) || Array.isArray(b)) {
     if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-    return a.every((x, i) => __glyph_eq(x, b[i]));
+    return a.every((x, i) => __glyph_eq_at(x, b[i], next));
   }
   const ao = a as Record<string, unknown>;
   const bo = b as Record<string, unknown>;
   const ak = Object.keys(ao).filter((k) => typeof ao[k] !== "function");
   const bk = Object.keys(bo).filter((k) => typeof bo[k] !== "function");
   if (ak.length !== bk.length) return false;
-  return ak.every((k) => Object.prototype.hasOwnProperty.call(bo, k) && __glyph_eq(ao[k], bo[k]));
+  return ak.every(
+    (k) => Object.prototype.hasOwnProperty.call(bo, k) && __glyph_eq_at(ao[k], bo[k], next),
+  );
 }
 
 // The key/value pairs of `for k, v in it`, chosen by what `it` actually is.

@@ -31,6 +31,7 @@ in the right-hand column.
 | backtick templates | `"${expr}"` in normal strings, newlines included | Two forms: `"..."` decodes escapes, `"""..."""` is raw; both interpolate |
 | `function Card({ title }: Props)` | `component Card(props: Props)` | One props record, read as `props.title`; the element is checked against it before `tsc` |
 | `n \|\| 5`, `!s`, `{n && <p/>}` | `n != 0`, `s == ""`, `??`, `<if cond={...}>` | `&&`, `\|\|` and `!` take a `bool`, so a real `0` or `""` is never read as false |
+| `===`, reference equality for objects | `==` compares by value on every type (D42) | Two operands that can never be equal are E0270, records and `Option`s included, where `tsc` reports TS2367 only for the types it can see |
 
 The rest of this page expands each.
 

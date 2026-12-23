@@ -84,6 +84,39 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         });
     }
 
+    // `std/option`'s two transforms, module functions rather than methods on
+    // `Option` (record 281). `map`'s callback is synchronous, as
+    // `array.map`'s is (G99), so an `async fn` is refused at the argument.
+    // `unwrap_or` binds `T` from the option, so a default of another type is
+    // refused rather than widening the result.
+    if module_key == "std/option" && matches!(field, "map" | "unwrap_or") {
+        let param = |name: &str| Ty::Param {
+            name: Ident::from(name),
+            owner: ParamOwner::std_callable(module_key, field),
+        };
+        let (params, ret) = match field {
+            "map" => (
+                vec![
+                    option_ty(prelude, param("T"))?,
+                    Ty::Fn {
+                        params: vec![required(param("T"))],
+                        return_ty: Arc::new(param("U")),
+                        is_async: false,
+                        type_params: None,
+                    },
+                ],
+                option_ty(prelude, param("U"))?,
+            ),
+            _ => (vec![option_ty(prelude, param("T"))?, param("T")], param("T")),
+        };
+        return Some(Ty::Fn {
+            params: params.into_iter().map(required).collect(),
+            return_ty: Arc::new(ret),
+            is_async: false,
+            type_params: None,
+        });
+    }
+
     // The CLDR plural category is the reason `std/intl` exists. Modeling the
     // return as the closed six-member literal union is what makes a `match`
     // over it exhaustive without a catch-all (D30); as a bare `string` it
@@ -1290,6 +1323,8 @@ pub(crate) fn array_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
             ys,
         ),
         "any" => (vec![of(xs.clone()), of(pred())], Ty::Prim(Primitive::Bool)),
+        // `any`'s pair (record 274): `true` on `[]`, stops at the first false.
+        "all" => (vec![of(xs.clone()), of(pred())], Ty::Prim(Primitive::Bool)),
         // The searched-for value stays `unknown` in both, and the reason is
         // the note above `array_fn_ty`: writing it as the `T` the TypeScript
         // declares turns `array.contains(["a", "b"], s)` into an error

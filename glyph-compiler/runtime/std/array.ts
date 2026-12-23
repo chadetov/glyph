@@ -85,6 +85,11 @@ export function any<T>(xs: ReadonlyArray<T>, predicate: (x: T) => boolean): bool
   return xs.some(predicate);
 }
 
+// `true` for an empty array; stops at the first element the predicate rejects.
+export function all<T>(xs: ReadonlyArray<T>, predicate: (x: T) => boolean): boolean {
+  return xs.every(predicate);
+}
+
 // `contains` uses primitive value equality (`===`); for records, prefer
 // `any(xs, x => ...)` with an explicit comparison.
 export function contains<T>(xs: ReadonlyArray<T>, value: T): boolean {

@@ -4728,9 +4728,20 @@ impl Assigner<'_> {
                     // `T: Mode` is refused at `"c"`, as `tsc` refuses it.
                     let mut bound_by: HashMap<ParamKey, Vec<(usize, Ty)>> = HashMap::new();
                     let mut cands = Candidates::default();
+                    // G814: a generic function value in a function-typed slot
+                    // (`array.map(xs, ident)`) binds in a second pass, once
+                    // the other arguments have bound what its instantiation
+                    // reads, the order `tsc` uses for context-sensitive
+                    // arguments. Read raw, its own `T` bound the callee's `U`
+                    // and escaped into the call's result.
+                    let mut generic_values: Vec<usize> = Vec::new();
                     let reads = self.binder_reads();
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
                         let found = self.tm.get(a.span()).clone();
+                        if is_generic_fn_value(&found) && matches!(p.ty, Ty::Fn { .. }) {
+                            generic_values.push(i);
+                            continue;
+                        }
                         let found = match widens {
                             true => self.widen_fresh_literals(a, found),
                             // An integer literal inside an object or array
@@ -4758,8 +4769,17 @@ impl Assigner<'_> {
                         }
                         collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal);
                     }
-                    let (resolved, undecided) = cands.resolve(&reads);
                     drop(reads);
+                    let instantiated_undecided =
+                        self.bind_generic_fn_values(&generic_values, params, args, &keys, &mut cands, &mut bound_by);
+                    let reads = self.binder_reads();
+                    let (resolved, mut undecided) = cands.resolve(&reads);
+                    drop(reads);
+                    for k in instantiated_undecided {
+                        if !undecided.contains(&k) {
+                            undecided.push(k);
+                        }
+                    }
                     let mut subst = resolved;
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
@@ -14403,6 +14423,76 @@ impl Assigner<'_> {
         None
     }
 
+    /// G814, the second pass of a call's binding. Each generic function value
+    /// in a function-typed slot is instantiated against the slot, with the
+    /// callee's parameters the first pass bound put in and every other one
+    /// left undecided, and the slot's return then binds from the
+    /// instantiated return. A value whose instantiation leaves one of its own
+    /// parameters unbound binds nothing, and the callee parameters its slot's
+    /// return names are returned as undecided, so no type parameter of the
+    /// value reaches the result.
+    fn bind_generic_fn_values(
+        &self,
+        at: &[usize],
+        params: &[FnParam],
+        args: &[Expr],
+        keys: &[ParamKey],
+        cands: &mut Candidates,
+        bound_by: &mut HashMap<ParamKey, Vec<(usize, Ty)>>,
+    ) -> Vec<ParamKey> {
+        let mut undecided = Vec::new();
+        if at.is_empty() {
+            return undecided;
+        }
+        let reads = self.binder_reads();
+        let mut first = cands.resolve(&reads).0;
+        for k in keys {
+            first.entry(k.clone()).or_insert(Ty::Unknown);
+        }
+        for &i in at {
+            let (Some(p), Some(a)) = (params.get(i), args.get(i)) else {
+                continue;
+            };
+            let Ty::Fn { return_ty: slot_ret, .. } = &p.ty else {
+                continue;
+            };
+            let found = self.tm.get(a.span()).clone();
+            let slot = substitute_type_params(&p.ty, &first);
+            match self.instantiate_fn_value(&found, &slot) {
+                Some(Ty::Fn { return_ty: ret, .. }) => {
+                    // The invariant G814 restores: no parameter the value
+                    // declares reaches what it binds, so none reaches the
+                    // call's result.
+                    debug_assert!(
+                        {
+                            let mut theirs = Vec::new();
+                            if let Ty::Fn { type_params: Some(names), .. } = &found {
+                                collect_param_keys(&found, &mut theirs);
+                                theirs.retain(|(_, n)| names.contains(n));
+                            }
+                            let mut left = Vec::new();
+                            collect_param_keys(&ret, &mut left);
+                            !left.iter().any(|k| theirs.contains(k))
+                        },
+                        "a generic function value's own type parameter reached a call's binding"
+                    );
+                    let mut own = Candidates::default();
+                    collect_type_param_bindings(slot_ret, &ret, &mut own, keys, &reads, false);
+                    for (k, t) in own.resolve(&reads).0 {
+                        bound_by.entry(k).or_default().push((i, t));
+                    }
+                    collect_type_param_bindings(slot_ret, &ret, cands, keys, &reads, false);
+                }
+                _ => {
+                    let mut named = Vec::new();
+                    collect_param_keys(slot_ret, &mut named);
+                    undecided.extend(named.into_iter().filter(|k| keys.contains(k)));
+                }
+            }
+        }
+        undecided
+    }
+
     /// A generic function value instantiated against the function type it is
     /// given for: each of its own type parameters bound from the slot's
     /// parameter types by `collect_type_param_bindings`, the binder a call
@@ -17778,6 +17868,13 @@ fn join_ty(a: &Ty, b: &Ty) -> Ty {
 /// covariant candidate. One in a contravariant position, a parameter of a
 /// function-typed parameter, is a contravariant candidate, and what it does
 /// is [`Candidates::resolve`]'s to say.
+/// A function value that declares type parameters of its own (`ident` with
+/// `fn ident<T>(x: T) -> T`), which a call instantiates against the slot it
+/// fills before reading its return (G814).
+fn is_generic_fn_value(ty: &Ty) -> bool {
+    matches!(ty, Ty::Fn { type_params: Some(own), .. } if !own.is_empty())
+}
+
 fn collect_type_param_bindings(
     param: &Ty,
     arg: &Ty,
@@ -33420,6 +33517,91 @@ pub fn f() -> number {
                 "argument type mismatch: expected `Array<string>`, found `Array<number>`".to_string()
             )]
         );
+    }
+
+    /// Every error of `src` as `(code, message)`, warnings left out.
+    fn g814_errors(src: &str) -> Vec<(&'static str, String)> {
+        errors_of(src)
+            .into_iter()
+            .filter(|e| e.code() != "E0107")
+            .map(|e| (e.code(), e.to_string()))
+            .collect()
+    }
+
+    const G814_IDENT: &str = "fn ident<T>(x: T) -> T {\n  return x\n}\n";
+
+    /// G814, the stored probe `interp`, promoted. `array.map([1, 2], ident)`
+    /// instantiates `ident` against the slot once `[1, 2]` has bound the
+    /// element, so the result is `Array<int>` and its element interpolates.
+    /// Its own `T` used to bind `U` and reach the result, a false E0237.
+    #[test]
+    fn a_generic_callback_is_instantiated_before_its_return_binds() {
+        let got = g814_errors(&format!(
+            "module m\nimport std/array\n{G814_IDENT}\
+             pub fn f() -> string {{\n  let ys = array.map([1, 2], ident)\n  let n: int = ys[0]\n  return \"${{ys[0]}} ${{n}}\"\n}}\n"
+        ));
+        assert_eq!(got, vec![]);
+    }
+
+    /// G814, the stored probe `typed`, promoted. `option.map(o, ident)` with
+    /// `o: Option<int>` is an `Option<int>`, so unwrapping it with a `"x"`
+    /// default is refused at `"x"`, and the `int` it gives at the `string`
+    /// annotation, as `tsc` refuses both (TS2345, TS2322).
+    #[test]
+    fn a_generic_callback_result_is_judged_as_its_instantiation() {
+        let got = g814_errors(&format!(
+            "module m\nimport std/option\n{G814_IDENT}\
+             pub fn f() -> string {{\n  let o: Option<int> = Some(2)\n  let m: string = option.unwrap_or(option.map(o, ident), \"x\")\n  return m\n}}\n"
+        ));
+        let codes: Vec<&str> = got.iter().map(|(c, _)| *c).collect();
+        assert_eq!(codes, ["E0211", "E0204"], "{got:?}");
+        assert!(got[0].1.contains("expected `int`, found `string`"), "{got:?}");
+    }
+
+    /// The other rows of record 286 §5.2 and §5.5: the body's own `T` (D58)
+    /// stays clean, a value its slot cannot instantiate leaves the result
+    /// undecided, two parameters bound from the slot, a generic reducer, a
+    /// user's own generic callee, and a non-generic callback unchanged.
+    #[test]
+    fn a_generic_callback_binds_only_what_its_instantiation_returns() {
+        let clean = [
+            format!("module m\nimport std/array\n{G814_IDENT}pub fn g<T>(xs: Array<T>) -> Array<T> {{\n  return array.map(xs, ident)\n}}\n"),
+            "module m\nimport std/array\nfn wrap<A, B>(a: A) -> B {\n  return extern_ts(\"a\")\n}\n\
+             pub fn f() -> string {\n  let ys = array.map([1, 2], wrap)\n  return \"${ys[0]}\"\n}\n".to_string(),
+        ];
+        for src in &clean {
+            assert_eq!(g814_errors(src), vec![], "{src}");
+        }
+        let refused = [
+            "module m\nfn pair<A, B>(a: A, b: B) -> A {\n  return a\n}\n\
+             fn apply2<X, Y, R>(f: fn(x: X, y: Y) -> R, x: X, y: Y) -> R {\n  return f(x, y)\n}\n\
+             pub fn f() -> string {\n  let n: int = apply2(pair, 1, \"s\")\n  let bad: string = apply2(pair, 1, \"s\")\n  return bad\n}\n".to_string(),
+            "module m\nimport std/array\nfn first<T>(acc: T, x: T) -> T {\n  return acc\n}\n\
+             pub fn f() -> string {\n  let n: int = array.fold([1, 2], 0, first)\n  let bad: string = array.fold([1, 2], 0, first)\n  return bad\n}\n".to_string(),
+            format!("module m\n{G814_IDENT}fn app<T, U>(x: T, f: fn(v: T) -> U) -> U {{\n  return f(x)\n}}\n\
+             pub fn f() -> string {{\n  let r = app(3, ident)\n  let s = \"${{r}}\"\n  let bad: string = app(3, ident)\n  return s\n}}\n"),
+            "module m\nimport std/array\nfn shout(s: string) -> string {\n  return s\n}\n\
+             pub fn f() -> string {\n  let ys = array.map([\"a\"], shout)\n  let bad: int = ys[0]\n  return \"x\"\n}\n".to_string(),
+        ];
+        for src in &refused {
+            let got = g814_errors(src);
+            assert_eq!(got.len(), 1, "{src}\n{got:?}");
+            assert_eq!(got[0].0, "E0204", "{src}\n{got:?}");
+        }
+    }
+
+    /// An async generic callback in a sync slot is refused as an async
+    /// non-generic one is (D40, G99): once instantiated, its kind is compared
+    /// against the slot.
+    #[test]
+    fn an_async_generic_callback_in_a_sync_slot_is_refused() {
+        let got = g814_errors(
+            "module m\nimport std/array\nasync fn later<T>(x: T) -> T {\n  return x\n}\n\
+             pub fn f() -> number {\n  let ys = array.map([1, 2], later)\n  return ys.length\n}\n",
+        );
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert_eq!(got[0].0, "E0211");
+        assert!(got[0].1.contains("the function is `async` and the slot is not"), "{got:?}");
     }
 
     /// G491. A record whose function-typed field satisfies an interface

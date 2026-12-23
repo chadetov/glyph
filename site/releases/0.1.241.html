@@ -1,0 +1,85 @@
+---
+version: 0.1.241
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: map and map_err on a Result are typed, so the value after ? has its real type
+title: Type the result of map_err and map on a Result
+description: Glyph 0.1.241 types what map and map_err return on a Result, so the value after ? is checked and found by references and hover.
+related: /releases/0.1.240/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release does one thing: <code>map</code> and <code>map_err</code> on a <code>Result</code> are now typed.</p>
+            <p>Before, the checker knew the receiver was a <code>Result&lt;Acc, string&gt;</code> but gave the call's result no type. Whatever came out of <code>load(id).map_err(to_error)?</code> was unchecked. Now <code>map_err(f)</code> is a <code>Result&lt;T, F&gt;</code> and <code>map(f)</code> is a <code>Result&lt;U, E&gt;</code>, with <code>F</code> and <code>U</code> taken from the callback.</p>
+<pre><code>module main
+
+import std/io
+
+type Acc = { id: string, n: int, }
+type LoadError = { reason: string, }
+
+fn load(id: string) -&gt; Result&lt;Acc, string&gt; {
+  return match id == "" {
+    true =&gt; Err("empty id"),
+    false =&gt; Ok({ id: id, n: 2, }),
+  }
+}
+
+fn to_error(m: string) -&gt; LoadError {
+  return { reason: m, }
+}
+
+fn count(id: string) -&gt; Result&lt;int, LoadError&gt; {
+  let a = load(id).map_err(to_error)?
+  return Ok(a.n)
+}
+
+pub fn main() -&gt; void {
+  let text = match count("acc_1") {
+    Ok(n) =&gt; "${n}",
+    Err(e) =&gt; e.reason,
+  }
+  io.println(text)
+}
+// prints: 2</code></pre>
+            <p>Hover on <code>a</code> now says <code>Acc</code>, and <code>glyph query references</code> on <code>Acc.n</code> lists <code>a.n</code>. Before, that read was reported as one the tool could not key.</p>
+            <p>The checker also catches the wrong error type at <code>?</code>. Before, this passed <code>check --no-tsc</code> and failed only in <code>tsc</code>.</p>
+<pre data-check="expect-error E0203"><code>module main
+
+type Acc = { id: string, n: int, }
+
+fn load(id: string) -&gt; Result&lt;Acc, string&gt; {
+  return Ok({ id: id, n: 2, })
+}
+
+fn to_code(m: string) -&gt; int {
+  return 1
+}
+
+pub fn label(id: string) -&gt; Result&lt;string, string&gt; {
+  let a = load(id).map_err(to_code)?
+  return Ok(a.id)
+}
+// E0203: the `?` operator propagates error type `int`, but the enclosing
+// function returns `Result&lt;_, string&gt;`</code></pre>
+
+<h2 id="why">Why</h2>
+            <p><code>.map_err(f)?</code> is how Glyph code turns one error into another on the way up. An untyped value at that point meant the fields read from it were never checked, and the agent tools could not find those reads. Both matter to anyone changing a record's fields, by hand or with an agent: a field renamed in the record should show up at every read.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The two methods are typed by the same rules as a generic function call. The callback's types bind <code>U</code> or <code>F</code>. A generic function passed by name is instantiated against the slot first. An untyped lambda takes its parameter type from the slot. An <code>async</code> callback is refused, as it is anywhere a sync callback is expected (D40). When the receiver is not known to be a <code>Result</code>, the call stays undecided.</p>
+            <p>Gap filed in this release: G817. A user's own generic function binds nothing from an argument whose type is an alias of <code>Result</code>, such as <code>type R2 = Result&lt;Acc, string&gt;</code>, and can refuse correct code. The methods typed here read through aliases; user functions do not yet.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Code that converts errors with <code>map_err</code> is now checked as closely as the rest of your program, and renaming a field finds every read after a <code>?</code>. Emitted code changes only where a value that is now typed lets <code>==</code> compile to <code>===</code> (D42), or a condition gains a type-only cast. One program in the repository, <code>examples/04_cli_tool.glyph</code>, is 24 bytes shorter and behaves the same.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.240 and 0.1.241 on the same programs.</p>
+            <p>Four kinds of program change, all from the newly typed value:</p>
+            <ul>
+              <li>A read of the mapped value against its type or its fields, such as <code>let z: int = a.id</code> on a string, or a field the record does not have. Under <code>check --no-tsc</code> it is now refused. Full <code>check</code> already refused it.</li>
+              <li>The error type after <code>map_err</code> compared at <code>?</code> or where the <code>Result</code> is returned, as in the example above. Refused under <code>check --no-tsc</code>, already refused by full <code>check</code>.</li>
+              <li>Glyph's own rules stricter than <code>tsc</code> now reach the value, such as interpolating a record with <code>${a}</code> (E0237). Refused in both modes; <code>tsc</code> accepts it.</li>
+              <li>An <code>async</code> function passed to <code>map</code> or <code>map_err</code> (E0211, D40). Refused in both modes; <code>tsc</code> accepts it.</li>
+            </ul>
+            <p>No program in the 669-program repository corpus or the 32 example applications changes outcome.</p>

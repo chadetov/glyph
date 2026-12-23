@@ -8,6 +8,13 @@
   <updated>2026-12-23T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.241 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.241/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.241</id>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Glyph 0.1.241 types what map and map_err return on a Result, so the value after ? is checked and found by references and hover.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.240 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.240/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.240</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.212</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.212 lets a module declare its own Issue type, and reserves every name starting with two underscores for the helpers the compiler emits.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.211</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.211/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.211</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host's fetch. A page bundles it with Vite and glyph run runs the same code on Node.</summary>
   </entry>
 </feed>

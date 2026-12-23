@@ -45,6 +45,7 @@ import std/fs
 import std/io
 import std/json
 import std/math
+import std/option
 import std/path
 import std/process
 import std/record
@@ -66,6 +67,11 @@ fn shout(s: string) -> string {
 
 fn width(s: string) -> number {
   return string.len(s)
+}
+
+fn transformed(o: Option<string>, xs: Array<string>) -> bool {
+  let n = option.unwrap_or(option.map(o, width), 0)
+  return array.all(xs, is_short) && n > 0
 }
 
 type Point = {
@@ -294,6 +300,7 @@ pub fn main() -> void {
   io.println(string.from(io.is_terminal()))
   io.println(string.from(io.stdin_is_terminal()))
   io.println(string.from(width("ab")))
+  io.println(string.from(transformed(Some("ab"), ["a"])))
   io.println(string.from(array.len(files("."))))
   io.println(string.from(decoded("{}")))
   io.println(read("/nonexistent"))
@@ -330,7 +337,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // std/schema's type-only `Issue` (G644) adds one unmodeled row.
         // `option.from_optional` (G393a) adds one with its signature
         // withheld: its parameter is a read no Glyph type spells (D102).
-        (155, 58, 155),
+        // `option.map`, `option.unwrap_or` (G804) and `array.all` (G787)
+        // add three, each modeled all the way down.
+        (158, 58, 155),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

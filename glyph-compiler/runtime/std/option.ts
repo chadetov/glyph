@@ -22,3 +22,13 @@ export const None: Option<never> = { tag: "None" };
 export function from_optional<T>(v: T | undefined): Option<T> {
   return v === undefined ? None : Some(v);
 }
+
+/// Apply `f` to a `Some` value and wrap the result; `None` stays `None`.
+export function map<T, U>(o: Option<T>, f: (x: T) => U): Option<U> {
+  return o.tag === "Some" ? Some(f(o.value)) : None;
+}
+
+/// The `Some` value, or `d` when the option is `None`.
+export function unwrap_or<T>(o: Option<T>, d: T): T {
+  return o.tag === "Some" ? o.value : d;
+}

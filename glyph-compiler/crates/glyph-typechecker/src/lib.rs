@@ -2115,6 +2115,12 @@ fn tagged_member_help(field: &str, t: &TaggedMember) -> String {
         );
     }
     match (container, method) {
+        // G804. The two transforms people reach for as methods are module
+        // functions. No `alternatives`: the rewrite needs an import the file
+        // may not have.
+        (TaggedContainer::Option, _) if matches!(field, "map" | "unwrap_or") => format!(
+            "An `Option` has no methods. Call `option.map({receiver}, f)` to transform the `Some` value, or `option.unwrap_or({receiver}, d)` to read it with a default (import std/option). Or open it with `match {receiver} {{ Some({binding}) => ..., None => <default> }}`."
+        ),
         (TaggedContainer::Option, _) => {
             optional_chain_on_tagged_help(*container, field, *method, receiver, binding, payload)
         }

@@ -27537,6 +27537,27 @@ fn f(a: Answer) -> number {
         assert!(found[3].0.contains("has no field `tag`"), "{found:?}");
     }
 
+    /// G804. `o.map(f)` and `o.unwrap_or(d)` on an `Option` stay E0210, and
+    /// the help names the module functions that do the job instead of calling
+    /// the member on the payload.
+    #[test]
+    fn map_and_unwrap_or_on_an_option_are_helped_to_the_module_functions() {
+        let errs = g304_errors(
+            "fn keep(n: Note) -> Note { return n }\n\
+             fn f(o: Option<Note>, d: Note) -> string {\n  let a = o.map(keep)\n  let b = o.unwrap_or(d)\n  return \"a\"\n}\n",
+        );
+        let found = e0210s(&errs);
+        assert_eq!(found.len(), 2, "{errs:?}");
+        for (message, help) in &found {
+            assert!(message.ends_with(": an `Option` has no members"), "{message}");
+            assert_eq!(
+                help,
+                "An `Option` has no methods. Call `option.map(o, f)` to transform the `Some` value, or `option.unwrap_or(o, d)` to read it with a default (import std/option). Or open it with `match o { Some(n) => ..., None => <default> }`."
+            );
+        }
+        assert!(errs.iter().all(|e| e.alternatives().is_none()), "{errs:?}");
+    }
+
     /// A `Result`'s members are `map` and `map_err`. Anything else is E0210
     /// listing them. A called near miss (`r.mapp(f)`) is suggested; a field
     /// read (`r.nmae`, two edits from `map`) and the encoding (`r.tag`) never

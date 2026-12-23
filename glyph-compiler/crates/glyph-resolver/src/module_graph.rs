@@ -117,11 +117,11 @@ impl StdlibStubs {
         // the exported surface as of the brainstorm resolution; they will grow
         // as Phase 1 week 5 lands real stdlib sources.
         s.add("std/result", &["Result", "Ok", "Err", "all"]);
-        s.add("std/option", &["Option", "Some", "None", "from_optional"]);
+        s.add("std/option", &["Option", "Some", "None", "from_optional", "map", "unwrap_or"]);
         s.add(
             "std/array",
             &[
-                "map", "filter", "find", "find_last", "zip", "len", "get", "push", "concat", "reverse", "slice", "any",
+                "map", "filter", "find", "find_last", "zip", "len", "get", "push", "concat", "reverse", "slice", "any", "all",
                 "contains", "sort", "fold", "fold_while", "try_fold", "index_of", "flat_map",
                 "range", "range_from", "max", "min", "sum", "max_by", "min_by",
             ],

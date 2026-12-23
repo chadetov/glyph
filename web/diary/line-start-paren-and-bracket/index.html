@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why a line that starts with ( or [ starts a new expression · Glyph</title>
+    <meta name="description" content="TypeScript joins a line that starts with ( or [ onto the line above, so xs then [0] is xs[0]. Why Glyph reads a new expression there, and what that refused." />
+    <link rel="canonical" href="https://glyphlang.io/diary/line-start-paren-and-bracket/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glyph" />
+    <meta property="og:url" content="https://glyphlang.io/diary/line-start-paren-and-bracket/" />
+    <meta property="og:title" content="Why a line that starts with ( or [ starts a new expression" />
+    <meta property="og:description" content="TypeScript joins a line that starts with ( or [ onto the line above, so xs then [0] is xs[0]. Why Glyph reads a new expression there, and what that refused." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://glyphlang.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Glyph. Your AI agent writes it. The compiler checks it. Compiles to TypeScript." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("glyph-theme");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d1424" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/css/site.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why a line that starts with ( or [ starts a new expression","item":"https://glyphlang.io/diary/line-start-paren-and-bracket/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#article","headline":"Why a line that starts with ( or [ starts a new expression","description":"TypeScript joins a line that starts with ( or [ onto the line above, so xs then [0] is xs[0]. Why Glyph reads a new expression there, and what that refused.","url":"https://glyphlang.io/diary/line-start-paren-and-bracket/","inLanguage":"en","dateModified":"2026-12-23","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#breadcrumb"}}]}</script>
+
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-brand">
+          <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+          <a href="/versions/" class="nav-version" title="Release notes">v0.1.243</a>
+        </div>
+        <div class="nav-panel" id="nav-panel">
+          <ul class="nav-links">
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top active" aria-controls="nav-why">Why Glyph<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-why">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Who it is for</p>
+                    <ul>
+                      <li><a href="/agents/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">For agent builders</span><span class="nav-desc">The MCP server and the queries it answers</span></span></a></li>
+                      <li><a href="/from-typescript/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="nav-text"><span class="nav-label">Coming from TypeScript</span><span class="nav-desc">What changes and what stays the same</span></span></a></li>
+                      <li><a href="/teams/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span><span class="nav-text"><span class="nav-label">For teams</span><span class="nav-desc">What it guarantees and what adopting it costs</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">The design</p>
+                    <ul>
+                      <li><a href="/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">The design</span><span class="nav-desc">The four pillars and what was left out on purpose</span></span></a></li>
+                      <li><a href="/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">The four pillars</span><span class="nav-desc">Verifiability, greppability, abstraction, diff stability</span></span></a></li>
+                      <li><a href="/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs Effect</span><span class="nav-desc">A language and a library, compared</span></span></a></li>
+                      <li><a href="/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
+                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs tooled TypeScript</span><span class="nav-desc">What strict tsc, zod and eslint still let through</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-learn">Learn<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-learn">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Get going</p>
+                    <ul>
+                      <li><a href="/start/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="nav-text"><span class="nav-label">Start in 10 minutes</span><span class="nav-desc">Install it, write a program, run it</span></span></a></li>
+                      <li><a href="/answers/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9.5L4 20V5z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.6M12 14v.01"/></svg></span><span class="nav-text"><span class="nav-label">Answers <span class="nav-count">30</span></span><span class="nav-desc">Questions engineers ask, with worked examples</span></span></a></li>
+                      <li><a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 016.5 3H20v15H6.5A1.5 1.5 0 005 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H20v-3M9 7.5h7"/></svg></span><span class="nav-text"><span class="nav-label">Language reference</span><span class="nav-desc">The full spec, on GitHub</span></span></a></li>
+                      <li><a href="/contribute/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></svg></span><span class="nav-text"><span class="nav-label">Contribute</span><span class="nav-desc">How the compiler is built and how to help</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">Connect your agent</p>
+                    <ul>
+                      <li><a href="/mcp/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">MCP server</span><span class="nav-desc">Wire your agent into the compiler's queries</span></span></a></li>
+                      <li><a href="/answers/ask-the-compiler/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="nav-text"><span class="nav-label">Ask the compiler</span><span class="nav-desc">Look up a symbol, a type or a change before editing</span></span></a></li>
+                      <li><a href="/llms.txt"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">llms.txt for agents</span><span class="nav-desc">The language in one file an agent can read</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/catches/">What it catches</a></li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-evidence">Evidence<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2 has-feature" id="nav-evidence">
+                  <div class="nav-col">
+                    <p class="nav-col-title">How it is checked</p>
+                    <ul>
+                      <li><a href="/evidence/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">How claims are checked</span><span class="nav-desc">The fixtures and the CI gate behind each claim</span></span></a></li>
+                      <li><a href="/hardening/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Hardening</span><span class="nav-desc">Agents trying to break it, and what they found</span></span></a></li>
+                      <li><a href="/benchmarks/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="nav-text"><span class="nav-label">Benchmarks</span><span class="nav-desc">The four pillars as numbers, with caveats</span></span></a></li>
+                      <li><a href="/catches/#not-yet"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><span class="nav-text"><span class="nav-label">Not caught yet</span><span class="nav-desc">Known holes, each with a reproduction</span></span></a></li>
+                    </ul>
+                  </div>
+                  <a class="nav-feature" href="/catches/"><span class="nav-feature-big">21 of 37</span><span class="nav-feature-text">TypeScript cases that nothing in a fully configured setup catches</span><span class="nav-feature-cta">See what it catches <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/releases/">Releases</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-cta" href="/playground/">Playground</a>
+            <a class="nav-gh" href="https://github.com/chadetov/glyph"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+          </div>
+        </div>
+        <details class="lang-menu">
+          <summary class="lang-btn" aria-label="Language: English (EN)"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" decoding="async"><span class="lang-cur">English</span><span class="lang-short" aria-hidden="true">EN</span><span class="nav-chev" aria-hidden="true"></span></summary>
+          <div class="lang-drop">
+            <p class="lang-head">Language</p>
+            <ul>
+              <li><a href="/diary/line-start-paren-and-bracket/" hreflang="en" lang="en" data-lang="en" aria-current="true"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">English</span><span class="lang-tick" aria-hidden="true"></span></a></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="es">Español</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="ja">日本語</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/tr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="tr">Türkçe</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/cn.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="zh-Hans">简体中文</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/kr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="ko">한국어</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="de">Deutsch</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/ru.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="ru">Русский</span><span class="lang-note">not translated yet</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/th.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="th">ไทย</span><span class="lang-note">not translated yet</span></span></li>
+            </ul>
+          </div>
+        </details>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Colour theme: auto (follows your system). Switch to light.">
+          <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Auto</span>
+        </button>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open menu">
+          <span class="burger-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var header = document.querySelector(".site-header");
+        if (!header) return;
+        var menus = [].slice.call(header.querySelectorAll("details.nav-menu"));
+        var burger = header.querySelector(".nav-burger");
+        var phone = window.matchMedia("(max-width: 860px)");
+        var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+        function summary(d) {
+          return d.querySelector("summary");
+        }
+        function anyOpen() {
+          return menus.some(function (d) {
+            return d.open;
+          });
+        }
+        function closeMenus(except) {
+          menus.forEach(function (d) {
+            if (d !== except) d.open = false;
+          });
+        }
+        // A pointer press hides the focus ring; the next key brings it back.
+        document.addEventListener("pointerdown", function () {
+          root.classList.add("nav-pointer");
+        });
+        document.addEventListener("keydown", function () {
+          root.classList.remove("nav-pointer");
+        });
+        menus.forEach(function (d) {
+          var s = summary(d);
+          var timer = null;
+          s.setAttribute("aria-expanded", "false");
+          d.addEventListener("toggle", function () {
+            s.setAttribute("aria-expanded", d.open ? "true" : "false");
+            if (phone.matches) return;
+            if (d.open) {
+              closeMenus(d);
+              var drop = d.querySelector(".nav-drop");
+              drop.style.transform = "";
+              var r = drop.getBoundingClientRect();
+              var over = r.right - (window.innerWidth - 8);
+              var under = 8 - r.left;
+              if (over > 0) drop.style.transform = "translateX(" + -over + "px)";
+              else if (under > 0) drop.style.transform = "translateX(" + under + "px)";
+            } else {
+              delete d.dataset.hover;
+            }
+            root.classList.toggle("nav-dim", anyOpen());
+          });
+          s.addEventListener("click", function (e) {
+            // On a phone the groups are always-open sections of the panel.
+            if (phone.matches) return e.preventDefault();
+            // A click on a panel that hover just opened keeps it open.
+            if (d.open && d.dataset.hover) {
+              e.preventDefault();
+              delete d.dataset.hover;
+            }
+          });
+          // Hover intent: open after a short rest, close after a short leave.
+          var li = d.parentNode;
+          li.addEventListener("pointerenter", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (!d.open) {
+                d.dataset.hover = "1";
+                d.open = true;
+              }
+            }, anyOpen() ? 0 : 120);
+          });
+          li.addEventListener("pointerleave", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (d.dataset.hover) d.open = false;
+            }, 220);
+          });
+          d.addEventListener("keydown", function (e) {
+            if (phone.matches || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            var links = [].slice.call(d.querySelectorAll(".nav-drop a"));
+            e.preventDefault();
+            d.open = true;
+            var i = links.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") i = (i + 1) % links.length;
+            else i = i <= 0 ? links.length - 1 : i - 1;
+            links[i].focus();
+          });
+        });
+        function setPanel(open) {
+          // Measure the header before locking the page: the lock must not move
+          // it, and the panel never starts above the top of the screen.
+          if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+          header.classList.toggle("nav-open", open);
+          // On a phone the groups are sections of the panel, so they open and
+          // close with it; their summaries do not toggle them.
+          if (phone.matches) menus.forEach(function (d) {
+            d.open = open;
+          });
+          root.classList.toggle("nav-locked", open);
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+          burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+          // While the panel is open the page behind it is out of reach: Tab
+          // cycles through the header and the panel only.
+          [].forEach.call(document.body.children, function (el) {
+            if (el !== header && el.tagName !== "SCRIPT") el.inert = open;
+          });
+        }
+        burger.addEventListener("click", function () {
+          setPanel(!header.classList.contains("nav-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("focusin", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (phone.matches) {
+            if (header.classList.contains("nav-open")) {
+              setPanel(false);
+              burger.focus();
+            }
+            return;
+          }
+          var open = menus.filter(function (d) {
+            return d.open;
+          });
+          if (!open.length) return;
+          closeMenus();
+          summary(open[0]).focus();
+        });
+        // Leaving the page (a link inside a panel, back/forward) closes everything.
+        window.addEventListener("pagehide", function () {
+          closeMenus();
+          setPanel(false);
+        });
+        function layout() {
+          menus.forEach(function (d) {
+            d.open = phone.matches;
+            if (phone.matches) summary(d).setAttribute("tabindex", "-1");
+            else summary(d).removeAttribute("tabindex");
+          });
+          if (!phone.matches) setPanel(false);
+          root.classList.remove("nav-dim");
+        }
+        // A page restored from the back/forward cache comes back with the
+        // groups pagehide closed, so it is laid out again.
+        window.addEventListener("pageshow", function (e) {
+          if (e.persisted) layout();
+        });
+        if (phone.addEventListener) phone.addEventListener("change", layout);
+        else phone.addListener(layout);
+        layout();
+      })();
+    </script>
+    <script>
+      // A code block wider than its box says so: site/style.css fades the
+      // edge it can scroll toward. A block in a closed <details> has no width
+      // until it opens, so each one is re-measured whenever its size changes.
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.ResizeObserver) return;
+        function edges(p) {
+          var scrolls = p.scrollWidth > p.clientWidth + 1;
+          p.classList.toggle("scrolls", scrolls);
+          p.classList.toggle("at-start", scrolls && p.scrollLeft < 2);
+          p.classList.toggle("at-end", scrolls && p.scrollLeft + p.clientWidth >= p.scrollWidth - 2);
+        }
+        var seen = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            edges(e.target);
+          });
+        });
+        var pres = [].slice.call(document.querySelectorAll("pre"));
+        pres.forEach(function (p) {
+          seen.observe(p);
+          p.addEventListener("scroll", function () {
+            edges(p);
+          }, { passive: true });
+        });
+        // the web font changes how wide a line is without resizing the box
+        if (document.fonts) document.fonts.ready.then(function () {
+          pres.forEach(edges);
+        });
+      });
+    </script>
+    <script>
+      // The answers list: a sidebar on wide screens needs nothing, and on
+      // narrow ones the bar's button opens the same list as a panel.
+      document.addEventListener("DOMContentLoaded", function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".ans-all");
+        var side = document.getElementById("ans-nav");
+        if (!btn || !side) return;
+        var bar = document.querySelector(".ans-bar");
+        var close = side.querySelector(".ans-close");
+        function set(open, fromKey) {
+          if (open) root.style.setProperty("--ans-top", Math.max(0, bar.getBoundingClientRect().bottom) + "px");
+          root.classList.toggle("ans-open", open);
+          root.classList.toggle("nav-dim", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && fromKey) {
+            var cur = side.querySelector('[aria-current="page"]');
+            if (cur) cur.focus();
+          }
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          // a click from the keyboard (detail 0) moves focus into the list
+          set(!root.classList.contains("ans-open"), e.detail === 0);
+        });
+        close.addEventListener("click", function () {
+          set(false);
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (root.classList.contains("ans-open") && !side.contains(e.target)) set(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("ans-open")) {
+            set(false);
+            btn.focus();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (root.classList.contains("ans-open") && window.innerWidth >= 1240) set(false);
+        });
+      });
+    </script>
+    <main id="main">
+    <article class="answer-page">
+      <p class="q-eyebrow">Diary &middot; <time datetime="2026-12-23">23 December 2026</time> &middot; Covers 0.1.239 and 0.1.240</p>
+      <h1 class="q-title">Why a line that starts with <code>(</code> or <code>[</code> starts a new expression</h1>
+
+      <p class="short-answer">
+        In TypeScript, a line that starts with <code>(</code> or <code>[</code> continues the line
+        above it. Automatic semicolon insertion does not put a semicolon there, so
+        <code>xs</code> on one line and <code>[0]</code> on the next is <code>xs[0]</code>. Glyph
+        read its own code the same way until 0.1.239. Now such a line starts a new expression, and
+        E0269 refuses one whose value nothing uses. This post covers the bug the old reading
+        caused, the options we turned down, what the change broke and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-typescript-does">What TypeScript does<a class="h-anchor" href="#what-typescript-does" aria-label="Link to this section">#</a></h2>
+        <p>
+          JavaScript inserts a semicolon at a line break only when the next token cannot continue
+          the statement. A <code>(</code> can continue it as a call, and a <code>[</code> as an
+          index. So each pair of lines below is one statement, and the file type-checks:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">asi.ts</span>
+<pre><span class="k">const</span> xs = [<span class="n">10</span>, <span class="n">20</span>]
+<span class="k">const</span> twice = (n: <span class="t">number</span>) <span class="op">=&gt;</span> n * <span class="n">2</span>
+
+<span class="k">const</span> first = xs
+[<span class="n">0</span>]
+<span class="k">const</span> doubled = twice
+(<span class="n">4</span>)
+
+console.log(first, doubled)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict passes (exit 0), then node asi.ts (exit 0)</span>
+<pre class="wraps">10 8</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>first</code> is <code>xs[0]</code> and <code>doubled</code> is
+          <code>twice(4)</code>. If the author meant <code>[0]</code> and <code>(4)</code> as
+          lines of their own, the program now means something else, and no tool says so. Style
+          guides that drop semicolons ask you to start such a line with <code>;</code> for this
+          reason.
+        </p>
+
+        <h2 class="block-label" id="glyph-had-the-same-reading">Glyph had the same reading<a class="h-anchor" href="#glyph-had-the-same-reading" aria-label="Link to this section">#</a></h2>
+        <p>
+          Glyph is a statically typed language that compiles to TypeScript. It has no semicolons,
+          and its lexer drops line breaks inside braces, so the parser decided the question the
+          way JavaScript does. Here is the first program from above, written in Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">join.glyph</span>
+<pre data-check="expect-error E0269"><span class="k">module</span> join
+
+<span class="k">import</span> std/io
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">let</span> xs = [<span class="n">10</span>, <span class="n">20</span>]
+  <span class="k">let</span> v = xs
+  [<span class="n">0</span>]
+  io.println(<span class="s">"</span><span class="ip">${</span>v<span class="ip">}</span><span class="s">"</span>)
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.238, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.238, glyph run (exit 0)</span>
+<pre><span class="n">10</span></pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The same reading broke programs that were written correctly. A block in Glyph hands back
+          its last expression, and a function body's last expression is its return value. A body
+          could not end in a value that starts with a bracket:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">grow.glyph</span>
+<pre><span class="k">module</span> grow
+
+<span class="k">import</span> std/io
+
+<span class="k">fn</span> grow(a: <span class="t">int</span>, b: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">int</span> {
+  <span class="k">let</span> d = a - b
+  (d + <span class="n">1</span>) * <span class="n">2</span>
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  io.println(<span class="s">"</span><span class="ip">${</span>grow(<span class="n">5</span>, <span class="n">2</span>)<span class="ip">}</span><span class="s">"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.238, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0103]</span> <span class="e">Error:</span> resolve: unresolved name <span class="q">`d`</span>
+   <span class="bx">╭─</span>[ grow:7:4 ]
+   <span class="bx">│</span>
+ 7 <span class="bx">│</span>   (d + 1) * 2
+   <span class="bx">│</span>    <span class="bx">┬</span>
+   <span class="bx">│</span>    <span class="bx">╰──</span> unresolved name <span class="q">`d`</span>
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> Declare it, import it, or fix the spelling.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0103</span> (or run <span class="q">`glyph --explain E0103`</span>)
+<span class="bx">───╯</span>
+
+<span class="e">[E0266]</span> <span class="e">Error:</span> typecheck: <span class="q">`grow`</span> is declared to return <span class="q">`int`</span>, but its body can end without a value
+   <span class="bx">╭─</span>[ grow:6:3 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span> <span class="bx">╭─</span>▶   let d = a - b
+ 7 <span class="bx">│</span> <span class="bx">├─</span>▶   (d + 1) * 2
+   <span class="bx">│</span> <span class="bx">│</span>
+   <span class="bx">│</span> <span class="bx">╰───────────────────</span> <span class="q">`grow`</span> is declared to return <span class="q">`int`</span>, but its body can end without a value
+   <span class="bx">│</span>
+   <span class="bx">│</span>     <span class="f">Help:</span> End the body with the value it returns, or <span class="q">`return`</span> one on every path. A last statement that is a <span class="q">`let`</span>, a <span class="q">`mut`</span> or a <span class="q">`for`</span>, or a <span class="q">`loop`</span> a <span class="q">`break`</span> leaves, hands back nothing.
+   <span class="bx">│</span>
+   <span class="bx">│</span>     <span class="f">Note:</span> A callable that declares a return other than <span class="q">`void`</span> owes a value on every path (D4). <span class="q">`tsc`</span> refuses the same body (<span class="e">TS2355</span>, or <span class="e">TS2366</span> when some path returns); the editor and the agent tools run without <span class="q">`tsc`</span>, so the checker refuses it too.
+   <span class="bx">│</span>           docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0266</span> (or run <span class="q">`glyph --explain E0266`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The parser read the two lines as <code>let d = a - b(d + 1) * 2</code>. Inside its own
+          initializer <code>d</code> does not exist yet, hence E0103, and the body then ends in a
+          <code>let</code>, hence E0266. Neither message mentions the line break. A body ending in
+          <code>[d, 1]</code> was E0002 "expected <code>]</code>, found Comma", for the same
+          reason. A ledger application written in Glyph hit the first form inside a
+          <code>match</code> arm, and that report started this work.
+        </p>
+
+        <h2 class="block-label" id="the-options">The options<a class="h-anchor" href="#the-options" aria-label="Link to this section">#</a></h2>
+        <p>
+          The first option was to keep TypeScript's reading and improve the messages. We turned it
+          down. It keeps the hazard in <code>join.glyph</code>, where one line changes the meaning
+          of the line above it and both checkers pass. A reader should be able to know what a line
+          does from the line itself.
+        </p>
+        <p>
+          The second option was the opposite rule on its own: a <code>(</code> or <code>[</code>
+          at the start of a line starts a new expression. That fixes <code>grow.glyph</code>. It
+          also changes what <code>join.glyph</code> means, without a word. <code>v</code> would
+          hold the whole array, and <code>[0]</code> would be computed and thrown away. A program
+          that passed on 0.1.238 would pass on the next release and behave differently. We turned
+          that down too, for the same reason as the first.
+        </p>
+        <p>
+          The third option, which shipped, is the second rule plus a guard. A line that starts with
+          <code>(</code> or <code>[</code> is a new expression. If nothing uses its value, the
+          compiler refuses it with E0269. Code that relied on the old reading now fails to build
+          where it used to change meaning.
+        </p>
+
+        <h2 class="block-label" id="the-rule">The rule<a class="h-anchor" href="#the-rule" aria-label="Link to this section">#</a></h2>
+        <p>
+          A call's <code>(</code> and an index's <code>[</code> go on the line of what they apply
+          to. That is D104. Under 0.1.239, <code>join.glyph</code> stops at the line that used to
+          join:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.239, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0269]</span> <span class="e">Error:</span> parse: this line begins with <span class="q">`[`</span>, so it starts a new expression (D104), and its value is discarded
+   <span class="bx">╭─</span>[ join:8:3 ]
+   <span class="bx">│</span>
+ 8 <span class="bx">│</span>   [0]
+   <span class="bx">│</span>   <span class="bx">─┬─</span>
+   <span class="bx">│</span>    <span class="bx">╰───</span> this line begins with <span class="q">`[`</span>, so it starts a new expression (D104), and its value is discarded
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> To call or index the line above, put the <span class="q">`(`</span> or <span class="q">`[`</span> on that line. To keep it a separate expression, use its value.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0269</span> (or run <span class="q">`glyph --explain E0269`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The help names both readings, because the compiler cannot tell which one was meant.
+          For the same reason <code>glyph fix</code> leaves E0269 alone. And
+          <code>grow.glyph</code> now builds:
+        </p>
+      </div>
+
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.239, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph run (exit 0)</span>
+<pre><span class="n">8</span></pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The guard has two limits. The last statement of a block is exempt, because its value is
+          the block's value. A line that is a call or an <code>await</code> is exempt, because it
+          runs for its effect. So a function picked at run time can be called at the start of a
+          line:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">callstart.glyph</span>
+<pre><span class="k">module</span> callstart
+
+<span class="k">import</span> std/io
+
+<span class="k">fn</span> yes(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="k">void</span> {
+  io.println(<span class="s">"yes </span><span class="ip">${</span>s<span class="ip">}</span><span class="s">"</span>)
+}
+
+<span class="k">fn</span> no(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="k">void</span> {
+  io.println(<span class="s">"no </span><span class="ip">${</span>s<span class="ip">}</span><span class="s">"</span>)
+}
+
+<span class="k">fn</span> pick(flag: <span class="t">bool</span>) <span class="op">-&gt;</span> <span class="k">fn</span>(<span class="t">string</span>) <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">return</span> <span class="k">match</span> flag {
+    <span class="k">true</span> <span class="op">=&gt;</span> yes,
+    <span class="k">false</span> <span class="op">=&gt;</span> no,
+  }
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">let</span> flag = <span class="k">true</span>
+  (pick(flag))(<span class="s">"y"</span>)
+  io.println(<span class="s">"end"</span>)
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.238, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0103]</span> <span class="e">Error:</span> resolve: unresolved name <span class="q">`flag`</span>
+    <span class="bx">╭─</span>[ callstart:22:9 ]
+    <span class="bx">│</span>
+ 22 <span class="bx">│</span>   (pick(flag))("y")
+    <span class="bx">│</span>         <span class="bx">──┬─</span>
+    <span class="bx">│</span>           <span class="bx">╰───</span> unresolved name <span class="q">`flag`</span>
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Help:</span> Declare it, import it, or fix the spelling.
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0103</span> (or run <span class="q">`glyph --explain E0103`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph run (exit 0)</span>
+<pre>yes y
+end</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Under 0.1.238 that line was a call on <code>true</code>, inside the
+          <code>let</code> that declares <code>flag</code>. A value with no line above it to join
+          is held to the guard as well. A computed value that is dropped is dead code:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">alone.glyph</span>
+<pre data-check="expect-error E0269"><span class="k">module</span> alone
+
+<span class="k">import</span> std/io
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  [<span class="n">1</span>, <span class="n">2</span>]
+  io.println(<span class="s">"done"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0269]</span> <span class="e">Error:</span> parse: this line begins with <span class="q">`[`</span>, so it starts a new expression (D104), and its value is discarded
+   <span class="bx">╭─</span>[ alone:6:3 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   [1, 2]
+   <span class="bx">│</span>   <span class="bx">───┬──</span>
+   <span class="bx">│</span>      <span class="bx">╰────</span> this line begins with <span class="q">`[`</span>, so it starts a new expression (D104), and its value is discarded
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> To call or index the line above, put the <span class="q">`(`</span> or <span class="q">`[`</span> on that line. To keep it a separate expression, use its value.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0269</span> (or run <span class="q">`glyph --explain E0269`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-it-cost">What it cost<a class="h-anchor" href="#what-it-cost" aria-label="Link to this section">#</a></h2>
+        <p>
+          0.1.239 is marked Breaking: it refuses programs that 0.1.238 accepted. We established
+          that by running both published versions on the same programs. Each cell below is the
+          exit code of <code>glyph check --no-tsc</code>, then <code>glyph check</code>, then
+          <code>glyph run</code>.
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Program</th><th>0.1.238</th><th>0.1.239</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Program"><code>join.glyph</code>, <code>let v = xs</code> then <code>[0]</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>10</code>)</td><td data-label="0.1.239">1, 1, 1 (E0269)</td></tr>
+            <tr><td data-label="Program"><code>paren.glyph</code>, <code>let v = twice</code> then <code>(4)</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>8</code>)</td><td data-label="0.1.239">1, 1, 1 (E0269)</td></tr>
+            <tr><td data-label="Program"><code>alone.glyph</code>, <code>[1, 2]</code> as a statement</td><td data-label="0.1.238">0, 0, 0 (prints <code>done</code>)</td><td data-label="0.1.239">1, 1, 1 (E0269)</td></tr>
+            <tr><td data-label="Program"><code>inner.glyph</code>, <code>twice(xs</code> then <code>[0])</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>20</code>)</td><td data-label="0.1.239">1, 1, 1 (E0002)</td></tr>
+            <tr><td data-label="Program"><code>generic.glyph</code>, <code>let v = id&lt;int&gt;</code> then <code>(3)</code></td><td data-label="0.1.238">0, 0, 0 (prints <code>3</code>)</td><td data-label="0.1.239">1, 1, 1 (E0228)</td></tr>
+            <tr><td data-label="Program"><code>grow.glyph</code>, a body ending in <code>(d + 1) * 2</code></td><td data-label="0.1.238">1, 1, 1 (E0103, E0266)</td><td data-label="0.1.239">0, 0, 0 (prints <code>8</code>)</td></tr>
+            <tr><td data-label="Program"><code>callstart.glyph</code>, <code>(pick(flag))("y")</code></td><td data-label="0.1.238">1, 1, 1 (E0103)</td><td data-label="0.1.239">0, 0, 0 (prints <code>yes y</code>, <code>end</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>paren.glyph</code> is <code>join.glyph</code> with
+          <code>fn twice(n: int) -&gt; int</code> in place of the array. <code>inner.glyph</code>
+          is the same continuation inside a bracket: <code>twice(xs</code> with
+          <code>[0])</code> on the next line was <code>twice(xs[0])</code>, and it is now E0002
+          "expected <code>)</code>, found LBracket". In every case the fix is to join the lines.
+        </p>
+        <p>
+          The release notes describe a wider run. Across 650 programs in the repository, two change
+          outcome, both from failing to passing, and both are tests added in that release. The 32
+          example applications pass the same examples on both versions.
+        </p>
+
+        <h2 class="block-label" id="what-is-still-open">What is still open<a class="h-anchor" href="#what-is-still-open" aria-label="Link to this section">#</a></h2>
+        <p>
+          The first open item is a generic call split across lines. Under 0.1.239,
+          <code>generic.glyph</code> reads <code>id &lt; int &gt; (3)</code> as two comparisons,
+          and the error says only that <code>int</code> is a type:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">generic.glyph</span>
+<pre data-check="expect-error E0002"><span class="k">module</span> generic
+
+<span class="k">import</span> std/io
+
+<span class="k">fn</span> id&lt;<span class="t">T</span>&gt;(x: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> x
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">let</span> v = id&lt;<span class="t">int</span>&gt;
+  (<span class="n">3</span>)
+  io.println(<span class="s">"</span><span class="ip">${</span>v<span class="ip">}</span><span class="s">"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.239, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0228]</span> <span class="e">Error:</span> typecheck: <span class="q">`int`</span> is a type, not a value; a value is a number literal, with the type on the annotation
+    <span class="bx">╭─</span>[ generic:10:14 ]
+    <span class="bx">│</span>
+ 10 <span class="bx">│</span>   let v = id&lt;int&gt;
+    <span class="bx">│</span>              <span class="bx">─┬─</span>
+    <span class="bx">│</span>               <span class="bx">╰───</span> <span class="q">`int`</span> is a type, not a value; a value is a number literal, with the type on the annotation
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Help:</span> Write the value in its own form and move the type's name to the annotation on the <span class="q">`let`</span>, the parameter, or the return type.
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Note:</span> Glyph has no <span class="q">`TypeName { ... }`</span> construction form. A type name appears in an annotation; the only place it stands in an expression is as the receiver of its own descriptor, <span class="q">`T.parse`</span> and <span class="q">`T.is`</span>.
+    <span class="bx">│</span>       docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0228</span> (or run <span class="q">`glyph --explain E0228`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.240 names the line break when the parser can see that the angle brackets hold a type:
+          a primitive type name other than <code>void</code>, a type application such as
+          <code>Array&lt;int&gt;</code>, or a function type. This is the newest published
+          version, 0.1.242:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0002]</span> <span class="e">Error:</span> parse: this <span class="q">`(`</span> begins a new line, so it does not call <span class="q">`id&lt;int&gt;`</span> (D104)
+    <span class="bx">╭─</span>[ generic:11:3 ]
+    <span class="bx">│</span>
+ 11 <span class="bx">│</span>   (3)
+    <span class="bx">│</span>   <span class="bx">┬</span>
+    <span class="bx">│</span>   <span class="bx">╰──</span> this <span class="q">`(`</span> begins a new line, so it does not call <span class="q">`id&lt;int&gt;`</span> (D104)
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Help:</span> Put the <span class="q">`(`</span> on the line of the <span class="q">`&gt;`</span>: <span class="q">`id&lt;int&gt;(3)`</span>.
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0002</span> (or run <span class="q">`glyph --explain E0002`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A type you declare yourself is a plain name, and the parser cannot tell it from a value.
+          Telling them apart needs name resolution, which runs after parsing. So
+          <code>id&lt;Box&gt;</code> with <code>(b)</code> on the next line still fails with E0228
+          and no word about the line break:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">boxed.glyph</span>
+<pre data-check="expect-error E0228"><span class="k">module</span> boxed
+
+<span class="k">import</span> std/io
+
+<span class="k">type</span> <span class="t">Box</span> = { v: <span class="t">int</span>, }
+
+<span class="k">fn</span> id&lt;<span class="t">T</span>&gt;(x: <span class="t">T</span>) <span class="op">-&gt;</span> <span class="t">T</span> {
+  <span class="k">return</span> x
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">let</span> b: <span class="t">Box</span> = { v: <span class="n">3</span>, }
+  <span class="k">let</span> v = id&lt;<span class="t">Box</span>&gt;
+  (b)
+  io.println(<span class="s">"</span><span class="ip">${</span>v.v<span class="ip">}</span><span class="s">"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0228]</span> <span class="e">Error:</span> typecheck: <span class="q">`Box`</span> is a type, not a value; a value is the record literal <span class="q">`{ v: ... }`</span>, with the type on the annotation
+    <span class="bx">╭─</span>[ boxed:13:14 ]
+    <span class="bx">│</span>
+ 13 <span class="bx">│</span>   let v = id&lt;Box&gt;
+    <span class="bx">│</span>              <span class="bx">─┬─</span>
+    <span class="bx">│</span>               <span class="bx">╰───</span> <span class="q">`Box`</span> is a type, not a value; a value is the record literal <span class="q">`{ v: ... }`</span>, with the type on the annotation
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Help:</span> Write the value in its own form and move the type's name to the annotation on the <span class="q">`let`</span>, the parameter, or the return type.
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Note:</span> Glyph has no <span class="q">`TypeName { ... }`</span> construction form. A type name appears in an annotation; the only place it stands in an expression is as the receiver of its own descriptor, <span class="q">`T.parse`</span> and <span class="q">`T.is`</span>.
+    <span class="bx">│</span>       docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0228</span> (or run <span class="q">`glyph --explain E0228`</span>)
+<span class="bx">────╯</span>
+
+<span class="e">[E0210]</span> <span class="e">Error:</span> typecheck: type <span class="q">`bool`</span> has no field <span class="q">`v`</span>
+    <span class="bx">╭─</span>[ boxed:15:17 ]
+    <span class="bx">│</span>
+ 15 <span class="bx">│</span>   io.println("${v.v}")
+    <span class="bx">│</span>                 <span class="bx">─┬─</span>
+    <span class="bx">│</span>                  <span class="bx">╰───</span> type <span class="q">`bool`</span> has no field <span class="q">`v`</span>
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Help:</span> Check the member name for a typo. <span class="q">`bool`</span> is a JavaScript boolean, so its members are the ones TypeScript's library declares for it and no others.
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210</span> (or run <span class="q">`glyph --explain E0210`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          It fails, so the program cannot change meaning. Only the message is wrong.
+        </p>
+        <p>
+          The guard covers lines that start with a bracket. A statement that is a bare name and
+          nothing else still passes, so a call missing its <code>()</code> builds and does nothing:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">bare.glyph</span>
+<pre><span class="k">module</span> bare
+
+<span class="k">import</span> std/io
+
+<span class="k">fn</span> save() <span class="op">-&gt;</span> <span class="k">void</span> {
+  io.println(<span class="s">"saved"</span>)
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  save
+  io.println(<span class="s">"end"</span>)
+}</pre>
+      </div>
+      <div class="two-up stack">
+      <div class="code">
+        <span class="cap">0.1.242, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph run (exit 0)</span>
+<pre>end</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Refusing every statement whose value nothing uses would catch this one too. It is a
+          wider rule with its own cost to measure, and it is scheduled in the release roadmap.
+        </p>
+        <p>
+          The last open item is a function written in place and called at the start of a line.
+          Glyph's checker accepts it, and the TypeScript it compiles to does not parse, because the
+          function is not wrapped in parentheses in the output:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">lambda.glyph</span>
+<pre data-check="expect-error TS1005"><span class="k">module</span> lambda
+
+<span class="k">import</span> std/io
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  io.println(<span class="s">"start"</span>)
+  (<span class="k">fn</span>() <span class="op">-&gt;</span> <span class="k">void</span> { io.println(<span class="s">"inside"</span>) })()
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph check (exit 1; exit 0 with --no-tsc)</span>
+<pre>[<span class="e">TS1005</span>] <span class="e">Error:</span> tsc: ';' expected.
+   <span class="bx">╭─</span>[ lambda:7:4 ]
+   <span class="bx">│</span>
+ 7 <span class="bx">│</span>   (fn() -&gt; void { io.println("inside") })()
+   <span class="bx">│</span>    <span class="bx">────────────────────┬───────────────────</span>
+   <span class="bx">│</span>                        <span class="bx">╰─────────────────────</span> ';' expected.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">───╯</span>
+[<span class="e">TS1109</span>] <span class="e">Error:</span> tsc: Expression expected.
+   <span class="bx">╭─</span>[ lambda:7:4 ]
+   <span class="bx">│</span>
+ 7 <span class="bx">│</span>   (fn() -&gt; void { io.println("inside") })()
+   <span class="bx">│</span>    <span class="bx">────────────────────┬───────────────────</span>
+   <span class="bx">│</span>                        <span class="bx">╰─────────────────────</span> Expression expected.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">───╯</span></pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Under 0.1.238 this line joined the <code>io.println("start")</code> above it, and
+          <code>tsc</code> refused the result with TS2349, "This expression is not callable".
+          D104 made it a statement of its own. Wrapping the function in parentheses in the output
+          is the remaining fix.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rule is D104 in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          and E0269 is in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md">error
+          reference</a>. The release notes for
+          <a href="/releases/0.1.239/">0.1.239</a> and
+          <a href="/releases/0.1.240/">0.1.240</a> say what each release changed. Every Glyph
+          output above came from the published package, <code>@glyphlang/glyph</code> at the
+          version in its caption, installed from npm and run with <code>tsc</code> 6.0.3 and
+          Node 22. The TypeScript example ran on the same <code>tsc</code> and Node.
+        </p>
+      </div>
+      <section class="next-steps">
+        <h2 class="block-label" id="where-to-go-next">Where to go next<a class="h-anchor" href="#where-to-go-next" aria-label="Link to this section">#</a></h2>
+        <a class="ns-primary" href="/start/">
+          <span class="ns-body"><span class="ns-eyebrow">Recommended</span><span class="ns-title">Install Glyph and run a program</span><span class="ns-desc">Install, scaffold, run, break it on purpose, read the error. About ten minutes.</span><span class="ns-cta">Start here <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+        </a>
+        <div class="ns-grid">
+          <a class="ns-card span-3" href="/diary/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">More from the diary</span><span class="ns-card-desc">One post per design decision, newest first.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-3" href="/releases/0.1.239/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="ns-card-title">The 0.1.239 release notes</span><span class="ns-card-desc">The rule, the four kinds of program it changes and the breaking-change measurement.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </section>
+    </article>
+    </main>
+    <footer class="site-footer">
+      <div class="foot-inner">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+            <p>A typed language that transpiles to TypeScript, built so agents can change code without breaking it.</p>
+          </div>
+          <div class="foot-col">
+            <h2>Start</h2>
+            <a href="/start/">Your first program</a>
+            <a href="/from-typescript/">Coming from TypeScript</a>
+            <a href="/teams/">For teams</a>
+            <a href="/playground/">Playground</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md">The five-minute tour</a>
+          </div>
+          <div class="foot-col">
+            <h2>Learn</h2>
+            <a href="/answers/">Answers</a>
+            <a href="/answers/verifiability/">Read the answers in order</a>
+            <a href="/answers/tooling/">Editor &amp; agent tooling</a>
+            <a href="/agents/">For agents</a>
+            <a href="/mcp/">MCP server</a>
+            <a href="/llms-pages.txt">Pages as Markdown</a>
+            <a href="/design/">Design</a>
+            <a href="/pillars/verifiability/">The four pillars</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Language spec</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifesto</a>
+          </div>
+          <div class="foot-col">
+            <h2>Evidence</h2>
+            <a href="/catches/">Catches</a>
+            <a href="/evidence/">How claims are checked</a>
+            <a href="/hardening/">Hardening</a>
+            <a href="/benchmarks/">Benchmarks</a>
+            <a href="/versions/">Versions</a>
+          </div>
+          <div class="foot-col">
+            <h2>Source</h2>
+            <a href="https://github.com/chadetov/glyph">GitHub</a>
+            <a href="https://github.com/chadetov/glyph/issues">Issues</a>
+            <a href="/contribute/">Contribute</a>
+            <a href="/maintainers/">Who maintains it</a>
+            <a href="https://github.com/chadetov/glyph/releases">Releases on GitHub</a>
+            <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/site/pages/diary/line-start-paren-and-bracket/index.html">Edit this page</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Glyph: TypeScript your agents can't quietly break.</span>
+          <span>&copy; 2026 Glyph &middot; MIT or Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var names = { auto: "Auto", light: "Light", dark: "Dark" };
+        var labels = { auto: "Colour theme: auto (follows your system). Switch to light.", light: "Colour theme: light. Switch to dark.", dark: "Colour theme: dark. Switch to auto." };
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-theme-toggle]");
+        if (!btn) return;
+        function current() {
+          var t = root.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function show(mode) {
+          btn.querySelector(".theme-label").textContent = names[mode];
+          btn.setAttribute("data-mode", mode);
+          btn.setAttribute("aria-label", labels[mode]);
+        }
+        btn.addEventListener("click", function () {
+          var mode = order[(order.indexOf(current()) + 1) % order.length];
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          try {
+            if (mode === "auto") localStorage.removeItem("glyph-theme");
+            else localStorage.setItem("glyph-theme", mode);
+          } catch (e) {}
+          show(mode);
+        });
+        show(current());
+      })();
+    </script>
+    <script>
+      // Translated nav labels vary in length and the bar does not grow, so
+      // when its contents overflow it first shortens the language button to
+      // its short label, then tightens the spacing.
+      (function () {
+        var root = document.documentElement;
+        var panel = document.querySelector(".nav-panel");
+        if (!panel) return;
+        var phone = window.matchMedia("(max-width: 860px)");
+        function over() {
+          return panel.scrollWidth > panel.clientWidth + 1;
+        }
+        function fit() {
+          root.classList.remove("nav-fit-1", "nav-fit-2");
+          if (phone.matches) return;
+          if (over()) root.classList.add("nav-fit-1");
+          if (over()) root.classList.add("nav-fit-2");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+      // The language menu closes on a click or tap outside it, and on Escape,
+      // which returns focus to its button.
+      (function () {
+        var menu = document.querySelector("details.lang-menu");
+        if (!menu) return;
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            var s = menu.querySelector("summary");
+            if (s) s.focus();
+          }
+        });
+      })();
+      // A language picked from the menu or a "Read in English" link is the
+      // reader's choice from then on; the first-visit redirect never overrides it.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[data-lang]");
+        if (!a) return;
+        try {
+          localStorage.setItem("glyph-lang", a.getAttribute("data-lang"));
+          sessionStorage.removeItem("glyph-lang-auto");
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>

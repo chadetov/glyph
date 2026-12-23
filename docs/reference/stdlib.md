@@ -80,7 +80,13 @@ type Option<T>
 Some(value: T) -> Option<T>                     // a present value
 None                                            // the absent value (a constant)
 option.from_optional(r.f)                       // a read that may be absent, as an Option (D102)
+option.map(o: Option<T>, f: fn(T) -> U) -> Option<U>   // Some(f(value)), or None
+option.unwrap_or(o: Option<T>, d: T) -> T       // the Some value, or d
 ```
+
+`Option` has no methods, so these two are module functions: `o.map(f)` is
+E0210. `map`'s callback is synchronous, so an `async fn` there is E0211, and
+`unwrap_or`'s default has the option's own type.
 
 `option.from_optional` takes a field declared `f?:` read with a plain dot, or a
 `?.` chain, and nothing else. `undefined` becomes `None` and any other value
@@ -134,6 +140,7 @@ array.concat<T>(a, b) -> Array<T>
 array.reverse<T>(xs) -> Array<T>
 array.slice<T>(xs, start: number, end?: number) -> Array<T>
 array.any<T>(xs, predicate: fn(T) -> bool) -> bool
+array.all<T>(xs, predicate: fn(T) -> bool) -> bool   // true on []; stops at the first false
 array.contains<T>(xs, value: T) -> bool
 array.sort<T>(xs, compare: fn(T, T) -> number) -> Array<T>
 array.fold<T, A>(xs, init: A, f: fn(A, T) -> A) -> A

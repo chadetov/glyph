@@ -522,7 +522,7 @@ what `?` unwraps, bind it first (`let r = f()?`, then `r.name`). `glyph fmt`
 writes `f()?(x)`, `f()?[0]` and `f()? ?` without parentheses (two `?` a space
 apart, because `??` is the nullish operator). A statement that would start with
 `(f()?).run()` comes out as `f()?` with `.run()` indented on the next line,
-because a line starting with `(` continues the line above.
+because a line starting with `(` starts a new expression (D104).
 
 `??` on an `Option` or a `Result` is E0236 as well. Neither is ever null or
 undefined, so `u ?? 0` on an `Option<number>` is the `Option` itself and prints
@@ -812,7 +812,13 @@ result.map_err(f)           // method: transform the Err value
 ```
 type Option<T>              // constructors: Some(value), None
 option.from_optional(r.f)   // a read that may be absent, as an Option (D102)
+option.map(o, f)            // Some(f(value)), or None
+option.unwrap_or(o, d)      // the Some value, or d
 ```
+
+`Option` has no methods: `o.map(f)` is E0210, and its help names
+`option.map(o, f)`. `option.unwrap_or` takes a default of the option's own
+type, so `option.unwrap_or(o, "x")` on an `Option<int>` is E0211.
 
 `option.from_optional` takes a field declared `f?:` read with a plain dot, or a
 `?.` chain, and nothing else: `undefined` becomes `None` and any other value
@@ -872,6 +878,7 @@ array.concat<T>(a, b) -> Array<T>
 array.reverse<T>(xs) -> Array<T>
 array.slice<T>(xs, start, end?) -> Array<T>
 array.any<T>(xs, predicate) -> bool
+array.all<T>(xs, predicate) -> bool       // true on []; stops at the first false
 array.contains<T>(xs, value) -> bool
 array.sort<T>(xs, compare) -> Array<T>
 array.fold<T, A>(xs, init, f) -> A          // f is (acc, x); no index
@@ -2365,6 +2372,13 @@ constructor (e.g. `Ok`) must import it (`import std/result { Ok }`).
   2`, `let s = "a" "b"` (join with `+`), `return x as User` (there is no cast;
   use `User.parse(x)`). A one-line body such as `fn f() -> int { return 1 }` or
   `for x in xs { f(x) }` holds one statement and is fine.
+- **A line that begins with `(` or `[` starts a new expression (D104).** A
+  call's `(` and an index's `[` go on the line of what they apply to, and so
+  does a generic call's `(` after its `>`. TypeScript continues the line above;
+  Glyph does not. A block can end in `(d + 1) * 2` or `[d, 1]`. Such a line
+  whose value nothing uses, and that is not a call or an `await`, is E0269:
+  `let v = xs` then `[0]` (write `let v = xs[0]`), or `[1, 2]` alone. A call
+  such as `(fn() { ... })()` on its own line runs for its effect.
 - **One top-level item per line.** A `fn`, `type`, `const`, `component`,
   `interface`, `import` or annotation that begins on the line where the item
   before it ended, or on the `module` header's line, is E0013 too: `type A =
@@ -2555,6 +2569,7 @@ written. The full catalogue:
 | E0266 | A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement | End the body with the value it returns, or `return` one after the loop or the last statement. For `-> never`, end it in a `-> never` call or a `loop` with no `break` |
 | E0267 | The argument of `option.from_optional` is not a read that may be absent (G393, D102): a value that is always present, or a field declared `f?:` whose type is an `Option` or a `Result`. The call takes a plain-dot read of an optional field, or a `?.` chain, and nothing else, because no Glyph type spells a value JavaScript may hold as `undefined`. `tsc` accepts these calls | For a value that is always present, write `Some(x)`. For an optional `Option` field, write `b.o ?? None`, which is the container itself |
 | E0268 | A `??` whose left side is never null or undefined, so its default never applies (D103, G432): a primitive, a record, an array, a required field, an index read (D77) or a map read whose key is in its literal set (G372). `Option` and `Result` stay E0236. `unknown`, a type parameter, an untyped value, `Component` and `ReactNode` are not judged. `tsc` accepts the dead default | Remove ` ?? d`: the value is the left side either way. `glyph fix` removes it |
+| E0269 | A statement that begins a line with `(` or `[`, is not the last statement of its block, and is neither a call nor an `await` (D104, G806). Such a line starts a new expression, so its value is discarded. Before D104 it continued the line above: `let v = xs` then `[0]` was `xs[0]`. `tsc` reads the same text as one expression | To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |

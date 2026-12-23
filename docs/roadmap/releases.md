@@ -143,6 +143,8 @@ D84, D100).
 
 Published 2026-12-23: "Why `r?.as_of ?? fallback == "x"` printed a date" (0.1.236, 0.1.237; G393, G432, D102, D103, E0268).
 
+Published 2026-12-23: "Why a line that starts with `(` or `[` starts a new expression" (0.1.239, 0.1.240; G806, G813, G807, G343, D104, E0269).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

@@ -56,7 +56,16 @@ rustup target add x86_64-pc-windows-msvc
 rustc --version --verbose
 
 export RUSTFLAGS="--remap-path-prefix=${CARGO_HOME}/registry/src=/cargo/registry/src"
+# Compile on the container's own disk. The checkout is a bind mount from the
+# host, and with other release builds running beside this one a crate rustc
+# has just written was sometimes not yet visible to the next rustc through
+# it (E0463 "can't find crate", on the first attempt of 0.1.237 and
+# 0.1.239). Only the finished binary is copied back into the checkout.
+export CARGO_TARGET_DIR=/tmp/glyph-target
 cargo xwin build --release --locked -p glyph-cli --target x86_64-pc-windows-msvc
+out=/glyph/glyph-compiler/target/x86_64-pc-windows-msvc/release
+mkdir -p "$out"
+cp "$CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/glyph.exe" "$out/glyph.exe"
 
 # The SDK and CRT versions xwin unpacked, read back from the payload names
 # it records in its cache, e.g. `Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix`

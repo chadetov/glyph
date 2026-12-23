@@ -170,6 +170,9 @@ struct ExampleCase {
     /// The right side. A non-equality `@example` asserts its expression is
     /// `true`, and carries `true` here.
     rhs: String,
+    /// The expression awaits (D51), so its wrapper is an `async fn` (G803).
+    /// An `await` inside a lambda belongs to the lambda and does not count.
+    awaits: bool,
 }
 
 /// One ` ```glyph @run ``` ` block, with the declaration whose `@doc` holds it.
@@ -179,6 +182,9 @@ struct DocRun {
     nth: usize,
     /// The block's Glyph code.
     code: String,
+    /// The block awaits outside any lambda, so its wrapper is an `async fn`
+    /// (G803).
+    awaits: bool,
 }
 
 /// An `@example` whose argument did not parse, with the declaration it sits
@@ -325,15 +331,19 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
         let mut text = read(&path)?;
         // These synthesized functions are imported by the external harness, so
         // they must be `pub` to export (0.1.16 module-private default).
+        // A test that awaits gets an `async` wrapper (G803); every other
+        // wrapper is written exactly as before.
         for (i, case) in fe.cases.iter().enumerate() {
+            let prefix = if case.awaits { "async " } else { "" };
             text.push_str(&format!(
-                "\npub fn __glyph_example_{i}() {{\n  return {{ lhs: {}, rhs: {} }}\n}}\n",
+                "\npub {prefix}fn __glyph_example_{i}() {{\n  return {{ lhs: {}, rhs: {} }}\n}}\n",
                 case.lhs, case.rhs
             ));
         }
         for (i, run) in fe.runs.iter().enumerate() {
+            let prefix = if run.awaits { "async " } else { "" };
             text.push_str(&format!(
-                "\npub fn __glyph_run_{i}() -> void {{\n{}\n}}\n",
+                "\npub {prefix}fn __glyph_run_{i}() -> void {{\n{}\n}}\n",
                 run.code
             ));
         }
@@ -523,7 +533,9 @@ fn collect_tests(
                     // whether or not the argument parses, so one that does not
                     // does not shift the numbering of the rest.
                     examples_here += 1;
-                    let (lhs, rhs) = match glyph_parser::parse_expression(&ann.raw_args) {
+                    let parsed = glyph_parser::parse_expression(&ann.raw_args);
+                    let awaits = parsed.as_ref().is_ok_and(expr_awaits);
+                    let (lhs, rhs) = match parsed {
                         Ok(Expr::Binary {
                             op: glyph_ast::BinOp::Eq,
                             left,
@@ -545,6 +557,7 @@ fn collect_tests(
                         nth: examples_here,
                         lhs,
                         rhs,
+                        awaits,
                     });
                 }
                 "doc" => {
@@ -553,10 +566,12 @@ fn collect_tests(
                     // `glyph_impact` indexes (G506).
                     for fence in glyph_ast::run_fences(glyph_ast::doc_body(&ann.raw_args)) {
                         runs_here += 1;
+                        let awaits = run_awaits(&fence.code);
                         runs.push(DocRun {
                             decl: name.to_string(),
                             nth: runs_here,
                             code: fence.code,
+                            awaits,
                         });
                     }
                 }
@@ -581,6 +596,43 @@ fn decl_target(d: &Decl) -> Option<(&str, &[glyph_ast::Annotation])> {
     }
 }
 
+/// Whether `e` awaits outside any lambda (G803). A lambda is its own scope:
+/// an `await` in its body makes the lambda async, not the example around it,
+/// and E0222 there stays correct. A `match` arm written as a block is the
+/// example's own scope and counts.
+fn expr_awaits(e: &Expr) -> bool {
+    if matches!(e, Expr::Await { .. }) {
+        return true;
+    }
+    if matches!(e, Expr::Lambda { .. }) {
+        return false;
+    }
+    let mut found = false;
+    glyph_ast::visit::child_exprs(e, &mut |c| found = found || expr_awaits(c));
+    glyph_ast::visit::child_blocks(e, &mut |b| found = found || block_awaits(b));
+    found
+}
+
+fn block_awaits(b: &glyph_ast::Block) -> bool {
+    b.stmts.iter().any(|s| {
+        let mut found = false;
+        glyph_ast::visit::stmt_exprs(s, &mut |e| found = found || expr_awaits(e));
+        glyph_ast::visit::stmt_blocks(s, &mut |b| found = found || block_awaits(b));
+        found
+    })
+}
+
+/// Whether a `@doc` `@run` block awaits outside any lambda (G803). The block
+/// is read as the body it becomes; one that does not parse is left sync, and
+/// the build of the copy reports it as before.
+fn run_awaits(code: &str) -> bool {
+    let probe = format!("module __glyph_run_probe\n\nfn __glyph_run() -> void {{\n{code}\n}}\n");
+    let Ok(module) = glyph_parser::parse(&probe) else {
+        return false;
+    };
+    module.items.iter().any(|d| matches!(d, Decl::Fn(f) if block_awaits(&f.body)))
+}
+
 /// The TypeScript harness: import each module's example functions, deep-compare
 /// the two sides, and exit non-zero on any mismatch.
 fn generate_harness(per_file: &[FileExamples]) -> (String, Vec<TestId>) {
@@ -595,7 +647,11 @@ fn generate_harness(per_file: &[FileExamples]) -> (String, Vec<TestId>) {
         out.push_str(&format!("import * as m{k} from \"./{}.ts\";\n", fe.module_path));
     }
     out.push_str(DEEP_EQUAL);
-    out.push_str("let failed = 0;\nlet total = 0;\n");
+    // One async IIFE around the tests, so an async example's wrapper can be
+    // awaited (G803). Awaiting a value that is not a promise gives the value,
+    // so a sync wrapper behaves as before, and the tests still run one after
+    // another in declaration order.
+    out.push_str("(async () => {\nlet failed = 0;\nlet total = 0;\n");
     for (k, fe) in with_tests.iter().enumerate() {
         for (i, case) in fe.cases.iter().enumerate() {
             let t = ids.len();
@@ -611,7 +667,7 @@ fn generate_harness(per_file: &[FileExamples]) -> (String, Vec<TestId>) {
                 one_line(&case.rhs)
             ));
             out.push_str(&format!(
-                "total++;\ntry {{\n  const __e = m{k}.__glyph_example_{i}();\n  \
+                "total++;\ntry {{\n  const __e = await m{k}.__glyph_example_{i}();\n  \
                  if (!deepEqual(__e.lhs, __e.rhs)) {{ console.log(\"FAIL {t}\\t\" + {detail}); failed++; }}\n\
                  }} catch (err) {{ console.log(\"FAIL {t}\\tthrew \" + String(err)); failed++; }}\n"
             ));
@@ -625,13 +681,13 @@ fn generate_harness(per_file: &[FileExamples]) -> (String, Vec<TestId>) {
                 nth: run.nth,
             });
             out.push_str(&format!(
-                "total++;\ntry {{\n  m{k}.__glyph_run_{i}();\n\
+                "total++;\ntry {{\n  await m{k}.__glyph_run_{i}();\n\
                  }} catch (err) {{ console.log(\"FAIL {t}\\t\" + String(err)); failed++; }}\n"
             ));
         }
     }
     out.push_str(
-        "console.log(\"__GLYPH_EXAMPLES__ \" + total + \" \" + failed);\nprocess.exit(failed ? 1 : 0);\n",
+        "console.log(\"__GLYPH_EXAMPLES__ \" + total + \" \" + failed);\nprocess.exit(failed ? 1 : 0);\n})();\n",
     );
     (out, ids)
 }
@@ -939,5 +995,44 @@ fn triple(n: number) -> number { return n * 3 }
         assert!(harness_incomplete("__GLYPH_EXAMPLES__ 2 1\n", "", exited(1), 2, 0).is_some());
         // No failures, but the process says otherwise.
         assert!(harness_incomplete("__GLYPH_EXAMPLES__ 2 0\n", "", exited(3), 2, 0).is_some());
+    }
+
+    /// G803: only a test that awaits outside a lambda gets an async wrapper,
+    /// so every other wrapper is written as before.
+    #[test]
+    fn only_a_test_that_awaits_is_async() {
+        let src = "\
+@example double(2) == 4
+@example (await later(2)) == 4
+@example apply(fn(n: number) -> number { return await later(n) }) == 4
+@example match (await later(1)) { 2 => true, else => false, }
+@doc \"\"\"
+```glyph @run
+assert(double(1) == 2)
+```
+
+```glyph @run
+let v = await later(1)
+assert(v == 2)
+```
+\"\"\"
+fn double(n: number) -> number { return n * 2 }
+";
+        let fe = file_examples("main", src);
+        let awaits: Vec<bool> = fe.cases.iter().map(|c| c.awaits).collect();
+        assert_eq!(awaits, [false, true, false, true]);
+        let runs: Vec<bool> = fe.runs.iter().map(|r| r.awaits).collect();
+        assert_eq!(runs, [false, true]);
+    }
+
+    /// The harness awaits each wrapper inside one async function, so the
+    /// tests run in order and the tally line is printed last.
+    #[test]
+    fn the_harness_awaits_each_test_in_order() {
+        let (harness, _) = generate_harness(&[file_examples("main", ONE_EACH)]);
+        assert!(harness.contains("(async () => {\nlet failed = 0;"), "{harness}");
+        assert!(harness.contains("const __e = await m0.__glyph_example_0();"), "{harness}");
+        assert!(harness.contains("const __e = await m0.__glyph_example_1();"), "{harness}");
+        assert!(harness.ends_with("process.exit(failed ? 1 : 0);\n})();\n"), "{harness}");
     }
 }

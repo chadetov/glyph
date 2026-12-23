@@ -200,12 +200,9 @@ fn a_receiver_through_an_alias_or_a_second_name() {
          fn len(a: Acc) -> int {\n  return a.n\n}\n\n\
          pub fn c(r: Made) -> int {\n  let x = r.map(len)\n  return 1\n}\n",
     );
-    // `T` and `E` are read through the second name and the alias. The
-    // differential fixture below leaves these receivers out: a generic helper
-    // of the same signature binds nothing from an argument whose type is an
-    // alias of `Result` (`zz_map(r, len)` is `Result<int, ?>` on 0.1.240
-    // for `r: Made` and for `r: Res<Acc>`), so there the helper is the one
-    // that is wrong.
+    // `T` and `E` are read through the second name and the alias. A generic
+    // helper of the same signature binds through either too since G817, so
+    // the differential below compares these receivers directly.
     assert_eq!(ty_at(&src, "r.map(len)"), "Result<int, E1>");
     let d = diags(&src);
     // `?` propagates a `string` into `Result<_, int>`, and `n` is an `Acc`.
@@ -415,29 +412,13 @@ fn type_of_range(tm: &TypeMap, start: usize, end: usize) -> String {
 }
 
 /// The member call's type and the helper call's type at every site of
-/// `src`, as `(site text, member, helper)`. Each `(written, expanded)` pair
-/// is replaced in the rewritten module only: a parameter typed by an alias of `Result` is
-/// written with the alias expanded on the helper's side. The expansion
-/// stands in for G817: the generic binder the helper goes through binds
-/// nothing from an argument typed by such an alias, which is the helper's
-/// defect, not the member's.
-fn differential_expanding(src: &str, expand: &[(&str, &str)]) -> Vec<(String, String, String)> {
+/// `src`, as `(site text, member, helper)`.
+fn differential(src: &str) -> Vec<(String, String, String)> {
     let (tm, _) = check(src);
     let found = sites(src, &tm);
     let mut out = String::new();
     let mut at = Vec::new();
     render(src, &found, 0, src.len(), false, &mut out, &mut at);
-    for (written, expanded) in expand {
-        let p = out.find(written).unwrap_or_else(|| panic!("`{written}` in the rewritten module"));
-        out.replace_range(p..p + written.len(), expanded);
-        let delta = expanded.len() as isize - written.len() as isize;
-        for (_, b, e) in at.iter_mut() {
-            if *b > p {
-                *b = (*b as isize + delta) as usize;
-                *e = (*e as isize + delta) as usize;
-            }
-        }
-    }
     out.push_str(HELPERS);
     let (tm2, _) = check(&out);
     let mut rows: Vec<(String, String, String)> = at
@@ -457,11 +438,7 @@ fn differential_expanding(src: &str, expand: &[(&str, &str)]) -> Vec<(String, St
 }
 
 fn assert_agrees(name: &str, src: &str, count: usize) {
-    assert_agrees_expanding(name, src, count, &[]);
-}
-
-fn assert_agrees_expanding(name: &str, src: &str, count: usize, expand: &[(&str, &str)]) {
-    let rows = differential_expanding(src, expand);
+    let rows = differential(src);
     assert_eq!(rows.len(), count, "{name}: every site is found: {rows:?}");
     for (site, member, helper) in &rows {
         assert_ne!(member, "<no entry>", "{name}: `{site}` has no type");
@@ -591,11 +568,12 @@ pub fn mapped(n: int) -> Result<string, E2> {
     assert_agrees("shapes", src, 19);
 }
 
-/// The alias rows (record 291a §2). Receivers typed by a second name and by
-/// a generic alias of `Result`, against a helper whose argument is written
-/// with the alias expanded, which stands in for G817.
+/// The alias rows. Receivers typed by a second name and by a generic alias of
+/// `Result`, against the same helper as every other row. Before G817 the
+/// helper's argument had to be written with the alias expanded, because the
+/// generic binder bound nothing from an alias of `Result`.
 #[test]
-fn alias_receivers_type_as_the_expanded_helper_does() {
+fn alias_receivers_type_as_the_helper_does() {
     let src = r#"module main
 
 pub type Note = { id: string, body: string }
@@ -631,8 +609,7 @@ pub fn aliased(r: Res<Note>, s: Made) -> int {
   return 1
 }
 "#;
-    let expand = [("r: Res<Note>, s: Made", "r: Result<Note, string>, s: Result<Acc, E1>")];
-    assert_agrees_expanding("aliases", src, 5, &expand);
+    assert_agrees("aliases", src, 5);
     assert_eq!(ty_at(src, "s.map(checked)"), "Result<Result<int, E2>, E1>");
     assert_eq!(ty_at(src, "r.map_err(fn(e: string) -> int { return 1 })"), "Result<Note, int>");
 }

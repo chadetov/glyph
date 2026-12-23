@@ -9745,6 +9745,168 @@ impl Assigner<'_> {
         }
     }
 
+    /// The declaration `base` names when its body is a function type (G773):
+    /// its identity, its lowered body (unsubstituted) and its parameters.
+    /// `None` for every other declaration and for anything that is not a
+    /// declared name. `base` must be at the end of its chain of second names.
+    fn fn_alias_decl(&self, base: &Ty) -> Option<(DeclKey, ParamOwner, Ty, Vec<Ident>)> {
+        match base {
+            Ty::Imported { module, name } => {
+                let (module, name, decl) =
+                    imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref())?;
+                if decl.refined || !matches!(decl.body, Ty::Fn { .. }) {
+                    return None;
+                }
+                let owner = ParamOwner::imported_type(&module, &name);
+                Some((DeclKey::Imported(module, name), owner, decl.body, decl.generics))
+            }
+            Ty::Named { symbol, .. } => {
+                let td = self.direct_type_decl(base)?;
+                if td.refinement.is_some() || !matches!(&td.body, TypeExpr::Fn { .. }) {
+                    return None;
+                }
+                let body = self.lowerer.lower(&td.body);
+                if !matches!(body, Ty::Fn { .. }) {
+                    return None;
+                }
+                let generics: Vec<Ident> = td.generics.iter().map(|g| g.name.clone()).collect();
+                Some((DeclKey::Local(symbol.0), self.type_decl_owner(td), body, generics))
+            }
+            _ => None,
+        }
+    }
+
+    /// The declaration `base` names when the checker reads it as its body:
+    /// a transparent one (G315) or a function-type alias (G773).
+    fn structural_decl(&self, base: &Ty) -> Option<(DeclKey, ParamOwner, Ty, Vec<Ident>)> {
+        self.transparent_decl(base).or_else(|| self.fn_alias_decl(base))
+    }
+
+    /// Whether the function-type alias `key`, whose body is `body`, refers to
+    /// itself through any chain of second names, transparent declarations and
+    /// function-type aliases (`type F = fn(F) -> number`). Such an alias is
+    /// not expanded and keeps its name, as a recursive transparent
+    /// declaration does (record 176). The walk keeps a visited set over the
+    /// declarations it reaches, so it ends whatever the program declares.
+    fn is_recursive_fn_alias(&self, key: &DeclKey, body: &Ty) -> bool {
+        let mut visited: HashSet<DeclKey> = HashSet::new();
+        visited.insert(key.clone());
+        self.reaches_structural(key, body, &mut visited)
+    }
+
+    /// Whether a name inside `ty`, followed into every declaration
+    /// `structural_decl` reads as its body, reaches `target`.
+    fn reaches_structural(&self, target: &DeclKey, ty: &Ty, visited: &mut HashSet<DeclKey>) -> bool {
+        match ty {
+            Ty::Named { .. } | Ty::Imported { .. } => {
+                let end = match ty {
+                    Ty::Named { .. } => self.resolve_alias_chain(ty),
+                    _ => ty.clone(),
+                };
+                let Some((key, _, body, _)) = self.structural_decl(&end) else {
+                    return false;
+                };
+                if &key == target {
+                    return true;
+                }
+                if !visited.insert(key) {
+                    return false;
+                }
+                self.reaches_structural(target, &body, visited)
+            }
+            Ty::App { base, args } => {
+                self.reaches_structural(target, base, visited)
+                    || args.iter().any(|a| self.reaches_structural(target, a, visited))
+            }
+            Ty::Fn { params, return_ty, .. } => {
+                params.iter().any(|p| self.reaches_structural(target, &p.ty, visited))
+                    || self.reaches_structural(target, return_ty, visited)
+            }
+            Ty::Record { fields } => fields.iter().any(|f| self.reaches_structural(target, &f.ty, visited)),
+            Ty::Union { variants } => variants
+                .iter()
+                .filter_map(|v| v.payload.as_ref())
+                .any(|p| self.reaches_structural(target, p, visited)),
+            Ty::Pending(inner) => self.reaches_structural(target, inner, visited),
+            _ => false,
+        }
+    }
+
+    /// `ty` with its top read through a function-type alias (G773, G819):
+    /// local, imported, generic with the application's arguments
+    /// substituted, and reached through any chain of second names. A
+    /// recursive alias, and every type that is not a function-type alias,
+    /// comes back exactly as written.
+    fn expand_fn_alias(&self, ty: &Ty) -> Ty {
+        let (base, args) = split_type_app(ty);
+        let end = match base {
+            Ty::Named { .. } => self.resolve_alias_chain(base),
+            other => other.clone(),
+        };
+        let Some((key, owner, body, generics)) = self.fn_alias_decl(&end) else {
+            return ty.clone();
+        };
+        if self.is_recursive_fn_alias(&key, &body) {
+            return ty.clone();
+        }
+        alias_body_applied(&body, &owner, &generics, args).unwrap_or_else(|| ty.clone())
+    }
+
+    /// `ty` read the way the relation reads its top before any rule: through
+    /// second names, transparent declarations (G315) and function-type
+    /// aliases (G773). An alias and its body get one answer from every rule
+    /// below that, because the rules never see the alias.
+    fn fn_shape(&self, ty: &Ty) -> Ty {
+        self.expand_fn_alias(&self.expand_transparent(ty))
+    }
+
+    /// The function type a function value is compared against where `ty` is
+    /// declared (G773): `ty` read through `fn_shape`, and the `T` of a
+    /// `Nullable<T>` when that `T` reads as a function type, since a
+    /// function value fills the `T` half. `None` when `ty` is no function
+    /// slot.
+    fn read_fn_slot(&self, ty: &Ty) -> Option<Ty> {
+        let shape = self.fn_shape(ty);
+        if matches!(shape, Ty::Fn { .. }) {
+            return Some(shape);
+        }
+        self.fn_under_nullable(&shape)
+    }
+
+    /// The `T` of `ty` when `ty` is a `Nullable<T>` and `T` reads as a
+    /// function type through `fn_shape` (G773).
+    fn fn_under_nullable(&self, ty: &Ty) -> Option<Ty> {
+        let Some(("Nullable", args)) = self.prelude_container(ty) else {
+            return None;
+        };
+        let inner = self.fn_shape(args.first()?);
+        matches!(inner, Ty::Fn { .. }).then_some(inner)
+    }
+
+    /// One step of the call binder's read through second names (G817): the
+    /// body `ty` stands for, when its top is a transparent declaration or a
+    /// function-type alias the relation expands; `Blocked` when its top is
+    /// such a declaration the relation does not expand (a recursive one, or
+    /// one applied to the wrong number of arguments); `Leaf` otherwise.
+    fn binder_step(&self, ty: &Ty) -> BinderStep {
+        let (base, _) = split_type_app(ty);
+        if !matches!(base, Ty::Named { .. } | Ty::Imported { .. }) {
+            return BinderStep::Leaf;
+        }
+        let expanded = self.fn_shape(ty);
+        if &expanded != ty {
+            return BinderStep::Body(expanded);
+        }
+        let end = match base {
+            Ty::Named { .. } => self.resolve_alias_chain(base),
+            other => other.clone(),
+        };
+        match self.structural_decl(&end) {
+            Some(_) => BinderStep::Blocked,
+            None => BinderStep::Leaf,
+        }
+    }
+
     /// One level of `canonicalize_aliases`: every name inside `ty` followed
     /// to the end of its chain, with the parts canonicalized in full.
     fn canonicalize_structure(&self, ty: &Ty) -> Ty {
@@ -9882,6 +10044,7 @@ impl Assigner<'_> {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
+            expand: Box::new(move |t| self.binder_step(t)),
             bound_refuses: Box::new(move |key, t| {
                 let one: Subst = HashMap::from([(key.clone(), t.clone())]);
                 self.instantiated_bound(key, &one)
@@ -11852,13 +12015,17 @@ impl Assigner<'_> {
         // G531: when this position records a slot and the pair is two
         // function types, the function rule writes the value's slot if
         // `fn_mismatch` runs on this pair.
+        // The pair is read as the function rule reads it: through every
+        // second name, transparent declaration and function-type alias, and
+        // through a `Nullable<fn(...)>` to its function half (G773), so an
+        // alias slot records the same comparison the written type does.
         let target = self.fn_slot_context.borrow().and_then(|(kind, code)| {
-            let f = self.expand_transparent(found);
-            let e = self.expand_transparent(expected);
-            matches!((&f, &e), (Ty::Fn { .. }, Ty::Fn { .. })).then(|| FnSlotTarget {
+            let f = self.fn_shape(found);
+            let e = self.read_fn_slot(expected)?;
+            matches!(f, Ty::Fn { .. }).then(|| FnSlotTarget {
                 span: value.span(),
-                found: f,
-                expected: e,
+                found: self.canonicalize_aliases(&f),
+                expected: self.canonicalize_aliases(&e),
                 kind,
                 code,
             })
@@ -11909,7 +12076,7 @@ impl Assigner<'_> {
         found: &Ty,
         declared: &Ty,
     ) -> Option<TypeError> {
-        if !async_into_sync_void(found, declared) {
+        if !async_into_sync_void(&self.fn_shape(found), &self.fn_shape(declared)) {
             return None;
         }
         use crate::async_slot::{quotable_body, AsyncCallback};
@@ -13965,9 +14132,11 @@ impl Assigner<'_> {
         // parameter or a generic application is read as that body before any
         // rule below reads a name, so `Maybe<Note>` is the `Nullable<Note>`
         // it stands for and `Id` the `string`, in both directions and at
-        // every depth the relation recurses into.
-        let found = &self.expand_transparent(found);
-        let expected = &self.expand_transparent(expected);
+        // every depth the relation recurses into. A function-type alias is
+        // read as its body the same way (G773, G819), so `Handler` is the
+        // `fn(number) -> number` it names.
+        let found = &self.fn_shape(found);
+        let expected = &self.fn_shape(expected);
         note_unowned_params(found, expected);
         if position == Position::RecordKey {
             return self.record_keys_differ(found, expected);
@@ -14344,6 +14513,15 @@ impl Assigner<'_> {
                 }
             }
         }
+        // G773. A function value where a `Nullable<fn(...)>` is declared,
+        // written out or through an alias, fills the function half, so it is
+        // the pairing against that function type. A function value is never
+        // the null half.
+        if matches!(found, Ty::Fn { .. }) {
+            if let Some(inner) = self.fn_under_nullable(&expected) {
+                return self.assign_incompatible_at(&found, &inner, position);
+            }
+        }
         // G274, G491. Two function types: by kind, by arity, by each
         // parameter contravariantly and by the return, each through this
         // whole relation (`fn_mismatch`).
@@ -14611,9 +14789,9 @@ impl Assigner<'_> {
     /// for any other pairing, and for two function types the relation does
     /// not refuse.
     fn fn_cause(&self, found: &Ty, expected: &Ty) -> Option<String> {
-        let found = self.expand_transparent(found);
-        let expected = self.expand_transparent(expected);
-        if !matches!((&found, &expected), (Ty::Fn { .. }, Ty::Fn { .. })) {
+        let found = self.fn_shape(found);
+        let expected = self.read_fn_slot(expected)?;
+        if !matches!(found, Ty::Fn { .. }) {
             return None;
         }
         let show = |t: &Ty| ty_display(&widen_literals(&self.named_params(t)));
@@ -14769,8 +14947,8 @@ impl Assigner<'_> {
     /// application against a bare name, which no arm reads in either
     /// direction.
     fn accepting_rule(&self, found: &Ty, expected: &Ty) -> Option<&'static str> {
-        let found = &self.expand_transparent(found);
-        let expected = &self.expand_transparent(expected);
+        let found = &self.fn_shape(found);
+        let expected = &self.fn_shape(expected);
         if matches!(expected, Ty::UnknownTop) {
             return Some(
                 "`unknown` is the top type, and the relation accepts a value of any type \
@@ -17963,6 +18141,12 @@ fn bind_candidates(
     flipped: bool,
     literal: bool,
 ) {
+    if let Some(read) = read_through_second_names(param, arg, reads) {
+        if let Some((param, arg)) = read {
+            bind_candidates(&param, &arg, out, keys, reads, flipped, literal);
+        }
+        return;
+    }
     match (param, arg) {
         // A pending argument is E0238 where it is passed (D51), and it binds
         // nothing: `id(save(1))` would otherwise return a pending value and
@@ -18043,6 +18227,52 @@ fn bind_candidates(
             mark_undecided(slot, out, keys, flipped);
         }
         _ => {}
+    }
+}
+
+/// The pair the binder matches when one side's top is a second name, a
+/// transparent declaration or a function-type alias and the two sides do not
+/// already line up (G817, D46). Each such side is read one step through the
+/// relation's own expansion (`Assigner::fn_shape`), so `r: R2` with `type R2 =
+/// Result<Acc, string>` binds `T = Acc` and `E = string` against `Result<T,
+/// E>`, and a `Handler` value binds against a `fn(T) -> U` slot.
+///
+/// `None` leaves the pair to the arms below: a bare type parameter keeps the
+/// argument as written, so a binding names the alias the program wrote; a
+/// `Nullable<T>` slot reads the whole value itself; an undecided or pending
+/// argument is marked or skipped there; and two applications of one base, or
+/// two function types, are matched part by part. `Some(None)` binds nothing:
+/// a side names a declaration the relation does not expand, a recursive alias
+/// (G455's `type F = Array<F>`) among them, so the read cannot finish.
+///
+/// Every step either expands a declaration the relation expands, which is
+/// never recursive, or stops, so the read ends whatever the program declares.
+fn read_through_second_names(param: &Ty, arg: &Ty, reads: &BinderReads<'_>) -> Option<Option<(Ty, Ty)>> {
+    if matches!(param, Ty::Param { .. })
+        || matches!(arg, Ty::Pending(_))
+        || (reads.undecided)(arg)
+        || (reads.nullable)(param).is_some()
+    {
+        return None;
+    }
+    let aligned = match (param, arg) {
+        (Ty::App { base: p, .. }, Ty::App { base: a, .. }) => p == a,
+        (Ty::Fn { .. }, Ty::Fn { .. }) => true,
+        _ => false,
+    };
+    if aligned {
+        return None;
+    }
+    match ((reads.expand)(param), (reads.expand)(arg)) {
+        (BinderStep::Leaf, BinderStep::Leaf) => None,
+        (BinderStep::Blocked, _) | (_, BinderStep::Blocked) => Some(None),
+        (p, a) => {
+            let side = |step: BinderStep, written: &Ty| match step {
+                BinderStep::Body(body) => body,
+                _ => written.clone(),
+            };
+            Some(Some((side(p, param), side(a, arg))))
+        }
     }
 }
 
@@ -18350,6 +18580,9 @@ struct BinderReads<'a> {
     /// `T` when a type is a `Nullable<T>`, read through second names and
     /// `type` bodies, and `None` for any other type.
     nullable: Box<NullableArg<'a>>,
+    /// One step through a second name, a transparent declaration or a
+    /// function-type alias (G817), as the relation reads it.
+    expand: Box<BinderExpand<'a>>,
     /// Whether a parameter's bound (D72) refuses a binding.
     bound_refuses: Box<BoundRefuses<'a>>,
     fits: Box<TypeRelation<'a>>,
@@ -18360,6 +18593,22 @@ type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
 
 /// The argument of a `Nullable`, read through every name it is reached by.
 type NullableArg<'a> = dyn Fn(&Ty) -> Option<Ty> + 'a;
+
+/// One step of the binder's read through second names (G817).
+type BinderExpand<'a> = dyn Fn(&Ty) -> BinderStep + 'a;
+
+/// What one step of the binder's read through second names gives (G817).
+#[derive(Debug, Clone, PartialEq)]
+enum BinderStep {
+    /// The body the type stands for, with any arguments substituted.
+    Body(Ty),
+    /// A declaration the relation reads through but cannot expand here: a
+    /// recursive one, or one applied to the wrong number of arguments. It
+    /// binds nothing.
+    Blocked,
+    /// A type with no second name or alias at its top.
+    Leaf,
+}
 
 /// Whether a type parameter's bound refuses a binding (D72).
 type BoundRefuses<'a> = dyn Fn(&ParamKey, &Ty) -> bool + 'a;

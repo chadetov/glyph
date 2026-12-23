@@ -8,6 +8,13 @@
   <updated>2026-12-23T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.242 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.242/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.242</id>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Glyph 0.1.242 refuses == and != between two types no value can share, such as an id record against a string, which TypeScript misses.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.241 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.241/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.241</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.213</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.213 generates its typed OpenAPI client over std/fetch, so the client bundles for a browser page instead of failing on node:http.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.212 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.212/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.212</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.212 lets a module declare its own Issue type, and reserves every name starting with two underscores for the helpers the compiler emits.</summary>
   </entry>
 </feed>

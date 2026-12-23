@@ -1,0 +1,73 @@
+---
+version: 0.1.242
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: == and != between types that can never be equal are refused, including records TypeScript cannot see
+title: Catch comparisons that are always false at compile time
+description: Glyph 0.1.242 refuses == and != between two types no value can share, such as an id record against a string, which TypeScript misses.
+related: /releases/0.1.241/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release adds one check: <code>==</code> and <code>!=</code> are refused when no value can be both operand types. The new error is E0270.</p>
+            <p>The case that matters most is an id wrapped in a record, compared with plain text. Before, this passed every check and was always false at run time.</p>
+<pre data-check="expect-error E0270"><code>module main
+
+type UserId = { value: string, }
+
+type User = { id: UserId, name: string, }
+
+pub fn is_user(u: User, id: string) -&gt; bool {
+  return u.id == id
+}
+// E0270: `u.id` is a `UserId` and `id` is a `string`; no value is both,
+// so `u.id == id` is always false</code></pre>
+            <p>The help says how to fix it: compare the field with <code>u.id.value == id</code>, or make <code>id</code> a <code>UserId</code>.</p>
+<pre><code>module main
+
+import std/io
+
+type UserId = { value: string, }
+
+type User = { id: UserId, name: string, }
+
+fn is_user(u: User, id: string) -&gt; bool {
+  return u.id.value == id
+}
+
+pub fn main() -&gt; void {
+  let ada = { id: { value: "usr_1", }, name: "Ada", }
+  let ok = is_user(ada, "usr_1")
+  io.println("${ok}")
+}
+// prints: true</code></pre>
+            <p>A string outside a declared set is caught the same way, and the message lists the values the type allows.</p>
+<pre data-check="expect-error E0270"><code>module main
+
+type Mode = "read" | "write"
+
+pub fn is_delete(m: Mode) -&gt; bool {
+  return m == "delete"
+}
+// E0270: `m` is a `Mode`, which never holds `"delete"`, so `m == "delete"`
+// is always false</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>TypeScript reports "no overlap" (TS2367) for primitives, but Glyph compiles a comparison of records, unions and <code>Option</code>s to a structural equality helper, and <code>tsc</code> sees nothing wrong with a function call. So the id comparison above passed both Glyph's checker and <code>tsc</code>. Wrapping ids in records exists to stop this mix-up, and the check now holds at the comparison too, not only where a value is passed.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>A comparison is refused when both operand types are known and neither is assignable to the other. That is the same relation <code>glyph query assignable</code> answers, and a test holds the two to agree on every comparison in its corpus. Two declared records are different types even with the same fields, because a record's identity is its declaration (D49). The same record reached through two import spellings is one type.</p>
+            <p>Some comparisons are not judged: an operand whose type is not known yet, <code>unknown</code>, a type parameter, and a bare variant constructor, which has no type of its own yet (G344). A literal assigned to an unannotated <code>const</code> is compared as a <code>string</code> or number, so <code>MODE == "write"</code> with <code>const MODE = "read"</code> still passes. That half of G438 stays open. There is no automatic fix, because there are always two good repairs.</p>
+            <p>Gaps filed in this release: G818, where <code>glyph query variants</code> on a type alias of a union answers no sites instead of following the alias. G819, where a function bound under a function-type alias is not compared with the alias by Glyph's checker, so only <code>tsc</code> refuses a mismatch. G821, where a string outside its set inside <code>nullable.of</code> reports the wrapped record instead of the literal.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A comparison that can never be true is now a compile error instead of a branch that silently never runs. This matters most where ids or status values are wrapped in their own types, which is where an agent or a refactor is most likely to compare the wrong thing. Emitted code does not change for any program that still compiles.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.241 and 0.1.242 on the same programs.</p>
+            <ul>
+              <li>Primitives with no overlap, such as <code>int == string</code> or a string outside a declared set. Now refused under <code>check --no-tsc</code>. Full <code>check</code> already refused them through <code>tsc</code>.</li>
+              <li>Records, unions, <code>Option</code>s, arrays and <code>Result</code>s against a type they can never equal, like the id example above. Refused in both modes; <code>tsc</code> accepted them.</li>
+              <li>Two different declared records, even with the same fields. Refused in both modes.</li>
+            </ul>
+            <p>No program in the 673-program repository corpus or the 32 example applications changes outcome, apart from the new test written for this check.</p>

@@ -1628,3 +1628,132 @@ fn exit_ends_the_server_with_stdin_open() {
     assert_eq!(exit_with_stdin_open(true), Some(0), "after `shutdown`");
     assert_eq!(exit_with_stdin_open(false), Some(1), "without `shutdown`");
 }
+
+/// Initialize `glyph lsp` with `capabilities`, send `initialized`, wait for
+/// the server to settle, then close stdin. Returns the exit code (or `None` if
+/// it is still running 2 s after stdin closed) and the methods of every
+/// request the server sent.
+fn eof_after_initialized(capabilities: Value) -> (Option<i32>, Vec<String>) {
+    let dir = tmp_dir("eof");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .arg("lsp")
+        .current_dir(&dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn glyph lsp");
+    let mut stdin = child.stdin.take().expect("stdin");
+    let mut stdout = child.stdout.take().expect("stdout");
+    let (tx, inbox) = channel::<Value>();
+    std::thread::spawn(move || {
+        let mut raw = Vec::new();
+        let mut buf = [0u8; 4096];
+        loop {
+            let n = stdout.read(&mut buf).unwrap_or(0);
+            if n == 0 {
+                return;
+            }
+            raw.extend_from_slice(&buf[..n]);
+            while let Some(end) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                let header = String::from_utf8_lossy(&raw[..end]).to_string();
+                let length: usize = header
+                    .lines()
+                    .find_map(|l| l.strip_prefix("Content-Length: "))
+                    .and_then(|v| v.trim().parse().ok())
+                    .unwrap_or(0);
+                if raw.len() < end + 4 + length {
+                    break;
+                }
+                let body: Vec<u8> = raw[end + 4..end + 4 + length].to_vec();
+                raw.drain(..end + 4 + length);
+                if let Ok(message) = serde_json::from_slice(&body) {
+                    let _ = tx.send(message);
+                }
+            }
+        }
+    });
+    let send = |stdin: &mut ChildStdin, message: Value| {
+        let body = message.to_string();
+        write!(stdin, "Content-Length: {}\r\n\r\n{body}", body.len()).expect("write");
+        stdin.flush().expect("flush");
+    };
+    send(
+        &mut stdin,
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize",
+                "params": { "processId": null, "rootUri": uri(&dir), "capabilities": capabilities } }),
+    );
+    let mut seen = Vec::new();
+    loop {
+        let message = inbox.recv_timeout(Duration::from_secs(180)).expect("no answer to initialize");
+        if message.get("id") == Some(&json!(1)) && message.get("method").is_none() {
+            break;
+        }
+    }
+    send(&mut stdin, json!({ "jsonrpc": "2.0", "method": "initialized", "params": {} }));
+    // `initialized` logs "glyph-lsp ready" when it is done; wait for it, so
+    // any request it sends is already on the wire. The server is already up
+    // (it answered `initialize`), so a few seconds is plenty. A server stuck
+    // inside `initialized` never logs it, and the test goes on to EOF anyway.
+    let ready_by = std::time::Instant::now() + Duration::from_secs(5);
+    while let Ok(message) =
+        inbox.recv_timeout(ready_by.saturating_duration_since(std::time::Instant::now()))
+    {
+        if let Some(method) = message.get("method").and_then(Value::as_str) {
+            if message.get("id").is_some() {
+                seen.push(method.to_string());
+            }
+            if method == "window/logMessage" && message["params"]["message"] == json!("glyph-lsp ready") {
+                break;
+            }
+        }
+    }
+    drop(stdin);
+    let deadline = std::time::Instant::now() + Duration::from_secs(2);
+    let code = loop {
+        if let Some(status) = child.try_wait().expect("poll glyph lsp") {
+            break status.code();
+        }
+        if std::time::Instant::now() >= deadline {
+            break None;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    while let Ok(message) = inbox.try_recv() {
+        if let (Some(method), Some(_)) = (message.get("method").and_then(Value::as_str), message.get("id")) {
+            seen.push(method.to_string());
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    let _ = std::fs::remove_dir_all(&dir);
+    (code, seen)
+}
+
+/// A client that does not offer dynamic registration is never sent
+/// `client/registerCapability`, and closing stdin right after `initialized`
+/// ends the server (G797). Before the fix the server sent the request anyway,
+/// awaited the reply, and never exited.
+#[test]
+fn eof_after_initialized_ends_a_server_whose_client_offered_no_registration() {
+    let (code, requests) = eof_after_initialized(json!({}));
+    assert_eq!(code, Some(1), "the server must exit (1, no shutdown) within 2 s of EOF");
+    assert!(
+        !requests.iter().any(|m| m == "client/registerCapability"),
+        "no dynamic registration may be sent to a client that did not offer it: {requests:?}"
+    );
+}
+
+/// A client that offers dynamic registration is asked for file watching, and
+/// a reply that never comes does not hold the server open at EOF (G797).
+#[test]
+fn eof_after_initialized_ends_a_server_whose_registration_is_unanswered() {
+    let (code, requests) = eof_after_initialized(json!({
+        "workspace": { "didChangeWatchedFiles": { "dynamicRegistration": true } }
+    }));
+    assert!(
+        requests.iter().any(|m| m == "client/registerCapability"),
+        "a client that offers dynamic registration is asked for file watching: {requests:?}"
+    );
+    assert_eq!(code, Some(1), "the server must exit (1, no shutdown) within 2 s of EOF");
+}

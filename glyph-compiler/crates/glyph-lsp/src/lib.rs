@@ -451,6 +451,11 @@ struct Backend {
     /// pick the exit code the specification gives (0 after a `shutdown`,
     /// 1 without one).
     shut_down: Arc<std::sync::atomic::AtomicBool>,
+    /// Whether the client's `initialize` offered dynamic registration for
+    /// `workspace/didChangeWatchedFiles`. The specification forbids a dynamic
+    /// registration the client did not offer, so `initialized` asks for file
+    /// watching only when this is set (G797).
+    watch_registration: Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl Backend {
@@ -472,6 +477,7 @@ impl Backend {
             root,
             publisher,
             shut_down,
+            watch_registration: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         }
     }
 
@@ -691,6 +697,15 @@ impl LanguageServer for Backend {
         if let Some(root) = root {
             *self.root.lock().expect("root mutex") = Some(root);
         }
+        let offers_watching = params
+            .capabilities
+            .workspace
+            .as_ref()
+            .and_then(|w| w.did_change_watched_files.as_ref())
+            .and_then(|w| w.dynamic_registration)
+            .unwrap_or(false);
+        self.watch_registration
+            .store(offers_watching, std::sync::atomic::Ordering::SeqCst);
         Ok(InitializeResult {
             server_info: Some(ServerInfo {
                 name: "glyph-lsp".to_string(),
@@ -729,8 +744,26 @@ impl LanguageServer for Backend {
         // Ask to hear about `.glyph` files changed by something that is not
         // this editor: a branch switch, a generator, a second editor. Without
         // it the server's view of the files it did not open goes stale until
-        // the next open or save. A client with no dynamic registration refuses
-        // this, which is why the failure is logged and not acted on.
+        // the next open or save.
+        //
+        // The request goes out only when the client offered dynamic
+        // registration for it, as the specification requires, and it is sent
+        // from its own task. Awaiting the reply here held the connection open:
+        // a client that never answered, or closed stdin right after
+        // `initialized`, left the server running (G797). A refusal is logged
+        // and not acted on.
+        const NO_WATCHING: &str = "glyph-lsp: no file watching (the client does not register capabilities); \
+                                   the project is re-read on open and on save";
+        if !self
+            .watch_registration
+            .load(std::sync::atomic::Ordering::SeqCst)
+        {
+            self.client.log_message(MessageType::INFO, NO_WATCHING).await;
+            self.client
+                .log_message(MessageType::INFO, "glyph-lsp ready")
+                .await;
+            return;
+        }
         let watcher = Registration {
             id: "glyph-watched-files".to_string(),
             method: "workspace/didChangeWatchedFiles".to_string(),
@@ -751,15 +784,12 @@ impl LanguageServer for Backend {
             })
             .ok(),
         };
-        if self.client.register_capability(vec![watcher]).await.is_err() {
-            self.client
-                .log_message(
-                    MessageType::INFO,
-                    "glyph-lsp: no file watching (the client does not register capabilities); \
-                     the project is re-read on open and on save",
-                )
-                .await;
-        }
+        let client = self.client.clone();
+        tokio::spawn(async move {
+            if client.register_capability(vec![watcher]).await.is_err() {
+                client.log_message(MessageType::INFO, NO_WATCHING).await;
+            }
+        });
         self.client
             .log_message(MessageType::INFO, "glyph-lsp ready")
             .await;

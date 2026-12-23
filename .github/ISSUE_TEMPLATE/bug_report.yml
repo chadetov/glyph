@@ -12,7 +12,7 @@ body:
     attributes:
       label: Glyph version
       description: Output of `glyph --version`.
-      placeholder: "glyph 0.1.238"
+      placeholder: "glyph 0.1.239"
     validations:
       required: true
   - type: textarea

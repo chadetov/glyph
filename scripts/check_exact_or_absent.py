@@ -3562,6 +3562,112 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
     return True, f"{len(EQ_SITES)} comparisons, {len(refused)} E0270, each where assignable fails both ways"
 
 
+ALIAS_SPELLING = pathlib.Path("alias-spelling")
+
+#: The pairs in the alias-spelling corpus, as (shape, the alias spelling's
+#: binding, the written spelling's binding). A binder pair names the
+#: unannotated `let` holding a generic call's result; a slot pair names the
+#: annotated `let` whose slot a function value is compared against.
+BINDER_PAIRS = [
+    ("a second name of a container", "container_v", "container_w"),
+    ("a generic second name", "generic_v", "generic_w"),
+    ("a chained second name", "chained_v", "chained_w"),
+    ("an imported second name", "imported_v", "imported_w"),
+    ("a function-type alias", "fn_r", "fn_s"),
+]
+SLOT_PAIRS = [
+    ("a function-type alias", "fn_v", "fn_w"),
+    ("a Nullable of a function-type alias", "_nullable_v", "_nullable_w"),
+]
+
+#: Each alias beside the type it names, and the types both are asked
+#: against in either direction.
+ALIAS_BODIES = [
+    ("R2", "Result<Acc, string>"),
+    ("Res<Acc>", "Result<Acc, string>"),
+    ("Chain2", "Result<Acc, string>"),
+    ("api.R2", "Result<Acc, string>"),
+    ("Handler", "fn(number) -> number"),
+    ("MaybeH", "Nullable<fn(number) -> number>"),
+]
+ALIAS_PARTNERS = [
+    "Result<Acc, string>", "Result<Acc, int>", "Result<string, string>", "Acc", "int",
+    "fn(number) -> number", "fn(number, number) -> number", "fn(string) -> number",
+    "fn(number) -> string", "async fn(number) -> number", "Nullable<fn(number) -> number>",
+]
+
+
+def let_position(project: pathlib.Path, name: str) -> tuple[int, int]:
+    """The 0-based line and character of `let <name>` in src/main.glyph."""
+    for i, line in enumerate((project / "src" / "main.glyph").read_text().split("\n")):
+        at = line.find(f"let {name}")
+        if at >= 0:
+            return i, at + 4
+    raise AssertionError(f"`let {name}` in alias-spelling")
+
+
+def case_alias_spelling_is_one_answer() -> tuple[bool, str]:
+    """A type spelled through a second name gets the answer its written
+    spelling gets (G817, G773, D46): the binder's result, the slot's verdict
+    and impact's verdict, for a container's second name, a generic one, a
+    chained one, an imported one, a function-type alias and a `Nullable` of
+    one. `glyph_assignable` gives one answer for an alias and its body
+    against every partner, in both directions.
+
+    The corpus checks clean. `width` then gains a parameter in a copy, and
+    the alias line and the written line of each function pair draw the same
+    code, never none.
+    """
+    project = CORPUS / ALIAS_SPELLING
+    base = error_sites(project)
+    if base:
+        return False, f"the corpus has errors: {sorted(base)}"
+    for shape, alias, written in BINDER_PAIRS:
+        hovers = []
+        for name in (alias, written):
+            line, ch = let_position(project, name)
+            h = call(project, "glyph_hover", {"path": "src/main.glyph", "line": line, "character": ch})
+            if isinstance(h, dict) and "error" in h:
+                return False, f"{shape}: hover on `{name}` refused: {h['error'][:120]}"
+            hovers.append(h)
+        if not hovers[0] or hovers[0] != hovers[1]:
+            return False, f"{shape}: the binding hovers as {hovers[0]!r} and as {hovers[1]!r}"
+    fn_pairs = SLOT_PAIRS
+    for change in ({"kind": "change_arity", "arity": 2}, {"kind": "change_signature_type"}):
+        a = impact(project, "api::width", change)
+        if "error" in a:
+            return False, f"{change}: refused: {a['error'][:160]}"
+        by_line = {e["line"]: e for e in a.get("impact") or [] if e["path"].endswith("main.glyph")}
+        for shape, alias, written in fn_pairs:
+            got = []
+            for name in (alias, written):
+                e = by_line.get(let_position(project, name)[0])
+                if not e:
+                    return False, f"{change}: {shape}: no impact entry at `{name}`"
+                got.append((e["verdict"], e.get("diagnostic"), (e.get("slot") or {}).get("kind"),
+                            (e.get("slot") or {}).get("type")))
+            if got[0] != got[1] or got[0][0] != "WILL_FAIL":
+                return False, f"{change}: {shape}: alias {got[0]}, written {got[1]}"
+    with tempfile.TemporaryDirectory() as tmp:
+        grown = edited_copy(project, "api.glyph", "pub fn width(n: number) -> number {",
+                            "pub fn width(n: number, m: number) -> number {", tmp + "/a")
+        sites = error_sites(grown)
+        for shape, alias, written in fn_pairs:
+            codes = [sorted(c for f, l, c in sites if f == "main.glyph" and l == let_position(project, n)[0])
+                     for n in (alias, written)]
+            if not codes[0] or codes[0] != codes[1]:
+                return False, f"{shape}: after the edit the alias line draws {codes[0]}, the written line {codes[1]}"
+    for alias, body in ALIAS_BODIES:
+        for partner in ALIAS_PARTNERS:
+            for frm_a, to_a, frm_b, to_b in ((alias, partner, body, partner), (partner, alias, partner, body)):
+                va = assignable(project, frm_a, to_a).get("verdict")
+                vb = assignable(project, frm_b, to_b).get("verdict")
+                if va is None or va != vb:
+                    return False, f"assignable `{frm_a}` to `{to_a}` is {va}, `{frm_b}` to `{to_b}` is {vb}"
+    return True, (f"{len(BINDER_PAIRS)} binder results agree, {len(fn_pairs)} slots on impact and on the edit, "
+                  f"{len(ALIAS_BODIES)} aliases agree with their bodies against {len(ALIAS_PARTNERS)} types both ways")
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -3634,6 +3740,7 @@ HARD = [
     ("E0268's alternative is the removal fix writes", case_e0268_alternatives_are_the_removal_fix_writes),
     ("an example diagnostic sits in its annotation", case_example_diagnostics_sit_in_the_annotation),
     ("E0270 exactly where assignable fails both ways", case_eq_overlap_is_assignable_both_ways),
+    ("an alias and its written type, one answer", case_alias_spelling_is_one_answer),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

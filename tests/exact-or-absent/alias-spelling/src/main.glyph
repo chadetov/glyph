@@ -1,0 +1,86 @@
+module main
+
+import api
+import api { Acc, R2, Res, Handler, width }
+
+// Each pair spells one type twice: through a second name, then written out.
+// The binder's result, the slot's verdict and impact's verdict must agree.
+
+type Chain = R2
+
+type Chain2 = Chain
+
+type MaybeH = Nullable<Handler>
+
+fn first<T, E>(r: Result<T, E>, d: T) -> T {
+  return match r {
+    Ok(v) => v,
+    Err(e) => d,
+  }
+}
+
+fn apply<T, U>(f: fn(T) -> U, x: T) -> U {
+  return f(x)
+}
+
+pub fn container_alias(r: R2) -> int {
+  let container_v = first(r, { id: "d", n: 0, })
+  return container_v.n
+}
+
+pub fn container_inline(r: Result<Acc, string>) -> int {
+  let container_w = first(r, { id: "d", n: 0, })
+  return container_w.n
+}
+
+pub fn generic_alias(r: Res<Acc>) -> int {
+  let generic_v = first(r, { id: "d", n: 0, })
+  return generic_v.n
+}
+
+pub fn generic_inline(r: Result<Acc, string>) -> int {
+  let generic_w = first(r, { id: "d", n: 0, })
+  return generic_w.n
+}
+
+pub fn chained_alias(r: Chain2) -> int {
+  let chained_v = first(r, { id: "d", n: 0, })
+  return chained_v.n
+}
+
+pub fn chained_inline(r: Result<Acc, string>) -> int {
+  let chained_w = first(r, { id: "d", n: 0, })
+  return chained_w.n
+}
+
+pub fn imported_alias(r: api.R2) -> int {
+  let imported_v = first(r, { id: "d", n: 0, })
+  return imported_v.n
+}
+
+pub fn imported_inline(r: Result<api.Acc, string>) -> int {
+  let imported_w = first(r, { id: "d", n: 0, })
+  return imported_w.n
+}
+
+pub fn fn_alias() -> number {
+  let fn_v: Handler = width
+  let fn_r = apply(fn_v, 1)
+  return fn_r
+}
+
+pub fn fn_inline() -> number {
+  let fn_w: fn(number) -> number = width
+  let fn_s = apply(fn_w, 1)
+  return fn_s
+}
+
+pub fn nullable_alias() -> number {
+  let _nullable_v: MaybeH = width
+  return 1
+}
+
+pub fn nullable_inline() -> number {
+  let _nullable_w: Nullable<fn(number) -> number> = width
+  return 1
+}

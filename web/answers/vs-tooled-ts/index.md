@@ -125,4 +125,4 @@ If you are open to leaving TypeScript altogether, the [TypeScript alternatives c
 
 - The claim that agents produce fewer escaped defects in Glyph than in *well-configured* strict TS is the benchmark we're building, against tooled TS, not naive TS. See the [benchmarks](https://glyphlang.io/benchmarks/).
 
-Code examples on this page are checked against Glyph 0.1.239 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.240 on every build. Last changed 17 Dec 2026.

@@ -540,4 +540,4 @@ Boundaries
 
   `let x: int = n` passes when `n` is a `number`, even one holding `3.5`. Only a run-time check, such as `parse` or `json.parse`, refuses it. Since 0.1.233, `+`, `-`, `*` and `%` on two `int`s give an `int`, as do the bitwise and shift operators and unary `-` and `~`; `/`, or any `number` operand, gives a `number`. An `int` result is no stronger than a declared `int`: `int * int` can overflow to `Infinity`, and `int % 0` is `NaN`. `std/math` and `number.parse` return `number`.
 
-Code examples on this page are checked against Glyph 0.1.239 on every build. Last changed 20 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.240 on every build. Last changed 20 Dec 2026.

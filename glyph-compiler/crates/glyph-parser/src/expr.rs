@@ -307,11 +307,16 @@ fn parse_postfix(p: &mut Cursor) -> Result<Expr, ParseError> {
                 match looks_like_generic_call(p) {
                     GenericLookahead::Call => {}
                     GenericLookahead::Comparison => break,
-                    // Only a `<` written against its callee, `id<int>`, the
-                    // way a generic call is written. A spaced `a < b >` with
-                    // `(c)` below is a comparison and parses as one, as it
-                    // did before G813.
-                    GenericLookahead::ParenOnNextLine { close, open } if tight => {
+                    // Only a `<` written against its callee whose contents
+                    // cannot be a value: `id<int>`, `f<Array<T>>`,
+                    // `g<fn(int) -> int>`. Anything else between the angle
+                    // brackets may be a value (`a<b>`, `id<Open>`), so with
+                    // `(c)` below it parses as the comparison it was before
+                    // G813, and a user type name keeps E0228 (G813's open
+                    // half: telling `Box` from a value needs the resolver).
+                    GenericLookahead::ParenOnNextLine { close, open }
+                        if tight && type_args_cannot_be_a_value(p, close) =>
+                    {
                         return Err(generic_call_on_next_line(p, &expr, close, open));
                     }
                     GenericLookahead::ParenOnNextLine { .. } => break,
@@ -1151,6 +1156,29 @@ fn scan_generic_call(p: &mut Cursor) -> Option<GenericLookahead> {
             return no;
         }
     }
+}
+
+/// Whether the tokens between the `<` at the cursor and the `>` at lookahead
+/// offset `close` can only be a type, judged by syntax alone: one primitive
+/// type name, a type application (a nested `<`), or a function type. A bare
+/// name, a variant or a record type may also read as a value, so they are not
+/// (G813, record 289). `void` is left out: `id<void>` above `(3)` passed
+/// `--no-tsc` as a comparison before G813, and still does.
+fn type_args_cannot_be_a_value(p: &mut Cursor, close: usize) -> bool {
+    const PRIMITIVES: [&str; 7] = ["int", "number", "string", "bool", "bigint", "unknown", "never"];
+    if close < 2 {
+        return false;
+    }
+    let first = p.peek_at(1).cloned();
+    let second = p.peek_at(2).cloned();
+    match (first, second) {
+        (Some(Token::Fn), _) | (Some(Token::Async), Some(Token::Fn)) => return true,
+        (Some(Token::Identifier(name)), _) if close == 2 && PRIMITIVES.contains(&name.as_ref()) => {
+            return true
+        }
+        _ => {}
+    }
+    (1..close).any(|k| matches!(p.peek_at(k), Some(Token::LAngle)))
 }
 
 /// E0002 for `f<T>` followed by a `(` that begins the next line (G813): the

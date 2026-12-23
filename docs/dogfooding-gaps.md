@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-679 entries, 480 are fixed, 14 are partly fixed, 19 are decided or resolved, and
+679 entries, 479 are fixed, 15 are partly fixed, 19 are decided or resolved, and
 166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -20977,7 +20977,7 @@ and is the owner's to confirm.
   and `c()` emit `const d = __m1;` and `const d = __m2;`, where 0.1.239
   emitted `.value` and failed with TS2339.*
 
-- **G813. [FIXED] A generic call whose `(` begins the next line is refused as a
+- **G813. [HALF FIXED] A generic call whose `(` begins the next line is refused as a
   type used as a value.** A generic call whose `(` begins the next line
   (`id<int>` then `(3)`) is read as comparisons under D104, and the error is
   E0228 "`int` is a type, not a value", which does not mention the line break
@@ -20992,19 +20992,29 @@ and is the owner's to confirm.
   `}` (closing JSX attribute expression)". Neither names the line break or
   D104. The fix is the same: the message names the line break.
 
-  Fixed in 0.1.240 in the parser. `id<int>` with its `(` at the start of the
-  next line is E0002 at the `(`: "this `(` begins a new line, so it does not
-  call `id<int>` (D104)", with help that writes `id<int>(3)`. Only a `<`
-  written against its callee takes it; a spaced `a < b >` with `(c)` below
-  still parses as the comparison it was, so no exit code changes. Any other
+  Half fixed in 0.1.240 in the parser. When the `<` is written against its
+  callee and what stands between `<` and `>` cannot be a value, judged by
+  syntax (a primitive type name other than `void`, a type application, or a
+  function type), a `(` at the start of the next line is E0002 at the `(`:
+  "this `(` begins a new line, so it does not call `id<int>` (D104)", with
+  help that writes `id<int>(3)`. Anything else between the angle brackets
+  (`a<b>`, `id<Open>`, `id<B>`, `id<void>`, a spaced `a < b >`) parses as the
+  comparison it was on 0.1.239, with the same exit code and output. Any other
   E0002 whose found token is a `(` or `[` that begins a line keeps its
   message and adds to its help that the opener does not call or index the
   line above (D104).
 
+  The open half: `json.parse<User>` (or any user type name) with `(s)` on
+  the next line is still E0228 without a D104 sentence, because the parser
+  cannot tell a type name from a value; naming the line break there needs the
+  resolver.
+
   *Reproduced on 0.1.240 (the release build): `let v = id<int>` then `(3)`
-  is E0002 at the `(`; `twice(xs` then `[0])` and `title={props.f` then
-  `(1)}` are E0002 with the D104 sentence in the help. All three exit 1, as
-  on 0.1.239.*
+  is E0002 at the `(`, and so are `string`, `Array<int>` and `fn(int) -> int`
+  there; `id<Box>` and `id<{ v: int }>` stay E0228; `id<Open>`, `id<b>`,
+  `id<B>`, `id<void>` and a tight `a<b>` above `(c)` exit 0 with 0.1.239's
+  output. `twice(xs` then `[0])` and `title={props.f` then `(1)}` are E0002
+  with the D104 sentence in the help.*
 
 - **G814. [FIXED] A generic function passed by name as a callback leaves its own type
   parameter in the result.** `array.map([1, 2], ident)` with `fn ident<T>(x:
@@ -21024,7 +21034,9 @@ and is the owner's to confirm.
   function-typed slot, instantiated against the slot with those bindings,
   binds the slot's return from its instantiated return. A value that cannot
   be instantiated binds nothing and leaves the callee's parameter undecided.
-  Breaking under `check --no-tsc`. An async generic callback in a sync slot is
+  Breaking through G814 alone: under `check --no-tsc` for a callback's
+  result, and in both modes for an async generic function passed where a
+  sync callback is expected (D40). An async generic callback in a sync slot is
   now refused by D40's kind rule, as a non-generic one already was, which
   `tsc` accepts; the stored probes are now checker tests and are removed.
 

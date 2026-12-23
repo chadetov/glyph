@@ -1,0 +1,15 @@
+{
+  "gap": "G809",
+  "commands": [
+    {
+      "args": ["query", "references", "--path", "src/st.glyph", "--name", "Done"],
+      "cwd": ".",
+      "expect": {
+        "exit": 0,
+        "contains": ["\"from\":\"b::label\"", "\"not_indexed\":[]"],
+        "absent": ["\"path\":\"src/c.glyph\"", "c::label"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `query references --name Done` lists the `Done(d) =>` arm in `b` (named import) and no edge for the `q.Done(d) =>` arm in `c` (`import st as q`), with `not_indexed` empty."
+}

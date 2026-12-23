@@ -8,6 +8,13 @@
   <updated>2026-12-23T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.239 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.239/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.239</id>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Glyph 0.1.239 makes a line that starts with ( or [ a new expression, finds every match arm in references, and adds option.map and array.all.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.238</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.238/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.238</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.210</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.210 adds dom.HtmlElement and checks a ref attribute against the element its tag renders, so an input ref on a section element is refused.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.209 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.209/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.209</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.209 compiles elements through React's JSX runtime, so children between the tags fill and are checked against a declared children prop.</summary>
   </entry>
 </feed>

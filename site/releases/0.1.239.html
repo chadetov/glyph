@@ -1,0 +1,109 @@
+---
+version: 0.1.239
+month: 2026-12
+date: 2026-12-23
+tags: breaking
+headline: A line that starts with ( or [ starts a new expression, and references find every match arm
+title: Stop ( and [ lines from continuing the line above
+description: Glyph 0.1.239 makes a line that starts with ( or [ a new expression, finds every match arm in references, and adds option.map and array.all.
+related: /releases/0.1.238/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release ends a run of five driven by a ledger and payments backend written in Glyph.</p>
+            <p>A <code>(</code> or <code>[</code> at the start of a line now starts a new expression. Before, Glyph read it as a call or an index on the line above, as JavaScript does. This program printed <code>10</code>, because <code>xs</code> and <code>[0]</code> joined into <code>xs[0]</code>. It is now E0269.</p>
+<pre data-check="expect-error E0269"><code>module main
+
+import std/io
+
+pub fn main() -&gt; void {
+  let xs = [10, 20]
+  let v = xs
+  [0]
+  io.println("${v}")
+}
+// E0269: this line begins with `[`, so it starts a new expression (D104),
+// and its value is discarded</code></pre>
+            <p>The same rule lets a block end in a bracketed value. Before, this was E0103 "unresolved name <code>d</code>".</p>
+<pre><code>module main
+
+import std/io
+
+fn grow(a: int, b: int) -&gt; int {
+  let d = a - b
+  (d + 1) * 2
+}
+
+pub fn main() -&gt; void {
+  io.println("${grow(5, 2)}")
+}
+// prints: 8</code></pre>
+            <p><code>glyph query references</code> on a variant now lists every <code>match</code> arm that names it, however it is spelled: <code>Done(d)</code>, <code>st.Done(d)</code>, <code>q.Done(d)</code> under <code>import st as q</code>, or <code>St.Done(d)</code>. Before, arms that named the variant through a module were left out of an answer that claimed to be complete. The editor's rename edits exactly those tokens. Before, it overwrote <code>Done(d)</code> with the new name and deleted the binding <code>d</code>.</p>
+            <p><code>std/option</code> gains <code>map</code> and <code>unwrap_or</code>, and <code>std/array</code> gains <code>all</code>.</p>
+<pre><code>module main
+
+import std/array
+import std/io
+import std/option
+
+pub fn main() -&gt; void {
+  let n = option.unwrap_or(option.map(Some(2), fn(n: int) -&gt; int { return n + 1 }), 0)
+  let ok = array.all([1, 2], fn(n: int) -&gt; bool { return n &gt; 0 })
+  io.println("${n} ${ok}")
+}
+// prints: 3 true</code></pre>
+            <p>A <code>?</code> directly after a <code>match</code> with block arms now compiles. Before, it was E0300.</p>
+<pre><code>module main
+
+import std/io
+
+fn parse(s: string) -&gt; Result&lt;int, string&gt; {
+  return match s == "" {
+    true =&gt; Err("empty"),
+    false =&gt; Ok(s.length),
+  }
+}
+
+fn size(s: string, trim: bool) -&gt; Result&lt;int, string&gt; {
+  let n = match trim {
+    true =&gt; {
+      let t = s.trim()
+      parse(t)
+    },
+    false =&gt; parse(s),
+  }?
+  return Ok(n + 100)
+}
+
+pub fn main() -&gt; void {
+  let text = match size("abc", true) {
+    Ok(n) =&gt; "ok ${n}",
+    Err(e) =&gt; "err ${e}",
+  }
+  io.println(text)
+}
+// prints: ok 103</code></pre>
+            <p>Two <code>glyph run</code>s of different modules in one project, started at the same time, now each run their own <code>main</code>. Before, one of them could run the other's program and exit 0.</p>
+
+<h2 id="why">Why</h2>
+            <p>A line that starts with <code>(</code> or <code>[</code> is the hazard JavaScript's automatic semicolon insertion leaves. A value meant as a new statement joins the line above, and the program means something else without a word from the compiler. The ledger application could not end a block in <code>(d + 1) * 2</code> for the same reason.</p>
+            <p>The references fix matters to anyone, human or agent, who renames a variant or asks where it is used. An answer that says it is complete and leaves arms out is worse than no answer, because the reader stops looking.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D104: a call's <code>(</code> and an index's <code>[</code> stand on the line of what they apply to. A line that begins with <code>(</code> or <code>[</code> starts a new expression. E0269 refuses such a line when its value is discarded, so a program that relied on the old reading fails instead of changing meaning. A line that begins with <code>(</code> and calls something, such as <code>(pick(flag))("y")</code>, runs. A lambda called in place, <code>(fn() { ... })()</code>, still fails full <code>check</code> (G343).</p>
+            <p><code>option.map</code> and <code>option.unwrap_or</code> are module functions, like the rest of <code>std/option</code>. <code>Option</code> has no methods, and <code>o.map(f)</code> is still E0210 with a help that names <code>option.map(o, f)</code>.</p>
+            <p>Gaps filed in this release: G812 to G814. G812 is a <code>match</code> on a module-qualified constructor call that crashes under <code>--no-tsc</code>, and G813 is the message for a generic call split across lines.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can end a block or a function in a bracketed expression and get its value. You no longer have to watch for a line that starts with <code>(</code> or <code>[</code> silently joining the line above. Renaming a variant in the editor is safe across files and spellings. Small option helpers no longer need a hand-written <code>match</code>.</p>
+            <p>An <code>@example</code> or <code>@doc</code> block that hits E0269 is reported at a line of the generated copy (G808).</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.238 and 0.1.239 on the same programs.</p>
+            <p>A <code>(</code> or <code>[</code> at the start of a line now starts a new expression (D104). Four kinds of program change:</p>
+            <ul>
+              <li>A line that began with <code>(</code> or <code>[</code> and continued the line above. <code>let v = xs</code> followed by <code>[0]</code> was <code>xs[0]</code>; it is now E0269, and so is <code>let v = twice</code> followed by <code>(4)</code>. Put the <code>(</code> or <code>[</code> on the line above.</li>
+              <li>A value on such a line that nothing uses, even with no line above it to continue. <code>[1, 2]</code> alone as a statement was dropped without a word; it is now E0269. Delete it, or use its value.</li>
+              <li>The same continuation inside parentheses, brackets or a JSX <code>{}</code>. <code>twice(xs</code> followed by <code>[0])</code> was <code>twice(xs[0])</code>; it is now E0002. Join the lines.</li>
+              <li>A generic call whose <code>(</code> is on the next line. <code>id&lt;int&gt;</code> followed by <code>(3)</code> was a call; it is now read as comparisons and refused with E0228. Join the lines.</li>
+            </ul>
+            <p>Each of these passed both <code>check --no-tsc</code> and full <code>check</code> on 0.1.238 and fails both on 0.1.239. Across 650 programs in the repository, two change outcome, both from failing to passing and both this release's own: its test for <code>?</code> after a block-arm match, and a stored reproduction of G814 that calls the new <code>option.map</code>. The 32 example applications pass the same examples on both versions.</p>

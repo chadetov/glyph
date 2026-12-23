@@ -126,4 +126,4 @@ npm finished. Confirm with:
 - And upgrading across several releases at once is the same single step as one, with no summary of what accumulated in between.
 - `glyph --update` shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on `PATH` is the version you asked for; that is why it points at `glyph --version`.
 
-Code examples on this page are checked against Glyph 0.1.238 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.239 on every build. Last changed 17 Dec 2026.

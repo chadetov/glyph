@@ -415,6 +415,7 @@ fn run_examples_for(
         if let Some(d) = r.build_failed {
             merged.build_failed.get_or_insert_with(Vec::new).extend(d);
         }
+        merged.compile.extend(r.compile);
         if let Some(why) = r.incomplete {
             let joined = match merged.incomplete.take() {
                 Some(prev) => format!("{prev}\n{why}"),
@@ -1765,11 +1766,17 @@ fn examples_to_json(examples: &ExamplesOutcome) -> (serde_json::Value, usize) {
                     E_EXAMPLES_NOT_COMPILED,
                     "examples did not compile".to_string(),
                 ));
-                failures.extend(
-                    diags
-                        .iter()
-                        .map(|d| ExampleFailure::gate(E_EXAMPLES_NOT_COMPILED, d.clone())),
-                );
+                // One `compile` entry per diagnostic, with its position
+                // carried back to the author's file (G808).
+                if ex.compile.len() == diags.len() {
+                    failures.extend(ex.compile.iter().cloned());
+                } else {
+                    failures.extend(
+                        diags
+                            .iter()
+                            .map(|d| ExampleFailure::gate(E_EXAMPLES_NOT_COMPILED, d.clone())),
+                    );
+                }
             }
             if let Some(why) = &ex.incomplete {
                 failures.push(ExampleFailure::gate(

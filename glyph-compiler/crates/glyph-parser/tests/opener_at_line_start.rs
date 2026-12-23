@@ -87,6 +87,27 @@ fn a_generic_call_whose_parenthesis_begins_the_next_line_is_not_a_call() {
     assert!(matches!(&stmts[0], Stmt::Let(l) if matches!(l.value, Expr::Call { .. })));
 }
 
+/// Only contents that cannot be a value take the new E0002: a primitive type
+/// name, a type application or a function type (record 289). A tight `<`
+/// around anything that may be a value (a name, a variant, a constant, a user
+/// type, a record type, `void`) parses as the comparison it was before G813;
+/// a user type name is then E0228 in the checker, G813's open half.
+#[test]
+fn only_contents_that_cannot_be_a_value_name_the_line_break() {
+    let at = |x: &str| format!("module m\n\nfn f(b: int) -> bool {{\n  let r = id<{x}>\n  (3)\n  return r\n}}\n");
+    for x in ["int", "string", "number", "bool", "bigint", "unknown", "never", "Array<int>", "fn(int) -> int"] {
+        let src = at(x);
+        let e = parse(&src).expect_err(x);
+        assert_eq!(e.to_string(), format!("this `(` begins a new line, so it does not call `id<{x}>` (D104)"), "{x}");
+    }
+    for x in ["b", "B", "Open", "Box", "void", "{ v: int }"] {
+        let stmts = body(&at(x));
+        assert!(matches!(&stmts[0], Stmt::Let(l) if matches!(l.value, Expr::Binary { .. })), "{x}: {:?}", stmts[0]);
+    }
+    let stmts = body("module m\n\nfn f(a: int, b: int, c: int) -> bool {\n  let v = a<b>\n    (c)\n  return v\n}\n");
+    assert!(matches!(&stmts[0], Stmt::Let(l) if matches!(l.value, Expr::Binary { .. })), "{:?}", stmts[0]);
+}
+
 /// The two controls, and the comparisons a `<` can still be: a spaced
 /// `a < b >` with `(c)` below parses as it did before G813, and type
 /// arguments spread over lines are still a call.

@@ -1,0 +1,81 @@
+//! D104 (G806, record 284): a call's `(` and an index's `[` stand on the line
+//! of what they apply to. A `(` or `[` that begins a line starts a new
+//! expression, and such a line whose value nothing uses is E0269.
+//!
+//! The lexer drops newlines inside braces (D1), so before D104 `let v = xs`
+//! followed by `[0]` indexed `xs`, and a block could not end in `(d + 1) * 2`
+//! after a `let`: it called the value on the line above.
+
+use glyph_ast::{Decl, Expr, Stmt};
+use glyph_parser::parse;
+
+fn body(src: &str) -> Vec<Stmt> {
+    let m = parse(src).unwrap_or_else(|e| panic!("refused: {e:?}\n{src}"));
+    m.items
+        .into_iter()
+        .find_map(|d| match d {
+            Decl::Fn(f) => Some(f.body.stmts),
+            _ => None,
+        })
+        .expect("a fn")
+}
+
+fn refused(src: &str, covered: &str) {
+    match parse(src) {
+        Ok(_) => panic!("parsed, expected E0269:\n{src}"),
+        Err(e) => {
+            assert_eq!(e.code(), "E0269", "{e:?}\n{src}");
+            let span = e.span();
+            assert_eq!(&src[span.start as usize..span.end as usize], covered, "{e:?}");
+            assert_eq!(
+                e.help().expect("help"),
+                "To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value."
+            );
+        }
+    }
+}
+
+#[test]
+fn a_block_can_end_in_a_parenthesized_or_bracketed_value() {
+    let stmts = body("module m\n\nfn f(a: int, b: int) -> int {\n  let d = a - b\n  (d + 1) * 2\n}\n");
+    assert_eq!(stmts.len(), 2);
+    assert!(matches!(&stmts[1], Stmt::Expr(Expr::Binary { .. })), "{:?}", stmts[1]);
+    let stmts = body("module m\n\nfn f(a: int) -> Array<int> {\n  let d = a\n  [d, 1]\n}\n");
+    assert_eq!(stmts.len(), 2);
+    assert!(matches!(&stmts[1], Stmt::Expr(Expr::Array { .. })), "{:?}", stmts[1]);
+}
+
+#[test]
+fn a_discarded_value_on_such_a_line_is_e0269() {
+    refused("module m\n\nfn f(xs: Array<int>) -> int {\n  let v = xs\n  [0]\n  return 1\n}\n", "[0]");
+    refused("module m\n\nfn f(g: fn(n: int) -> int) -> int {\n  let v = g\n  (4)\n  return 1\n}\n", "(4)");
+    // A `//` comment line between them is still a line break.
+    refused("module m\n\nfn f(xs: Array<int>) -> int {\n  let v = xs\n  // first\n  [0]\n  return 1\n}\n", "[0]");
+    // With no line above to continue, the value is still dropped.
+    refused("module m\n\nfn f(a: int, b: int) -> int {\n  [a, b]\n  return a\n}\n", "[a, b]");
+}
+
+#[test]
+fn a_call_or_an_await_on_such_a_line_runs_for_its_effect() {
+    let stmts = body("module m\n\nfn f(s: string) -> void {\n  let a = s\n  (fn() -> void { return })()\n  [1, 2].map(fn(n: int) -> int { return n })\n  return\n}\n");
+    assert_eq!(stmts.len(), 4);
+    assert!(matches!(&stmts[1], Stmt::Expr(Expr::Call { .. })));
+    assert!(matches!(&stmts[2], Stmt::Expr(Expr::Call { .. })));
+}
+
+#[test]
+fn an_opener_on_the_same_line_and_a_chain_on_a_dot_are_unchanged() {
+    let stmts = body("module m\n\nfn f(xs: Array<int>) -> int {\n  let a = xs[0]\n  let b = g(\n    1,\n  )\n  let c = xs\n    .map(fn(n: int) -> int { return n })\n  return a\n}\n");
+    assert_eq!(stmts.len(), 4);
+    assert!(matches!(&stmts[0], Stmt::Let(l) if matches!(l.value, Expr::Index { .. })));
+    assert!(matches!(&stmts[1], Stmt::Let(l) if matches!(l.value, Expr::Call { .. })));
+    assert!(matches!(&stmts[2], Stmt::Let(l) if matches!(l.value, Expr::Call { .. })));
+}
+
+#[test]
+fn a_generic_call_whose_parenthesis_begins_the_next_line_is_not_a_call() {
+    let stmts = body("module m\n\nfn f(x: int) -> int {\n  let v = id<int>\n  (x)\n  return v\n}\n");
+    assert!(matches!(&stmts[0], Stmt::Let(l) if matches!(l.value, Expr::Binary { .. })), "{:?}", stmts[0]);
+    let stmts = body("module m\n\nfn f(x: int) -> int {\n  let v = id<int>(x)\n  return v\n}\n");
+    assert!(matches!(&stmts[0], Stmt::Let(l) if matches!(l.value, Expr::Call { .. })));
+}

@@ -1838,11 +1838,6 @@ fn a_comment_in_a_member_chain_stays_above_its_segment() {
         "module m\n\npub fn f(s: string) -> string {\n  return s.\n    // trim it\n    trim()\n}\n",
         head,
     );
-    // Between the name and `(`: above that segment too.
-    assert_chain_layout(
-        "module m\n\npub fn f(s: string) -> string {\n  return s.trim\n    // trim it\n    ()\n}\n",
-        head,
-    );
     // A call with type arguments: the gap before `<` is the segment's.
     assert_chain_layout(
         "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse // read it\n    <number>(s)\n}\n",
@@ -1947,26 +1942,7 @@ fn assert_refused(src: &str, line: u32, message: &str) {
 /// arm, item or declaration ends had no gap at all.
 #[test]
 fn a_comment_with_no_canonical_place_is_refused() {
-    let after_split = "comment after the arguments of `.split` in a member chain has no canonical place; move it above the line of `.split`";
     let cases: &[(&str, u32, &str)] = &[
-        // p01: after a segment's first argument list, before a later `[`.
-        (
-            "module m\n\npub fn f(s: string) -> string {\n  let a = s\n    .split(\",\")\n    // first field\n    [0]\n  return a\n}\n",
-            6,
-            after_split,
-        ),
-        // p02: the same, at the end of the line.
-        (
-            "module m\n\npub fn f(s: string) -> string {\n  let a = s.split(\",\") // first field\n    [0]\n  return a\n}\n",
-            4,
-            after_split,
-        ),
-        // After a segment's first argument list, before a later `(`.
-        (
-            "module m\n\npub fn f(s: { g: fn() -> fn(n: number) -> number }) -> number {\n  return s\n    .g() // then call\n    (1)\n}\n",
-            5,
-            "comment after the arguments of `.g` in a member chain has no canonical place; move it above the line of `.g`",
-        ),
         // p09: after a segment's first argument list, before a later `?`.
         // The comment on line 8 is before a segment, which the layout
         // places; the one on line 10 is refused.
@@ -1974,42 +1950,6 @@ fn a_comment_with_no_canonical_place_is_refused() {
             "module m\n\nfn g(s: string) -> Result<string, string> {\n  return Ok(s)\n}\n\npub fn f(s: { v: string }) -> Result<number, string> {\n  let n = g(s.v)? // then try\n    .length\n  let m = s.v.trim() // then try\n    ?\n    .length\n  return Ok(n + m)\n}\n",
             10,
             "comment after the arguments of `.trim` in a member chain has no canonical place; move it above the line of `.trim`",
-        ),
-        // After a segment's index, before a later `[`.
-        (
-            "module m\n\npub fn f(t: { rows: Array<Array<number>> }) -> number {\n  return t\n    .rows[0] // the first row\n    [1]\n}\n",
-            5,
-            "comment after the index of `.rows` in a member chain has no canonical place; move it above the line of `.rows`",
-        ),
-        // p03: in the head's own links.
-        (
-            "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g // call it\n    (\"x\").length\n  return a\n}\n",
-            8,
-            "comment between `g` and its argument list has no canonical place; move it above the statement",
-        ),
-        // p13: between a call's type arguments and its `(`.
-        (
-            "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse<number> // read it\n    (s)\n}\n",
-            4,
-            "comment between the type arguments of `.parse` and its argument list has no canonical place; move it above the line of `.parse`",
-        ),
-        // p04: mixed with a placeable comment; the unplaceable one is named.
-        (
-            "module m\n\npub fn f(s: string) -> number {\n  let a = s\n    .split(\",\")\n    // first field\n    [0]\n    // then count\n    .length\n  return a\n}\n",
-            6,
-            after_split,
-        ),
-        // The placeable comment first: still the unplaceable one is named.
-        (
-            "module m\n\npub fn f(s: string) -> number {\n  let a = s\n    // split it\n    .split(\",\")\n    // first field\n    [0]\n  return a.length\n}\n",
-            7,
-            after_split,
-        ),
-        // p05: mixed, with the unplaceable comment in the head's links.
-        (
-            "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g // call it\n    (\"x\")\n    // then count\n    .length\n  return a\n}\n",
-            8,
-            "comment between `g` and its argument list has no canonical place; move it above the statement",
         ),
         // p08: inside an index.
         (
@@ -2086,21 +2026,6 @@ fn a_comment_with_no_canonical_place_is_refused() {
 #[test]
 fn what_the_earlier_fallback_printed_is_still_a_fixed_point() {
     let cases = [
-        // p04.
-        (
-            "module m\n\npub fn f(s: string) -> number {\n  let a = s\n    .split(\",\")\n    // first field\n    [0]\n    // then count\n    .length\n  return a\n}\n",
-            "module m\n\npub fn f(s: string) -> number {\n  let a = s.split(\",\")[0].length\n  // first field\n\n  // then count\n\n  return a\n}\n",
-        ),
-        // p05.
-        (
-            "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g // call it\n    (\"x\")\n    // then count\n    .length\n  return a\n}\n",
-            "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g(\n    // call it\n    \"x\",\n  ).length\n  // then count\n\n  return a\n}\n",
-        ),
-        // p13.
-        (
-            "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse<number> // read it\n    (s)\n}\n",
-            "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse<number>(\n    // read it\n    s,\n  )\n}\n",
-        ),
         // head_idx_mixed (record 96).
         (
             "module m\n\npub fn f(xs: Array<string>) -> number {\n  return xs[\n    // first\n    0\n  ]\n    // then\n    .length\n}\n",
@@ -2119,6 +2044,104 @@ fn what_the_earlier_fallback_printed_is_still_a_fixed_point() {
     ];
     for (src, earlier) in cases {
         refusal(src);
+        assert_eq!(fmt(earlier), earlier, "0.1.136's output is no longer a fixed point");
+    }
+}
+
+/// What a source that 0.1.238 read as one member chain is under D104.
+enum UnderD104 {
+    /// The parse fails with this code.
+    Refused(&'static str),
+    /// It parses, and the checker reports exactly these codes.
+    Parses(&'static [&'static str]),
+}
+
+/// D104 (G806, record 284a): a `(` or `[` that begins a line starts a new
+/// expression, so it is never a link of the chain on the line above. Each row
+/// was a chain with a comment the layout had no place for, and the formatter
+/// refused it (records 86, 95 and 96). Now each is another program: an E0269
+/// discarded value, a parse error, or two expressions the formatter lays out
+/// with every literal and comment kept. None is a formatter refusal any more.
+/// The 0.1.136 outputs of p04, p05 and p13 have no opener at a line start and
+/// stay fixed points.
+#[test]
+fn a_line_that_begins_with_an_opener_is_not_a_chain_link() {
+    use UnderD104::{Parses, Refused};
+    let rows: &[(&str, &str, UnderD104)] = &[
+        (
+            "p01",
+            "module m\n\npub fn f(s: string) -> string {\n  let a = s\n    .split(\",\")\n    // first field\n    [0]\n  return a\n}\n",
+            Refused("E0269"),
+        ),
+        (
+            "p02",
+            "module m\n\npub fn f(s: string) -> string {\n  let a = s.split(\",\") // first field\n    [0]\n  return a\n}\n",
+            Refused("E0269"),
+        ),
+        (
+            "p04",
+            "module m\n\npub fn f(s: string) -> number {\n  let a = s\n    .split(\",\")\n    // first field\n    [0]\n    // then count\n    .length\n  return a\n}\n",
+            Refused("E0269"),
+        ),
+        (
+            "p04, the placeable comment first",
+            "module m\n\npub fn f(s: string) -> number {\n  let a = s\n    // split it\n    .split(\",\")\n    // first field\n    [0]\n  return a.length\n}\n",
+            Refused("E0269"),
+        ),
+        (
+            "p03",
+            "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g // call it\n    (\"x\").length\n  return a\n}\n",
+            Refused("E0269"),
+        ),
+        (
+            "p05",
+            "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g // call it\n    (\"x\")\n    // then count\n    .length\n  return a\n}\n",
+            Refused("E0269"),
+        ),
+        (
+            "a call after a segment's arguments",
+            "module m\n\npub fn f(s: { g: fn() -> fn(n: number) -> number }) -> number {\n  return s\n    .g() // then call\n    (1)\n}\n",
+            Parses(&["E0204"]),
+        ),
+        (
+            "an index after a segment's index",
+            "module m\n\npub fn f(t: { rows: Array<Array<number>> }) -> number {\n  return t\n    .rows[0] // the first row\n    [1]\n}\n",
+            Parses(&["E0204", "E0204"]),
+        ),
+        (
+            "p13",
+            "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse<number> // read it\n    (s)\n}\n",
+            Parses(&["E0204", "E0228"]),
+        ),
+        (
+            "an argument list after a name",
+            "module m\n\npub fn f(s: string) -> string {\n  return s.trim\n    // trim it\n    ()\n}\n",
+            Refused("E0003"),
+        ),
+    ];
+    for (label, src, want) in rows {
+        let (m, cs) = glyph_parser::parse_with_comments(src);
+        match (want, m) {
+            (Refused(code), Err(e)) => assert_eq!(e.code(), *code, "{label}: {e:?}"),
+            (Refused(code), Ok(_)) => panic!("{label}: parses, expected {code}"),
+            (Parses(_), Err(e)) => panic!("{label}: does not parse: {e:?}"),
+            (Parses(codes), Ok(m)) => {
+                let got = type_error_codes(src).expect("parses");
+                assert_eq!(got, *codes, "{label}: checker codes");
+                let out = match format_module(&m, &cs, src) {
+                    Ok(out) => out,
+                    Err(r) => panic!("{label}: the formatter refused it: {r}"),
+                };
+                assert_eq!(fmt(&out), out, "{label}: not a fixed point");
+                assert_stream_preserved(label, src, &out);
+            }
+        }
+    }
+    for earlier in [
+        "module m\n\npub fn f(s: string) -> number {\n  let a = s.split(\",\")[0].length\n  // first field\n\n  // then count\n\n  return a\n}\n",
+        "module m\n\nfn g(x: string) -> string {\n  return x\n}\n\npub fn f(s: string) -> number {\n  let a = g(\n    // call it\n    \"x\",\n  ).length\n  // then count\n\n  return a\n}\n",
+        "module m\n\npub fn f(s: string) -> Result<number, string> {\n  return json.parse<number>(\n    // read it\n    s,\n  )\n}\n",
+    ] {
         assert_eq!(fmt(earlier), earlier, "0.1.136's output is no longer a fixed point");
     }
 }

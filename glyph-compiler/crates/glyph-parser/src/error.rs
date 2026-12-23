@@ -332,6 +332,16 @@ pub enum ParseError {
         span: Span,
     },
 
+    /// A statement that begins a line with `(` or `[`, is not the last
+    /// statement of its block, and is neither a call nor an `await` (G806,
+    /// record 284). Under D104 such a line starts a new expression, so its
+    /// value is computed and dropped. Before D104 it continued the line above
+    /// (`let v = xs` then `[0]` indexed `xs`), and a program that relied on
+    /// that would change meaning silently without this refusal. A call
+    /// (`(fn() { ... })()`) runs for its effect and is allowed.
+    #[error("this line begins with `{opener}`, so it starts a new expression (D104), and its value is discarded")]
+    DiscardedLineValue { opener: char, span: Span },
+
     /// A top-level item that begins on the line where the item before it
     /// ended (G379, record 246): `pub fn a() -> int { return 1 } pub fn b()
     /// -> int { return 2 }`, `type A = int type B = string`, an `import` and
@@ -454,6 +464,7 @@ impl ParseError {
             | ParseError::EmptyJsxExpression { span }
             | ParseError::JsxBlockComment { span, .. } => *span,
             ParseError::StatementOnSameLine { span, .. } => *span,
+            ParseError::DiscardedLineValue { span, .. } => *span,
             ParseError::ItemOnSameLine { span, .. } => *span,
             ParseError::EscapeInInterpolation { span, .. } => *span,
         }
@@ -498,6 +509,8 @@ impl ParseError {
             ParseError::JsxBlockComment { .. } => "E0001",
             ParseError::StatementOnSameLine { .. } | ParseError::ItemOnSameLine { .. } => "E0013",
             ParseError::EscapeInInterpolation { .. } => "E0002",
+            // Numbered by record 284 beside the checker's statement rules.
+            ParseError::DiscardedLineValue { .. } => "E0269",
         }
     }
 
@@ -609,6 +622,9 @@ impl ParseError {
             ParseError::EscapeInInterpolation { hoist, .. } => {
                 Cow::Owned(escape_in_interpolation_help(hoist.as_ref()))
             }
+            ParseError::DiscardedLineValue { .. } => Cow::Borrowed(
+                "To call or index the line above, put the `(` or `[` on that line. To keep it a separate expression, use its value.",
+            ),
             ParseError::ItemOnSameLine { before, item, .. } => Cow::Owned(format!(
                 "`{item}` begins on the line where `{before}` ended; start it on a new line. Glyph has no `;`: every top-level item, the `module` header, an `import` and an annotation included, starts its own line (D1)."
             )),

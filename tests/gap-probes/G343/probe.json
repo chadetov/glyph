@@ -8,19 +8,7 @@
     {
       "args": ["check", "--no-test", "."],
       "expect": { "exit": 1, "contains": ["[TS1005] Error: tsc: ';' expected.", "[TS1109] Error: tsc: Expression expected."] }
-    },
-    {
-      "args": ["canonical", "src/main.glyph"],
-      "expect": { "exit": 0, "matches": ["^L007    \\(fn\\(\\) \\{ return 1 \\}\\)\\(\\)$"] }
-    },
-    {
-      "args": ["fmt", "src/main.glyph"],
-      "expect": { "exit": 0, "contains": ["glyph fmt: 1 formatted"] }
-    },
-    {
-      "args": ["canonical", "src/main.glyph"],
-      "expect": { "exit": 0, "matches": ["^L006    let a = 1\\(fn\\(\\) \\{ return 1 \\}\\)\\(\\)$"] }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): the first `glyph fmt` pass prints `(fn() { return 1 })()`, the second `let a = 1(fn() { return 1 })()`; the original source passes `--no-tsc` and is TS1005 and TS1109 under full `check`."
+  "stamp": "Reproduced against {version} (the stored probe): `fn() { return 1 }()` after `let a = 1` passes `--no-tsc` and is TS1005 and TS1109 under full `check`; the emitted lambda callee is not parenthesized."
 }

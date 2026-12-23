@@ -1,0 +1,5 @@
+module st
+
+pub type St =
+  | Open
+  | Done({ n: int })

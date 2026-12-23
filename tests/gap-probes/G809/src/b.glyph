@@ -1,0 +1,10 @@
+module b
+
+import st { St, Open, Done }
+
+pub fn label(s: St) -> int {
+  return match s {
+    Open => 0,
+    Done(d) => d.n,
+  }
+}

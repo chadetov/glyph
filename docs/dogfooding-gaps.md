@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-670 entries, 466 are fixed, 13 are partly fixed, 19 are decided or resolved, and
-172 are open. G144, the D28 boundary cast that never reached the returns a
+674 entries, 467 are fixed, 12 are partly fixed, 19 are decided or resolved, and
+176 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20565,6 +20565,14 @@ and is the owner's to confirm.
   package): the build succeeds and Node prints `Cannot find module
   './probe.ts'`.*
 
+  A worse face, found building 0.1.238: when a root module shares the stem
+  (`src/probe.glyph`), 0.1.237 ran the root module's `main` instead, with
+  exit 0.
+
+  *Reproduced against 0.1.237 (the published package): with `src/probe.glyph`
+  printing `root`, `glyph run src/app/probe.glyph` and `glyph run
+  src/a/b/probe.glyph` both print `root` and exit 0.*
+
   Fixed in 0.1.238. The entrypoint imports the module's emitted path, the one
   `run_file` already checks against the build report. A module at depth 1 or 2
   prints and exits 0, a throw maps its frame to the module's own `.glyph`
@@ -20605,7 +20613,7 @@ and is the owner's to confirm.
   help. Its `alternatives` stay null, because a parse error carries none; the
   release roadmap records it.
 
-- **G803. [HALF FIXED] An `@example` cannot `await`.** An `@example` on an
+- **G803. [FIXED] An `@example` cannot `await`.** An `@example` on an
   async function cannot await it. The generated example wrapper is a sync
   `fn`, so `@example (await twice(2)) == 4` is E0222 at a line of the
   generated copy, not at the annotation. Without the `await` it is E0238, which
@@ -20614,17 +20622,10 @@ and is the owner's to confirm.
   *Reproduced against 0.1.237 (the dev build) and 0.1.236 (the published
   package): E0222 at `main:9:17`, a line that is not in the user's file.*
 
-  The `await` half is fixed in 0.1.238. A test whose expression awaits outside
-  any lambda gets an `async` wrapper, an `@example` and a `@doc` `@run` block
-  alike, and the harness awaits each wrapper in order. Pass, fail and throw
-  report as a sync test does. Still open: a diagnostic inside an example points
-  at the generated copy, for every example and not only async ones. Without
-  the `await`, E0238 is at `main:9:17` and its help names
-  `__glyph_example_0`.
-
-  *Reproduced against 0.1.238 (the dev build): `@example twice(2) == 4` on
-  `pub async fn twice` is E0238 at `main:9:17`, and `@example twice(nope) ==
-  4` is E0103 at `main:9:23`, as on 0.1.237.*
+  Fixed in 0.1.238. A test whose expression awaits outside any lambda gets an
+  `async` wrapper, an `@example` and a `@doc` `@run` block alike, and the
+  harness awaits each wrapper in order. Pass, fail and throw report as a sync
+  test does. Where an example's diagnostic points is G808.
 
 - **G804. `Option` has no `map` or `unwrap_or`.** `o.map(f)` is E0210 and
   `std/option` exports neither. Each use is a hand-written `match`. Seen twice,
@@ -20660,6 +20661,63 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.237 (the published package): exit 0 with no
   diagnostic in both modes.*
+
+- **G808. A diagnostic inside an example points at the generated copy.** A
+  compile error inside an `@example` or a `@doc` `@run` block is reported at a
+  line of the generated copy, not at the annotation. `@example nope(2) == 4` is
+  E0103 at `main:9:17` in a 6-line file. A missing `await` is E0238 at
+  `main:18:17`, and its help tells the user to make `__glyph_example_1` async,
+  a function the user cannot see or edit. Since 0.1.238 writing `await` alone
+  is the fix. Under `--agent` these errors carry no structured range. 0.1.237
+  behaves the same. Found building 0.1.238; the open half of G803.
+
+  *Reproduced against 0.1.238 (the dev build): `@example twice(2) == 4` on
+  `pub async fn twice` is E0238 at `main:9:17`, and `@example twice(nope) ==
+  4` is E0103 at `main:9:23`, as on 0.1.237.*
+
+  *Reproduced against 0.1.238 (the dev build): `@example nope(2) == 4` alone
+  in a 6-line file is E0103 at `main:9:17`. In a 10-line file beside it,
+  `@example later(2) == 4` on `pub async fn later` is E0238 at `main:18:17`
+  with help naming `__glyph_example_1`, and the E0103 is at `main:14:17`.*
+
+- **G809. `glyph query references` omits a match arm that names a variant
+  through a module.** `glyph query references` on a variant omits match arms
+  that name it through a module, `st.Done(d) =>` or `q.Done(d) =>` under
+  `import st as q`. An arm that names it unqualified (`import st { Done }`,
+  `Done(d) =>`) is listed. The answer reports PROVED edges and says nothing in
+  `not_indexed`, so the omission is silent. `variants` sees the arm. `impact`
+  reaches only the `match` line, through MATCH_SITES. Same on 0.1.237 and
+  0.1.238. Found by the freeze review of the ledger application
+  (`payment_status.Refunded`, `invoices.Voided`).
+
+  *Reproduced against 0.1.238 (the dev build): with `b` matching `Done(d) =>`
+  under `import st { St, Open, Done }` and `c` matching `q.Done(d) =>` under
+  `import st as q`, `query references --path src/st.glyph --name Done` lists
+  the arm in `src/b.glyph` and no edge in `src/c.glyph`, with `not_indexed`
+  empty.*
+
+- **G810. The value of `r.map_err(f)?` has no type in the checker.** A field
+  read on it lands in `references` `unkeyed` with type `?`. Under `--no-tsc`,
+  `let z: int = a.id` and `a.nope` after `let a = make(n).map_err(to_e2)?`
+  pass, and full `check` reports TS2322 and TS2339. The same holds with a
+  lambda argument, and for `.map_err(f)` without `?` (hover is null). Same on
+  0.1.237 and 0.1.238. The release roadmap's "Type what `map` and `map_err`
+  return on a `Result`" item (record 87), now numbered.
+
+  *Reproduced against 0.1.238 (the dev build): the program above exits 0
+  under `check --no-tsc`, and full `check` reports TS2322 and TS2339.*
+
+- **G811. Two concurrent `glyph run`s in one project can run each other's
+  `main`.** Two concurrent `glyph run`s of different entry modules in one
+  project share the cache directory's single `__glyph_run.ts`. One of them
+  runs the other's `main` with exit 0. Two root modules give 10 wrong runs of
+  20 on 0.1.237 and 0.1.238. A root and a nested module of the same stem give
+  15 of 15 on 0.1.238. It needs two processes at once, which the stored probe
+  format cannot express, so it has no probe.
+
+  *Reproduced against 0.1.238 (the dev build): `glyph run src/one.glyph` in
+  the background and `glyph run src/two.glyph` at once, 10 times, gave 10
+  wrong runs of 20.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

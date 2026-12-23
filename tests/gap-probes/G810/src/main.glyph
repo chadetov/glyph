@@ -1,0 +1,21 @@
+module main
+
+pub type Acc = { id: string, n: int }
+
+pub type E1 = { m: string }
+
+pub type E2 = { k: string }
+
+fn to_e2(e: E1) -> E2 {
+  return { k: e.m }
+}
+
+pub fn make(n: int) -> Result<Acc, E1> {
+  return Ok({ id: "x", n: n })
+}
+
+pub fn mapped(n: int) -> Result<int, E2> {
+  let a = make(n).map_err(to_e2)?
+  let z: int = a.id
+  return Ok(z + a.nope)
+}

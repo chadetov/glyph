@@ -8,6 +8,13 @@
   <updated>2026-12-23T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.238</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.238/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.238</id>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Glyph 0.1.238 runs a module in a subdirectory, lets an @example await, fixes a lambda as a ?? default, and ends glyph lsp cleanly at end of input.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.237 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.237/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.237</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.209</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.209 compiles elements through React's JSX runtime, so children between the tags fill and are checked against a declared children prop.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.208 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.208/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.208</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.208 refuses a React hook call that may not run once per render, inside a match arm, a loop, a lambda or after an early return, with E0262.</summary>
   </entry>
 </feed>

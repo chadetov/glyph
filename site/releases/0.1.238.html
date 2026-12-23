@@ -1,0 +1,61 @@
+---
+version: 0.1.238
+month: 2026-12
+date: 2026-12-23
+headline: glyph run finds modules in subdirectories, and examples can await
+title: Run nested modules and await async functions in examples
+description: Glyph 0.1.238 runs a module in a subdirectory, lets an @example await, fixes a lambda as a ?? default, and ends glyph lsp cleanly at end of input.
+related: /releases/0.1.237/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This is a small release of six fixes, most of them found while finishing a ledger and payments backend written in Glyph.</p>
+            <p><code>glyph run src/app/probe.glyph</code> now runs that module. Before, it failed in Node with <code>Cannot find module './probe.ts'</code>. When the project also had a <code>src/probe.glyph</code>, it was worse: it ran the root module's <code>main</code> and exited 0.</p>
+            <p>An <code>@example</code> can now <code>await</code> an async function.</p>
+<pre><code>module main
+
+@example (await twice(2)) == 4
+pub async fn twice(n: int) -&gt; int {
+  return n * 2
+}
+// glyph check: 1 example(s) passed.</code></pre>
+            <p>A lambda used as a <code>??</code> default now emits valid TypeScript. Before, this passed <code>check --no-tsc</code> and failed in <code>tsc</code> with TS1005.</p>
+<pre><code>module main
+
+import std/io
+import std/nullable
+
+fn pick(g: Nullable&lt;fn(int) -&gt; int&gt;) -&gt; fn(int) -&gt; int {
+  return g ?? fn(x: int) -&gt; int { return x + 1 }
+}
+
+pub fn main() -&gt; void {
+  let f = pick(nullable.none())
+  io.println("${f(1)}")
+}
+// prints: 2</code></pre>
+            <p>An <code>async fn</code> written as an interface member now gets a message that shows the spelling Glyph uses.</p>
+<pre data-check="expect-error E0002"><code>module main
+
+pub interface Store {
+  async fn load() -&gt; int
+}
+// E0002: an interface member cannot be an `async fn`; an async member
+// is written as a property: `load: async fn() -&gt; int`</code></pre>
+            <p>An import used only as a type inside an <code>@example</code>, such as a lambda's parameter type or a <code>let</code> annotation, is no longer reported as unused. An import nothing uses still is.</p>
+            <p><code>glyph lsp</code> now exits at end of input when the client never answers a file-watching registration. It also sends that registration only to a client that says it supports it.</p>
+
+<h2 id="why">Why</h2>
+            <p>The ledger application keeps small programs in subdirectories, and <code>glyph run</code> could not start them. The same application has async store functions, and their examples could not be written. Its one remaining warning was an import that an example used as a type.</p>
+            <p>The <code>glyph run</code> case that picked the wrong module is the one that matters most. It printed a plausible answer and exited 0, so nothing told you the wrong program had run.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>An async interface member has one spelling: a property whose type is an <code>async fn</code> (D34, D40). The parser explains that spelling. It does not accept a second one. D23 now says an example may <code>await</code>, and an example that calls an async function without <code>await</code> is still E0238.</p>
+            <p>Gaps filed in this release: G800 to G811. Among them, G808 is example errors that point at the generated copy, not at the <code>@example</code> line. G809 is <code>glyph query references</code> missing match arms that name a variant through its module. G811 is two concurrent <code>glyph run</code>s in one project sharing one entry file.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can keep runnable modules in subdirectories and start them with <code>glyph run</code>. Async functions can carry examples that run with <code>glyph check</code>, like any other function. An editor that closes <code>glyph lsp</code> without the full shutdown handshake no longer leaves a process behind.</p>
+            <p>A client that supports dynamic registration but does not advertise it gets no file watching. That is the language server specification's rule. Compile errors inside an example still point into the generated copy (G808).</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not Breaking, established by running the published 0.1.237 and 0.1.238 on the same programs.</p>
+            <p>Across 537 programs in the repository, none changes outcome, and the 32 example applications pass the same examples on both versions. The emitted TypeScript changes only where a lambda is an operand of a binary operator.</p>

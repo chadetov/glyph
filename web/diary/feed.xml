@@ -5,8 +5,16 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/diary/feed.xml" />
   <id>https://glyphlang.io/diary/</id>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-23T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Why r?.as_of ?? fallback == "x" printed a date</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/typed-defaults-for-nullish-coalescing/" />
+    <id>https://glyphlang.io/diary/typed-defaults-for-nullish-coalescing/</id>
+    <published>2026-12-23T00:00:00Z</published>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>TypeScript accepts a ?? whose default has another type, and ?? binds looser than ==. Why Glyph now types both sides of ??, and what that refused. Covers 0.1.236 and 0.1.237.</summary>
+  </entry>
   <entry>
     <title>Why int is its own type only for map keys and literals</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/int-map-keys-and-written-literals/" />

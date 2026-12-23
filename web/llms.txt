@@ -2318,7 +2318,9 @@ They run on every `glyph build` (needs `tsx` on PATH; `--no-test` skips them).
 An `@example expr == expr` passes when both sides are structurally equal; a bare
 `@example expr` asserts the expression is `true`. A `@doc """..."""` block whose
 Markdown holds a `glyph @run` fence executes that fence too. A failing one fails
-the build, under `--json` too. **Limitation:** an `@example` that compares against a prelude
+the build, under `--json` too. An `@example` or a `@run` fence may `await` an
+async function: `@example (await twice(2)) == 4`. Without the `await` the value
+is pending and the example is E0238. **Limitation:** an `@example` that compares against a prelude
 constructor (e.g. `Ok`) must import it (`import std/result { Ok }`).
 
 ## Gotchas (read these once, save an hour)
@@ -2727,6 +2729,7 @@ variants' `construct` in `glyph check --agent`.
 - **paths:** `path.join(["a", "b"])`, `path.extname(p)`
 - **cleanup:** `defer handle.close()` (runs on every exit path)
 - **generic bound:** `interface Named { fn name() -> string }` then `fn f<T: Named>(x: T)`
+- **async interface member:** a property, `interface Store { load: async fn(id: string) -> int }`; `async fn load(...)` inside an interface is E0002
 - **hide a helper:** omit `pub` (module-private by default); `pub` to export
 
 ## Where to go deeper

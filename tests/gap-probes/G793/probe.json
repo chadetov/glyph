@@ -1,0 +1,18 @@
+{
+  "gap": "G793",
+  "npm": { ".": { "react": "18.3.1", "@types/react": "18.3.33" } },
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0235] Error: typecheck: `props.t` may be absent (`t` is declared `t?: string`)",
+          "main:12:19",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `t?: string` on the caller's props and `text?: string` on the child's, `<L text={props.t} />` is E0235 at the attribute (12:19)."
+}

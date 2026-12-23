@@ -1,0 +1,13 @@
+module main
+
+type LabelProps = { text?: string }
+
+pub component L(props: LabelProps) {
+  return <span>{props.text ?? ""}</span>
+}
+
+type CardProps = { t?: string }
+
+pub component Card(props: CardProps) {
+  return <L text={props.t} />
+}

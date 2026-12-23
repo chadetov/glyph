@@ -1,0 +1,38 @@
+{
+  "gap": "G794",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["1 module(s) checked, no diagnostics."],
+        "absent": ["Error:"]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2345] Error: tsc: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
+          "main:9:27"
+        ]
+      }
+    },
+    {
+      "args": ["query", "symbol", "--path", "src/main.glyph", "--entity", "std/fetch::Response"],
+      "expect": {
+        "exit": 0,
+        "contains": ["`std/fetch` exports `Response` and the compiler models neither a declaration nor a signature for it."]
+      }
+    },
+    {
+      "args": ["query", "assignable", "--path", "src/main.glyph", "--from", "unknown", "--to", "string"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"verdict\":\"WILL_FAIL\""]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `io.println(res.body)` inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1 under full `check` with TS2345 at 9:27; `query symbol --entity std/fetch::Response` says the compiler models neither a declaration nor a signature for it, and `query assignable --from unknown --to string` is `WILL_FAIL`."
+}

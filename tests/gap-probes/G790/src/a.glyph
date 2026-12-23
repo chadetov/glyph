@@ -1,0 +1,3 @@
+module a
+
+pub type RuleHit = { rule: string, line: int }

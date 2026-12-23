@@ -1,0 +1,12 @@
+module main
+
+import std/fetch
+import std/io
+
+pub async fn main() -> void {
+  let url = "http://127.0.0.1:9/"
+  match await fetch.get(url) {
+    Ok(res) => io.println(res.body),
+    Err(e) => io.println("failed"),
+  }
+}

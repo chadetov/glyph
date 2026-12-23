@@ -1,0 +1,18 @@
+{
+  "gap": "G791",
+  "npm": { ".": { "@electric-sql/pglite": "0.6.4", "typescript": "6.0.3" } },
+  "commands": [
+    {
+      "args": ["gen", "dts", "--out", "src/gen", "@electric-sql/pglite"],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "`MessagesRowDescriptionMessage`: `RowDescriptionMessage` is written as `unknown` (D101), because `RowDescriptionMessage` is declared in `dist/index.d.ts`, and no entry of `@electric-sql/pglite` exports it.",
+          "`MessagesAuthenticationMD5Password`: `AuthenticationMD5Password` is written as `unknown` (D101)",
+          "`MessagesDatabaseError`: `DatabaseError` is written as `unknown` (D101)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `gen dts` on pglite 0.6.4 writes the message classes as `unknown` under D101, `RowDescriptionMessage`, `AuthenticationMD5Password` and `DatabaseError` among them, each note naming `dist/index.d.ts`."
+}

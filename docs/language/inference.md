@@ -350,6 +350,31 @@ Glyph: E0211 at `"x"` and E0204 at the annotation, since `option.map(o,
 ident)` is an `Option<int>`. `tsc`: TS2345 and TS2322. Before 0.1.240 Glyph
 passed it.
 
+### A type parameter nothing binds
+
+A callee's type parameter that no argument binds and no type argument names,
+such as one that appears only in the return, is undecided in the call's
+result, as `tsc` infers `unknown` (G816). The rest of the result keeps its
+type: `empty()` below is an `Array<?>`. A call's result never names a type
+parameter of a declaration that is not in scope at the call.
+
+```glyph
+module main
+
+fn empty<V>() -> Array<V> {
+  return []
+}
+
+pub fn first() -> string {
+  let xs = empty()
+  return "${xs[0]}"
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. Before 0.1.246 the element was `empty`'s own
+`V`, and the interpolation was a false E0237. A written type argument binds
+the parameter as before, so `empty<Row>()` is an `Array<Row>`.
+
 ## 2. The literal join
 
 A string-literal candidate joins a string-literal binding made earlier, as

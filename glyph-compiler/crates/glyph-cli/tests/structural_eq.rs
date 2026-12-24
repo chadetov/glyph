@@ -269,12 +269,13 @@ console.log(`${total} ${differ} ${equal}`);
     assert!(equal > 1000 && equal < total, "the corpus has both answers: {equal} equal");
 }
 
-/// A 10,000-element array of records and a record holding it: the same answer
-/// as 0.1.239's helper, in no more than 10% more time (best of many runs each,
-/// interleaved).
-#[test]
-fn a_large_acyclic_pair_costs_what_it_did() {
-    let body = r#"
+/// The program both cost tests run: a 10,000-element array of records and a
+/// record holding it. It checks both helpers give the same answers, then times
+/// 40 rounds of five calls each. The order alternates every round (ABBA), so
+/// an order effect such as GC pressure from the previous batch lands on both
+/// helpers. It prints the best batch and the median of the best five batches
+/// for each helper.
+const COST_BODY: &str = r#"
 function make(): unknown {
   const xs: unknown[] = [];
   for (let i = 0; i < 10000; i++) xs.push({ id: i, name: "n" + i, tags: [i % 3, i % 5], ok: i % 2 === 0 });
@@ -290,16 +291,66 @@ function time(f: (a: unknown, b: unknown) => boolean): number {
   for (let i = 0; i < 5; i++) f(a, b);
   return Number(process.hrtime.bigint() - t);
 }
-let bestOld = Infinity, bestNew = Infinity;
+const olds: number[] = [], news: number[] = [];
 for (let r = 0; r < 40; r++) {
-  bestOld = Math.min(bestOld, time(oldEq));
-  bestNew = Math.min(bestNew, time(newEq));
+  if (r % 4 === 0 || r % 4 === 3) { olds.push(time(oldEq)); news.push(time(newEq)); }
+  else { news.push(time(newEq)); olds.push(time(oldEq)); }
 }
-console.log(`${bestOld} ${bestNew}`);
+function stats(xs: number[]): string {
+  const s = [...xs].sort((x, y) => x - y);
+  return `${s[0]} ${s[2]}`;
+}
+console.log(`${stats(olds)} ${stats(news)}`);
 "#;
-    let Some(out) = harness("cost", body) else { return };
+
+/// Runs the cost program and returns (0.1.239 best, 0.1.239 median of best
+/// five, now best, now median of best five), in nanoseconds.
+fn cost_ratios(tag: &str) -> Option<[f64; 4]> {
+    let out = harness(tag, COST_BODY)?;
     let nums: Vec<f64> = out.split_whitespace().map(|n| n.parse().unwrap()).collect();
-    let [old, new] = nums[..] else { panic!("{out}") };
-    eprintln!("0.1.239 {old} ns, now {new} ns ({:.3}x)", new / old);
-    assert!(new <= old * 1.10, "0.1.239 {old} ns, now {new} ns ({:.2}x)", new / old);
+    let [old_min, old_med, new_min, new_med] = nums[..] else { panic!("{out}") };
+    eprintln!(
+        "0.1.239 best {old_min} ns, median of best five {old_med} ns; now best {new_min} ns, median of best five {new_med} ns; ratio {:.3}x best, {:.3}x median (node {})",
+        new_min / old_min,
+        new_med / old_med,
+        node_version(),
+    );
+    Some([old_min, old_med, new_min, new_med])
+}
+
+fn node_version() -> String {
+    std::process::Command::new("node")
+        .arg("--version")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|_| "unknown".into())
+}
+
+/// On CI: the same answers as 0.1.239's helper, and no gross slowdown. A shared
+/// runner does not reproduce a 10% wall-clock ratio (G842), so this guard is
+/// 1.5x on the median of the best five batches, which still catches a change in
+/// complexity or allocation. The ratio is always printed.
+#[test]
+fn a_large_acyclic_pair_costs_what_it_did() {
+    let Some([_, old_med, _, new_med]) = cost_ratios("cost") else { return };
+    assert!(
+        new_med <= old_med * 1.5,
+        "0.1.239 {old_med} ns, now {new_med} ns ({:.2}x)",
+        new_med / old_med
+    );
+}
+
+/// The release ceremony runs this on the release machine:
+/// `cargo test -p glyph-cli --test structural_eq -- --ignored`. It holds the
+/// helper to no more than 10% over 0.1.239's cost, on the median of the best
+/// five batches. A failure stops the release.
+#[test]
+#[ignore = "release-machine performance check; the ceremony runs it with --ignored"]
+fn a_large_acyclic_pair_costs_within_ten_percent_on_the_release_machine() {
+    let Some([_, old_med, _, new_med]) = cost_ratios("cost-local") else { return };
+    assert!(
+        new_med <= old_med * 1.10,
+        "0.1.239 {old_med} ns, now {new_med} ns ({:.2}x)",
+        new_med / old_med
+    );
 }

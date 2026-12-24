@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-696 entries, 496 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-164 are open. G144, the D28 boundary cast that never reached the returns a
+699 entries, 497 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20269,7 +20269,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `<C.Provider value="b">` over `createContext(M)` with `const M: Mode = "a"` exits 0 under `check --no-tsc` and 1 under full `check` with TS2769 at the provider element; the same element over `make("a")`, with `fn make(m: Mode) -> Context<Mode> { return createContext(m) }`, passes full `check`.*
 
   *Reproduced against 0.1.248 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `<C.Provider value="b">` over `createContext(M)` with `const M: Mode = "a"` exits 0 under `check --no-tsc` and 1 under full `check` with TS2769 at the provider element; the same element over `make("a")`, with `fn make(m: Mode) -> Context<Mode> { return createContext(m) }`, passes full `check`.*
-- **G744. A fresh literal inside an object or array literal candidate is
+- **G744. [FIXED] A fresh literal inside an object or array literal candidate is
   kept while inferring.** `tsc` widens the inferred type
   (`getWidenedType` after it picks the candidate), so `g({ name: "x", n: 2,
   })` with `fn g<T>(a: T) -> T` is `{ name: string; n: number }` to `tsc`,
@@ -20295,6 +20295,30 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `let r = g({ name: "x", n: 2, })` with `fn g<T>(a: T) -> T`, then `mut r = { name: "y", n: 3, }`, is E0204 "expected `"x"`, found `"y"`" at 9:19 under `check --no-tsc` (exit 1).*
 
   *Reproduced against 0.1.248 (the stored probe): `let r = g({ name: "x", n: 2, })` with `fn g<T>(a: T) -> T`, then `mut r = { name: "y", n: 3, }`, is E0204 "expected `"x"`, found `"y"`" at 9:19 under `check --no-tsc` (exit 1).*
+
+  Fixed in 0.1.250, as record 317a ruled. A string literal written inside an
+  object or array literal widens in the type a generic call infers from it,
+  as `tsc` widens the chosen candidate (`getWidenedType`). `let r = g({
+  name: "x", n: 2, })` binds `{ name: string, n: number }`, so `mut r = {
+  name: "y", n: 3, }` is accepted, and `g(["a"])` with `fn g<T>(a: Array<T>)
+  -> T` binds `string`. A literal stays where the type the slot gives its
+  place admits literals:
+
+  - the binding the call's result context gives the parameter (G660,
+    G721), read through every `match` arm, block arm, nested `match`, `??`
+    and lambda tail, so `return g({ name: "x", n: 2, })` under `-> Lab`,
+    with `type Lab = { name: Mode, n: number }`, is accepted;
+  - a type parameter whose bound admits a primitive, so `h(["a"])` with
+    `fn h<T: string>(a: Array<T>) -> Array<T>` keeps `Array<"a">`.
+
+  A literal a name supplies is not fresh: `g({ name: m, n: 2, })` with `m:
+  Mode` keeps `Mode`. Only strings widen here; an integer written inside the
+  literal is a `number` by record 255's rule, as before. Breaking both
+  ways: the hand program above is accepted, and `let l = g({ name: "x", n:
+  2, })` returned under `-> Lab` is E0204, as `tsc` refuses it (TS2322).
+  The CI seed's G744 rows agree with `tsc` on the type: 4112 is now
+  allowlisted (E0218), nine rows whose remaining refusal is a `match` arm
+  move to G729, 4681 moves to G838, and 379 and 2992 keep only G724.
 
 - **G745. [FIXED] When the binding fails its bound, `tsc` falls back to the other
   inference.** `tsc`'s `getInferredType` keeps the contravariant (or
@@ -22103,6 +22127,50 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the release build): a `Result` whose error
   type is `string` returned into a `Schema<infer_output<S1>>` slot is E0204
   naming `Result<?<S1>, Array<Issue>>`.*
+
+- **G836. A refused generic call's message prints the binding widened where
+  a result context kept the literal.** With `type Op = "eq" | "ne"` and `fn
+  wrap<T>(a: T) -> Array<T>`, `return match t { "=" => wrap("eq"), else =>
+  wrap("zz"), }` under `-> Array<Op>` is E0204 "expected `Array<Op>`, found
+  `Array<string>`". The verdict is right, but the declared return is a
+  result context, so G721's rule keeps the literal and `tsc` reports
+  `'"zz"[]'`. The message should print the binding the call makes. Message
+  only, not Breaking. Found reviewing 0.1.249 (record 316a).
+
+  *Reproduced against 0.1.249 (the release build): the program above is
+  E0204 "expected `Array<Op>`, found `Array<string>`" at the `else` arm under
+  `check --no-tsc`, and `tsc` 6.0.3 refuses the same function written as
+  TypeScript with TS2322 "Type '"zz"[]' is not assignable to type 'Op[]'".*
+
+- **G837. A lambda written as a `match` arm gets no parameter types from
+  the arm's declared type.** `return match t { "a" => fn(x) { x.length },
+  else => fn(x) { x }, }` under `-> fn(int) -> int` passes `check --no-tsc`;
+  the arm lambda hovers `fn(?) -> ?`, where `return fn(x) { x + 1 }` under
+  the same return hovers `fn(int) -> int`. Full `check` refuses it only at
+  its `tsc` stage (TS2339 "Property 'length' does not exist on type
+  'number'"). D55 types a lambda from the slot it fills, and a `match` arm
+  passes its declared type on to a call (G721) but not to a lambda. Found
+  building 0.1.250.
+
+  *Reproduced against 0.1.249 (the release build): the program above exits 0
+  under `check --no-tsc` and 1 under full `check` with TS2339, and `tsc`
+  6.0.3 refuses the same function written with `?:` with TS2339.*
+
+- **G838. A record value where a declared tagged union is expected is not
+  refused.** With `type Shape = | Circle(number) | Empty`, `let r = { name:
+  "x", n: 2, }` then `let j: Shape = r` passes `check --no-tsc`; full `check`
+  refuses it only at its `tsc` stage (TS2322 "Type '{ name: string; n:
+  number; }' is not assignable to type 'Shape'"). The same holds for a
+  generic call's result: `const K: Shape = g({ name: "x", n: 2, })` with `fn
+  g<T>(a: T) -> T`. Found building 0.1.250, on seed 236 program 4681, whose
+  known row moves here from G744.
+
+  *Reproduced against 0.1.249 (the release build): the two lines above exit
+  0 under `check --no-tsc` and 1 under full `check` with TS2322. On 0.1.250,
+  seed 236 program 4681 hovers `{ name: string, n: number }` on the call,
+  equal to `tsc`'s type, passes `check --no-tsc`, and `tsc` refuses it with
+  TS2322; it reproduces with `python3 scripts/fuzz_inference.py --seed 236
+  --only N`.*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -22921,6 +22989,14 @@ and is the owner's to confirm.
   | "c">`) are E0211 at the `Box<T>` argument on 0.1.249, and `tsc` accepts
   each with no code.
 
+  On 0.1.250 (G744) seed 236 programs 379 and 2992 keep only this gap: the
+  literal inside their object candidate widens as `tsc` widens it, and the
+  `Box<T>` field still gives no candidate (379 hovers `Array<Array<string>>`
+  where `tsc` has `(string[] | { name: string; n: number; })[]`, and 2992 is
+  E0211 and E0208 with hover `Array<string>` where `tsc` binds `unknown` and
+  accepts). Programs 96 and 994 are accepted, as `tsc` accepts them, so
+  their rows are removed.
+
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
 - **G725. [FIXED] The candidates' common supertype is not what binds.** When the
@@ -23075,6 +23151,13 @@ and is the owner's to confirm.
   `Array<string>`), 2410 (from G725, hover `Array<string>`) and 4650 (from
   G721, hover `Array<Other | Mode | "c">`) pass `check --no-tsc` on 0.1.249,
   and `tsc` refuses each with TS2678 at the `match`.
+
+  Relabelled from G744 in 0.1.250, since the call's type now equals
+  `tsc`'s (`{ name: string, n: number }`, or `Array<string>` for 3193) and
+  the arms are what is left: seed 236 programs 162, 1965, 3193, 3264, 3382,
+  4455, 4484 and 4808 pass `check --no-tsc` and `tsc` refuses each with
+  TS2678 at the `match`; 941 passes and `tsc` refuses it with TS2339 on
+  `.tag` and `.value`, a variant arm over the record.
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check` refuses each (TS2678 "Type 'true' is not comparable to type 'Other'" on 87; TS2339 "Property 'tag' does not exist on type '{ name: string; n: number; }'" on 538); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
@@ -23368,6 +23451,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 program 16782 (the same call, `tsc` accepts) reproduces it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note).*
 
   *Reproduced against 0.1.248 (the stored probe): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` draws E0211 "expected `record`, found `Rec`" under `check --no-tsc`; seed 1 program 16782 (the same call, `tsc` accepts) reproduces it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does seed 236 program 994 (G724's note).*
+
+  Since 0.1.250 (G744) the call binds `{ name: string, n: number }`, which
+  `R` satisfies, so that program and seed 1 program 16782 are accepted, as
+  `tsc` accepts them, and seed 236 program 994 is too. The display defect
+  stays wherever the refusal is real: with the same `g`, `return g([{ name:
+  "x", n: 2, }], 5)` is E0211 "expected `record`, found `int`" on 0.1.249 and
+  on 0.1.250. The stored probe now runs that program.
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

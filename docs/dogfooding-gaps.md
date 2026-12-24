@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-699 entries, 497 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+700 entries, 498 are fixed, 15 are partly fixed, 21 are decided or resolved, and
 166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -22175,6 +22175,23 @@ and is the owner's to confirm.
   equal to `tsc`'s type, passes `check --no-tsc`, and `tsc` refuses it with
   TS2322; it reproduces with `python3 scripts/fuzz_inference.py --seed 236
   --only N`.*
+- **G842. [FIXED] The structural-equality cost test gated CI on a 10%
+  wall-clock ratio that the runner does not reproduce.** `glyph-cli`'s
+  `a_large_acyclic_pair_costs_what_it_did` asserted the runtime's structural
+  equality costs no more than 10% over 0.1.239's helper on a 10,000-record
+  pair. On PR #356 (0.1.250) it failed twice on the GitHub runner, at
+  17,090,440 against 19,131,137 ns (1.12x) and 12,082,388 against 13,922,284
+  ns (1.15x), while it passed three times out of three on the release Mac
+  and the runtime was byte-identical to 0.1.249's, whose PR passed. The old
+  helper also always ran first in each round, so any order effect landed on
+  one side. Fixed in 0.1.250: the rounds alternate their order (ABBA) and
+  report the best batch and the median of the best five; CI keeps both
+  correctness checks and guards only against a gross slowdown (1.5x on the
+  median), printing the ratio every run; the 10% claim is an ignored test
+  the release ceremony runs on the release machine with `cargo test -p
+  glyph-cli --test structural_eq -- --ignored`. On this Mac with node
+  v22.23.5 it measured 0.93x. A cost above 10% on a supported platform would
+  be a separate runtime gap.
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

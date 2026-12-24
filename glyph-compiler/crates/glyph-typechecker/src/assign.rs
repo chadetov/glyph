@@ -10346,6 +10346,14 @@ impl Assigner<'_> {
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
             expand: Box::new(move |t| self.binder_step(t)),
+            fields: Box::new(move |t| self.record_fields_of(t)),
+            bound_params: Box::new(move |key| {
+                let mut names = HashSet::new();
+                if let Some((bound, _)) = self.instantiated_bound(key, &HashMap::new()) {
+                    param_names_into(&bound, &mut names);
+                }
+                names.into_iter().filter(|n| *n != key.1).map(|n| (key.0.clone(), n)).collect()
+            }),
             bound_refuses: Box::new(move |key, t| {
                 let one: Subst = HashMap::from([(key.clone(), t.clone())]);
                 self.instantiated_bound(key, &one)
@@ -19065,6 +19073,21 @@ fn bind_candidates(
             let whole = (reads.nullable)(arg).unwrap_or_else(|| arg.clone());
             bind_candidates(&inner, &whole, out, keys, reads, flipped, literal);
         }
+        // A record slot given a record written by its fields (G724): each
+        // field the slot declares binds against the same field of the
+        // argument, as `tsc` infers from the properties of an object type.
+        // `g({ v: O, }, { v: M, })` against `fn g<T>(p0: Box<T>, p1: Box<T>)`
+        // with `type Box<T> = { v: T }` gives `T` the candidates `O` and `M`.
+        // A field whose value is undecided marks what it reaches undecided
+        // (G816), so an `any` there is never dropped for another candidate.
+        (slot, Ty::Record { fields: given }) if !matches!(slot, Ty::Param { .. }) => {
+            let Some(declared) = (reads.fields)(slot) else { return };
+            for d in &declared {
+                if let Some(g) = given.iter().find(|g| g.name == d.name) {
+                    bind_candidates(&d.ty, &g.ty, out, keys, reads, flipped, literal);
+                }
+            }
+        }
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
             bind_candidates(pbase, abase, out, keys, reads, flipped, literal);
             for (p, a) in pargs.iter().zip(aargs.iter()) {
@@ -19276,6 +19299,28 @@ impl Candidates {
                 }
                 Choice::Undecided => undecided.push(key.clone()),
                 Choice::Unbound => {}
+            }
+        }
+        // A bound that names another parameter (`U: T`) is read against
+        // that parameter's final binding (G724, D72). Where that binding is
+        // undecided the bound is too, and `tsc` may answer with the bound in
+        // place of the candidate when the candidate does not satisfy it, so
+        // the parameter is undecided as well: `g(SD, { v: 1, })` against
+        // `fn g<T, U: T>(p0: T, p1: Box<U>)` with `SD` of a `typeof` type
+        // leaves `U` undecided, not `number`. Repeated until nothing moves,
+        // so a chain of bounds is followed to its end.
+        loop {
+            let moved: Vec<ParamKey> = out
+                .keys()
+                .filter(|k| (reads.bound_params)(k).iter().any(|b| undecided.contains(b)))
+                .cloned()
+                .collect();
+            if moved.is_empty() {
+                break;
+            }
+            for k in moved {
+                out.remove(&k);
+                undecided.push(k);
             }
         }
         (out, undecided)
@@ -19503,6 +19548,14 @@ struct BinderReads<'a> {
     /// One step through a second name, a transparent declaration or a
     /// function-type alias (G817), as the relation reads it.
     expand: Box<BinderExpand<'a>>,
+    /// The fields of a record slot with its arguments put in (`Box<T>` with
+    /// `type Box<T> = { v: T }` gives `{ v: T }`): a record declared here or
+    /// in a sibling, a second name for one, or one written inline (G724).
+    fields: Box<RecordFields<'a>>,
+    /// The other parameters of the same declaration a parameter's bound
+    /// names (`U: T` gives `T`), so a binding whose bound depends on an
+    /// undecided parameter is undecided too (G724).
+    bound_params: Box<dyn Fn(&ParamKey) -> Vec<ParamKey> + 'a>,
     /// Whether a parameter's bound (D72) refuses a binding.
     bound_refuses: Box<BoundRefuses<'a>>,
     fits: Box<TypeRelation<'a>>,
@@ -19516,6 +19569,9 @@ type NullableArg<'a> = dyn Fn(&Ty) -> Option<Ty> + 'a;
 
 /// One step of the binder's read through second names (G817).
 type BinderExpand<'a> = dyn Fn(&Ty) -> BinderStep + 'a;
+
+/// A record slot's fields, as the binder reads them (G724).
+type RecordFields<'a> = dyn Fn(&Ty) -> Option<Vec<RecordField>> + 'a;
 
 /// What one step of the binder's read through second names gives (G817).
 #[derive(Debug, Clone, PartialEq)]

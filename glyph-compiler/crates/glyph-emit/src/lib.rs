@@ -4894,14 +4894,16 @@ impl<'a> Emitter<'a> {
     }
 
     /// The type of a `match` scrutinee, consulting `synth_types` for synthesized
-    /// temporaries the `TypeMap` doesn't know about, then the `TypeMap`.
+    /// temporaries the `TypeMap` doesn't know about, then the `TypeMap`, and
+    /// for an undecided scrutinee the union its arms recovered (G735), which
+    /// the arms are classified against and the `TypeMap` does not hold.
     fn scrutinee_ty(&self, expr: &Expr) -> Ty {
         if let Expr::Ident { name, .. } = expr {
             if let Some(ty) = self.synth_types.borrow().get(name.as_ref()) {
                 return ty.clone();
             }
         }
-        self.types.get(expr.span()).clone()
+        self.types.scrutinee_ty(expr.span()).clone()
     }
 
     /// The TypeScript type a read of `ty` must be re-asserted to, when

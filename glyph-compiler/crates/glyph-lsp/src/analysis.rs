@@ -3249,6 +3249,35 @@ mod tests {
         a.hover(text, at)
     }
 
+    /// G735 (record 311a): a `match` whose scrutinee is an undecided call
+    /// still lowers and is counted against the union its arms name, but that
+    /// union is not the call's type, so hover on the call answers nothing.
+    /// Seed 236 programs 3760 and 4718, G735's ambient hand program, and
+    /// G816's `wrap(1)` inside a match.
+    #[test]
+    fn hover_on_an_undecided_scrutinee_does_not_answer_the_arms_union() {
+        let head = "module m\n\
+            type Shape = Circle(number) | Empty\n\
+            type Box<T> = { v: T }\n\
+            type LooseArr = extern_ts(\"any[]\")\n\
+            const S: string = \"s\"\n\
+            fn loose_arr() -> LooseArr {\n  return extern_ts(\"[]\")\n}\n";
+        let arms = "{\n    Circle(k) => 0,\n    Empty => 1,\n  }\n  return 1\n}\n";
+        let programs = [
+            format!("{head}fn g<T, U: T>(p0: Box<T>, p1: U) -> T {{\n  return extern_ts(\"undefined as any\")\n}}\n\
+                     pub fn site() -> number {{\n  let r = match g({{ v: Circle(2), }}, {{ name: \"x\", n: 2, }}) {arms}"),
+            format!("{head}fn g<T: unknown, U: T>(p0: Nullable<T>, p1: Box<U>) -> U {{\n  return extern_ts(\"undefined as any\")\n}}\n\
+                     pub fn site() -> number {{\n  let r = match g(S, {{ v: true, }}) {arms}"),
+            format!("{head}fn g<T>(p0: T) -> T {{\n  return p0\n}}\n\
+                     pub fn site() -> number {{\n  let r = match g(loose_arr()) {arms}"),
+            format!("{head}fn g<A, B>(a: A) -> B {{\n  return extern_ts(\"a as unknown as B\")\n}}\n\
+                     pub fn site() -> number {{\n  let r = match g(1) {arms}"),
+        ];
+        for src in &programs {
+            assert_eq!(hover_at_text(src, "match g(", 7), None, "{src}");
+        }
+    }
+
     #[test]
     fn hover_answers_at_a_declaration_name() {
         assert_eq!(

@@ -5225,12 +5225,14 @@ impl Assigner<'_> {
                 // scrutinee type stays `Unknown`, exhaustiveness is skipped,
                 // and the emitter misclassifies every nullary-variant arm as a
                 // binding catch-all (silently wrong at runtime, or an E0300 for
-                // 2+ arms). Recording the recovered union at the scrutinee's
-                // span makes both the check below and the emitter's
-                // variant/binding classifier key off a concrete union.
+                // 2+ arms). The recovered union is kept beside the type
+                // map, never in it (G735): the check below and the emitter's
+                // variant/binding classifier read it through `scrutinee_ty`,
+                // while hover and every query see the scrutinee as undecided,
+                // since no argument or declaration gave it that type.
                 if matches!(scrutinee_ty, Ty::Unknown) {
                     if let Some(recovered) = self.recover_union_from_arms(arms) {
-                        self.tm.insert(scrutinee.span(), recovered.clone());
+                        self.tm.insert_recovered_scrutinee(scrutinee.span(), recovered.clone());
                         scrutinee_ty = recovered;
                     }
                 }
@@ -5813,7 +5815,9 @@ impl Assigner<'_> {
             }
             None => None,
         };
-        let scrutinee_ty = value_span.map(|s| self.tm.get(s).clone()).unwrap_or(Ty::Unknown);
+        // The arms' union when the value is undecided (G735), as the match
+        // itself binds its arms' payloads.
+        let scrutinee_ty = value_span.map(|s| self.tm.scrutinee_ty(s).clone()).unwrap_or(Ty::Unknown);
         for child in &j.children {
             match child {
                 JsxChild::Element(el) if el.kind() == JsxKind::Case => {

@@ -4215,6 +4215,11 @@ impl Assigner<'_> {
             }
             Expr::Ident { span, .. } => {
                 let ty = self.type_of_ident_ref(*span);
+                // A variant constructor is the function it lowers to (G344).
+                let ty = match ty {
+                    Ty::Unknown => self.constructor_value_ty(e).unwrap_or(Ty::Unknown),
+                    ty => ty,
+                };
                 let ty = self.value_read_ty(e, ty);
                 self.tm.insert(*span, ty);
             }
@@ -4547,6 +4552,7 @@ impl Assigner<'_> {
                                     .result_method_ty(&obj_ty, field, *span)
                                     .or_else(|| self.stdlib_member_ty(object, field))
                                     .or_else(|| self.descriptor_member_ty(object, field))
+                                    .or_else(|| self.constructor_value_ty(e))
                                     .unwrap_or(Ty::Unknown),
                             },
                         }
@@ -4867,8 +4873,13 @@ impl Assigner<'_> {
                     }
                 }
                 // A variant constructor's payload, judged where it is written
-                // (D57).
-                self.judge_constructor_payload(callee, args);
+                // (D57). A constructor typed as the function it lowers to
+                // (G344) has its payload compared by the call below, as any
+                // argument is, so only one this file cannot type is judged
+                // here.
+                if !matches!(self.tm.get(callee.span()), Ty::Fn { .. }) {
+                    self.judge_constructor_payload(callee, args);
+                }
                 // What a React effect returns is called as its cleanup
                 // (G594, D83).
                 self.judge_effect_argument(callee, args);
@@ -13751,9 +13762,13 @@ impl Assigner<'_> {
                 };
                 if let Some(payload) = payload {
                     // A container the relation already refuses as a whole is
-                    // one refusal, not that one and another inside it.
+                    // one refusal, not that one and another inside it. A
+                    // constructor typed as a function had its argument
+                    // compared at the call (G344, G830), so it is not
+                    // compared a second time here.
                     let whole = self.tm.get(value.span()).clone();
-                    if !self.assign_incompatible(&whole, expected) {
+                    let compared = matches!(self.tm.get(callee.span()), Ty::Fn { .. });
+                    if !compared && !self.assign_incompatible(&whole, expected) {
                         self.judge_boundary_value(arg, &payload, argument);
                     }
                     self.judge_literal_fields(arg, &payload, argument);
@@ -13988,6 +14003,126 @@ impl Assigner<'_> {
             bound: None,
             span: r.span,
         });
+    }
+
+    /// The type a variant constructor has as a value (D1 of G344's fix): the
+    /// function it lowers to. A variant `V` of `U<P1..Pn>` whose payload is
+    /// `Q` is `fn<P1..Pn>(Q) -> U<P1..Pn>`, so a call to it goes through the
+    /// generic call binder like any call (D92); a nullary variant is `U`,
+    /// with every parameter undecided (`Box<?>`), since nothing binds it.
+    ///
+    /// Every spelling a constructor is reached by takes this path: a variant
+    /// declared here (and so a second name's), one imported by name, one
+    /// read through a namespace, and the prelude's `Some`, `None`, `Ok` and
+    /// `Err`. `None` when `e` names no variant, or names one whose union this
+    /// file cannot see (no cross-module context).
+    fn constructor_value_ty(&self, e: &Expr) -> Option<Ty> {
+        match e {
+            Expr::Ident { name, span } => match self.resolved.resolutions.get(*span)? {
+                ResolvedRef::Prelude(id) => {
+                    let sym = self.lowerer.prelude.table.get(id)?;
+                    let SymbolKind::Prelude { kind } = sym.kind else { return None };
+                    self.prelude_constructor_ty(kind)
+                }
+                ResolvedRef::Module(id) => {
+                    let sym = self.resolved.symbols.table.get(id)?;
+                    match &sym.kind {
+                        SymbolKind::Variant { decl_idx } => self.local_constructor_ty(*decl_idx, name),
+                        SymbolKind::ImportNamed { path, original } => {
+                            self.imported_constructor_ty(crate::lower::module_key(path).as_str(), original)
+                        }
+                        _ => None,
+                    }
+                }
+                _ => None,
+            },
+            Expr::Member { object, field, optional: false, .. } => {
+                let Expr::Ident { span, .. } = object.as_ref() else { return None };
+                let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else {
+                    return None;
+                };
+                match &self.resolved.symbols.table.get(id)?.kind {
+                    SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. } => {
+                        self.imported_constructor_ty(crate::lower::module_key(path).as_str(), field)
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
+    /// A constructor of a union declared in this module (`decl_idx` is the
+    /// union's item), read from the declaration itself.
+    fn local_constructor_ty(&self, decl_idx: u32, variant: &Ident) -> Option<Ty> {
+        let Some(Decl::Type(td)) = self.module.items.get(decl_idx as usize) else { return None };
+        let TypeExpr::Union { variants, .. } = &td.body else { return None };
+        let v = variants.iter().find(|v| &v.name == variant)?;
+        let union = Ty::Named {
+            symbol: self.type_symbol_for_decl(decl_idx)?.into(),
+            path: vec![td.name.clone()],
+        };
+        let generics: Vec<Ident> = td.generics.iter().map(|g| g.name.clone()).collect();
+        let payload = v.payload.as_ref().map(|p| self.lowerer.lower(p));
+        Some(constructor_ty(union, &generics, &self.type_decl_owner(td), payload))
+    }
+
+    /// A constructor of a union another project module declares, read from
+    /// that module's lowered declaration.
+    fn imported_constructor_ty(&self, module: &str, variant: &Ident) -> Option<Ty> {
+        // `import std/option { Some }` and `result.Ok` name the prelude's own
+        // constructors.
+        let prelude_kind = match (module, variant.as_ref()) {
+            ("std/option", "Some") => Some(PreludeKind::Some),
+            ("std/option", "None") => Some(PreludeKind::None),
+            ("std/result", "Ok") => Some(PreludeKind::Ok),
+            ("std/result", "Err") => Some(PreludeKind::Err),
+            _ => None,
+        };
+        if let Some(kind) = prelude_kind {
+            return self.prelude_constructor_ty(kind);
+        }
+        let (type_name, _) = self.decl_ty_resolver.imported_union_of_variant(module, variant.as_ref())?;
+        let decl = self.decl_ty_resolver.imported_type_decl(module, &type_name)?;
+        let Ty::Union { variants } = &decl.body else { return None };
+        let v = variants.iter().find(|v| &v.name == variant)?;
+        let union = Ty::Imported {
+            module: ModuleKey::from(module),
+            name: Ident::from(type_name.as_str()),
+        };
+        let owner = ParamOwner::imported_type(module, &type_name);
+        Some(constructor_ty(union, &decl.generics, &owner, v.payload.clone()))
+    }
+
+    /// `Some`, `None`, `Ok` and `Err` as the prelude declares them:
+    /// `fn<T>(T) -> Option<T>`, `Option<?>`, `fn<T, E>(T) -> Result<T, E>`
+    /// and `fn<T, E>(E) -> Result<T, E>`.
+    fn prelude_constructor_ty(&self, kind: PreludeKind) -> Option<Ty> {
+        let prelude = self.lowerer.prelude;
+        let param = |module: &str, union: &str, name: &str| Ty::Param {
+            name: Ident::from(name),
+            owner: ParamOwner::std_type(module, union),
+        };
+        let generic = |names: &[&str], payload: Ty, ret: Ty| Ty::Fn {
+            params: vec![FnParam { name: None, owned: false, ty: payload, optional: false }],
+            return_ty: Arc::new(ret),
+            is_async: false,
+            type_params: Some(names.iter().map(|n| Ident::from(*n)).collect()),
+        };
+        match kind {
+            PreludeKind::None => crate::stdlib::option_ty(prelude, Ty::Unknown),
+            PreludeKind::Some => {
+                let t = param("std/option", "Option", "T");
+                Some(generic(&["T"], t.clone(), crate::stdlib::option_ty(prelude, t)?))
+            }
+            PreludeKind::Ok | PreludeKind::Err => {
+                let t = param("std/result", "Result", "T");
+                let e = param("std/result", "Result", "E");
+                let payload = if kind == PreludeKind::Ok { t.clone() } else { e.clone() };
+                Some(generic(&["T", "E"], payload, crate::stdlib::result_ty(prelude, t, e)?))
+            }
+            _ => None,
+        }
     }
 
     /// The payload type of the variant `callee` names, when it names one.
@@ -20868,6 +21003,31 @@ fn constructor_name(callee: &Expr) -> Option<Ident> {
         Expr::Ident { name, .. } => Some(name.clone()),
         Expr::Member { field, .. } => Some(field.clone()),
         _ => None,
+    }
+}
+
+/// The type of a variant of `union` (whose parameters `generics` are owned
+/// by `owner`) as a value: `fn<generics>(payload) -> union<generics>` for a
+/// variant with a payload, and `union` with every parameter undecided for a
+/// nullary one (G344, D1).
+fn constructor_ty(union: Ty, generics: &[Ident], owner: &ParamOwner, payload: Option<Ty>) -> Ty {
+    let applied = |args: Vec<Ty>| match args.is_empty() {
+        true => union.clone(),
+        false => Ty::App { base: Arc::new(union.clone()), args },
+    };
+    match payload {
+        None => applied(generics.iter().map(|_| Ty::Unknown).collect()),
+        Some(payload) => Ty::Fn {
+            params: vec![FnParam { name: None, owned: false, ty: payload, optional: false }],
+            return_ty: Arc::new(applied(
+                generics
+                    .iter()
+                    .map(|g| Ty::Param { name: g.clone(), owner: owner.clone() })
+                    .collect(),
+            )),
+            is_async: false,
+            type_params: Some(generics.to_vec()),
+        },
     }
 }
 

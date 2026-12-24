@@ -1,0 +1,65 @@
+---
+version: 0.1.245
+month: 2026-12
+date: 2026-12-24
+tags: breaking
+headline: An exhaustive match is checked through every type alias, including aliases of Option and Result
+title: Exhaustive match checks that follow every type alias
+description: Glyph 0.1.245 checks a match for missing cases through any chain of type aliases, including aliases of Option and Result and aliases across modules.
+related: /releases/0.1.244/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. Glyph refuses a <code>match</code> that leaves out a case, so adding a variant to a union shows you every place that has to handle it. This release closes two ways that check could be skipped.</p>
+            <p>A <code>match</code> over an alias of <code>Option</code> or <code>Result</code> is now checked. Before, leaving out <code>None</code> here passed both checks.</p>
+<pre data-check="expect-error E0200"><code>module main
+
+type MaybeInt = Option&lt;int&gt;
+
+pub fn value(o: MaybeInt) -&gt; int {
+  return match o {
+    Some(n) =&gt; n,
+  }
+}
+// E0200: non-exhaustive match on `Option`: missing variants `None`</code></pre>
+            <p>A <code>match</code> over a union reached through another module's alias is now checked too. Here <code>Shown</code> names <code>status.Standing</code>, which names <code>Status</code> in another module. Before, the missing <code>Held</code> case passed both checks.</p>
+<pre><code>module st/status
+
+pub type Status =
+  | Open
+  | Shut
+  | Held
+
+pub type Standing = Status</code></pre>
+<pre data-check="needs-deps"><code>module main
+
+import st/status
+
+type Shown = status.Standing
+
+pub fn label(s: Shown) -&gt; string {
+  return match s {
+    status.Open =&gt; "open",
+    status.Shut =&gt; "shut",
+  }
+}
+// E0200: non-exhaustive match on `Status`: missing variants `Held`</code></pre>
+            <p><code>glyph query variants</code> on <code>Status</code> now lists these matches as well, so the tool and the compiler agree on where the union is handled.</p>
+
+<h2 id="why">Why</h2>
+            <p>The exhaustive <code>match</code> is one of Glyph's main guarantees. TypeScript does not check it at all unless you add a helper to every <code>switch</code>, so when Glyph's check is skipped nothing else catches the missing case. A guarantee that depends on how you named the type is not one you can rely on.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The check now reads the type of the value being matched through the whole chain of aliases: local ones, ones imported by name or through a module, generic ones such as <code>type Maybe&lt;T&gt; = Option&lt;T&gt;</code>, and chains that cross modules (D9, D46). A recursive alias is followed one level at a time and stops. A chain that ends at <code>Option</code> or <code>Result</code> is held to <code>Some</code> and <code>None</code>, or <code>Ok</code> and <code>Err</code>. A test pairs each spelling with the written type and requires the same error and the same match site for both.</p>
+            <p>A <code>match</code> that names every case and also adds <code>else</code> stays legal, as it is for a union written out directly. Emitted code does not change.</p>
+            <p>This release fixes G827 and G828. One gap is filed: G829, where <code>glyph query variants</code> on an alias of <code>Option</code> answers that it is not a union, while the matches over it are listed under <code>Option</code>.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can name a union or an <code>Option</code> with an alias, in any module, and still get the missing-case error when a variant is added. Code that already handled every case is unaffected.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.244 and 0.1.245 on the same programs.</p>
+            <ul>
+              <li>A <code>match</code> over a union reached through another module's alias, or through an alias of an imported alias, that leaves out a variant. Refused in both modes; <code>tsc</code> does not check exhaustiveness.</li>
+              <li>A <code>match</code> over an alias of <code>Option</code> or <code>Result</code> that leaves out <code>None</code> or <code>Err</code>. Refused in both modes.</li>
+            </ul>
+            <p>No program in the 685-program repository corpus or the 32 example applications changes outcome, and emitted code is byte-identical.</p>

@@ -1,0 +1,577 @@
+---
+title: Why u.id == id was always false, and nothing said so · Glyph
+description: TypeScript's no-overlap check reads ===, and a value-equality helper hides records from tsc. How Glyph came to refuse == between types no value can share.
+layout: article
+nav: diary
+date: 2026-12-24
+covers: 0.1.241, 0.1.242, 0.1.243
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.242/ | file | The 0.1.242 release notes | E0270, the comparisons it refuses and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why <code>u.id == id</code> was always false, and nothing said so</h1>
+
+      <p class="short-answer">
+        Wrap an id in a record, compare it with a plain string, and the answer is false every
+        time. TypeScript catches that when you write <code>===</code>. It stops catching it when
+        the comparison goes through a value-equality helper, and Glyph's <code>==</code> is such a
+        helper for records. So until 0.1.242 Glyph accepted <code>u.id == id</code> in both of its
+        checks. Now a comparison between two types that no value can share is E0270. This post
+        covers what TypeScript does, the options, what the change broke and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          TypeScript refuses <code>a === b</code> when the two types have no overlap. That is
+          TS2367, and it works on objects as well as primitives. It also compares types by shape,
+          so two types with the same fields overlap completely. And <code>===</code> on two
+          objects asks whether they are the same object, not whether they hold the same data:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">ref.ts</span>
+<pre>type UserId = { value: string }
+type OrderId = { value: string }
+
+function sameText(u: UserId, id: string): boolean {
+  return u === id
+}
+
+function sameOrder(u: UserId, o: OrderId): boolean {
+  return u === o
+}
+
+console.log(sameOrder({ value: "a1" }, { value: "a1" }))</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">$ tsc --strict ref.ts (exit 2)</span>
+<pre>ref.ts(5,10): error TS2367: This comparison appears to be unintentional because the types 'UserId' and 'string' have no overlap.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ node ref.ts (exit 0)</span>
+<pre>false</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>sameText</code> is refused. <code>sameOrder</code> passes, because
+          <code>UserId</code> and <code>OrderId</code> have the same shape. It prints false for two
+          ids that hold the same text, because they are two objects.
+        </p>
+        <p>
+          To compare data you write a helper. A helper that takes any two values has to type its
+          parameters as <code>unknown</code>, and then <code>tsc</code> has nothing to compare:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">helper.ts</span>
+<pre>type UserId = { value: string }
+
+function equal(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+function sameText(u: UserId, id: string): boolean {
+  return equal(u, id)
+}
+
+console.log(equal({ value: "a1" }, { value: "a1" }), sameText({ value: "a1" }, "a1"))</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict helper.ts passes (exit 0), then node helper.ts (exit 0)</span>
+<pre>true false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The helper fixes the data comparison. The mistake in <code>sameText</code> is now
+          invisible.
+        </p>
+
+        <h2 class="block-label">Glyph had the same blind spot</h2>
+        <p>
+          Glyph is a statically typed language that compiles to TypeScript. Its <code>==</code>
+          compares values on every type (D42). Between two primitives it compiles to
+          <code>===</code>. Anywhere else it compiles to a call to a runtime helper,
+          <code>__glyph_eq(a: unknown, b: unknown)</code>, which is the helper above with a
+          careful implementation. Glyph's own checker did not compare the two operands, so a
+          record against a string passed every check:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">ids.glyph</span>
+<pre data-check="expect-error E0270">module ids
+
+import std/io
+
+type UserId = { value: string, }
+
+type User = { id: UserId, name: string, }
+
+fn is_user(u: User, id: string) -&gt; bool {
+  return u.id == id
+}
+
+pub fn main() -&gt; void {
+  let ada: User = { id: { value: "usr_1", }, name: "Ada", }
+  let ok = is_user(ada, "usr_1")
+  io.println("${ok}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.241, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.241, glyph run (exit 0)</span>
+<pre>false</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The TypeScript that 0.1.241 wrote for the comparison is
+          <code>return (__glyph_eq(u.id, id));</code>, so <code>tsc</code> saw a call with two
+          <code>unknown</code> arguments. The function returns false for every input. A user id
+          wrapped in its own type exists to stop exactly this mix-up, and the wrapper made the
+          mistake harder to see.
+        </p>
+        <p>
+          Primitives were half covered. With <code>type Mode = "read" | "write"</code>,
+          <code>m == "delete"</code> compiles to <code>===</code>, and full
+          <code>glyph check</code> passed TS2367 back from <code>tsc</code>. The faster
+          <code>glyph check --no-tsc</code>, which the editor's diagnostics also run without
+          <code>tsc</code>, passed it.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          The first option was to compile <code>==</code> to <code>===</code> everywhere, so
+          <code>tsc</code> would see every comparison. Glyph did that before D42. It made
+          <code>Some("a") == Some("a")</code> false, the same result <code>sameOrder</code> gives
+          above. We turned that down long before this work, and nothing here reopened it.
+        </p>
+        <p>
+          The second option was to leave the check to <code>tsc</code>: give the helper a typed
+          signature, such as <code>__glyph_eq&lt;T&gt;(a: T, b: T)</code>, and let TypeScript
+          refuse what it refuses. We turned it down for two reasons. TypeScript compares by shape,
+          so <code>UserId</code> against <code>OrderId</code> would still pass. In Glyph those are
+          two different types, because a declared record's identity is its declaration (D49). And
+          <code>check --no-tsc</code> would still miss every case.
+        </p>
+        <p>
+          The third option, which shipped, is for Glyph's checker to judge the comparison with
+          the same assignability relation it uses everywhere else. A comparison is refused when
+          both operand types are known and neither is assignable to the other. It has to be
+          both ways round. A <code>Mode</code> fits where a <code>string</code> is expected, so
+          <code>m == s</code> is a sensible question. A rule that asked only whether the left side fits
+          the right would accept <code>m == s</code> and refuse <code>s == m</code>. The order of
+          the operands would decide the verdict.
+        </p>
+
+        <h2 class="block-label">The rule</h2>
+        <p>
+          Under 0.1.242, <code>ids.glyph</code> stops at the comparison:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `u.id` is a `UserId` and `id` is a `string`; no value is both, so `u.id == id` is always false
+    ╭─[ ids:10:10 ]
+    │
+ 10 │   return u.id == id
+    │          ─────┬────
+    │               ╰────── `u.id` is a `UserId` and `id` is a `string`; no value is both, so `u.id == id` is always false
+    │
+    │ Help: Compare values of one type. To compare the `value` field, write `u.id.value == id`; to compare `UserId` values, make `id` a `UserId`.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The help names both repairs. The compiler cannot tell which one you meant, so
+          <code>glyph fix</code> leaves E0270 alone. With <code>return u.id.value == id</code> in
+          place of the comparison, the same program passes both checks and prints
+          <code>true</code> on 0.1.242.
+        </p>
+        <p>
+          Two declared records with the same fields are refused as well:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">same.glyph</span>
+<pre data-check="expect-error E0270">module same
+
+import std/io
+
+type UserId = { value: string, }
+
+type OrderId = { value: string, }
+
+fn same(u: UserId, o: OrderId) -&gt; bool {
+  return u == o
+}
+
+pub fn main() -&gt; void {
+  let u: UserId = { value: "a1", }
+  let o: OrderId = { value: "a1", }
+  io.println("${same(u, o)}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.241, glyph run (exit 0)</span>
+<pre>true</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `u` is a `UserId` and `o` is an `OrderId`; no value is both, so `u == o` is always false
+    ╭─[ same:10:10 ]
+    │
+ 10 │   return u == o
+    │          ───┬──
+    │             ╰──── `u` is a `UserId` and `o` is an `OrderId`; no value is both, so `u == o` is always false
+    │
+    │ Help: Compare values of one type.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          This is the case TypeScript cannot see at all. Under 0.1.241 the helper compared the
+          data and printed <code>true</code>: a user id and an order id counted as equal because
+          they held the same text. The message says "always false" because it reasons about the
+          types. In Glyph a declared record is its own type, and a value of another declaration
+          is never one (D49). Passing an <code>OrderId</code> where a <code>UserId</code> is
+          expected was already E0211. The comparison now follows the same rule.
+        </p>
+        <p>
+          The relation leaves sensible comparisons alone. Each of these passes both checks on
+          0.1.242 and prints <code>true</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">allowed.glyph</span>
+<pre>module allowed
+
+import std/io
+
+type Mode = "read" | "write"
+
+type UserId = { value: string, }
+
+fn checks(m: Mode, s: string, i: int, n: number, o: Option&lt;int&gt;, u: UserId) -&gt; bool {
+  let a = m == s
+  let b = i == n
+  let c = o == None
+  let d = u == { value: "a1", }
+  return a &amp;&amp; b &amp;&amp; c &amp;&amp; d
+}
+
+pub fn main() -&gt; void {
+  let all = checks("read", "read", 2, 2, None, { value: "a1", })
+  io.println("${all}")
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A literal union against <code>string</code>, <code>int</code> against
+          <code>number</code>, an <code>Option</code> against <code>None</code>, and a declared
+          record against an object literal whose fields fit. The emitted TypeScript is the same
+          as before for every program that still compiles.
+        </p>
+
+        <h2 class="block-label">The rule needs types on both sides</h2>
+        <p>
+          E0270 judges only a comparison whose two operand types are known. Every value the
+          checker types more precisely is one more comparison it can judge, and two neighbouring
+          releases supplied some. 0.1.241 typed the result of <code>map_err</code> on a
+          <code>Result</code>. Before it, <code>acc</code> below had no type in the checker:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mapped.glyph</span>
+<pre data-check="expect-error E0270">module mapped
+
+import std/io
+
+type UserId = { value: string, }
+
+type Account = { id: UserId, owner: string, }
+
+type LoadError = { reason: string, }
+
+fn load(owner: string) -&gt; Result&lt;Account, string&gt; {
+  return Ok({ id: { value: "acc_1", }, owner: owner, })
+}
+
+fn to_error(s: string) -&gt; LoadError {
+  return { reason: s, }
+}
+
+fn owns(owner: string, id: string) -&gt; Result&lt;bool, LoadError&gt; {
+  let acc = load(owner).map_err(to_error)?
+  return Ok(acc.id == id)
+}
+
+pub fn main() -&gt; void {
+  let r = owns("Ada", "acc_1")
+  let text = match r {
+    Ok(yes) =&gt; "${yes}",
+    Err(e) =&gt; e.reason,
+  }
+  io.println(text)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `acc.id` is a `UserId` and `id` is a `string`; no value is both, so `acc.id == id` is always false
+    ╭─[ mapped:21:13 ]
+    │
+ 21 │   return Ok(acc.id == id)
+    │             ──────┬─────
+    │                   ╰─────── `acc.id` is a `UserId` and `id` is a `string`; no value is both, so `acc.id == id` is always false
+    │
+    │ Help: Compare values of one type. To compare the `value` field, write `acc.id.value == id`; to compare `UserId` values, make `id` a `UserId`.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.240 and 0.1.241 both build it and print <code>false</code>. 0.1.242 refuses it
+          because 0.1.241 had already given <code>acc</code> its type.
+        </p>
+        <p>
+          0.1.243 made a generic call read through a type alias. Before it, a call whose argument
+          was typed by an alias bound nothing, so its result had no type:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">aliased.glyph</span>
+<pre data-check="expect-error E0270">module aliased
+
+import std/io
+
+type Pair&lt;A, B&gt; = { first: A, second: B, }
+
+type Labelled&lt;T&gt; = Pair&lt;T, string&gt;
+
+fn second&lt;A, B&gt;(p: Pair&lt;A, B&gt;) -&gt; B {
+  return p.second
+}
+
+fn is_five(q: Labelled&lt;int&gt;) -&gt; bool {
+  return second(q) == 5
+}
+
+pub fn main() -&gt; void {
+  let q: Labelled&lt;int&gt; = { first: 5, second: "five", }
+  let hit = is_five(q)
+  io.println("${hit}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.242, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.243, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `second(q)` is a `string` and `5` is a `number`; no value is both, so `second(q) == 5` is always false
+    ╭─[ aliased:14:10 ]
+    │
+ 14 │   return second(q) == 5
+    │          ───────┬──────
+    │                 ╰──────── `second(q)` is a `string` and `5` is a `number`; no value is both, so `second(q) == 5` is always false
+    │
+    │ Help: Compare values of one type.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          On 0.1.242 <code>tsc</code> passed it too. With no type for <code>second(q)</code>,
+          the comparison compiled to <code>__glyph_eq(second(q), 5)</code>, and <code>tsc</code>
+          saw two <code>unknown</code> arguments again.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          0.1.242 is marked Breaking: it refuses programs that 0.1.241 accepted. We established
+          that by running both published versions on the same programs. Each cell below is the
+          exit code of <code>glyph check --no-tsc</code>, then <code>glyph check</code>, then
+          <code>glyph run</code>. <code>mode.glyph</code> is <code>m == "delete"</code> on a
+          <code>Mode</code>, and <code>opt.glyph</code> compares an <code>Option&lt;int&gt;</code>
+          with a <code>string</code>.
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Program</th><th>0.1.241</th><th>0.1.242</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Program"><code>ids.glyph</code>, a record against a <code>string</code></td><td data-label="0.1.241">0, 0, 0 (prints <code>false</code>)</td><td data-label="0.1.242">1, 1, 1 (E0270)</td></tr>
+            <tr><td data-label="Program"><code>same.glyph</code>, two records of the same shape</td><td data-label="0.1.241">0, 0, 0 (prints <code>true</code>)</td><td data-label="0.1.242">1, 1, 1 (E0270)</td></tr>
+            <tr><td data-label="Program"><code>opt.glyph</code>, <code>Option&lt;int&gt;</code> against <code>string</code></td><td data-label="0.1.241">0, 0, 0 (prints <code>false</code>)</td><td data-label="0.1.242">1, 1, 1 (E0270)</td></tr>
+            <tr><td data-label="Program"><code>mode.glyph</code>, a literal outside its union</td><td data-label="0.1.241">0, 1, 1 (TS2367)</td><td data-label="0.1.242">1, 1, 1 (E0270)</td></tr>
+            <tr><td data-label="Program"><code>mapped.glyph</code>, a record from <code>map_err</code> against a <code>string</code></td><td data-label="0.1.241">0, 0, 0 (prints <code>false</code>)</td><td data-label="0.1.242">1, 1, 1 (E0270)</td></tr>
+            <tr><td data-label="Program"><code>allowed.glyph</code>, four comparisons that can be true</td><td data-label="0.1.241">0, 0, 0 (prints <code>true</code>)</td><td data-label="0.1.242">0, 0, 0 (prints <code>true</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          So there are three kinds of break. Primitives with no overlap, a literal outside its
+          union included, move only under <code>--no-tsc</code>, since full
+          <code>check</code> already refused them through <code>tsc</code>. Records,
+          <code>Option</code>s, arrays and <code>Result</code>s against a type they cannot equal
+          move in both modes. So do two distinct declared records. <code>aliased.glyph</code>
+          moves the same way between 0.1.242 and 0.1.243: 0, 0, 0 (prints <code>false</code>),
+          then 1, 1, 1.
+        </p>
+        <p>
+          The release notes describe a wider run. No program in the repository's corpus and none
+          of the 32 example applications changes its diagnostics or its emitted code. The only
+          programs that move are the test written for E0270 and one stored reproduction of the
+          literal case.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          The first open item is a constant. A name for an unannotated <code>const</code> is
+          compared by its widened type, <code>string</code> or <code>number</code>, rather than
+          by the literal it holds:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">constmode.glyph</span>
+<pre>module constmode
+
+import std/io
+
+const MODE = "read"
+
+fn is_delete() -&gt; bool {
+  return MODE == "delete"
+}
+
+pub fn main() -&gt; void {
+  let hit = is_delete()
+  io.println("${hit}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.243, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.243, glyph run (exit 0)</span>
+<pre>false</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>MODE</code> is always <code>"read"</code>, so this is always false. Judging the
+          constant by its literal is the other half of G438. It would also let the comparison
+          compile to <code>===</code> again, which it does not do today for such a constant.
+        </p>
+        <p>
+          The second open item is a value built in place with a constructor. A bare
+          <code>Some(n)</code> or variant constructor has no type of its own in the checker yet
+          (G344), so E0270 does not judge it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">ctor.glyph</span>
+<pre>module ctor
+
+import std/io
+
+fn matches(n: int, wanted: string) -&gt; bool {
+  return Some(n) == wanted
+}
+
+pub fn main() -&gt; void {
+  let hit = matches(3, "3")
+  io.println("${hit}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.243, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.243, glyph run (exit 0)</span>
+<pre>false</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Written as a parameter of type <code>Option&lt;int&gt;</code>, the same comparison is
+          <code>opt.glyph</code>, and E0270 refuses it. G344 tracks typing the constructor's
+          result.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rules are D42 and D49 in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          and E0270 is in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md">error
+          reference</a>. The release notes for
+          <a href="/releases/0.1.241/">0.1.241</a>,
+          <a href="/releases/0.1.242/">0.1.242</a> and
+          <a href="/releases/0.1.243/">0.1.243</a> say what each release changed. Every Glyph
+          output above came from the published package, <code>@glyphlang/glyph</code> at the
+          version in its caption, installed from npm and run with <code>tsc</code> 6.0.3 and
+          Node 22. The TypeScript examples ran on the same <code>tsc</code> and Node.
+        </p>
+      </div>

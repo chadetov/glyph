@@ -67,15 +67,19 @@ The choice goes in this order:
 1. An undecided covariant candidate leaves the parameter undecided (rule 3).
 2. The string-literal candidates and any `string` join into one (rule 2),
    standing where the first of them was written.
-3. The covariant choice is the leftmost candidate that a rule of the
+3. The candidates written as object or array literals move after the rest,
+   as `tsc` orders them (G840). Where they have one shape it stands once,
+   last. Where they have several, `tsc` binds a union of them Glyph cannot
+   spell, so only a candidate written before them that takes every shape can
+   be chosen, and with none the parameter is undecided.
+4. The covariant choice is the leftmost candidate that a rule of the
    assignability relation accepts every other candidate for: the common
-   supertype (G725).
-4. With no contravariant candidate, that choice binds. Where there is no
+   supertype (G725). A declared record is compared with a literal through
+   its fields.
+5. With no contravariant candidate, that choice binds. Where there is no
    common supertype, the first candidate stands and the others are compared
-   with it, unless every candidate is an object or array literal: `tsc`
-   unions those into a type Glyph cannot spell, so the parameter is left
-   undecided.
-5. With contravariant candidates, three rules follow `tsc` 6.0.3 (D92,
+   with it.
+6. With contravariant candidates, three rules follow `tsc` 6.0.3 (D92,
    records 249 and 250):
    - A callback parameter typed `any` or undecided takes the covariant
      candidates' common supertype; with none, the parameter is undecided,
@@ -268,9 +272,28 @@ pub fn mixed() -> Array<number> {
 ```
 
 Glyph: E0211 at `"a"`, "expected `number`, found `string`". `tsc`: TS2322.
-When every candidate is an object or array literal, as in `pair(["a"], {
-name: "x", n: 2, })`, `tsc` binds their union and Glyph leaves `T` undecided,
-so full `check` gives `tsc`'s verdict (G746, under rule 7).
+A candidate written as an object or array literal is read after the others,
+as `tsc` reads it (G840):
+
+```glyph expect-error E0211
+module main
+
+fn pair<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn first(ys: Array<number>) -> Array<number> {
+  return pair(["a"], ys)
+}
+```
+
+Glyph: E0211 at `"a"`, "expected `number`, found `string`". `tsc`: TS2322 at
+the same element. Before 0.1.251 the literal bound `Array<string>` and `ys`
+was refused against it. In the same way `pair({ name: "x", n: 2, }, xs)` with
+`xs: Array<string>` binds `Array<string>`, as `tsc` does. When
+the literals have two shapes, as in `pair(["a"], { name: "x", n: 2, })`,
+`tsc` binds their union and Glyph leaves `T` undecided, so full `check` gives
+`tsc`'s verdict (G746, under rule 7).
 
 An omitted lambda parameter takes its type from the binding the other
 arguments make (D55). As `tsc` does, the checker first binds from every
@@ -1408,8 +1431,9 @@ pub fn call(m: Mode) -> number {
 
 Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
 
-- G746. A call whose candidates are all object or array literals with no
-  common supertype is undecided, where `tsc` binds their union and then
+- G746. A call whose object or array literal candidates have two shapes or
+  more, and no candidate before them that takes every shape, is undecided,
+  where `tsc` binds their union and then
   judges the result. Glyph has no inferred union beyond the literal join,
   so these calls are judged only by `tsc`.
 - G735. The variant arms of a `match` give an undecided generic call the

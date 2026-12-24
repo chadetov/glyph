@@ -62,5 +62,5 @@
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`."
+  "stamp": "Reproduced against {version} (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`."
 }

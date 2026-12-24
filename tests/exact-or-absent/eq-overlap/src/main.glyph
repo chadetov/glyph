@@ -10,7 +10,7 @@ pub type Mode = "read" | "write"
 
 pub type Email = string where value.length > 3
 
-pub fn f(a: UserId, b: AccountId, u: Uid, s: string, m: Mode, i: int, n: number, o: Option<int>, xs: Array<int>, ys: Array<string>, r: Result<int, string>, e: Email, z: Nullable<int>, big: bigint) -> bool {
+pub fn f(a: UserId, b: AccountId, u: Uid, s: string, m: Mode, i: int, n: number, o: Option<int>, xs: Array<int>, ys: Array<string>, r: Result<int, string>, e: Email, z: Nullable<int>, big: bigint, k: Code) -> bool {
   let c1 = a == s
   let c2 = a != b
   let c3 = a == u
@@ -25,9 +25,12 @@ pub fn f(a: UserId, b: AccountId, u: Uid, s: string, m: Mode, i: int, n: number,
   let c12 = big == n
   let c13 = m == "read"
   let c14 = m == "zzz"
-  return c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8 && c9 && c10 && c11 && c12 && c13 && c14
+  let c15 = a == k
+  return c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8 && c9 && c10 && c11 && c12 && c13 && c14 && c15
 }
 
 pub fn g<T>(t: T, s: string, k: unknown) -> bool {
   return t == s && k == s
 }
+
+pub type Code = { code: int, }

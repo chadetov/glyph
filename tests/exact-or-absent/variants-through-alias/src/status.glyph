@@ -1,0 +1,7 @@
+module status
+
+pub type Status = | Active | Closed
+
+pub type Standing = Status
+
+pub type Held = Standing

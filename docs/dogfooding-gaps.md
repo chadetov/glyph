@@ -22233,7 +22233,7 @@ and is the owner's to confirm.
   name: Mode, n: number }` binds the widened literal, as `tsc` does, so
   returning `y` as an `MRec` is E0204 (TS2322), and `g(m, w)` with `w` a
   `let` holding that literal is no longer a false E0211. Glyph still accepts
-  the literal against `string[]` in the hand program: that is G842.
+  the literal against `string[]` in the hand program: that is G843.
 
   The CI seed's rows for seed 236 programs 74, 686, 1237, 2704, 3010, 3474,
   3789 and 3936 are removed: each now refuses where `tsc` refuses, with the
@@ -22241,7 +22241,7 @@ and is the owner's to confirm.
   `Array<Array<string>>`, 3474 `Shape`, 3789 `Array<string>`). Programs 2695
   and 4912 give two literal shapes and are now undecided, where `tsc` binds
   their union, so their rows are removed too. Program 3015's binding still
-  differs, by G842's mechanism, and its row moves there. Programs 3491 and
+  differs, by G843's mechanism, and its row moves there. Programs 3491 and
   3808 go from refusing to undecided, for the same union. Breaking both
   ways, established by running 0.1.250 and the build on each program.
 
@@ -22265,7 +22265,7 @@ and is the owner's to confirm.
   'LooseArr' is not assignable to type 'string'" and TS2345 "Argument of
   type 'string' is not assignable to parameter of type 'LooseArr'".*
 
-- **G842. An object literal where an `Array` is expected is not refused.**
+- **G843. An object literal where an `Array` is expected is not refused.**
   `let z: Array<string> = { name: "x", n: 2, }` passes `check --no-tsc`;
   full `check` refuses it only at its `tsc` stage (TS2353 "Object literal
   may only specify known properties, and 'name' does not exist in type
@@ -22284,6 +22284,9 @@ and is the owner's to confirm.
   passes `check --no-tsc`; it reproduces with `python3
   scripts/fuzz_inference.py --seed 236 --only N`. Its known row moves here
   from G728 under record 313b's rule.*
+
+  Scheduled for 0.1.252, ahead of G724 (record 321): G724 checks `U: T`
+  against `T`'s final binding, and 3015 is that check passing on this gap.
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -23244,7 +23247,7 @@ and is the owner's to confirm.
 
   On 0.1.251 (G840) seed 236 programs 74, 1237, 2704, 3010, 3474, 3789 and
   3936 leave this gap: with the literal candidate read last they bind what
-  `tsc` binds and refuse where it refuses. Program 3015 moves to G842, the
+  `tsc` binds and refuse where it refuses. Program 3015 moves to G843, the
   object literal accepted against an array that lets its bound pass.
 
 - **G729. A union or `unknown` value used as something it is not is not

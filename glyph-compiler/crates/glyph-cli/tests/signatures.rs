@@ -527,13 +527,16 @@ fn a_candidate_binds_as_the_call_binds_it() {
     assert_eq!(tier, "UNDETERMINED");
     assert_eq!(t, Value::Null);
     // G676: one level down, the same. A `?` inside `Array<T>` leaves `T`
-    // undecided, and a contravariant `?` does not displace the covariant
-    // `unknown`, which `ap` still binds.
+    // undecided.
     let (tier, t) = tier_and_t("fn(Array<unknown>, Loose) -> Array<unknown>", "binds::cat");
     assert_eq!(tier, "UNDETERMINED");
     assert_eq!(t, Value::Null);
-    let (_, t) = tier_and_t("fn(unknown, fn(Loose) -> void) -> unknown", "binds::ap");
-    assert_eq!(t, json!("unknown"));
+    // G839: a callback taking `Loose` beside a covariant `unknown` leaves `T`
+    // undecided too, since `tsc` keeps `unknown` only where it is assignable
+    // to what `Loose` holds, a body the checker does not read.
+    let (tier, t) = tier_and_t("fn(unknown, fn(Loose) -> void) -> unknown", "binds::ap");
+    assert_eq!(tier, "UNDETERMINED");
+    assert_eq!(t, Value::Null);
 }
 
 const ALIASES: &str = "module aliases

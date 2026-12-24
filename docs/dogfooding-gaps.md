@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-694 entries, 494 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+695 entries, 495 are fixed, 15 are partly fixed, 20 are decided or resolved, and
 165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -21812,6 +21812,33 @@ and is the owner's to confirm.
   *Reproduced against 0.1.247 (the release build): `take(r)` and `Rec(r)`
   are each E0211 "argument type mismatch: expected `record`, found
   `record`" under `check --no-tsc` and full `check`, with no field named.*
+
+- **G833. [FIXED] A decided value in an `infer_output` slot is refused
+  against `?<Shape>`.** With `type Schema<T> = { name: string, parse:
+  fn(input: unknown) -> Result<T, Array<Issue>> }`, a function `->
+  Schema<infer_output<Shape>>` that returns `{ name: "object", parse:
+  fn(input) { return ok }, }`, with `ok` annotated `Result<Record<string,
+  unknown>, Array<Issue>>`, is E0204 "expected `fn(unknown) ->
+  Result<?<Shape>, Array<Issue>>`, found `fn(unknown) ->
+  Result<Record<string, unknown>, Array<Issue>>`". The checker does not
+  reduce `infer_output<Shape>` (D28). It lowers to an application of a head
+  with no type, and the relation compared the decided value against it.
+  The emitter writes `as Schema<__GlyphInferOutput<Shape>>` on the object,
+  so `tsc` accepts the program. Found measuring G344's fix, which types the
+  arms of `examples/01_validator.glyph` and
+  `examples/corpus/infer_output.glyph` and so reaches this refusal there.
+
+  *Reproduced against 0.1.247 (the release build): the program above exits 1
+  under `check --no-tsc` with that E0204 at the `parse` field, while the
+  corpus examples pass full `check` because their arms carry no type.*
+
+  Fixed in 0.1.248. An application whose head is undecided is undecided at
+  its position, as a bare `?` is, so the program above checks clean in both
+  modes. The relation still compares the positions beside it: with `ok`
+  annotated `Result<Record<string, unknown>, string>`, the same return is
+  E0204, since `string` is refused where `Array<Issue>` is declared. No
+  program in the corpus, none of the 32 apps and nothing in the frozen
+  ledger application at `app-v1.1` changes its diagnostics or emitted bytes.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

@@ -1,0 +1,12 @@
+module main
+
+import std/io
+
+type R = { opt?: Array<number>, }
+
+fn main(argv: Array<string>) -> number {
+  let rows: Array<R> = [{ opt: [1], }]
+  let v = rows[0].opt?.at(0) ?? 0
+  io.println("${v}")
+  return 0
+}

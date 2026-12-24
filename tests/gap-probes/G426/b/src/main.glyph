@@ -1,0 +1,12 @@
+module main
+
+import std/io
+
+type S = { opt?: Array<number>, }
+
+fn main(argv: Array<string>) -> number {
+  let s: S = { opt: [1, 2], }
+  mut s.opt?.map(fn(x: number) -> number { return x + 1 })
+  io.println("done")
+  return 0
+}

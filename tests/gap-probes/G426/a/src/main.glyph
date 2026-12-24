@@ -1,0 +1,12 @@
+module main
+
+import std/io
+
+type S = { opt?: Array<number>, }
+
+fn main(argv: Array<string>) -> number {
+  let s: S = { opt: [1, 2], }
+  let n = s.opt?.pop()
+  io.println("${n}")
+  return 0
+}

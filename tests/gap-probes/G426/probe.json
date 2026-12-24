@@ -1,0 +1,45 @@
+{
+  "gap": "G426",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "a",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0240] Error: typecheck: `s.opt?.pop()` changes `s.opt` in place",
+          "read the last element first with `let last = array.get(s.opt, array.len(s.opt) - 1)`",
+          "then write `mut s.opt.pop()` as its own statement"
+        ]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "b",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0241]", "to keep it, write `mut s.opt = ` before the call"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "c",
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0242]", "match array.get(rows[0].opt, 0) {"]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": "x09",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "`s.opt` may be absent (`opt` is declared `opt?: Array<number>`), and its value is read with `.pop`",
+          "`s.opt` may be absent (`opt` is declared `opt?: Array<number>`), and it is an argument where the parameter is `Array<T>`"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) is refused by Glyph with three E0235 (`s.opt` may be absent, as an `Array<T>` argument and as the receiver of `.pop`); E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`."
+}

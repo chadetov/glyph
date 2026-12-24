@@ -7351,6 +7351,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.238 (the release build), with the same coarse proxy over `tests/negative` (135 entries, files and directories), the 57 `catches/` cases and all 32 `examples/apps`: 21,043 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%). The 0.1.237 binary on the 0.1.237 corpus gives identical numbers. The own-files count was re-derived with a rebuilt script: each `tests/negative` entry's own files across its per-entry run give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172, 108 indented (62.8%). Both overall shares are within a point of 0.1.232; the conclusion stands.*
 
+  *Reproduced against 0.1.244 (the release build), with the same coarse proxy over `tests/negative` (135 entries, files and directories), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%). Each `tests/negative` entry's own files across its per-entry run give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172, 108 indented (62.8%). Identical to 0.1.238 but for four more non-indented diagnostics; the conclusion stands.*
+
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`
   key a file by where it sits. The typechecker keys a locally declared type by
@@ -14057,6 +14059,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.238 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
+  *Reproduced against 0.1.244 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
+
 - **G353. An applyEdit that writes one of an E0200's missing arms is refused
   as introducing an E0200.** An E0200's identity includes its list of missing
   variants (record 88 §4b), so adding one arm of two leaves an E0200 with a
@@ -17232,6 +17236,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.232 (the release build): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) passes `check --no-tsc` and fails full `check` with TS2345 twice and TS18048; E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`.*
 
   *Reproduced against 0.1.238 (the release build), changed in form: the three helps are unchanged, and following the E0240 help (`let last = array.get(s.opt, array.len(s.opt) - 1)`, then `mut s.opt.pop()`) is now refused by Glyph itself with three E0235 (`s.opt` may be absent, as an `Array<T>` argument and as the receiver of `.pop`), not by `tsc`; `let n = s.opt?.pop()` also draws an E0235 before the E0240. 0.1.237 behaves the same, so the change came with D102. The help still leads to a program that does not compile.*
+
+  *Reproduced against 0.1.244 (the release build): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) is refused by Glyph with three E0235 (`s.opt` may be absent, as an `Array<T>` argument and as the receiver of `.pop`), and `let n = s.opt?.pop()` draws an E0235 before the E0240; E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`. 0.1.243 prints the same output byte for byte.*
 
 - **G427. The built-in method table is read from `esnext`, and the emitted
   tsconfig asks for `es2022`.** `builtin_methods.rs` is generated from `lib:

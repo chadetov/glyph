@@ -4972,10 +4972,11 @@ impl Assigner<'_> {
                     // literal written inside an array, an object or a
                     // lambda's return widens where it is written either way.
                     // A slot is read whether or not its argument gave a
-                    // candidate, as `tsc` infers through a `Box<T>` field
-                    // Glyph's binder does not reach (G724). A lambda with an
-                    // omitted parameter is skipped: `tsc` infers nothing from
-                    // it before the parameter it reads is fixed.
+                    // candidate, as `tsc` reads every slot that names the
+                    // parameter; a `Box<T>` field gives one since G724. A
+                    // lambda with an omitted parameter is skipped: `tsc`
+                    // infers nothing from it before the parameter it reads
+                    // is fixed.
                     let all_top: HashSet<ParamKey> = widening
                         .iter()
                         .filter(|k| {
@@ -10344,6 +10345,7 @@ impl Assigner<'_> {
         BinderReads {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
+            opaque: Box::new(move |t| self.mentions_opaque(t, 0)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
             expand: Box::new(move |t| self.binder_step(t)),
             fields: Box::new(move |t| self.record_fields_of(t)),
@@ -14709,6 +14711,44 @@ impl Assigner<'_> {
         }
     }
 
+    /// Whether `ty` holds, anywhere inside it, a declaration whose body the
+    /// checker does not read, an `extern_ts` or a `typeof` one
+    /// (`has_opaque_body`), reached through applications, records,
+    /// function types, variant payloads and the bodies of second names and
+    /// record declarations (G839). The binder asks it before a choice
+    /// between candidates rests on the relation: a relation that meets such
+    /// a type answers without knowing it, and `tsc`, which reads the body,
+    /// may answer the other way. The read stops at a fixed depth, so a
+    /// recursive declaration ends it.
+    fn mentions_opaque(&self, ty: &Ty, depth: usize) -> bool {
+        if depth > 6 {
+            return false;
+        }
+        if self.has_opaque_body(ty) {
+            return true;
+        }
+        let inner = |t: &Ty| self.mentions_opaque(t, depth + 1);
+        let parts = match ty {
+            Ty::App { args, .. } => args.iter().any(inner),
+            Ty::Record { fields } => return fields.iter().any(|f| inner(&f.ty)),
+            Ty::Fn { params, return_ty, .. } => return params.iter().any(|p| inner(&p.ty)) || inner(return_ty),
+            Ty::Union { variants } => return variants.iter().filter_map(|v| v.payload.as_ref()).any(inner),
+            Ty::LiteralJoin(members) => return members.iter().any(inner),
+            Ty::Pending(t) => return inner(t),
+            Ty::Named { .. } | Ty::Imported { .. } => false,
+            _ => return false,
+        };
+        if parts {
+            return true;
+        }
+        match self.binder_step(ty) {
+            BinderStep::Body(body) => inner(&body),
+            _ => self
+                .record_fields_of(ty)
+                .is_some_and(|fields| fields.iter().any(|f| inner(&f.ty))),
+        }
+    }
+
     /// The keys of two `Record` maps, when both `found` and `expected` are
     /// one: written out, or reached through aliases (`type Scores =
     /// Record<Tier, int>`, local or a sibling's). `None` when either side is
@@ -19034,7 +19074,7 @@ fn bind_candidates(
         // covariant `unknown` still outranks a contravariant `?` (`ap(u,
         // fn(x: Loose) {})` binds `unknown`).
         (param @ Ty::Param { .. }, undecided) if (reads.undecided)(undecided) => {
-            mark_undecided(param, out, keys, flipped);
+            mark_undecided_from(param, undecided, out, keys, flipped);
         }
         (Ty::Param { name, owner }, concrete) => {
             let key = (owner.clone(), name.clone());
@@ -19114,7 +19154,7 @@ fn bind_candidates(
         // Every parameter the slot mentions is marked, at its own position's
         // variance, so record 219's order holds one level down too.
         (slot, undecided) if (reads.undecided)(undecided) => {
-            mark_undecided(slot, out, keys, flipped);
+            mark_undecided_from(slot, undecided, out, keys, flipped);
         }
         _ => {}
     }
@@ -19164,6 +19204,19 @@ fn read_through_second_names(param: &Ty, arg: &Ty, reads: &BinderReads<'_>) -> O
             Some(Some((side(p, param), side(a, arg))))
         }
     }
+}
+
+/// [`mark_undecided`] for the undecided argument `arg`. Where `arg` is a
+/// declaration whose body the checker does not read, rather than
+/// `Ty::Unknown`, the contravariant marks are recorded as that too (G839).
+fn mark_undecided_from(slot: &Ty, arg: &Ty, out: &mut Candidates, keys: &[ParamKey], flipped: bool) {
+    let mut marks = Candidates::default();
+    mark_undecided(slot, &mut marks, keys, flipped);
+    if !arg.is_unknown() {
+        out.contra_opaque.extend(marks.contra_undecided.iter().cloned());
+    }
+    out.co_undecided.extend(marks.co_undecided);
+    out.contra_undecided.extend(marks.contra_undecided);
 }
 
 /// Every type parameter `slot` mentions, marked undecided (G676): among the
@@ -19224,6 +19277,10 @@ struct Candidates {
     position: usize,
     co_undecided: HashSet<ParamKey>,
     contra_undecided: HashSet<ParamKey>,
+    /// The contravariant undecided candidates that are a declaration whose
+    /// body the checker does not read (G839), a subset of
+    /// `contra_undecided`: a choice that rests on one is not made.
+    contra_opaque: HashSet<ParamKey>,
     /// Parameters an undecided whole callback reached: undecided only when
     /// no other candidate reaches them (record 249).
     weak_undecided: HashSet<ParamKey>,
@@ -19241,6 +19298,7 @@ impl Candidates {
         }
         self.co_undecided.extend(other.co_undecided);
         self.contra_undecided.extend(other.contra_undecided);
+        self.contra_opaque.extend(other.contra_opaque);
         self.weak_undecided.extend(other.weak_undecided);
     }
 
@@ -19357,6 +19415,24 @@ impl Candidates {
             .map(|(t, _)| t)
             .collect();
         let contra_undecided = self.contra_undecided.contains(key);
+        // G839 (record 317a). A choice between candidates that rests on the
+        // relation meeting a type whose body the checker does not read is
+        // not made. A contravariant candidate of such a type (`fn(x:
+        // LooseArr) {..}` with `type LooseArr = extern_ts("any[]")`) is not
+        // `tsc`'s `any`: `tsc` keeps the covariant choice only where it is
+        // assignable to that candidate, which rests on the body, so `g(fn(x:
+        // LooseArr) {..}, s)` is undecided, not `string`. And where the
+        // covariant candidates differ, one holding such a type would take
+        // the others in the common-supertype test without the relation
+        // knowing it, so that is undecided too.
+        if self.contra_opaque.contains(key) {
+            return Choice::Undecided;
+        }
+        let opaque = &*reads.opaque;
+        let differ = reduced.iter().any(|(c, _)| c != &reduced[0].0);
+        if differ && reduced.iter().any(|(c, _)| opaque(c)) {
+            return Choice::Undecided;
+        }
         if contra.is_empty() && !contra_undecided {
             return match (supertype, reduced.first()) {
                 (Some(i), _) => Choice::Bound(reduced[i].0.clone()),
@@ -19365,9 +19441,21 @@ impl Candidates {
                 (None, Some((first, _))) => Choice::Bound(first.clone()),
             };
         }
-        // An undecided contravariant candidate is `tsc`'s `any`, which takes
-        // any common supertype (G676); with none, `tsc` binds the `any`, so
-        // the parameter is left undecided.
+        // The covariant choice against decided contravariant candidates, and
+        // the contravariant candidates against each other, each rest on the
+        // relation; where a type it would meet holds a body the checker does
+        // not read, the parameter is undecided (G839).
+        let compared: Vec<&Ty> = match supertype {
+            Some(i) => std::iter::once(&reduced[i].0).chain(contra.iter()).collect(),
+            None => contra.iter().collect(),
+        };
+        if compared.len() > 1 && compared.iter().any(|t| opaque(t)) {
+            return Choice::Undecided;
+        }
+        // An undecided contravariant candidate that is not such a type (an
+        // omitted lambda parameter, which `tsc` does not infer from) takes
+        // any common supertype (G676); with none, the parameter is left
+        // undecided.
         if let Some(i) = supertype {
             let c = &reduced[i].0;
             if contra_undecided || contra.iter().any(|t| fits(c, t)) {
@@ -19555,7 +19643,11 @@ struct BinderReads<'a> {
     /// The other parameters of the same declaration a parameter's bound
     /// names (`U: T` gives `T`), so a binding whose bound depends on an
     /// undecided parameter is undecided too (G724).
-    bound_params: Box<dyn Fn(&ParamKey) -> Vec<ParamKey> + 'a>,
+    bound_params: Box<BoundParams<'a>>,
+    /// Whether a type holds, anywhere inside it, a declaration whose body
+    /// the checker does not read (G839): a choice between candidates that
+    /// rests on the relation meeting one is not made.
+    opaque: Box<TypeTest<'a>>,
     /// Whether a parameter's bound (D72) refuses a binding.
     bound_refuses: Box<BoundRefuses<'a>>,
     fits: Box<TypeRelation<'a>>,
@@ -19573,6 +19665,15 @@ type BinderExpand<'a> = dyn Fn(&Ty) -> BinderStep + 'a;
 /// A record slot's fields, as the binder reads them (G724).
 type RecordFields<'a> = dyn Fn(&Ty) -> Option<Vec<RecordField>> + 'a;
 
+/// The other parameters a parameter's bound names (G724).
+type BoundParams<'a> = dyn Fn(&ParamKey) -> Vec<ParamKey> + 'a;
+
+/// A yes-or-no question the binder asks of one type.
+type TypeTest<'a> = dyn Fn(&Ty) -> bool + 'a;
+
+/// Whether a type parameter's bound refuses a binding (D72).
+type BoundRefuses<'a> = dyn Fn(&ParamKey, &Ty) -> bool + 'a;
+
 /// What one step of the binder's read through second names gives (G817).
 #[derive(Debug, Clone, PartialEq)]
 enum BinderStep {
@@ -19586,8 +19687,6 @@ enum BinderStep {
     Leaf,
 }
 
-/// Whether a type parameter's bound refuses a binding (D72).
-type BoundRefuses<'a> = dyn Fn(&ParamKey, &Ty) -> bool + 'a;
 
 /// A question about a `found` type where an `expected` one is declared.
 type TypeRelation<'a> = dyn Fn(&Ty, &Ty) -> bool + 'a;
@@ -35562,8 +35661,9 @@ pub fn f() -> number {
     /// not refused (it was E0204 "found `unknown`" on 0.1.200, and `tsc`
     /// accepts it, since `any` makes `T` `any`). With every candidate
     /// decided, `pick(u, w)` with `w: string` still binds `unknown` and is
-    /// E0204, as `tsc` refuses it, and a contravariant `?` does not outrank a
-    /// covariant `unknown`: `ap(u, fn(x: Loose) {..})` is E0204 too.
+    /// E0204, as `tsc` refuses it. `ap(u, fn(x: Loose) {..})` is undecided
+    /// since G839: `tsc` keeps the covariant `unknown` only if it is
+    /// assignable to `Loose`, which rests on the body Glyph does not read.
     #[test]
     fn an_undecided_candidate_leaves_the_binding_undecided() {
         let decls = "module x\n\
@@ -35583,7 +35683,8 @@ pub fn f() -> number {
              pub fn g(u: unknown) -> string {{\n  let s: string = ap(u, fn(x: Loose) {{\n    return void\n  }})\n  return s\n}}\n"
         );
         let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
-        assert_eq!(codes, vec![(13, "E0204"), (17, "E0204")], "{:?}", join_diags(&src));
+        assert_eq!(codes, vec![(13, "E0204")], "{:?}", join_diags(&src));
+        assert_eq!(object_ty(&src, "ap(u, fn(x: Loose) {\n    return void\n  })"), Ty::Unknown);
     }
 
     const G676_DECLS: &str = "module x\n\
@@ -35649,9 +35750,9 @@ pub fn f() -> number {
 
     /// G676 keeps record 219's order one level down. A `?` in a
     /// contravariant nested position (`fn(Array<T>) -> void`'s parameter)
-    /// does not displace a decided covariant candidate, so `apa(u, fn(xs:
-    /// Loose) {..})` still binds `unknown` and is E0204 against a `string`,
-    /// as `tsc` refuses it. A `?` in a covariant nested position does
+    /// leaves `apa(u, fn(xs: Loose) {..})` undecided since G839, since the
+    /// covariant `unknown` stands only where `tsc` finds it assignable to
+    /// what `Loose` holds. A `?` in a covariant nested position does
     /// outrank a decided contravariant one: `ap3(fn(x: string) {..},
     /// loose())` is undecided. Every candidate decided, `cat(u, ls)` with
     /// `ls: Array<string>` still binds `unknown` and is E0204.
@@ -35664,7 +35765,7 @@ pub fn f() -> number {
              pub fn h() -> number {{\n  let n: number = ap3(fn(x: string) {{\n    return void\n  }}, loose())\n  return n\n}}\n"
         );
         let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
-        assert_eq!(codes, vec![(23, "E0204"), (29, "E0204")], "{:?}", join_diags(&src));
+        assert_eq!(codes, vec![(29, "E0204")], "{:?}", join_diags(&src));
     }
 
     /// Record 219, ruling 2. A binding its bound refuses leaves the part of
@@ -36408,9 +36509,11 @@ pub fn f() -> number {
         assert_eq!(crate::display_ty(&object_ty(&src, "gn(fn(x: Loose) { }, r, u)")), "Nullable<?>");
     }
 
-    /// G745's controls (C9, C10). A decided contravariant candidate, a
-    /// covariant choice the bound takes, and a call with no callback keep
-    /// 0.1.230's verdicts, each one `tsc` makes.
+    /// G745's controls (C9, C10). A decided contravariant candidate and a
+    /// call with no callback keep 0.1.230's verdicts, each one `tsc` makes.
+    /// C9c, a covariant `Mode` beside a callback taking `Loose`, is
+    /// undecided since G839: `tsc` keeps `Mode` only where it is assignable
+    /// to what `Loose` holds, so `let k: number` is not refused.
     #[test]
     fn a_bound_still_refuses_where_a_callback_is_decided() {
         let src = format!(
@@ -36421,10 +36524,76 @@ pub fn f() -> number {
              pub fn c10(r: Rec, u: unknown) -> number {{\n  let k = g(fn(x: Rec) {{ }}, r, u)\n  return 1\n}}\n"
         );
         let codes = r251_codes(&src);
-        for needle in ["g(fn(x: Mode)", "g2(r, u)", "g(fn(x: Loose) { }, m, m)", "g(fn(x: Rec)"] {
+        for needle in ["g(fn(x: Mode)", "g2(r, u)", "g(fn(x: Rec)"] {
             assert!(codes.iter().any(|(l, _)| *l == line_of(&src, needle)), "{needle}: {:?}", r251_diags(&src));
         }
-        assert!(codes.contains(&(line_of(&src, "g(fn(x: Loose) { }, m, m)"), "E0204")), "{:?}", r251_diags(&src));
+        let c9c = line_of(&src, "g(fn(x: Loose) { }, m, m)");
+        assert!(!codes.iter().any(|(l, _)| *l == c9c), "{:?}", r251_diags(&src));
+        assert_eq!(object_ty(&src, "g(fn(x: Loose) { }, m, m)"), Ty::Unknown);
+    }
+
+    const G839_DECLS: &str = "module x\n\
+         type Box<T> = { v: T }\n\
+         type Loose = extern_ts(\"any\")\n\
+         type LooseArr = extern_ts(\"any[]\")\n\
+         const SEED: string = \"q\"\n\
+         type Seed = typeof SEED\n\
+         fn g<T>(p0: fn(T) -> void, p1: T) -> T {\n  return p1\n}\n\
+         fn gb<T>(p0: fn(T) -> void, p1: Box<T>) -> T {\n  return p1.v\n}\n\
+         fn two<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn cb2<T>(f: fn(T) -> void, h: fn(T) -> void) -> T {\n  return extern_ts(\"1\")\n}\n";
+
+    /// G839 (record 317a). A choice between candidates that rests on the
+    /// relation meeting a type the checker does not read is not made. A
+    /// callback taking `LooseArr` (`extern_ts("any[]")`) beside a `string`:
+    /// `tsc` keeps `string` only if it is assignable to `any[]`, it is not,
+    /// and `tsc` binds `LooseArr` and refuses. Glyph bound `string` from
+    /// 0.1.230 on, reading the body as `any`. Each call below is undecided
+    /// and refuses nothing: a whole `T` slot (d1), a `Box<T>` field (d2,
+    /// seed 236 program 3933), a `typeof` callback (d3), covariant
+    /// candidates where one holds `Loose` (d4), and decided contravariant
+    /// candidates holding it (d5, d6).
+    #[test]
+    fn a_choice_that_rests_on_an_opaque_type_is_undecided() {
+        let src = format!(
+            "{G839_DECLS}\
+             pub fn d1(s: string) -> string {{\n  let k: string = g(fn(x: LooseArr) {{ }}, s)\n  return k\n}}\n\
+             pub fn d2(s: string) -> string {{\n  let k: string = gb(fn(x: LooseArr) {{ }}, {{ v: s, }})\n  return k\n}}\n\
+             pub fn d3(s: string) -> number {{\n  let k: number = g(fn(x: Seed) {{ }}, s)\n  return k\n}}\n\
+             pub fn d4(xs: Array<string>, ls: Array<Loose>) -> number {{\n  let k: number = two(xs, ls)\n  return k\n}}\n\
+             pub fn d5(xs: Array<string>) -> number {{\n  let k: number = g(fn(x: Array<Loose>) {{ }}, xs)\n  return k\n}}\n\
+             pub fn d6() -> number {{\n  let k: number = cb2(fn(x: Array<Loose>) {{ }}, fn(x: Array<string>) {{ }})\n  return k\n}}\n"
+        );
+        assert_eq!(r251_diags(&src), vec![], "{:?}", r251_diags(&src));
+        for call in [
+            "g(fn(x: LooseArr) { }, s)",
+            "gb(fn(x: LooseArr) { }, { v: s, })",
+            "g(fn(x: Seed) { }, s)",
+            "two(xs, ls)",
+            "g(fn(x: Array<Loose>) { }, xs)",
+            "cb2(fn(x: Array<Loose>) { }, fn(x: Array<string>) { })",
+        ] {
+            assert_eq!(object_ty(&src, call), Ty::Unknown, "{call}");
+        }
+    }
+
+    /// G839's controls. With every candidate decided the choice is made as
+    /// before (c1, c2), and one candidate holding `Loose` with nothing to
+    /// compare it against binds as written (c3); each is E0204 against a
+    /// `number`, as `tsc` refuses it.
+    #[test]
+    fn a_choice_among_decided_candidates_is_still_made() {
+        let src = format!(
+            "{G839_DECLS}\
+             pub fn c1(s: string) -> number {{\n  let k: number = g(fn(x: string) {{ }}, s)\n  return k\n}}\n\
+             pub fn c2(xs: Array<string>, ys: Array<string>) -> number {{\n  let k: number = two(xs, ys)\n  return k\n}}\n\
+             pub fn c3(ls: Array<Loose>) -> number {{\n  let k: number = two(ls, ls)\n  return k\n}}\n"
+        );
+        let codes = r251_codes(&src);
+        for needle in ["g(fn(x: string)", "two(xs, ys)", "two(ls, ls)"] {
+            assert!(codes.contains(&(line_of(&src, needle), "E0204")), "{needle}: {:?}", r251_diags(&src));
+        }
+        assert_eq!(crate::display_ty(&object_ty(&src, "two(ls, ls)")), "Array<Loose>");
     }
 
     const G840_DECLS: &str = "module x\n\

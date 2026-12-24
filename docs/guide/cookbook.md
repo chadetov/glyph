@@ -216,6 +216,11 @@ keeps the union's origin visible at the arm. Pick per module. The same holds for
 the standard library's unions, so `option.Some(v)` is exhaustiveness-checked
 exactly as a bare `Some(v)` is.
 
+A second name is the type it names. `type Shown = shapes.Current`, where
+`shapes` declares `pub type Current = Shape`, is held to `Shape`'s variants, and
+so is any longer chain. `type MaybeArea = Option<number>` is held to `Some` and
+`None`, so a `match` over a `MaybeArea` with no `None` arm is E0200.
+
 ## Share state across functions
 
 ```glyph

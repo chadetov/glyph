@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-690 entries, 489 are fixed, 15 are partly fixed, 20 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+690 entries, 491 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -21585,7 +21585,7 @@ and is the owner's to confirm.
   other E0270 keeps "always false" or "always true". The verdicts are
   unchanged, and the exact-or-absent case `eq-overlap` checks both wordings.
 
-- **G827. A match over a local second name of an imported second name is
+- **G827. [FIXED] A match over a local second name of an imported second name is
   never checked.** In `view`, `type Shown = status.Standing`, where
   `status` declares `type Standing = Status` and `Status` is `| Active |
   Closed`. A `match` over a `Shown` with only `status.Active` passes `check
@@ -21602,7 +21602,17 @@ and is the owner's to confirm.
   the same match is E0200 "missing variants `Closed`". The 0.1.244 dev build
   gives the same.*
 
-- **G828. A match over a second name for `Option<int>` is never checked.**
+  Fixed in 0.1.245. Match coverage, E0200 and the coverage relation read the
+  scrutinee through its whole chain of second names. Each link is read where
+  it is declared, by its declaration identity, under a named or a namespace
+  import, and a generic link has its arguments put in; a visited set stops a
+  cycle. `type Shown = status.Standing` and `type Named = Standing` (a local
+  second name of a named import of one) are held to `Status`'s variants, and
+  `query variants` on `Status` lists their sites. The exact-or-absent case
+  `variants-through-alias` pairs each spelling with the written type and
+  requires the same E0200 and the same coverage site.
+
+- **G828. [FIXED] A match over a second name for `Option<int>` is never checked.**
   With `type MaybeInt = Option<int>`, a `match` over a `MaybeInt` with only
   a `Some(n)` arm passes `check --no-tsc` with no E0200, and the
   match-coverage relation files no site for it (`glyph query variants` on
@@ -21615,6 +21625,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the published package): `fn f(o: MaybeInt)
   -> int { return match o { Some(n) => n, } }` exits 0 with no diagnostic
   under `check --no-tsc`. The 0.1.244 dev build gives the same.*
+
+  Fixed in 0.1.245, with G827. A chain of second names that ends at
+  `Option<T>` or `Result<T, E>` is that container: `type MaybeInt =
+  Option<int>`, `type Maybe<T> = Option<T>` over `Maybe<int>`, and `type Res2
+  = Res` with `type Res = Result<int, string>` are held to `Some` and `None`
+  or `Ok` and `Err`, and the relation files the site under `Option` or
+  `Result`. A recursive `type F = Option<F>` is checked one level per
+  pattern level. A chain ending at `Nullable<T>` has no match coverage, as
+  before. `glyph query variants --name MaybeInt` still answers that
+  `MaybeInt` is not a union, because G818 follows only a second name whose
+  body is a name.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-700 entries, 498 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+702 entries, 498 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+168 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20392,6 +20392,12 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `let q = [{ n: I, s: "a", }, { n: I, s: "b", t: 2, }]` then `mut q.push({ n: 0.5, s: "c", })` with `I: int`, and the `match` form writing `0.5` into `o.n`, each exit 0 under `check --no-tsc` and under full `check`; seed 236 program 3094 (`return g(["a", "c"], { name: "x", n: 2, })` under `-> Array<"a">`) is accepted by `check --no-tsc` with hover `Array<?>` and refused by `tsc` with TS2322, via `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
 
+  Since 0.1.251 (G840) a call whose literal candidates have two shapes or
+  more is undecided unless a candidate written before them takes every
+  shape, since only `tsc`'s union of them could be the choice. Seed 236
+  programs 2695 and 4912, known rows under G728 on 0.1.250, are undecided
+  this way, with hover null where `tsc` binds the union.
+
 - **G747. `nullable.none()` given to a `Nullable<T>` slot leaves `T`
   undecided.** `tsc` infers nothing from `null` and binds from the other
   arguments. With `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode`,
@@ -22192,6 +22198,92 @@ and is the owner's to confirm.
   glyph-cli --test structural_eq -- --ignored`. On this Mac with node
   v22.23.5 it measured 0.93x. A cost above 10% on a supported platform would
   be a separate runtime gap.
+- **G840. [FIXED] Candidates written as object or array literals are not
+  read last.** `tsc`'s `getCovariantInference` runs
+  `unionObjectAndArrayLiteralCandidates` before it picks the common
+  supertype: the candidates written as object or array literals are joined
+  into one union candidate, placed after the others. Glyph's choice (G725)
+  read the candidates in the order the arguments are written, so with `fn
+  g<T>(p0: T, p1: T) -> T` and `XS: Array<string>`, `g({ name: "x", n: 2,
+  }, XS)` bound the literal's type, where `tsc` binds `string[]` and refuses
+  the literal (TS2353, then TS2739 at a `Rec` it is read into). A wrong
+  decided answer, independent of G724, which would add field candidates to
+  it (seed 236 programs 4244 and 4966 on the G724 branch). Found building
+  0.1.251 (record 319).
+
+  *Reproduced against 0.1.250 (the release build): `const K = g({ name:
+  "x", n: 2, }, XS)` then `let _k: Rec = K` hovers `{ name: string, n:
+  number }` on the call and exits 0 under `check --no-tsc`; full `check`
+  exits 1 with TS2353 "Object literal may only specify known properties,
+  and 'name' does not exist in type 'string[]'" and TS2739.*
+
+  Fixed in 0.1.251, as record 319 ruled. The candidates written as object
+  or array literals move after the rest, after G744 widens the fresh
+  literals inside them, and the choice then runs as G725 defines it. Where
+  they all have one shape, that shape stands once, last. Where they have
+  several, `tsc` binds a union of them Glyph cannot spell (G746), so only a
+  candidate written before them that takes every shape can bind, and with
+  none the parameter is undecided. So `g({ name: "x", n: 2, }, XS)` binds
+  `Array<string>`, as `g(XS, { name: "x", n: 2, })` did; `g(["a"], YS)`
+  with `YS: Array<number>` binds `Array<number>` and refuses the `"a"`
+  (E0211, where `tsc` gives TS2322); and `g({ a: 1, }, { b: "x", })` stays
+  undecided. With the literal last, a declared record before it is compared
+  with it through its fields, which the relation had no accepting rule for:
+  `let y = g({ name: "a", n: 2, }, m)` with `m: MRec` and `type MRec = {
+  name: Mode, n: number }` binds the widened literal, as `tsc` does, so
+  returning `y` as an `MRec` is E0204 (TS2322), and `g(m, w)` with `w` a
+  `let` holding that literal is no longer a false E0211. Glyph still accepts
+  the literal against `string[]` in the hand program: that is G842.
+
+  The CI seed's rows for seed 236 programs 74, 686, 1237, 2704, 3010, 3474,
+  3789 and 3936 are removed: each now refuses where `tsc` refuses, with the
+  binding `tsc` makes (1237 `Nullable<Array<string>>`, 3010
+  `Array<Array<string>>`, 3474 `Shape`, 3789 `Array<string>`). Programs 2695
+  and 4912 give two literal shapes and are now undecided, where `tsc` binds
+  their union, so their rows are removed too. Program 3015's binding still
+  differs, by G842's mechanism, and its row moves there. Programs 3491 and
+  3808 go from refusing to undecided, for the same union. Breaking both
+  ways, established by running 0.1.250 and the build on each program.
+
+- **G841. An `extern_ts` type imported from another module is read as an
+  omitted parameter when the binder chooses.** An imported `extern_ts` or
+  `typeof` type crosses the module edge as `Ty::Unknown`, so the binder
+  cannot tell it from an omitted lambda parameter, which `tsc` does not
+  infer from. A callback taking it beside a decided argument therefore
+  gives no candidate, and the covariant argument binds. With `pub type
+  LooseArr = extern_ts("any[]")` in module `loose`, `import loose {
+  LooseArr }`, and `fn g<T>(p0: fn(T) -> void, p1: T) -> T`, `let _x: string
+  = g(fn(x: LooseArr) { }, S)` binds `string`, where `tsc` binds the
+  contravariant `LooseArr` and refuses. G839 makes the same call undecided
+  when `LooseArr` is declared in the same module. The fix carries opacity
+  across the module edge, which may reach the resolver's export of types.
+  Filed by record 319.
+
+  *Reproduced against 0.1.250 (the release build) and the 0.1.251 build:
+  the two-module program above exits 0 under `check --no-tsc` with hover
+  `"string"` on the call, and full `check` exits 1 with TS2322 "Type
+  'LooseArr' is not assignable to type 'string'" and TS2345 "Argument of
+  type 'string' is not assignable to parameter of type 'LooseArr'".*
+
+- **G842. An object literal where an `Array` is expected is not refused.**
+  `let z: Array<string> = { name: "x", n: 2, }` passes `check --no-tsc`;
+  full `check` refuses it only at its `tsc` stage (TS2353 "Object literal
+  may only specify known properties, and 'name' does not exist in type
+  'string[]'"). A declared record in the same place is E0204, so the gap is
+  the structural record against an array. Through a bound it changes a
+  binding: with `fn g<T: unknown, U: T>(p0: Array<T>, p1: U) -> U`, `const
+  K: Rec = g([XS], { name: "x", n: 2, })` passes, binding `U` to the
+  literal's type, because D72 finds the literal acceptable against `T`'s
+  binding `Array<string>`; `tsc` finds the bound unsatisfied, binds `U` to
+  `string[]` and refuses (TS2353, TS2739). Found building 0.1.251.
+
+  *Reproduced against 0.1.250 (the release build): the `let` above exits 0
+  under `check --no-tsc` and 1 under full `check` with TS2353. Seed 236
+  program 3015 is the bound form: on 0.1.250 and on 0.1.251 it hovers `{
+  name: string, n: number }` on the call, where `tsc` binds `string[]`, and
+  passes `check --no-tsc`; it reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`. Its known row moves here
+  from G728 under record 313b's rule.*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -23149,6 +23241,11 @@ and is the owner's to confirm.
   decided hover.
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 315, 278, 1832, 2326 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  On 0.1.251 (G840) seed 236 programs 74, 1237, 2704, 3010, 3474, 3789 and
+  3936 leave this gap: with the literal candidate read last they bind what
+  `tsc` binds and refuse where it refuses. Program 3015 moves to G842, the
+  object literal accepted against an array that lets its bound pass.
 
 - **G729. A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than

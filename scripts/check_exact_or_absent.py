@@ -3529,7 +3529,13 @@ EQ_SITES = [
     (20, "Option<int>", "string"), (21, "Array<int>", "Array<string>"),
     (22, "Result<int, string>", "int"), (23, "Email", "string"), (24, "Nullable<int>", "int"),
     (25, "bigint", "number"), (26, "Mode", "\"read\""), (27, "Mode", "\"zzz\""),
+    (28, "UserId", "Code"),
 ]
+
+#: The refused comparisons whose operands are two declared records of one
+#: shape, kept apart only by declaration identity (D49). Their E0270 says so
+#: and does not claim a result (G826); every other E0270 says "always".
+EQ_SAME_SHAPE = {15}
 
 
 def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
@@ -3559,7 +3565,62 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
     stray = sorted(set(refused) - {line for line, _, _ in EQ_SITES})
     if stray:
         return False, f"E0270 at lines with no decided comparison: {stray}"
-    return True, f"{len(EQ_SITES)} comparisons, {len(refused)} E0270, each where assignable fails both ways"
+    for line, d in refused.items():
+        message = d.get("message", "")
+        same = "two different declared types (D49)" in message
+        always = "is always" in message
+        if (line in EQ_SAME_SHAPE) != same or same == always:
+            return False, f"line {line}: wording {message!r}"
+    return True, (f"{len(EQ_SITES)} comparisons, {len(refused)} E0270, each where assignable fails both ways, "
+                  f"{len(EQ_SAME_SHAPE)} worded as two declarations of one shape")
+
+
+VARIANTS_THROUGH_ALIAS = pathlib.Path("variants-through-alias")
+
+#: Each spelling a union is asked under, as (file, name): the union itself,
+#: a second name beside it, a chained second name, and a second name in the
+#: importing module (D46).
+VARIANT_SPELLINGS = [
+    ("src/status.glyph", "Status"),
+    ("src/status.glyph", "Standing"),
+    ("src/status.glyph", "Held"),
+    ("src/view.glyph", "Local"),
+]
+
+
+def case_variants_through_alias() -> tuple[bool, str]:
+    """`glyph_variants` on a second name of a union gives the union's site
+    set, and the answer names the union (G818).
+
+    The relation files a site over a second name under the declaration it
+    names, so the same set is the exact answer for every spelling; before
+    0.1.244 the second name answered zero sites. `glyph_impact` with
+    `add_variant` on a second name gives the verdicts it gives on the union.
+    """
+    project = CORPUS / VARIANTS_THROUGH_ALIAS
+    union = "status::Status"
+    expected = None
+    for path, name in VARIANT_SPELLINGS:
+        a = ask(project, path, name)
+        if "error" in a:
+            return False, f"{name}: refused: {a['error']}"
+        got = sorted((s.get("declaration"), s.get("line")) for s in a.get("sites", []))
+        if a.get("type", {}).get("declaration") != union:
+            return False, f"{name}: answered for {a.get('type', {}).get('declaration')}"
+        named = (a.get("second_name") or {}).get("names")
+        if (name == "Status") != (named is None) or (named is not None and named != union):
+            return False, f"{name}: second_name {a.get('second_name')}"
+        if expected is None:
+            expected = got
+        elif got != expected:
+            return False, f"{name}: sites {got}, the union's are {expected}"
+    if not expected:
+        return False, "the union answered no sites"
+    on_union = verdicts_of(impact(project, union, {"kind": "add_variant", "variant": "Pending"}))
+    on_alias = verdicts_of(impact(project, "status::Standing", {"kind": "add_variant", "variant": "Pending"}))
+    if not on_union or on_alias != on_union:
+        return False, f"impact: on the second name {on_alias}, on the union {on_union}"
+    return True, f"{len(VARIANT_SPELLINGS)} spellings, {len(expected)} sites each, impact agrees"
 
 
 ALIAS_SPELLING = pathlib.Path("alias-spelling")
@@ -3741,6 +3802,7 @@ HARD = [
     ("an example diagnostic sits in its annotation", case_example_diagnostics_sit_in_the_annotation),
     ("E0270 exactly where assignable fails both ways", case_eq_overlap_is_assignable_both_ways),
     ("an alias and its written type, one answer", case_alias_spelling_is_one_answer),
+    ("a second name's variants are the union's", case_variants_through_alias),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

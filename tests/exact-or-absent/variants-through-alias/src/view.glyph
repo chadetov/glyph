@@ -1,0 +1,33 @@
+module view
+
+import status
+
+pub type Local = status.Status
+
+pub fn label(s: status.Standing) -> string {
+  return match s {
+    status.Active => "a",
+    status.Closed => "c",
+  }
+}
+
+pub fn held(s: status.Held) -> string {
+  return match s {
+    status.Active => "a",
+    else => "x",
+  }
+}
+
+pub fn local(s: Local) -> string {
+  return match s {
+    status.Active => "a",
+    status.Closed => "c",
+  }
+}
+
+pub fn direct(s: status.Status) -> string {
+  return match s {
+    status.Closed => "c",
+    else => "x",
+  }
+}

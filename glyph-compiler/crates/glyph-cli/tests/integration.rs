@@ -24434,3 +24434,51 @@ fn a_jsx_match_and_an_example_match_through_a_second_name_are_checked() {
     assert!(all.contains("[E0200]") && all.contains("missing variants `None`"), "{all}");
     assert!(all.contains("main:5:13"), "reported in the annotation: {all}");
 }
+
+#[test]
+fn a_variant_payload_of_another_type_is_refused_in_both_modes() {
+    // G824, record 307. `Text(i)` with `i` a record and `Text(string)` passed
+    // `--no-tsc` in a return and in an array literal; full `check` refused it
+    // only at TS2345. E0211 refuses it at the argument now, and `Text(5)`
+    // keeps its E0204.
+    let text = "module main\n\npub type Instant = { ms: int, }\n\n\
+                pub type Param =\n  | Text(string)\n  | Num(number)\n\n\
+                pub fn b(i: Instant) -> Param {\n  return Text(i)\n}\n\n\
+                pub fn b2(i: Instant) -> Array<Param> {\n  return [Text(i), Num(1)]\n}\n\n\
+                pub fn c() -> Param {\n  return Text(5)\n}\n";
+    for no_tsc in [true, false] {
+        let (code, all) = check_project_of("g824-modes", &[("main.glyph", text)], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert_eq!(all.matches("[E0211]").count(), 2, "no_tsc={no_tsc}: {all}");
+        assert_eq!(all.matches("[E0204]").count(), 1, "no_tsc={no_tsc}: {all}");
+        assert!(all.contains("expected `string`, found `Instant`"), "{all}");
+        assert!(!all.contains("TS2345"), "{all}");
+    }
+}
+
+#[test]
+fn a_variant_payload_is_compared_in_every_spelling() {
+    // G824, record 307's adversarial list (4, 5, 6): a payload through a
+    // second name, a constructor nested in `Some`, a multi-field record
+    // payload given another record, a constructor imported by name and
+    // through a namespace, and a value in an unannotated `let`. A payload
+    // whose type mentions the union's type parameter is not judged.
+    let shapes = "module shapes\n\npub type Point = { x: int, y: int, }\n\
+                  pub type Shape =\n  | Dot(Point)\n  | Label(string)\n";
+    let main = "module main\n\nimport shapes\nimport shapes { Label }\n\n\
+                pub type Instant = { ms: int, }\npub type Moment = Instant\npub type Size = { w: int, h: int, }\n\n\
+                pub type Param =\n  | Text(string)\n  | At(Instant)\n\n\
+                pub type Box<T> =\n  | Full(T)\n  | Empty\n\n\
+                pub fn alias(m: Moment) -> Param {\n  return At(m)\n}\n\n\
+                pub fn nested(i: Instant) -> Option<Param> {\n  return Some(Text(i))\n}\n\n\
+                pub fn multi(s: Size) -> shapes.Shape {\n  return shapes.Dot(s)\n}\n\n\
+                pub fn named(n: int) -> shapes.Shape {\n  return Label(n)\n}\n\n\
+                pub fn unannotated(i: Instant) -> int {\n  let _p = Text(i)\n  return 0\n}\n\n\
+                pub fn generic(i: Instant) -> Box<Instant> {\n  return Full(i)\n}\n";
+    let (code, all) = check_project_of("g824-spellings", &[("shapes.glyph", shapes), ("main.glyph", main)], true);
+    assert_eq!(code, 1, "{all}");
+    // `At(m)` is accepted: a second name is its declaration (D46).
+    assert_eq!(all.matches("[E0211]").count(), 4, "{all}");
+    assert!(all.contains("expected `Point`, found `Size`"), "{all}");
+    assert!(all.contains("expected `string`, found `int`"), "{all}");
+}

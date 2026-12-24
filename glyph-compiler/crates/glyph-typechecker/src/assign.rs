@@ -13563,15 +13563,60 @@ impl Assigner<'_> {
     /// namespace. A generic union's payload keeps its type parameters here,
     /// so a field typed by one is not judged; under a declared application
     /// the declared-position walk reads the substituted payload instead.
+    ///
+    /// Any other argument (a name, a member read, a call, an operator) is
+    /// compared by the relation as any call argument is, as E0211 at the
+    /// argument, whatever its type (G824): `Text(i)` with `i` a record where
+    /// `Text` holds a `string`. A written string, number or boolean is left
+    /// to the declared-position walk, which reports it as before.
     fn judge_constructor_payload(&mut self, callee: &Expr, args: &[Expr]) {
         let [arg] = args else { return };
-        if !matches!(arg, Expr::Object { .. } | Expr::Array { .. } | Expr::Call { .. }) {
+        if matches!(
+            arg,
+            Expr::String { .. } | Expr::TemplateString { .. } | Expr::Number { .. } | Expr::Bool { .. }
+        ) {
             return;
         }
-        if let Some(payload) = self.constructor_payload(callee) {
+        let Some(payload) = self.constructor_payload(callee) else { return };
+        let written = matches!(arg, Expr::Object { .. } | Expr::Array { .. });
+        if written || matches!(arg, Expr::Call { .. }) {
             self.judge_boundary_value(arg, &payload, true);
             self.judge_literal_fields(arg, &payload, true);
         }
+        if !written {
+            self.judge_payload_value(arg, &payload);
+        }
+    }
+
+    /// G824: a payload argument that is not written in place, held to the
+    /// payload type by the relation. A payload that mentions a type
+    /// parameter of a generic union is not judged here.
+    fn judge_payload_value(&mut self, arg: &Expr, payload: &Ty) {
+        if ty_has_param(payload) {
+            return;
+        }
+        let found = self.tm.get(arg.span()).clone();
+        let fn_slot = self.enter_fn_slot(FnSlotKind::Argument, "E0211");
+        let refusal = self.value_refusal(arg, &found, payload);
+        self.leave_fn_slot(fn_slot);
+        let Some(r) = refusal else { return };
+        let accepted = self.accepted_values(&r.expected);
+        self.errors.push(TypeError::ArgumentTypeMismatch {
+            expected: ty_display(&r.expected),
+            found: r.found,
+            accepted,
+            missing_fields: r.missing_fields,
+            no_common_field: r.no_common_field,
+            sql_escape: false,
+            record_key: r.record_key,
+            non_whole: r.non_whole,
+            unknown_value: r.unknown_value,
+            interface_reason: r.interface_reason,
+            fn_cause: r.fn_cause,
+            kind_help: None,
+            bound: None,
+            span: r.span,
+        });
     }
 
     /// The payload type of the variant `callee` names, when it names one.

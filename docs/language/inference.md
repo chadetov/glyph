@@ -774,7 +774,7 @@ and as a literal-bound call read inside a literal by an unannotated `let`, a
 lambda's inferred return or an unannotated `const`, through each arm of a
 `match` the value ends in (record 256). A bound that admits a primitive keeps it, and a
 declared `int` inside a literal keeps its type (D31, record 255). A string
-literal on those paths is still kept (G744, G753); records whose rows differ only in written string fields join to `string` there (G755), and a join where rows differ in a kept literal stays undecided.
+literal written inside an object or array literal a generic call takes widens too, as the next paragraphs after G721's rule say (G744); a literal-bound call read inside a literal by an unannotated `let` is still kept (G753); records whose rows differ only in written string fields join to `string` there (G755), and a join where rows differ in a kept literal stays undecided.
 
 ```glyph
 module main
@@ -999,6 +999,68 @@ pub fn kept() -> Array<"a"> {
 ```
 
 Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`: TS2322.
+
+A string literal written inside an object or array literal widens in the type
+a generic call infers from it, wherever the parameter stands in the return
+(G744). This is `tsc`'s widening of the chosen candidate. The literal stays
+where the type the slot gives its place admits literals: the binding the
+call's result context gives the parameter, through every `match` arm, block
+arm, nested `match`, `??` and lambda tail, and a type parameter whose bound
+admits a primitive. A literal a name supplies is not fresh, and an integer
+keeps the rule above.
+
+```glyph
+module main
+
+type Mode = "x" | "y"
+type Lab = { name: Mode, n: number, }
+
+fn g<T>(a: T) -> T {
+  return a
+}
+
+fn h<T: string>(a: Array<T>) -> Array<T> {
+  return a
+}
+
+pub fn widened() -> number {
+  let r = g({ name: "x", n: 2, })
+  mut r = { name: "y", n: 3, }
+  return r.n
+}
+
+pub fn declared(t: string) -> Lab {
+  return match t {
+    "a" => g({ name: "x", n: 2, }),
+    else => g({ name: "y", n: 2, }),
+  }
+}
+
+pub fn bounded() -> Array<"a"> {
+  let xs = h(["a"])
+  return xs
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+type Mode = "x" | "y"
+type Lab = { name: Mode, n: number, }
+
+fn g<T>(a: T) -> T {
+  return a
+}
+
+pub fn unannotated() -> Lab {
+  let l = g({ name: "x", n: 2, })
+  return l
+}
+```
+
+Glyph: E0204, "expected `Lab`, found `record`". `tsc`: TS2322.
 
 A widened binding is then judged as any `string`, so a `match` with only
 literal arms and no `else` over it is E0218, Glyph's exhaustiveness rule (D9).

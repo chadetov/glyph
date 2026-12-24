@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-690 entries, 491 are fixed, 15 are partly fixed, 20 are decided or resolved, and
-164 are open. G144, the D28 boundary cast that never reached the returns a
+691 entries, 491 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13597,6 +13597,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.239 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
+  *Reproduced against 0.1.245 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
+
 - **G343. [HALF FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
   `let a = 1` then `fn() { return 1 }()` is printed with the second line as
   `(fn() { return 1 })()`, and a second `glyph fmt` reads that line as a call
@@ -19365,6 +19367,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.239 (the release build) by driving `glyph lsp` over stdio on the 0.1.233 run's two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` but not the example call, and `textDocument/rename` leaves the example spelling `dbl`, as the published 0.1.238 does, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`; `global_occurrences_in` (`crates/glyph-lsp/src/analysis.rs`, reached from the server's references and rename in `crates/glyph-lsp/src/lib.rs`) still reads only the file's own resolution table.*
 
+  *Reproduced against 0.1.245 (the release build) by driving `glyph lsp` over stdio on a two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` but not the example call, and `textDocument/rename` leaves the example spelling `dbl`, as the published 0.1.243 does, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`; `global_occurrences_in` (`crates/glyph-lsp/src/analysis.rs`, reached from the server's references and rename in `crates/glyph-lsp/src/lib.rs`) still reads only the file's own resolution table.*
+
 - **G547. A field access or a `match` inside a test is in no relation.** A
   member read inside an `@example` or a `@doc` `glyph @run` fence is not in
   `FIELD_ACCESS`, and a `match` there is not in `MATCH_SITES`, because both
@@ -21671,6 +21675,19 @@ and is the owner's to confirm.
   `MaybeInt` is not a union, because G818 follows only a second name whose
   body is a name.
 
+
+- **G829. `glyph query variants` on a second name of `Option` or `Result`
+  answers that it is not a union.** With `type MaybeInt = Option<int>`,
+  `query variants --name MaybeInt` and `impact` on `MaybeInt` answer that
+  `MaybeInt` is not a union, instead of following to the prelude
+  container's sites. The match sites are filed and listed under `--name
+  Option`. The answer is absent with a reason, so no wrong edge is drawn.
+  G818's follow reads only a second name whose body is a bare name. Found
+  reviewing 0.1.245.
+
+  *Reproduced against 0.1.245 (the release build): `query variants --name
+  MaybeInt` answers that `MaybeInt` is not a union, while `--name Option`
+  lists the match over a `MaybeInt`.*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -22175,6 +22192,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.233 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
 
   *Reproduced against 0.1.239 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
+
+  *Reproduced against 0.1.245 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
 
 - **G660. [FIXED] A generic call's declared type does not reach a lambda's
   returned literal.** With `fn ap<T>(f: fn() -> T) -> T` and `type Mode =

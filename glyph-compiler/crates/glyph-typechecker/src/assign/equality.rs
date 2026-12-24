@@ -84,6 +84,23 @@ impl Assigner<'_> {
             right_ty = qualified(&rt, right_ty);
         }
         let symbol = if op == BinOp::NotEq { "!=" } else { "==" };
+        // G826: two declarations refused only by their identity (D49) could
+        // hold the same data, and `==` would compare it at run time, so the
+        // message says why it is refused rather than "always false".
+        if self.shapes_overlap(&lt, &rt) {
+            let help = self.same_shape_help(&lt, &rt, &left_text, &right_text, symbol);
+            self.errors.push(TypeError::NoOverlapComparison {
+                left_text,
+                left_ty,
+                right_text,
+                right_ty,
+                not_eq: op == BinOp::NotEq,
+                same_shape: true,
+                help: Some(help),
+                span,
+            });
+            return;
+        }
         let help = self
             .literal_outside_help(right, &lt)
             .or_else(|| self.literal_outside_help(left, &rt))
@@ -95,9 +112,85 @@ impl Assigner<'_> {
             right_text,
             right_ty,
             not_eq: op == BinOp::NotEq,
+            same_shape: false,
             help,
             span,
         });
+    }
+
+    /// The body of a declared record or tagged union, local or imported, read
+    /// through any second names. `None` for anything else, a generic
+    /// application included.
+    fn declared_shape(&self, ty: &Ty) -> Option<Ty> {
+        if !matches!(ty, Ty::Named { .. } | Ty::Imported { .. }) {
+            return None;
+        }
+        match self.resolve_alias_chain(ty) {
+            imported @ Ty::Imported { .. } => self.imported_union_or_record(&imported).map(|d| d.body),
+            named => {
+                let td = self.local_type_decl(&named)?;
+                if !td.generics.is_empty() {
+                    return None;
+                }
+                self.declared_union_or_record_body(&named).map(|te| self.lowerer.lower(te))
+            }
+        }
+    }
+
+    /// G826. Both operands are declared records, or both declared unions,
+    /// and their bodies compared as shapes could hold equal data: only
+    /// declaration identity (D49) keeps them apart. Two records overlap when
+    /// the relation does not refuse their field sets in at least one
+    /// direction. Two unions overlap when a variant of one has the same name
+    /// as a variant of the other and their payloads overlap the same way
+    /// (both absent, or not refused in one direction), since a union's value
+    /// is its tag and payload at run time. A record against a union never
+    /// does.
+    fn shapes_overlap(&self, left: &Ty, right: &Ty) -> bool {
+        let (Some(l), Some(r)) = (self.declared_shape(left), self.declared_shape(right)) else {
+            return false;
+        };
+        if undecided(&l) || undecided(&r) {
+            return false;
+        }
+        let overlap = |a: &Ty, b: &Ty| !self.assign_incompatible(a, b) || !self.assign_incompatible(b, a);
+        match (&l, &r) {
+            (Ty::Record { .. }, Ty::Record { .. }) => overlap(&l, &r),
+            (Ty::Union { variants: lv }, Ty::Union { variants: rv }) => lv.iter().any(|a| {
+                rv.iter().any(|b| {
+                    a.name == b.name
+                        && match (&a.payload, &b.payload) {
+                            (None, None) => true,
+                            (Some(x), Some(y)) => overlap(x, y),
+                            _ => false,
+                        }
+                })
+            }),
+            _ => false,
+        }
+    }
+
+    /// G826's help, after "Compare values of one type: ". The field
+    /// comparison is offered only when both records have exactly one field,
+    /// the same by name and type.
+    fn same_shape_help(&self, left: &Ty, right: &Ty, left_text: &str, right_text: &str, symbol: &str) -> String {
+        let (left_name, right_name) = (ty_display(left), ty_display(right));
+        let build = format!(
+            "build {} `{right_name}` from the `{left_name}`'s fields",
+            crate::indefinite_article(&right_name)
+        );
+        let one_field = |t: &Ty| match self.declared_shape(t) {
+            Some(Ty::Record { fields }) if fields.len() == 1 => fields.into_iter().next(),
+            _ => None,
+        };
+        let spelled = !left_text.contains("...") && !right_text.contains("...");
+        match (one_field(left), one_field(right)) {
+            (Some(a), Some(b)) if spelled && a.name == b.name && a.ty == b.ty => format!(
+                "{build}, or compare the fields themselves (`{left_text}.{f} {symbol} {right_text}.{f}`).",
+                f = a.name
+            ),
+            _ => format!("{build}, or compare the fields that should match."),
+        }
     }
 
     /// Whether `outer` is `Nullable<inner>`: the two overlap at every value
@@ -227,6 +320,14 @@ mod tests {
         for (name, params, cmp, refused) in rows {
             let errs = e0270(params, cmp);
             assert_eq!(!errs.is_empty(), *refused, "{name}: `{cmp}`: {errs:?}");
+            // Every refused row but the two declarations of one shape keeps
+            // "always false" or "always true" (G826).
+            let same_shape = *name == "two";
+            for e in &errs {
+                let text = e.to_string();
+                assert_eq!(text.contains("(D49)"), same_shape, "{name}: {text}");
+                assert_eq!(text.contains("is always"), !same_shape, "{name}: {text}");
+            }
         }
         let generic = e0270_in("pub fn f<T>(t: T, s: string) -> bool {\n  return t == s\n}\n");
         assert!(generic.is_empty(), "gen: {generic:?}");
@@ -248,12 +349,13 @@ mod tests {
                  to compare `UserId` values, make `b` a `UserId`."
             )
         );
+        // Two declarations of one shape are G826's wording, below.
         let errs = e0270("a: UserId, b: AccountId", "a != b");
         assert_eq!(
             errs[0].to_string(),
-            "`a` is a `UserId` and `b` is an `AccountId`; no value is both, so `a != b` is always true"
+            "`a` is a `UserId` and `b` is an `AccountId`, two different declared types (D49), so Glyph \
+             does not compare them; at run time `!=` would compare their fields, and they can hold the same data"
         );
-        assert_eq!(errs[0].help().as_deref(), Some("Compare values of one type."));
         let errs = e0270("m: Mode", "m == \"zzz\"");
         assert_eq!(
             errs[0].to_string(),
@@ -318,5 +420,59 @@ mod tests {
                     o: Option<T>, n: Nullable<unknown>) -> bool {\n  \
                     return t == s && k == s && u == s && xs == ys && ys == s && o == s && n == s && xs == s\n}\n";
         assert!(e0270_in(body).is_empty(), "{:?}", e0270_in(body));
+    }
+
+    /// G826 (record 307a). Two declared records of one shape are refused by
+    /// declaration identity (D49) alone, and `==` at run time would compare
+    /// their fields, so the message says that and claims no result. With
+    /// exactly one field alike in name and type, the help writes the field
+    /// comparison.
+    #[test]
+    fn two_declarations_of_one_shape_say_why_they_are_refused() {
+        let body = "pub type OrderId = { value: string, }\n\
+                    pub fn same(u: UserId, o: OrderId) -> bool {\n  return u == o\n}\n";
+        let errs = e0270_in(body);
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(
+            errs[0].to_string(),
+            "`u` is a `UserId` and `o` is an `OrderId`, two different declared types (D49), so Glyph \
+             does not compare them; at run time `==` would compare their fields, and they can hold the same data"
+        );
+        assert_eq!(
+            errs[0].help().as_deref(),
+            Some(
+                "Compare values of one type: build an `OrderId` from the `UserId`'s fields, or compare \
+                 the fields themselves (`u.value == o.value`)."
+            )
+        );
+        assert!(errs[0].alternatives().is_none());
+        // Shapes that overlap without one shared field get the general help.
+        let errs = e0270_in(
+            "pub type Pair = { value: string, extra: int, }\npub fn f(u: UserId, p: Pair) -> bool {\n  return u != p\n}\n",
+        );
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert!(errs[0].to_string().contains("(D49)"), "{errs:?}");
+        assert_eq!(
+            errs[0].help().as_deref(),
+            Some("Compare values of one type: build a `Pair` from the `UserId`'s fields, or compare the fields that should match.")
+        );
+    }
+
+    /// The other wording stays wherever no value is both (record 307a): a
+    /// record of another shape, a primitive, two unions with no variant in
+    /// common, a record against a union.
+    #[test]
+    fn shapes_that_cannot_hold_equal_data_keep_always() {
+        for (extra, params, cmp) in [
+            ("pub type Code = { code: int, }\n", "u: UserId, c: Code", "u == c"),
+            ("", "u: UserId, s: string", "u == s"),
+            ("", "s: Status, p: Phase", "s == p"),
+            ("", "u: UserId, s: Status", "u != s"),
+        ] {
+            let errs = e0270_in(&format!("{extra}pub fn f({params}) -> bool {{\n  return {cmp}\n}}\n"));
+            assert_eq!(errs.len(), 1, "`{cmp}`: {errs:?}");
+            let text = errs[0].to_string();
+            assert!(text.contains("is always") && !text.contains("(D49)"), "`{cmp}`: {text}");
+        }
     }
 }

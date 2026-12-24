@@ -29,7 +29,7 @@
         "contains": [
           "seed 1, program 538 (p000538)",
           "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.",
-          "  hover at line 73, column 19 (the generic call): \"{ name: \\\"x\\\", n: number }\""
+          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\""
         ]
       }
     }

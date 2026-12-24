@@ -29,7 +29,7 @@
         "contains": [
           "seed 1, program 278 (p000278)",
           "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:26: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<true>'.\n    TS2678 [tsc] line 73:3: Type '\"a\"' is not comparable to type 'true'.\n    TS2678 [tsc] line 73:3: Type '\"b\"' is not comparable to type 'true'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:26: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<true>'.\n    TS2678 [tsc] line 73:3: Type '\"a\"' is not comparable to type 'true'.\n    TS2678 [tsc] line 73:3: Type '\"b\"' is not comparable to type 'true'.",
-          "  hover at line 73, column 19 (the generic call): \"{ name: \\\"x\\\", n: number }\""
+          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\""
         ]
       }
     },

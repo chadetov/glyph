@@ -1,17 +1,13 @@
 module main
 
-type Rec = { name: string, n: number, }
-
 fn g<T, U: T>(p0: Array<T>, p1: U) -> U {
   return p1
 }
 
-const R: Rec = { name: "y", n: 1, }
-
-fn run() -> Rec {
-  return g([{ name: "x", n: 2, }], R)
+fn run() -> number {
+  return g([{ name: "x", n: 2, }], 5)
 }
 
 fn main(argv: Array<string>) -> number {
-  return run().n
+  return run()
 }

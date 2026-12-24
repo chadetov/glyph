@@ -8,6 +8,13 @@
   <updated>2026-12-24T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.248</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.248/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.248</id>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <summary>Glyph 0.1.248 stops refusing a value against an infer_output type it cannot evaluate, and records the owner's decisions on untagged unions.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.247 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.247/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.247</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.219</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.219 decides a parser's built-in Issue type against your own record by direction, so a local and an imported record get the same verdict.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.218 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.218/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.218</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.218 refuses a key written before a spread that always sets it, in object literals and JSX attributes, the mistake tsc reports as TS2783.</summary>
   </entry>
 </feed>

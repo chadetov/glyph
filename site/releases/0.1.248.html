@@ -1,0 +1,43 @@
+---
+version: 0.1.248
+month: 2026-12
+date: 2026-12-24
+headline: A schema built with infer_output is no longer refused against a type Glyph cannot work out
+title: Fewer false errors when building schemas with infer_output
+description: Glyph 0.1.248 stops refusing a value against an infer_output type it cannot evaluate, and records the owner's decisions on untagged unions.
+related: /releases/0.1.247/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release removes one false error, in code that builds a validation schema with <code>infer_output</code>.</p>
+            <p><code>infer_output&lt;Shape&gt;</code> names the type a schema produces. Glyph cannot work that type out itself; it hands it to <code>tsc</code>. Before this release, Glyph treated the unknown type as if it were known and refused a value against it.</p>
+<pre><code>module main
+
+type Issue = { message: string, }
+
+type Schema&lt;T&gt; = { name: string, parse: fn(input: unknown) -&gt; Result&lt;T, Array&lt;Issue&gt;&gt; }
+
+pub fn object_schema&lt;Shape: Record&lt;string, Schema&lt;unknown&gt;&gt;&gt;(shape: Shape) -&gt; Schema&lt;infer_output&lt;Shape&gt;&gt; {
+  let r: Record&lt;string, unknown&gt; = {}
+  let ok: Result&lt;Record&lt;string, unknown&gt;, Array&lt;Issue&gt;&gt; = Ok(r)
+  return {
+    name: "object",
+    parse: fn(input) {
+      return ok
+    },
+  }
+}</code></pre>
+            <p>On 0.1.247 this was E0204: "expected <code>fn(unknown) -&gt; Result&lt;?&lt;Shape&gt;, Array&lt;Issue&gt;&gt;</code>". The <code>?</code> was Glyph saying it did not know the type, and then refusing anyway. On 0.1.248 the program checks clean in both modes, as <code>tsc</code> already accepted it.</p>
+
+<h2 id="why">Why</h2>
+            <p>A type Glyph cannot work out is not known, so it cannot be the reason for an error. This false error would also have spread once Glyph types more values, which the next releases do, so it is fixed first and on its own.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>A type whose outer part is not known, such as <code>infer_output&lt;Shape&gt;</code>, is treated as not known at that position. The parts that are known are still compared. A <code>Result</code> whose error type is <code>string</code> where <code>Array&lt;Issue&gt;</code> is declared is still refused.</p>
+            <p>This release fixes G833. It also records two decisions for later releases. Untagged unions such as <code>string | number</code> will be refused everywhere, so that in a type <code>|</code> means only a tagged union or a set of strings (G799). And an unannotated <code>const</code> holding a string will keep its exact value for comparisons, so a comparison that can never be true is caught (G438).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Code that builds schemas with <code>infer_output</code> no longer needs a workaround for this error. Nothing else changes.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not Breaking, established by running the published 0.1.247 and 0.1.248 on the same programs. It only removes refusals.</p>
+            <p>No program in the 686-program repository corpus or the 32 example applications changes outcome, and emitted code is byte-identical.</p>

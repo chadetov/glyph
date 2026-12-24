@@ -1,0 +1,62 @@
+---
+version: 0.1.250
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: Literals inside an object or array passed to a generic function widen the way TypeScript widens them
+title: Generic object and array arguments widen like TypeScript
+description: Glyph 0.1.250 widens string literals written inside an object or array passed to a generic function, as TypeScript does, removing false errors.
+related: /releases/0.1.249/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. 0.1.249 made a literal passed straight to a generic function widen as TypeScript does. This release does the same for a literal written inside an object or an array that you pass.</p>
+<pre><code>module main
+
+import std/io
+
+fn g&lt;T&gt;(a: T) -&gt; T {
+  return a
+}
+
+pub fn main() -&gt; void {
+  let r = g({ name: "x", n: 2, })
+  mut r = { name: "y", n: 3, }
+  io.println(r.name)
+}
+// prints: y</code></pre>
+            <p>On 0.1.249 the <code>mut</code> line was E0204: "expected <code>"x"</code>, found <code>"y"</code>". The record's <code>name</code> kept the exact literal. TypeScript gives it the type <code>string</code>, and so does 0.1.250.</p>
+            <p>The same rule catches the opposite mistake. A widened record returned where a field only allows certain strings is now refused, as TypeScript refuses it.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Mode = "read" | "write"
+
+type Lab = { name: Mode, n: int, }
+
+fn g&lt;T&gt;(a: T) -&gt; T {
+  return a
+}
+
+pub fn lab() -&gt; Lab {
+  let y = g({ name: "read", n: 2, })
+  return y
+}
+// E0204: expected `Lab`, found `record`</code></pre>
+            <p>On 0.1.249 this passed <code>check --no-tsc</code> and only <code>tsc</code> refused it.</p>
+
+<h2 id="why">Why</h2>
+            <p>A value should have the same type in Glyph as in the TypeScript it compiles to. When the two disagree, Glyph refuses code that runs, or misses a mistake that <code>tsc</code> reports later with less context.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Before a generic call takes a type from a written object or array, the string literals inside it widen. A literal is kept where the call's position declares a type that keeps it, including through <code>match</code> arms and <code>??</code>, or where the type parameter's bound is a primitive such as <code>string</code>. A literal that comes from a name, such as a <code>Mode</code> variable, is not widened. This is TypeScript's rule (D92).</p>
+            <p>This release fixes G744. Three gaps are filed: G836, where a refused call's message prints the widened type where TypeScript keeps the literal; G837, where a lambda written as a <code>match</code> arm gets no parameter types from the declared result; and G838, where a record value is not refused where a tagged union is declared.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Generic helpers that take an object or a list now give the type TypeScript gives, so building a value and updating it later works. Where you want the exact strings kept, declare the type at the call.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.249 and 0.1.250 on the same programs.</p>
+            <ul>
+              <li>Refusals removed: updating a value built by a generic call from an object or array literal, as in the first example.</li>
+              <li>New refusals under <code>check --no-tsc</code>: a widened result returned where a literal type is declared, as in the second example. Full <code>check</code> already refused these through <code>tsc</code>.</li>
+            </ul>
+            <p>No program in the repository corpus or the 32 example applications changes outcome apart from two stored reproductions of fixed gaps, which now pass.</p>

@@ -28,7 +28,9 @@ pub fn first() -&gt; string {
 <h2 id="decisions">Decisions</h2>
             <p>A callee's type parameter that no argument binds and no type argument names is now undecided in the call's result. The rest of the result keeps its type, so <code>empty()</code> is a list of an unknown element (D92). A written type argument binds the parameter as before: <code>empty&lt;Row&gt;()</code> is a list of <code>Row</code>.</p>
             <p>A check now runs on every call in the test suite: a call's result never names a type parameter of a declaration that is not in scope at the call.</p>
-            <p>This release fixes G816. G799, about untagged unions such as <code>string | number</code> in a generic bound, stays open: the same union is accepted in a parameter or a return type, so it is a wider question than the bound.</p>
+            <p>Fixing this exposed an older problem, G735. When the result of such a call is matched, Glyph rebuilds the union from the <code>match</code> arms so it can check them and generate code. It also wrote that union back as the call's own type, so hover showed a type no argument supplied. The rebuilt union is now kept apart: it still drives the missing-case check and the emitted code, and hover on the call says nothing, as it should for a type that is not known.</p>
+            <p>Where a matched call used to leak the callee's parameter, the missing-case error E0218 now says "on <code>?</code>" instead of naming that parameter, because the value has no type of its own. The code and line are the same.</p>
+            <p>This release fixes G816 and the hover half of G735. G799, about untagged unions such as <code>string | number</code> in a generic bound, stays open: the same union is accepted in a parameter or a return type, so it is a wider question than the bound.</p>
 
 <h2 id="for-you">What it means for you</h2>
             <p>Calls to generic helpers like <code>empty()</code> or <code>create()</code> no longer produce errors that mention the helper's type parameters. Write the type argument when you want the result checked against a specific type.</p>

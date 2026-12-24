@@ -348,6 +348,9 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Remove it. If an E0200 in this file lists this name as a missing \
             variant, write that arm rather than removing the import: the import \
             is unused only because the arm that needs it is not written yet. \
+            The type name `string` under `import std/string` is the prelude \
+            type, not a use of the import (G825), and the same holds for any \
+            namespace or alias import whose name spells a prelude type. \
             This is a warning — it does not fail the build.",
         "E0107" => "E0107: unused variable (warning)\n\n\
             A `let` binding is never read. Either it is dead code, or a use was \
@@ -1931,14 +1934,17 @@ pub fn explain(code: &str) -> Option<&'static str> {
 
         "E0270" => "E0270: an `==` or `!=` whose operands can never be equal\n\n\
             A comparison is refused when both operand types are decided and \
-            neither is assignable to the other (G820). No value is both, so \
-            `==` is always false and `!=` always true:\n\n\
+            neither is assignable to the other (G820). Mostly no value is \
+            both, so `==` is always false and `!=` always true:\n\n\
             type UserId = { value: string, }\n\
             fn find(a: UserId, b: string) -> bool { return a == b }  // E0270\n\
             fn f(m: Mode) -> bool { return m == \"zzz\" }   // E0270: not one of `Mode`'s values\n\n\
             To compare the id's text, write `a.value == b`; to compare ids, \
             make `b` a `UserId`. Two declared records are different types \
-            even with the same fields (D49). `tsc` refuses the same \
+            even with the same fields (D49). Two such records of one shape \
+            could hold the same data, and at run time `==` would compare it, \
+            so the message says they are two declared types rather than \
+            calling the result fixed (G826). `tsc` refuses the same \
             comparison on primitives (TS2367) and never sees one D42 \
             compiles to its runtime helper, such as a record, an `Option` or \
             an array.\n\n\
@@ -1948,6 +1954,19 @@ pub fn explain(code: &str) -> Option<&'static str> {
             value the checker does not type, a type parameter, and a \
             `Nullable<T>` against `T`. A name for an unannotated `const` is \
             compared as `string` or `number`.",
+
+        "E0271" => "E0271: a bare name or member read as a statement (warning)\n\n\
+            A statement that is only a name or a member read, and is not the \
+            last statement of its block, computes nothing and does nothing \
+            (G807). Most often it is a call missing its `()`:\n\n\
+            save             // E0271: `save` names a function and does nothing\n\
+            o.field          // E0271: `o.field` is read and nothing uses it\n\
+            print(\"done\")\n\n\
+            Call it (`save()`), use the value (`let v = o.field`), or remove \
+            the line. A block's last statement is its value, so a lambda or \
+            a match-arm block may end in `o.field`. A call, an `await`, a JSX \
+            element and a read through a call (`g().x`, which runs `g`) are \
+            not reported. This is a warning: it does not fail the build.",
 
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \
@@ -3299,8 +3318,14 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0270",
         phase: "typechecker",
-        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other, so the result never changes (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`",
+        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826)",
         fix: "Compare values of one type: read the field (`a.value == b`) or make the other side the same type",
+    },
+    CodeEntry {
+        code: "E0271",
+        phase: "resolver",
+        meaning: "A statement that is a bare name or a member read rooted at a name, is not the last statement of its block, and is not a call (warning, G807). It computes nothing and does nothing; most often it is a call missing its `()`. A block's last statement is its value, and a call, an `await`, a JSX element and a read through a call (`g().x`) are not reported",
+        fix: "Call it (`save()`), use the value (`let v = o.field`), or remove the line",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

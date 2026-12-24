@@ -1,0 +1,504 @@
+---
+title: When a written literal stays a literal in a generic call · Glyph
+description: TypeScript widens "a" to string while it infers a type parameter, except in three places. How Glyph's checker came to follow the same rule in every generic call.
+layout: article
+nav: diary
+date: 2026-12-24
+covers: 0.1.249
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.249/ | file | The 0.1.249 release notes | What the release changed and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">When a written literal stays a literal</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does.
+        Pass <code>"a"</code> to a generic function and TypeScript has to decide whether the
+        type parameter is <code>"a"</code> or <code>string</code>. Most of the time it picks
+        <code>string</code>. Until 0.1.249 Glyph's checker kept <code>"a"</code> whenever the
+        parameter sat inside the return type, such as <code>Array&lt;T&gt;</code>. So it refused
+        a program <code>tsc</code> accepts, and accepted one <code>tsc</code> refuses. This post
+        covers TypeScript's rule, what Glyph did, the narrower fix we turned down, what the
+        change broke and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          A string you write in the source starts out with a literal type. <code>"a"</code> has
+          the type <code>"a"</code>. TypeScript calls it a fresh literal. When a generic call
+          infers <code>T</code> from a fresh literal, TypeScript usually widens it to
+          <code>string</code> on the spot. The literal survives in three cases:
+        </p>
+        <ul>
+          <li>The position of the call declares a type that wants the literal, such as a
+            <code>return</code> under <code>-&gt; "a"[]</code>.</li>
+          <li>The parameter has a constraint that admits a primitive, such as
+            <code>T extends Mode</code> or <code>T extends string</code>.</li>
+          <li>The return type is <code>T</code> itself, standing alone at the top. Then a
+            <code>const</code> keeps the literal and a <code>let</code> widens it, as
+            <code>let x = "a"</code> does.</li>
+        </ul>
+        <p>Here are all four cases in one file:</p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widen.ts</span>
+<pre>type Mode = "a" | "b"
+
+function wrap&lt;T&gt;(a: T): T[] {
+  return [a]
+}
+
+function wrapMode&lt;T extends Mode&gt;(a: T): T[] {
+  return [a]
+}
+
+function id&lt;T&gt;(a: T): T {
+  return a
+}
+
+const XS = wrap("a")
+const MS = wrapMode("a")
+const K = id("a")
+
+export function widened(): "a"[] {
+  return XS
+}
+
+export function returned(): "a"[] {
+  return wrap("a")
+}
+
+export function bounded(): "a"[] {
+  return MS
+}
+
+export function top(): "a" {
+  return K
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit widen.ts (exit 2)</span>
+<pre>widen.ts(20,3): error TS2322: Type 'string[]' is not assignable to type '"a"[]'.
+  Type 'string' is not assignable to type '"a"'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Only <code>widened</code> fails. <code>XS</code> is a <code>const</code>, but that
+          does not help. <code>T</code> was widened while the call inferred it, so
+          <code>XS</code> is a <code>string[]</code> before the <code>const</code> sees it. The
+          other three functions each hit one of the cases above. The same widening makes this
+          program pass, because <code>xs</code> is a <code>string[]</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">grow.ts</span>
+<pre>function wrap&lt;T&gt;(a: T): T[] {
+  return [a];
+}
+
+export function grow(): string[] {
+  let xs = wrap("a");
+  xs = wrap("b");
+  return xs;
+}</pre>
+      </div>
+      <div class="detail">
+        <p>
+          <code>tsc --strict --noEmit grow.ts</code> prints nothing and exits 0.
+        </p>
+
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          Glyph already widened a literal at an unannotated <code>let</code>. Since 0.1.215,
+          <code>let j = id("a")</code> holds a <code>string</code>. That rule covered a type
+          parameter at the top of the return. Below the top, the checker bound <code>T</code> to
+          <code>"a"</code> and kept it. Here is <code>grow.ts</code> written in Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">grow.glyph</span>
+<pre>module grow
+
+fn wrap&lt;T&gt;(a: T) -&gt; Array&lt;T&gt; {
+  return [a]
+}
+
+pub fn grow() -&gt; Array&lt;string&gt; {
+  let xs = wrap("a")
+  mut xs = wrap("b")
+  return xs
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.248, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`
+   ╭─[ grow:9:12 ]
+   │
+ 9 │   mut xs = wrap("b")
+   │            ────┬────
+   │                ╰────── type mismatch: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`
+   │
+   │ Help: Write a value of that type, or bind the new value to a new name.
+   │
+   │ Note: `xs` holds an `Array&lt;"a"&gt;`: the type of its initializer at line 8, and a `mut` does not change a binding's type.
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.249, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          On 0.1.248 that refusal was false. Full <code>check</code> gave the same E0204 and
+          exit 1, so the program could not be built at all. Hover on <code>xs</code> answered
+          <code>Array&lt;"a"&gt;</code>. On 0.1.249 it answers <code>Array&lt;string&gt;</code>.
+        </p>
+        <p>
+          The same binding made Glyph miss a refusal. Here is <code>widened</code> from
+          <code>widen.ts</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fixed.glyph</span>
+<pre data-check="expect-error E0204">module fixed
+
+fn wrap&lt;T&gt;(a: T) -&gt; Array&lt;T&gt; {
+  return [a]
+}
+
+const XS = wrap("a")
+
+pub fn fixed() -&gt; Array&lt;"a"&gt; {
+  return XS
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.248, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'string[]' is not assignable to type '"a"[]'.
+    ╭─[ fixed:10:3 ]
+    │
+ 10 │   return XS
+    │   ────┬────
+    │       ╰────── Type 'string[]' is not assignable to type '"a"[]'.
+    │
+    │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+────╯
+  Type 'string' is not assignable to type '"a"'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.249, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`
+    ╭─[ fixed:10:10 ]
+    │
+ 10 │   return XS
+    │          ─┬
+    │           ╰── type mismatch: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`
+    │
+    │ Help: Change the value, or the declared type, so the two agree.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          On 0.1.248, <code>glyph check --no-tsc</code> passed this program with exit 0. Only the
+          <code>tsc</code> stage caught it, with a caret over the whole statement. On 0.1.249
+          Glyph's own checker refuses it and points at <code>XS</code>. That was gap G721.
+        </p>
+        <p>
+          An <code>async fn</code> had the same problem in a less obvious shape. Its return is a
+          <code>Promise&lt;T&gt;</code> to TypeScript, so <code>T</code> never stands at the
+          top:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">waited.glyph</span>
+<pre>module waited
+
+type Mode = "a" | "b"
+
+async fn pick&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+pub async fn waited(m: Mode) -&gt; string {
+  let j = await pick(m, "c")
+  mut j = "d"
+  return j
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.248 refused <code>mut j = "d"</code> with E0204, "expected <code>Mode |
+          "c"</code>, found <code>"d"</code>", exit 1 in both modes. <code>tsc</code> widens
+          <code>"c"</code>, binds <code>T</code> to <code>string</code> and accepts. 0.1.249
+          exits 0 in both modes.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          The problem came back into view from another direction. Glyph's variant constructors,
+          such as <code>Some</code>, are functions in the language. Their results are not typed
+          yet, and the work to type them is gap G344. Once <code>Some("a")</code> is typed, it is
+          a generic call with <code>T</code> inside its return, <code>Option&lt;T&gt;</code>.
+          With 0.1.248's binder, <code>let o = Some("a")</code> then
+          <code>mut o = Some("b")</code> would get the false refusal <code>grow.glyph</code>
+          gets. We had three ways to go.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Keep the binder as it is</td><td>Nothing changes</td><td><code>grow.glyph</code> stays refused, <code>fixed.glyph</code> stays a <code>tsc</code>-only error, and typed constructors would bring the false refusal to every <code>Option</code></td></tr>
+              <tr><td>Widen for constructors only</td><td><code>Some("a")</code> widens and <code>wrap("a")</code> keeps <code>"a"</code></td><td>Two rules for one kind of call</td></tr>
+              <tr><td>Take <code>tsc</code>'s rule for every generic call</td><td>Every call widens a fresh literal unless one of TypeScript's cases keeps it</td><td>Each case has to be built and checked, and the release breaks programs in both directions</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The constructor rule was the smallest change, because it would have unblocked G344
+          and nothing else. We turned it down. <code>Some("a")</code> and <code>wrap("a")</code>
+          have the same shape: a generic function, a literal argument, and <code>T</code>
+          inside the return. If they bind <code>T</code> differently, then whether your code
+          compiles depends on whether you called a constructor or your own function. One of the
+          two would also disagree with <code>tsc</code>. So we took the third row.
+        </p>
+
+        <h2 class="block-label">What 0.1.249 checks</h2>
+        <p>
+          A fresh literal that a generic call infers a type parameter from now widens while the
+          call infers it, as <code>tsc</code> 6.0.3 does. It stays a literal in the cases
+          TypeScript keeps it:
+        </p>
+        <ul>
+          <li>The position declares a type that keeps it. That covers an annotated
+            <code>let</code>, a <code>return</code> under a declared type, a <code>mut</code>
+            target, a field, an array element and an argument. Glyph reads it through the
+            callee's return, and through an <code>await</code> as well.</li>
+          <li>The parameter's bound admits a primitive, as in <code>T: Mode</code>. A bound that
+            names another parameter is followed, so <code>U: T</code> with
+            <code>T: Mode</code> keeps the literal too.</li>
+          <li>The parameter stands at the top of the return. <code>Nullable&lt;T&gt;</code>
+            counts as the top, because TypeScript reads it as <code>T | null</code> and looks
+            through the union. An <code>async fn</code>'s parameters never do.</li>
+        </ul>
+        <p>
+          A literal at the top of an argument counts as at the top only when every argument
+          that names the parameter names it at the top. A literal written inside an array, an
+          object field typed <code>T</code> or a lambda's return widens where it is written. A
+          value read from a name is not fresh, so <code>m: Mode</code> keeps <code>Mode</code>.
+          If the widened type breaks the bound, the call binds the bound instead, as
+          <code>tsc</code> does. A whole number keeps Glyph's own type, <code>int</code>.
+        </p>
+        <p>
+          The three cases from <code>widen.ts</code> that keep their literal pass under 0.1.248
+          and 0.1.249, in both modes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">kept.glyph</span>
+<pre>module kept
+
+type Mode = "a" | "b"
+
+fn wrap&lt;T&gt;(a: T) -&gt; Array&lt;T&gt; {
+  return [a]
+}
+
+fn wrap_mode&lt;T: Mode&gt;(a: T) -&gt; Array&lt;T&gt; {
+  return [a]
+}
+
+fn id&lt;T&gt;(a: T) -&gt; T {
+  return a
+}
+
+const MS = wrap_mode("a")
+const K = id("a")
+
+pub fn returned() -&gt; Array&lt;"a"&gt; {
+  return wrap("a")
+}
+
+pub fn bounded() -&gt; Array&lt;"a"&gt; {
+  return MS
+}
+
+pub fn top() -&gt; "a" {
+  return K
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The <code>let</code> rule from 0.1.215 now uses the same test for "at the top". That
+          changed one more program. With <code>-&gt; Nullable&lt;T&gt;</code>, the old test did
+          not see <code>T</code> at the top, so the <code>let</code> kept the literal:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">maybe.glyph</span>
+<pre>module maybe
+
+fn nl&lt;T&gt;(a: T) -&gt; Nullable&lt;T&gt; {
+  return a
+}
+
+pub fn maybe() -&gt; Nullable&lt;string&gt; {
+  let j = nl("a")
+  mut j = nl("d")
+  return j
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.248 refused it with E0204, "expected <code>Nullable&lt;"a"&gt;</code>, found
+          <code>Nullable&lt;"d"&gt;</code>", exit 1 in both modes. The same program in
+          TypeScript, with <code>T | null</code>, passes <code>tsc --strict</code>. 0.1.249
+          holds <code>j</code> as a <code>Nullable&lt;string&gt;</code> and exits 0 in both
+          modes. A <code>const</code> over <code>nl("a")</code> keeps
+          <code>Nullable&lt;"a"&gt;</code>.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          0.1.249 is marked Breaking. We ran each program under the published 0.1.248 and the
+          0.1.249 build and compared exit codes:
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.248 <code>--no-tsc</code> / full</th><th>0.1.249 <code>--no-tsc</code> / full</th><th><code>tsc --strict</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>grow.glyph</code></td><td>1 / 1</td><td>0 / 0</td><td>accepts</td></tr>
+              <tr><td><code>waited.glyph</code></td><td>1 / 1</td><td>0 / 0</td><td>accepts</td></tr>
+              <tr><td><code>maybe.glyph</code></td><td>1 / 1</td><td>0 / 0</td><td>accepts</td></tr>
+              <tr><td><code>fixed.glyph</code></td><td>0 / 1</td><td>1 / 1</td><td>refuses (TS2322)</td></tr>
+              <tr><td><code>kept.glyph</code></td><td>0 / 0</td><td>0 / 0</td><td>accepts</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first three are refusals that went away. <code>fixed.glyph</code> is the breaking
+          direction. Under <code>--no-tsc</code> it goes from 0 to 1, so a script that runs only
+          Glyph's checker goes red. Under full <code>check</code> it was already red, because
+          <code>tsc</code> refused the emitted code. Glyph now refuses it first, with a caret on
+          the value. Every new refusal in this release is one <code>tsc</code> already makes.
+        </p>
+        <p>
+          The emitter did not change. The project keeps 686 test programs for this
+          measurement. Four of them give a different result. Three are G721's own reproductions,
+          which moved as intended. The fourth is a program that was refused and still is, with
+          the same code at the same line. Its message now says "expected
+          <code>Array&lt;string&gt;</code>" where it said
+          <code>Array&lt;"a" | "b"&gt;</code>. On the generator that compares Glyph with
+          <code>tsc</code>, nine programs that used to disagree now agree.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          A type parameter inside a record alias is not bound from an object literal's fields.
+          That is gap G724, and it reaches this rule:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">boxed.glyph</span>
+<pre data-check="expect-error TS2322">module boxed
+
+type Box&lt;T&gt; = { v: T }
+
+fn unbox&lt;T&gt;(b: Box&lt;T&gt;) -&gt; Array&lt;T&gt; {
+  return [b.v]
+}
+
+const XS = unbox({ v: "a", })
+
+pub fn boxed() -&gt; Array&lt;"a"&gt; {
+  return XS
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.249, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.249, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'string[]' is not assignable to type '"a"[]'.
+    ╭─[ boxed:12:3 ]
+    │
+ 12 │   return XS
+    │   ────┬────
+    │       ╰────── Type 'string[]' is not assignable to type '"a"[]'.
+    │
+    │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+────╯
+  Type 'string' is not assignable to type '"a"'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> infers <code>T</code> from <code>v</code>, widens
+          <code>"a"</code> and refuses. Glyph binds nothing for <code>T</code>, and hover on
+          <code>XS</code> answers <code>Array&lt;?&gt;</code>, a type it has not decided. With
+          nothing to compare, Glyph's own checker lets the program through.
+          0.1.248 gives the same exit codes.
+        </p>
+        <p>
+          Constructors are the other half. <code>const O = Some("a")</code> returned under
+          <code>-&gt; Option&lt;"a"&gt;</code> passes <code>glyph check --no-tsc</code> on
+          0.1.249, and full <code>check</code> refuses it with TS2322. The constructor's result
+          has no type yet, which is G344. Once it does, <code>Some("a")</code> binds by the rule
+          in this post, the same way <code>wrap("a")</code> does.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rules are D92 (how a call binds its type parameters) and D66 (what an unannotated
+          <code>let</code> holds) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          The <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">inference
+          guide</a> lists every condition with an example. The
+          <a href="/releases/0.1.249/">0.1.249 release notes</a> say what the release changed.
+          The 0.1.248 outputs above came from the published package,
+          <code>@glyphlang/glyph@0.1.248</code>, installed from npm. The 0.1.249 outputs came
+          from the release build of that version. Both ran with <code>tsc</code> 6.0.3 and
+          Node 22, and the TypeScript examples ran on the same <code>tsc</code>.
+        </p>
+      </div>

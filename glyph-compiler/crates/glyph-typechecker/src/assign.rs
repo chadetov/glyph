@@ -522,6 +522,37 @@ pub(crate) fn stdlib_callee(resolved: &ResolvedModule, callee: &Expr) -> Option<
     key.starts_with("std/").then_some((key, name))
 }
 
+/// G813. `id<Box>` with `(b)` on the next line parses, under D104, as `id <
+/// Box > (b)`: the `(` begins a new expression and the line above ends in
+/// two comparisons. Read off that shape, `a > b` whose left is `callee <
+/// Name`: the callee a name or a member read, the `<` written against both
+/// the callee and the name, and the right operand starting three or more
+/// characters after the name, which is where a `>`, a line break and a `(`
+/// put it. A call on one line, `id<Box>(b)` or `id<Box> (b)`, never parses
+/// as this shape. The checker has no source text, so `id<Box>  b` with two
+/// spaces matches too, which is why the help says "if this is the call". The name's span and the call written as one line, or
+/// `None`. Only E0228 reads it, so the name must also resolve to a type.
+fn split_generic_call(op: glyph_ast::BinOp, left: &Expr, right: &Expr) -> Option<(Span, String)> {
+    if op != glyph_ast::BinOp::Gt {
+        return None;
+    }
+    let Expr::Binary { op: glyph_ast::BinOp::Lt, left: callee, right: name, .. } = left else {
+        return None;
+    };
+    let Expr::Ident { name: type_name, span: name_span } = name.as_ref() else {
+        return None;
+    };
+    if !matches!(callee.as_ref(), Expr::Ident { .. } | Expr::Member { .. }) {
+        return None;
+    }
+    let tight = callee.span().end + 1 == name_span.start;
+    if !tight || right.span().start < name_span.end + 3 {
+        return None;
+    }
+    let callee_text = crate::pending::expr_source(callee);
+    Some((*name_span, format!("{callee_text}<{type_name}>({})", crate::pending::expr_source(right))))
+}
+
 /// What the checker's assignability relation says about one pairing, three
 /// ways where `assign_incompatible` says two.
 ///
@@ -1430,6 +1461,11 @@ struct Assigner<'a> {
     /// walked with it still set, and a flag would exempt every identifier
     /// underneath.
     member_object: Option<Span>,
+    /// G813. A name standing between the angle brackets of what reads as a
+    /// generic call split across lines (`id<Box>` with `(b)` below it),
+    /// keyed by the name's span, with the call written as one line. E0228
+    /// on that name adds D104 to its help.
+    split_generic_calls: HashMap<(u32, u32), String>,
     /// The span of a `&&` written as a JSX child (`{cond && <el/>}`), so the
     /// one `Expr::Binary` arm refuses it with the `<if>` help (D99) instead
     /// of judging its operands one by one.
@@ -1769,6 +1805,7 @@ impl<'a> Assigner<'a> {
             template_depth: 0,
             absent_consumers: HashMap::new(),
             member_object: None,
+            split_generic_calls: HashMap::new(),
             jsx_child_and: None,
             relating: RefCell::new(Vec::new()),
             recursive_transparent: RefCell::new(HashMap::new()),
@@ -4388,6 +4425,9 @@ impl Assigner<'_> {
                         },
                     );
                 }
+                if let Some((name_span, call)) = split_generic_call(*op, left, right) {
+                    self.split_generic_calls.insert((name_span.start, name_span.end), call);
+                }
                 self.walk_expr(left);
                 self.walk_expr(right);
                 match op {
@@ -6780,9 +6820,11 @@ impl Assigner<'_> {
         if self.member_object == Some(span) {
             return;
         }
+        let split_call = self.split_generic_calls.get(&(span.start, span.end)).cloned();
         self.errors.push(TypeError::TypeNameAsValue {
             name: name.to_string(),
             construction,
+            split_call,
             span,
         });
     }
@@ -12034,6 +12076,9 @@ impl Assigner<'_> {
         let incompatible = self.assign_incompatible(found, expected);
         *self.fn_slot_target.borrow_mut() = previous_target;
         if incompatible {
+            if let Some(inner) = self.nullable_of_refusal(value, expected) {
+                return Some(inner);
+            }
             let shown_found = self.named_params(found);
             let mut r = self.refusal(
                 &self.named_params(expected),
@@ -12061,6 +12106,31 @@ impl Assigner<'_> {
             return Some(self.refusal(expected, "record".to_string(), value.span()));
         }
         None
+    }
+
+    /// G821. `nullable.of(v)` where a `Nullable<T>` is declared holds `v` as
+    /// the `T`, so once the pair is refused, `v` is compared with `T` and its
+    /// refusal is the one reported. A written literal inside then names its
+    /// field and value ("expected `Code`, found `"C"`"), as it does without
+    /// the wrapper, where the wrapped type alone said `Nullable<record>`.
+    /// Read only after the relation has refused the pair, so it changes what
+    /// the diagnostic says and never whether there is one.
+    fn nullable_of_refusal(&self, value: &Expr, expected: &Ty) -> Option<Refusal> {
+        let Expr::Call { callee, args, .. } = value else {
+            return None;
+        };
+        let [arg] = args.as_slice() else {
+            return None;
+        };
+        if !matches!(self.stdlib_callee(callee), Some((k, f)) if k == "std/nullable" && f == "of") {
+            return None;
+        }
+        let canonical = self.canonicalize_aliases(expected);
+        let Some(("Nullable", [inner])) = self.prelude_container(&canonical) else {
+            return None;
+        };
+        let inner = inner.clone();
+        self.value_refusal(arg, &self.tm.get(arg.span()).clone(), &inner)
     }
 
     /// E0211 for an async function passed where a sync `fn(...) -> void` is
@@ -26968,6 +27038,7 @@ component View(props: { s: Status }) -> Component {
             template_depth: 0,
             absent_consumers: HashMap::new(),
             member_object: None,
+            split_generic_calls: HashMap::new(),
             jsx_child_and: None,
             relating: RefCell::new(Vec::new()),
             recursive_transparent: RefCell::new(HashMap::new()),
@@ -27559,6 +27630,80 @@ fn f(a: Answer) -> number {
             !errs.iter().any(|e| matches!(e, TypeError::TypeMismatch { .. })),
             "a Nullable<int> is assignable to a Nullable<int>: {errs:?}"
         );
+    }
+
+    /// G821. A written literal inside `nullable.of(...)` where a `Nullable`
+    /// of a record is declared names its field's literal, as it does with no
+    /// wrapper, in a `let`, a nested record field and an argument alike. The
+    /// count of refusals is unchanged; only what each says moved.
+    #[test]
+    fn a_literal_inside_nullable_of_names_its_field() {
+        let errs = errors_of(
+            "module x\nimport std/nullable\ntype Code = \"A\" | \"B\"\ntype Body = { code: Code, }\n\
+             type Outer = { body: Nullable<Body>, }\n\
+             fn take(b: Nullable<Body>) -> int {\n  return 1\n}\n\
+             pub fn f() -> int {\n  let b: Nullable<Body> = nullable.of({ code: \"C\", })\n  \
+             let o: Outer = { body: nullable.of({ code: \"D\", }), }\n  \
+             let ok: Nullable<Body> = nullable.of({ code: \"A\", })\n  \
+             let c: Nullable<Code> = nullable.of(\"Z\")\n  \
+             return take(nullable.of({ code: \"E\", }))\n}\n",
+        );
+        let shown: Vec<(String, String)> = errs
+            .iter()
+            .filter_map(|e| match e {
+                TypeError::TypeMismatch { expected, found, .. } => Some(("E0204".to_string(), format!("{expected} / {found}"))),
+                TypeError::ArgumentTypeMismatch { expected, found, .. } => {
+                    Some(("E0211".to_string(), format!("{expected} / {found}")))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                ("E0204".to_string(), "Code / \"C\"".to_string()),
+                ("E0204".to_string(), "Code / \"D\"".to_string()),
+                ("E0204".to_string(), "Code / \"Z\"".to_string()),
+                ("E0211".to_string(), "Code / \"E\"".to_string()),
+            ],
+            "{errs:?}"
+        );
+    }
+
+    /// G813, the open half. A generic call split across lines whose angle
+    /// brackets hold a type name (`id<Box>` with `(b)` below) is E0228, and
+    /// its help names the call and D104. A comparison written with spaces,
+    /// or one whose right side stands against the `>`, keeps the plain help.
+    #[test]
+    fn a_split_generic_call_over_a_type_name_names_d104() {
+        let program = |line: &str| {
+            format!(
+                "module x\nimport std/json\ntype Box = {{ v: int, }}\nfn id<T>(x: T) -> T {{\n  return x\n}}\n\
+                 pub fn f(b: Box, s: string) -> bool {{\n  let v = {line}\n  return true\n}}\n"
+            )
+        };
+        let help = |line: &str| -> Vec<String> {
+            errors_of(&program(line))
+                .iter()
+                .filter(|e| e.code() == "E0228")
+                .map(|e| e.help().unwrap_or_default().to_string())
+                .collect()
+        };
+        let split = help("id<Box>\n  (b)");
+        assert_eq!(split.len(), 1, "{split:?}");
+        assert!(
+            split[0].ends_with(
+                "If this is the call `id<Box>(b)`, put its `(` on the line of the `>`: a `(` that begins a line starts a new expression (D104)."
+            ),
+            "{split:?}"
+        );
+        let member = help("json.parse<Box>\n  (s)");
+        assert!(member.iter().any(|h| h.contains("`json.parse<Box>(s)`") && h.contains("(D104)")), "{member:?}");
+        for plain in ["id < Box >\n  (b)", "id<Box>b", "id<Box> b"] {
+            let got = help(plain);
+            assert_eq!(got.len(), 1, "{plain}: {got:?}");
+            assert!(!got[0].contains("D104"), "{plain}: {got:?}");
+        }
     }
 
     #[test]

@@ -1338,13 +1338,19 @@ pub enum TypeError {
     /// (a literal outside a declared union, a one-field declared record whose
     /// field fits the other side). There is no `alternatives`: comparing the
     /// field and changing the other side's type are both repairs.
-    #[error("{}", no_overlap_message(.left_text, .left_ty, .right_text, .right_ty, *.not_eq))]
+    ///
+    /// `same_shape` is set for two declared records or unions refused only
+    /// by declaration identity (D49), whose shapes could hold equal data
+    /// (G826). The message then says that, since at run time `==` would
+    /// compare their fields and could answer `true`.
+    #[error("{}", no_overlap_message(.left_text, .left_ty, .right_text, .right_ty, *.not_eq, *.same_shape))]
     NoOverlapComparison {
         left_text: String,
         left_ty: String,
         right_text: String,
         right_ty: String,
         not_eq: bool,
+        same_shape: bool,
         help: Option<String>,
         span: Span,
     },
@@ -1634,10 +1640,17 @@ pub enum TypeError {
     /// rather than only the refusal. A type name that is the object of a member
     /// access is not this error: `Order.parse(json)` and `Order.is(v)` are the
     /// descriptor forms, where naming the type is the point.
+    ///
+    /// `split_call` is set when the name stands between the angle brackets of
+    /// what reads as a generic call split across lines (`id<Box>` with `(b)`
+    /// below it, G813): under D104 the `(` begins a new expression, so the
+    /// line parses as two comparisons. It holds the call as one line
+    /// (`id<Box>(b)`), and the help names D104 with it.
     #[error("`{name}` is a type, not a value; {construction}")]
     TypeNameAsValue {
         name: String,
         construction: String,
+        split_call: Option<String>,
         span: Span,
     },
 
@@ -2278,22 +2291,51 @@ fn remove_subject(record: &Option<String>, key: &str) -> String {
     }
 }
 
+/// "a `UserId`", "a `union`", "an `unknown`", "an `int`": a `u` before a
+/// consonant and then a vowel is said "you".
+pub(crate) fn indefinite_article(shown: &str) -> &'static str {
+    let c: Vec<char> = shown.trim_start_matches('"').to_lowercase().chars().take(3).collect();
+    let vowel = |x: Option<&char>| matches!(x, Some('a' | 'e' | 'i' | 'o' | 'u'));
+    match c.first() {
+        Some('u') if !vowel(c.get(1)) && vowel(c.get(2)) => "a",
+        first if vowel(first) => "an",
+        _ => "a",
+    }
+}
+
 /// E0268's message (D103, G432).
 /// E0270's message. A written literal operand, whose text is its type,
-/// is named once: "`m` is a `Mode`, which never holds `"zzz"`".
-fn no_overlap_message(left_text: &str, left_ty: &str, right_text: &str, right_ty: &str, not_eq: bool) -> String {
-    // "a `UserId`", "a `union`", "an `unknown`", "an `int`": a `u` before a
-    // consonant and then a vowel is said "you".
-    let article = |shown: &str| {
-        let c: Vec<char> = shown.trim_start_matches('"').to_lowercase().chars().take(3).collect();
-        let vowel = |x: Option<&char>| matches!(x, Some('a' | 'e' | 'i' | 'o' | 'u'));
-        match c.first() {
-            Some('u') if !vowel(c.get(1)) && vowel(c.get(2)) => "a",
-            first if vowel(first) => "an",
-            _ => "a",
-        }
-    };
+/// is named once: "`m` is a `Mode`, which never holds `"zzz"`". Two declared
+/// types of one shape (G826) are named as two declarations whose data `==`
+/// would compare at run time.
+fn no_overlap_message(
+    left_text: &str,
+    left_ty: &str,
+    right_text: &str,
+    right_ty: &str,
+    not_eq: bool,
+    same_shape: bool,
+) -> String {
+    let article = indefinite_article;
     let (symbol, result) = if not_eq { ("!=", "true") } else { ("==", "false") };
+    if same_shape {
+        let subject = if left_text.contains("...") || right_text.contains("...") {
+            format!(
+                "the left side is {} `{left_ty}` and the right side is {} `{right_ty}`",
+                article(left_ty),
+                article(right_ty)
+            )
+        } else {
+            format!(
+                "`{left_text}` is {} `{left_ty}` and `{right_text}` is {} `{right_ty}`",
+                article(left_ty),
+                article(right_ty)
+            )
+        };
+        return format!(
+            "{subject}, two different declared types (D49), so Glyph does not compare them; at run time `{symbol}` would compare their fields, and they can hold the same data"
+        );
+    }
     // An operand the message cannot spell (a record literal, a lambda) is
     // named by its side.
     if left_text.contains("...") || right_text.contains("...") {
@@ -2402,6 +2444,10 @@ fn missing_fields_suffix(missing: &[String]) -> String {
         ),
     }
 }
+
+/// E0228's help, which a split generic call (G813) extends with D104.
+const TYPE_NAME_AS_VALUE_HELP: &str =
+    "Write the value in its own form and move the type's name to the annotation on the `let`, the parameter, or the return type.";
 
 /// The E0304 message for a check naming a type parameter, bare or as a
 /// part of the checked type (G362). One text for the checker's report on an
@@ -2593,6 +2639,12 @@ impl TypeError {
 
     /// A one-line, actionable fix (the Elm-quality bar): what to change.
     pub fn help(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::TypeNameAsValue { split_call: Some(call), .. } = self {
+            return Some(Cow::Owned(format!(
+                "{} If this is the call `{call}`, put its `(` on the line of the `>`: a `(` that begins a line starts a new expression (D104).",
+                TYPE_NAME_AS_VALUE_HELP
+            )));
+        }
         if let TypeError::TypeMismatch { coalesce: Some(site), expected, .. } = self {
             return Some(Cow::Owned(match &site.precedence {
                 Some(reading) => format!("{reading}."),
@@ -2619,6 +2671,9 @@ impl TypeError {
                 (Some(l), Some(d)) => format!("Remove ` ?? {d}`: the value is `{l}` either way (`glyph fix` removes it)."),
                 _ => "Remove the `??` and its default: the value is the left side either way.".to_string(),
             }));
+        }
+        if let TypeError::NoOverlapComparison { help: Some(h), same_shape: true, .. } = self {
+            return Some(Cow::Owned(format!("Compare values of one type: {h}")));
         }
         if let TypeError::NoOverlapComparison { help, .. } = self {
             return Some(Cow::Owned(match help {
@@ -2965,9 +3020,7 @@ impl TypeError {
             TypeError::NullableNested { .. } => {
                 "Write `Nullable` over the plain type (`Nullable<int>`) for a field the wire sends as null, or `Option<T>` alone inside the program; `nullable.to_option` and `nullable.from_option` convert between them."
             }
-            TypeError::TypeNameAsValue { .. } => {
-                "Write the value in its own form and move the type's name to the annotation on the `let`, the parameter, or the return type."
-            }
+            TypeError::TypeNameAsValue { .. } => TYPE_NAME_AS_VALUE_HELP,
             TypeError::TypeParameterPattern { .. } => TYPE_PARAMETER_PATTERN_HELP,
             TypeError::OwnedRequiresResourceType { .. } => {
                 "`owned` is only for `resource`-marked types. Drop `owned`, or mark the type `resource`."

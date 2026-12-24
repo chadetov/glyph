@@ -181,7 +181,9 @@ fn f() -> number {
     assert_eq!(code, Some(1), "{diags:?}");
     let at: Vec<(&str, u64)> = diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect();
     assert_eq!(at, vec![("E0204", 6), ("E0204", 7)], "{diags:?}");
-    assert!(diags[0].2.contains("expected `Nullable<string>`, found `Nullable<int>`"), "{}", diags[0].2);
+    // Since G821 the refusal compares `of`'s argument with the declared
+    // `Nullable`'s argument and names the value.
+    assert!(diags[0].2.contains("expected `string`, found `int`"), "{}", diags[0].2);
     assert!(diags[1].2.contains("found `Nullable<string>`"), "{}", diags[1].2);
 
     let ok = "module main\n\nimport std/nullable\n\nfn f() -> Nullable<string> {\n  return nullable.none<string>()\n}\n";

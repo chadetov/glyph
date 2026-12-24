@@ -22416,6 +22416,18 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.242 (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover `T` on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
+  Seed 236 programs 3760 (`fn g<T, U: T>(p0: Box<T>, p1: U) -> T` called as
+  `g({ v: Circle(2), }, { name: "x", n: 2, })`) and 4718 (`fn g<T: unknown,
+  U: T>(p0: Nullable<T>, p1: Box<U>) -> U` called as `g(S, { v: true, })`),
+  each the scrutinee of a `match` with `Circle` and `Empty` arms: on 0.1.246,
+  hover null; `tsc` refuses through the `Box<…>` field (TS2353 on 3760;
+  TS2322, TS2339 and TS2551 on 4718). In 4718 the bound `U: T` names another
+  parameter, so the fix must check `U: T` against `T`'s final binding, not
+  its first candidate, and 4718 is an acceptance test for it. Since 0.1.246
+  (G816) the call's result is undecided rather than the callee's own `T`, so
+  seed 1 programs 0 and 20 hover nothing on the call; the stored probe
+  expects that.
+
 - **G725. [FIXED] The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`
   binds the supertype; Glyph keeps the first candidate and refuses the rest.
@@ -22531,6 +22543,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.238 (the stored probe): seed 1 programs 315, 278, 631, 1832, 2326, 162 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.242 (the stored probe): seed 1 programs 315, 278, 631, 1832, 2326, 162 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  On 0.1.246 seed 1 programs 631 and 162 hover nothing on the call, where
+  they answered `Shape`: that type came from the `match` arms (G735), not
+  from a binding, and the stored probe expects the new hover. Fourteen seed
+  236 programs filed under G728 alone (93, 630, 884, 1736, 2443, 2672, 2825,
+  3054, 3165, 3333, 3806, 3913, 4449 and 4488), and 1117 filed under G725,
+  move the same way, from `disagreement` to `miss-undecided`; their rows stay
+  in the known table until the entry is re-read against them.
 
 - **G729. A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
@@ -22677,6 +22697,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.239 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
   *Reproduced against 0.1.243 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+  The hover half fixed in 0.1.246 (record 311a): the recovered union no
+  longer types the call; hover answers nothing. The union is kept beside the
+  type map, and exhaustiveness, the arms' payload bindings and the emitter's
+  variant-or-binding classification read it only where the scrutinee is
+  undecided, so the arms lower and are counted as before (the hand program
+  emits the same bytes as on 0.1.245, and drops to E0200 without `Empty`).
+  The checker half stays open: the arms are still judged against a type the
+  program never produced, where `tsc` refuses the `.tag` and `.value` reads.
+  Seed 236 programs 1816, 4092, 1537, 3313 and 4324 now classify as
+  `miss-undecided`, and their known rows are removed.
 
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)

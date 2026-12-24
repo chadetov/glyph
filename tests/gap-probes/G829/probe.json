@@ -1,0 +1,27 @@
+{
+  "gap": "G829",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["no diagnostics"]
+      }
+    },
+    {
+      "args": ["query", "variants", "--path", "src/main.glyph", "--name", "MaybeInt"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"variants\":null", "`MaybeInt` is declared as another type rather than as a variant list", "\"sites\":[]"]
+      }
+    },
+    {
+      "args": ["query", "variants", "--path", "src/main.glyph", "--name", "Option"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"declaration\":\"std/option::Option\"", "\"declaration\":\"main::describe\"", "\"scrutinee\":\"m\"", "1 match site across 1 file"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type MaybeInt = Option<int>`, `query variants --name MaybeInt` answers with no variants and no sites because `MaybeInt` is declared as another type, while `--name Option` lists the match over a `MaybeInt` in `describe`."
+}

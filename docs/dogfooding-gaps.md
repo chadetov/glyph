@@ -14186,6 +14186,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.242 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
 
+  *Reproduced against 0.1.248 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
+
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
   `glyph fmt --check` passes the file. The manifesto listed "Sorted imports"
@@ -15156,6 +15158,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.238 (the release build) by a rewritten probe: two equal `Tree` values built one level per call compare `true` with `==` at depths 10, 500 and 1000, and at 1300 `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq`, which still recurses through `Array.prototype.every` (glyph-bootstrap.ts:73); the published 0.1.237 gives the same result.*
 
   *Reproduced against 0.1.242 (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 1000, and at 1300 `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq`, which still recurses through `Array.prototype.every` (glyph-bootstrap.ts:73); the probe passes full `check`.*
+
+  *Reproduced against 0.1.248 (the stored probe, rewritten): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 600, and at 3000, after `build` has returned both values, `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq_at`, which still recurses through `__glyph_eq_parts` and `Array.prototype.every` (glyph-bootstrap.ts:120 and 127); the probe passes full `check`. The old probe's depth 1000 now overflows under the published 0.1.242 as well on this machine, and 1300 passes once the comparison has warmed up at 600, so the depth where it throws follows the JIT, not the release.*
 
 - **G379. [FIXED] Two top-level declarations on one line parse.** `pub fn a() -> int {
   return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`
@@ -21121,6 +21125,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.242 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
 
+  *Reproduced against 0.1.248 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
+
 - **G790. Two records that share a bare name print the same in one
   diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
   `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
@@ -23725,6 +23731,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.236 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
   *Reproduced against 0.1.242 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
+  *Reproduced against 0.1.248 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and

@@ -1,7 +1,0 @@
-fn f<K: string | number>(r: Record<K, int>) -> int {
-  return 1
-}
-
-fn main() {
-  print("ok")
-}

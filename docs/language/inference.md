@@ -31,7 +31,7 @@ All of it is in `glyph-compiler/crates/glyph-typechecker/src/assign.rs`:
 | an array's own `concat` | `array_concat_elem`, `concat_arg_expected` |
 | an array or a map where a `Nullable` is declared | `array_or_map_under_nullable`, with the `Nullable` arm of `bind_candidates` |
 | a declared result reaching the arguments | `register_result_context`, `generic_slot_context`, `note_type_parameter_return` |
-| widening | `takes_written_literals`, `bound_admits_primitive`, `widen_written_literal_call`, `widen_fresh_literals`, `widen_unannotated_const`, `widen_fresh`, `widen_literals` |
+| widening | `literal_widening_params`, `widen_fresh_candidates`, `bound_fallback_for_widened`, `return_top_param`, `takes_written_literals`, `bound_admits_primitive`, `widen_written_literal_call`, `widen_fresh_literals`, `widen_unannotated_const`, `widen_fresh`, `widen_literals` |
 | a lambda's return | `lambda_return_ty`, `lambda_returned_exprs`, `judge_disjoint_returns` |
 | comparison results | the `Expr::Binary` and `Expr::Unary` arms of `walk_expr_node`, with `is_decided_bool` |
 
@@ -856,8 +856,11 @@ name. A `const`, an annotated `let`, a written type argument and a type
 parameter whose bound admits a primitive (a `string`, `number`, `bigint` or
 `bool`, a literal set, or a `Nullable`) keep the binding, as `tsc` keeps a
 literal under a primitive constraint. Any other bound, such as `unknown` or a
-record, widens like no bound (G737). Only a type parameter that is the whole
-return is read this way (D66, D92, G658).
+record, widens like no bound (G737). Only a type parameter at the top of the
+return is read this way: the whole return, or the `T` of a `Nullable<T>`,
+which `tsc` reads at its top because `T | null` is a union (D66, D92, G658).
+So `let j = nl("a")` with `fn nl<T>(a: T) -> Nullable<T>` is a
+`Nullable<string>`.
 
 ```glyph
 module main
@@ -924,6 +927,78 @@ pub fn widened() -> string {
 
 Glyph: exit 0. `tsc`: accepts. Under `T: string`, or `T: Mode`, the same lines
 keep `"a"` and `mut j = "d"` is E0204, which `tsc` refuses too (TS2322).
+
+A type parameter below the top of the return widens a written literal while
+the call infers it, under every binding form (G721). This is `tsc`'s rule, and
+each of its conditions has to hold:
+
+- The parameter does not stand at the top of the return. `T` and
+  `Nullable<T>` stand at the top; `Array<T>`, `Option<Array<T>>` and a record
+  do not. An `async fn` returns a `Promise<T>` to `tsc`, so none of its
+  parameters stands at the top.
+- Its base constraint admits no primitive. `T: string` and `T: Mode` keep the
+  literal, and so does `U: T` with `T: Mode`; `U: T` with `T` unbounded
+  widens.
+- The type the call's position declares does not keep it. A declared `let`,
+  a `return` under a declared type, an argument slot and an `await` of the
+  call each read that type through the callee's return, so `return
+  wrap("a")` under `-> Array<"a">` keeps `"a"`.
+- At the top of a slot, the literal widens only when every slot that names
+  the parameter names it at the top. A literal written inside an array, an
+  object field typed `T` or a lambda's return widens where it is written.
+- A literal is fresh where it was written and no name supplies it too. A
+  generic call whose own position kept its literal is not fresh where it is
+  passed on, and an `int` keeps Glyph's own kind.
+- A widened binding its bound refuses binds the bound, as `tsc` falls back
+  to the constraint.
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+fn wrap<T>(a: T) -> Array<T> {
+  return [a]
+}
+
+async fn pick<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn grow() -> Array<string> {
+  let xs = wrap("a")
+  mut xs = wrap("b")
+  return xs
+}
+
+pub fn declared() -> Array<"a"> {
+  return wrap("a")
+}
+
+pub async fn waited(m: Mode) -> string {
+  let j = await pick(m, "c")
+  mut j = "d"
+  return j
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+const XS = wrap("a")
+
+fn wrap<T>(a: T) -> Array<T> {
+  return [a]
+}
+
+pub fn kept() -> Array<"a"> {
+  return XS
+}
+```
+
+Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`: TS2322.
 
 A widened binding is then judged as any `string`, so a `match` with only
 literal arms and no `else` over it is E0218, Glyph's exhaustiveness rule (D9).
@@ -1278,33 +1353,10 @@ Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
 - G735. The variant arms of a `match` give an undecided generic call the
   union's type, which no argument supplied; `tsc` never infers from `case`
   labels.
-- G721 also has a silent half: `const XS = wrap("a")` returned under
-  `-> Array<"a">` passes Glyph, and `tsc` refuses it (TS2322).
 
 ### Glyph refuses and `tsc` accepts
 
 These are false refusals.
-
-G721. A type parameter nested in the return (`Array<T>`, `Nullable<T>`, an
-`async fn`'s result) keeps a written literal that `tsc` widens while it
-infers.
-
-```glyph expect-error E0204
-module main
-
-fn wrap<T>(a: T) -> Array<T> {
-  return [a]
-}
-
-pub fn grow() -> Array<string> {
-  let xs = wrap("a")
-  mut xs = wrap("b")
-  return xs
-}
-```
-
-Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`:
-accepts.
 
 G724, the false-refusal half. A `Box<T>` field gives no candidate, but it is
 still judged against the binding the other slots decide, whether those slots

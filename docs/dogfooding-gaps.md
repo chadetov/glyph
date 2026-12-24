@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-687 entries, 483 are fixed, 16 are partly fixed, 20 are decided or resolved, and
-168 are open. G144, the D28 boundary cast that never reached the returns a
+690 entries, 489 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -21068,7 +21068,7 @@ and is the owner's to confirm.
   `id<int>` then `(3)` on the next line is read as comparisons (G813).
   Measured against 0.1.238: no corpus unit and none of the 32 apps changes.
 
-- **G807. A bare expression statement is silent.** A function name alone as a
+- **G807. [FIXED] A bare expression statement is silent.** A function name alone as a
   statement (`g`, where `g` is a function) passes both modes with no
   diagnostic. A lint candidate, found while checking G806: it is the guard that
   would make a line D104 reinterprets visible.
@@ -21081,6 +21081,17 @@ and is the owner's to confirm.
   a call nor an `await`. A bare name statement (`g`) is still silent.
 
   *Reproduced against 0.1.243 (the release build): a bare `g` statement, where `g` is a function, before a `print` call exits 0 with no diagnostic in both modes; no E0269.*
+
+  Fixed in 0.1.244 as a warning, E0271. A statement that is a bare name or a
+  member read rooted at a name, is not its block's last, and is not a call is
+  reported: "`save` names a function and does nothing; call it with
+  `save()`" for a function the module declares, and "`o.field` is read and
+  nothing uses it" otherwise. A block's last statement, a call, an `await`, a
+  JSX element and a read through a call (`g().x`) are not reported. A bare
+  name inside a `@doc` `@run` fence is not reported either, because the
+  example gate shows a copy's warnings only when the copy fails. It is a
+  warning, so no exit code changes. The stored probe is now a resolver test
+  and is removed.
 
 - **G808. [FIXED] A diagnostic inside an example points at the generated copy.** A
   compile error inside an `@example` or a `@doc` `@run` block is reported at a
@@ -21223,7 +21234,7 @@ and is the owner's to confirm.
   and `c()` emit `const d = __m1;` and `const d = __m2;`, where 0.1.239
   emitted `.value` and failed with TS2339.*
 
-- **G813. [HALF FIXED] A generic call whose `(` begins the next line is refused as a
+- **G813. [FIXED] A generic call whose `(` begins the next line is refused as a
   type used as a value.** A generic call whose `(` begins the next line
   (`id<int>` then `(3)`) is read as comparisons under D104, and the error is
   E0228 "`int` is a type, not a value", which does not mention the line break
@@ -21261,6 +21272,18 @@ and is the owner's to confirm.
   `id<B>`, `id<void>` and a tight `a<b>` above `(c)` exit 0 with 0.1.239's
   output. `twice(xs` then `[0])` and `title={props.f` then `(1)}` are E0002
   with the D104 sentence in the help.*
+
+  The open half fixed in 0.1.244 in the checker. When E0228 fires on a name
+  that stands between the angle brackets of `callee<Name>` followed by `>`
+  and a right operand that starts at least three characters after the name,
+  its help adds "If this is the call `id<Box>(b)`, put its `(` on the line
+  of the `>`: a `(` that begins a line starts a new expression (D104)." The
+  callee is a name or a member read (`json.parse<User>` then `(s)` names
+  `json.parse<User>(s)`), and the `<` is written against both the callee and
+  the name. The checker has no source text, so it reads the line break from
+  the spans and the help says "if"; `id<Box>  b` with two spaces matches
+  too. A spaced `id < Box >` and `id<Box>b` keep the plain help. Exit 1
+  either way, as before.
 
 - **G814. [FIXED] A generic function passed by name as a callback leaves its own type
   parameter in the result.** `array.map([1, 2], ident)` with `fn ident<T>(x:
@@ -21353,7 +21376,7 @@ and is the owner's to confirm.
   binding keeps the name the program wrote. A recursive alias binds nothing.
   The stored probe is now a checker test and is removed.
 
-- **G818. `glyph query variants` on a second name for a union finds no
+- **G818. [FIXED] `glyph query variants` on a second name for a union finds no
   sites.** With `pub type Standing = Status` and `Status` a union, `glyph
   query variants --name Standing` answers `0 match sites across 0 files`,
   and `variants_unavailable` says the variants "belong to whatever that
@@ -21369,6 +21392,17 @@ and is the owner's to confirm.
   src/status.glyph --name Standing` over a `match` on a `Standing` answers
   `0 match sites across 0 files`; `--name Status` answers `1 match site
   across 1 file`. The 0.1.242 dev build gives the same.*
+
+  Fixed in 0.1.244. `glyph query variants` and `impact --change add_variant`
+  (and `remove_variant`) follow a second name (D46) through the checker's own
+  `alias_target`, across modules, to the union it names, and answer for that
+  union. `variants` gives the union's site set and type block, and adds a
+  `second_name` block naming both (`status::Standing` and `status::Status`);
+  `impact` searches `MATCH_SITES:status::Status`. A chained second name and
+  one declared in the importing module answer the same. A generic
+  application such as `type MaybeInt = Option<int>` is not a second name
+  under D46 and keeps its reason (G828). The exact-or-absent case
+  `variants-through-alias` pins the site sets.
 
 - **G819. [DUPLICATE of G773] A function value bound under a function-type
   alias is not compared.** G773 filed the same reproduction at 0.1.233, with
@@ -21393,7 +21427,7 @@ and is the owner's to confirm.
   `None`, `unknown`, an untyped value, a type parameter and a `Nullable<T>`
   against `T` are not refused. The emitted code is unchanged.
 
-- **G821. E0204 names a record literal by its category inside
+- **G821. [FIXED] E0204 names a record literal by its category inside
   `nullable.of`.** A string outside its literal set inside `nullable.of({
   code: "C", })`, where `Nullable<Body>` is declared, is E0204 "expected
   `Nullable<Body>`, found `Nullable<record>`". Without the wrapper the same
@@ -21404,6 +21438,14 @@ and is the owner's to confirm.
   nullable.of({ code: "C", })` is E0204 "expected `Nullable<Body>`, found
   `Nullable<record>`", and `let b: Body = { code: "C", }` is E0204
   "expected `Code`, found `"C"`". The 0.1.242 dev build gives the same.*
+
+  Fixed in 0.1.244. Once the relation refuses `nullable.of(v)` against a
+  declared `Nullable<T>`, `v` is compared with `T` and that refusal is the
+  one reported, so a literal inside names its field: "expected `Code`,
+  found `"C"`" at the field, in a `let`, a nested record field and an
+  argument (E0211) alike, and `nullable.of("Z")` against `Nullable<Code>`
+  names `"Z"`. It is read only after the pair is refused, so the number of
+  refusals does not change.
 
 - **G823. The operands of `<`, `<=`, `>` and `>=` are never checked.**
   `i <= s` with `i: Instant` (a declared record, `{ ms: int }`) and `s:
@@ -21436,7 +21478,7 @@ and is the owner's to confirm.
   parameter of type 'string'". `return Text(5)` is E0204 "expected
   `string`, found `int`". The 0.1.243 dev build gives the same.*
 
-- **G825. E0106 misses an unused `import std/string` when the module writes
+- **G825. [FIXED] E0106 misses an unused `import std/string` when the module writes
   the type `string`.** The type name `string` in a parameter or a field is
   counted as a use of the namespace import named `string`, so the unused
   import is not reported. Likely the same for `import std/array` against
@@ -21448,6 +21490,75 @@ and is the owner's to confirm.
   std/array`, `import std/string` and a private `fn f(s: string)`, neither
   import used, E0106 reports `array` and not `string`; with `fn f(n: int)`
   instead, E0106 reports both. The 0.1.243 dev build gives the same.*
+
+  Fixed in 0.1.244. The resolver records each bare type name that resolves
+  to a namespace, alias or default import whose name spells a prelude type,
+  the test the lowerer uses to read it as that type (G225), and E0106 does
+  not count those as uses. `string` under `import std/string` and `number`
+  under `import std/number as number` no longer keep the import alive; a
+  read such as `string.trim(s)` still does, and so does a name the named
+  form imports. `Array<T>` was never a use of `import std/array`, which
+  binds `array`. Five corpus files newly warn E0106 on `import std/string`:
+  `chat/daemon`, `csvql/bind`, `csvql/value`, `jobq/main` and the
+  `csvql-value` fuzz seed. A warning, so no exit code changes.
+
+- **G826. [FIXED] E0270 gives a false reason for two distinct declared types
+  of the same shape.** With `type UserId = { value: string, }` and `type
+  OrderId = { value: string, }`, `u == o` is E0270 "no value is both, so `u
+  == o` is always false", but on 0.1.241, before E0270, the same program
+  printed `true`, because `==` compares data at run time (D42). The refusal
+  follows D49 (a declaration is its own type); only the message's reason is
+  wrong. Found writing the 0.1.245 diary post.
+
+  *Reproduced against 0.1.243 (the published package): `same(u, o)` with
+  `return u == o` is E0270 "`u` is a `UserId` and `o` is an `OrderId`; no
+  value is both, so `u == o` is always false", help "Compare values of one
+  type."*
+
+  Fixed in 0.1.244. E0270 has two wordings. Two declared records, or two
+  declared unions, whose bodies compared as shapes could hold equal data (the
+  relation does not refuse the two field sets in one direction, or the
+  unions share a variant name with overlapping payloads) say "`u` is a
+  `UserId` and `o` is an `OrderId`, two different declared types (D49), so
+  Glyph does not compare them; at run time `==` would compare their fields,
+  and they can hold the same data", with the help "Compare values of one
+  type: build an `OrderId` from the `UserId`'s fields, or compare the fields
+  themselves (`u.value == o.value`)". The field comparison is offered only
+  when both records have exactly one field, alike in name and type;
+  otherwise the help says "compare the fields that should match". Every
+  other E0270 keeps "always false" or "always true". The verdicts are
+  unchanged, and the exact-or-absent case `eq-overlap` checks both wordings.
+
+- **G827. A match over a local second name of an imported second name is
+  never checked.** In `view`, `type Shown = status.Standing`, where
+  `status` declares `type Standing = Status` and `Status` is `| Active |
+  Closed`. A `match` over a `Shown` with only `status.Active` passes `check
+  --no-tsc` and full `check` with no E0200, and the match-coverage relation
+  files no site for it, so `glyph query variants` on `Status` leaves it out.
+  One hop of either kind is checked: `type Local = status.Status` in `view`,
+  and `status.Standing` used directly, are E0200 when an arm is missing. The
+  chain stops at the imported second name instead of continuing in the
+  sibling module. Found building 0.1.244 (G818's adversarial row).
+
+  *Reproduced against 0.1.243 (the published package): the program above
+  exits 0 with no diagnostic under `check --no-tsc` and under full `check`
+  ("tsc --strict passed"); with `type Local = status.Status` in its place
+  the same match is E0200 "missing variants `Closed`". The 0.1.244 dev build
+  gives the same.*
+
+- **G828. A match over a second name for `Option<int>` is never checked.**
+  With `type MaybeInt = Option<int>`, a `match` over a `MaybeInt` with only
+  a `Some(n)` arm passes `check --no-tsc` with no E0200, and the
+  match-coverage relation files no site for it (`glyph query variants` on
+  `Option` lists only matches over a written `Option<int>`). The same match
+  over `o: Option<int>` is E0200. `alias_target` does not follow a body that
+  is a generic application, and the exhaustiveness check does not read the
+  alias through its body either. Found building 0.1.244 (G818's adversarial
+  row).
+
+  *Reproduced against 0.1.243 (the published package): `fn f(o: MaybeInt)
+  -> int { return match o { Some(n) => n, } }` exits 0 with no diagnostic
+  under `check --no-tsc`. The 0.1.244 dev build gives the same.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

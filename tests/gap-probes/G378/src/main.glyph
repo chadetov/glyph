@@ -21,8 +21,7 @@ fn check(d: int) {
 fn main(argv: Array<string>) -> number {
   check(10)
   check(500)
-  check(1000)
-  check(1300)
-  check(10000)
+  check(600)
+  check(3000)
   return 0
 }

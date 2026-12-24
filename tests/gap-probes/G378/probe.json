@@ -9,10 +9,10 @@
       "args": ["run", "src/main.glyph"],
       "expect": {
         "exit": 1,
-        "contains": ["depth 1000 equal true", "RangeError: Maximum call stack size exceeded", "at __glyph_eq"],
-        "absent": ["depth 1300 equal", "depth 10000 equal"]
+        "contains": ["depth 10 equal true", "depth 500 equal true", "depth 600 equal true", "RangeError: Maximum call stack size exceeded", "at __glyph_eq_at", "at __glyph_eq_parts", "at Array.every"],
+        "absent": ["depth 3000 equal", "at build"]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 1000, and at 1300 `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq`, which still recurses through `Array.prototype.every` (glyph-bootstrap.ts:73); the probe passes full `check`."
+  "stamp": "Reproduced against {version} (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 600, and at 3000, after `build` has returned both values, `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq_at`, which still recurses through `__glyph_eq_parts` and `Array.prototype.every` (glyph-bootstrap.ts:120 and 127); the probe passes full `check`."
 }

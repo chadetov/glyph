@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-696 entries, 495 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+696 entries, 496 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22501,7 +22501,10 @@ and is the owner's to confirm.
   and the set, and says to write the type, match the call itself, or add an
   `else` arm.
 
-- **G721. A type parameter inside a generic's return keeps a written
+  Since 0.1.249 the top-level test walks `Nullable<T>` and unions, the
+  predicate G721's binder uses (record 313b).
+
+- **G721. [FIXED] A type parameter inside a generic's return keeps a written
   literal `tsc` widens when it infers the parameter.** With `fn wrap<T>(a:
   T) -> Array<T>`, `let xs = wrap("a")` then `mut xs = wrap("b")` is E0204
   "expected `Array<"a">`, found `Array<string>`", and `const XS =
@@ -22530,10 +22533,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. `tsc` 6.0.3 accepts the first and third and refuses the second.*
 
-  The same rule covers `Nullable<T>`, the `T | null` case (record 240): with
-  `fn g<T>(p0: T) -> Nullable<T>`, `let j = g("a")` then `mut j = M` is E0204
-  "expected `Nullable<"a">`, found `Mode`", where `tsc` widened `T` to
-  `string`. And an async callee's `U` reached only by a written literal:
+  An async callee's `U` reached only by a written literal is the same rule:
   with `fn g<T, U: T>(p0: T, p1: U) -> Array<U>` async, `return await g(S,
   "c")` under `-> Array<"c">` passes `check --no-tsc` and `tsc` refuses it
   (TS2322 "`string[]` is not assignable to `"c"[]`"), since `tsc` widened `U`.
@@ -22557,6 +22557,51 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<"a">`/`Nullable<"c">`, `tsc` accepts), seed 1 programs 8804, 8859, 9034 and 29682 (the `Nullable<T>` slot, refused with E0211/E0204, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 "`string[]` is not assignable to `"c"[]`", hover `Array<"c">`) reproduce them with `python3 scripts/fuzz_inference.py --seed N --only M`.*
 
   *Reproduced against 0.1.248 (the stored probe): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the module `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. Seed 1 programs 7456, 28499, 32527 and 41266 (E0204 against `Nullable<"a">`/`Nullable<"c">`, `tsc` accepts), seed 1 programs 8804, 8859, 9034 and 29682 (the `Nullable<T>` slot, refused with E0211/E0204, `tsc` accepts) and seed 236 program 128 (accepted, TS2322 "`string[]` is not assignable to `"c"[]`", hover `Array<"c">`) reproduce them with `python3 scripts/fuzz_inference.py --seed N --only M`.*
+
+  Fixed in 0.1.249, as records 313a and 313b ruled. A written literal a
+  generic call infers a type parameter from widens while the call infers it,
+  by `tsc` 6.0.3's rule, every condition of which is checked:
+
+  - a return context keeps the literal: the type the call's position
+    declares (G660's result context: an annotated `let` or `const`, a
+    `return` under a declared type, a `mut` target, a record field, an array
+    element, an argument slot), read through the callee's return, and
+    extended through `await`, so `return wrap("a")` under `-> Array<"a">`
+    and `return await pick(m, "a")` under `-> Mode` keep it;
+  - a base constraint keeps it: a bound that admits a primitive, read
+    through a bound that names another parameter, so `U: T` with `T: Mode`
+    keeps it and `U: T` with `T` unbounded widens;
+  - a slot counts as top-level only when every slot names the parameter at
+    the top, so with a `Box<T>` slot beside a `T` slot the literal in the
+    `T` slot is kept; a literal written inside an array, an object field
+    typed `T` or a lambda's return widens where it is written;
+  - the constraint fallback applies: a widened binding its bound refuses
+    binds the instantiated bound, so `first_of([jn(m, "c")], "a")` with `fn
+    first_of<T, U: T>(p0: Array<T>, p1: U) -> T` binds `U` to `Mode | "c"`;
+  - a nested generic call is not fresh when its own position kept its
+    literal: `jn(M, "c")` passed where `T` already bound `Mode`;
+  - `Nullable<T>` counts as `T` at the top, as `tsc`'s
+    `isTypeParameterAtTopLevel` walks unions, and an `async fn`'s parameters
+    never stand at the top, since its return is a `Promise<T>`.
+
+  A literal is fresh where it was written and no name it reads supplies it
+  too, the split G658 reads; an `int` keeps Glyph's own kind. G658's `let`
+  and `const` rule reads the same top-level test (record 313b), so `let j =
+  nl("a")` with `-> Nullable<T>` is a `Nullable<string>` and `const K =
+  nl("a")` keeps `Nullable<"a">`. `Some("a")` is the same call once a
+  constructor is a function (D1), so G344's constructor change binds it by
+  this rule.
+
+  So the `wrap` and `await pick(m, "c")` programs pass both modes, and the
+  module `const XS` program is E0204 "expected `Array<"a">`, found
+  `Array<string>`", the TS2322 `tsc` gives. Seed 236 programs 128, 1820,
+  1962, 2127, 2661, 2899, 3280, 4749 and 4854 agree with `tsc` and their
+  known rows are removed; 2056 and 4650 are G729's and 750, 2173 and 2216
+  G724's. Seed 1 programs 7456, 28499, 32527, 41266, 8804, 8859, 9034 and
+  29682 agree. `measure_corpus` against 0.1.248 moves G721's three probes
+  and the message of `tests/negative/stdlib_array_concat_with_a_scalar.glyph`
+  (the same E0211, now "expected `Array<string>`"); no app changes and the
+  frozen ledger application at `app-v1.1` is unchanged in both modes.
 
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
@@ -22820,6 +22865,12 @@ and is the owner's to confirm.
   or `Nullable<?>` (738, 3626 and 4230). These were `unbound` rows, a call
   answering the callee's own parameter, and their known rows are removed.
 
+  Relabelled from G721 by record 313b, since G721's binding is now `tsc`'s
+  and the `Box<T>` field is what is left: seed 236 programs 750 (hover
+  `Nullable<"c">`), 2173 (hover `Array<"c">`) and 2216 (hover `Nullable<Mode
+  | "c">`) are E0211 at the `Box<T>` argument on 0.1.249, and `tsc` accepts
+  each with no code.
+
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
 - **G725. [FIXED] The candidates' common supertype is not what binds.** When the
@@ -22968,6 +23019,12 @@ and is the owner's to confirm.
   decided disagreements.*
 
   *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 198 (15 shared with G728) findings in seed 1's 50,000 programs name G729.*
+
+  Relabelled by record 313b, since the call's type now equals `tsc`'s and the
+  arms are what is left: seed 236 programs 2056 (from G721, hover
+  `Array<string>`), 2410 (from G725, hover `Array<string>`) and 4650 (from
+  G721, hover `Array<Other | Mode | "c">`) pass `check --no-tsc` on 0.1.249,
+  and `tsc` refuses each with TS2678 at the `match`.
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check` refuses each (TS2678 "Type 'true' is not comparable to type 'Other'" on 87; TS2339 "Property 'tag' does not exist on type '{ name: string; n: number; }'" on 538); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 

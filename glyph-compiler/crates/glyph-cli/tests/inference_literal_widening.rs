@@ -194,3 +194,52 @@ fn a_nullable_return_widens_at_an_unannotated_let() {
         "expected `Nullable<\"a\">`, found `Nullable<string>`",
     );
 }
+
+const OPS: &str = "type Op = \"eq\" | \"ne\"\n\ntype Holder = { ops: Array<Op>, }\n\nfn take_ops(xs: Array<Op>) -> number {\n  return 0\n}\n";
+
+fn accepts_ops(body: &str) {
+    accepts(&format!("{OPS}\n{body}"));
+}
+
+/// Every arm of a `match`, an expression arm or a block arm's tail, at any
+/// depth, stands where the whole `match` does, as a conditional's branches
+/// do in `tsc`: each arm keeps its literal under a declared return, an
+/// annotated `let`, an argument slot and a `mut` target.
+#[test]
+fn a_match_arm_keeps_the_literal_its_position_declares() {
+    accepts_ops("pub fn f(t: string) -> Array<Op> {\n  return match t {\n    \"=\" => wrap(\"eq\"),\n    else => wrap(\"ne\"),\n  }\n}\n");
+    accepts_ops("pub fn f(t: string) -> Array<Op> {\n  let xs: Array<Op> = match t {\n    \"=\" => wrap(\"eq\"),\n    else => wrap(\"ne\"),\n  }\n  return xs\n}\n");
+    accepts_ops("pub fn f(t: string) -> Array<Op> {\n  return match t {\n    \"=\" => {\n      wrap(\"eq\")\n    },\n    else => wrap(\"ne\"),\n  }\n}\n");
+    accepts_ops("pub fn f(t: string, u: string) -> Array<Op> {\n  return match t {\n    \"=\" => match u {\n      \"a\" => wrap(\"eq\"),\n      else => {\n        wrap(\"ne\")\n      },\n    },\n    else => wrap(\"ne\"),\n  }\n}\n");
+    accepts_ops("pub fn f(t: string) -> number {\n  return take_ops(match t {\n    \"=\" => wrap(\"eq\"),\n    else => wrap(\"ne\"),\n  })\n}\n");
+    accepts_ops("pub fn f(t: string) -> Array<Op> {\n  let xs: Array<Op> = []\n  mut xs = match t {\n    \"=\" => wrap(\"eq\"),\n    else => wrap(\"ne\"),\n  }\n  return xs\n}\n");
+}
+
+/// A record or array written in an arm passes its field or element type on,
+/// and a lambda's tail `match` reads the lambda's declared return.
+#[test]
+fn a_match_arm_passes_the_context_into_what_it_writes() {
+    accepts_ops("pub fn f(t: string) -> Holder {\n  return match t {\n    \"=\" => { ops: wrap(\"eq\"), },\n    else => { ops: wrap(\"ne\"), },\n  }\n}\n");
+    accepts_ops("pub fn f(t: string) -> Array<Array<Op>> {\n  return match t {\n    \"=\" => [wrap(\"eq\")],\n    else => [],\n  }\n}\n");
+    accepts_ops("pub fn f(t: string) -> Array<Op> {\n  let g: fn() -> Array<Op> = fn() {\n    match t {\n      \"=\" => wrap(\"eq\"),\n      else => wrap(\"ne\"),\n    }\n  }\n  return g()\n}\n");
+}
+
+/// Both operands of `??` and a parenthesized call stand where the whole
+/// value does.
+#[test]
+fn coalesce_and_parentheses_keep_the_literal() {
+    accepts_ops("pub fn f(n: Nullable<Array<Op>>) -> Array<Op> {\n  return n ?? wrap(\"eq\")\n}\n");
+    accepts_ops("pub fn f() -> Array<Op> {\n  return (wrap(\"eq\"))\n}\n");
+}
+
+/// A component attribute stands where the prop's type is declared.
+#[test]
+fn a_component_attribute_keeps_the_literal() {
+    accepts_ops("component List(props: { ops: Array<Op>, }) {\n  return <span>{props.ops.length}</span>\n}\n\npub component Page(props: { t: string, }) {\n  return <List ops={wrap(\"eq\")} />\n}\n");
+}
+
+/// An unannotated `let` over a `match` has no declared type, so its arms widen.
+#[test]
+fn a_match_under_an_unannotated_let_widens() {
+    accepts_ops("pub fn f(t: string) -> Array<string> {\n  let xs = match t {\n    \"=\" => wrap(\"eq\"),\n    else => wrap(\"ne\"),\n  }\n  mut xs = wrap(\"zz\")\n  return xs\n}\n");
+}

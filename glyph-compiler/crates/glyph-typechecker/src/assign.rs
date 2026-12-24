@@ -2798,7 +2798,13 @@ impl Assigner<'_> {
                     }
                 }
             }
-            Expr::Call { .. } | Expr::Await { .. } => self.register_result_context(e, expected),
+            // A `match` arm and either operand of `??` stand where the whole
+            // value does, as `tsc` gives a conditional's branches and `??`'s
+            // operands the context of the expression (G721). Only a call reads
+            // that through them, as through an array element.
+            Expr::Call { .. } | Expr::Await { .. } | Expr::Match { .. } | Expr::Binary { .. } => {
+                self.register_result_context(e, expected)
+            }
             // An array literal's elements stand where its element type is
             // declared. Only a call reads that here (G660); a lambda element
             // gets no D55 context from it.
@@ -2831,6 +2837,51 @@ impl Assigner<'_> {
             // `tsc` gives an `await`'s operand its context (G721): `return
             // await pick(m, "a")` under `-> Mode`.
             Expr::Await { expr, .. } => self.register_result_context(expr, expected),
+            // Every arm's value, an expression arm or a block arm's tail, at
+            // any depth of nested `match` (G721): `return match t { "=" =>
+            // wrap("eq"), else => wrap("ne"), }` under `-> Array<Op>` keeps
+            // each arm's literal.
+            Expr::Match { arms, .. } => {
+                for arm in arms {
+                    if let Some(v) = arm_value(arm) {
+                        self.register_result_context(v, expected);
+                    }
+                }
+            }
+            // `a ?? b`: `tsc` gives both operands the expression's context.
+            Expr::Binary {
+                op: glyph_ast::BinOp::NullishCoalesce,
+                left,
+                right,
+                ..
+            } => {
+                self.register_result_context(left, expected);
+                self.register_result_context(right, expected);
+            }
+            // A written array or record inside one of these positions passes
+            // its element or field type on, as it does at the top.
+            Expr::Array { elements, .. } => {
+                let Some(elem) = array_elem_ty(&self.canonicalize_aliases(expected)) else {
+                    return;
+                };
+                for el in elements {
+                    if let ArrayElem::Expr(el) = el {
+                        self.register_result_context(el, &elem);
+                    }
+                }
+            }
+            Expr::Object { fields, .. } => {
+                let Some(declared) = self.record_fields_of(expected) else {
+                    return;
+                };
+                for f in fields {
+                    if let ObjectField::KeyValue { key, value, .. } = f {
+                        if let Some(rf) = declared.iter().find(|d| d.name == *key) {
+                            self.register_result_context(value, &rf.ty);
+                        }
+                    }
+                }
+            }
             _ => {}
         }
     }

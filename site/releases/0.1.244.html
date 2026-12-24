@@ -1,0 +1,61 @@
+---
+version: 0.1.244
+month: 2026-12
+date: 2026-12-24
+headline: Error messages and query answers that say what the program does, with no verdict changed
+title: Clearer compiler errors and a warning for uncalled functions
+description: Glyph 0.1.244 makes six compiler messages and query answers say what the program does, adds a warning for a bare function name, and changes no verdict.
+related: /releases/0.1.243/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release changes what the compiler says, not what it accepts. No program that passed before fails now, and no program that failed before passes.</p>
+            <p>A function name on a line by itself now draws a warning. It looks like a call but does nothing.</p>
+<pre><code>module bare
+
+import std/io
+
+fn save() -&gt; void {
+  io.println("saved")
+}
+
+pub fn main() -&gt; void {
+  save
+  io.println("end")
+}
+// warning E0271: `save` names a function and does nothing; call it with `save()`</code></pre>
+            <p>The program still builds and prints "end", as before. The warning is new.</p>
+            <p>Comparing two different record types that have the same fields is still refused, but the message now gives the right reason. Before, it said the comparison was always false. At run time it would have compared the fields and could have been true.</p>
+<pre data-check="expect-error E0270"><code>module same
+
+type UserId = { value: string, }
+
+type OrderId = { value: string, }
+
+pub fn same(u: UserId, o: OrderId) -&gt; bool {
+  return u == o
+}
+// E0270: `u` is a `UserId` and `o` is an `OrderId`, two different declared
+// types (D49), so Glyph does not compare them; at run time `==` would
+// compare their fields, and they can hold the same data</code></pre>
+            <p>A value outside its allowed set, inside <code>nullable.of</code>, is now reported at the value. Before, the message named the wrapper instead: "expected <code>Nullable&lt;Body&gt;</code>, found <code>Nullable&lt;record&gt;</code>". Now it says "expected <code>Code</code>, found <code>"C"</code>".</p>
+            <p>Three more changes:</p>
+            <ul>
+              <li><code>glyph query variants</code> on a second name for a union, such as <code>type Standing = Status</code>, now answers with the union's match sites and names the union. Before, it reported no sites.</li>
+              <li>The unused-import warning now notices an unused <code>import std/string</code> when the module only writes the type <code>string</code>, and the same for <code>std/array</code> and <code>Array&lt;T&gt;</code>.</li>
+              <li>A generic call split across two lines, such as <code>id&lt;Box&gt;</code> with <code>(b)</code> on the next line, now gets a hint that the <code>(</code> starts a new expression (D104).</li>
+            </ul>
+
+<h2 id="why">Why</h2>
+            <p>A message is part of the check. If it gives the wrong reason, the person or agent fixing the code starts from a wrong idea of the problem. Each change here makes a message or a query answer match what the program does.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The bare-name warning is a warning, not an error, so no program's result changes. It fires on a bare name or a field read standing alone, not on a call, an <code>await</code>, or the last expression of a block, which is its value.</p>
+            <p>E0270 now has two wordings. For two declared types whose fields could match, it says they are different types (D49) and that the run time would compare their fields. For every other case, such as a record against a string, it keeps "always false", because there the run time would give false.</p>
+            <p>This release fixes G807, G813, G818, G821, G825 and G826. Two gaps are filed: G827, where a <code>match</code> over a second name of a second name of a union, across modules, is not checked for missing variants; and G828, where a <code>match</code> over a second name of <code>Option</code> is not checked for a missing <code>None</code> arm. Both are scheduled for the next release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Errors point at the value that is wrong and give the right reason, and an unused import or a forgotten call is easier to spot. Upgrading changes no build result.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not Breaking, established by running the published 0.1.243 and 0.1.244 on the same programs.</p>
+            <p>Across the 681 programs in the repository corpus, including the 32 example applications, no exit code changes. Five programs gain an unused-import warning, and one message in a test case changes wording. Emitted code does not change.</p>

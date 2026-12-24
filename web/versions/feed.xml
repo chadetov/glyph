@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-23T00:00:00Z</updated>
+  <updated>2026-12-24T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.244</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.244/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.244</id>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <summary>Glyph 0.1.244 makes six compiler messages and query answers say what the program does, adds a warning for a bare function name, and changes no verdict.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.243 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.243/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.215</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.215 widens the literals a generic call binds to string at an unannotated let, as tsc does, so reassigning it works and a wrong return is caught.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.214</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.214/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.214</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.214 lets a named union and a string literal bind one type parameter, as tsc infers Mode | "c", and removes five refusals tsc never made.</summary>
   </entry>
 </feed>

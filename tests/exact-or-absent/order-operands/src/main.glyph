@@ -1,0 +1,33 @@
+module main
+
+pub type Instant = { ms: int, }
+
+pub type Moment = Instant
+
+pub type Mode = "read" | "write"
+
+pub type Email = string where value.length > 3
+
+pub type Status = | Open | Closed
+
+pub fn f(i: Instant, j: Moment, s: string, m: Mode, x: int, n: number, big: bigint, o: Option<int>, e: Email, z: Nullable<int>, st: Status, b: bool, xs: Array<int>) -> bool {
+  let c1 = i <= s
+  let c2 = x < s
+  let c3 = i < j
+  let c4 = x < n
+  let c5 = s >= m
+  let c6 = m > "zzz"
+  let c7 = big < n
+  let c8 = big <= big
+  let c9 = o < x
+  let c10 = e < s
+  let c11 = z > x
+  let c12 = st < st
+  let c13 = b < b
+  let c14 = xs < xs
+  return c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8 && c9 && c10 && c11 && c12 && c13 && c14
+}
+
+pub fn g<T>(t: T, s: string, k: unknown, n: number) -> bool {
+  return t < s && k > n && s <= t
+}

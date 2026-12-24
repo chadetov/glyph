@@ -32,6 +32,7 @@ mod equality;
 mod hook_pair;
 mod index_key;
 mod key_shape;
+mod ordering;
 mod prelude_issue;
 mod signature;
 mod sql_query;
@@ -4455,7 +4456,10 @@ impl Assigner<'_> {
                         self.judge_equality(left, right, *op, *span);
                         Ty::Prim(Primitive::Bool)
                     }
+                    // Operands that are not two numbers or two strings are
+                    // E0272 (G823).
                     glyph_ast::BinOp::Lt | glyph_ast::BinOp::Gt | glyph_ast::BinOp::LtEq | glyph_ast::BinOp::GtEq => {
+                        self.judge_ordering(left, right, *op, *span);
                         Ty::Prim(Primitive::Bool)
                     }
                     // `&&` and `||` give one of their operands, so the result

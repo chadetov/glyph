@@ -1968,6 +1968,25 @@ pub fn explain(code: &str) -> Option<&'static str> {
             element and a read through a call (`g().x`, which runs `g`) are \
             not reported. This is a warning: it does not fail the build.",
 
+        "E0272" => "E0272: an ordering whose operands are not two numbers or two strings\n\n\
+            `<`, `<=`, `>` and `>=` take two numbers (`number`, `int` or \
+            `bigint`, in any mix, as D38 allows) or two strings (G823). A \
+            string-literal union orders as a `string`, and a second name or a \
+            `where` refinement orders as its base. Any other pairing is \
+            refused when both operand types are decided:\n\n\
+            type Instant = { ms: int, }\n\
+            fn f(i: Instant, s: string) -> bool { return i <= s }   // E0272\n\
+            fn g(x: Instant, y: Instant) -> bool { return x < y }   // E0272\n\
+            fn h(n: int, m: number) -> bool { return n < m }        // accepted\n\n\
+            To order instants, compare their field: `x.ms < y.ms`. JavaScript \
+            orders two objects by their text, `\"[object Object]\"`, so two \
+            records always compare equal, and `tsc` accepts that comparison. \
+            `tsc` refuses a `string` against a number (TS2365). A record, a \
+            tagged union, an `Option`, a `Nullable`, a `bool`, an array and \
+            an inline union of primitives are refused on either side.\n\n\
+            Not judged: `unknown`, a value the checker does not type, a type \
+            parameter and `never`.",
+
         "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
             A `fn` or a lambda written with a return type other than `void`, \
             and every `component`, owes a value on every path through its \
@@ -3326,6 +3345,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "resolver",
         meaning: "A statement that is a bare name or a member read rooted at a name, is not the last statement of its block, and is not a call (warning, G807). It computes nothing and does nothing; most often it is a call missing its `()`. A block's last statement is its value, and a call, an `await`, a JSX element and a read through a call (`g().x`) are not reported",
         fix: "Call it (`save()`), use the value (`let v = o.field`), or remove the line",
+    },
+    CodeEntry {
+        code: "E0272",
+        phase: "typechecker",
+        meaning: "An ordering (`<`, `<=`, `>`, `>=`) whose operand types are both decided and are not two numbers (`number`, `int` or `bigint`, in any mix, as D38 allows) or two strings (G823). A string-literal union orders as a `string`, and a second name or `where` refinement as its base. Refused: a record, a tagged union, an `Option`, a `Nullable`, a `bool`, an array or an inline union on either side, and two primitives of different kinds. `tsc` refuses a `string` against a number (TS2365) and accepts two records of one type, which JavaScript orders by their text, so they always compare equal. `unknown`, an untyped value, a type parameter and `never` are not judged",
+        fix: "Order two values of one kind: read the field that orders them (`x.ms < y.ms`) or convert one side",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

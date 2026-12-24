@@ -1355,6 +1355,21 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G823: `<`, `<=`, `>` or `>=` whose operand types are both decided and
+    /// not two numbers (`number`, `int` or `bigint`) or two strings. The texts are the
+    /// operands as written, the types as displayed; `help` names the field
+    /// to compare when a one-field declared record holds one that orders.
+    #[error("{}", unordered_message(.left_text, .left_ty, .right_text, .right_ty, .symbol))]
+    UnorderedOperands {
+        left_text: String,
+        left_ty: String,
+        right_text: String,
+        right_ty: String,
+        symbol: &'static str,
+        help: Option<String>,
+        span: Span,
+    },
+
     /// G393a, D102: the argument of `option.from_optional` is not a read
     /// that may be absent, or is one that holds an `Option` or a `Result`.
     /// `arg` is the argument as written; `container` is the container's
@@ -2362,6 +2377,25 @@ fn no_overlap_message(
     )
 }
 
+/// E0272's message (G823). An operand the message cannot spell (a record
+/// literal, a lambda) is named by its side.
+fn unordered_message(left_text: &str, left_ty: &str, right_text: &str, right_ty: &str, symbol: &str) -> String {
+    let article = indefinite_article;
+    let subject = match left_text.contains("...") || right_text.contains("...") {
+        true => format!(
+            "the left side is {} `{left_ty}` and the right side is {} `{right_ty}`",
+            article(left_ty),
+            article(right_ty)
+        ),
+        false => format!(
+            "`{left_text}` is {} `{left_ty}` and `{right_text}` is {} `{right_ty}`",
+            article(left_ty),
+            article(right_ty)
+        ),
+    };
+    format!("{subject}; `{symbol}` orders two numbers or two strings")
+}
+
 fn dead_coalesce_message(left: &str, default: Option<&str>) -> String {
     let default = default.map(|d| format!("`?? {d}`")).unwrap_or_else(|| "the default".to_string());
     format!("the left side is a `{left}` and is never null or undefined, so {default} never applies")
@@ -2512,6 +2546,7 @@ impl TypeError {
             TypeError::FromOptionalArgument { span, .. } => *span,
             TypeError::DeadCoalesce { span, .. } => *span,
             TypeError::NoOverlapComparison { span, .. } => *span,
+            TypeError::UnorderedOperands { span, .. } => *span,
             TypeError::AbsentRead { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
@@ -2588,6 +2623,7 @@ impl TypeError {
             TypeError::FromOptionalArgument { .. } => "E0267",
             TypeError::DeadCoalesce { .. } => "E0268",
             TypeError::NoOverlapComparison { .. } => "E0270",
+            TypeError::UnorderedOperands { .. } => "E0272",
             TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
@@ -2679,6 +2715,12 @@ impl TypeError {
             return Some(Cow::Owned(match help {
                 Some(h) => format!("Compare values of one type. {h}"),
                 None => "Compare values of one type.".to_string(),
+            }));
+        }
+        if let TypeError::UnorderedOperands { help, .. } = self {
+            return Some(Cow::Owned(match help {
+                Some(h) => format!("Order two values of one kind. {h}"),
+                None => "Order two values of one kind. Read the field that orders them, or convert one side.".to_string(),
             }));
         }
         if let TypeError::FromOptionalArgument { arg, container, .. } = self {
@@ -3010,6 +3052,7 @@ impl TypeError {
             TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
             TypeError::DeadCoalesce { .. } => unreachable!("DeadCoalesce's help is computed above"),
             TypeError::NoOverlapComparison { .. } => unreachable!("NoOverlapComparison's help is computed above"),
+            TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."

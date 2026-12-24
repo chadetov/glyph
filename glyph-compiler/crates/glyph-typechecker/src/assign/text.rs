@@ -63,7 +63,7 @@ enum NoText {
 /// The text form a scalar inside a container has, which decides whether a
 /// help can write the container's text out with a snippet.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Scalar {
+pub(super) enum Scalar {
     String,
     Number,
     BigInt,
@@ -297,7 +297,7 @@ impl Assigner<'_> {
         self.scalar_of(ty) == Some(Scalar::String)
     }
 
-    fn scalar_of(&self, ty: &Ty) -> Option<Scalar> {
+    pub(super) fn scalar_of(&self, ty: &Ty) -> Option<Scalar> {
         if !matches!(self.text_form(ty), TextForm::TextLike) {
             return None;
         }

@@ -3575,6 +3575,83 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
                   f"{len(EQ_SAME_SHAPE)} worded as two declarations of one shape")
 
 
+ORDER_OPERANDS = pathlib.Path("order-operands")
+
+#: Every `<`, `<=`, `>` and `>=` in the order-operands corpus whose operand
+#: types are decided, as (1-based line, left operand type, right operand
+#: type), each spelled as `glyph_assignable` reads it in that file.
+ORDER_SITES = [
+    (14, "Instant", "string"), (15, "int", "string"), (16, "Instant", "Moment"),
+    (17, "int", "number"), (18, "string", "Mode"), (19, "Mode", "\"zzz\""),
+    (20, "bigint", "number"), (21, "bigint", "bigint"), (22, "Option<int>", "int"),
+    (23, "Email", "string"), (24, "Nullable<int>", "int"), (25, "Status", "Status"),
+    (26, "bool", "bool"), (27, "Array<int>", "Array<int>"),
+]
+
+#: Sites whose operand is a `where` refinement, which `glyph_assignable`
+#: answers UNDETERMINED against every primitive, with whether E0272 is
+#: expected. `Email` refines `string`, so it orders as one.
+ORDER_REFINED = {23: False}
+
+#: The kinds an ordering takes, each spelled as a type `glyph_assignable`
+#: reads.
+ORDER_KINDS = ("number", "bigint", "string")
+
+
+def case_order_operands_are_one_kind() -> tuple[bool, str]:
+    """E0272 is reported at an ordering exactly when its two operand types
+    are decided and are not of one orderable kind (G823).
+
+    An operand's kind is read from the relation, independently of the
+    checker's own classifier: the one of `number`, `bigint` and `string` that
+    `glyph_assignable` answers COMPATIBLE for it. The relation has no rule for
+    a `where` refinement against a primitive and answers UNDETERMINED, so a
+    site with such an operand is held to the verdict `ORDER_REFINED` states
+    for it instead. Two operands with the same
+    kind are accepted, and so are a `bigint` and a `number` (D38); an operand with no kind, or two with different kinds,
+    draw E0272. No E0272 names a type parameter or `unknown`; the orderings
+    over those are not judged.
+    """
+    project = CORPUS / ORDER_OPERANDS
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
+                          cwd=project, timeout=300)
+    every = json.loads(proc.stdout).get("diagnostics") or []
+    if any(d.get("code") != "E0272" for d in every):
+        return False, f"other diagnostics: {[(d.get('code'), d.get('message')) for d in every if d.get('code') != 'E0272']}"
+    refused = {d["range"]["start"]["line"]: d for d in every}
+    for d in every:
+        if re.search(r"`(T|unknown)`", d.get("message", "")) or d.get("alternatives"):
+            return False, f"line {d['range']['start']['line']}: {d.get('message')} (alternatives {d.get('alternatives')})"
+    kinds: dict[str, list[str]] = {}
+
+    def kind_of(ty: str) -> list[str]:
+        if ty not in kinds:
+            verdicts = [assignable(project, ty, k).get("verdict") for k in ORDER_KINDS]
+            kinds[ty] = [k for k, v in zip(ORDER_KINDS, verdicts) if v == "COMPATIBLE"]
+            if not kinds[ty] and "UNDETERMINED" in verdicts:
+                kinds[ty] = ["undetermined"]
+        return kinds[ty]
+
+    for line, left, right in ORDER_SITES:
+        lk, rk = kind_of(left), kind_of(right)
+        if "undetermined" in lk + rk:
+            if line not in ORDER_REFINED:
+                return False, f"line {line}: `{left}` against `{right}` is undetermined and has no stated verdict"
+            if ORDER_REFINED[line] != (line in refused):
+                return False, f"line {line}: E0272 {'present' if line in refused else 'absent'}, stated {ORDER_REFINED[line]}"
+            continue
+        if len(lk) > 1 or len(rk) > 1:
+            return False, f"line {line}: an operand with two kinds: {left} {lk}, {right} {rk}"
+        numeric = {"number", "bigint"}
+        accepted = bool(lk) and bool(rk) and (lk == rk or set(lk) | set(rk) <= numeric)
+        if accepted == (line in refused):
+            return False, f"line {line} `{left}` against `{right}`: kinds {lk} and {rk}, E0272 {'present' if line in refused else 'absent'}"
+    stray = sorted(set(refused) - {line for line, _, _ in ORDER_SITES})
+    if stray:
+        return False, f"E0272 at lines with no decided ordering: {stray}"
+    return True, f"{len(ORDER_SITES)} orderings, {len(refused)} E0272, each where the operands are not of one kind"
+
+
 VARIANTS_THROUGH_ALIAS = pathlib.Path("variants-through-alias")
 
 #: Each spelling a union is asked under, as (file, name): the union itself,
@@ -3907,6 +3984,7 @@ HARD = [
     ("an example diagnostic sits in its annotation", case_example_diagnostics_sit_in_the_annotation),
     ("E0270 exactly where assignable fails both ways", case_eq_overlap_is_assignable_both_ways),
     ("an alias and its written type, one answer", case_alias_spelling_is_one_answer),
+    ("E0272 exactly where operands differ in kind", case_order_operands_are_one_kind),
     ("a second name's variants are the union's", case_variants_through_alias),
     ("a match through a second name is the written match", case_match_through_alias_is_the_written_match),
 ]

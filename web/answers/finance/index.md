@@ -118,4 +118,4 @@ Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) be
 
   Taint is discipline you opt into by typing a sink `Trusted`. The compiler enforces the boundary you declare and does not infer taint across the program.
 
-Code examples on this page are checked against Glyph 0.1.243 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.244 on every build. Last changed 17 Dec 2026.

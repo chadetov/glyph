@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-695 entries, 495 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-164 are open. G144, the D28 boundary cast that never reached the returns a
+696 entries, 495 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22052,6 +22052,17 @@ and is the owner's to confirm.
   program in the corpus, none of the 32 apps and nothing in the frozen
   ledger application at `app-v1.1` changes its diagnostics or emitted bytes.
 
+
+- **G835. `infer_output<S>` is displayed as `?<S>`.** Diagnostics and
+  `glyph query assignable` answers print an `infer_output` application as
+  `?<S1>`, where the program wrote `infer_output<S1>`. The answer is right,
+  but the spelling is not one the user wrote and not one they can search
+  for. The display should keep the written name. Display only, not
+  Breaking. Found reviewing 0.1.248.
+
+  *Reproduced against 0.1.248 (the release build): a `Result` whose error
+  type is `string` returned into a `Schema<infer_output<S1>>` slot is E0204
+  naming `Result<?<S1>, Array<Issue>>`.*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

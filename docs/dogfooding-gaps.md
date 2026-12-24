@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-691 entries, 491 are fixed, 15 are partly fixed, 20 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+691 entries, 492 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -21432,7 +21432,7 @@ and is the owner's to confirm.
   self-loops that differ after the cycle point print `false`, and two timers
   still print `false`.*
 
-- **G816. A call that leaves a type parameter unbound returns it as a type.**
+- **G816. [FIXED] A call that leaves a type parameter unbound returns it as a type.**
   With `fn wrap<A, B>(a: A) -> B`, `let y = wrap(1)` is typed `B`, the
   callee's own parameter, and `"${y}"` is E0237 "a `B` may be a record",
   which `tsc` accepts (it infers `unknown`). The parameter nothing bound
@@ -21442,6 +21442,19 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.240 (the release build): the program above is
   E0237 under `check --no-tsc`; 0.1.239 gives the same.*
+
+  Fixed in 0.1.246. A callee type parameter that nothing binds, no argument
+  and no written type argument, is undecided in the call's result, as `tsc`
+  infers `unknown`. `wrap(1)` is `?`, and `empty()` with `fn empty<V>() ->
+  Trie<V>` is a `Trie<?>`. A debug assertion now holds every call's result to
+  the invariant: it names no type parameter of a declaration that is not in
+  scope at the call. Not Breaking: the change only removes refusals. Across
+  the corpus and the frozen ledger application at `app-v1.1` it changed the
+  result type of 14 calls (11 of `empty_table` in the application, 3 of
+  `valid` and `invalid` in `examples/apps/intake`) and no diagnostic.
+
+  *Reproduced on 0.1.246 (the release build): the program above passes
+  `check --no-tsc` and full `check`; 0.1.245 gives E0237 in both.*
 
 - **G817. [FIXED] A generic call binds nothing from an argument typed by an alias of
   `Result`.** With `type R2 = Result<Acc, string>` or `type Res<T> =

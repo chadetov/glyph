@@ -90,6 +90,9 @@ CI_TOOLS = ROOT / ".github/ci-tools"
 # The header sentence naming the TypeScript the lists were read with.
 HEADER_VERSION = re.compile(r"Read with TypeScript (\d+\.\d+\.\d+)")
 ARRAY_RE = re.compile(r"const (ARRAY|STRING|NUMBER|BOOLEAN|BIGINT)_MEMBERS: &\[&str\] = &\[(.*?)\];", re.S)
+# `Object.prototype`'s members, which the relation subtracts from the array
+# list to decide which members a record must hold to be an array (G843).
+OBJECT_RE = re.compile(r"const OBJECT_MEMBERS: &\[&str\] = &\[(.*?)\];", re.S)
 
 PROBE = r"""
 const ts = require(process.argv[1]);
@@ -1091,6 +1094,26 @@ def main() -> int:
         if table[kind] != sorted(table[kind]):
             failures.append(f"{kind}: the table is not sorted, and `has` binary-searches it.")
 
+    # G843 (record 323). A name both an array and every object have, missing
+    # here, would make a record holding every array member a false refusal;
+    # a name here that `Object` lacks would let a record lacking it through.
+    object_table = OBJECT_RE.search(src)
+    if not object_table:
+        failures.append(f"{TABLE.relative_to(ROOT)}: could not find OBJECT_MEMBERS.")
+    else:
+        have = set(re.findall(r'"([^"]+)"', object_table.group(1)))
+        want = set(got["object"])
+        if want - have:
+            failures.append(
+                "object: TypeScript's `Object` has, OBJECT_MEMBERS lacks (a false refusal "
+                f"against an array): {', '.join(sorted(want - have))}"
+            )
+        if have - want:
+            failures.append(
+                "object: OBJECT_MEMBERS has, TypeScript's `Object` lacks (a record let "
+                f"through against an array): {', '.join(sorted(have - want))}"
+            )
+
     r = subprocess.run(
         ["node", "-e", METHOD_PROBE, str(ts_dir)], capture_output=True, text=True, timeout=120
     )
@@ -1171,7 +1194,7 @@ def main() -> int:
     print(
         f"builtin members OK: {len(table['array'])} array, {len(table['string'])} string, "
         f"{len(table['number'])} number, {len(table['boolean'])} boolean and {len(table['bigint'])} bigint members match TypeScript {got['version']} "
-        f"(esnext + dom, with Object's), every method is classified mutating or not and node "
+        f"(esnext + dom, with Object's), OBJECT_MEMBERS matches `Object`, every method is classified mutating or not and node "
         f"agrees on the array split, every absent-returning method has an `Option` spelling, "
         f"every deprecated method has a replacement that node confirms, "
         f"every member of a classified stdlib type is Mutating, NonMutating or Outside and node "

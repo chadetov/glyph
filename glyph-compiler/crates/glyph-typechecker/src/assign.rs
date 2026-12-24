@@ -1631,6 +1631,12 @@ struct Assigner<'a> {
     /// { pair(m, "c") }`. As an argument one is a written literal to the
     /// G658 rule, so `let j = ap(fn() { pair(m, "c") })` holds `string`.
     written_literal_lambdas: HashSet<Span>,
+    /// Generic calls whose position declares a type that keeps the literal a
+    /// type parameter takes, by span (G721): `jn(M, "c")` passed where `T`
+    /// has already bound `Mode`. The call's literal is regular there, as
+    /// `tsc` makes it, so the call is not a fresh candidate where it is
+    /// passed on.
+    literal_kept_calls: HashSet<Span>,
     /// G387, D52: each local `let`'s initializer and the locals a `mut`
     /// reassigns, read to decide whether a `sqlite.Sql` value's text is fixed
     /// when the program is written. See `sql_query`.
@@ -1829,6 +1835,7 @@ impl<'a> Assigner<'a> {
             lambda_return_contexts: HashMap::new(),
             call_result_contexts: HashMap::new(),
             written_literal_lambdas: HashSet::new(),
+            literal_kept_calls: HashSet::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
@@ -2791,7 +2798,7 @@ impl Assigner<'_> {
                     }
                 }
             }
-            Expr::Call { .. } => self.register_result_context(e, expected),
+            Expr::Call { .. } | Expr::Await { .. } => self.register_result_context(e, expected),
             // An array literal's elements stand where its element type is
             // declared. Only a call reads that here (G660); a lambda element
             // gets no D55 context from it.
@@ -2816,10 +2823,15 @@ impl Assigner<'_> {
     /// the lambda returns. A position that declares nothing (`Unknown`)
     /// records nothing.
     fn register_result_context(&mut self, e: &Expr, expected: &Ty) {
-        if let Expr::Call { span, .. } = e {
-            if !expected.is_unknown() {
+        match e {
+            Expr::Call { span, .. } if !expected.is_unknown() => {
                 self.call_result_contexts.insert(span.start, expected.clone());
             }
+            // `await c` stands where `c`'s awaited result is declared, as
+            // `tsc` gives an `await`'s operand its context (G721): `return
+            // await pick(m, "a")` under `-> Mode`.
+            Expr::Await { expr, .. } => self.register_result_context(expr, expected),
+            _ => {}
         }
     }
 
@@ -4783,6 +4795,21 @@ impl Assigner<'_> {
                     // arguments. Read raw, its own `T` bound the callee's `U`
                     // and escaped into the call's result.
                     let mut generic_values: Vec<usize> = Vec::new();
+                    // G721: the parameters whose fresh literal candidates
+                    // widen while the call infers them, `tsc`'s rule.
+                    let from_result = match &result {
+                        Some(r) => self.bindings_from_result(return_ty, r, &keys),
+                        None => HashMap::new(),
+                    };
+                    if keys.iter().any(|k| self.result_keeps_literal(k, &from_result)) {
+                        self.literal_kept_calls.insert(*span);
+                    }
+                    let widening = match type_args.is_empty() {
+                        true => self.literal_widening_params(return_ty, *is_async, &keys, &from_result),
+                        false => HashSet::new(),
+                    };
+                    let mut widened: HashSet<ParamKey> = HashSet::new();
+                    let mut owns: Vec<(usize, &Ty, &Expr, Candidates)> = Vec::new();
                     let reads = self.binder_reads();
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
                         let found = self.tm.get(a.span()).clone();
@@ -4812,10 +4839,34 @@ impl Assigner<'_> {
                         let literal = literal_candidate(&p.ty, a);
                         let mut own = Candidates::default();
                         collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal);
+                        owns.push((i, &p.ty, a, own));
+                    }
+                    // G721: a parameter that every slot naming it names at
+                    // its top widens its fresh candidates while inferring; a
+                    // literal written inside an array, an object or a
+                    // lambda's return widens where it is written either way.
+                    // A slot is read whether or not its argument gave a
+                    // candidate, as `tsc` infers through a `Box<T>` field
+                    // Glyph's binder does not reach (G724). A lambda with an
+                    // omitted parameter is skipped: `tsc` infers nothing from
+                    // it before the parameter it reads is fixed.
+                    let all_top: HashSet<ParamKey> = widening
+                        .iter()
+                        .filter(|k| {
+                            params.iter().zip(args.iter()).all(|(p, a)| {
+                                omits_param_type(a)
+                                    || !any_param(&p.ty, &|name, owner| owner == &k.0 && name == &k.1)
+                                    || self.param_at_return_top(&p.ty, k)
+                            })
+                        })
+                        .cloned()
+                        .collect();
+                    for (i, slot, a, mut own) in owns {
+                        widened.extend(self.widen_fresh_candidates(&mut own, &widening, &all_top, slot, a));
                         for (k, t) in own.resolve(&reads).0 {
                             bound_by.entry(k).or_default().push((i, t));
                         }
-                        collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal);
+                        cands.absorb(own);
                     }
                     drop(reads);
                     let instantiated_undecided =
@@ -4829,6 +4880,7 @@ impl Assigner<'_> {
                         }
                     }
                     let mut subst = resolved;
+                    self.bound_fallback_for_widened(&widened, &mut subst, &mut bound_by);
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
                     // (`json.parse`'s `T`, G289; `json.parse_with`'s, G298) is
@@ -13713,17 +13765,40 @@ impl Assigner<'_> {
     /// A `const` holding a join a generic call formed (`const J = pair(M,
     /// "c")`) is read the same way: `tsc` widens its loose literal, and
     /// `string` takes in the named member with it (G658).
+    ///
+    /// A `const` holding a `-> Nullable<T>` call that took a written literal
+    /// (`const K = g("a")`) widens at the `T` the same way (record 313b): the
+    /// `const` keeps `Nullable<"a">`, and `let k = K` is a `Nullable<string>`.
     fn widen_unannotated_const(&self, value: &Expr, ty: Ty) -> Ty {
         let widened = match self.canonicalize_aliases(&ty) {
             Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => Ty::Prim(Primitive::String),
             // `const N = 3` then `let n = N` is a `number` (record 254), as
             // `tsc` widens the `3` the `const` keeps.
             Ty::Prim(Primitive::Int) => Ty::Prim(Primitive::Number),
-            _ => return ty,
+            _ => match self.local_const_initializer(value) {
+                Some(init @ Expr::Call { .. }) => return self.widen_written_literal_call(init, ty),
+                _ => return ty,
+            },
         };
         match self.const_annotated(value) {
             Some(false) => widened,
             _ => ty,
+        }
+    }
+
+    /// The initializer of the unannotated module `const` of this module that
+    /// `value` names; `None` for anything else.
+    fn local_const_initializer(&self, value: &Expr) -> Option<&Expr> {
+        let Expr::Ident { span, .. } = value else { return None };
+        let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else {
+            return None;
+        };
+        match self.resolved.symbols.table.get(id).map(|s| &s.kind) {
+            Some(SymbolKind::Const { decl_idx }) => match self.module.items.get(*decl_idx as usize) {
+                Some(Decl::Const(c)) if c.ty.is_none() => Some(&c.value),
+                _ => None,
+            },
+            _ => None,
         }
     }
 
@@ -13774,7 +13849,18 @@ impl Assigner<'_> {
     /// takes in `Mode`. A call whose literals all arrived through names
     /// (`id(m)`, `pair(m, q)` with `q: "a" | "b"`) keeps its type, as a
     /// `const` and an annotated `let` do.
+    ///
+    /// A `-> Nullable<T>` call widens at its `T` (record 313b): `let j =
+    /// g("a")` with `fn g<T>(a: T) -> Nullable<T>` is a `Nullable<string>`,
+    /// as `tsc` widens `"a" | null` to `string | null`.
     fn widen_written_literal_call(&self, value: &Expr, ty: Ty) -> Ty {
+        if let Expr::Call { span, .. } = value {
+            if self.written_literal_calls.contains_key(span) {
+                if let Some(t) = self.widen_nullable_literals(&ty) {
+                    return t;
+                }
+            }
+        }
         match value {
             Expr::Call { span, .. }
                 if self.written_literal_calls.contains_key(span)
@@ -13788,6 +13874,245 @@ impl Assigner<'_> {
                 Ty::Prim(Primitive::Number)
             }
             _ => ty,
+        }
+    }
+
+    /// `Nullable<L>` with `L` a string-literal set or a join read as
+    /// `Nullable<string>`, and an `int` as `Nullable<number>`, at any depth
+    /// of `Nullable`; `None` for any other type.
+    fn widen_nullable_literals(&self, ty: &Ty) -> Option<Ty> {
+        let inner = self.nullable_inner(ty)?;
+        let widened = match &inner {
+            Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => Ty::Prim(Primitive::String),
+            Ty::Prim(Primitive::Int) => Ty::Prim(Primitive::Number),
+            other => self.widen_nullable_literals(other)?,
+        };
+        crate::stdlib::nullable_ty(self.lowerer.prelude, widened)
+    }
+
+    /// The type parameter at the top of `return_ty` and the part of
+    /// `returned` it stands for: the parameter itself, or through a
+    /// `Nullable`, the one predicate G658 and G721 read (record 313b).
+    fn return_top_param(&self, return_ty: &Ty, returned: &Ty) -> Option<(ParamKey, Ty)> {
+        match return_ty {
+            Ty::Param { name, owner } => Some(((owner.clone(), name.clone()), returned.clone())),
+            other => {
+                let inner = self.nullable_inner(other)?;
+                let inner_returned = self.nullable_inner(returned)?;
+                self.return_top_param(&inner, &inner_returned)
+            }
+        }
+    }
+
+    /// The call's type parameters whose fresh literal candidates widen while
+    /// the call infers them (G721), `tsc`'s rule: the parameter does not
+    /// stand alone at the top of the return, it has no primitive constraint,
+    /// and the type the call's position declares does not keep the literal.
+    ///
+    /// A parameter stands at the top when the return is the parameter itself
+    /// or a `Nullable` of it, since `T | null` has `T` at its top in `tsc`.
+    /// An `async` callee returns a `Promise<T>` there, so no parameter of one
+    /// stands at the top. A parameter at the top keeps its literal for an
+    /// unannotated `let` to widen (G658).
+    ///
+    /// The constraint is the bound as declared, read through a bound that
+    /// names another parameter to that parameter's own bound, as `tsc` reads
+    /// the base constraint of an argument's contextual type: `T: string`,
+    /// `T: Mode` and `U: T` with `T: Mode` keep a literal, and `U: T` with
+    /// `T` unbounded does not, whatever `T` binds.
+    ///
+    /// A position that declares a type (G660's result context) keeps a
+    /// literal the parameter reads from it, as `tsc`'s return-type inference
+    /// makes the argument's literal regular: `return wrap("a")` under `->
+    /// Array<"a">` binds `"a"`. The parameter reads it only when the type the
+    /// position gives it holds a string literal and satisfies the bound with
+    /// nothing else bound, so `U: T` reads nothing and widens.
+    fn literal_widening_params(
+        &self,
+        return_ty: &Ty,
+        is_async: bool,
+        keys: &[ParamKey],
+        from_result: &Subst,
+    ) -> HashSet<ParamKey> {
+        keys.iter()
+            .filter(|k| is_async || !self.param_at_return_top(return_ty, k))
+            .filter(|k| !self.base_bound_admits_primitive(k))
+            .filter(|k| !self.result_keeps_literal(k, from_result))
+            .cloned()
+            .collect()
+    }
+
+    /// Whether `key`'s bound admits a primitive, read through a bound that is
+    /// another type parameter of the same declaration to that one's bound.
+    fn base_bound_admits_primitive(&self, key: &ParamKey) -> bool {
+        let empty: Subst = HashMap::new();
+        let mut current = key.clone();
+        // Each step follows one bound; a cycle is refused elsewhere, and the
+        // limit ends the walk if one gets here.
+        for _ in 0..16 {
+            if self.bound_admits_primitive(&current, &empty) {
+                return true;
+            }
+            match self.instantiated_bound(&current, &empty) {
+                Some((Ty::Param { name, owner }, _)) if owner == current.0 => current = (owner, name),
+                _ => return false,
+            }
+        }
+        false
+    }
+
+    /// G721: a parameter whose widened binding its bound refuses binds the
+    /// bound instead, as `tsc` falls back to the instantiated constraint
+    /// when the inferred type does not satisfy it. With `fn g<T, U: T>(a:
+    /// Array<T>, b: U) -> T`, `g([pair(m, "c")], "a")` widens `U`'s `"a"` to
+    /// `string`, which `T`'s `Mode | "c"` refuses, so `U` is `Mode | "c"` and
+    /// the `"a"` is judged against that. Each argument's own binding moves
+    /// with it, so the bound is not reported at the argument (G264).
+    fn bound_fallback_for_widened(
+        &self,
+        widened: &HashSet<ParamKey>,
+        subst: &mut Subst,
+        bound_by: &mut HashMap<ParamKey, Vec<(usize, Ty)>>,
+    ) {
+        for k in widened {
+            let Some(t) = subst.get(k).cloned() else { continue };
+            let Some((_, applied)) = self.instantiated_bound(k, subst) else { continue };
+            if ty_has_param(&applied) || applied.is_unknown() || !self.assign_incompatible(&t, &applied) {
+                continue;
+            }
+            if let Some(list) = bound_by.get_mut(k) {
+                for (_, own) in list.iter_mut() {
+                    *own = applied.clone();
+                }
+            }
+            subst.insert(k.clone(), applied);
+        }
+    }
+
+    /// Whether `key` stands alone at the top of `return_ty`: the parameter
+    /// itself, or a `Nullable` of a type that has it at its top.
+    fn param_at_return_top(&self, return_ty: &Ty, key: &ParamKey) -> bool {
+        match return_ty {
+            Ty::Param { name, owner } => owner == &key.0 && name == &key.1,
+            other => self.nullable_inner(other).is_some_and(|inner| self.param_at_return_top(&inner, key)),
+        }
+    }
+
+    /// Whether the type the call's position gives `key` keeps a literal
+    /// argument regular: it holds a string literal, and the parameter's
+    /// bound, with only what the position bound put in, accepts it.
+    fn result_keeps_literal(&self, key: &ParamKey, from_result: &Subst) -> bool {
+        let Some(t) = from_result.get(key) else {
+            return false;
+        };
+        if self.string_literal_union_values(t).is_none() {
+            return false;
+        }
+        match self.instantiated_bound(key, from_result) {
+            None => true,
+            Some((_, applied)) => !ty_has_param(&applied) && !self.assign_incompatible(t, &applied),
+        }
+    }
+
+    /// One argument's covariant candidates for a parameter in `widening`
+    /// with each fresh string literal widened to `string` (G721), as `tsc`
+    /// widens them. Two places widen:
+    ///
+    /// - At the top of the slot (`T`, `Nullable<T>`), the inference widens
+    ///   a fresh candidate when every candidate the parameter has stands at
+    ///   the top of its slot (`all_top`). With `fn g<T>(b: Box<T>, x: T) ->
+    ///   Array<T>`, `g({ v: m, }, "c")` keeps `"c"`, so `T` is `Mode | "c"`.
+    /// - Inside a written array, object or lambda return, the literal widens
+    ///   where it is written, since the position it fills is the bare
+    ///   parameter: `wrap2(["a"])` with `Array<T>` binds `string`.
+    ///
+    /// A literal is fresh where it was written and no name it reads also
+    /// supplies it, the split G658 reads: `"a"`, `pair(m, "c")`, an
+    /// unannotated `const` holding literals. `m: Mode` is not fresh, and
+    /// neither is `pair(m, "a")`, whose `"a"` is `Mode`'s. An `int` keeps
+    /// Glyph's own kind. Returns the parameters a candidate widened for.
+    fn widen_fresh_candidates(
+        &self,
+        own: &mut Candidates,
+        widening: &HashSet<ParamKey>,
+        all_top: &HashSet<ParamKey>,
+        slot: &Ty,
+        arg: &Expr,
+    ) -> HashSet<ParamKey> {
+        let mut widened = HashSet::new();
+        if widening.is_empty() {
+            return widened;
+        }
+        for (key, list) in own.co.iter_mut() {
+            if !widening.contains(key) {
+                continue;
+            }
+            let top = self.param_at_return_top(slot, key);
+            if top && !all_top.contains(key) {
+                continue;
+            }
+            for (t, _, _) in list.iter_mut() {
+                if self.string_literal_union_values(t).is_none() {
+                    continue;
+                }
+                let fresh = match top {
+                    true => self.writes_fresh_literal(arg, t),
+                    false => self.writes_fresh_literal_inside(slot, key, arg, t),
+                };
+                if fresh {
+                    *t = Ty::Prim(Primitive::String);
+                    widened.insert(key.clone());
+                }
+            }
+        }
+        widened
+    }
+
+    /// Whether `arg`, read as the candidate `t`, holds a literal it wrote
+    /// that no name it reads supplies too (the G658 split).
+    fn writes_fresh_literal(&self, arg: &Expr, t: &Ty) -> bool {
+        if let Expr::Call { span, .. } = arg {
+            if self.literal_kept_calls.contains(span) {
+                return false;
+            }
+        }
+        let (written, named) = self.written_literal_split(arg, t);
+        written.iter().any(|v| !named.contains(v))
+    }
+
+    /// Whether `arg`, filling `slot` with `key` below its top, writes a fresh
+    /// literal where `key` stands: an element of a written array in an
+    /// `Array<T>` slot, the field of a written object a record slot types
+    /// `T`, the value a lambda with no written return type returns into a
+    /// `fn() -> T` slot.
+    fn writes_fresh_literal_inside(&self, slot: &Ty, key: &ParamKey, arg: &Expr, t: &Ty) -> bool {
+        let is_key = |ty: &Ty| matches!(ty, Ty::Param { name, owner } if owner == &key.0 && name == &key.1);
+        if let Some(inner) = self.nullable_inner(slot) {
+            return self.writes_fresh_literal_inside(&inner, key, arg, t);
+        }
+        match arg {
+            Expr::Array { elements, .. } => {
+                array_elem_ty(&self.canonicalize_aliases(slot)).is_some_and(|e| is_key(&e))
+                    && elements.iter().any(|el| match el {
+                        ArrayElem::Expr(e) => self.writes_fresh_literal(e, t),
+                        ArrayElem::Spread(_) => false,
+                    })
+            }
+            Expr::Object { fields, .. } => {
+                let Some(declared) = self.record_fields_of(slot) else {
+                    return false;
+                };
+                fields.iter().any(|f| match f {
+                    ObjectField::KeyValue { key: name, value, .. } => {
+                        declared.iter().any(|d| d.name == *name && is_key(&d.ty)) && self.writes_fresh_literal(value, t)
+                    }
+                    ObjectField::Spread { .. } => false,
+                })
+            }
+            Expr::Lambda { span, return_ty: None, .. } => {
+                self.fn_return_of(slot).is_some_and(|r| is_key(&r)) && self.written_literal_lambdas.contains(span)
+            }
+            _ => false,
         }
     }
 
@@ -13813,10 +14138,13 @@ impl Assigner<'_> {
         bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
         args: &[Expr],
     ) -> bool {
-        let Ty::Param { name, owner } = return_ty else {
+        // The parameter at the top of the return, by the predicate G721's
+        // binder reads (record 313b): `T` itself or `Nullable<T>`, whose
+        // result is read at the `T`.
+        let Some((key, returned)) = self.return_top_param(return_ty, returned) else {
             return false;
         };
-        let key = (owner.clone(), name.clone());
+        let returned = &returned;
         // An `int` the call bound from a written literal, and from no `int`
         // reached through a name (record 254): `id(3)` and `pair(3, 4)`,
         // never `id(a)` or `pair(a, 3)` with `a: int`.
@@ -17985,6 +18313,12 @@ fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
     }
 }
 
+/// A lambda with a parameter written without a type, which a call types
+/// from its slot (D55) rather than inferring from it.
+fn omits_param_type(e: &Expr) -> bool {
+    matches!(e, Expr::Lambda { params, .. } if params.iter().any(|p| p.ty.is_none()))
+}
+
 /// Every type parameter `ty` names, into `out`.
 fn param_names_into(ty: &Ty, out: &mut HashSet<Ident>) {
     match ty {
@@ -18591,6 +18925,20 @@ struct Candidates {
 }
 
 impl Candidates {
+    /// `other`'s candidates added after this set's own, so one argument's
+    /// candidates can be read alone before they join the call's.
+    fn absorb(&mut self, other: Candidates) {
+        for (k, v) in other.co {
+            self.co.entry(k).or_default().extend(v);
+        }
+        for (k, v) in other.contra {
+            self.contra.entry(k).or_default().extend(v);
+        }
+        self.co_undecided.extend(other.co_undecided);
+        self.contra_undecided.extend(other.contra_undecided);
+        self.weak_undecided.extend(other.weak_undecided);
+    }
+
     /// Each type parameter's binding, chosen from all its candidates as `tsc`
     /// chooses it, except where Glyph has no type for what `tsc` would form
     /// (D92, records 237 to 248). Returns the bindings and the parameters a
@@ -27242,6 +27590,7 @@ component View(props: { s: Status }) -> Component {
             lambda_return_contexts: HashMap::new(),
             call_result_contexts: HashMap::new(),
             written_literal_lambdas: HashSet::new(),
+            literal_kept_calls: HashSet::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),

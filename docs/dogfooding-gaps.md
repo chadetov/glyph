@@ -21035,6 +21035,13 @@ and is the owner's to confirm.
   union and accepts it. Since 0.1.237 a `Record` key bounded this way is left
   to `tsc`. Filed by record 280.
 
+  E0111 fires only in a `type` body, where `|` declares a tagged union. An
+  inline `A | B` is accepted in every annotation position: parameters,
+  returns, fields, lambda parameters (`examples/apps/adventure/main.glyph`)
+  and generic bounds. Whether Glyph admits untagged unions written inline,
+  and so in a bound, is the owner's open question; refusing them only in a
+  bound would be inconsistent.
+
   *Reproduced against 0.1.237 (the dev build): `fn f<K: string | number>(r:
   Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K,
   int>)` passes `--no-tsc` and is TS2304 under full `check`, as on 0.1.236.*

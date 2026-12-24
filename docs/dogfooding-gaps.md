@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-695 entries, 495 are fixed, 15 are partly fixed, 20 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+695 entries, 495 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18004,6 +18004,13 @@ and is the owner's to confirm.
   `fn f() -> bool { return MODE == "zzz" }` with `const MODE = "read"`:
   `--no-tsc` reports no diagnostics.*
 
+
+  Open half decided by the owner on 2026-12-24: an unannotated top-level
+  `const` holding a string literal keeps its literal type for comparisons,
+  so E0270 judges `MODE == "zzz"` with `const MODE = "read"`, and the emitter
+  may write `===` there. Numeric and boolean constants stay widened (Glyph has
+  no numeric or boolean literal types), and a literal nested in an object or
+  array literal still widens (D20, D30). Scheduled after 0.1.252.
 - **G439. [FIXED] An array index read has no type, so nothing that uses it is checked.**
   `let ys = [1, 2]` then `let b: string = ys[0]` is `no diagnostics` under
   `check --no-tsc`; full `check` reports `[TS2322] Type 'number' is not
@@ -21259,7 +21266,7 @@ and is the owner's to confirm.
   own parentheses, `(f ?? ((x) => {...}))`. Every other operand is emitted as
   before. The typed, untyped and chained forms pass full `check` and run.
 
-- **G799. E0111 does not fire in a generic bound.** `<K: string | number>` and
+- **G799. [DECIDED] E0111 does not fire in a generic bound.** `<K: string | number>` and
   `<K: Foo | Bar>` pass the collector. `tsc` reads the first as a primitive
   union and accepts it. Since 0.1.237 a `Record` key bounded this way is left
   to `tsc`. Filed by record 280.
@@ -21270,6 +21277,15 @@ and is the owner's to confirm.
   and generic bounds. Whether Glyph admits untagged unions written inline,
   and so in a bound, is the owner's open question; refusing them only in a
   bound would be inconsistent.
+
+  Decided by the owner on 2026-12-24: untagged unions are rejected
+  everywhere, finishing G64. In a type, `|` means only a tagged union in a
+  `type` body (D8) or a string-literal set (D30), so E0111 applies to every
+  type expression, generic bounds and inline annotations included. The
+  prelude's `Issue.path`, typed `Array<string | number>`, stays readable as
+  today but cannot be spelled by users. A future "any key" bound would be one
+  named prelude type, never a union. Scheduled as its own release after
+  0.1.252.
 
   *Reproduced against 0.1.237 (the dev build): `fn f<K: string | number>(r:
   Record<K, int>)` passes both modes, and `fn f<K: Foo | Bar>(r: Record<K,

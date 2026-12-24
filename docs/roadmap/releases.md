@@ -6473,7 +6473,9 @@ This release is Breaking through D102 alone, established by running the publishe
 
 **Messages lane · G792, one report for a wider key on a literal-keyed map read** (record 276). `ENGINES[s]` with `s: string` draws E0204 and E0224; it should draw one.
 
-**For the owner, with the "any key" bound · G799, E0111 in a generic bound** (record 280). `<K: string | number>` and `<K: Foo | Bar>` pass the collector, and `tsc` reads the first as a primitive union. Closing it is the same language decision as a bound that covers every `Record` key, which Glyph has no spelling for: a primitive union, which reverses E0111, or a prelude name such as `Key`. Not scheduled. An inline `A | B` is accepted in every other annotation position, so the question is whether Glyph admits inline untagged unions at all (G799's ledger entry).
+**Planned after 0.1.252 · G799, untagged unions rejected everywhere (owner decision, 2026-12-24).** E0111 applies to every type expression: in a type, `|` is only a tagged union in a `type` body (D8) or a string-literal set (D30). The one corpus use, `examples/apps/adventure/main.glyph`, rewrites to an unannotated `fn(p)`. `Issue.path` stays readable as `Array<string | number>` but users cannot spell it. Breaking in both modes; a resolver release of its own.
+
+**Planned after 0.1.252 · G438's open half, string `const` literal types (owner decision, 2026-12-24).** An unannotated top-level `const` holding a string literal keeps its literal type, so E0270 judges always-false comparisons with it and the emitter may write `===`. Numeric and boolean constants stay widened; nested literals in objects and arrays still widen. Breaking in both modes for always-false string comparisons.
 
 **Rolling lane, for the owner · G793, forwarding an optional prop to an optional prop** (record 276). `<L text={props.t} />` with `t?:` and `text?:` is E0235 under D45 and D102; whether React use needs a spelling for it is a design question.
 

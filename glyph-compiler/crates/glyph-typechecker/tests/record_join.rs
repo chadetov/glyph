@@ -124,15 +124,18 @@ fn a_declared_int_field_keeps_int_through_a_match_join() {
 }
 
 /// Record 259 section 4, rule 4: two named unions, two literals a generic
-/// call kept, two records a generic call kept, and rows with different
-/// fields stay undecided, so nothing is refused through them.
+/// call kept, and rows with different fields stay undecided, so nothing is
+/// refused through them. Two records a generic call infers from written
+/// object literals are no longer kept literals: since 0.1.250 the call widens
+/// them (G744), so `g` joins to `{ s: string }`, the type `tsc` gives it.
 #[test]
 fn other_differences_stay_undecided() {
     let src = with_body("  let mo = match c { true => { m: M, }, false => { m: O, } }\n  mut mo.m = \"x\"\n  let oi = match c { true => { s: id(\"a\"), }, false => { s: id(\"b\"), } }\n  mut oi.s = \"c\"\n  let g = match c { true => id({ s: \"a\", }), false => id({ s: \"b\", }) }\n  mut g.s = \"c\"\n  let d = match c { true => { n: I, }, false => { n: I, t: 2, } }\n  mut d.n = 0.5\n  let _z = [mo, oi, g]\n");
     assert_eq!(codes(&src), Vec::<&str>::new(), "{src}");
-    for name in ["mo", "oi", "g"] {
+    for name in ["mo", "oi"] {
         assert_eq!(read_ty(&src, name), "?", "{name}");
     }
+    assert_eq!(read_ty(&src, "g"), "{ s: string }");
 }
 
 /// The key rule (D30, D31) reaches through a joined field, a Glyph-only

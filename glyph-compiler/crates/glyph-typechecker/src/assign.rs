@@ -4889,6 +4889,14 @@ impl Assigner<'_> {
                         };
                         let literal = literal_candidate(&p.ty, a);
                         let mut own = Candidates::default();
+                        // G744: a fresh literal written inside an object or
+                        // array literal widens in the type the call infers,
+                        // as `tsc` widens the chosen candidate, except where
+                        // its contextual type admits literals: a result
+                        // context (G660, G721) or a bound that admits a
+                        // primitive.
+                        let context = self.literal_context_of_slot(&p.ty, &keys, &from_result);
+                        let found = self.widen_fresh_strings_inside(a, &found, context.as_ref());
                         collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal);
                         owns.push((i, &p.ty, a, own));
                     }
@@ -14052,6 +14060,91 @@ impl Assigner<'_> {
     /// Whether the type the call's position gives `key` keeps a literal
     /// argument regular: it holds a string literal, and the parameter's
     /// bound, with only what the position bound put in, accepts it.
+    /// G744: the contextual type the slot gives its argument: the slot with
+    /// each of the call's parameters read as the binding the call's result
+    /// context gives it (G660, G721). A parameter with none stays in place;
+    /// a literal under it is kept only when its bound admits a primitive, as
+    /// `tsc`'s `isLiteralOfContextualType` reads a type parameter through its
+    /// constraint.
+    fn literal_context_of_slot(&self, slot: &Ty, keys: &[ParamKey], from_result: &Subst) -> Option<Ty> {
+        let ctx: Subst = keys
+            .iter()
+            .filter_map(|k| from_result.get(k).map(|t| (k.clone(), t.clone())))
+            .collect();
+        Some(substitute_type_params(slot, &ctx))
+    }
+
+    /// G744: `ty`, the type of the argument `value`, with every string
+    /// literal written inside an object or array literal widened to
+    /// `string`, as `tsc` widens a chosen candidate (`getWidenedType`). A
+    /// literal stays where `context`, the type the slot gives that place,
+    /// admits literals. A part written wholly from literals widens; a
+    /// literal a name supplies is not fresh and stays. Only strings move: an
+    /// `int` keeps its own kind here, and the integer rule of record 255 is
+    /// applied before. A bare literal argument is not inside anything, so it
+    /// is left to G721's rule.
+    fn widen_fresh_strings_inside(&self, value: &Expr, ty: &Ty, context: Option<&Ty>) -> Ty {
+        match value {
+            Expr::Object { .. } | Expr::Array { .. } => self.widen_fresh_strings_at(value, ty, context),
+            _ => ty.clone(),
+        }
+    }
+
+    fn widen_fresh_strings_at(&self, value: &Expr, ty: &Ty, context: Option<&Ty>) -> Ty {
+        let context = context.map(|c| self.canonicalize_aliases(c));
+        let admits_literals = |c: &Option<Ty>| {
+            c.as_ref().is_some_and(|c| {
+                matches!(c, Ty::Param { name, owner } if self.base_bound_admits_primitive(&(owner.clone(), name.clone())))
+                    || self.string_literal_union_values(c).is_some()
+                    || matches!(c, Ty::LiteralJoin(_))
+                    || matches!(self.nullable_inner(c), Some(inner) if self.string_literal_union_values(&inner).is_some())
+            })
+        };
+        match (value, ty) {
+            (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => {
+                let declared = context.as_ref().and_then(|c| self.record_fields_of(c));
+                Ty::Record {
+                    fields: fields
+                        .iter()
+                        .zip(recorded.iter())
+                        .map(|(written, field)| {
+                            let inner = declared
+                                .as_ref()
+                                .and_then(|d| d.iter().find(|d| d.name == field.name))
+                                .map(|d| d.ty.clone());
+                            RecordField {
+                                name: field.name.clone(),
+                                ty: match written {
+                                    ObjectField::KeyValue { value, .. } => {
+                                        self.widen_fresh_strings_at(value, &field.ty, inner.as_ref())
+                                    }
+                                    ObjectField::Spread { .. } => field.ty.clone(),
+                                },
+                                optional: field.optional,
+                            }
+                        })
+                        .collect(),
+                }
+            }
+            (Expr::Array { elements, .. }, Ty::App { base, args })
+                if args.len() == 1 && produces_fresh_literal(value) =>
+            {
+                let inner = context.as_ref().and_then(array_elem_ty);
+                // Every element is written from literals, so each widens
+                // alike; read the first to decide the element type.
+                match elements.first() {
+                    Some(ArrayElem::Expr(first)) => Ty::App {
+                        base: base.clone(),
+                        args: vec![self.widen_fresh_strings_at(first, &args[0], inner.as_ref())],
+                    },
+                    _ => ty.clone(),
+                }
+            }
+            _ if produces_fresh_literal(value) && !admits_literals(&context) => widen_literals(ty),
+            _ => ty.clone(),
+        }
+    }
+
     fn result_keeps_literal(&self, key: &ParamKey, from_result: &Subst) -> bool {
         let Some(t) = from_result.get(key) else {
             return false;

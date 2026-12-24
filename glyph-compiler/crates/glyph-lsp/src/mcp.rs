@@ -19017,7 +19017,8 @@ pub fn f() -> number {
              pub fn cn(v: { label: number, }) -> number { return tp(v) }\n\
              pub fn cu(v: { label: string, }) -> number { return tu(v) }\n\
              pub fn ch(v: { o: Order, }) -> number { return th(v) }\n\
-             pub fn cx(v: { label: string, extra: number, }) -> number { return tp(v) }\n",
+             pub fn cx(v: { label: string, extra: number, }) -> number { return tp(v) }\n\
+             pub fn cv(v: { tag: string, }) -> number { return tu(v) }\n",
         );
         let mut server = Server::new(root.clone());
         let cells = [
@@ -19028,9 +19029,12 @@ pub fn f() -> number {
             ("api::tb", "api::cb", "{ value: string }", "Box<string>", "WILL_FAIL"),
             ("api::tw", "api::cw", "{ x: number }", "W", "WILL_FAIL"),
             ("api::tp", "api::cn", "{ label: number }", "P", "WILL_FAIL"),
-            ("api::tu", "api::cu", "{ label: string }", "U", "UNDETERMINED"),
+            // G843: a record with no `tag` is refused against a tagged
+            // union, and one with a `tag` is the pairing nothing decides.
+            ("api::tu", "api::cu", "{ label: string }", "U", "WILL_FAIL"),
             ("api::th", "api::ch", "{ o: Order }", "HO", "WILL_FAIL"),
             ("api::tp", "api::cx", "{ label: string, extra: number }", "P", "WILL_FAIL"),
+            ("api::tu", "api::cv", "{ tag: string }", "U", "UNDETERMINED"),
         ];
         let mut answers = Vec::new();
         for (entity, caller, from, to, want) in cells {
@@ -19079,7 +19083,7 @@ pub fn f() -> number {
                 assert!(because.contains("checker's own comparison"), "{to}: {because}");
             }
         }
-        let extra = &answers.last().unwrap().2;
+        let extra = &answers[8].2;
         assert!(
             extra.contains("`extra`") && extra.contains("E0210") && extra.contains("TS2353"),
             "{extra}"

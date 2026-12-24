@@ -10311,6 +10311,38 @@ impl Assigner<'_> {
         }
     }
 
+    /// Whether a structural record with `fields` can never stand where
+    /// `expected` is declared, because it lacks a member every value of
+    /// `expected` has (G843, record 321).
+    ///
+    /// - An `Array<T>`: a record that lacks one of the members an array has
+    ///   beyond `Object.prototype`'s (`length`, `push`, `map`, ...), read from
+    ///   the table generated out of TypeScript's library. `tsc` refuses it
+    ///   (TS2353 for a written literal, TS2740 for a value).
+    /// - A declared tagged union, local, imported, generic or a second name
+    ///   for one: every variant emits as an object with a required `tag`
+    ///   (D8), so a record with no required `tag` fits none of them.
+    ///
+    /// A record that has every such member, or a `tag`, is left to the rest
+    /// of the relation, which does not decide it: `{ tag: "Empty" }` is a
+    /// `Shape` to `tsc`. An optional member counts as missing, since
+    /// `undefined` fills no required one.
+    fn structural_record_never_fits(&self, fields: &[RecordField], expected: &Ty) -> bool {
+        let has = |name: &str| fields.iter().any(|f| !f.optional && f.name.as_ref() == name);
+        if self.prelude_app(expected, "Array").is_some() {
+            return crate::builtin_members::BuiltinReceiver::Array
+                .own_members()
+                .any(|m| !has(m));
+        }
+        let canonical = self.canonicalize_aliases(expected);
+        let local_union =
+            matches!(self.local_type_decl(&canonical), Some(td) if matches!(td.body, TypeExpr::Union { .. }));
+        let imported_union = self
+            .imported_union_or_record(split_type_app(&canonical).0)
+            .is_some_and(|d| matches!(d.body, Ty::Union { .. }));
+        (local_union || imported_union) && !has("tag")
+    }
+
     /// The literal set of a string-literal-union type, resolving a named alias
     /// (`type Tier = "free" | "pro"`) to its declaration body. Returns `None` for
     /// any other type, so a `match` scrutinee that is not a literal union falls
@@ -14980,6 +15012,15 @@ impl Assigner<'_> {
         if matches!(found, Ty::Record { .. }) {
             if let Some(fit) = self.record_value_against_map(found, expected) {
                 return matches!(fit, MapFit::Refused(_));
+            }
+        }
+        // G843 (record 321). A structural record where an `Array` or a
+        // declared tagged union is declared, refused where `tsc` refuses it
+        // (TS2353, TS2740, TS2322). A primitive is refused for it already, by
+        // `definitely_incompatible`.
+        if let Ty::Record { fields } = found {
+            if self.structural_record_never_fits(fields, expected) {
+                return true;
             }
         }
         // G293. A generic declaration applied (`Box<string>`) where a
@@ -36261,9 +36302,10 @@ pub fn f() -> number {
     /// are read after the rest, as `tsc`'s `unionObjectAndArrayLiteralCandidates`
     /// orders them. `g({ name: "x", n: 2, }, xs)` binds `Array<string>`
     /// (it bound the literal's type, and `k.length` was E0210), in either
-    /// order; `g(["a"], ys)` binds `Array<number>` and refuses the `"a"`,
-    /// as `tsc` refuses it (TS2322); two literal shapes leave `T` undecided,
-    /// where `tsc` binds a union of them (G746).
+    /// order, and since G843 the literal is refused against it, as `tsc`
+    /// refuses it (TS2353); `g(["a"], ys)` binds `Array<number>` and refuses
+    /// the `"a"`, as `tsc` refuses it (TS2322); two literal shapes leave `T`
+    /// undecided, where `tsc` binds a union of them (G746).
     #[test]
     fn literal_candidates_are_read_after_the_rest() {
         let src = format!(
@@ -36273,7 +36315,16 @@ pub fn f() -> number {
              pub fn a3() -> number {{\n  let k = g({{ a: 1, }}, {{ b: \"x\", }})\n  return 1\n}}\n\
              pub fn a4(ys: Array<number>) -> number {{\n  let k = g([\"a\"], ys)\n  return 1\n}}\n"
         );
-        assert_eq!(r251_codes(&src), vec![(line_of(&src, "g([\"a\"], ys)"), "E0211")], "{:?}", r251_diags(&src));
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "g({ name: \"x\", n: 2, }, xs)"), "E0211"),
+                (line_of(&src, "g(xs, { name: \"x\", n: 2, })"), "E0211"),
+                (line_of(&src, "g([\"a\"], ys)"), "E0211"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
         assert_eq!(crate::display_ty(&object_ty(&src, "g({ name: \"x\", n: 2, }, xs)")), "Array<string>");
         assert_eq!(crate::display_ty(&object_ty(&src, "g(xs, { name: \"x\", n: 2, })")), "Array<string>");
         assert_eq!(object_ty(&src, "g({ a: 1, }, { b: \"x\", })"), Ty::Unknown);
@@ -36405,6 +36456,77 @@ pub fn f() -> number {
                 (line_of(&src, "return g(l, r).name"), "E0235"),
                 (line_of(&src, "return n.name"), "E0235"),
                 (line_of(&src, "return g(sd, r).name"), "E0235"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+    }
+
+    const G843_DECLS: &str = "module x\n\
+         type Rec = { name: string, n: number }\n\
+         type Shape = Circle(number) | Empty\n\
+         type Tagged = { tag: \"Empty\" }\n\
+         type Names = Array<string>\n\
+         type S2 = Shape\n\
+         fn g<T>(p0: T, p1: T) -> T {\n  return p0\n}\n\
+         fn id<T>(a: T) -> T {\n  return a\n}\n\
+         fn takes_arr(xs: Array<string>) -> number {\n  return 1\n}\n";
+
+    /// G843 (record 321). A structural record where an `Array` is declared
+    /// is refused, written or held by a name, through a second name, under a
+    /// `Nullable` and as an argument, as `tsc` refuses each (TS2353, TS2740,
+    /// TS2345). So is one with a `length` and nothing else an array has. The
+    /// generic calls from record 321, `g({ .. }, xs)` and `g(xs, { .. })`,
+    /// refuse the literal against the binding, `Array<string>`.
+    #[test]
+    fn a_record_is_refused_where_an_array_is_declared() {
+        let src = format!(
+            "{G843_DECLS}\
+             pub fn a1() -> number {{\n  let z: Array<string> = {{ name: \"x\", n: 2, }}\n  return 1\n}}\n\
+             pub fn a2() -> number {{\n  let r = {{ name: \"x\", n: 2, }}\n  let z: Names = r\n  return 1\n}}\n\
+             pub fn a3() -> number {{\n  let z: Nullable<Array<string>> = {{ name: \"x\", n: 2, }}\n  return 1\n}}\n\
+             pub fn a4() -> number {{\n  return takes_arr({{ name: \"x\", n: 2, }})\n}}\n\
+             pub fn a5() -> number {{\n  let z: Array<string> = {{ length: 2, }}\n  return 1\n}}\n\
+             pub fn q1(xs: Array<string>) -> number {{\n  let k = g({{ name: \"x\", n: 2, }}, xs)\n  return 1\n}}\n\
+             pub fn q2(xs: Array<string>) -> number {{\n  let k = g(xs, {{ name: \"x\", n: 2, }})\n  return 1\n}}\n\
+             pub fn ok(xs: Array<string>) -> number {{\n  let w: {{ length: number }} = xs\n  let z: Array<string> = [\"a\"]\n  return w.length\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "let z: Array<string> = { name"), "E0204"),
+                (line_of(&src, "let z: Names = r"), "E0204"),
+                (line_of(&src, "let z: Nullable<Array<string>>"), "E0204"),
+                (line_of(&src, "return takes_arr("), "E0211"),
+                (line_of(&src, "{ length: 2, }"), "E0204"),
+                (line_of(&src, "g({ name: \"x\", n: 2, }, xs)"), "E0211"),
+                (line_of(&src, "g(xs, { name: \"x\", n: 2, })"), "E0211"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+    }
+
+    /// G843 folds in G838. A structural record with no `tag` where a declared
+    /// tagged union is declared is refused, through a second name and through
+    /// a generic call's result, as `tsc` refuses it (TS2322, TS2353). A
+    /// record with a `tag` is left undecided: `{ tag: "Empty" }` is a `Shape`
+    /// to `tsc`, since every variant emits as an object with a `tag` (D8).
+    #[test]
+    fn a_record_without_a_tag_is_refused_where_a_tagged_union_is_declared() {
+        let src = format!(
+            "{G843_DECLS}\
+             pub fn u1() -> number {{\n  let r = {{ name: \"x\", n: 2, }}\n  let j: Shape = r\n  return 1\n}}\n\
+             pub fn u2() -> number {{\n  let j: S2 = {{ name: \"x\", n: 2, }}\n  return 1\n}}\n\
+             pub fn u3() -> number {{\n  let j: Shape = id({{ name: \"x\", n: 2, }})\n  return 1\n}}\n\
+             pub fn u4(t: Tagged) -> number {{\n  let r = {{ tag: t.tag, }}\n  let j: Shape = r\n  return 1\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "let j: Shape = r\n  return 1\n}\npub fn u2"), "E0204"),
+                (line_of(&src, "let j: S2 ="), "E0204"),
+                (line_of(&src, "let j: Shape = id("), "E0204"),
             ],
             "{:?}",
             r251_diags(&src)

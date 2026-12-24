@@ -13,9 +13,7 @@
     "G735": "A `match`'s variant arms give the scrutinee generic call its type.",
     "G736": "An omitted lambda parameter is typed from an argument written after it and refused against the final binding (D55).",
     "G737": "D66's `let` widening is skipped when the type parameter is bounded `unknown`.",
-    "G739": "A `match` with variant arms over a `Nullable<...>` scrutinee does not require the null case.",
-    "G838": "A record value where a declared tagged union is expected is not refused.",
-    "G843": "An object literal where an `Array` is expected is not refused."
+    "G739": "A `match` with variant arms over a `Nullable<...>` scrutinee does not require the null case."
   },
   "known": [
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2056, "digest": "76cc3bad61ba4e62"},
@@ -84,7 +82,6 @@
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1910, "digest": "01921772732fa38a"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1957, "digest": "7ae1ca67fb248e75"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1989, "digest": "83197acae7230c25"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2068, "digest": "1488b353fb7984e6"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2106, "digest": "7f58c3b7203c29d4"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2107, "digest": "9f690ef1a4733153"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2247, "digest": "8e7786b0d6a5b7ec"},
@@ -96,13 +93,11 @@
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2755, "digest": "f69ef40bc87eadae"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2908, "digest": "0a48de0af05dcfa0"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2954, "digest": "b62533a7ec277df0"},
-    {"gap": "G843", "outcome": "disagreement", "seed": 236, "index": 3015, "digest": "25867c80d31bc344"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3028, "digest": "f270697b776ea87e"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3227, "digest": "a26b2c999c2c4b53"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3260, "digest": "935d6bd2117e2b4d"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3287, "digest": "f8eda62922b77715"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3289, "digest": "17d6f9add7b9b343"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3293, "digest": "1f316223d4db1972"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3376, "digest": "e9365fb16b3157bd"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3385, "digest": "9a86fd9304912f98"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3413, "digest": "ee0807954ecbcc6d"},
@@ -162,9 +157,7 @@
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 3382, "digest": "a48abb7ef813ca00"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 4455, "digest": "80f704cdc64c3eb5"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 4484, "digest": "578538b3376aec1d"},
-    {"gap": "G838", "outcome": "disagreement", "seed": 236, "index": 4681, "digest": "03e01986b47d285f"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 4808, "digest": "58cc4d525622c6e6"},
-    {"gap": "G724", "outcome": "disagreement", "seed": 236, "index": 379, "digest": "d3a13d28b32a786f"},
     {"gap": "G724", "outcome": "false-refusal", "seed": 236, "index": 2992, "digest": "7ed5cb3dd4da6b87"}
   ],
   "known_int": []

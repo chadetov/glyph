@@ -675,7 +675,9 @@ RECORD_DECLARED = CORPUS / "record-declared"
 #: (callee, caller, from, to, the verdict both tools must reach) for
 #: `record-declared`: a structural record value against a declared record,
 #: local, a second name, imported, generic, all-optional, mistyped, a tagged
-#: union, a nested imported field, and one with an extra field.
+#: union, a nested imported field, and one with an extra field. A record with
+#: no `tag` is refused against a tagged union (G843); one with a `tag` is the
+#: pairing neither half reads.
 RECORD_CELLS = (
     ("api::tp", "api::cp", "{ label: string }", "P", "WILL_FAIL"),
     ("api::tq", "api::cq", "{ label: string }", "Q", "WILL_FAIL"),
@@ -683,9 +685,10 @@ RECORD_CELLS = (
     ("api::tb", "api::cb", "{ value: string }", "Box<string>", "WILL_FAIL"),
     ("api::tw", "api::cw", "{ x: number }", "W", "WILL_FAIL"),
     ("api::tp", "api::cn", "{ label: number }", "P", "WILL_FAIL"),
-    ("api::tu", "api::cu", "{ label: string }", "U", "UNDETERMINED"),
+    ("api::tu", "api::cu", "{ label: string }", "U", "WILL_FAIL"),
     ("api::th", "api::ch", "{ o: Order }", "HO", "WILL_FAIL"),
     ("api::tp", "api::cx", "{ label: string, extra: number }", "P", "WILL_FAIL"),
+    ("api::tu", "api::cv", "{ tag: string }", "U", "UNDETERMINED"),
 )
 
 
@@ -738,7 +741,7 @@ def case_record_against_declared_record() -> tuple[bool, str]:
             return False, f"the width divergence is named on the wrong pairing: {src} -> {because}"
     if seen != {"COMPATIBLE", "WILL_FAIL", "UNDETERMINED"}:
         return False, f"not every direction was exercised: {sorted(seen)}"
-    return True, ("nine pairings, accepted, refused and unread, each the same answer from "
+    return True, ("ten pairings, accepted, refused and unread, each the same answer from "
                   "impact and from assignable")
 
 

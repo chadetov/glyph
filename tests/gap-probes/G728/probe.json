@@ -45,7 +45,7 @@
         "contains": [
           "seed 1, program 631 (p000631)",
           "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.",
-          "  hover at line 73, column 19 (the generic call): \"Shape\""
+          "  hover at line 73, column 19 (the generic call): null"
         ]
       }
     },
@@ -93,7 +93,7 @@
         "contains": [
           "seed 1, program 162 (p000162)",
           "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.",
-          "  hover at line 73, column 19 (the generic call): \"Shape\""
+          "  hover at line 73, column 19 (the generic call): null"
         ]
       }
     },

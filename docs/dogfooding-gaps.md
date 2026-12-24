@@ -22213,6 +22213,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.243 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
 
+  *Reproduced against 0.1.249 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
+
 - **G639. [DECIDED - not planned] Class components.** Glyph has no classes,
   so `class Old extends Component { }` is E0003 at `class`. Decision record
   208 lists class components as not planned. A class component from an npm

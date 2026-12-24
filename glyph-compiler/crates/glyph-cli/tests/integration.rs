@@ -24225,3 +24225,212 @@ fn one_declaration_has_one_identity_through_an_import_cycle() {
         }
     }
 }
+
+/// The `st/status` module the G827 tests match over: a union and a second name
+/// for it.
+const G827_STATUS: &str = "module st/status\n\npub type Status =\n  | Open\n  | Shut\n  | Held\n\npub type Standing = Status\n";
+
+#[test]
+fn a_match_through_another_modules_second_name_is_checked() {
+    // G827, record 309 §3. A union reached through a sibling's second name is
+    // held to its variant set: two links across modules under a namespace
+    // import (`Shown = status.Standing`), and a local second name of a named
+    // import of one (`Named = Standing`), draw the E0200 the one-link
+    // spelling draws, in both modes (`tsc` does not check exhaustiveness).
+    // The coverage relation files a site for each, so `query variants` on
+    // `Status` lists all three.
+    let main = "module main\n\nimport st/status\nimport st/status { Standing }\n\n\
+                type Local = status.Status\n\ntype Shown = status.Standing\n\ntype Named = Standing\n\n\
+                pub fn one_ns(s: Local) -> int {\n  return match s {\n    status.Open => 1,\n    status.Shut => 2,\n  }\n}\n\n\
+                pub fn two_ns(s: Shown) -> int {\n  return match s {\n    status.Open => 1,\n    status.Shut => 2,\n  }\n}\n\n\
+                pub fn two_named(s: Named) -> int {\n  return match s {\n    status.Open => 1,\n    status.Shut => 2,\n  }\n}\n";
+    for no_tsc in [true, false] {
+        let (code, all) = check_project_of("g827-modes", &[("st/status.glyph", G827_STATUS), ("main.glyph", main)], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert_eq!(
+            all.matches("non-exhaustive match on `Status`: missing variants `Held`").count(),
+            3 * 2,
+            "no_tsc={no_tsc}: {all}"
+        );
+        assert_eq!(all.matches("[E0200]").count(), 3, "no_tsc={no_tsc}: {all}");
+    }
+
+    let root = unique_tmp("g827-sites");
+    write_file(&root, "package.json", "{\"name\":\"p\",\"private\":true,\"glyph\":{}}\n");
+    write_file(&root.join("src"), "st/status.glyph", G827_STATUS);
+    write_file(&root.join("src"), "main.glyph", main);
+    let path = root.join("src/st/status.glyph");
+    let (code, stdout, stderr) = glyph_in(&root, &["query", "variants", "--path", path.to_str().unwrap(), "--name", "Status"]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    let answer: serde_json::Value = serde_json::from_str(&stdout).expect("json");
+    let mut sites: Vec<(String, String)> = answer["sites"]
+        .as_array()
+        .expect("sites")
+        .iter()
+        .map(|s| (s["declaration"].as_str().unwrap().to_string(), s["state"].as_str().unwrap().to_string()))
+        .collect();
+    sites.sort();
+    assert_eq!(
+        sites,
+        [
+            ("main::one_ns".to_string(), "declined".to_string()),
+            ("main::two_named".to_string(), "declined".to_string()),
+            ("main::two_ns".to_string(), "declined".to_string()),
+        ],
+        "{stdout}"
+    );
+}
+
+#[test]
+fn the_g827_ledger_programs_are_refused() {
+    // G827 and G828 as the ledger filed them (record 308 §2): `Shown =
+    // status.Standing` with a match missing `Held`, and a match over `MaybeInt
+    // = Option<int>` with only `Some(n)`. Both passed both modes before
+    // 0.1.245.
+    let shown = "module main\n\nimport st/status\n\ntype Shown = status.Standing\n\n\
+                 pub fn a(s: Shown) -> int {\n  return match s {\n    status.Open => 1,\n    status.Shut => 2,\n  }\n}\n";
+    let maybe = "module main\n\ntype MaybeInt = Option<int>\n\n\
+                 pub fn b(m: MaybeInt) -> int {\n  return match m {\n    Some(n) => n,\n  }\n}\n";
+    for no_tsc in [true, false] {
+        let (code, all) = check_project_of("g827-ledger", &[("st/status.glyph", G827_STATUS), ("main.glyph", shown)], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert!(all.contains("[E0200]") && all.contains("missing variants `Held`"), "{all}");
+        let (code, all) = check_project_of("g828-ledger", &[("main.glyph", maybe)], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert!(all.contains("[E0200]") && all.contains("non-exhaustive match on `Option`: missing variants `None`"), "{all}");
+    }
+}
+
+#[test]
+fn a_match_through_a_second_name_of_option_or_result_is_checked() {
+    // G828, record 309 §3. A second name of `Option` or `Result`, one link or
+    // more, is that prelude container: a match that misses `None` or `Err`
+    // is E0200 in both modes, and the relation files the site under
+    // `Option` and `Result`. With every variant named the program is clean,
+    // and an `else` after them is accepted, as it is over the written type.
+    let program = |extra: &str| {
+        format!(
+            "module main\n\ntype MaybeInt = Option<int>\n\ntype Res = Result<int, string>\n\ntype Res2 = Res\n\n\
+             pub fn opt(m: MaybeInt) -> int {{\n  return match m {{\n    Some(n) => n,\n{extra}  }}\n}}\n\n\
+             pub fn res(r: Res2) -> int {{\n  return match r {{\n    Ok(n) => n,\n{}  }}\n}}\n",
+            extra.replace("None", "Err(e)")
+        )
+    };
+    for no_tsc in [true, false] {
+        let (code, all) = check_project_of("g828-missing", &[("main.glyph", &program(""))], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert_eq!(all.matches("[E0200]").count(), 2, "no_tsc={no_tsc}: {all}");
+        assert!(all.contains("non-exhaustive match on `Option`: missing variants `None`"), "{all}");
+        assert!(all.contains("non-exhaustive match on `Result`: missing variants `Err`"), "{all}");
+        for extra in ["    None => 0,\n", "    None => 0,\n    else => 9,\n"] {
+            let (code, all) = check_project_of("g828-covered", &[("main.glyph", &program(extra))], no_tsc);
+            assert_eq!(code, 0, "no_tsc={no_tsc} {extra:?}: {all}");
+        }
+    }
+
+    let root = unique_tmp("g828-sites");
+    write_file(&root, "package.json", "{\"name\":\"p\",\"private\":true,\"glyph\":{}}\n");
+    write_file(&root.join("src"), "main.glyph", &program(""));
+    for (name, decl, missing) in [("Option", "main::opt", "None"), ("Result", "main::res", "Err")] {
+        let path = root.join("src/main.glyph");
+        let (code, stdout, stderr) = glyph_in(&root, &["query", "variants", "--path", path.to_str().unwrap(), "--name", name]);
+        assert_eq!(code, 0, "{stdout}\n{stderr}");
+        let answer: serde_json::Value = serde_json::from_str(&stdout).expect("json");
+        let sites = answer["sites"].as_array().expect("sites");
+        assert_eq!(sites.len(), 1, "{name}: {stdout}");
+        assert_eq!(sites[0]["declaration"], decl, "{stdout}");
+        assert_eq!(sites[0]["missing"], serde_json::json!([missing]), "{stdout}");
+    }
+}
+
+/// Record 309 §3's adversarial modules: a union, one with a payload variant,
+/// a string-literal union and a generic second name of `Option` in `a`, and
+/// a chain of second names through `b`.
+const G827_A: &str = "module a\n\npub type S =\n  | X\n  | Y\n  | Z\n\npub type Ev =\n  | Hit(int)\n  | Miss\n\n\
+                      pub type E2 = Ev\n\npub type Currency = \"USD\" | \"EUR\"\n\npub type Code = Currency\n\n\
+                      pub type Maybe<T> = Option<T>\n";
+const G827_B: &str = "module b\n\nimport a\n\npub type B1 = a.S\n\npub type B2 = B1\n";
+
+#[test]
+fn second_names_reach_their_variant_sets_in_every_adversarial_shape() {
+    // Record 309 §3, adversarial 1 to 5, 8 and 9. A recursive second name
+    // (`F = Option<F>`) terminates and is checked one level. A generic one,
+    // local or a sibling's, substitutes its argument. Three links across two
+    // modules are followed under a namespace import and a named one. A nested
+    // pattern over `Option<M3>` reaches `S` through the payload. A union with
+    // a payload variant, and a string-literal union, keep their own rules.
+    // `Nullable` has no match coverage, before and after.
+    let main = |covered: bool| {
+        let arm = |s: &str| if covered { s.to_string() } else { String::new() };
+        format!(
+            "module main\n\nimport a\nimport b\nimport b {{ B2 }}\n\n\
+             type F = Option<F>\n\ntype Maybe<T> = Option<T>\n\ntype M3 = b.B2\n\ntype N3 = B2\n\n\
+             type E3 = a.E2\n\ntype C2 = a.Code\n\ntype MN = Nullable<int>\n\ntype OS = Option<M3>\n\n\
+             pub fn rec(x: F) -> int {{\n  return match x {{\n    Some(y) => 1,\n{none}  }}\n}}\n\n\
+             pub fn gen(m: Maybe<int>) -> int {{\n  return match m {{\n    Some(n) => n,\n{none}  }}\n}}\n\n\
+             pub fn gen_ns(m: a.Maybe<int>) -> int {{\n  return match m {{\n    Some(n) => n,\n{none}  }}\n}}\n\n\
+             pub fn three_ns(s: M3) -> int {{\n  return match s {{\n    a.X => 1,\n    a.Y => 2,\n{z}  }}\n}}\n\n\
+             pub fn three_named(s: N3) -> int {{\n  return match s {{\n    a.X => 1,\n    a.Y => 2,\n{z}  }}\n}}\n\n\
+             pub fn nested(o: OS) -> int {{\n  return match o {{\n    Some(a.X) => 1,\n    Some(a.Y) => 2,\n{some_z}    None => 0,\n  }}\n}}\n\n\
+             pub fn payload(e: E3) -> int {{\n  return match e {{\n    a.Hit(n) => n,\n{miss}  }}\n}}\n\n\
+             pub fn lit(c: C2) -> int {{\n  return match c {{\n    \"USD\" => 1,\n{eur}  }}\n}}\n\n\
+             pub fn nul(m: MN) -> int {{\n  return match m {{\n    else => 0,\n  }}\n}}\n",
+            none = arm("    None => 0,\n"),
+            z = arm("    a.Z => 3,\n"),
+            some_z = arm("    Some(a.Z) => 3,\n"),
+            miss = arm("    a.Miss => 0,\n"),
+            eur = arm("    \"EUR\" => 2,\n"),
+        )
+    };
+    let files = |m: &str| -> Vec<(&str, String)> {
+        vec![("a.glyph", G827_A.to_string()), ("b.glyph", G827_B.to_string()), ("main.glyph", m.to_string())]
+    };
+    let missing = main(false);
+    let owned = files(&missing);
+    let refs: Vec<(&str, &str)> = owned.iter().map(|(n, t)| (*n, t.as_str())).collect();
+    let (code, all) = check_project_of("g827-adversarial", &refs, true);
+    assert_eq!(code, 1, "{all}");
+    assert_eq!(all.matches("[E0200]").count(), 8, "{all}");
+    assert_eq!(all.matches("non-exhaustive match on `Option`: missing variants `None`").count(), 3 * 2, "{all}");
+    assert_eq!(all.matches("non-exhaustive match on `S`: missing variants `Z`").count(), 3 * 2, "{all}");
+    assert_eq!(all.matches("non-exhaustive match on `Ev`: missing variants `Miss`").count(), 2, "{all}");
+    assert!(all.contains("missing variants \"EUR\""), "{all}");
+
+    // The recursive alias, with every arm named, is accepted by Glyph; tsc
+    // refuses `type F = Option<F>` itself (TS2456), so the full mode leaves
+    // it out.
+    let covered = main(true);
+    let owned = files(&covered);
+    let refs: Vec<(&str, &str)> = owned.iter().map(|(n, t)| (*n, t.as_str())).collect();
+    let (code, all) = check_project_of("g827-adversarial-covered", &refs, true);
+    assert_eq!(code, 0, "{all}");
+    let no_rec = covered
+        .replace("type F = Option<F>\n\n", "")
+        .replace("pub fn rec(x: F) -> int {\n  return match x {\n    Some(y) => 1,\n    None => 0,\n  }\n}\n\n", "");
+    let owned = files(&no_rec);
+    let refs: Vec<(&str, &str)> = owned.iter().map(|(n, t)| (*n, t.as_str())).collect();
+    let (code, all) = check_project_of("g827-adversarial-tsc", &refs, false);
+    assert_eq!(code, 0, "{all}");
+}
+
+#[test]
+fn a_jsx_match_and_an_example_match_through_a_second_name_are_checked() {
+    // Record 309 §3, adversarial 6 and 7. A `<match>` over a sibling's second
+    // name is the union's match, and a `match` over a second name of `Option`
+    // inside an `@example` is E0200 at the annotation (G808).
+    let status = "module st\n\npub type Status = | Idle | Loading | Done\n\npub type Standing = Status\n";
+    let view = "module main\n\nimport st\n\ntype Shown = st.Standing\n\n\
+                component View(props: { s: Shown }) -> Component {\n  return <match value={props.s}>\n    \
+                <case st.Idle><span>idle</span></case>\n    <case st.Loading><span>loading</span></case>\n  </match>\n}\n";
+    let (code, all) = check_project_of("g827-jsx", &[("st.glyph", status), ("main.glyph", view)], true);
+    assert_eq!(code, 1, "{all}");
+    assert!(all.contains("[E0200]") && all.contains("non-exhaustive match on `Status`: missing variants `Done`"), "{all}");
+
+    let example = "module main\n\ntype MaybeInt = Option<int>\n\n\
+                   @example id(match none() { Some(n) => n, }) == 1\npub fn id(n: int) -> int {\n  return n\n}\n\n\
+                   fn none() -> MaybeInt {\n  return None\n}\n";
+    let (code, all) = check_project_of("g828-example", &[("main.glyph", example)], true);
+    assert_eq!(code, 1, "{all}");
+    assert!(all.contains("[E0200]") && all.contains("missing variants `None`"), "{all}");
+    assert!(all.contains("main:5:13"), "reported in the annotation: {all}");
+}

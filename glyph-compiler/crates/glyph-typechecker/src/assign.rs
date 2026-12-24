@@ -10287,8 +10287,27 @@ impl Assigner<'_> {
             fits: Box::new(move |found, expected| !self.assign_incompatible(found, expected)),
             accepts: Box::new(move |found, expected| {
                 found == expected
-                    || (!self.assign_incompatible(found, expected) && self.accepting_rule(found, expected).is_some())
+                    || (!self.assign_incompatible(found, expected)
+                        && (self.accepting_rule(found, expected).is_some()
+                            || self.accepts_as_structure(found, expected)))
             }),
+        }
+    }
+
+    /// Whether a declared record is accepted where a structural record is
+    /// the other candidate, read through its fields (G840). The relation has
+    /// no accepting rule for a name against a structure, so the binder's
+    /// supertype test read `Rec` beside `{ name: string, n: number }` as
+    /// proving nothing and kept the first. With the literal candidates moved
+    /// last, the first is `Rec`, where `tsc` binds the literal's type when
+    /// `Rec` is assignable to it. Only the binder asks this.
+    fn accepts_as_structure(&self, found: &Ty, expected: &Ty) -> bool {
+        if !matches!(expected, Ty::Record { .. }) || matches!(found, Ty::Record { .. }) {
+            return false;
+        }
+        match self.record_fields_of(found) {
+            Some(fields) => self.accepting_rule(&Ty::Record { fields }, expected).is_some(),
+            None => false,
         }
     }
 
@@ -19096,6 +19115,12 @@ impl Candidates {
     /// - The string-literal candidates and any `string` join first
     ///   ([`join_literal_candidates`]), standing where the first of them was
     ///   written; a `string` among them makes the join `string`.
+    /// - The candidates written as object or array literals move after the
+    ///   rest, joined into one where they have one shape
+    ///   ([`literals_last`], G840). Where they have several, `tsc` joins
+    ///   them into a union Glyph cannot spell: only a candidate before them
+    ///   that takes every shape can be C, and with none the parameter is
+    ///   undecided.
     /// - C is then the leftmost candidate a rule of the assignability
     ///   relation accepts every other candidate for, the common supertype
     ///   (G725): `g("c", u, m)` with `u: unknown` binds `unknown`, and `g({
@@ -19105,9 +19130,7 @@ impl Candidates {
     /// The contravariant candidates are the parameters of function-typed
     /// slots. With none, C binds; where the covariant candidates have no
     /// common supertype, the first of them stands and the others are judged
-    /// against it, unless every one is an object or array literal, which
-    /// `tsc` unions into a type Glyph cannot spell, so the parameter is left
-    /// undecided. With contravariant candidates, C binds when it is a common
+    /// against it. With contravariant candidates, C binds when it is a common
     /// supertype and the relation does not refuse it for at least one of them
     /// (an undecided one, `tsc`'s `any`, takes it, G676). Otherwise an
     /// undecided contravariant candidate leaves the parameter undecided, as
@@ -19148,10 +19171,21 @@ impl Candidates {
         let mut co: Vec<(Ty, bool, usize)> = self.co.get(key).cloned().unwrap_or_default();
         co.sort_by_key(|c| c.2);
         let co: Vec<(Ty, bool)> = co.into_iter().map(|(t, lit, _)| (t, lit)).collect();
-        let reduced = join_int_candidates(reduce_literal_candidates(&co, reads));
-        let supertype = reduced
+        let (reduced, shapes) = literals_last(join_int_candidates(reduce_literal_candidates(&co, reads)));
+        // With two literal shapes or more, the joined candidate is a union
+        // Glyph cannot spell, so it is never the choice: only a candidate
+        // written before it can be, and only one that takes every shape.
+        let eligible = if shapes > 1 { reduced.len() - shapes } else { reduced.len() };
+        let supertype = reduced[..eligible]
             .iter()
             .position(|(c, _)| reduced.iter().all(|(o, _)| std::ptr::eq(o, c) || accepts(o, c)));
+        // G840: whether `tsc`'s union is assignable to the candidates written
+        // before it, or they to it, is a question about a type Glyph does
+        // not form, so with no candidate before it that takes it the
+        // parameter is undecided.
+        if shapes > 1 && supertype.is_none() {
+            return Choice::Undecided;
+        }
         let mut contra: Vec<(Ty, usize)> = self.contra.get(key).cloned().unwrap_or_default();
         contra.sort_by_key(|c| c.1);
         let contra: Vec<Ty> = join_int_candidates(contra.into_iter().map(|(t, _)| (t, false)).collect())
@@ -19164,7 +19198,6 @@ impl Candidates {
                 (Some(i), _) => Choice::Bound(reduced[i].0.clone()),
                 (None, None) if self.weak_undecided.contains(key) => Choice::Undecided,
                 (None, None) => Choice::Unbound,
-                (None, Some(_)) if reduced.iter().all(|(_, lit)| *lit) => Choice::Undecided,
                 (None, Some((first, _))) => Choice::Bound(first.clone()),
             };
         }
@@ -19207,6 +19240,31 @@ enum Choice {
     Bound(Ty),
     Undecided,
     Unbound,
+}
+
+/// The covariant candidates with the ones written as object or array
+/// literals moved after the rest, as `tsc`'s
+/// `unionObjectAndArrayLiteralCandidates` does before it looks for a common
+/// supertype (G840, record 319). `tsc` joins those into one union candidate:
+/// where they all have one shape, that union is the shape, so it stands
+/// once, last. Where they differ, each shape is kept, after the rest, and
+/// the count of them is returned with the list, so the choice can treat
+/// them as the one union `tsc` forms. So `g({ name: "x", n: 2, }, xs)` with
+/// `xs: Array<string>` reads `xs` first and binds `Array<string>`, and the
+/// literal is judged against it, as `tsc` refuses it (TS2353).
+fn literals_last(cands: Vec<(Ty, bool)>) -> (Vec<(Ty, bool)>, usize) {
+    let mut out: Vec<(Ty, bool)> = Vec::new();
+    let mut shapes: Vec<(Ty, bool)> = Vec::new();
+    for c in cands {
+        match c.1 {
+            false => out.push(c),
+            true if !shapes.iter().any(|(t, _)| *t == c.0) => shapes.push(c),
+            true => {}
+        }
+    }
+    let n = shapes.len();
+    out.extend(shapes);
+    (out, n)
 }
 
 /// The covariant candidates with the string-literal ones and any `string`
@@ -36192,6 +36250,55 @@ pub fn f() -> number {
             assert!(codes.iter().any(|(l, _)| *l == line_of(&src, needle)), "{needle}: {:?}", r251_diags(&src));
         }
         assert!(codes.contains(&(line_of(&src, "g(fn(x: Loose) { }, m, m)"), "E0204")), "{:?}", r251_diags(&src));
+    }
+
+    const G840_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type MRec = { name: Mode, n: number }\n\
+         fn g<T>(a: T, b: T) -> T {\n  return a\n}\n";
+
+    /// G840 (record 319). The candidates written as object or array literals
+    /// are read after the rest, as `tsc`'s `unionObjectAndArrayLiteralCandidates`
+    /// orders them. `g({ name: "x", n: 2, }, xs)` binds `Array<string>`
+    /// (it bound the literal's type, and `k.length` was E0210), in either
+    /// order; `g(["a"], ys)` binds `Array<number>` and refuses the `"a"`,
+    /// as `tsc` refuses it (TS2322); two literal shapes leave `T` undecided,
+    /// where `tsc` binds a union of them (G746).
+    #[test]
+    fn literal_candidates_are_read_after_the_rest() {
+        let src = format!(
+            "{G840_DECLS}\
+             pub fn a1(xs: Array<string>) -> number {{\n  let k = g({{ name: \"x\", n: 2, }}, xs)\n  return k.length\n}}\n\
+             pub fn a2(xs: Array<string>) -> number {{\n  let k = g(xs, {{ name: \"x\", n: 2, }})\n  return k.length\n}}\n\
+             pub fn a3() -> number {{\n  let k = g({{ a: 1, }}, {{ b: \"x\", }})\n  return 1\n}}\n\
+             pub fn a4(ys: Array<number>) -> number {{\n  let k = g([\"a\"], ys)\n  return 1\n}}\n"
+        );
+        assert_eq!(r251_codes(&src), vec![(line_of(&src, "g([\"a\"], ys)"), "E0211")], "{:?}", r251_diags(&src));
+        assert_eq!(crate::display_ty(&object_ty(&src, "g({ name: \"x\", n: 2, }, xs)")), "Array<string>");
+        assert_eq!(crate::display_ty(&object_ty(&src, "g(xs, { name: \"x\", n: 2, })")), "Array<string>");
+        assert_eq!(object_ty(&src, "g({ a: 1, }, { b: \"x\", })"), Ty::Unknown);
+        assert_eq!(crate::display_ty(&object_ty(&src, "g([\"a\"], ys)")), "Array<number>");
+    }
+
+    /// G840. With the literal read last, a declared record before it is
+    /// compared with it through its fields, so `g({ name: "a", n: 2, }, m)`
+    /// with `m: MRec` binds the widened literal `{ name: string, n: number }`,
+    /// as `tsc` does, and returning it as an `MRec` is E0204 (TS2322). A
+    /// result context keeps the literal, so `return g(..)` under `-> MRec`
+    /// binds `MRec` and is accepted, and a value written by a name beside
+    /// the record is no longer refused.
+    #[test]
+    fn a_declared_record_is_compared_with_a_literal_through_its_fields() {
+        let src = format!(
+            "{G840_DECLS}\
+             pub fn p8(m: MRec) -> MRec {{\n  return g({{ name: \"a\", n: 2, }}, m)\n}}\n\
+             pub fn p9(m9: MRec) -> MRec {{\n  let y = g({{ name: \"a\", n: 2, }}, m9)\n  return y\n}}\n\
+             pub fn q(m: MRec) -> number {{\n  let w = {{ name: \"a\", n: 2, }}\n  let z = g(m, w)\n  return z.n\n}}\n"
+        );
+        assert_eq!(r251_codes(&src), vec![(line_of(&src, "return y"), "E0204")], "{:?}", r251_diags(&src));
+        assert_eq!(crate::display_ty(&object_ty(&src, "g({ name: \"a\", n: 2, }, m9)")), "{ name: string, n: number }");
+        assert_eq!(crate::display_ty(&object_ty(&src, "g({ name: \"a\", n: 2, }, m)")), "MRec");
+        assert_eq!(crate::display_ty(&object_ty(&src, "g(m, w)")), "{ name: string, n: number }");
     }
 
     const R251_MATCH_DECLS: &str = "module x\n\

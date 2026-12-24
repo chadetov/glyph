@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-691 entries, 494 are fixed, 15 are partly fixed, 20 are decided or resolved, and
-162 are open. G144, the D28 boundary cast that never reached the returns a
+694 entries, 494 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13653,8 +13653,8 @@ and is the owner's to confirm.
   (`(): number => {...}()`), so full `check` is TS1005 and TS1109, the same
   family as G798. The stored probe now checks only that half.*
 
-- **G344. A value built with `Some(x)` or `Ok(x)` is not typed as an
-  `Option` or a `Result`, so its members are not checked.** `let r = Ok(x)`
+- **G344. A value built with a variant constructor (`Some`, `Ok`, or a
+  generic union's) is not typed, so its members are not checked.** `let r = Ok(x)`
   then `r.value`, and inline `Ok(x).value` or `Some(x).tag`, pass `glyph
   check --no-tsc` and, inline, `tsc` too; with `let o: Option<Note> =
   Some(x)` the same read is E0210. The constructor's result reaches the
@@ -13723,6 +13723,20 @@ and is the owner's to confirm.
   - seed 236 program 4488: `g({ v: Circle(2), }, Some(O))`.
   Each reproduces with `python3 scripts/fuzz_inference.py --seed N --only
   M`; 631 and 162 are in the stored probe.
+
+  A generic union's constructor is the same hole: with `type Box<T> = |
+  Full(T) | Empty` and `i` a declared record, `return Full(i)` under `->
+  Box<int>` and `let x: Box<int> = Full(i)` pass `check --no-tsc`, and full
+  `check` refuses each only at its `tsc` stage (TS2322 "Type
+  'Box<Instant>' is not assignable to type 'Box<number>'"). The
+  constructor's result carries no type, so the declared slot never compares
+  it. Found reviewing 0.1.247, where G824 left payloads typed by the
+  union's own parameter to this entry.
+
+  *Reproduced against 0.1.247 (the release build): `return Full(i)` and
+  `let x: Box<int> = Full(i)` exit 0 under `check --no-tsc` with only E0107;
+  full `check` exits 1 with two TS2322 "Type 'Box<Instant>' is not
+  assignable to type 'Box<number>'".*
 
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
@@ -21632,8 +21646,9 @@ and is the owner's to confirm.
   argument in an unannotated `let`. A written string, number or boolean is
   reported by its position as before (`return Text(5)` stays E0204), so
   `let p = Text(5)` with no declared type is still not judged at the
-  constructor. A payload that mentions the union's own type parameter is not
-  judged there.
+  constructor (G830). A payload that mentions the union's own type parameter
+  is not judged there; that is G344's hole, a constructor's result that
+  carries no type.
 
 - **G825. [FIXED] E0106 misses an unused `import std/string` when the module writes
   the type `string`.** The type name `string` in a parameter or a field is
@@ -21751,6 +21766,53 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the release build): `query variants --name
   MaybeInt` answers that `MaybeInt` is not a union, while `--name Option`
   lists the match over a `MaybeInt`.*
+- **G830. A written literal payload in a position with no declared type is
+  not judged.** `let p = Text(5)` and `let q = Text(true)`, with
+  `Text(string)`, pass `check --no-tsc`; full `check` refuses each only at
+  its `tsc` stage (TS2345). G824 compares every payload argument that is
+  not written in place, and leaves a written string, number or boolean to
+  the position it stands in, so with no declared position nothing compares
+  it. The fix compares every payload argument at the constructor, literals
+  included, and reports it once as E0211 at the argument; under a `return`
+  or an annotated `let`, today's E0204 gives way to that E0211, a message
+  change. Found reviewing 0.1.247.
+
+  *Reproduced against 0.1.247 (the release build): `let p = Text(5)` and
+  `let q = Text(true)` draw only E0107 under `check --no-tsc` (exit 0); full
+  `check` exits 1 with TS2345 "Argument of type 'number' is not assignable
+  to parameter of type 'string'" and TS2345 "Argument of type 'boolean' is
+  not assignable to parameter of type 'string'".*
+
+- **G831. `glyph query assignable` answers "no rule" for a `where`
+  refinement against its primitive.** With `type Email = string where
+  value.length > 3`, `glyph_assignable` from `Email` to `string` is
+  UNDETERMINED, "the checker has no rule comparing a `Email` value against a
+  `string` declaration", while the checker reads the refinement as its base
+  (`e < s` is accepted, and so is `e == s`). The answer is absent, not
+  wrong, but the compiler holds an exact rule the query does not expose.
+  The exact-or-absent case `order-operands` states the verdict for its one
+  refined operand in `ORDER_REFINED`; when this is fixed that entry is
+  deleted and the case must hold without it. Found reviewing 0.1.247.
+
+  *Reproduced against 0.1.247 (the release build): `glyph_assignable` with
+  `from: "Email"`, `to: "string"` answers UNDETERMINED with "no rule
+  comparing a `Email` value against a `string` declaration", and `return e
+  < s` checks clean in both modes.*
+
+- **G832. E0211 between two inline records gives no reason when a field's
+  type differs.** With `r = { a: s, }` (`s: string`), `take(r)` against
+  `fn take(x: { a: int, })` and `Rec(r)` against `Rec({ a: int, })` print
+  "argument type mismatch: expected `record`, found `record`" and nothing
+  else. G245 writes both sides out only when the reason is a missing field.
+  The fix writes both sides by their fields and names the field that
+  differs ("field `a`: expected `int`, found `string`"). Old: 0.1.246 prints
+  the same for `take(r)`; G824 makes more lines reach it. Found reviewing
+  0.1.247.
+
+  *Reproduced against 0.1.247 (the release build): `take(r)` and `Rec(r)`
+  are each E0211 "argument type mismatch: expected `record`, found
+  `record`" under `check --no-tsc` and full `check`, with no field named.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

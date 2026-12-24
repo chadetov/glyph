@@ -6555,6 +6555,12 @@ This release is Breaking through D102 alone, established by running the publishe
 
 **Rolling lane, medium · G824, a record argument to a variant payload is not compared** (filed at 0.1.243). `Text(i)` with `Text(string)` and `i` a declared record passes `check --no-tsc` in a return and in an array literal, while `Text(5)` is E0204; full `check` refuses it only at its `tsc` stage (TS2345). Related to G344, distinct: this is the payload argument. Taken by 0.1.247 above.
 
+**Rolling lane, medium · G830, a written literal payload in a position with no declared type is not judged** (filed at 0.1.247). `let q = Text(true)` passes `check --no-tsc`; full `check` gives TS2345. Compare every payload argument at the constructor, literals included, as one E0211 at the argument; under a `return` or an annotated `let` that replaces today's E0204, a message change the release page lists.
+
+**Rolling lane, low · G831, `glyph query assignable` answers "no rule" for a `where` refinement against its primitive** (filed at 0.1.247). `Email` against `string` is UNDETERMINED while the checker reads the refinement as its base. When fixed, delete the `ORDER_REFINED` entry in `check_exact_or_absent.py`; `order-operands` must hold without it.
+
+**Rolling lane, low · G832, E0211 between two inline records gives no reason when a field's type differs** (filed at 0.1.247). "expected `record`, found `record`"; write both sides by their fields and name the differing field.
+
 **Rolling lane, low · G825, E0106 misses an unused `import std/string` when the module writes the type `string`** (filed at 0.1.243). The type name is counted as a use of the namespace import, so the unused import is not reported; likely the same for `import std/array` against `Array<T>`. G225's family. Taken by 0.1.244 above.
 
 

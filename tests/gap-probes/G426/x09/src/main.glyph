@@ -1,0 +1,18 @@
+module main
+
+import std/io
+import std/array
+
+type S = { opt?: Array<number>, }
+
+fn main(argv: Array<string>) -> number {
+  let s: S = { opt: [1, 2], }
+  let last = array.get(s.opt, array.len(s.opt) - 1)
+  mut s.opt.pop()
+  let shown = match last {
+    Some(v) => "${v}",
+    None => "none",
+  }
+  io.println(shown)
+  return 0
+}

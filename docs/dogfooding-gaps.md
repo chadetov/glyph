@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-703 entries, 499 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-168 are open. G144, the D28 boundary cast that never reached the returns a
+702 entries, 500 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22172,8 +22172,8 @@ and is the owner's to confirm.
   under `check --no-tsc` and 1 under full `check` with TS2339, and `tsc`
   6.0.3 refuses the same function written with `?:` with TS2339.*
 
-- **G838. A record value where a declared tagged union is expected is not
-  refused.** With `type Shape = | Circle(number) | Empty`, `let r = { name:
+- **G838. [FIXED] A record value where a declared tagged union is expected
+  is not refused.** With `type Shape = | Circle(number) | Empty`, `let r = { name:
   "x", n: 2, }` then `let j: Shape = r` passes `check --no-tsc`; full `check`
   refuses it only at its `tsc` stage (TS2322 "Type '{ name: string; n:
   number; }' is not assignable to type 'Shape'"). The same holds for a
@@ -22187,6 +22187,15 @@ and is the owner's to confirm.
   equal to `tsc`'s type, passes `check --no-tsc`, and `tsc` refuses it with
   TS2322; it reproduces with `python3 scripts/fuzz_inference.py --seed 236
   --only N`.*
+
+  Fixed in 0.1.252 with G843, as record 321 asked: it is the same gap in the
+  relation, a structural record against a declaration whose every value it
+  cannot be. A record with no `tag` where a declared tagged union is
+  declared is refused, since every variant emits as an object with a
+  required `tag` (D8). Both lines above are E0204 under `check --no-tsc`,
+  and program 4681 refuses at the call where `tsc` gives TS2322; its row is
+  removed. A record with a `tag` is left undecided, since `tsc` accepts `{
+  tag: "Empty" }` as a `Shape`.
 - **G842. [FIXED] The structural-equality cost test gated CI on a 10%
   wall-clock ratio that the runner does not reproduce.** `glyph-cli`'s
   `a_large_acyclic_pair_costs_what_it_did` asserted the runtime's structural
@@ -22271,7 +22280,8 @@ and is the owner's to confirm.
   'LooseArr' is not assignable to type 'string'" and TS2345 "Argument of
   type 'string' is not assignable to parameter of type 'LooseArr'".*
 
-- **G843. An object literal where an `Array` is expected is not refused.**
+- **G843. [FIXED] An object literal where an `Array` is expected is not
+  refused.**
   `let z: Array<string> = { name: "x", n: 2, }` passes `check --no-tsc`;
   full `check` refuses it only at its `tsc` stage (TS2353 "Object literal
   may only specify known properties, and 'name' does not exist in type
@@ -22293,6 +22303,29 @@ and is the owner's to confirm.
 
   Scheduled for 0.1.252, ahead of G724 (record 321): G724 checks `U: T`
   against `T`'s final binding, and 3015 is that check passing on this gap.
+
+  Fixed in 0.1.252, as record 321 ruled, in the assignability relation, so
+  E0204, E0211, the binder and bound checks all read it. A structural
+  record, written or held by a name, is refused where an `Array` is
+  declared when it lacks one of the members an array has beyond
+  `Object.prototype`'s, read from the table generated out of TypeScript's
+  library (`length`, `push`, `map` and the rest), and where a declared
+  tagged union is declared when it has no `tag` (G838). A primitive was
+  refused already. So the `let` above is E0204 (TS2353), `let z:
+  Array<string> = { length: 2, }` is E0204 (TS2740), and with `fn g<T>(p0:
+  T, p1: T) -> T` both `g({ name: "x", n: 2, }, xs)` and `g(xs, { name:
+  "x", n: 2, })` are E0211 at the literal, against `Array<string>`, where
+  `tsc` gives TS2353. A record with every member an array has is left
+  undecided.
+
+  Program 3015 is E0211 at the literal against `Array<string>`, the binding
+  `tsc` makes for `U` (TS2353); its result is undecided, by G648's rule for
+  an inferred binding the bound refuses. Its row is removed, with G838's
+  4681. Seed 236 programs 2068 and 3293, G728 rows, bind what `tsc` binds
+  (`Shape`, `Array<string>`) and now refuse the literal against it, as `tsc`
+  does, so their rows are removed too. Program 379's row is removed under
+  G724 below. Breaking, class (a) only, established by running 0.1.251 and
+  the build on each program.
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -23120,6 +23153,15 @@ and is the owner's to confirm.
   E0211 and E0208 with hover `Array<string>` where `tsc` binds `unknown` and
   accepts). Programs 96 and 994 are accepted, as `tsc` accepts them, so
   their rows are removed.
+
+  On 0.1.252 (G843) program 379 is refused by both, so its row is removed,
+  but its binding still differs by this gap. Glyph binds `T` to
+  `Array<string>` from the array alone (hover `Array<Array<string>>`) and
+  refuses the field's literal against it (E0211), where `tsc` binds the
+  union with the literal and refuses only at the `match` (TS2678). G724's
+  release must check 379 again: with the field's candidate read, `tsc`'s
+  binding is a union Glyph cannot spell (G746), so the call should be
+  undecided and the E0211 gone.
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 

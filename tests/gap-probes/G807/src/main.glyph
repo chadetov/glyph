@@ -1,8 +1,0 @@
-fn g() -> int {
-  return 1
-}
-
-fn main() {
-  g
-  print("ok")
-}

@@ -652,6 +652,7 @@ fn resolve_subject(err: &ResolveError) -> Option<String> {
         | R::UnusedImport { .. }
         | R::UnusedBinding { .. }
         | R::UnreachableCode { .. }
+        | R::DiscardedRead { .. }
         | R::ReservedWordName { .. }
         | R::ShadowedGlobalName { .. }
         | R::CompilerReservedName { .. }
@@ -835,6 +836,7 @@ pub fn stage_label_for(err: &ResolveError) -> &'static str {
         ResolveError::UnusedImport { .. } => "lint",
         ResolveError::UnusedBinding { .. } => "lint",
         ResolveError::UnreachableCode { .. } => "lint",
+        ResolveError::DiscardedRead { .. } => "lint",
         ResolveError::ReservedWordName { .. } => "collect",
         ResolveError::ShadowedGlobalName { .. } => "collect",
         ResolveError::CompilerReservedName { .. } => "collect",

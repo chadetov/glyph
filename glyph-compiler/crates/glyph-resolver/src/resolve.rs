@@ -93,6 +93,12 @@ pub struct ResolvedModule {
     /// Every constructor pattern's path, in source order (G809). Read by the
     /// references index, which reports each segment at its own token.
     pub pattern_paths: Vec<PatternPath>,
+    /// Every bare type name that resolved to a namespace, alias or default
+    /// import whose name spells a prelude type: `string` under `import
+    /// std/string`. The checker reads such an annotation as the prelude type
+    /// (G225), so it is not a use of the import, and the unused-import lint
+    /// skips these spans (G825).
+    pub prelude_type_spellings: Vec<Span>,
 }
 
 impl ResolvedModule {
@@ -158,6 +164,7 @@ pub fn resolve_module(
         errors: Vec::new(),
         qualified_type_refs: Vec::new(),
         pattern_paths: Vec::new(),
+        prelude_type_spellings: Vec::new(),
     };
 
     for item in &module.items {
@@ -169,6 +176,7 @@ pub fn resolve_module(
         errors,
         qualified_type_refs,
         pattern_paths,
+        prelude_type_spellings,
         ..
     } = walker;
     (
@@ -177,6 +185,7 @@ pub fn resolve_module(
             resolutions,
             qualified_type_refs,
             pattern_paths,
+            prelude_type_spellings,
         },
         errors,
     )
@@ -235,6 +244,7 @@ struct Resolver<'a> {
     errors: Vec<ResolveError>,
     qualified_type_refs: Vec<QualifiedTypeRef>,
     pattern_paths: Vec<PatternPath>,
+    prelude_type_spellings: Vec<Span>,
 }
 
 impl Resolver<'_> {
@@ -911,6 +921,7 @@ impl Resolver<'_> {
                     // the typechecker.
                     self.resolve_name_ref(first, *span);
                 }
+                self.note_prelude_type_spelling(segments, *span);
                 self.note_qualified_type_ref(segments, *span);
             }
             TypeExpr::Generic { base, args, .. } => {
@@ -953,6 +964,32 @@ impl Resolver<'_> {
                     self.resolve_name_ref(first, *span);
                 }
             }
+        }
+    }
+
+    /// Record a bare type name that resolved to a namespace, alias or default
+    /// import and spells a prelude type (`string` under `import std/string`).
+    /// The lowerer reads it as that prelude type (G225), so the unused-import
+    /// lint must not count it as a use of the import (G825). The test is the
+    /// lowerer's own: the binding's kind, and the prelude knowing the name.
+    fn note_prelude_type_spelling(&mut self, segments: &[Ident], span: Span) {
+        let [name] = segments else {
+            return;
+        };
+        let Some(ResolvedRef::Module(id)) = self.resolutions.get(span) else {
+            return;
+        };
+        let Some(sym) = self.symbols.table.get(id) else {
+            return;
+        };
+        if matches!(
+            sym.kind,
+            SymbolKind::ImportNamespace { .. }
+                | SymbolKind::ImportAlias { .. }
+                | SymbolKind::ImportDefault { .. }
+        ) && self.prelude.lookup(name).is_some()
+        {
+            self.prelude_type_spellings.push(span);
         }
     }
 

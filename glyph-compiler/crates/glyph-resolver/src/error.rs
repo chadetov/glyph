@@ -155,6 +155,18 @@ pub enum ResolveError {
     #[error("unreachable code")]
     UnreachableCode { span: Span },
 
+    /// Warning: a statement that is a bare name or a member read, is not its
+    /// block's last, and is not a call (G807). It computes nothing and does
+    /// nothing, and is most often a call missing its `()`. `text` is the read
+    /// as written (`save`, `obj.field`); `function` says the name is a
+    /// function this module declares.
+    #[error("{}", discarded_read_message(text, *function))]
+    DiscardedRead {
+        text: String,
+        function: bool,
+        span: Span,
+    },
+
     /// A declaration, parameter, or binding named with a TypeScript reserved
     /// word that Glyph's lexer does not itself reserve (e.g. `class`, `new`,
     /// `switch`, `eval`). Such a name would emit a TS binding identifier that
@@ -236,6 +248,17 @@ pub enum Severity {
     Warning,
 }
 
+/// E0271's message. A function this module declares is named as one, since
+/// that is the case the lint exists for (G807); any other read says only that
+/// nothing uses it.
+fn discarded_read_message(text: &str, function: bool) -> String {
+    if function {
+        format!("`{text}` names a function and does nothing; call it with `{text}()`")
+    } else {
+        format!("`{text}` is read and nothing uses it")
+    }
+}
+
 impl ResolveError {
     /// Span at which this error should be primarily highlighted.
     pub fn span(&self) -> Span {
@@ -251,6 +274,7 @@ impl ResolveError {
             ResolveError::UnusedImport { span, .. } => *span,
             ResolveError::UnusedBinding { span, .. } => *span,
             ResolveError::UnreachableCode { span } => *span,
+            ResolveError::DiscardedRead { span, .. } => *span,
             ResolveError::ReservedWordName { span, .. } => *span,
             ResolveError::ShadowedGlobalName { span, .. } => *span,
             ResolveError::CompilerReservedName { span, .. } => *span,
@@ -267,6 +291,7 @@ impl ResolveError {
             ResolveError::UnusedImport { .. }
             | ResolveError::UnusedBinding { .. }
             | ResolveError::UnreachableCode { .. }
+            | ResolveError::DiscardedRead { .. }
             | ResolveError::NoExportSurface { .. } => Severity::Warning,
             _ => Severity::Error,
         }
@@ -286,6 +311,7 @@ impl ResolveError {
             ResolveError::UnusedImport { .. } => "E0106",
             ResolveError::UnusedBinding { .. } => "E0107",
             ResolveError::UnreachableCode { .. } => "E0108",
+            ResolveError::DiscardedRead { .. } => "E0271",
             ResolveError::ReservedWordName { .. } => "E0109",
             ResolveError::ShadowedGlobalName { .. } => "E0110",
             ResolveError::CompilerReservedName { .. } => "E0110",
@@ -332,6 +358,15 @@ impl ResolveError {
     pub fn help(&self) -> Option<std::borrow::Cow<'static, str>> {
         if let ResolveError::BannedImport { use_instead, use_has_exports, .. } = self {
             return Some(crate::import_policy::banned_import_help(use_instead, *use_has_exports));
+        }
+        if let ResolveError::DiscardedRead { text, function, .. } = self {
+            return Some(std::borrow::Cow::Owned(if *function {
+                format!("Write `{text}()` to call it, or remove the line.")
+            } else {
+                format!(
+                    "Call it (`{text}()`) if it is a function, use the value (`let v = {text}`), or remove the line."
+                )
+            }));
         }
         self.static_help().map(std::borrow::Cow::Borrowed)
     }
@@ -464,6 +499,8 @@ impl ResolveError {
             }
             // Its help names the replacement, so it is built in `help`.
             ResolveError::BannedImport { .. } => return None,
+            // Its help names the read, so it is built in `help`.
+            ResolveError::DiscardedRead { .. } => return None,
         })
     }
 }

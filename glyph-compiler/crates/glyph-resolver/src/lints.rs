@@ -46,8 +46,16 @@ use crate::symbol::{SymbolId, SymbolKind};
 pub fn module_lints(module: &Module, resolved: &ResolvedModule) -> Vec<ResolveError> {
     let mut used_modules: HashSet<u32> = HashSet::new();
     let mut used_locals: HashSet<u32> = HashSet::new();
-    for (_, r) in resolved.resolutions.iter() {
+    // A bare type name such as `string` under `import std/string` resolves to
+    // the import but is the prelude type (G225), so it is not a use (G825).
+    let prelude_spellings: HashSet<(u32, u32)> = resolved
+        .prelude_type_spellings
+        .iter()
+        .map(|s| (s.start, s.end))
+        .collect();
+    for (span, r) in resolved.resolutions.iter() {
         match r {
+            ResolvedRef::Module(_) if prelude_spellings.contains(&(span.start, span.end)) => {}
             ResolvedRef::Module(id) => {
                 used_modules.insert(id.0);
             }
@@ -87,6 +95,7 @@ pub fn module_lints(module: &Module, resolved: &ResolvedModule) -> Vec<ResolveEr
     // Unused bindings and unreachable code: walk the executable blocks.
     let mut walk = LintWalk {
         used_locals: &used_locals,
+        resolved,
         out,
     };
     for item in &module.items {
@@ -340,6 +349,7 @@ fn collect_block_idents(b: &Block, out: &mut HashSet<Box<str>>) {
 
 struct LintWalk<'a> {
     used_locals: &'a HashSet<u32>,
+    resolved: &'a ResolvedModule,
     out: Vec<ResolveError>,
 }
 
@@ -354,9 +364,42 @@ impl LintWalk<'_> {
                 });
             }
         }
+        // Discarded read (E0271): a statement before the block's last that is
+        // a bare name or a member read rooted at a name. The last statement
+        // is the block's value (a match-arm or lambda tail, an implicit
+        // return) and is not checked. A call, an `await` and a JSX element
+        // are not reads, so they never match (G807).
+        let before_last = b.stmts.len().saturating_sub(1);
+        for s in &b.stmts[..before_last] {
+            if let Stmt::Expr(e) = s {
+                if let Some(text) = read_path_text(e) {
+                    let function = matches!(e, Expr::Ident { .. }) && self.names_a_function(e);
+                    self.out.push(ResolveError::DiscardedRead {
+                        text,
+                        function,
+                        span: e.span(),
+                    });
+                }
+            }
+        }
         for s in &b.stmts {
             self.stmt(s);
         }
+    }
+
+    /// Whether a bare name resolves to a function this module declares.
+    fn names_a_function(&self, e: &Expr) -> bool {
+        let Expr::Ident { span, .. } = e else {
+            return false;
+        };
+        let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else {
+            return false;
+        };
+        self.resolved
+            .symbols
+            .table
+            .get(id)
+            .is_some_and(|sym| matches!(sym.kind, SymbolKind::Function { .. }))
     }
 
     fn stmt(&mut self, s: &Stmt) {
@@ -515,6 +558,21 @@ pub fn no_export_surface_lint(module: &Module, imported_elsewhere: bool) -> Opti
         .map(|mp| mp.span)
         .unwrap_or(module.span);
     Some(ResolveError::NoExportSurface { span })
+}
+
+/// The source spelling of a bare name or of a member read rooted at one
+/// (`save`, `obj.field`, `a?.b.c`), or `None` for anything else. Only such a
+/// read has no effect of its own: `f().x` runs `f`, so it is not one.
+fn read_path_text(e: &Expr) -> Option<String> {
+    match e {
+        Expr::Ident { name, .. } => Some(name.to_string()),
+        Expr::Member { object, field, optional, .. } => {
+            let head = read_path_text(object)?;
+            let dot = if *optional { "?." } else { "." };
+            Some(format!("{head}{dot}{field}"))
+        }
+        _ => None,
+    }
 }
 
 /// A statement that unconditionally leaves the enclosing block, so anything
@@ -712,5 +770,115 @@ mod tests {
             "module m\nimport other { Box }\n\n@example size(\"Box\") == 1\npub fn size(f: unknown) -> int { return 1 }\n",
         );
         assert!(has(&errs, "E0106"), "{errs:?}");
+    }
+
+    fn unused_imports(errs: &[ResolveError]) -> Vec<String> {
+        let mut names: Vec<String> = errs
+            .iter()
+            .filter_map(|e| match e {
+                ResolveError::UnusedImport { name, .. } => Some(name.clone()),
+                _ => None,
+            })
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// G825: the type name `string` under `import std/string` is the prelude
+    /// type (G225), not a use of the import. The ledger's probe: neither
+    /// import is used, and both are reported.
+    #[test]
+    fn a_prelude_type_name_is_not_a_use_of_the_namespace_import() {
+        let errs = lints_of(
+            "module m\nimport std/array\nimport std/string\nfn f(s: string) -> int {\n  return 1\n}\n",
+        );
+        assert_eq!(unused_imports(&errs), ["array", "string"], "{errs:?}");
+        // In a return type, a field, a generic argument and a `let`, alike.
+        let errs = lints_of(
+            "module m\nimport std/string\ntype R = { s: string, xs: Array<string>, }\n\
+             fn f(r: R) -> string {\n  let t: string = r.s\n  return t\n}\n",
+        );
+        assert_eq!(unused_imports(&errs), ["string"], "{errs:?}");
+        // An alias that spells a prelude type reads the same way.
+        let errs = lints_of("module m\nimport std/number as number\nfn f(n: number) -> number {\n  return n\n}\n");
+        assert_eq!(unused_imports(&errs), ["number"], "{errs:?}");
+        // `Array<T>` was never a use of `import std/array`, which binds `array`.
+        let errs = lints_of("module m\nimport std/array\nfn f(xs: Array<int>) -> int {\n  return 1\n}\n");
+        assert_eq!(unused_imports(&errs), ["array"], "{errs:?}");
+    }
+
+    /// The controls for G825: a namespace read is a use, and so is a name the
+    /// named form imports, whatever the module also writes as a type.
+    #[test]
+    fn a_namespace_read_beside_the_type_name_is_still_a_use() {
+        let errs = lints_of(
+            "module m\nimport std/string\nfn f(s: string) -> string {\n  return string.trim(s)\n}\n",
+        );
+        assert!(unused_imports(&errs).is_empty(), "{errs:?}");
+        let errs = lints_of(
+            "module m\nimport std/string { trim }\nfn f(s: string) -> string {\n  return trim(s)\n}\n",
+        );
+        assert!(unused_imports(&errs).is_empty(), "{errs:?}");
+        let errs = lints_of("module m\nimport std/string { trim }\nfn f(s: string) -> string {\n  return s\n}\n");
+        assert_eq!(unused_imports(&errs), ["trim"], "{errs:?}");
+        // A name that spells no prelude type stays a use in type position,
+        // as it was (`io` lowers to nothing there).
+        let errs = lints_of("module m\nimport std/io\nfn f(x: io) -> int {\n  return 1\n}\n");
+        assert!(unused_imports(&errs).is_empty(), "{errs:?}");
+    }
+
+    fn discarded(errs: &[ResolveError]) -> Vec<String> {
+        errs.iter().filter(|e| e.code() == "E0271").map(|e| e.to_string()).collect()
+    }
+
+    /// G807: a bare function name as a statement, not its block's last, is
+    /// E0271, a warning, named as the call it is missing.
+    #[test]
+    fn a_bare_function_name_statement_is_e0271() {
+        let errs = lints_of(
+            "module m\nfn save() -> void {\n  print(\"saved\")\n}\npub fn main() -> void {\n  save\n  print(\"done\")\n}\n",
+        );
+        assert_eq!(
+            discarded(&errs),
+            ["`save` names a function and does nothing; call it with `save()`"],
+            "{errs:?}"
+        );
+        let e = errs.iter().find(|e| e.code() == "E0271").unwrap();
+        assert_eq!(e.severity(), crate::error::Severity::Warning);
+        assert_eq!(e.help().as_deref(), Some("Write `save()` to call it, or remove the line."));
+    }
+
+    /// A member read rooted at a name, and a namespace member, are E0271 too,
+    /// worded without claiming a function.
+    #[test]
+    fn a_bare_member_read_statement_is_e0271() {
+        let errs = lints_of(
+            "module m\nimport std/string\ntype O = { field: int, }\npub fn f(o: O) -> int {\n  o.field\n  string.trim\n  return 1\n}\n",
+        );
+        assert_eq!(
+            discarded(&errs),
+            ["`o.field` is read and nothing uses it", "`string.trim` is read and nothing uses it"],
+            "{errs:?}"
+        );
+    }
+
+    /// E0271 does not fire on a block's last expression (a lambda tail or a
+    /// match arm block's value), a call, an `await`, a JSX element, or a read
+    /// through a call (`g().x` runs `g`).
+    #[test]
+    fn e0271_stays_silent_on_values_and_effects() {
+        let errs = lints_of(
+            "module m\ntype O = { field: int, }\nfn g() -> O {\n  return { field: 1, }\n}\n\
+             async fn load() -> int {\n  return 1\n}\n\
+             pub async fn f(o: O, c: bool) -> int {\n  g()\n  await load()\n  g().field\n  \
+             let h = fn() -> int {\n    o.field\n  }\n  \
+             let k = match c {\n    true => {\n      o.field\n    },\n    false => 2,\n  }\n  \
+             print(\"${h()}\")\n  o.field\n}\n",
+        );
+        assert!(discarded(&errs).is_empty(), "{errs:?}");
+        let errs = lints_of(
+            "module m\npub component C() {\n  <div class=\"a\"></div>\n  return <span>{1}</span>\n}\n",
+        );
+        assert!(discarded(&errs).is_empty(), "{errs:?}");
     }
 }

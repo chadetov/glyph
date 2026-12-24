@@ -69,6 +69,7 @@ below.
 | `E0114` | A circular bound: type parameters bounding each other back to the start (`<T: U, U: T>`, `<T: T>`) |
 | `E0115` | A banned import: the project's `package.json` bans this path in `glyph.banned_imports` (D74), and this module is neither the replacement `use` names nor one `allow_in` lists. A key bans its own path and every path under it (`axios` bans `axios/lib/core`, not `axios-retry`). The same specifier quoted inside an `extern_ts` body is this error too. When the package is also not installed, this is reported instead of E0104 |
 | `E0116` | A malformed `glyph` key in `package.json`, reported at the key or value with its JSON path: an unknown key or ban field (the key is a closed schema, so a typo cannot switch a setting off), a non-string `src`, a ban key that is not an import path, a `use` that names no module (or is itself banned), or an `allow_in` entry that names no module or directory under the source root |
+| `E0271` | A statement that is a bare name or a member read rooted at a name, is not the last statement of its block, and is not a call (warning, G807). It computes nothing and does nothing; most often it is a call missing its `()`. A block's last statement is its value, and a call, an `await`, a JSX element and a read through a call (`g().x`) are not reported |
 
 `E0106`–`E0108` are the lint tier: warnings, not errors. They surface in the
 build output but never fail the build or block emission. They run when parse,
@@ -83,7 +84,9 @@ imported directly by a React/Vite app) can have its whole export surface
 silently private, and the first tool to notice used to be the host's own
 `tsc`, failing TS2459 on every import of the generated file. Mark what the
 module exports with `pub`, give it a `fn main`, or import it from another
-module in the project.
+module in the project. `E0271` (a bare name or member read as a statement,
+G807) is the same tier and runs with the per-module lints, though its number
+sits in the checker's range beside E0269.
 
 `E0109` is an error: Glyph permits these words as identifiers (they are not
 Glyph keywords), but they cannot name a binding in the emitted TypeScript, so
@@ -215,7 +218,7 @@ it. The prefix is a whole first segment, so a module called `standard`, or
 | `E0266` | A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement |
 | `E0267` | The argument of `option.from_optional` is not a read that may be absent (G393, D102): a value that is always present, or a field declared `f?:` whose type is an `Option` or a `Result`. The call takes a plain-dot read of an optional field, or a `?.` chain, and nothing else, because no Glyph type spells a value JavaScript may hold as `undefined`. `tsc` accepts these calls |
 | `E0268` | A `??` whose left side is never null or undefined, so its default never applies (D103, G432): a primitive, a record, an array, a required field, an index read (D77) or a map read whose key is in its literal set (G372). `Option` and `Result` stay E0236. `unknown`, a type parameter, an untyped value, `Component` and `ReactNode` are not judged. `tsc` accepts the dead default |
-| `E0270` | An `==` or `!=` whose operand types are both decided and neither is assignable to the other, so the result never changes (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number` |
+| `E0270` | An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826) |
 
 ### Emitter — `E03xx`
 

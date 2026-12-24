@@ -3305,9 +3305,26 @@ fn tool_variants(args: &Value, server: &mut Server) -> Result<String, String> {
             listed.join(", ")
         ));
     }
-    let end = match matched.pop() {
+    let mut end = match matched.pop() {
         Some(end) => end.clone(),
         None => derive_type_end(decls, &want, &this_module, &resolved, &prelude)?,
+    };
+    // G818. A second name for a union (D46) is answered as the union it
+    // names: the relation files every site over the second name under that
+    // declaration, so the answer is the same site set as asking for the
+    // union, and it names both.
+    let mut asked_as: Option<String> = None;
+    if let CoverageTypeRef::Decl(key) = &end {
+        if let Some(module) = decls.module_path(key.module()) {
+            if let Some(target) = second_name_target(db, decls, &project.files, module, key.name()) {
+                asked_as = Some(render_type_end(decls, &end));
+                end = CoverageTypeRef::Decl(target);
+            }
+        }
+    }
+    let name = match (&asked_as, &end) {
+        (Some(_), CoverageTypeRef::Decl(key)) => key.name().to_string(),
+        _ => name,
     };
 
     // What the union itself declares. A caller asking about a change needs it
@@ -3461,6 +3478,16 @@ fn tool_variants(args: &Value, server: &mut Server) -> Result<String, String> {
         "sites": sites,
         "unindexed": unindexed,
     });
+    if let Some(asked) = &asked_as {
+        answer["second_name"] = json!({
+            "name": asked,
+            "names": render_type_end(decls, &end),
+            "why": format!(
+                "`{asked}` is a second name for `{}` (D46), so its match sites are the union's",
+                render_type_end(decls, &end)
+            ),
+        });
+    }
     if let Some(proposed) = &proposed {
         answer["proposed_variant"] = json!(proposed);
     }
@@ -3604,6 +3631,51 @@ enum UnionShape {
     NotAUnion(&'static str),
     /// A type end whose variants this answer cannot read, and why.
     Unread(String),
+}
+
+/// The declaration a second name (D46) names, followed to the end of its
+/// chain across modules: `type Standing = Status`, or `type Standing =
+/// status.Status`, answers `Status`'s module and name. One hop is the
+/// checker's own `alias_target`, so this reads the chain the checker reads,
+/// and the match-coverage relation files a site over `Standing` under the
+/// declaration this reaches (G818). `None` when the declaration is not a
+/// second name, or the chain leaves the project, cycles, or ends at a
+/// declaration this project does not key.
+fn second_name_target(
+    db: &CompilerDb,
+    decls: &DeclIndex,
+    files: &BTreeMap<PathBuf, ProjectFile>,
+    module: &str,
+    name: &str,
+) -> Option<DeclKey> {
+    let (mut module, mut name) = (module.to_string(), name.to_string());
+    let mut moved = false;
+    let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
+    loop {
+        if !seen.insert((module.clone(), name.clone())) {
+            return None;
+        }
+        let file = files.values().find(|f| f.module_path == module)?;
+        let parsed = glyph_db::parse_module(db, file.file);
+        let parsed = parsed.module()?;
+        let td = parsed.items.iter().find_map(|d| match d {
+            glyph_ast::Decl::Type(t) if t.name.as_ref() == name => Some(t),
+            _ => None,
+        })?;
+        let resolved = glyph_db::resolve(db, file.file);
+        let rm = resolved.resolved()?;
+        let next = glyph_typechecker::alias_target(&Lowerer::new(rm, db.prelude()), td);
+        match next {
+            Some(Ty::Named { path, .. }) => name = path.last()?.to_string(),
+            Some(Ty::Imported { module: m, name: n }) => {
+                module = m.as_str().to_string();
+                name = n.to_string();
+            }
+            Some(_) => return None,
+            None => return if moved { decls.key_of(&module, &name) } else { None },
+        }
+        moved = true;
+    }
 }
 
 /// The variants of the type one call is about, read from the declaration.
@@ -5421,6 +5493,25 @@ impl Plan {
     }
 }
 
+/// The module and name of the declaration a change to `module::name` is
+/// made in: the union a second name (D46) names, or the address itself
+/// (G818).
+fn union_address(project: &Project, module: &str, name: &str) -> (String, String) {
+    let db = &project.db;
+    let cov = project_match_coverage(db, db.project_files_input());
+    let decls = cov.decls();
+    let Some(target) = decls
+        .key_of(module, name)
+        .and_then(|_| second_name_target(db, decls, &project.files, module, name))
+    else {
+        return (module.to_string(), name.to_string());
+    };
+    match decls.module_path(target.module()) {
+        Some(m) => (m.to_string(), target.name().to_string()),
+        None => (module.to_string(), name.to_string()),
+    }
+}
+
 /// The union's own variants, read from its declaration.
 ///
 /// One reader, because whether the union holds the variant decides both which
@@ -5472,7 +5563,11 @@ fn plan_for(project: &Project, change: &Change, subject: &Subject) -> Result<Pla
                 ));
             }
             let gone = matches!(change, Change::RemoveVariant { .. });
-            let existing = union_variants_of(project, &subject.module, &subject.name)?;
+            // G818. A second name for a union (D46) is the union: the change
+            // is made to the declaration it names, and the answer names that
+            // declaration.
+            let (union_module, union_name) = union_address(project, &subject.module, &subject.name);
+            let existing = union_variants_of(project, &union_module, &union_name)?;
             let holds = existing.iter().any(|v| v == variant);
             if gone && !holds {
                 return Err(format!(
@@ -5491,8 +5586,8 @@ fn plan_for(project: &Project, change: &Change, subject: &Subject) -> Result<Pla
                 ));
             }
             let match_sites = Some(MatchPlan {
-                module: subject.module.clone(),
-                union: subject.name.clone(),
+                module: union_module.clone(),
+                union: union_name.clone(),
                 variant: variant.clone(),
                 gone,
             });
@@ -5500,11 +5595,11 @@ fn plan_for(project: &Project, change: &Change, subject: &Subject) -> Result<Pla
             // the union's variant set, so the sites spelling that name are a
             // second search from a second subject.
             let occ = if gone {
-                let v = resolve_subject(project, &subject.module, variant, None)?;
+                let v = resolve_subject(project, &union_module, variant, None)?;
                 if v.kind != EntityKind::Variant {
                     return Err(format!(
                         "`{}::{variant}` is a {}, not a variant of `{entity}`.",
-                        subject.module,
+                        union_module,
                         v.kind.wire()
                     ));
                 }
@@ -5578,7 +5673,10 @@ fn plan_for(project: &Project, change: &Change, subject: &Subject) -> Result<Pla
             if !matches!(subject.kind, EntityKind::Function | EntityKind::Component) {
                 let kinds = match subject.kind {
                     EntityKind::Type
-                        if union_variants_of(project, &subject.module, &subject.name).is_ok() =>
+                        if {
+                            let (m, n) = union_address(project, &subject.module, &subject.name);
+                            union_variants_of(project, &m, &n).is_ok()
+                        } =>
                     {
                         "`rename`, `remove`, `add_variant`, `remove_variant`".to_string()
                     }
@@ -15946,6 +16044,49 @@ pub fn f() -> number {
         );
         assert!(!is_error, "{text}");
         serde_json::from_str(&text).unwrap_or(Value::Null)
+    }
+
+    /// G818. A second name for a union (D46) is answered as the union: the
+    /// same site set, beside the union's own declaration and a `second_name`
+    /// block naming both. Chained, in the declaring module, and declared in
+    /// the importing module alike. `impact` with `add_variant` on the second
+    /// name searches the union's sites.
+    #[test]
+    fn a_second_name_answers_with_its_unions_sites() {
+        let root = tmp_root();
+        write(
+            &root,
+            "status.glyph",
+            "module status\npub type Status =\n  | Active\n  | Closed\npub type Standing = Status\npub type Held = Standing\n",
+        );
+        write(
+            &root,
+            "view.glyph",
+            "module view\nimport status\npub type Local = status.Status\n\
+             pub fn label(s: status.Standing) -> string {\n  return match s {\n    status.Active => \"a\",\n    status.Closed => \"c\",\n  }\n}\n\
+             pub fn held(s: status.Held) -> string {\n  return match s {\n    status.Active => \"a\",\n    else => \"x\",\n  }\n}\n",
+        );
+        let mut server = Server::new(root.clone());
+        let union = variants(&mut server, "status.glyph", "Status");
+        assert!(union.get("second_name").is_none(), "{union}");
+        assert_eq!(union["sites"].as_array().map(Vec::len), Some(2), "{union}");
+        for (path, name) in [("status.glyph", "Standing"), ("status.glyph", "Held"), ("view.glyph", "Local")] {
+            let answer = variants(&mut server, path, name);
+            assert_eq!(answer["type"]["declaration"], "status::Status", "{name}: {answer}");
+            assert_eq!(answer["sites"], union["sites"], "{name}: {answer}");
+            assert_eq!(answer["second_name"]["names"], "status::Status", "{name}: {answer}");
+            assert!(answer["type"]["variants_unavailable"].is_null(), "{name}: {answer}");
+        }
+        let on_alias = impact(
+            &mut server,
+            json!({ "entity": "status::Standing", "change": { "kind": "add_variant", "variant": "Pending" } }),
+        );
+        let on_union = impact(
+            &mut server,
+            json!({ "entity": "status::Status", "change": { "kind": "add_variant", "variant": "Pending" } }),
+        );
+        assert_eq!(on_alias["impact"], on_union["impact"], "{on_alias}");
+        assert_eq!(on_alias["impact"].as_array().map(Vec::len), Some(2), "{on_alias}");
     }
 
     /// The core answer: every site over one declaration, each as a descriptor.

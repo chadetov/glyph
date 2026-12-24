@@ -34,7 +34,7 @@ use crate::ty::{ty_display, Ty};
 use crate::TypeError;
 
 /// Whether `ty` holds a part the checker cannot judge a comparison by.
-fn undecided(ty: &Ty) -> bool {
+pub(super) fn undecided(ty: &Ty) -> bool {
     match ty {
         Ty::Unknown | Ty::UnknownTop | Ty::Param { .. } | Ty::Pending(_) => true,
         Ty::App { base, args } => undecided(base) || args.iter().any(undecided),

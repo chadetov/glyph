@@ -24436,6 +24436,40 @@ fn a_jsx_match_and_an_example_match_through_a_second_name_are_checked() {
 }
 
 #[test]
+fn an_ordering_of_operands_of_different_kinds_is_refused_in_both_modes() {
+    // G823, record 307. `i <= s` and `x < s` were refused only by `tsc`
+    // (TS2365); `x < y` over two records of one type passed both modes,
+    // since JavaScript orders objects by their text. E0272 refuses all three
+    // before `tsc` runs, and the accepted orderings stay accepted.
+    let text = "module main\n\npub type Instant = { ms: int, }\npub type Mode = \"read\" | \"write\"\n\n\
+                pub fn a(i: Instant, s: string) -> bool {\n  return i <= s\n}\n\n\
+                pub fn d(x: Instant, y: Instant) -> bool {\n  return x < y\n}\n\n\
+                pub fn e(x: int, s: string) -> bool {\n  return x < s\n}\n\n\
+                pub fn ok(n: int, s: string, m: Mode) -> bool {\n  return n < 5 && s < \"m\" && m >= s\n}\n";
+    for no_tsc in [true, false] {
+        let (code, all) = check_project_of("g823-modes", &[("main.glyph", text)], no_tsc);
+        assert_eq!(code, 1, "{all}");
+        assert_eq!(all.matches("[E0272]").count(), 3, "no_tsc={no_tsc}: {all}");
+        assert!(!all.contains("TS2365"), "{all}");
+    }
+    let (_, all) = check_project_of("g823-help", &[("main.glyph", text)], true);
+    assert!(all.contains("To order by the `ms` field, write `x.ms < y.ms`."), "{all}");
+}
+
+#[test]
+fn an_ordering_inside_jsx_and_across_modules_is_judged() {
+    // G823, record 307's adversarial list (3): an ordering in a JSX
+    // attribute, and a record imported from another module.
+    let clock = "module clock\n\npub type Instant = { ms: int, }\n";
+    let main = "module main\n\nimport clock\n\n\
+                pub component Row(props: { a: clock.Instant, b: string, }) {\n  \
+                return <div><if cond={props.a > props.b}><span>later</span></if></div>\n}\n";
+    let (code, all) = check_project_of("g823-jsx", &[("clock.glyph", clock), ("main.glyph", main)], true);
+    assert_eq!(code, 1, "{all}");
+    assert_eq!(all.matches("[E0272]").count(), 1, "{all}");
+}
+
+#[test]
 fn a_variant_payload_of_another_type_is_refused_in_both_modes() {
     // G824, record 307. `Text(i)` with `i` a record and `Text(string)` passed
     // `--no-tsc` in a return and in an array literal; full `check` refused it

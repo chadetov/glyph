@@ -1,0 +1,38 @@
+---
+version: 0.1.246
+month: 2026-12
+date: 2026-12-24
+headline: A generic call whose type parameter nothing binds no longer leaks that parameter into your code
+title: Generic calls that no longer leak an unbound type parameter
+description: Glyph 0.1.246 treats a type parameter a generic call leaves unbound as not yet known, which removes false errors that named the callee's own parameter.
+related: /releases/0.1.245/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release fixes one thing in generic calls: a type parameter that the call leaves unbound.</p>
+            <p>Some generic functions have a type parameter that appears only in their return type, such as an <code>empty</code> that returns an empty list. A call that does not say which type it wants leaves that parameter unbound. Before this release, the result carried the function's own parameter, here <code>V</code>, as if it were a real type, and later checks reported errors about it.</p>
+<pre><code>module main
+
+fn empty&lt;V&gt;() -&gt; Array&lt;V&gt; {
+  return []
+}
+
+pub fn first() -&gt; string {
+  let xs = empty()
+  return "${xs[0]}"
+}</code></pre>
+            <p>On 0.1.245 this was E0237: "<code>${xs[0]}</code> turns a <code>V</code> into text, and a <code>V</code> may be a record". The <code>V</code> belongs to <code>empty</code> and means nothing at the call site. On 0.1.246 the program checks clean, as <code>tsc</code> already accepted it.</p>
+
+<h2 id="why">Why</h2>
+            <p>An error that names a type from inside another function points the reader at the wrong place. The right answer for a parameter nothing binds is that its type is not known yet, which is what <code>tsc</code> infers too.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>A callee's type parameter that no argument binds and no type argument names is now undecided in the call's result. The rest of the result keeps its type, so <code>empty()</code> is a list of an unknown element (D92). A written type argument binds the parameter as before: <code>empty&lt;Row&gt;()</code> is a list of <code>Row</code>.</p>
+            <p>A check now runs on every call in the test suite: a call's result never names a type parameter of a declaration that is not in scope at the call.</p>
+            <p>This release fixes G816. G799, about untagged unions such as <code>string | number</code> in a generic bound, stays open: the same union is accepted in a parameter or a return type, so it is a wider question than the bound.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Calls to generic helpers like <code>empty()</code> or <code>create()</code> no longer produce errors that mention the helper's type parameters. Write the type argument when you want the result checked against a specific type.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not Breaking, established by running the published 0.1.245 and 0.1.246 on the same programs. It only removes refusals.</p>
+            <p>No program in the 685-program repository corpus or the 32 example applications changes outcome, and emitted code is byte-identical.</p>

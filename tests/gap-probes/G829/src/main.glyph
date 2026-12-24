@@ -1,0 +1,10 @@
+module main
+
+type MaybeInt = Option<int>
+
+pub fn describe(m: MaybeInt) -> string {
+  return match m {
+    Some(n) => "some",
+    None => "none",
+  }
+}

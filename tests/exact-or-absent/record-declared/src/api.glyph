@@ -31,3 +31,4 @@ pub fn cn(v: { label: number, }) -> number { return tp(v) }
 pub fn cu(v: { label: string, }) -> number { return tu(v) }
 pub fn ch(v: { o: Order, }) -> number { return th(v) }
 pub fn cx(v: { label: string, extra: number, }) -> number { return tp(v) }
+pub fn cv(v: { tag: string, }) -> number { return tu(v) }

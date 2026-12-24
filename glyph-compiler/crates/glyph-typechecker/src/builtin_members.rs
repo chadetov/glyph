@@ -58,6 +58,13 @@ impl BuiltinReceiver {
         }
     }
 
+    /// The receiver's members that not every object has: its own, less
+    /// `Object.prototype`'s, which TypeScript gives a record too. A record
+    /// that lacks one of these is never this receiver (G843).
+    pub fn own_members(self) -> impl Iterator<Item = &'static str> {
+        self.members().iter().copied().filter(|m| !OBJECT_MEMBERS.contains(m))
+    }
+
     /// Whether `name` is one of the receiver's members.
     pub fn has(self, name: &str) -> bool {
         self.members().binary_search(&name).is_ok()
@@ -272,6 +279,17 @@ pub enum MethodTy {
     /// `X[]`.
     ArrayOf(&'static MethodTy),
 }
+
+/// `Object.prototype`'s members, which every object has, a record included.
+const OBJECT_MEMBERS: &[&str] = &[
+    "constructor",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toLocaleString",
+    "toString",
+    "valueOf",
+];
 
 /// `Array<T>`'s members: `Array.prototype` under `esnext`, plus `Object`'s.
 const ARRAY_MEMBERS: &[&str] = &[

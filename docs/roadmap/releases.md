@@ -6563,6 +6563,8 @@ This release is Breaking through D102 alone, established by running the publishe
 
 **Rolling lane, low · G831, `glyph query assignable` answers "no rule" for a `where` refinement against its primitive** (filed at 0.1.247). `Email` against `string` is UNDETERMINED while the checker reads the refinement as its base. When fixed, delete the `ORDER_REFINED` entry in `check_exact_or_absent.py`; `order-operands` must hold without it.
 
+**Rolling lane, low · G835, `infer_output<S>` displays as `?<S>`** (filed at 0.1.248). Diagnostics and query answers print an `infer_output` application as `?<S>`; the display should keep the written name. Display only, not Breaking; it can ride with any later typechecker release.
+
 **Rolling lane, low · G832, E0211 between two inline records gives no reason when a field's type differs** (filed at 0.1.247). "expected `record`, found `record`"; write both sides by their fields and name the differing field.
 
 **Rolling lane, low · G825, E0106 misses an unused `import std/string` when the module writes the type `string`** (filed at 0.1.243). The type name is counted as a use of the namespace import, so the unused import is not reported; likely the same for `import std/array` against `Array<T>`. G225's family. Taken by 0.1.244 above.

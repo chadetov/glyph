@@ -204,3 +204,36 @@ fn a_generic_body_keeps_its_own_parameter_and_drops_the_callee_one() {
     assert_eq!(codes(&src), vec![]);
     assert_no_foreign_params(&src);
 }
+
+/// G735 (record 311a): the union a `match` recovers from its arms for an
+/// undecided scrutinee is not written as the scrutinee's type, and the arms
+/// are still counted against it. Seed 236 programs 3760 and 4718, G735's
+/// ambient hand program and `wrap(1)` each pass with both arms and draw E0200
+/// with `Empty` dropped; the call itself stays undecided.
+#[test]
+fn arms_are_counted_against_the_recovered_union_without_typing_the_call() {
+    let head = "module m\n\
+        type Shape = Circle(number) | Empty\n\
+        type Box<T> = { v: T }\n\
+        type LooseArr = extern_ts(\"any[]\")\n\
+        const S: string = \"s\"\n\
+        fn loose_arr() -> LooseArr {\n  return extern_ts(\"[]\")\n}\n";
+    let calls = [
+        ("fn g<T, U: T>(p0: Box<T>, p1: U) -> T {\n  return extern_ts(\"undefined as any\")\n}\n", "g({ v: Circle(2), }, { name: \"x\", n: 2, })"),
+        ("fn g<T: unknown, U: T>(p0: Nullable<T>, p1: Box<U>) -> U {\n  return extern_ts(\"undefined as any\")\n}\n", "g(S, { v: true, })"),
+        ("fn g<T>(p0: T) -> T {\n  return p0\n}\n", "g(loose_arr())"),
+        (WRAP, "wrap(1)"),
+    ];
+    for (decl, call) in calls {
+        let whole = format!(
+            "{head}{decl}pub fn site() -> number {{\n  let r = match {call} {{\n    Circle(k) => 0,\n    Empty => 1,\n  }}\n  return r\n}}\n"
+        );
+        assert_eq!(codes(&whole), vec![], "{whole}");
+        assert_eq!(ty_at(&whole, call), Ty::Unknown, "{whole}");
+        let missing = format!(
+            "{head}{decl}pub fn site() -> number {{\n  let r = match {call} {{\n    Circle(k) => 0,\n  }}\n  return r\n}}\n"
+        );
+        let got = codes(&missing);
+        assert_eq!(got.iter().map(|(c, _)| *c).collect::<Vec<_>>(), ["E0200"], "{missing}\n{got:?}");
+    }
+}

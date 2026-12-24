@@ -89,6 +89,13 @@ pub struct TypeMap {
     /// the function rule writes nothing. Read by impact, which decides a
     /// value read only where this holds an entry.
     fn_value_slots: HashMap<(u32, u32), FnValueSlot>,
+    /// G735: the tagged union a `match` recovers from its arm patterns when
+    /// its scrutinee's type is undecided, keyed by the scrutinee's span. It
+    /// is not the scrutinee's type: no argument or declaration gave it, so
+    /// `get` never answers with it and hover shows nothing. Exhaustiveness,
+    /// the arms' payload bindings and the emitter's variant-or-binding
+    /// classification fall back to it through `scrutinee_ty`.
+    recovered_scrutinees: HashMap<(u32, u32), Ty>,
 }
 
 /// The kind of position a function value was compared in (G531).
@@ -275,6 +282,23 @@ impl TypeMap {
     /// a `?.` chain.
     pub fn is_maybe_absent(&self, span: Span) -> bool {
         self.maybe_absent.contains(&(span.start, span.end))
+    }
+
+    /// Record the union a `match` recovered from its arms for the undecided
+    /// scrutinee at `span` (G735).
+    pub fn insert_recovered_scrutinee(&mut self, span: Span, ty: Ty) {
+        self.recovered_scrutinees.insert((span.start, span.end), ty);
+    }
+
+    /// The type a `match` arm is judged and lowered against for the
+    /// scrutinee at `span`: its own type, or, when that is undecided, the
+    /// union the arms recovered (G735). Only a reader that classifies or
+    /// checks the arms asks this; every other reader asks `get`.
+    pub fn scrutinee_ty(&self, span: Span) -> &Ty {
+        match self.get(span) {
+            Ty::Unknown => self.recovered_scrutinees.get(&(span.start, span.end)).unwrap_or(&UNKNOWN),
+            ty => ty,
+        }
     }
 
     /// Record the field-by-field join of the rows of the `match` or array

@@ -5062,6 +5062,17 @@ impl Assigner<'_> {
                     for k in undecided {
                         result_subst.entry(k).or_insert(Ty::Unknown);
                     }
+                    // G816: a callee parameter nothing bound, by an
+                    // argument or a written type argument, is `?` in the
+                    // result too. `let y = wrap(1)` with `fn wrap<A, B>(a: A)
+                    // -> B` holds a value the program has not typed, which
+                    // `tsc` infers as `unknown`; it is not `wrap`'s own `B`,
+                    // a parameter of a declaration not in scope here.
+                    // `empty()` with `fn empty<V>() -> Trie<V>` keeps its
+                    // `Trie` and leaves only `V` undecided.
+                    for k in &keys {
+                        result_subst.entry(k.clone()).or_insert(Ty::Unknown);
+                    }
                     let returned = match mentions_any_param(return_ty, &refused_params) {
                         true => Ty::Unknown,
                         false => return_override
@@ -5100,6 +5111,16 @@ impl Assigner<'_> {
                     }
                     Ty::Unknown
                 };
+                // The invariant G814 restored for a generic callback and G816
+                // for every call: a call's result names no type parameter of
+                // a declaration that is not in scope at the call. The
+                // enclosing body's own parameters are in scope, and so is
+                // one a generic function type in the result declares itself.
+                debug_assert!(
+                    foreign_params(&call_ty, self.enclosing_owner.as_ref()).is_empty(),
+                    "a call's result names a type parameter not in scope at the call: {:?} in {call_ty:?}",
+                    foreign_params(&call_ty, self.enclosing_owner.as_ref()),
+                );
                 self.tm.insert(*span, call_ty);
             }
             Expr::Array { elements, span } => {
@@ -14826,22 +14847,9 @@ impl Assigner<'_> {
             let slot = substitute_type_params(&p.ty, &first);
             match self.instantiate_fn_value(&found, &slot) {
                 Some(Ty::Fn { return_ty: ret, .. }) => {
-                    // The invariant G814 restores: no parameter the value
-                    // declares reaches what it binds, so none reaches the
-                    // call's result.
-                    debug_assert!(
-                        {
-                            let mut theirs = Vec::new();
-                            if let Ty::Fn { type_params: Some(names), .. } = &found {
-                                collect_param_keys(&found, &mut theirs);
-                                theirs.retain(|(_, n)| names.contains(n));
-                            }
-                            let mut left = Vec::new();
-                            collect_param_keys(&ret, &mut left);
-                            !left.iter().any(|k| theirs.contains(k))
-                        },
-                        "a generic function value's own type parameter reached a call's binding"
-                    );
+                    // No parameter the value declares reaches what it binds,
+                    // so none reaches the call's result: the invariant every
+                    // call's result is held to where its type is recorded.
                     let mut own = Candidates::default();
                     collect_type_param_bindings(slot_ret, &ret, &mut own, keys, &reads, false);
                     for (k, t) in own.resolve(&reads).0 {
@@ -17947,6 +17955,59 @@ fn mentions_any_param(ty: &Ty, names: &HashSet<Ident>) -> bool {
     let mut found = HashSet::new();
     param_names_into(ty, &mut found);
     !found.is_disjoint(names)
+}
+
+/// The type parameters `ty` names whose declaration is not in scope where
+/// `ty` is held: every one except the enclosing body's own (`in_scope`) and
+/// those a generic function type inside `ty` declares for itself (G816).
+fn foreign_params(ty: &Ty, in_scope: Option<&ParamOwner>) -> Vec<ParamKey> {
+    fn walk(ty: &Ty, in_scope: Option<&ParamOwner>, bound: &mut Vec<Ident>, out: &mut Vec<ParamKey>) {
+        match ty {
+            Ty::Param { name, owner } if in_scope != Some(owner) && !bound.contains(name) => {
+                let key = (owner.clone(), name.clone());
+                if !out.contains(&key) {
+                    out.push(key);
+                }
+            }
+            Ty::App { base, args } => {
+                walk(base, in_scope, bound, out);
+                for a in args {
+                    walk(a, in_scope, bound, out);
+                }
+            }
+            Ty::Record { fields } => {
+                for f in fields {
+                    walk(&f.ty, in_scope, bound, out);
+                }
+            }
+            Ty::Fn {
+                params,
+                return_ty,
+                type_params,
+                ..
+            } => {
+                let depth = bound.len();
+                bound.extend(type_params.iter().flatten().cloned());
+                for p in params {
+                    walk(&p.ty, in_scope, bound, out);
+                }
+                walk(return_ty, in_scope, bound, out);
+                bound.truncate(depth);
+            }
+            Ty::Union { variants } => {
+                for v in variants {
+                    if let Some(p) = &v.payload {
+                        walk(p, in_scope, bound, out);
+                    }
+                }
+            }
+            Ty::Pending(inner) => walk(inner, in_scope, bound, out),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    walk(ty, in_scope, &mut Vec::new(), &mut out);
+    out
 }
 
 /// Whether any type parameter `ty` names answers `pred`.

@@ -1,0 +1,68 @@
+---
+version: 0.1.251
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: A generic call weighs written object and array literals after its other arguments, as TypeScript does
+title: How generic calls choose a type when literals are involved
+description: Glyph 0.1.251 reads object and array literal arguments last when a generic call chooses its type, as TypeScript does, fixing wrong inferred types.
+related: /releases/0.1.250/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. When a generic function takes the same type parameter from several arguments, it has to pick one type for all of them. TypeScript sets aside the arguments written as object or array literals and looks at them last. Glyph now does the same.</p>
+<pre><code>module main
+
+import std/io
+
+type Mode = "read" | "write"
+
+type MRec = { name: Mode, n: int, }
+
+fn g&lt;T&gt;(p0: T, p1: T) -&gt; T {
+  return p0
+}
+
+pub fn main() -&gt; void {
+  let m: MRec = { name: "read", n: 1, }
+  let w = { name: "draft", n: 2, }
+  let r = g(m, w)
+  io.println(r.name)
+}
+// prints: read</code></pre>
+            <p>On 0.1.250 the call was E0211: "expected <code>MRec</code>, found <code>record</code>". <code>w</code> has the type <code>{ name: string, n: int }</code>, and <code>MRec</code> fits it field by field, so TypeScript picks <code>w</code>'s type and accepts the call. 0.1.251 compares a declared record with a written one by its fields when it picks the type, and accepts it too.</p>
+            <p>The same change catches a mistake that used to pass:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Mode = "read" | "write"
+
+type MRec = { name: Mode, n: int, }
+
+fn g&lt;T&gt;(p0: T, p1: T) -&gt; T {
+  return p0
+}
+
+pub fn pick(m: MRec) -&gt; MRec {
+  let y = g(m, { name: "read", n: 2, })
+  return y
+}
+// E0204: expected `MRec`, found `record`</code></pre>
+            <p>The literal's <code>name</code> widens to <code>string</code>, so <code>y</code> has the wider type and cannot be returned as <code>MRec</code>. On 0.1.250 this passed <code>check --no-tsc</code> and only <code>tsc</code> refused it.</p>
+
+<h2 id="why">Why</h2>
+            <p>A call's inferred type should be the one TypeScript infers for the same code. When Glyph picked a different type, it refused calls that compile, or reported an error at the wrong place.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Before the choice, the arguments written as object or array literals move after the rest. Their string literals have already widened (0.1.250). If the literals all have one shape, that shape is the last candidate. If they have several, TypeScript picks a union of them that Glyph cannot write, so only an earlier argument that accepts every shape can decide the type. Otherwise the type is left undecided, and <code>tsc</code> gives the verdict (G746). This extends D92.</p>
+            <p>This release fixes G840. Two gaps are filed. G841: an <code>extern_ts</code> type imported from another module is read like a missing type when a call picks its type. G843: an object literal is not refused where an <code>Array</code> is declared. G843 is planned for the next release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Generic helpers that take a declared value and a written one now agree with TypeScript about the type they return. You see fewer errors on calls that compile, and an error on the line that is wrong.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.250 and 0.1.251 on the same programs.</p>
+            <ul>
+              <li>Refusals removed: a declared record and a written record with the same fields passed to one type parameter, as in the first example.</li>
+              <li>Refusals removed under <code>check --no-tsc</code> only: where the old answer came from picking the wrong type. Full <code>check</code> still refuses these through <code>tsc</code>.</li>
+              <li>New refusals under <code>check --no-tsc</code>: the second example. Full <code>check</code> already refused it through <code>tsc</code>.</li>
+            </ul>
+            <p>No program in the repository corpus or the 32 example applications changes outcome.</p>

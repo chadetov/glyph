@@ -8,6 +8,13 @@
   <updated>2026-12-25T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.251 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.251/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.251</id>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Glyph 0.1.251 reads object and array literal arguments last when a generic call chooses its type, as TypeScript does, fixing wrong inferred types.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.250 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.250/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.250</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.222</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.221</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.221/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.221</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.221 leaves a type parameter open when an npm or extern_ts value sits inside Array, Option or a callback return, removing a false refusal.</summary>
   </entry>
 </feed>

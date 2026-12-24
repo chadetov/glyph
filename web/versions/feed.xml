@@ -8,6 +8,13 @@
   <updated>2026-12-24T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.247 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.247/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.247</id>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <summary>Glyph 0.1.247 refuses ordering two values that cannot be ordered, such as two records, and checks every value passed to a variant constructor.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.246</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.246/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.246</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.218</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.218 refuses a key written before a spread that always sets it, in object literals and JSX attributes, the mistake tsc reports as TS2783.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.217</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.217/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.217</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.217 lets a declared result type reach a generic call's open type parameter, so an annotated useMemo returning a literal from a union is accepted.</summary>
   </entry>
 </feed>

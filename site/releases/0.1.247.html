@@ -1,0 +1,57 @@
+---
+version: 0.1.247
+month: 2026-12
+date: 2026-12-24
+tags: breaking
+headline: Ordering two records and passing the wrong type to a variant are now compile errors
+title: Catch record comparisons and wrong variant payloads early
+description: Glyph 0.1.247 refuses ordering two values that cannot be ordered, such as two records, and checks every value passed to a variant constructor.
+related: /releases/0.1.246/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release adds two checks that Glyph's own checker was missing.</p>
+            <p>The first is about <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>. They now need two numbers or two strings. Ordering two records used to pass every check, including <code>tsc</code>, and compared their text forms at run time.</p>
+<pre data-check="expect-error E0272"><code>module main
+
+type Instant = { ms: int, }
+
+pub fn before(a: Instant, b: Instant) -&gt; bool {
+  return a &lt; b
+}
+// E0272: `a` is an `Instant` and `b` is an `Instant`; `&lt;` orders two
+// numbers or two strings
+// Help: Order two values of one kind. To order by the `ms` field, write
+// `a.ms &lt; b.ms`.</code></pre>
+            <p>The second is about values passed to a variant. Glyph used to refuse a wrong literal, such as <code>Text(5)</code>, but let a wrong variable through. Now every value is compared.</p>
+<pre data-check="expect-error E0211"><code>module main
+
+type Instant = { ms: int, }
+
+type Param =
+  | Text(string)
+  | Number(int)
+
+pub fn param_of(at: Instant) -&gt; Param {
+  return Text(at)
+}
+// E0211: argument type mismatch: expected `string`, found `Instant`</code></pre>
+            <p>On 0.1.246, <code>check --no-tsc</code> accepted this, and only <code>tsc</code> refused it.</p>
+
+<h2 id="why">Why</h2>
+            <p>Both checks catch a value of the wrong type in a place where TypeScript either says nothing or says it later. Ordering two records is legal JavaScript that gives a meaningless answer. A wrong payload should be refused where it is written, by Glyph, with a message that names both types.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>An ordering is refused, as the new E0272, when both operand types are known and they are not both numbers or both strings. <code>int</code>, <code>number</code> and <code>bigint</code> count as one family, so <code>bigint &lt; number</code> stays legal, as it already was (D38). A string-literal union orders as a string. An operand whose type is not known yet, <code>unknown</code>, or a type parameter is not judged.</p>
+            <p>A value passed to a variant is now compared with the payload type whatever kind of value it is. A written literal keeps its earlier message, E0204.</p>
+            <p>This release fixes G823 and G824.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Comparing timestamps, money or ids wrapped in records now asks you to compare the field you mean. A variant built from the wrong variable is caught by <code>glyph check --no-tsc</code>, with both types named.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.246 and 0.1.247 on the same programs.</p>
+            <ul>
+              <li>A variant built from a value of another type, and an ordering between a string and a number or an <code>Option</code> and a number. Now refused under <code>check --no-tsc</code>; full <code>check</code> already refused them through <code>tsc</code>.</li>
+              <li>An ordering between two records, two values of a union, or two <code>Option</code>s. Refused in both modes; <code>tsc</code> accepts these.</li>
+            </ul>
+            <p>No program in the 686-program repository corpus or the 32 example applications changes outcome apart from the new test case, and emitted code is unchanged.</p>

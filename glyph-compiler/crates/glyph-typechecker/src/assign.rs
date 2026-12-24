@@ -36301,6 +36301,23 @@ pub fn f() -> number {
         assert_eq!(crate::display_ty(&object_ty(&src, "g(m, w)")), "{ name: string, n: number }");
     }
 
+    /// G840 keeps D49. `accepts_as_structure` reads a declared record
+    /// through its fields only against a structural record, so two declared
+    /// records of one shape stay two types: `g(a, b)` with `a: A` and `b: B`
+    /// is still E0211, as before 0.1.251. A structural value beside a
+    /// declared record still binds the structure: `g(w, a)` returned as an
+    /// `A` is accepted, as `tsc` accepts it.
+    #[test]
+    fn two_declared_records_of_one_shape_stay_distinct() {
+        let src = "module x\n\
+             type A = { name: string, n: number }\n\
+             type B = { name: string, n: number }\n\
+             fn g<T>(a: T, b: T) -> T {\n  return a\n}\n\
+             pub fn d1(a: A, b: B) -> number {\n  let k = g(a, b)\n  return 1\n}\n\
+             pub fn d2(a: A) -> A {\n  let w = { name: \"x\", n: 2, }\n  return g(w, a)\n}\n";
+        assert_eq!(r251_codes(src), vec![(line_of(src, "g(a, b)"), "E0211")], "{:?}", r251_diags(src));
+    }
+
     const R251_MATCH_DECLS: &str = "module x\n\
          type Loose = extern_ts(\"any\")\n\
          type Rec = { name: string, }\n\

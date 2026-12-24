@@ -1,0 +1,61 @@
+---
+version: 0.1.249
+month: 2026-12
+date: 2026-12-24
+tags: breaking
+headline: A literal passed to a generic function widens the way TypeScript widens it
+title: Literal types in generic calls that widen like TypeScript
+description: Glyph 0.1.249 widens a written literal inside a generic function's result when TypeScript does, removing false errors and catching a few new ones.
+related: /releases/0.1.248/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. This release changes what type a generic call gets when you pass it a written literal such as <code>"a"</code>.</p>
+            <p>Before, Glyph kept the exact literal inside the result. A list built from <code>"a"</code> was a list of <code>"a"</code>, so you could not later put <code>"b"</code> in its place.</p>
+<pre><code>module main
+
+import std/io
+
+fn wrap&lt;T&gt;(x: T) -&gt; Array&lt;T&gt; {
+  return [x]
+}
+
+pub fn main() -&gt; void {
+  let xs = wrap("a")
+  mut xs = wrap("b")
+  io.println(xs[0])
+}
+// prints: b</code></pre>
+            <p>On 0.1.248 the <code>mut</code> line was E0204: "expected <code>Array&lt;"a"&gt;</code>, found <code>Array&lt;string&gt;</code>". TypeScript accepts it, and 0.1.249 accepts it too.</p>
+            <p>The same rule now catches the opposite mistake. A widened list returned where only <code>"a"</code> is allowed is refused, as TypeScript refuses it.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+fn wrap&lt;T&gt;(x: T) -&gt; Array&lt;T&gt; {
+  return [x]
+}
+
+pub fn only_a() -&gt; Array&lt;"a"&gt; {
+  let ys = wrap("a")
+  return ys
+}
+// E0204: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`</code></pre>
+            <p>On 0.1.248 this passed <code>check --no-tsc</code> and only <code>tsc</code> refused it.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph compiles to TypeScript, so a type Glyph infers should be the type TypeScript infers. When they differ, Glyph either refuses code that runs fine or misses a mistake that <code>tsc</code> later reports with less context.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Glyph now follows TypeScript's rule for a fresh literal during inference (D92). The literal widens unless one of these keeps it: the call's position declares a type that keeps it, including through <code>match</code> arms, nested matches and <code>??</code>; the type parameter has a primitive constraint, such as <code>T: string</code>; or the parameter stands alone at the top of the result. An <code>async</code> function's result is a <code>Promise</code>, so its parameter is not at the top.</p>
+            <p>The test for "at the top" now walks through <code>Nullable</code> and unions, as TypeScript's does, and the same test also decides when an unannotated <code>let</code> widens a value (D66). One question gets one answer in both places. A rule for variant constructors alone was turned down, because <code>Some("a")</code> and <code>wrap("a")</code> must behave the same.</p>
+            <p>This release fixes G721.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Generic helpers that wrap a value now give the type you would expect from TypeScript, and reassigning a variable built from a literal works. A literal type you rely on is kept where you declare it.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.248 and 0.1.249 on the same programs.</p>
+            <ul>
+              <li>Refusals removed: reassigning a value built from a literal by a generic call, as in the first example.</li>
+              <li>New refusals under <code>check --no-tsc</code>: a widened result returned where a literal type is declared, as in the second example. Full <code>check</code> already refused these through <code>tsc</code>.</li>
+              <li>One message changes its text: a list type that printed as <code>Array&lt;"a" | "b"&gt;</code> now prints as <code>Array&lt;string&gt;</code>.</li>
+            </ul>
+            <p>No program in the repository corpus or the 32 example applications changes outcome apart from the stored reproductions of the fixed gap.</p>

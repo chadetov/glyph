@@ -14334,6 +14334,15 @@ impl Assigner<'_> {
         let found = &self.fn_shape(found);
         let expected = &self.fn_shape(expected);
         note_unowned_params(found, expected);
+        // G833. An application whose head is undecided (`infer_output<S>`,
+        // which the checker does not reduce and the emitter hands to `tsc`)
+        // is undecided at its position, as a bare `?` is. The relation
+        // recurses position by position, so a decided position beside it is
+        // still compared: `Result<T, string>` against `Result<infer_output<S>,
+        // Array<Issue>>` is refused at `E`.
+        if has_undecided_head(found) || has_undecided_head(expected) {
+            return false;
+        }
         if position == Position::RecordKey {
             return self.record_keys_differ(found, expected);
         }
@@ -18186,6 +18195,12 @@ fn unknown_top_unread(ty: &Ty) -> Ty {
         },
         _ => ty.clone(),
     }
+}
+
+/// Whether `ty` is an application whose head the checker has no type for
+/// (G833): `infer_output<S>` lowers to one, an `Unknown` applied to `S`.
+fn has_undecided_head(ty: &Ty) -> bool {
+    matches!(ty, Ty::App { base, .. } if base.is_unknown())
 }
 
 fn ty_is_decidable(ty: &Ty) -> bool {

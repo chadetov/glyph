@@ -22105,6 +22105,12 @@ and is the owner's to confirm.
   are each E0211 "argument type mismatch: expected `record`, found
   `record`" under `check --no-tsc` and full `check`, with no field named.*
 
+  The refusals G843 adds in 0.1.252 print the structural side the same way:
+  `let z: Array<string> = { name: "x", n: 2, }` is E0204 "expected
+  `Array<string>`, found `record`", and `let j: Shape = r` is "expected
+  `Shape`, found `record`", where `tsc` writes the record's fields (record
+  323). The fix here covers them.
+
 - **G833. [FIXED] A decided value in an `infer_output` slot is refused
   against `?<Shape>`.** With `type Schema<T> = { name: string, parse:
   fn(input: unknown) -> Result<T, Array<Issue>> }`, a function `->
@@ -23154,14 +23160,17 @@ and is the owner's to confirm.
   accepts). Programs 96 and 994 are accepted, as `tsc` accepts them, so
   their rows are removed.
 
-  On 0.1.252 (G843) program 379 is refused by both, so its row is removed,
-  but its binding still differs by this gap. Glyph binds `T` to
-  `Array<string>` from the array alone (hover `Array<Array<string>>`) and
-  refuses the field's literal against it (E0211), where `tsc` binds the
-  union with the literal and refuses only at the `match` (TS2678). G724's
-  release must check 379 again: with the field's candidate read, `tsc`'s
-  binding is a union Glyph cannot spell (G746), so the call should be
-  undecided and the E0211 gone.
+  Seed 236 program 379, on 0.1.252: decided binding `Array<string>` (hover
+  `Array<Array<string>>` on the call) where `tsc` binds the union with the
+  field literal; Glyph refuses the argument (E0211), `tsc` refuses only at
+  the match (TS2678). Both refuse the program, so the fuzzer counts it as
+  agree-refuse and its known row is removed (record 323), but the binding
+  is still this gap's.
+
+  Acceptance for G724's release (0.1.253, records 321 and 323): seed 236
+  programs 4244, 4966 and 4507, and 379, whose binding must equal `tsc`'s
+  or be undecided. A program-level verdict that agrees is not enough for
+  379; its hover on the call is what passes it.
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 

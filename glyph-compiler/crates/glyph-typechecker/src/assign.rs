@@ -8210,6 +8210,13 @@ impl Assigner<'_> {
         match_span: glyph_ast::Span,
     ) {
         let scrutinee_span = scrutinee.span();
+        // The type the arms are counted against is the one at the end of the
+        // scrutinee's chain of second names (D46), read across modules and
+        // through generic ones, so `type Shown = status.Standing` and `type
+        // MaybeInt = Option<int>` are held to the variant sets of `Status` and
+        // `Option` exactly as those spellings are (G827, G828).
+        let end = self.coverage_end(scrutinee_ty);
+        let scrutinee_ty = &end;
         // Reachability runs first, independent of the scrutinee's kind: an arm
         // after an irrefutable arm is dead code under first-match-wins (D9),
         // and the emitter's `default`-based lowering of a leading binding
@@ -8699,9 +8706,10 @@ impl Assigner<'_> {
         else {
             return None;
         };
-        let inner_decl = self
-            .decl_ty_resolver
-            .imported_type_decl(inner_module.as_str(), inner_name)?;
+        // The payload may name a second name in its own module or a third
+        // one (D46); the variant set is the union the chain ends at (G827).
+        let (end_module, end_name, inner_decl) =
+            imported_decl_chain_end(self.decl_ty_resolver, inner_module.as_str(), inner_name)?;
         let Ty::Union {
             variants: inner_variants,
         } = &inner_decl.body
@@ -8709,8 +8717,8 @@ impl Assigner<'_> {
             return None;
         };
         Some((
-            inner_module.clone(),
-            inner_decl.name.to_string(),
+            ModuleKey::from(end_module),
+            end_name,
             inner_variants.iter().map(|v| v.name.clone()).collect(),
         ))
     }
@@ -9325,6 +9333,9 @@ impl Assigner<'_> {
                     // normally would instead have `Point` resolve its own
                     // (empty) variant set and report against itself.
                     if let Some(payload_ty) = self.variant_payload(scrutinee_ty, v) {
+                        // A payload named by a second name is counted against
+                        // the union its chain ends at, as a scrutinee is.
+                        let payload_ty = self.coverage_end(&payload_ty);
                         if self.required_variants(&payload_ty).is_some() {
                             self.check_patterns_exhaustive(
                                 &payload_ty,
@@ -9599,6 +9610,47 @@ impl Assigner<'_> {
     /// written: a name that names nothing resolves to nothing further.
     fn resolve_alias_chain(&self, ty: &Ty) -> Ty {
         resolve_alias_chain(self.module, self.resolved, &self.lowerer, ty)
+    }
+
+    /// The type a `match` over `ty` is counted against: the last link of its
+    /// chain of second names (D46) that has a variant set, or `ty` itself when
+    /// no link has one.
+    ///
+    /// Each link is read where it is declared (`second_name_body`): a local
+    /// `type`, a sibling's by its declaration identity (`Ty::Imported`),
+    /// whether the name came by a named import or a namespace one, and a
+    /// generic one with the application's arguments put in. So `type Shown =
+    /// status.Standing`, with `pub type Standing = Status` in `status`, ends at
+    /// `Status`, and `type Res2 = Res` with `type Res = Result<int, string>`
+    /// ends at `Result<int, string>`. `resolve_alias_chain` stops at the first
+    /// imported link and at a generic body, which left both unchecked (G827,
+    /// G828).
+    ///
+    /// A visited set stops a cycle and a recursive declaration: `type F =
+    /// Option<F>` ends at `Option<F>`, and a payload pattern reaches `F` again
+    /// only one level further down, so the walk follows the patterns and
+    /// terminates with them. A chain ending at anything without a variant set
+    /// (`Nullable<T>`, a record, a primitive) answers `ty` unchanged, so every
+    /// other check sees the scrutinee as before.
+    fn coverage_end(&self, ty: &Ty) -> Ty {
+        let mut end: Option<Ty> = None;
+        let mut current = ty.clone();
+        let mut seen: Vec<Ty> = Vec::new();
+        loop {
+            if self.required_variants(&current).is_some() {
+                end = Some(current.clone());
+            }
+            let (base, args) = split_type_app(&current);
+            if !matches!(base, Ty::Named { .. } | Ty::Imported { .. }) || seen.contains(base) {
+                break;
+            }
+            seen.push(base.clone());
+            match self.second_name_body(base, args) {
+                Some(next) => current = next,
+                None => break,
+            }
+        }
+        end.unwrap_or_else(|| ty.clone())
     }
 
     /// `resolve_alias_chain` applied to every name inside `ty`, so two types

@@ -39,22 +39,6 @@
         "--seed",
         "1",
         "--only",
-        "631"
-      ],
-      "expect": {
-        "contains": [
-          "seed 1, program 631 (p000631)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.",
-          "  hover at line 73, column 19 (the generic call): null"
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "1",
-        "--only",
         "1832"
       ],
       "expect": {
@@ -87,22 +71,6 @@
         "--seed",
         "1",
         "--only",
-        "162"
-      ],
-      "expect": {
-        "contains": [
-          "seed 1, program 162 (p000162)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.",
-          "  hover at line 73, column 19 (the generic call): null"
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "1",
-        "--only",
         "117"
       ],
       "expect": {
@@ -114,5 +82,5 @@
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): seed 1 programs 315, 278, 631, 1832, 2326, 162 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 programs 315, 278, 1832, 2326 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
 }

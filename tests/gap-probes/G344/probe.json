@@ -12,7 +12,9 @@
     {
       "args": ["--explain", "E0210"],
       "expect": { "exit": 0, "contains": ["`o.tag == \"Some\"` and `r.value` are refused"] }
-    }
+    },
+    {"kind": "fuzz", "args": ["--seed", "1", "--only", "631"], "expect": {"contains": ["seed 1, program 631 (p000631)", "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.", "  hover at line 73, column 19 (the generic call): null"]}},
+    {"kind": "fuzz", "args": ["--seed", "1", "--only", "162"], "expect": {"contains": ["seed 1, program 162 (p000162)", "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.", "  hover at line 73, column 19 (the generic call): null"]}}
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused."
+  "stamp": "Reproduced against {version} (the stored probe): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused; seed 1 programs 631 and 162 pass `check --no-tsc` with hover answering nothing on the call, a bare constructor giving no candidate, and full `check` refuses each."
 }

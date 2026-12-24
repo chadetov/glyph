@@ -13703,6 +13703,27 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.243 (the stored probe): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused.*
 
+  The same untyped constructor as a generic call's argument (record 311b): a
+  bare constructor gives no candidate, so the call is undecided and `tsc`'s
+  refusal of the other argument is missed. On 0.1.246 each is
+  `miss-undecided` with hover null:
+  - seed 1 program 631: `g(fn() { Circle(2) }, R)`;
+  - seed 1 program 162: `g(Some(Circle(2)))`;
+  - seed 236 program 630: `g(Circle(2), loose_arr(), 1)`;
+  - seed 236 program 884: `g(await am(), [await am()], Circle(2))`;
+  - seed 236 program 1736: `g(Circle(2), "a")`;
+  - seed 236 program 2443: `g(Some(Circle(2)), SH)`;
+  - seed 236 program 2672: `g([Circle(2)], [true], fn(x) { })`;
+  - seed 236 program 2825: `g(Some(Circle(2)), async fn() { S }, await am())`;
+  - seed 236 program 3054: `g(Circle(2), true)`;
+  - seed 236 program 3333: `g(Circle(2), await am(), await am())`;
+  - seed 236 program 3806: `g(Circle(2), XS)`;
+  - seed 236 program 3913: `g(SH, Some(["a", "c"]), Some(XS))`;
+  - seed 236 program 4449: `g(Some(SH), Some(R))`;
+  - seed 236 program 4488: `g({ v: Circle(2), }, Some(O))`.
+  Each reproduces with `python3 scripts/fuzz_inference.py --seed N --only
+  M`; 631 and 162 are in the stored probe.
+
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
   `o["tag"]` and `{ ...r }` pass with `tsc` as well; `rs[0].value` on an
@@ -22428,6 +22449,21 @@ and is the owner's to confirm.
   seed 1 programs 0 and 20 hover nothing on the call; the stored probe
   expects that.
 
+  An `any` candidate leaves the call undecided the same way (record 311b):
+  seed 236 program 93, `g(fn(x: LooseArr) { }, fn(x: Shape) { })` under `T:
+  Mode`, and program 3165, `g(SH, loose_arr())` under `T: unknown`, are
+  `miss-undecided` with hover null on 0.1.246, where `tsc` refuses with
+  TS2345.
+
+  Since 0.1.246 (G816) hover null, `miss-undecided`, for seed 236 programs
+  222, 278, 302, 348, 516, 575, 601, 665, 710, 712, 923, 1077, 1295, 1403,
+  1482, 1579, 1942, 2105, 2122, 2205, 2220, 2233, 2239, 2316, 2518, 2645,
+  2921, 3186, 3460, 3494, 3585, 3633, 3678, 3767, 4004, 4479, 4652 and 4874;
+  where the parameter sits inside the return the hover is `Array<?>` (263,
+  572, 1084, 1207, 2781, 2838, 3053, 3076, 3089, 3492, 4193, 4226 and 4432)
+  or `Nullable<?>` (738, 3626 and 4230). These were `unbound` rows, a call
+  answering the callee's own parameter, and their known rows are removed.
+
 - **G725. [FIXED] The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`
   binds the supertype; Glyph keeps the first candidate and refuses the rest.
@@ -22522,11 +22558,14 @@ and is the owner's to confirm.
 
 - **G728. An argument is not compared with the binding once `T` is bound.**
   Four shapes, one defect: an argument in a nested slot (`Option<T>`, `fn()
-  -> T`, an array element) beside a binding from another argument
-  (`g(fn() { Circle(2) }, R)` binds `Shape` and accepts `R`); a bound
+  -> T`, an array element) beside a binding from another argument; a bound
   (`unknown`, a literal set, a record) checked only against the whole-slot
   argument; an object literal's excess property against the bound `T`
-  (TS2353); and the TS2322 that follows at the result site. Each passes
+  (TS2353); and the TS2322 that follows at the result site. With `async fn
+  g<T, U: T>(p0: fn() -> T, p1: fn(T) -> void, p2: U) -> T`, `takes(await
+  g(fn() { ["a", "c"] }, fn(x) { }, { name: "x", n: 2, }))` binds `T` to
+  `Array<string>` (hover `Array<string>`) and accepts the record for `U`,
+  where `tsc` gives TS2353 (seed 1 program 117). Each passes
   `check --no-tsc` with a decided type on the call, and `tsc` refuses it.
   Found by the inference generator's first long run (record 237).
 
@@ -22544,13 +22583,14 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.242 (the stored probe): seed 1 programs 315, 278, 631, 1832, 2326, 162 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
-  On 0.1.246 seed 1 programs 631 and 162 hover nothing on the call, where
-  they answered `Shape`: that type came from the `match` arms (G735), not
-  from a binding, and the stored probe expects the new hover. Fourteen seed
-  236 programs filed under G728 alone (93, 630, 884, 1736, 2443, 2672, 2825,
-  3054, 3165, 3333, 3806, 3913, 4449 and 4488), and 1117 filed under G725,
-  move the same way, from `disagreement` to `miss-undecided`; their rows stay
-  in the known table until the entry is re-read against them.
+  Re-read on 0.1.246 (record 311b): seed 1 programs 631 and 162 and seed
+  236 programs 93, 630, 884, 1736, 2443, 2672, 2825, 3054, 3165, 3333, 3806,
+  3913, 4449 and 4488 are not this gap. Nothing binds `T` in them: the
+  `Shape` their hover used to answer came from the `match` arms (G735). They
+  are recorded under G344 (a bare constructor) and G724 (an `any`
+  candidate), and their known rows and probe commands are removed. The
+  probe keeps seed 1 programs 315, 278, 1832, 2326 and 117, each with a
+  decided hover.
 
 - **G729. A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
@@ -22687,16 +22727,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): the hand program above passes `check --no-tsc` with hover `Shape` at
   `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236
   programs 1816 (`match g(XS, Some(XS), loose_arr()) { Circle(k) => 0, Empty
-  => 1, }` under `T: unknown`, hover `Shape`) and 1537 (with G728) reproduce
+  => 1, }` under `T: unknown`, hover `Shape`) and 1537 reproduce
   it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-  *Reproduced against 0.1.229 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+  *Reproduced against 0.1.229 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-  *Reproduced against 0.1.235 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+  *Reproduced against 0.1.235 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-  *Reproduced against 0.1.239 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+  *Reproduced against 0.1.239 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-  *Reproduced against 0.1.243 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+  *Reproduced against 0.1.243 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
   The hover half fixed in 0.1.246 (record 311a): the recovered union no
   longer types the call; hover answers nothing. The union is kept beside the
@@ -22707,7 +22747,11 @@ and is the owner's to confirm.
   The checker half stays open: the arms are still judged against a type the
   program never produced, where `tsc` refuses the `.tag` and `.value` reads.
   Seed 236 programs 1816, 4092, 1537, 3313 and 4324 now classify as
-  `miss-undecided`, and their known rows are removed.
+  `miss-undecided`, and their known rows are removed. Seed 236 program 1117,
+  `match g(U, Circle(2)) { .. }` with `fn g<T>(p0: Nullable<T>, p1:
+  Nullable<T>) -> T`, was the same hover `Shape` filed as G725; it is
+  `miss-undecided` on 0.1.246, where `tsc` gives TS18046, and its row is
+  removed.
 
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)

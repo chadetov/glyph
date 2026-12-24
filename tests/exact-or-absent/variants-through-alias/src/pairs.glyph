@@ -1,0 +1,120 @@
+module pairs
+
+import status
+import status { Standing, Status }
+
+// Each pair matches a value twice: through a second name, then with the type
+// written out. The two matches must draw the same diagnostics and file the
+// same coverage site.
+
+type Local = status.Status
+
+type Shown = status.Standing
+
+type Named = Standing
+
+type Maybe<T> = Option<T>
+
+type MaybeInt = Option<int>
+
+type Res = Result<int, string>
+
+type Res2 = Res
+
+pub fn local_alias(s: Local) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn local_inline(s: status.Status) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn imported_alias(s: Standing) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn imported_inline(s: Status) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn namespace_alias(s: Shown) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn namespace_inline(s: status.Status) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn chained_alias(s: Named) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn chained_inline(s: Status) -> int {
+  return match s {
+    status.Active => 1,
+    status.Closed => 2,
+  }
+}
+
+pub fn generic_alias(m: Maybe<int>) -> int {
+  return match m {
+    Some(n) => n,
+    None => 0,
+  }
+}
+
+pub fn generic_inline(m: Option<int>) -> int {
+  return match m {
+    Some(n) => n,
+    None => 0,
+  }
+}
+
+pub fn option_alias(m: MaybeInt) -> int {
+  return match m {
+    Some(n) => n,
+    None => 0,
+  }
+}
+
+pub fn option_inline(m: Option<int>) -> int {
+  return match m {
+    Some(n) => n,
+    None => 0,
+  }
+}
+
+pub fn result_alias(r: Res2) -> int {
+  return match r {
+    Ok(n) => n,
+    Err(e) => 0,
+  }
+}
+
+pub fn result_inline(r: Result<int, string>) -> int {
+  return match r {
+    Ok(n) => n,
+    Err(e) => 0,
+  }
+}

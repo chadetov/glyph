@@ -3623,6 +3623,111 @@ def case_variants_through_alias() -> tuple[bool, str]:
     return True, f"{len(VARIANT_SPELLINGS)} spellings, {len(expected)} sites each, impact agrees"
 
 
+#: The pairs in `src/pairs.glyph`: a match over a second name (`<shape>_alias`)
+#: beside the same match with the type written out (`<shape>_inline`), and the
+#: declaration both are filed under.
+MATCH_PAIRS = [
+    ("local", "status::Status"),
+    ("imported", "status::Status"),
+    ("namespace", "status::Status"),
+    ("chained", "status::Status"),
+    ("generic", "std/option::Option"),
+    ("option", "std/option::Option"),
+    ("result", "std/result::Result"),
+]
+
+#: Each match's last arm, dropped in the second state and followed by an
+#: `else` in the third.
+LAST_ARMS = ["    status.Closed => 2,\n", "    None => 0,\n", "    Err(e) => 0,\n"]
+
+
+def replace_each(text: str, edits: list[tuple[str, str]]) -> str:
+    """`text` with each `(old, new)` replaced everywhere, in order."""
+    for old, new in edits:
+        assert old in text, old
+        text = text.replace(old, new)
+    return text
+
+
+def pair_sites(project: pathlib.Path):
+    """Every coverage site in pairs.glyph, as {declaration: (union, state,
+    arms, missing)}, read off `glyph_variants` on each union, or an error."""
+    out = {}
+    for path, name in (("src/status.glyph", "Status"), ("src/pairs.glyph", "Option"),
+                       ("src/pairs.glyph", "Result")):
+        a = ask(project, path, name)
+        if "error" in a:
+            return f"{name}: refused: {a['error'][:160]}"
+        union = a.get("type", {}).get("declaration")
+        for s in a.get("sites", []):
+            if s.get("module") == "pairs":
+                out[s["declaration"]] = (union, s.get("state"), json.dumps(s.get("arms")),
+                                         tuple(s.get("missing") or []))
+    return out
+
+
+def pair_errors(project: pathlib.Path) -> dict:
+    """`check --no-tsc --json` errors in pairs.glyph, as {line: [(code,
+    message)]}, 1-based."""
+    proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--json"],
+                          capture_output=True, text=True, cwd=project, timeout=300)
+    out: dict = {}
+    for d in json.loads(proc.stdout).get("diagnostics") or []:
+        if d.get("severity", "error") == "error" and d.get("file") in ("pairs", "pairs.glyph"):
+            out.setdefault(d["range"]["start"]["line"], []).append((d.get("code"), d.get("message")))
+    return out
+
+
+def case_match_through_alias_is_the_written_match() -> tuple[bool, str]:
+    """A match over a second name draws what the same match over the type
+    written out draws, and files the same coverage site (G827, G828, D46):
+    local, named-import, namespace and chained second names of a union, a
+    generic second name of `Option`, and second names of `Option` and
+    `Result`.
+
+    Three states of one corpus: as written (no error, both sites
+    exhaustive), with every match's last arm dropped (the same E0200 on both
+    lines, both sites declined with the same missing variant), and with an
+    `else` after every arm (no error, both sites with a catch-all). Before
+    0.1.245 the dropped arm drew nothing over the cross-module, generic,
+    `Option` and `Result` second names, and no site was filed for them.
+    """
+    project = CORPUS / VARIANTS_THROUGH_ALIAS
+    text = (project / "src" / "pairs.glyph").read_text()
+    states = (
+        ("as written", [], []),
+        ("last arm dropped", [(a, "") for a in LAST_ARMS], ["E0200"]),
+        ("else added", [(a, a + "    else => 9,\n") for a in LAST_ARMS], []),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        for label, edits, want in states:
+            work = pathlib.Path(tmp) / label.replace(" ", "-") / project.name
+            shutil.copytree(project, work)
+            edited = replace_each(text, edits)
+            (work / "src" / "pairs.glyph").write_text(edited)
+            # The match starts on the line after its `pub fn`.
+            lines = {m.group(1): edited[:m.start()].count("\n") + 2
+                     for m in re.finditer(r"^pub fn (\w+)\(", edited, re.M)}
+            sites = pair_sites(work)
+            if isinstance(sites, str):
+                return False, f"{label}: {sites}"
+            errors = pair_errors(work)
+            for shape, union in MATCH_PAIRS:
+                alias, inline = f"pairs::{shape}_alias", f"pairs::{shape}_inline"
+                a, w = sites.get(alias), sites.get(inline)
+                if a is None or w is None:
+                    return False, f"{label}, {shape}: no site for {alias if a is None else inline}"
+                if a != w or a[0] != union:
+                    return False, f"{label}, {shape}: alias site {a}, written site {w}"
+                ea = errors.get(lines[f"{shape}_alias"], [])
+                ew = errors.get(lines[f"{shape}_inline"], [])
+                if ea != ew:
+                    return False, f"{label}, {shape}: alias draws {ea}, written draws {ew}"
+                if [c for c, _ in ea] != want:
+                    return False, f"{label}, {shape}: draws {ea}, expected {want}"
+    return True, f"{len(MATCH_PAIRS)} pairs agree in {len(states)} states"
+
+
 ALIAS_SPELLING = pathlib.Path("alias-spelling")
 
 #: The pairs in the alias-spelling corpus, as (shape, the alias spelling's
@@ -3803,6 +3908,7 @@ HARD = [
     ("E0270 exactly where assignable fails both ways", case_eq_overlap_is_assignable_both_ways),
     ("an alias and its written type, one answer", case_alias_spelling_is_one_answer),
     ("a second name's variants are the union's", case_variants_through_alias),
+    ("a match through a second name is the written match", case_match_through_alias_is_the_written_match),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

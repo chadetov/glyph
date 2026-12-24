@@ -1,0 +1,20 @@
+{
+  "gap": "G638",
+  "npm": { ".": { "react": "18.3.1", "@types/react": "18.3.32" } },
+  "commands": [
+    {
+      "args": ["build", "--no-tsc", "--no-test", "src", "--out", "gen"],
+      "cwd": ".",
+      "expect": { "exit": 0, "contains": ["glyph build: 1 module(s) checked, no diagnostics; 1 TypeScript file(s) emitted."] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "cwd": "check",
+      "expect": {
+        "exit": 0,
+        "contains": ["jsx-runtime import: no", "jsx-dev-runtime import: no", "calls __glyph_el: yes"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): the counter component in `src/app.glyph` emits a `gen/app.ts` that calls `__glyph_el` and imports neither `react/jsx-runtime` nor `react/jsx-dev-runtime`, which is why @vitejs/plugin-react gives it no Fast Refresh and Vite reloads the page (the reload itself needs a browser and was last seen in the Playwright run)."
+}

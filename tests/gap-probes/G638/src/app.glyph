@@ -1,0 +1,13 @@
+module app
+
+import react { useState }
+
+pub component App() {
+  let pair = useState(0)
+  let count = pair[0]
+  let set_count = pair[1]
+  return <div>
+    <span id="count">{count}</span>
+    <button id="add" onClick={fn() { set_count(count + 1) }}>add one</button>
+  </div>
+}

@@ -1,0 +1,17 @@
+module main
+
+import fs { readFileSync }
+
+fn yes_no(b: bool) -> string {
+  return match b {
+    true => "yes",
+    false => "no",
+  }
+}
+
+pub fn main() {
+  let text = readFileSync("../gen/app.ts", "utf8")
+  print("jsx-runtime import: " + yes_no(text.includes("react/jsx-runtime")))
+  print("jsx-dev-runtime import: " + yes_no(text.includes("react/jsx-dev-runtime")))
+  print("calls __glyph_el: " + yes_no(text.includes("__glyph_el(")))
+}

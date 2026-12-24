@@ -1,6 +1,6 @@
 {
   "name": "@glyphlang/win32-x64",
-  "version": "0.1.247",
+  "version": "0.1.248",
   "description": "Prebuilt glyph compiler binary for Windows (x86_64).",
   "os": [
     "win32"

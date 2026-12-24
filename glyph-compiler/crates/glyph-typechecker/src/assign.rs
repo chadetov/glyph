@@ -638,6 +638,73 @@ pub fn assignability(
     }
 }
 
+/// Why a structural record can never stand where a type is declared (G843):
+/// the rule `record_misfit` names, so a query surface states the rule that
+/// decided rather than a neighbouring one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordMisfit {
+    /// The declared type is an `Array`, and the record lacks this member, one
+    /// every array has beyond `Object.prototype`'s.
+    ArrayMember(&'static str),
+    /// The declared type is a tagged union, and the record has no required
+    /// `tag`, which every variant emits with (D8).
+    NoTag,
+}
+
+impl RecordMisfit {
+    /// The rule as one clause, with the two types as the caller displays them.
+    pub fn because(self, found: &str, expected: &str) -> String {
+        match self {
+            RecordMisfit::ArrayMember(m) => format!(
+                "`{found}` is a structural record and `{expected}` is an array, and the checker \
+                 refuses a record that lacks a member every array has beyond the ones every \
+                 object has (G843): `{found}` lacks `{m}`"
+            ),
+            RecordMisfit::NoTag => format!(
+                "`{found}` is a structural record and `{expected}` is a tagged union, and the \
+                 checker refuses a record with no required `tag` there (G843): `{found}` has \
+                 no required `tag`, which every variant of `{expected}` carries (D8)"
+            ),
+        }
+    }
+}
+
+/// G843. The rule that refuses a structural record `found` where `expected`
+/// is declared, when it is the array or tagged-union rule, read on the type
+/// the relation reads (its top through transparent declarations). `None` for
+/// every other pairing, a refused one included.
+pub fn record_misfit(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    found: &Ty,
+    expected: &Ty,
+) -> Option<RecordMisfit> {
+    let Ty::Record { fields } = found else {
+        return None;
+    };
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    let expected = assigner.fn_shape(expected);
+    assigner.structural_record_misfit(fields, &expected)
+}
+
 /// G775. Why the checker leaves a record value against a `Record` map
 /// undecided, when the reason is the map's key: a numeric, refined,
 /// parameter or opaque key. `None` for every other pairing.
@@ -10328,11 +10395,22 @@ impl Assigner<'_> {
     /// `Shape` to `tsc`. An optional member counts as missing, since
     /// `undefined` fills no required one.
     fn structural_record_never_fits(&self, fields: &[RecordField], expected: &Ty) -> bool {
+        self.structural_record_misfit(fields, expected).is_some()
+    }
+
+    /// The rule behind `structural_record_never_fits`, for a surface that has
+    /// to name it: the first array member the record lacks, `length` read
+    /// first, or the missing `tag`.
+    fn structural_record_misfit(&self, fields: &[RecordField], expected: &Ty) -> Option<RecordMisfit> {
         let has = |name: &str| fields.iter().any(|f| !f.optional && f.name.as_ref() == name);
         if self.prelude_app(expected, "Array").is_some() {
+            if !has("length") {
+                return Some(RecordMisfit::ArrayMember("length"));
+            }
             return crate::builtin_members::BuiltinReceiver::Array
                 .own_members()
-                .any(|m| !has(m));
+                .find(|m| !has(m))
+                .map(RecordMisfit::ArrayMember);
         }
         let canonical = self.canonicalize_aliases(expected);
         let local_union =
@@ -10340,7 +10418,7 @@ impl Assigner<'_> {
         let imported_union = self
             .imported_union_or_record(split_type_app(&canonical).0)
             .is_some_and(|d| matches!(d.body, Ty::Union { .. }));
-        (local_union || imported_union) && !has("tag")
+        ((local_union || imported_union) && !has("tag")).then_some(RecordMisfit::NoTag)
     }
 
     /// The literal set of a string-literal-union type, resolving a named alias

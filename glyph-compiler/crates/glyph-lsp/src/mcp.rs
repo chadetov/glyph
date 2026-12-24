@@ -7902,6 +7902,7 @@ fn signature_type_cell(
     arg_ty: &str,
     param_ty: &str,
     decide: &dyn Fn() -> Assignability,
+    misfit: &dyn Fn() -> Option<glyph_typechecker::RecordMisfit>,
 ) -> (Verdict, String) {
     use ArgKind as A;
     use ParamKind as P;
@@ -8241,7 +8242,7 @@ fn signature_type_cell(
             // two arms that read it need a container or a structural argument,
             // and this arm's guard is a primitive one.
             let (verdict, inner_why) =
-                signature_type_cell(arg, inner, arg_ty, inner_ty, decide);
+                signature_type_cell(arg, inner, arg_ty, inner_ty, decide, misfit);
             (
                 verdict,
                 format!(
@@ -8283,6 +8284,36 @@ fn signature_type_cell(
             ),
             "One of the pairings inside the two applications is a shape no rule of the \
              relation reads, so the comparison neither accepts nor refuses it",
+            arg_ty,
+            param_ty,
+        ),
+        // G843. A structural record against an `Array`: the relation refuses
+        // one that lacks a member every array has beyond `Object`'s, and the
+        // cell asks it and names the member, as `glyph_assignable` does.
+        (A::Structural, P::PreludeContainer { name: "Array", .. }) => decided_cell(
+            decide(),
+            &misfit().map(|m| m.because(arg_ty, param_ty)).unwrap_or_else(|| {
+                format!(
+                    "`{arg_ty}` is written structurally and `{param_ty}` is an array, and the \
+                     checker refuses a record that lacks a member every array has beyond the \
+                     ones every object has (G843)"
+                )
+            }),
+            "The value holds every such member, or is not a record, so the comparison \
+             neither accepts nor refuses it",
+            arg_ty,
+            param_ty,
+        ),
+        // G843. A structural record with no `tag` against a tagged union is
+        // refused by that rule, and the cell names it rather than the field
+        // comparison below, which does not read a union.
+        (
+            A::Structural,
+            P::Named(_) | P::Imported(_) | P::AppOfImported(_) | P::AppOfLocalRecord,
+        ) if misfit().is_some() => decided_cell(
+            decide(),
+            &misfit().map(|m| m.because(arg_ty, param_ty)).unwrap_or_default(),
+            "The relation did not read the pairing",
             arg_ty,
             param_ty,
         ),
@@ -8381,12 +8412,18 @@ fn pairing_cell(found: Option<&Ty>, expected: &Ty, scope: &CellScope<'_>) -> (Ve
             );
         }
     }
+    let misfit = || {
+        found.and_then(|ty| {
+            glyph_typechecker::record_misfit(scope.module, scope.resolved, scope.prelude, scope.decls, ty, expected)
+        })
+    };
     signature_type_cell(
         &kind,
         &classify_parameter(expected, scope),
         &found_ty,
         &display_ty(expected),
         &decide,
+        &misfit,
     )
 }
 
@@ -8950,12 +8987,16 @@ fn element_signature_site(
     };
     let arg_ty = display_ty(&record);
     let decide = || relation(&record, &param.ty);
+    let misfit = || {
+        glyph_typechecker::record_misfit(scope.module, scope.resolved, scope.prelude, scope.decls, &record, &param.ty)
+    };
     let (verdict, rule) = signature_type_cell(
         &classify_argument(&record, scope),
         &classify_parameter(&param.ty, scope),
         &arg_ty,
         &param_ty,
         &decide,
+        &misfit,
     );
     let pairing = format!(
         "the props record this element builds (`{arg_ty}`) against parameter \
@@ -10899,11 +10940,27 @@ fn tool_assignable(args: &Value, server: &mut Server) -> Result<String, String> 
     let (verdict, because, diagnostics) = match verdict {
         glyph_typechecker::Assignability::Incompatible => (
             Verdict::WillFail,
-            format!(
-                "the checker's own comparison refuses a `{from_ty}` value where a \
-                 `{to_ty}` is declared, so every site that writes this pairing is a \
-                 diagnostic"
-            ),
+            match glyph_typechecker::record_misfit(
+                probe_ast,
+                probe_resolved,
+                db.prelude(),
+                &decls,
+                &from.ty,
+                &to.ty,
+            ) {
+                // G843: the rule that decided is named, not a neighbour of it.
+                Some(m) => format!(
+                    "{}. So the checker's own comparison refuses a `{from_ty}` value where a \
+                     `{to_ty}` is declared, and every site that writes this pairing is a \
+                     diagnostic",
+                    m.because(&from_ty, &to_ty)
+                ),
+                None => format!(
+                    "the checker's own comparison refuses a `{from_ty}` value where a \
+                     `{to_ty}` is declared, so every site that writes this pairing is a \
+                     diagnostic"
+                ),
+            },
             Some(json!([
                 { "code": "E0204", "at": "an annotated `let` or `const`, and a `return`" },
                 { "code": "E0211", "at": "a call argument" },
@@ -18988,6 +19045,14 @@ pub fn f() -> number {
     /// own answer, an accepted pairing, a refused one and an undecided one.
     #[test]
     fn impact_and_assignable_agree_on_a_record_against_a_declared_record() {
+        // G843: a record holding every member an array has beyond `Object`'s,
+        // which the relation leaves undecided against an `Array`.
+        let every: Vec<&str> = glyph_typechecker::BuiltinReceiver::Array.own_members().collect();
+        let full_decl = every.iter().map(|m| format!("{m}: number, ")).collect::<String>();
+        let full_ty = format!(
+            "{{ {} }}",
+            every.iter().map(|m| format!("{m}: number")).collect::<Vec<_>>().join(", ")
+        );
         let root = tmp_root();
         std::fs::write(root.join("package.json"), "{\"name\":\"i\",\"glyph\":{}}").unwrap();
         write(
@@ -18998,7 +19063,7 @@ pub fn f() -> number {
         write(
             &root,
             "api.glyph",
-            "module api\nimport lib { Remote, Order }\n\
+            &("module api\nimport lib { Remote, Order }\n\
              pub type P = { label: string, }\npub type Q = P\n\
              pub type Box<T> = { value: T, }\npub type W = { hint?: string, }\n\
              pub type U = | Yes | No\npub type HO = { o: Order, }\n\
@@ -19017,8 +19082,14 @@ pub fn f() -> number {
              pub fn cn(v: { label: number, }) -> number { return tp(v) }\n\
              pub fn cu(v: { label: string, }) -> number { return tu(v) }\n\
              pub fn ch(v: { o: Order, }) -> number { return th(v) }\n\
-             pub fn cx(v: { label: string, extra: number, }) -> number { return tp(v) }\n\
-             pub fn cv(v: { tag: string, }) -> number { return tu(v) }\n",
+             pub fn cx(v: { label: string, extra: number, }) -> number { return tp(v) }\n"
+                .to_string()
+                + &format!(
+                    "pub fn cv(v: {{ tag: string, }}) -> number {{ return tu(v) }}\n\
+             pub fn ta(x: Array<string>) -> number {{ return 1 }}\n\
+             pub fn ca(v: {{ label: string, }}) -> number {{ return ta(v) }}\n\
+             pub fn cf(v: {{ {full_decl}}}) -> number {{ return ta(v) }}\n"
+                )),
         );
         let mut server = Server::new(root.clone());
         let cells = [
@@ -19035,6 +19106,8 @@ pub fn f() -> number {
             ("api::th", "api::ch", "{ o: Order }", "HO", "WILL_FAIL"),
             ("api::tp", "api::cx", "{ label: string, extra: number }", "P", "WILL_FAIL"),
             ("api::tu", "api::cv", "{ tag: string }", "U", "UNDETERMINED"),
+            ("api::ta", "api::ca", "{ label: string }", "Array<string>", "WILL_FAIL"),
+            ("api::ta", "api::cf", full_ty.as_str(), "Array<string>", "UNDETERMINED"),
         ];
         let mut answers = Vec::new();
         for (entity, caller, from, to, want) in cells {
@@ -19052,7 +19125,14 @@ pub fn f() -> number {
             let cell = entry["arguments"][0]["verdict"].as_str().unwrap_or_default().to_string();
             assert_eq!(cell, want, "cell for `{from}` into `{to}`: {entry}");
             let because = entry["arguments"][0]["because"].as_str().unwrap_or_default();
-            assert!(because.contains("field by field"), "the rule is unnamed: {entry}");
+            // The rule that decided is the one named (record 323).
+            let rule = match (to, cell.as_str()) {
+                ("U", "WILL_FAIL") => "has no required `tag`",
+                ("Array<string>", "WILL_FAIL") => "lacks `length`",
+                ("Array<string>", _) => "every array has",
+                _ => "field by field",
+            };
+            assert!(because.contains(rule), "the rule is unnamed ({rule}): {entry}");
             assert!(!because.contains("has no rule comparing"), "{entry}");
             let (assignable, is_error) = call_on(
                 &mut server,
@@ -19070,7 +19150,11 @@ pub fn f() -> number {
                 "`glyph_impact` says {cell} and `glyph_assignable` says {pairing} about \
                  `{from}` into `{to}`"
             );
-            answers.push((to, pairing, assignable["because"].as_str().unwrap_or_default().to_string()));
+            let said = assignable["because"].as_str().unwrap_or_default().to_string();
+            if pairing == "WILL_FAIL" && matches!(to, "U" | "Array<string>") {
+                assert!(said.contains(rule), "`glyph_assignable` names no rule ({rule}): {said}");
+            }
+            answers.push((to, pairing, said));
         }
         // Both directions of the relation are represented, and the accepted
         // pairing that is the documented divergence says so.

@@ -7353,6 +7353,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.244 (the release build), with the same coarse proxy over `tests/negative` (135 entries, files and directories), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%). Each `tests/negative` entry's own files across its per-entry run give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172, 108 indented (62.8%). Identical to 0.1.238 but for four more non-indented diagnostics; the conclusion stands.*
 
+  *Reproduced against 0.1.250 (the release build), with the same coarse proxy over `tests/negative` (135 entries, files and directories), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%). Each `tests/negative` entry's own files across its per-entry run give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172, 108 indented (62.8%). Identical to 0.1.244; the conclusion stands.*
+
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`
   key a file by where it sits. The typechecker keys a locally declared type by
@@ -14143,6 +14145,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.238 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
   *Reproduced against 0.1.244 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
+
+  *Reproduced against 0.1.250 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
 - **G353. An applyEdit that writes one of an E0200's missing arms is refused
   as introducing an E0200.** An E0200's identity includes its list of missing

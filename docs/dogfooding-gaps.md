@@ -22628,6 +22628,20 @@ and is the owner's to confirm.
   constructor is a function (D1), so G344's constructor change binds it by
   this rule.
 
+  The type a position declares reaches the call through every expression
+  that passes its context on in `tsc`: each arm of a `match` (an expression
+  arm or a block arm's tail, at any depth of nested `match`), both operands
+  of `??`, an `await`, a written array's elements and a written record's
+  fields inside those, a lambda's tail under a declared return, and a
+  component attribute. Glyph keeps no parenthesis node, has no other block
+  expression and no conditional operator, and `?` has no `tsc` counterpart,
+  so there is nothing else to carry it. The build first reached a `match`
+  arm with no context, so `return match t { "=" => wrap("eq"), else =>
+  wrap("ne"), }` under `-> Array<Op>` was E0204 "expected `Array<Op>`, found
+  `Array<string>`" on each arm, where 0.1.248 and `tsc` accept it; that was
+  found by the 0.1.250 builder before 0.1.249 was cut and is fixed with the
+  rest of this entry.
+
   So the `wrap` and `await pick(m, "c")` programs pass both modes, and the
   module `const XS` program is E0204 "expected `Array<"a">`, found
   `Array<string>`", the TS2322 `tsc` gives. Seed 236 programs 128, 1820,

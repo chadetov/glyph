@@ -145,7 +145,7 @@ Published 2026-12-23: "Why `r?.as_of ?? fallback == "x"` printed a date" (0.1.23
 
 Published 2026-12-23: "Why a line that starts with `(` or `[` starts a new expression" (0.1.239, 0.1.240; G806, G813, G807, G343, D104, E0269).
 
-Published 2026-12-24: "Why `u.id == id` was always false, and nothing said so" (0.1.241, 0.1.242, 0.1.243; G820, G438, G810, G817, G344, D42, D49, E0270).
+Published 2026-12-24: "Why `u.id == id` was always false, and nothing said so" (0.1.241, 0.1.242, 0.1.243, 0.1.244; G820, G826, G438, G810, G817, G344, D42, D49, E0270).
 
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).

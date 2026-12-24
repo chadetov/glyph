@@ -13,7 +13,7 @@
     <id>https://glyphlang.io/diary/comparisons-that-are-always-false/</id>
     <published>2026-12-24T00:00:00Z</published>
     <updated>2026-12-24T00:00:00Z</updated>
-    <summary>TypeScript's no-overlap check reads ===, and a value-equality helper hides records from tsc. How Glyph came to refuse == between types no value can share. Covers 0.1.241, 0.1.242 and 0.1.243.</summary>
+    <summary>TypeScript's no-overlap check reads ===, and a value-equality helper hides records from tsc. How Glyph came to refuse == between types no value can share. Covers 0.1.241, 0.1.242, 0.1.243 and 0.1.244.</summary>
   </entry>
   <entry>
     <title>Why r?.as_of ?? fallback == "x" printed a date</title>

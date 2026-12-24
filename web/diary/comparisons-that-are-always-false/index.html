@@ -387,7 +387,7 @@
     </script>
     <main id="main">
     <article class="answer-page">
-      <p class="q-eyebrow">Diary &middot; <time datetime="2026-12-24">24 December 2026</time> &middot; Covers 0.1.241, 0.1.242 and 0.1.243</p>
+      <p class="q-eyebrow">Diary &middot; <time datetime="2026-12-24">24 December 2026</time> &middot; Covers 0.1.241, 0.1.242, 0.1.243 and 0.1.244</p>
       <h1 class="q-title">Why <code>u.id == id</code> was always false, and nothing said so</h1>
 
       <p class="short-answer">
@@ -611,11 +611,11 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
   io.println(<span class="s">"</span><span class="ip">${</span>same(u, o)<span class="ip">}</span><span class="s">"</span>)
 }</pre>
       </div>
-      <div class="two-up stack">
       <div class="code">
         <span class="cap">0.1.241, glyph run (exit 0)</span>
 <pre>true</pre>
       </div>
+      <div class="two-up stack">
       <div class="code">
         <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
 <pre class="wraps"><span class="e">[E0270]</span> <span class="e">Error:</span> typecheck: <span class="q">`u`</span> is a <span class="q">`UserId`</span> and <span class="q">`o`</span> is an <span class="q">`OrderId`</span>; no value is both, so <span class="q">`u == o`</span> is always false
@@ -632,15 +632,33 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       </div>
+      <div class="code">
+        <span class="cap">0.1.244, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0270]</span> <span class="e">Error:</span> typecheck: <span class="q">`u`</span> is a <span class="q">`UserId`</span> and <span class="q">`o`</span> is an <span class="q">`OrderId`</span>, two different declared types (D49), so Glyph does not compare them; at run time <span class="q">`==`</span> would compare their fields, and they can hold the same data
+    <span class="bx">╭─</span>[ same:10:10 ]
+    <span class="bx">│</span>
+ 10 <span class="bx">│</span>   return u == o
+    <span class="bx">│</span>          <span class="bx">───┬──</span>
+    <span class="bx">│</span>             <span class="bx">╰────</span> <span class="q">`u`</span> is a <span class="q">`UserId`</span> and <span class="q">`o`</span> is an <span class="q">`OrderId`</span>, two different declared types (D49), so Glyph does not compare them; at run time <span class="q">`==`</span> would compare their fields, and they can hold the same data
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Help:</span> Compare values of one type: build an <span class="q">`OrderId`</span> from the <span class="q">`UserId`</span>'s fields, or compare the fields themselves (<span class="q">`u.value == o.value`</span>).
+    <span class="bx">│</span>
+    <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270</span> (or run <span class="q">`glyph --explain E0270`</span>)
+<span class="bx">────╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
       </div>
 
       <div class="detail">
         <p>
           This is the case TypeScript cannot see at all. Under 0.1.241 the helper compared the
           data and printed <code>true</code>: a user id and an order id counted as equal because
-          they held the same text. The message says "always false" because it reasons about the
-          types. In Glyph a declared record is its own type, and a value of another declaration
-          is never one (D49). Passing an <code>OrderId</code> where a <code>UserId</code> is
+          they held the same text. 0.1.242 gave the wrong reason: the run time compares fields, so
+          the comparison is not always false, and the same program printed <code>true</code> on
+          0.1.241. 0.1.244 corrected the message, and the refusal itself is unchanged. In Glyph a
+          declared record is its own type, and a value of another declaration is never one
+          (D49). Passing an <code>OrderId</code> where a <code>UserId</code> is
           expected was already E0211. The comparison now follows the same rule.
         </p>
         <p>
@@ -946,9 +964,10 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           <a href="/releases/0.1.241/">0.1.241</a>,
           <a href="/releases/0.1.242/">0.1.242</a> and
           <a href="/releases/0.1.243/">0.1.243</a> say what each release changed. Every Glyph
-          output above came from the published package, <code>@glyphlang/glyph</code> at the
-          version in its caption, installed from npm and run with <code>tsc</code> 6.0.3 and
-          Node 22. The TypeScript examples ran on the same <code>tsc</code> and Node.
+          output above up to 0.1.243 came from the published package,
+          <code>@glyphlang/glyph</code> at the version in its caption, installed from npm and run
+          with <code>tsc</code> 6.0.3 and Node 22. The 0.1.244 output came from the release
+          build of that version. The TypeScript examples ran on the same <code>tsc</code> and Node.
         </p>
       </div>
       <section class="next-steps">

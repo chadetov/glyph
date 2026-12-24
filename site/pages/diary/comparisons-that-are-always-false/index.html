@@ -4,7 +4,7 @@ description: TypeScript's no-overlap check reads ===, and a value-equality helpe
 layout: article
 nav: diary
 date: 2026-12-24
-covers: 0.1.241, 0.1.242, 0.1.243
+covers: 0.1.241, 0.1.242, 0.1.243, 0.1.244
 next_steps: |
   Where to go next
   Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
@@ -235,11 +235,11 @@ pub fn main() -&gt; void {
   io.println("${same(u, o)}")
 }</pre>
       </div>
-      <div class="two-up">
       <div class="code">
         <span class="cap">0.1.241, glyph run (exit 0)</span>
 <pre>true</pre>
       </div>
+      <div class="two-up">
       <div class="code">
         <span class="cap">0.1.242, glyph check --no-tsc (exit 1)</span>
 <pre>[E0270] Error: typecheck: `u` is a `UserId` and `o` is an `OrderId`; no value is both, so `u == o` is always false
@@ -256,15 +256,33 @@ pub fn main() -&gt; void {
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      <div class="code">
+        <span class="cap">0.1.244, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `u` is a `UserId` and `o` is an `OrderId`, two different declared types (D49), so Glyph does not compare them; at run time `==` would compare their fields, and they can hold the same data
+    ╭─[ same:10:10 ]
+    │
+ 10 │   return u == o
+    │          ───┬──
+    │             ╰──── `u` is a `UserId` and `o` is an `OrderId`, two different declared types (D49), so Glyph does not compare them; at run time `==` would compare their fields, and they can hold the same data
+    │
+    │ Help: Compare values of one type: build an `OrderId` from the `UserId`'s fields, or compare the fields themselves (`u.value == o.value`).
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
       </div>
 
       <div class="detail">
         <p>
           This is the case TypeScript cannot see at all. Under 0.1.241 the helper compared the
           data and printed <code>true</code>: a user id and an order id counted as equal because
-          they held the same text. The message says "always false" because it reasons about the
-          types. In Glyph a declared record is its own type, and a value of another declaration
-          is never one (D49). Passing an <code>OrderId</code> where a <code>UserId</code> is
+          they held the same text. 0.1.242 gave the wrong reason: the run time compares fields, so
+          the comparison is not always false, and the same program printed <code>true</code> on
+          0.1.241. 0.1.244 corrected the message, and the refusal itself is unchanged. In Glyph a
+          declared record is its own type, and a value of another declaration is never one
+          (D49). Passing an <code>OrderId</code> where a <code>UserId</code> is
           expected was already E0211. The comparison now follows the same rule.
         </p>
         <p>
@@ -570,8 +588,9 @@ glyph check: tsc --strict passed.</pre>
           <a href="/releases/0.1.241/">0.1.241</a>,
           <a href="/releases/0.1.242/">0.1.242</a> and
           <a href="/releases/0.1.243/">0.1.243</a> say what each release changed. Every Glyph
-          output above came from the published package, <code>@glyphlang/glyph</code> at the
-          version in its caption, installed from npm and run with <code>tsc</code> 6.0.3 and
-          Node 22. The TypeScript examples ran on the same <code>tsc</code> and Node.
+          output above up to 0.1.243 came from the published package,
+          <code>@glyphlang/glyph</code> at the version in its caption, installed from npm and run
+          with <code>tsc</code> 6.0.3 and Node 22. The 0.1.244 output came from the release
+          build of that version. The TypeScript examples ran on the same <code>tsc</code> and Node.
         </p>
       </div>

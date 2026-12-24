@@ -8,6 +8,14 @@
   <updated>2026-12-24T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>When a written literal stays a literal in a generic call</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/when-a-written-literal-stays-a-literal/" />
+    <id>https://glyphlang.io/diary/when-a-written-literal-stays-a-literal/</id>
+    <published>2026-12-24T00:00:00Z</published>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <summary>TypeScript widens "a" to string while it infers a type parameter, except in three places. How Glyph's checker came to follow the same rule in every generic call. Covers 0.1.249.</summary>
+  </entry>
+  <entry>
     <title>Why u.id == id was always false, and nothing said so</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/comparisons-that-are-always-false/" />
     <id>https://glyphlang.io/diary/comparisons-that-are-always-false/</id>

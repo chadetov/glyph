@@ -32,6 +32,7 @@ in the right-hand column.
 | `function Card({ title }: Props)` | `component Card(props: Props)` | One props record, read as `props.title`; the element is checked against it before `tsc` |
 | `n \|\| 5`, `!s`, `{n && <p/>}` | `n != 0`, `s == ""`, `??`, `<if cond={...}>` | `&&`, `\|\|` and `!` take a `bool`, so a real `0` or `""` is never read as false |
 | `===`, reference equality for objects | `==` compares by value on every type (D42) | Two operands that can never be equal are E0270, records and `Option`s included, where `tsc` reports TS2367 only for the types it can see |
+| `a < b` on any two values | `<`, `<=`, `>` and `>=` take two numbers or two strings | Two records, an `Option` or a mix of kinds is E0272; `tsc` accepts two objects and orders them by their text |
 
 The rest of this page expands each.
 

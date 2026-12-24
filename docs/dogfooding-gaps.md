@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-691 entries, 492 are fixed, 15 are partly fixed, 20 are decided or resolved, and
-164 are open. G144, the D28 boundary cast that never reached the returns a
+691 entries, 494 are fixed, 15 are partly fixed, 20 are decided or resolved, and
+162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -21582,7 +21582,7 @@ and is the owner's to confirm.
   names `"Z"`. It is read only after the pair is refused, so the number of
   refusals does not change.
 
-- **G823. The operands of `<`, `<=`, `>` and `>=` are never checked.**
+- **G823. [FIXED] The operands of `<`, `<=`, `>` and `>=` are never checked.**
   `i <= s` with `i: Instant` (a declared record, `{ ms: int }`) and `s:
   string`, and `x < s` with `x: int`, pass `check --no-tsc`. Full `check`
   refuses each only at its `tsc` stage (TS2365). G678 typed the
@@ -21598,7 +21598,18 @@ and is the owner's to confirm.
   and TS2365 "Operator '<' cannot be applied to types 'number' and
   'string'". The 0.1.243 dev build gives the same.*
 
-- **G824. A record argument to a variant payload is not compared.**
+  Fixed in 0.1.247. An ordering's operands must be two numbers (`number`,
+  `int` or `bigint`, in any mix, as D38 allows) or two strings, read through second names and `where`
+  refinements, with a string-literal union counted as a `string`. Any other
+  pairing whose operand types are both decided is E0272: `i <= s`, `x < s`,
+  two `Instant`s (which `tsc` accepts and JavaScript orders by their text),
+  `Option<int> < int`, `bigint < string`, a `bool`, an array, a union and a `Nullable`. An undecided operand,
+  `unknown`, a type parameter and `never` are not judged. The exact-or-absent
+  case `order-operands` holds E0272 to the operands' kinds as
+  `glyph query assignable` reads them. No corpus program, none of the 32
+  apps and nothing in the frozen ledger application at `app-v1.1` changes.
+
+- **G824. [FIXED] A record argument to a variant payload is not compared.**
   `Text(i)`, with `Text(string)` and `i: Instant` (a record), passes `check
   --no-tsc`, in a return and inside an array literal. `Text(5)` is E0204,
   so the payload comparison refuses a primitive mismatch and lets a record
@@ -21612,6 +21623,17 @@ and is the owner's to confirm.
   exits 1 with two TS2345 "Argument of type 'Instant' is not assignable to
   parameter of type 'string'". `return Text(5)` is E0204 "expected
   `string`, found `int`". The 0.1.243 dev build gives the same.*
+
+  Fixed in 0.1.247. A variant constructor's payload argument is compared
+  with the payload type by the relation, as any call argument is, E0211 at
+  the argument, in every position and every spelling of the constructor
+  (local, imported by name, through a namespace, nested in `Some`). The gap
+  was wider than filed: `Text(n)` with `n: int` passed too, as did an
+  argument in an unannotated `let`. A written string, number or boolean is
+  reported by its position as before (`return Text(5)` stays E0204), so
+  `let p = Text(5)` with no declared type is still not judged at the
+  constructor. A payload that mentions the union's own type parameter is not
+  judged there.
 
 - **G825. [FIXED] E0106 misses an unused `import std/string` when the module writes
   the type `string`.** The type name `string` in a parameter or a field is

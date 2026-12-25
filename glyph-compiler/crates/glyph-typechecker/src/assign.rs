@@ -36792,6 +36792,23 @@ pub fn f() -> number {
         assert_eq!(object_ty(&src, "gu(s, { v: m, })"), Ty::Unknown);
     }
 
+    /// G724, D72, a chain (record 324). With `fn gc<T: Rec, U: T, V: U>`,
+    /// `T`'s binding refused by its bound leaves `U` undecided, and `V`,
+    /// whose bound names `U`, undecided too: the rule follows the chain to
+    /// its end. `gc(s, { v: m, }, { v: m, })` is one E0211 at `s` and an
+    /// undecided result.
+    #[test]
+    fn a_refused_bound_leaves_a_chain_of_bounds_undecided() {
+        let src = format!(
+            "{G724_DECLS}\
+             fn gc<T: Rec, U: T, V: U>(p0: T, p1: Box<U>, p2: Box<V>) -> Array<V> {{\n  return []\n}}\n\
+             pub fn c1(s: string, m: Mode) -> void {{\n  takes(gc(s, {{ v: m, }}, {{ v: m, }}))\n}}\n"
+        );
+        assert_eq!(r251_codes(&src), vec![(line_of(&src, "takes(gc("), "E0211")], "{:?}", r251_diags(&src));
+        assert!(r251_diags(&src)[0].2.contains("expected `Rec`, found `string`"), "{:?}", r251_diags(&src));
+        assert_eq!(object_ty(&src, "gc(s, { v: m, }, { v: m, })"), Ty::Unknown);
+    }
+
     const G844_DECLS: &str = "module x\n\
          type Mode = \"a\" | \"b\"\n\
          type Box<T> = { v: T }\n\

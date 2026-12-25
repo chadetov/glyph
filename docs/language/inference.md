@@ -50,8 +50,36 @@ position's variance: a `Nullable<X>` gives `X`, any other decided type gives
 itself (an array, a map, `unknown` and a written literal included, never an
 element), and an undecided one leaves `T` undecided (rule 3). That is how
 `tsc` infers to `T | null`: it matches `null` first and infers the rest to
-the naked `T` (D92, G680, G738). A field of a record-alias slot (`Box<T>`)
-gives no candidate yet (G724).
+the naked `T` (D92, G680, G738).
+
+A record slot such as `Box<T>`, given an object written by its fields, binds
+through them, as `tsc` infers from an object type's properties: each field the
+slot declares binds against the same field of the argument (G724). A field's
+candidate carries the flags a top-level one carries, so a literal written in
+the field is read last (section 2) and widens as it would at the top. A field
+holding an undecided value leaves what it reaches undecided. A bound that
+names another parameter (`U: T`) is read against `T`'s final binding, so `U`
+is undecided where `T` is.
+
+```glyph expect-error E0211
+module main
+
+type Mode = "a" | "b"
+type Other = { id: number, }
+type Box<T> = { v: T, }
+
+fn g<T: Mode>(p0: Box<T>, p1: Box<T>) -> T {
+  return p1.v
+}
+
+pub fn call(o: Other, m: Mode) -> Other {
+  let k: Other = g({ v: o, }, { v: m, })
+  return k
+}
+```
+
+Glyph: E0211 at `{ v: o, }`, "expected `Mode`, found `Other`". `tsc`: TS2322.
+Before 0.1.253 the field gave no candidate and Glyph passed it.
 
 The slot and the argument are matched through second names (D46, G817). When
 one side is an alias of a container or a function type and the two sides do
@@ -532,8 +560,11 @@ Glyph: E0204, "expected `string`, found `unknown`". `tsc`: TS2322.
 The same holds one level down. An undecided argument leaves undecided every
 type parameter its slot mentions, at that position's variance: covariant for
 an element of `Array<T>` or `Option<T>`, a field and a callback's return,
-contravariant for a callback's parameter. So a decided covariant candidate is
-still not displaced by an undecided contravariant one (D92, G676).
+contravariant for a callback's parameter. An omitted lambda parameter, which
+`tsc` does not infer from, does not displace a decided covariant candidate
+(D92, G676). A callback parameter of an `extern_ts` or `typeof` type leaves the
+parameter undecided instead: `tsc` keeps the covariant candidate only where it
+is assignable to that type, and Glyph does not read the type's body (G839).
 
 ```glyph
 module main
@@ -1369,29 +1400,6 @@ pub fn first<T>(x: T) -> unknown {
 
 Glyph: exit 0. `tsc`: TS7053. A call, `x()`, is TS2349.
 
-G724. An object literal given to a record-alias slot (`Box<T>`) gives no
-candidate from its fields, so neither the bound nor the other argument is
-judged.
-
-```glyph expect-error TS2322
-module main
-
-type Mode = "a" | "b"
-type Other = { id: number, }
-type Box<T> = { v: T, }
-
-fn g<T: Mode>(p0: Box<T>, p1: Box<T>) -> T {
-  return p1.v
-}
-
-pub fn call(o: Other, m: Mode) -> Other {
-  let k: Other = g({ v: o, }, { v: m, })
-  return k
-}
-```
-
-Glyph: exit 0. `tsc`: TS2322.
-
 G728. An argument in a nested slot is not compared with a binding another
 argument made, and a bound is checked only against a whole-slot argument.
 
@@ -1443,53 +1451,6 @@ Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
 ### Glyph refuses and `tsc` accepts
 
 These are false refusals.
-
-G724, the false-refusal half. A `Box<T>` field gives no candidate, but it is
-still judged against the binding the other slots decide, whether those slots
-are `T` or `Nullable<T>`. `tsc` binds `unknown` from the field and accepts.
-
-```glyph expect-error E0211
-module main
-
-type Mode = "a" | "b"
-type Box<T> = { v: T, }
-
-fn jn<T>(a: T, b: T) -> T {
-  return a
-}
-
-fn g<T>(p0: Box<T>, p1: Nullable<T>) -> T {
-  return p0.v
-}
-
-pub fn call(u: unknown, m: Mode) -> unknown {
-  let x: unknown = g({ v: u, }, jn(m, "c"))
-  return x
-}
-```
-
-Glyph: E0211, "expected `Mode | "c"`, found `unknown`". `tsc`: accepts. The
-type argument `tsc` infers is the repair:
-
-```glyph
-module main
-
-type Mode = "a" | "b"
-type Box<T> = { v: T, }
-
-fn jn<T>(a: T, b: T) -> T {
-  return a
-}
-
-fn g<T>(p0: Box<T>, p1: Nullable<T>) -> T {
-  return p0.v
-}
-
-pub fn call(u: unknown, m: Mode) -> unknown {
-  let x: unknown = g<unknown>({ v: u, }, jn(m, "c"))
-  return x
-}
-```
 
 - G748. A generic application other than `Array` and `Record`
   (`Box<number>`, `Result<number, string>`) is refused where a `Nullable` of

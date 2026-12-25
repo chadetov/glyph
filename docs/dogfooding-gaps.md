@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-703 entries, 501 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+707 entries, 504 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+167 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13778,6 +13778,16 @@ and is the owner's to confirm.
   full `check` exits 1 with two TS2322 "Type 'Box<Instant>' is not
   assignable to type 'Box<number>'".*
 
+  Seed 236 program 3767 moved here with G724 in 0.1.253 (records 317a and
+  319): with `fn g<T, U: T>(p0: Box<T>, p1: U) -> T`, `const K = g({ v: {
+  name: "x", n: 2, }, }, Circle(2))` binds `{ name: string, n: number }`,
+  `tsc`'s binding, through the field, and passes `check --no-tsc`, because
+  `Circle(2)` has no type to judge against it; `tsc` refuses it (TS2345
+  "Argument of type 'Shape' is not assignable to parameter of type '{ name:
+  string; n: number; }'"). It reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only 3767`, and G344's release
+  must clear its known row.
+
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
   `o["tag"]` and `{ ...r }` pass with `tsc` as well; `rs[0].value` on an
@@ -20361,6 +20371,11 @@ and is the owner's to confirm.
   the `typeof` parameter as undecided where `tsc` has `string` and refuses
   (TS2345).
 
+  Since 0.1.253, a contravariant candidate whose type is opaque leaves the
+  parameter undecided (G839, record 319). `--no-tsc` no longer refuses C9c,
+  `let k: number = g(fn(x: Loose) { }, m, m)`, and full `check` refuses it
+  through `tsc` (TS2322).
+
 - **G746. An all-literal object/array candidate set is undecided where
   `tsc` binds their union.** With `fn pair<T>(a: T, b: T) -> T`,
   `pair(["a", "c"], { name: "x", n: 2, })` binds nothing in Glyph, which has
@@ -22332,6 +22347,107 @@ and is the owner's to confirm.
   does, so their rows are removed too. Program 379's row is removed under
   G724 below. Breaking, class (a) only, established by running 0.1.251 and
   the build on each program.
+
+- **G839. [FIXED] An opaque contravariant candidate is read as `any` when the
+  binder chooses between covariant and contravariant candidates.** With
+  `type LooseArr = extern_ts("any[]")`, `fn gb<T>(p0: fn(T) -> void, p1:
+  Box<T>) -> T` and `s: string`, `let k: string = gb(fn(x: LooseArr) { }, {
+  v: s, })` binds `string`: the binder reads the opaque `LooseArr` as `any`,
+  finds `string` fits it, and keeps the covariant choice. `tsc` keeps the
+  covariant choice only where it is assignable to the contravariant one;
+  `string` is not assignable to `any[]`, so `tsc` binds `LooseArr` and
+  refuses (TS2322). A wrong decided answer, which G724's field candidate
+  exposes as seed 236 program 3933; with a whole `T` slot, `g(fn(x:
+  LooseArr) { }, s)`, it reproduces without G724. Filed by record 317a,
+  ruling (b).
+
+  *Reproduced against 0.1.252 (the published package): `let k: number =
+  g(fn(x: LooseArr) { }, s)` with `fn g<T>(p0: fn(T) -> void, p1: T) -> T`
+  is E0204 "expected `number`, found `string`" under `check --no-tsc` and
+  full `check`. Full `check` on the 0.1.253 build, where Glyph is silent,
+  shows `tsc`'s verdict: TS2322 and TS2345, naming `LooseArr`.*
+
+  Fixed in 0.1.253, as record 317a ruled. Where the choice between
+  candidates rests on the relation meeting a type whose body the checker
+  does not read (`extern_ts`, `typeof`), the parameter is undecided. A
+  contravariant candidate of such a type leaves it undecided, and so do
+  covariant candidates that differ while one holds such a type, and a
+  covariant choice compared against decided contravariant candidates that
+  hold one. An omitted lambda parameter keeps G676's reading. 3933 is
+  `miss-undecided`, and G676's `j6b`, `cat`, `opt` and `ap2` are still
+  accepted. The refusals G675, G676 and G745 made by reading `Loose` as
+  `any` (`ap`, `apa` and C9c) are gone under `--no-tsc`, and full `check`
+  refuses each through `tsc`, which their tests pin. An `extern_ts` type
+  imported from another module is not covered: that is G841.
+
+- **G844. [FIXED] A value inside an object or array literal that holds a
+  written literal is not fresh to G744's widening.** G744 widens a string
+  literal written inside an object or array literal in the type a call
+  infers, but read only a literal written there as fresh. A call that holds
+  one, by G658's split, kept it: with `fn jn<T>(a: T, b: T) -> T` and `fn
+  g<T>(p0: T) -> T`, `let r = g({ v: jn(M, "c"), })` then `mut r = { v:
+  "z", }` was E0204 "expected `Mode | "c"`, found `"z"`", and so was `ga([jn(M,
+  "c")])` with `fn ga<T>(p0: Array<T>) -> T` then `mut r = "z"`. `tsc` widens
+  a property's or an element's fresh members when it checks the literal and
+  accepts both. With G724 the field form, `gb({ v: jn(M, "c"), })` against
+  `Box<T>`, became a new false refusal of the same shape, and a lambda whose
+  omitted parameter is typed from that binding (`gc({ v: jn(M, "c"), },
+  fn(x) { })`) kept the literal too. The sibling of G753, which is the same
+  read for an unannotated `let`. Found building 0.1.253.
+
+  *Reproduced against 0.1.252 (the published package): the whole-`T` and
+  `Array<T>` forms above exit 1 under `check --no-tsc` with that E0204;
+  `tsc --strict` accepts the same TypeScript.*
+
+  Fixed in 0.1.253. A value inside an object or array literal that holds a
+  written literal no name it reads supplies too is fresh, so it widens
+  where its place does not admit literals, in the call's binding and in the
+  context a deferred lambda reads. All four forms above are accepted;
+  `gb({ v: jn(M, M), })` keeps `Mode`, and `return gb({ v: jn(m, "c"), })`
+  under `-> Mode` keeps the literal and is E0204, as `tsc` refuses it
+  (TS2322). Seed 236 programs 699 and 4797 now bind `string`, `tsc`'s type,
+  and D9 asks their `match` for a catch-all (E0218, a Glyph-only rule).
+
+- **G845. A lambda typed after the other arguments keeps its returned
+  literal where `tsc` widens it.** With `fn h<T>(p0: fn() -> T, p1: T) -> T`
+  and `r: Rec`, `h(fn() { "c" }, r).n` binds `"c"` and refuses `r` (E0211
+  "expected `"c"`, found `Rec`"). `tsc` checks the lambda before the later
+  argument, while `T` has no candidate, so its returned `"c"` widens and `T`
+  is `string` ("Argument of type 'Rec' is not assignable to parameter of
+  type 'string'"). Glyph types a lambda after the other arguments (D55) and
+  reads `T`'s binding from them as the lambda's return context, and under
+  that context D98 keeps the literal. Both tools refuse the program, at the
+  same argument, so the fuzzer counts it as agreement and does not compare
+  the binding. Since G724 the field form does the same: seed 236 program
+  1520, `g(fn() { "c" }, { v: { name: "x", n: 2, }, }).n` with `fn g<T:
+  unknown>(p0: fn() -> T, p1: Box<T>) -> T`, binds `"c"` where 0.1.252 bound
+  `string`. Found building 0.1.253.
+
+  *Reproduced against 0.1.252 (the published package): `h(fn() { "c" },
+  r).n`, `h(fn() { "c" }, { name: "x", n: 2, }).n` and the same with `T:
+  unknown` each draw E0211 "expected `"c"`" and E0210 "type `"c"` has no
+  field `n`" under `check --no-tsc`; `tsc --strict` refuses each naming
+  `string`.*
+
+- **G846. The string-literal candidates join even when a candidate of
+  another kind stands beside them.** D92 joins the string-literal
+  candidates and any `string` into one before the common-supertype choice.
+  `tsc` joins them (`getSupertypeOrUnion`) only when every candidate is a
+  literal of the same base type; with a record or a tagged union among
+  them it reads the candidates left to right instead. So with `fn g3<T>(a:
+  Array<T>, b: T, c: T) -> T`, `return g3([o], m, r)` under `-> Other`
+  (`o: Other`, `m: Mode`, `r: Rec`) binds `Other | Mode` and refuses `r`,
+  where `tsc` binds `Other` and refuses `m` (TS2345). Both refuse, at
+  different arguments, so the fuzzer counts it as agreement and does not
+  compare the binding. Since G724 a field's candidate joins the same way:
+  seed 236 programs 2977, 3096 and 4892 bind `Other | Mode` or `"c" | Other`
+  where 0.1.252 bound `tsc`'s `Other` or `"c"`. Found building 0.1.253.
+
+  *Reproduced against 0.1.252 (the published package): `return g3([o], m,
+  r)` draws E0211 "expected `Other | Mode`, found `Rec`" and E0204
+  "expected `Other`, found `Other | Mode`" under `check --no-tsc`; `tsc
+  --strict` refuses it with TS2345 "Argument of type 'Mode' is not
+  assignable to parameter of type 'Other'".*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -23078,7 +23194,7 @@ and is the owner's to confirm.
   makes the release breaking under `--no-tsc` only. `nullable.none()` in the
   slot still binds nothing, which is G747.
 
-- **G724. An object literal given to a record-alias slot binds nothing from
+- **G724. [FIXED] An object literal given to a record-alias slot binds nothing from
   its fields.** With `type Box<T> = { v: T }` and `fn g<T: Mode>(p0: Box<T>,
   p1: Box<T>) -> T`, `const K: Other = g({ v: O, }, { v: M, })` passes
   `check --no-tsc`, and hover on the call answers the callee's own `T`: no
@@ -23173,6 +23289,34 @@ and is the owner's to confirm.
   379; its hover on the call is what passes it.
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 0 and 20 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Fixed in 0.1.253 (records 313, 317, 321 and 323). A record slot given an
+  object written by its fields binds through them, as `tsc` infers from an
+  object type's properties: each field the slot declares binds against the
+  same field of the argument. A field's candidate carries the flags a
+  candidate at the top carries, "written as a literal" among them, so G840
+  reads it last and G744 widens the fresh literals inside it, and one object
+  literal answers the same in a field and at the top. A field whose value is
+  undecided (an `any`, a `typeof` type, an untyped constructor) leaves what
+  it reaches undecided. A bound that names another parameter (`U: T`) is
+  read against `T`'s final binding: where `T` is undecided, or refused by its
+  own bound, `U` is undecided too.
+
+  So the hand program is E0211 at `{ v: O, }`, as `tsc` refuses it; seed 1
+  programs 0 and 20 are refused at the argument `tsc` refuses; seed 236
+  programs 4244 and 4966 bind `Array<string>` and refuse the field's literal
+  (TS2353); 4507 and 379 give two literal shapes and are undecided (379
+  hovers `Array<?>`), where `tsc` binds their union; 4718 is E0211 at the
+  field (TS2322); 3525 is one E0211 at the argument its bound refuses and an
+  undecided result, where it bound `Array<Mode>`; and 994, 1935, 3327 and
+  4846 are accepted. Of the 54 programs listed above, 37 now refuse where
+  `tsc` refuses, 16 stay undecided and 3767 moves to G344. The fuzz run
+  removes 89 known rows and adds four under record 317a's amendment (649,
+  1713 and 2177 to G729, 3767 to G344). 69 programs go from refusing to
+  undecided under `--no-tsc`, where `tsc` still refuses in full `check`.
+  Breaking, established by running 0.1.252 and the build on each program.
+  G844 shipped with it, since the field form of that gap was a new false
+  refusal here.
 
 - **G725. [FIXED] The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`
@@ -23338,6 +23482,14 @@ and is the owner's to confirm.
   4455, 4484 and 4808 pass `check --no-tsc` and `tsc` refuses each with
   TS2678 at the `match`; 941 passes and `tsc` refuses it with TS2339 on
   `.tag` and `.value`, a variant arm over the record.
+
+  Moved here by G724 in 0.1.253 (record 317a's amendment), since a `Box<T>`
+  field now gives a candidate and the binding equals `tsc`'s: seed 236
+  programs 649 (`match g({ v: U, }, R)`, hover `Array<unknown>`), 1713
+  (`match g("a", { v: S, })`, hover `Array<string>`) and 2177 (`match g({ v:
+  M, }, "c")`, hover `Array<Mode | "c">`) pass `check --no-tsc`, and `tsc`
+  refuses each with TS2678 at the `match`. Each reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`.
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check` refuses each (TS2678 "Type 'true' is not comparable to type 'Other'" on 87; TS2339 "Property 'tag' does not exist on type '{ name: string; n: number; }'" on 538); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
@@ -23684,6 +23836,10 @@ and is the owner's to confirm.
   contravariant `?`; `tsc` refuses both. `examples/corpus/undecided_candidate.glyph`
   holds the accepted program.
 
+  Since 0.1.253, a contravariant candidate whose type is opaque leaves the
+  parameter undecided (G839, record 319). `--no-tsc` no longer refuses `ap(u,
+  fn(x: Loose) { .. })`, and full `check` refuses it through `tsc` (TS2322).
+
 - **G676. [FIXED] An undecided argument in a nested slot leaves the type
   parameter it mentions decided.** G675's rule ran only where `T` is the
   whole slot. With `type Loose = extern_ts("any")` and `u: Array<unknown>`,
@@ -23714,6 +23870,11 @@ and is the owner's to confirm.
   -> void` still binds `unknown` and is E0204, and `cat(u, ls)` with `ls:
   Array<string>` still binds `unknown`. `examples/corpus/undecided_nested.glyph`
   holds the accepted program.
+
+  Since 0.1.253, a contravariant candidate whose type is opaque leaves the
+  parameter undecided (G839, record 319). `--no-tsc` no longer refuses
+  `apa(u, fn(xs: Loose) { .. })`, and full `check` refuses it through `tsc`
+  (TS2322).
 
 - **G677. Hover answers nothing on a value Glyph leaves undecided.** Since
   G676 a call whose type parameter an undecided argument settled is `?`

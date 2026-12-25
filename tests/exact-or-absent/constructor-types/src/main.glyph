@@ -1,0 +1,37 @@
+module main
+
+pub type Cell =
+  | Text(string)
+  | Num(number)
+  | Blank
+
+pub type Box<T> =
+  | Full(T)
+  | Empty
+
+pub type Either<A, B> =
+  | L(A)
+  | R(B)
+
+pub fn keep_opt(o: Option<int>) -> Option<int> {
+  return o
+}
+
+pub fn keep_res(r: Result<int, string>) -> Result<int, string> {
+  return r
+}
+
+pub fn site(s: string) -> void {
+  let c1 = Text("a")
+  let c2 = Blank
+  let c3 = Some(1)
+  let c4 = Some("a")
+  let c5 = Ok(2)
+  let c6 = Err("x")
+  let c7 = None
+  let c8 = Full(1)
+  let c9 = Empty
+  let c10 = L(1)
+  let c11 = Some(Text(s))
+  let _uses = [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11]
+}

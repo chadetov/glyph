@@ -545,7 +545,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">ctor.glyph</span>
-<pre>module ctor
+<pre data-check="expect-error E0270">module ctor
 
 import std/io
 
@@ -575,6 +575,13 @@ glyph check: tsc --strict passed.</pre>
           Written as a parameter of type <code>Option&lt;int&gt;</code>, the same comparison is
           <code>opt.glyph</code>, and E0270 refuses it. G344 tracks typing the constructor's
           result.
+        </p>
+        <p>
+          <em>Update, 0.1.255.</em> A constructor is now typed as the function it compiles to
+          (G344), so <code>Some(n)</code> is an <code>Option&lt;int&gt;</code> and
+          <code>ctor.glyph</code> is E0270, "<code>Some(n)</code> is an
+          <code>Option&lt;int&gt;</code> and <code>wanted</code> is a <code>string</code>; no
+          value is both, so <code>Some(n) == wanted</code> is always false".
         </p>
       </div>
 

@@ -73,9 +73,13 @@ How each program is classified (record 236)
   both accept                  agreement.
 
 An allowlisted `match` exhaustiveness code (E0200, E0218) counts only when
-nothing at the call is refused and Glyph's type for the call is `tsc`'s; a
-probe in the projection holds the hover type and `tsc`'s type to each other
-(record 237, choice 3). Record 251 adds two rows: E0235 through the
+nothing at the call is refused and Glyph's type for the call is `tsc`'s
+(record 237, choice 3). The probe asks `tsc`'s checker for the type of the
+call where it stands in the projection and holds it to the hover type both
+ways (G848): a copy of the call in a declaration of its own can read wider
+than the binding, because a `let` and the declaration output widen a fresh
+literal the binding keeps. `--self-test` runs the probe on `p2(M, "c")`,
+whose binding is `Mode | "c"`. Record 251 adds two rows: E0235 through the
 `Nullable` a callee's `-> Nullable<T>` declares (D45), and E0218 over a call
 Glyph leaves undecided, counted only where `tsc`'s own type for the call,
 read from the projection by assigning the call to a `never` binding, is not a
@@ -163,7 +167,9 @@ The `int` key-domain rule has no control: a compiler without it accepts
 what `tsc` accepts, so no generated program can see it go. Unit tests and the
 record's probes hold it.
 
-Needs a built compiler (scripts/glyph_bin.py, or GLYPH_BIN) and `tsc` on PATH.
+Needs a built compiler (scripts/glyph_bin.py, or GLYPH_BIN), `tsc` on PATH,
+and the same TypeScript as a module for the binding probe (NODE_PATH,
+.github/ci-tools or the global npm root).
 """
 
 from __future__ import annotations
@@ -1637,50 +1643,26 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
     # holds for the call (hover) is the one `tsc` infers. It decides whether
     # an allowlisted E0200 or E0218 is Glyph's own rule (record 237, choice
     # 3), and it is the first split when a finding is assigned a gap (record
-    # 238, section d).
+    # 238, section d). `tsc`'s type is read off its checker at the call where
+    # the call stands in the projection (G848).
     probes = {}
     for m, v in verdicts.items():
         if bool(v.glyph) != bool(v.tsc):
             p = by_mod[m]
-            text = probe_program(p, v.hover)
-            if text is None:
+            req = binding_request(p, v.hover)
+            if req is None:
                 v.binding_matches = False
                 v.binding_probe = f"hover {json.dumps(v.hover)} is not a type the probe can write"
             else:
-                probes[m] = text
+                probes[m] = req
     if probes:
-        d = work / "probe"
-        write_project(d, {m: t for m, (t, _) in probes.items()})
-        errs = errors_by_module(run_check(glyph, d, tsc=True))
-        if any(dg.stage != "tsc" for ds in errs.values() for dg in ds):
-            # One module Glyph refuses keeps tsc from the rest: probe each.
-            errs = {}
-            for m, (t, _) in probes.items():
-                dd = work / "probe1" / m
-                write_project(dd, {m: t})
-                errs.update(errors_by_module(run_check(glyph, dd, tsc=True)))
-        for m, (_, (line_a, line_b, line_c)) in probes.items():
+        for m, r in read_bindings(glyph, work / "probe", probes).items():
             v = verdicts[m]
-            ds = errs.get(m, [])
-            if any(dg.stage != "tsc" for dg in ds):
+            if "problem" in r:
                 v.binding_matches = False
-                v.binding_probe = "Glyph refused the probe: " + "; ".join(dg.message for dg in ds if dg.stage != "tsc")
+                v.binding_probe = r["problem"]
                 continue
-            a = [dg for dg in ds if dg.line == line_a]
-            b = [dg for dg in ds if dg.line == line_b]
-            v.probe_relation = {
-                (False, False): "equal",
-                (True, False): "tsc-wider",
-                (False, True): "glyph-wider",
-                (True, True): "different",
-            }[(bool(a), bool(b))]
-            v.probe_tsc_type = probe_tsc_type(a, b) or v.hover
-            if any(dg.line == line_c for dg in ds):
-                v.probe_relation, v.probe_tsc_type = "different", "any"
-            elif v.probe_relation == "glyph-wider" and _bare(widened(v.probe_tsc_type)) == _bare(display_to_ts(v.hover)):
-                # Glyph has no `true`/`false` or number literal types, and
-                # the probe's `const` keeps them where `tsc` has them.
-                v.probe_relation = "equal"
+            v.probe_relation, v.probe_tsc_type = binding_relation(v.hover, r)
             v.binding_matches = v.probe_relation == "equal"
             v.binding_probe = (
                 "same type" if v.binding_matches
@@ -1746,52 +1728,214 @@ def display_to_ts(h: str) -> str | None:
     return t
 
 
-def probe_tsc_type(a: list[Diag], b: list[Diag]) -> str | None:
-    """`tsc`'s type for the call, read out of the probe's TS2322: line A
-    says "Type '<tsc>' is not assignable to type '<glyph>'", line B the
-    reverse."""
-    for ds, group in ((a, 1), (b, 2)):
-        for d in ds:
-            m = re.match(r"Type '(.*)' is not assignable to type '(.*)'\.?$", d.message)
-            if m:
-                return m.group(group)
-    return None
+# `tsc`'s binding for a call, read off its own checker (G848). The call is
+# left where it stands in the projection, so `tsc` infers it under the same
+# contextual type it had there, and the checker answers the type of the call
+# expression itself. Copying the call into a declaration of its own and asking
+# for `typeof` that declaration gives a different answer twice over: away from
+# its context `tsc` may widen a fresh literal it keeps in place (seed 236
+# program 4365, under `const K: "a"`), and a `let` widens a fresh literal in its
+# declared type (`let k = p2(M, "c")` is `string` while the call is
+# `Mode | "c"`). Glyph's hover type is written as the annotation of a
+# declaration beside the program, and the checker holds the two to each other
+# both ways. It is not written as a type alias: `tsc` relates two instances of
+# one alias (`Record<number, number>` to `Record<3 | -1, number>`) by the
+# alias's type arguments, and the same type under an alias of its own is
+# compared structurally, which can answer differently.
+BINDING_DECL = "PROBE_H"
 
 
-def probe_program(p: Program, hover: object) -> tuple[str, tuple[int, int, int]] | None:
-    """The projection with the site replaced by two lines that hold `tsc`'s
-    type for the call and Glyph's hover type to each other, both ways; ->
-    (text, the probe lines, 1-based)."""
+def hover_decl(h: str) -> str:
+    """The Glyph declaration that carries hover's type, `h` written as
+    TypeScript."""
+    return f'const {BINDING_DECL}: extern_ts("{esc(h)}") = extern_ts("(undefined as any)")\n'
+
+
+BINDING_ORACLE = r"""
+const ts = require(process.argv[1]);
+const fs = require("fs");
+const path = require("path");
+const req = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const cfgPath = path.join(req.out, "tsconfig.json");
+const cfg = ts.readConfigFile(cfgPath, ts.sys.readFile);
+const parsed = ts.parseJsonConfigFileContent(cfg.config, ts.sys, req.out);
+const program = ts.createProgram(parsed.fileNames, parsed.options);
+const checker = program.getTypeChecker();
+const flat = (s) => s.replace(/\s+/g, " ").trim();
+// The probed expression: the first call of the named callee in document
+// order (the outer call before the ones inside it), with the `await` over it
+// when the call is written awaited, or the first expression written as the
+// given text inside `site` or the declaration of `K`.
+function locate(sf, probe) {
+  let hit = null;
+  let done = false;
+  const visit = (n, inside) => {
+    if (done) return;
+    if (probe.callee && ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === probe.callee) {
+      done = true;
+      hit = n;
+      if (probe.awaited) {
+        let up = n.parent;
+        while (up && ts.isParenthesizedExpression(up)) up = up.parent;
+        hit = up && ts.isAwaitExpression(up) ? up : null;
+      }
+      return;
+    }
+    if (probe.text && inside && ts.isExpression(n) && flat(n.getText(sf)) === flat(probe.text)) {
+      done = true;
+      hit = n;
+      return;
+    }
+    const here = inside
+      || (ts.isFunctionDeclaration(n) && n.name && n.name.text === "site")
+      || (ts.isVariableStatement(n) && n.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && d.name.text === "K"));
+    ts.forEachChild(n, (c) => visit(c, here));
+  };
+  visit(sf, false);
+  return hit;
+}
+const out = { version: ts.version, results: {} };
+for (const probe of req.probes) {
+  const sf = program.getSourceFile(path.join(req.out, probe.module + ".ts"));
+  if (!sf) { out.results[probe.module] = { problem: "the probe's module was not emitted" }; continue; }
+  // Check the file first, so every expression's type is the one the full
+  // check gave it in its context.
+  const diags = program.getSyntacticDiagnostics(sf).concat(program.getSemanticDiagnostics(sf));
+  let held = null;
+  for (const s of sf.statements) {
+    if (!ts.isVariableStatement(s)) continue;
+    for (const d of s.declarationList.declarations) {
+      if (ts.isIdentifier(d.name) && d.name.text === req.decl && d.type) held = d.type;
+    }
+  }
+  const node = locate(sf, probe);
+  if (!held || !node) {
+    out.results[probe.module] = { problem: !held ? "the hover type was not emitted" : "the probe did not find the call in the emitted TypeScript" };
+    continue;
+  }
+  const bad = diags.filter((d) => d.start !== undefined && d.start >= held.pos && d.start < held.end);
+  if (bad.length) {
+    out.results[probe.module] = { problem: "tsc refused the hover type: " + ts.flattenDiagnosticMessageText(bad[0].messageText, " ") };
+    continue;
+  }
+  const t = checker.getTypeAtLocation(node);
+  const h = checker.getTypeFromTypeNode(held);
+  out.results[probe.module] = {
+    tsc: checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation),
+    tsc_not_in_glyph: !checker.isTypeAssignableTo(t, h),
+    glyph_not_in_tsc: !checker.isTypeAssignableTo(h, t),
+    any: (t.flags & ts.TypeFlags.Any) !== 0,
+  };
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def binding_request(p: Program, hover: object, callee: str = "g") -> tuple[str, dict] | None:
+    """The projection with Glyph's hover type written beside it, and where
+    the checker finds the call; -> (text, locator), or None
+    when hover is not a type the probe can write."""
     if not isinstance(hover, str):
         return None
     h = display_to_ts(hover)
     if h is None:
         return None
-    lines = p.projection.rstrip("\n").split("\n")
-    start = next(i for i, l in enumerate(lines) if re.match(r"pub (async )?fn site\(", l))
-    head = lines[:start]
-    if not p.needs_async:
-        # A module `const` keeps the call's literal types, as `tsc` infers
-        # them; a `let` would widen them.
-        body = [
-            f"const PROBE_P = {p.call_text}",
-            f'const PROBE_A: extern_ts("{esc(h)}") = extern_ts("(undefined as any as typeof PROBE_P)")',
-            f'const PROBE_B: extern_ts("typeof PROBE_P") = extern_ts("(undefined as any as {esc(h)})")',
-            # `any` is assignable both ways, so it is asked about on its own.
-            'const PROBE_C: extern_ts("0 extends (1 & typeof PROBE_P) ? never : 0") = extern_ts("0")',
-        ]
-        first = len(head) + 2
-    else:
-        body = [
-            "pub async fn probe_site() -> void {",
-            f"  let probe_p = {p.call_text}",
-            f'  let _a: extern_ts("{esc(h)}") = extern_ts("(undefined as any as typeof probe_p)")',
-            f'  let _b: extern_ts("typeof probe_p") = extern_ts("(undefined as any as {esc(h)})")',
-            '  let _c: extern_ts("0 extends (1 & typeof probe_p) ? never : 0") = extern_ts("0")',
-            "}",
-        ]
-        first = len(head) + 3
-    return "\n".join(head + body) + "\n", (first, first + 1, first + 2)
+    text = p.projection.rstrip("\n") + "\n\n" + hover_decl(h)
+    called = re.match(rf"(await )?{re.escape(callee)}[(<]", p.call_text)
+    if called:
+        return text, {"callee": callee, "awaited": bool(called.group(1))}
+    return text, {"text": p.call_text}
+
+
+_TS_MODULE: list[pathlib.Path] = []
+
+
+def typescript_module() -> pathlib.Path:
+    """The TypeScript module the checker is read from: the one `tsc` on PATH
+    is, so the binding and the verdict come from the same `tsc`."""
+    if _TS_MODULE:
+        return _TS_MODULE[0]
+    from check_builtin_members import typescript_dir
+
+    d = typescript_dir()
+    if d is None:
+        raise SystemExit("the TypeScript module is not installed (NODE_PATH, .github/ci-tools or npm root -g); "
+                         "the binding probe reads tsc's checker through it")
+    have = json.loads((d / "package.json").read_text())["version"]
+    r = subprocess.run(["tsc", "--version"], capture_output=True, text=True)
+    want = r.stdout.strip().split()[-1] if r.returncode == 0 and r.stdout.strip() else "?"
+    if have != want:
+        raise SystemExit(f"the TypeScript module at {d} is {have} and `tsc` on PATH is {want}; "
+                         "the binding probe and the verdict must come from the same tsc")
+    _TS_MODULE.append(d)
+    return d
+
+
+def read_bindings(glyph: pathlib.Path, d: pathlib.Path, probes: dict[str, tuple[str, dict]]) -> dict[str, dict]:
+    """`tsc`'s type for each probe's call and how it relates to Glyph's
+    hover type, read off the checker; -> per module, either `tsc` (the type
+    as `tsc` prints it), `tsc_not_in_glyph`, `glyph_not_in_tsc` and `any`, or
+    `problem`."""
+
+    def emit(where: pathlib.Path, mods: dict[str, tuple[str, dict]]) -> dict:
+        write_project(where, {m: t for m, (t, _) in mods.items()})
+        cmd = [str(glyph), "build", "--json", "--no-test", "--no-tsc", "--out", str(where / "out"), "src"]
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=where)
+        try:
+            return json.loads(r.stdout)
+        except json.JSONDecodeError:
+            raise SystemExit(
+                f"glyph build did not answer JSON (exit {r.returncode}) in {where}:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}"
+            )
+
+    def oracle(where: pathlib.Path, mods: dict[str, tuple[str, dict]]) -> dict[str, dict]:
+        req = where / "probes.json"
+        req.write_text(json.dumps({
+            "out": str(where / "out"), "decl": BINDING_DECL,
+            "probes": [{"module": m, **loc} for m, (_, loc) in mods.items()],
+        }))
+        r = subprocess.run(["node", "-e", BINDING_ORACLE, str(typescript_module()), str(req)],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit(f"the binding probe failed in {where}:\n{r.stderr[-2000:]}")
+        return json.loads(r.stdout)["results"]
+
+    out: dict[str, dict] = {}
+    groups = [(d, probes)]
+    refused = errors_by_module(emit(d, probes))
+    if any(dg.stage != "tsc" for ds in refused.values() for dg in ds):
+        # One module Glyph refuses keeps the others from being emitted:
+        # probe each on its own.
+        groups = []
+        for m, item in probes.items():
+            dd = d.parent / f"{d.name}1" / m
+            errs = errors_by_module(emit(dd, {m: item})).get(m, [])
+            if any(dg.stage != "tsc" for dg in errs):
+                out[m] = {"problem": "Glyph refused the probe: " + "; ".join(dg.message for dg in errs if dg.stage != "tsc")}
+            else:
+                groups.append((dd, {m: item}))
+    for where, mods in groups:
+        out.update(oracle(where, mods))
+    return out
+
+
+def binding_relation(hover: object, r: dict) -> tuple[str, str]:
+    """How `tsc`'s type for the call relates to Glyph's hover type; ->
+    (equal, tsc-wider, glyph-wider or different; `tsc`'s type)."""
+    rel = {
+        (False, False): "equal",
+        (True, False): "tsc-wider",
+        (False, True): "glyph-wider",
+        (True, True): "different",
+    }[(r["tsc_not_in_glyph"], r["glyph_not_in_tsc"])]
+    if r["any"]:
+        # `any` is assignable both ways, so it is asked about on its own.
+        return "different", "any"
+    if rel == "glyph-wider" and isinstance(hover, str) and _bare(widened(r["tsc"])) == _bare(display_to_ts(hover)):
+        # Glyph has no `true`/`false` or number literal types, and `tsc`
+        # keeps them in a binding.
+        rel = "equal"
+    return rel, r["tsc"]
 
 
 def never_probe_program(p: Program) -> tuple[str, int]:
@@ -2608,6 +2752,52 @@ def allowlist_self_test() -> list[str]:
     return problems
 
 
+SELF_TEST_HEAD = """type Mode = "a" | "b"
+
+const M: Mode = mode_a()
+
+fn mode_a() -> Mode {
+  return "a"
+}
+
+fn p2<T>(a: T, b: T) -> T {
+  return a
+}
+"""
+
+
+def binding_probe_self_test(glyph: pathlib.Path) -> list[str]:
+    """G848: `tsc` binds `p2(M, "c")` to `Mode | "c"`, and the probe reads
+    that, at a module `const` and at a `let` alike. The declaration output
+    prints `string` for such a `const`, and a `let` holding the call is
+    `string`, so a probe that read either would call the binding wider than
+    it is."""
+    sites = {
+        "a module `const`": 'const K = p2(M, "c")\n\npub fn site() -> void {\n  let _k = K\n}\n',
+        "a `let`": 'pub fn site() -> void {\n  let k = p2(M, "c")\n  let _k = k\n}\n',
+    }
+    cases = {}
+    for where, body in sites.items():
+        for hover, want in (('Mode | "c"', "equal"), ("string", "glyph-wider")):
+            m = f"pselftest{len(cases)}"
+            text = f"module {m}\n\n{SELF_TEST_HEAD}\n{body}\n" + hover_decl(hover)
+            cases[m] = (where, hover, want, text)
+    probes = {m: (text, {"callee": "p2", "awaited": False}) for m, (_, _, _, text) in cases.items()}
+    with tempfile.TemporaryDirectory(prefix="glyph-binding-") as tmp:
+        got = read_bindings(glyph, pathlib.Path(tmp) / "probe", probes)
+    problems = []
+    for m, (where, hover, want, _) in cases.items():
+        r = got.get(m, {"problem": "no answer"})
+        if "problem" in r:
+            problems.append(f"binding probe self-test: `p2(M, \"c\")` at {where}: {r['problem']}")
+            continue
+        rel, tsc_type = binding_relation(hover, r)
+        if rel != want or _bare(tsc_type) != _bare('Mode | "c"'):
+            problems.append(f"binding probe self-test: `p2(M, \"c\")` at {where} against `{hover}`: the probe says "
+                            f"{rel} with tsc `{tsc_type}`, and the answer is {want} with tsc `Mode | \"c\"`")
+    return problems
+
+
 # A control that reverts a rule only one population exercises runs that one.
 CONTROL_POPULATION = {"g395": "int", "g723": "int"}
 
@@ -2634,6 +2824,8 @@ def main() -> int:
     ap.add_argument("--ts-cross-check", action="store_true",
                     help="also check every refused program's plain-TypeScript rendering against its "
                          "projection (long runs; not in CI)")
+    ap.add_argument("--self-test", action="store_true",
+                    help="run the binding probe's and the allowlist's self-tests, and nothing else")
     ap.add_argument("--print", dest="print_only", action="store_true",
                     help="print the program(s) --only names and their projections, and run nothing")
     args = ap.parse_args()
@@ -2665,6 +2857,13 @@ def main() -> int:
         print("tsc is not on PATH; this check compares Glyph with `tsc --strict` and cannot run without it.")
         return 1
     glyph = glyph_bin.resolve()
+
+    if args.self_test:
+        problems = binding_probe_self_test(glyph) + allowlist_self_test()
+        for msg in problems:
+            print(msg)
+        print("FAILED" if problems else "ok")
+        return 1 if problems else 0
 
     started = time.time()
     if args.only:
@@ -2699,6 +2898,8 @@ def main() -> int:
         problems = check_control_coverage(args.seed, args.count, args.population)
         if is_int:
             problems += allowlist_self_test()
+        else:
+            problems += binding_probe_self_test(glyph)
         for msg in problems:
             print(msg)
 

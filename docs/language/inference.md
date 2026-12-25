@@ -1412,7 +1412,7 @@ Glyph: exit 0. `tsc`: TS7053. A call, `x()`, is TS2349.
 G728. An argument in a nested slot is not compared with a binding another
 argument made, and a bound is checked only against a whole-slot argument.
 
-```glyph expect-error TS2345
+```glyph expect-error E0211
 module main
 
 fn g<T>(p0: T, p1: Option<T>) -> T {
@@ -1424,7 +1424,10 @@ pub fn call() -> string {
 }
 ```
 
-Glyph: exit 0. `tsc`: TS2345.
+Glyph: exit 0 before 0.1.255. Since 0.1.255 a constructor is typed (G344), so
+`Some(1)` is an `Option<int>` compared with the binding: E0211 "expected
+`Option<"s">`, found `Option<int>`", where `tsc` gives TS2345 against the same
+`Option<"s">`. The gap remains for slots whose argument has no type of its own.
 
 G747. `nullable.none()` in a `Nullable<T>` slot leaves `T` undecided, where
 `tsc` infers nothing from `null` and binds from the other arguments.

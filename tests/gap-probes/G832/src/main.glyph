@@ -1,0 +1,19 @@
+module main
+
+type Holder = | Rec({ a: int, }) | Nada
+
+type Shape = | Circle(number) | Square(number)
+
+fn take(x: { a: int, }) -> number {
+  return 0
+}
+
+fn main(argv: Array<string>) -> number {
+  let s: string = "x"
+  let r = { a: s, }
+  let _n = take(r)
+  let _h = Rec(r)
+  let _z: Array<string> = { name: "x", n: 2, }
+  let _j: Shape = r
+  return 0
+}

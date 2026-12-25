@@ -13788,6 +13788,8 @@ and is the owner's to confirm.
   scripts/fuzz_inference.py --seed 236 --only 3767`, and G344's release
   must clear its known row.
 
+  *Reproduced against 0.1.253 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused; seed 1 programs 631 and 162 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; with `type Box<T> = | Full(T) | Empty` and `i` a declared record, `return Full(i)` under `-> Box<int>` and `let x: Box<int> = Full(i)` exit 0 under `check --no-tsc` with only E0107, and full `check` exits 1 with two TS2322 "Type 'Box<Instant>' is not assignable to type 'Box<number>'".*
+
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
   `o["tag"]` and `{ ...r }` pass with `tsc` as well; `rs[0].value` on an
@@ -22090,6 +22092,8 @@ and is the owner's to confirm.
   to parameter of type 'string'" and TS2345 "Argument of type 'boolean' is
   not assignable to parameter of type 'string'".*
 
+  *Reproduced against 0.1.253 (the release build): `let p = Text(5)` and `let q = Text(true)` draw only E0107 under `check --no-tsc` (exit 0); full `check` exits 1 with TS2345 "Argument of type 'number' is not assignable to parameter of type 'string'" and TS2345 "Argument of type 'boolean' is not assignable to parameter of type 'string'".*
+
 - **G831. `glyph query assignable` answers "no rule" for a `where`
   refinement against its primitive.** With `type Email = string where
   value.length > 3`, `glyph_assignable` from `Email` to `string` is
@@ -22105,6 +22109,8 @@ and is the owner's to confirm.
   `from: "Email"`, `to: "string"` answers UNDETERMINED with "no rule
   comparing a `Email` value against a `string` declaration", and `return e
   < s` checks clean in both modes.*
+
+  *Reproduced against 0.1.253 (the release build): `glyph query assignable --from Email --to string` answers UNDETERMINED with "the checker has no rule comparing a `Email` value against a `string` declaration", and `return e < s` and `return e == s` check clean in both modes.*
 
 - **G832. E0211 between two inline records gives no reason when a field's
   type differs.** With `r = { a: s, }` (`s: string`), `take(r)` against
@@ -22125,6 +22131,8 @@ and is the owner's to confirm.
   `Array<string>`, found `record`", and `let j: Shape = r` is "expected
   `Shape`, found `record`", where `tsc` writes the record's fields (record
   323). The fix here covers them.
+
+  *Reproduced against 0.1.253 (the release build): `take(r)` and `Rec(r)` are each E0211 "argument type mismatch: expected `record`, found `record`" under `check --no-tsc` and full `check`, with no field named; `let z: Array<string> = { name: "x", n: 2, }` is E0204 "expected `Array<string>`, found `record`" and `let j: Shape = r`, `Shape` a tagged union, is E0204 "expected `Shape`, found `record`", with no fields written.*
 
 - **G833. [FIXED] A decided value in an `infer_output` slot is refused
   against `?<Shape>`.** With `type Schema<T> = { name: string, parse:

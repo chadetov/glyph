@@ -1,0 +1,49 @@
+{
+  "gap": "G832",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "expected `Array<string>`, found `record`",
+          "4 error(s) across 1 module(s)"
+        ],
+        "matches": [
+          "^ 14 \u2502   let _n = take\\(r\\)$",
+          "^ 15 \u2502   let _h = Rec\\(r\\)$",
+          "(?s)argument type mismatch: expected `record`, found `record`\\n.*argument type mismatch: expected `record`, found `record`\\n",
+          "type mismatch: expected `Shape`, found `record`$"
+        ],
+        "absent": [
+          "field `a`",
+          "expected `int`, found `string`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "4 error(s) across 1 module(s)"
+        ],
+        "matches": [
+          "^\\[E0211\\] Error: typecheck: argument type mismatch: expected `record`, found `record`$",
+          "^\\[E0204\\] Error: typecheck: type mismatch: expected `Array<string>`, found `record`$",
+          "^\\[E0204\\] Error: typecheck: type mismatch: expected `Shape`, found `record`$"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `take(r)` and `Rec(r)` with `r = { a: s, }` are each E0211 \"argument type mismatch: expected `record`, found `record`\" under `check --no-tsc` and full `check`, with no field named; `let _z: Array<string> = { name: \"x\", n: 2, }` is E0204 \"expected `Array<string>`, found `record`\" and `let _j: Shape = r`, `Shape` a tagged union, is E0204 \"expected `Shape`, found `record`\", with no fields written."
+}

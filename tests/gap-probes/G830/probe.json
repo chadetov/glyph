@@ -1,0 +1,45 @@
+{
+  "gap": "G830",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "unused variable `p`",
+          "unused variable `q`",
+          "1 module(s) checked, 2 warning(s)."
+        ],
+        "absent": [
+          "E0211",
+          "E0204",
+          "Error:"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2345] Error: tsc: Argument of type 'number' is not assignable to parameter of type 'string'.",
+          "[TS2345] Error: tsc: Argument of type 'boolean' is not assignable to parameter of type 'string'."
+        ],
+        "absent": [
+          "E0211",
+          "E0204"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let p = Text(5)` and `let q = Text(true)`, with `Text(string)`, draw only E0107 under `check --no-tsc` (exit 0); full `check` exits 1 with TS2345 \"Argument of type 'number' is not assignable to parameter of type 'string'\" and TS2345 \"Argument of type 'boolean' is not assignable to parameter of type 'string'\"."
+}

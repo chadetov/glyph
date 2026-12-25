@@ -7,45 +7,14 @@
         "--seed",
         "1",
         "--only",
-        "315"
-      ],
-      "expect": {
-        "contains": [
-          "seed 1, program 315 (p000315)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2322 [tsc] line 73:3: Type 'Rec' is not assignable to type 'string'.\n    TS2345 [tsc] line 73:31: Argument of type 'string' is not assignable to parameter of type 'Rec'.\n  tsc --strict on the projection:\n    TS2322 [tsc] line 73:3: Type 'Rec' is not assignable to type 'string'.\n    TS2345 [tsc] line 73:44: Argument of type 'string' is not assignable to parameter of type 'Rec'.",
-          "  hover at line 73, column 21 (the generic call): \"string\""
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "1",
-        "--only",
-        "278"
-      ],
-      "expect": {
-        "contains": [
-          "seed 1, program 278 (p000278)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:26: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<true>'.\n    TS2678 [tsc] line 73:3: Type '\"a\"' is not comparable to type 'true'.\n    TS2678 [tsc] line 73:3: Type '\"b\"' is not comparable to type 'true'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:26: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<true>'.\n    TS2678 [tsc] line 73:3: Type '\"a\"' is not comparable to type 'true'.\n    TS2678 [tsc] line 73:3: Type '\"b\"' is not comparable to type 'true'.",
-          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\""
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "1",
-        "--only",
         "1832"
       ],
       "expect": {
         "contains": [
           "seed 1, program 1832 (p001832)",
           "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:23: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<Mode>'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:23: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<Mode>'.",
-          "  hover at line 73, column 10 (the generic call): \"Mode\""
+          "  hover at line 73, column 10 (the generic call): \"Mode\"",
+          "  Glyph's type for the call against tsc's: same type"
         ]
       }
     },
@@ -53,15 +22,16 @@
       "kind": "fuzz",
       "args": [
         "--seed",
-        "1",
+        "236",
         "--only",
-        "2326"
+        "210"
       ],
       "expect": {
         "contains": [
-          "seed 1, program 2326 (p002326)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:14: Argument of type 'Option<boolean>' is not assignable to parameter of type 'Option<Mode>'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:14: Argument of type 'Option<boolean>' is not assignable to parameter of type 'Option<Mode>'.",
-          "  hover at line 73, column 10 (the generic call): \"Array<unknown>\""
+          "seed 236, program 210 (p000210)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:26: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<string[]>'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:26: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<string[]>'.",
+          "  hover at line 73, column 13 (the generic call): \"Array<string>\"",
+          "  Glyph's type for the call against tsc's: same type"
         ]
       }
     },
@@ -69,18 +39,19 @@
       "kind": "fuzz",
       "args": [
         "--seed",
-        "1",
+        "236",
         "--only",
-        "117"
+        "1442"
       ],
       "expect": {
         "contains": [
-          "seed 1, program 117 (p000117)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2353 [tsc] line 73:49: Object literal may only specify known properties, and 'name' does not exist in type 'string[]'.\n  tsc --strict on the projection:\n    TS2353 [tsc] line 73:49: Object literal may only specify known properties, and 'name' does not exist in type 'string[]'.",
-          "  hover at line 73, column 16 (the generic call): \"Array<string>\""
+          "seed 236, program 1442 (p001442)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:25: Argument of type '(x: LooseArr) => void' is not assignable to parameter of type '(a0: Rec) => void'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:25: Argument of type '(x: LooseArr) => void' is not assignable to parameter of type '(a0: Rec) => void'.",
+          "  hover at line 73, column 19 (the generic call): \"Rec\"",
+          "  Glyph's type for the call against tsc's: same type"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): seed 1 programs 315, 278, 1832, 2326 and 117 pass `check --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 1832 (hover `Mode`, TS2345 `Option<string[]>` against `Option<Mode>`) and seed 236 programs 210 (hover `Array<string>`, TS2345 `Option<Shape>` against `Option<string[]>`) and 1442 (hover `Rec`, TS2345 on the callback) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`."
 }

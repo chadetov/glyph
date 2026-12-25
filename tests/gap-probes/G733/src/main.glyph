@@ -1,0 +1,9 @@
+module main
+
+fn g<T>(p0: fn() -> T, p1: T) -> T {
+  return extern_ts("undefined as any")
+}
+
+pub async fn site() -> number {
+  return g(async fn() { 2 }, 1)
+}

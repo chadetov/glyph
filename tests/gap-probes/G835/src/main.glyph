@@ -1,0 +1,16 @@
+module main
+
+type Issue = { message: string, }
+
+type Schema<T> = { name: string, parse: fn(input: unknown) -> Result<T, Array<Issue>> }
+
+pub fn object_schema<S1: Record<string, Schema<unknown>>>(shape: S1) -> Schema<infer_output<S1>> {
+  let r: Record<string, unknown> = {}
+  let ok: Result<Record<string, unknown>, string> = Ok(r)
+  return {
+    name: "object",
+    parse: fn(input) {
+      return ok
+    },
+  }
+}

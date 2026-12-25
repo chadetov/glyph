@@ -8,6 +8,13 @@
   <updated>2026-12-25T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.257 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.257/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.257</id>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Glyph 0.1.257 gives a generic call written inside an array, record or Option argument the same context TypeScript gives it, fixing false errors.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.256 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.256/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.256</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.228</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>Glyph 0.1.228 types createContext from its default and checks a Provider's value against it on React 18 and 19, so a wrong context read is refused.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.227 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.227/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.227</id>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <summary>Glyph 0.1.227 checks six more React hooks on React 18 and 19, types a useState pair read by index, and applies the array rules to a hook pair.</summary>
   </entry>
 </feed>

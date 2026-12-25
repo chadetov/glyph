@@ -1,0 +1,83 @@
+---
+version: 0.1.257
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: A generic call nested inside an array, record or Option argument infers its type the way TypeScript does
+title: Nested generic calls infer literals the way TypeScript does
+description: Glyph 0.1.257 gives a generic call written inside an array, record or Option argument the same context TypeScript gives it, fixing false errors.
+related: /releases/0.1.256/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. When one generic call is written inside another call's argument, for example inside an array, TypeScript gives the inner call a context: what the outer call has inferred so far. That decides whether a string literal like <code>"c"</code> stays a literal. Glyph gave that context only to a call passed directly. It now gives it to a call inside an array, a record, an <code>Option</code>, a <code>match</code> arm or <code>??</code> too.</p>
+<pre><code>module main
+
+type Other = "x" | "y"
+
+type Tag = "x" | "y" | "c"
+
+fn other() -&gt; Other {
+  return "x"
+}
+
+fn same&lt;T&gt;(a: T) -&gt; T {
+  return a
+}
+
+fn withList&lt;T&gt;(first: T, rest: Array&lt;T&gt;) -&gt; Array&lt;T&gt; {
+  return rest
+}
+
+pub fn tags() -&gt; Array&lt;Tag&gt; {
+  let o = other()
+  let j = withList(o, [same("c")])
+  return j
+}</code></pre>
+            <p>On 0.1.256 the return was E0204: "expected <code>Array&lt;Tag&gt;</code>, found <code>Array&lt;string&gt;</code>". TypeScript keeps <code>"c"</code> as a literal here, so the list is <code>Array&lt;Other | "c"&gt;</code> and fits <code>Tag</code>. 0.1.257 agrees.</p>
+            <p>The same rule widens a literal where TypeScript widens it, which catches a mistake that used to pass:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Mode = "a" | "b"
+
+type Picked = "a" | "b" | "c"
+
+fn mode() -&gt; Mode {
+  return "a"
+}
+
+fn either&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn wrap&lt;T&gt;(a: T) -&gt; Option&lt;T&gt; {
+  return Some(a)
+}
+
+fn pair&lt;T&gt;(x: T, y: Option&lt;T&gt;) -&gt; Array&lt;T&gt; {
+  return [x]
+}
+
+pub fn picked() -&gt; Array&lt;Picked&gt; {
+  let m = mode()
+  let j = pair(either(m, "c"), wrap(either(m, "c")))
+  return j
+}
+// E0204: expected `Array&lt;Picked&gt;`, found `Array&lt;string&gt;`</code></pre>
+            <p>On 0.1.256 this passed <code>check --no-tsc</code>, and only <code>tsc</code> refused it (TS2322).</p>
+
+<h2 id="why">Why</h2>
+            <p>An inferred type should be the one TypeScript infers. When the inner call's literal was decided differently, Glyph refused code that compiles, or missed a mistake <code>tsc</code> reported later.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>A generic call nested in another call's argument reads its context as TypeScript does: first the type its position declares, then the outer call's arguments inferred so far, fixed. A fresh literal widens there only while the type parameter stands at the top of every slot and its bound admits no primitive. This extends D92 and fixes G852.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Helpers that take a value and a list or an option of the same type now infer what TypeScript infers when a call sits inside the list or the option. Fewer calls that compile are refused.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.256 and 0.1.257 on the same programs.</p>
+            <ul>
+              <li>Refusals removed: calls TypeScript accepts, such as the first example.</li>
+              <li>New refusals under <code>check --no-tsc</code> that full <code>check</code> already made through <code>tsc</code>, such as the second example.</li>
+            </ul>
+            <p>No program in the repository corpus or the 32 example applications changes outcome.</p>

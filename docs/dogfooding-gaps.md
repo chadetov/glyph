@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-717 entries, 515 are fixed, 16 are partly fixed, 21 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+717 entries, 517 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18097,7 +18097,7 @@ and is the owner's to confirm.
   `.glyph` files under 0.1.167 and this build, nothing changed; the tracked
   corpus has no site.
 
-- **G437. An object literal missing a required field is named `record` in
+- **G437. [FIXED] An object literal missing a required field is named `record` in
   the refusal.** With `type Opt = { name: string, nick?: string, }`, `let o:
   Opt = { nick: "n", }` draws ``type mismatch: expected `Opt`, found
   `record`: missing field `name` ``. The declared side is named; the found
@@ -18147,6 +18147,11 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the stored probe): `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
 
   *Reproduced against 0.1.254 (the stored probe): `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
+
+  Fixed in 0.1.255 with G832 (record 329): a missing-field refusal writes
+  the value by its fields, so `let o: Opt = { nick: "n", }` is "expected
+  `Opt`, found `{ nick: string }`: missing field `name`", and with a
+  structural record declared both sides are written out.
 
 - **G438. [HALF FIXED] An `==` or `!=` whose operands can never be equal passes without
   `tsc`.** With `m: Mode` and `type Mode = "read" | "write"`, `m == "zzz"`
@@ -21422,7 +21427,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 "expected `int`, found `number`".*
 
-- **G785. An undecided record-against-map pairing says "no rule", and an
+- **G785. [HALF FIXED] An undecided record-against-map pairing says "no rule", and an
   object literal prints as `record`.** For an `@open` declared record
   against a literal-keyed map, or a record with an optional field against
   `Record<string, V>`, `glyph query assignable` says "the checker has no
@@ -21443,6 +21448,12 @@ and is the owner's to confirm.
   *Reproduced against 0.1.249 (the stored probe): `glyph query assignable` answers `UNDETERMINED` with "the checker has no rule comparing" for `@open` `OP` against `Record<Currency, int>`, and `let r: R = {}` draws E0204 "found `record`", with `"actual": "record"` under `--agent`.*
 
   *Reproduced against 0.1.254 (the stored probe): `glyph query assignable` answers `UNDETERMINED` with "the checker has no rule comparing" for `@open` `OP` against `Record<Currency, int>`, and `let r: R = {}` draws E0204 "found `record`", with `"actual": "record"` under `--agent`.*
+
+  Half fixed in 0.1.255 with G832: an object literal is written by its
+  fields in E0204, E0211 and the `--agent` `actual` field, so `let r: R =
+  {}` is "expected `R`, found `{}`: missing field `a`". The `assignable`
+  answer still says "the checker has no rule comparing" for the `@open`
+  record against the literal-keyed map; the probe now holds that half.
 
 - **G786. [FIXED] A top-level object pattern whose fields only bind names is
   E0300.** It says "not implemented yet", although D44 specifies it. One
@@ -24470,7 +24481,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the stored probe): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Shape>`/`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
-- **G740. E0211 prints an object literal's binding as `` `record` ``.** With
+- **G740. [FIXED] E0211 prints an object literal's binding as `` `record` ``.** With
   `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` is
   E0211 "argument type mismatch: expected `record`, found `Rec`": the
   binding is the literal's type `{ name: "x", n: number }`, and the message
@@ -24502,6 +24513,10 @@ and is the owner's to confirm.
   on 0.1.250. The stored probe now runs that program.
 
   *Reproduced against 0.1.254 (the stored probe): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], 5)` draws E0211 "expected `record`, found `int`" under `check --no-tsc`.*
+
+  Fixed in 0.1.255 with G832: a bound refusal writes the binding by its
+  fields, so `return g([{ name: "x", n: 2, }], 5)` is E0211 "expected `{
+  name: string, n: number }`, found `int`".
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

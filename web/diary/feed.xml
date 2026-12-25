@@ -13,7 +13,7 @@
     <id>https://glyphlang.io/diary/a-variant-you-build-has-a-type/</id>
     <published>2026-12-25T00:00:00Z</published>
     <updated>2026-12-25T00:00:00Z</updated>
-    <summary>TypeScript types Text("a") as its union and Empty as Box. How Glyph's checker came to type every variant constructor as the function it compiles to. Covers 0.1.255.</summary>
+    <summary>TypeScript types Text("a") as its union and Empty as a Box of never. How Glyph's checker came to type every variant constructor as the function it compiles to. Covers 0.1.255.</summary>
   </entry>
   <entry>
     <title>When a written literal stays a literal in a generic call</title>

@@ -948,7 +948,7 @@ console.log(<span class="s">"timeout"</span>, connect(opts));</pre><span class="
           <div class="c-side gl">
             <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> opts = { host: <span class="s">"db"</span>, timeout_MS: <span class="t">Some</span>(<span class="n">500</span>) }
-print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<span class="ip">}</span><span class="s">"</span>)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `ConnectOptions`, found `record`: missing field `timeout_ms`</span>
+print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<span class="ip">}</span><span class="s">"</span>)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `ConnectOptions`, found `{ host: string, timeout_MS: Option&lt;int&gt; }`: missing field `timeout_ms`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
             <p class="c-result"><b>잘못된 이름은 오류입니다.</b></p>
           </div>

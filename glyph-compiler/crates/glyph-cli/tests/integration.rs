@@ -24473,8 +24473,9 @@ fn an_ordering_inside_jsx_and_across_modules_is_judged() {
 fn a_variant_payload_of_another_type_is_refused_in_both_modes() {
     // G824, record 307. `Text(i)` with `i` a record and `Text(string)` passed
     // `--no-tsc` in a return and in an array literal; full `check` refused it
-    // only at TS2345. E0211 refuses it at the argument now, and `Text(5)`
-    // keeps its E0204.
+    // only at TS2345. E0211 refuses it at the argument now. Since 0.1.250 a
+    // constructor is checked as the function it lowers to (G344, G830), so
+    // `Text(5)` is the same single E0211 at its argument, not E0204.
     let text = "module main\n\npub type Instant = { ms: int, }\n\n\
                 pub type Param =\n  | Text(string)\n  | Num(number)\n\n\
                 pub fn b(i: Instant) -> Param {\n  return Text(i)\n}\n\n\
@@ -24483,8 +24484,8 @@ fn a_variant_payload_of_another_type_is_refused_in_both_modes() {
     for no_tsc in [true, false] {
         let (code, all) = check_project_of("g824-modes", &[("main.glyph", text)], no_tsc);
         assert_eq!(code, 1, "{all}");
-        assert_eq!(all.matches("[E0211]").count(), 2, "no_tsc={no_tsc}: {all}");
-        assert_eq!(all.matches("[E0204]").count(), 1, "no_tsc={no_tsc}: {all}");
+        assert_eq!(all.matches("[E0211]").count(), 3, "no_tsc={no_tsc}: {all}");
+        assert_eq!(all.matches("[E0204]").count(), 0, "no_tsc={no_tsc}: {all}");
         assert!(all.contains("expected `string`, found `Instant`"), "{all}");
         assert!(!all.contains("TS2345"), "{all}");
     }
@@ -24496,7 +24497,8 @@ fn a_variant_payload_is_compared_in_every_spelling() {
     // second name, a constructor nested in `Some`, a multi-field record
     // payload given another record, a constructor imported by name and
     // through a namespace, and a value in an unannotated `let`. A payload
-    // whose type mentions the union's type parameter is not judged.
+    // whose type is the union's type parameter binds it (G344), so
+    // `Full(i)` returned as a `Box<Instant>` is accepted.
     let shapes = "module shapes\n\npub type Point = { x: int, y: int, }\n\
                   pub type Shape =\n  | Dot(Point)\n  | Label(string)\n";
     let main = "module main\n\nimport shapes\nimport shapes { Label }\n\n\

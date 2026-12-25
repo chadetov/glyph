@@ -47,7 +47,7 @@ pub use signature::{
 use crate::lower::Lowerer;
 use crate::tail::{returns_tail, Callable};
 use crate::ty::{
-    builtin_string_literal_union_decl, builtin_union, field_owner_display, ty_display, DeclBounds, FnParam, ImportedInterfaceDecl, ImportedTypeDecl, ModuleKey, ParamOwner, Primitive,
+    builtin_string_literal_union_decl, builtin_union, field_owner_display, ty_display, ty_display_fields, DeclBounds, FnParam, ImportedInterfaceDecl, ImportedTypeDecl, ModuleKey, ParamOwner, Primitive,
     RecordField, SymbolRef, Ty, UnionRef, UnionVariant,
 };
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
@@ -2475,7 +2475,7 @@ impl Assigner<'_> {
                         self.spell_declared(&mut r, Some(te));
                         let accepted = self.accepted_values(&r.expected);
                         self.errors.push(TypeError::TypeMismatch {
-                            expected: ty_display(&r.expected),
+                            expected: r.expected_display(),
                             found: r.found,
                             accepted,
                             missing_fields: r.missing_fields,
@@ -3356,7 +3356,7 @@ impl Assigner<'_> {
             for r in refusals {
                 let accepted = self.accepted_values(&r.expected);
                 self.errors.push(TypeError::TypeMismatch {
-                    expected: ty_display(&r.expected),
+                    expected: r.expected_display(),
                     found: r.found,
                     accepted,
                     missing_fields: r.missing_fields,
@@ -3668,7 +3668,7 @@ impl Assigner<'_> {
                         self.spell_declared(&mut r, l.ty.as_ref());
                         let accepted = self.accepted_values(&r.expected);
                         self.errors.push(TypeError::TypeMismatch {
-                            expected: ty_display(&r.expected),
+                            expected: r.expected_display(),
                             found: r.found,
                             accepted,
                             missing_fields: r.missing_fields,
@@ -3976,7 +3976,7 @@ impl Assigner<'_> {
             });
             let accepted = self.accepted_values(&r.expected);
             self.errors.push(TypeError::TypeMismatch {
-                expected: ty_display(&r.expected),
+                expected: r.expected_display(),
                 found: r.found,
                 accepted,
                 missing_fields: r.missing_fields,
@@ -5290,7 +5290,7 @@ impl Assigner<'_> {
                                 m == "std/sqlite" && f == "from_trusted"
                             });
                             self.errors.push(TypeError::ArgumentTypeMismatch {
-                                expected: ty_display(&r.expected),
+                                expected: r.expected_display(),
                                 found: r.found,
                                 accepted,
                                 missing_fields: r.missing_fields,
@@ -6264,7 +6264,7 @@ impl Assigner<'_> {
             if let Some(r) = refusal {
                 let accepted = self.accepted_values(&r.expected);
                 self.errors.push(TypeError::ArgumentTypeMismatch {
-                    expected: ty_display(&r.expected),
+                    expected: r.expected_display(),
                     found: r.found,
                     accepted,
                     missing_fields: r.missing_fields,
@@ -6352,7 +6352,7 @@ impl Assigner<'_> {
         if let Some(r) = refusal {
             let accepted = self.accepted_values(&r.expected);
             self.errors.push(TypeError::ArgumentTypeMismatch {
-                expected: ty_display(&r.expected),
+                expected: r.expected_display(),
                 found: r.found,
                 accepted,
                 missing_fields: r.missing_fields,
@@ -8158,7 +8158,7 @@ impl Assigner<'_> {
             self.spell_declared(&mut r, written.as_ref());
             let accepted = self.accepted_values(&r.expected);
             self.errors.push(TypeError::TypeMismatch {
-                expected: ty_display(&r.expected),
+                expected: r.expected_display(),
                 found: r.found,
                 accepted,
                 missing_fields: r.missing_fields,
@@ -12515,6 +12515,13 @@ impl Assigner<'_> {
                 .or_else(|| self.prelude_issue_reason(found, expected))
                 .or_else(|| self.map_value_reason(found, expected));
             r.fn_cause = self.fn_cause(found, expected);
+            if r.missing_fields.is_empty() && !r.no_common_field && r.record_key.is_none() {
+                if let Some((exp, fnd, cause)) = self.record_field_cause(&widen_literals(&shown_found), expected) {
+                    r.expected_shown = Some(exp);
+                    r.found = fnd;
+                    r.fn_cause = r.fn_cause.or(cause);
+                }
+            }
             return Some(r);
         }
         // The walk records `Ty::Unknown` for an object literal, so the type
@@ -13508,6 +13515,7 @@ impl Assigner<'_> {
             interface_reason: None,
             fn_cause: None,
             non_whole: None,
+            expected_shown: None,
             span,
         }
     }
@@ -13575,17 +13583,17 @@ impl Assigner<'_> {
     /// the reader has to compare it against a set.
     fn found_display(&self, read: &Ty, expected: &Ty) -> String {
         if self.declares_string_literal_union(expected) {
-            return ty_display(read);
+            return ty_display_fields(read);
         }
         // G750. A `Record` refused for its key shows the key it has: widened,
         // `keyed("a")` printed "found `Record<string, number>`" against an
         // expected `Record<string, number>`, naming the same type twice.
         if let Some((fk, ek)) = self.map_keys(read, expected) {
             if self.record_keys_differ(&fk, &ek) {
-                return ty_display(read);
+                return ty_display_fields(read);
             }
         }
-        ty_display(&widen_literals(read))
+        ty_display_fields(&widen_literals(read))
     }
 
     /// The refusal a written array or object literal draws from the declared
@@ -13858,7 +13866,7 @@ impl Assigner<'_> {
         let found = self.tm.get(value.span()).clone();
         let Some(r) = self.value_refusal(value, &found, expected) else { return };
         let accepted = self.accepted_values(&r.expected);
-        let expected = ty_display(&r.expected);
+        let expected = r.expected_display();
         self.errors.push(if argument {
             TypeError::ArgumentTypeMismatch {
                 expected,
@@ -13988,7 +13996,7 @@ impl Assigner<'_> {
         let Some(r) = refusal else { return };
         let accepted = self.accepted_values(&r.expected);
         self.errors.push(TypeError::ArgumentTypeMismatch {
-            expected: ty_display(&r.expected),
+            expected: r.expected_display(),
             found: r.found,
             accepted,
             missing_fields: r.missing_fields,
@@ -15928,6 +15936,50 @@ impl Assigner<'_> {
     /// signatures, naming the first position that refused (G434). `None`
     /// for any other pairing, and for two function types the relation does
     /// not refuse.
+    /// G832. A refusal between two structural records (a record written as
+    /// fields on both sides, never a named one, which is refused by name
+    /// under D49) prints both sides by their fields, nested records
+    /// included, and names the first field of the declared record whose
+    /// type the value's field does not satisfy, by its path: "field `a`:
+    /// expected `int`, found `string`". `None` for any other pairing. A
+    /// missing field is reported by `missing_required_fields`, so the
+    /// caller asks this only when no field is missing.
+    fn record_field_cause(&self, found: &Ty, expected: &Ty) -> Option<(String, String, Option<String>)> {
+        let expected = self.canonicalize_aliases(expected);
+        if !matches!(found, Ty::Record { .. }) || !matches!(expected, Ty::Record { .. }) {
+            return None;
+        }
+        let cause = self.first_field_difference(found, &expected, String::new()).map(|(path, e, f)| {
+            format!("field `{path}`: expected `{e}`, found `{f}`")
+        });
+        Some((ty_display_fields(&expected), ty_display_fields(found), cause))
+    }
+
+    /// The first field of the structural record `expected`, in declaration
+    /// order, whose type the same field of `found` does not satisfy, as its
+    /// dotted path and both types. Descends while both field types are
+    /// structural records, so the path ends at the field that differs.
+    fn first_field_difference(&self, found: &Ty, expected: &Ty, prefix: String) -> Option<(String, String, String)> {
+        let (Ty::Record { fields: have }, Ty::Record { fields: want }) = (found, expected) else {
+            return None;
+        };
+        for w in want {
+            let Some(h) = have.iter().find(|h| h.name == w.name) else { continue };
+            if !self.assign_incompatible(&h.ty, &w.ty) {
+                continue;
+            }
+            let path = format!("{prefix}{}", w.name);
+            let inner_expected = self.canonicalize_aliases(&w.ty);
+            if matches!((&h.ty, &inner_expected), (Ty::Record { .. }, Ty::Record { .. })) {
+                if let Some(deeper) = self.first_field_difference(&h.ty, &inner_expected, format!("{path}.")) {
+                    return Some(deeper);
+                }
+            }
+            return Some((path, ty_display_fields(&w.ty), ty_display_fields(&h.ty)));
+        }
+        None
+    }
+
     fn fn_cause(&self, found: &Ty, expected: &Ty) -> Option<String> {
         let found = self.fn_shape(found);
         let expected = self.read_fn_slot(expected)?;
@@ -17502,7 +17554,18 @@ struct Refusal {
     /// G752: the value is a non-whole numeric literal where `int` is the
     /// type, as written.
     non_whole: Option<String>,
+    /// How `expected` is printed when it is not `ty_display` of it: both
+    /// sides of a refusal between two structural records are written out
+    /// by their fields (G832). `None` everywhere else.
+    expected_shown: Option<String>,
     span: Span,
+}
+
+impl Refusal {
+    /// The declared side as the message prints it.
+    fn expected_display(&self) -> String {
+        self.expected_shown.clone().unwrap_or_else(|| ty_display_fields(&self.expected))
+    }
 }
 
 /// The indefinite article for a type as printed: "an `unknown`", "a `string`".

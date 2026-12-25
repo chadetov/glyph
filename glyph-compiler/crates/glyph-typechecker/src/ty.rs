@@ -825,12 +825,37 @@ pub(crate) fn ty_display(ty: &Ty) -> String {
     display_in(ty, &[])
 }
 
+/// `ty_display`, except that a structural record, at any depth, is written
+/// by its fields: `Option<{ a: int }>`, never `Option<record>` (G832, D4). A
+/// refusal prints both of its sides this way, so the reader sees the shape
+/// the relation compared.
+pub(crate) fn ty_display_fields(ty: &Ty) -> String {
+    display_with(ty, &[], true)
+}
+
 /// `ty_display` inside the signature of a generic function, whose own type
 /// parameters (`named`) print by name: `fn<T>(T) -> T`. Every other type
 /// parameter prints as `?`, as it does everywhere.
 fn display_in(ty: &Ty, named: &[Ident]) -> String {
-    let ty_display = |t: &Ty| display_in(t, named);
+    display_with(ty, named, false)
+}
+
+/// The shared renderer: `fields` writes a structural record by its fields.
+fn display_with(ty: &Ty, named: &[Ident], fields: bool) -> String {
+    let ty_display = |t: &Ty| display_with(t, named, fields);
+    let display_in = |t: &Ty, named: &[Ident]| display_with(t, named, fields);
     match ty {
+        Ty::Record { fields: fs } if fields => {
+            if fs.is_empty() {
+                return "{}".to_string();
+            }
+            let rendered = fs
+                .iter()
+                .map(|f| format!("{}{}: {}", f.name, if f.optional { "?" } else { "" }, ty_display(&f.ty)))
+                .collect::<Vec<_>>()
+                .join(", ");
+            format!("{{ {rendered} }}")
+        }
         Ty::Param { name, .. } if named.contains(name) => name.to_string(),
         Ty::Prim(p) => p.as_str().to_string(),
         Ty::UnknownTop => "unknown".to_string(),

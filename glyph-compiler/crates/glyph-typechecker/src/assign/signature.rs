@@ -113,7 +113,7 @@ pub fn call_fit(
     let mut cands = Candidates::default();
     let reads = assigner.binder_reads();
     for (p, a) in params.iter().zip(args) {
-        collect_type_param_bindings(&p.ty, a, &mut cands, &keys, &reads, false);
+        collect_type_param_bindings(&p.ty, a, &mut cands, &keys, &reads, false, None);
     }
     // The call's own choice (D92, record 248): the candidates' common
     // supertype, the contravariant fallback, and a parameter an undecided

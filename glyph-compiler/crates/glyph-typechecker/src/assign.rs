@@ -3047,7 +3047,7 @@ impl Assigner<'_> {
     fn bindings_from_result(&self, return_ty: &Ty, result: &Ty, keys: &[ParamKey]) -> Subst {
         let mut cands = Candidates::default();
         let reads = self.binder_reads();
-        collect_type_param_bindings(return_ty, result, &mut cands, keys, &reads, false);
+        collect_type_param_bindings(return_ty, result, &mut cands, keys, &reads, false, None);
         cands.contra.clear();
         cands.contra_undecided.clear();
         cands.resolve(&reads).0
@@ -3092,7 +3092,7 @@ impl Assigner<'_> {
             let mut cands = Candidates::default();
             for (p, a) in params.iter().zip(before) {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
-                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
+                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
             }
             subst = cands.resolve(&reads).0;
         }
@@ -3169,7 +3169,7 @@ impl Assigner<'_> {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
                 cands.position = i;
                 let reads = self.binder_reads();
-                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
+                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
             }
         }
         if let Some((key, field)) = self.stdlib_callee(callee) {
@@ -3235,7 +3235,7 @@ impl Assigner<'_> {
                 let (slot, found) = without_omitted_params(&p.ty, found, a);
                 cands.position = i;
                 let reads = self.binder_reads();
-                collect_type_param_bindings(&slot, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
+                collect_type_param_bindings(&slot, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
             } else {
                 self.walk_expr(a);
             }
@@ -4964,7 +4964,7 @@ impl Assigner<'_> {
                         // primitive.
                         let context = self.literal_context_of_slot(&p.ty, &keys, &from_result);
                         let found = self.widen_fresh_strings_inside(a, &found, context.as_ref());
-                        collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal);
+                        collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal, Some(a));
                         owns.push((i, &p.ty, a, own));
                     }
                     // G721: a parameter that every slot naming it names at
@@ -15571,11 +15571,11 @@ impl Assigner<'_> {
                     // so none reaches the call's result: the invariant every
                     // call's result is held to where its type is recorded.
                     let mut own = Candidates::default();
-                    collect_type_param_bindings(slot_ret, &ret, &mut own, keys, &reads, false);
+                    collect_type_param_bindings(slot_ret, &ret, &mut own, keys, &reads, false, None);
                     for (k, t) in own.resolve(&reads).0 {
                         bound_by.entry(k).or_default().push((i, t));
                     }
-                    collect_type_param_bindings(slot_ret, &ret, cands, keys, &reads, false);
+                    collect_type_param_bindings(slot_ret, &ret, cands, keys, &reads, false, None);
                 }
                 _ => {
                     let mut named = Vec::new();
@@ -15612,7 +15612,7 @@ impl Assigner<'_> {
         let mut cands = Candidates::default();
         let reads = self.binder_reads();
         for (f, s) in fp.iter().zip(sp.iter()) {
-            collect_type_param_bindings(&f.ty, &s.ty, &mut cands, &keys, &reads, false);
+            collect_type_param_bindings(&f.ty, &s.ty, &mut cands, &keys, &reads, false, None);
         }
         let (subst, _) = cands.resolve(&reads);
         if keys.iter().any(|k| !subst.contains_key(k)) {
@@ -19041,12 +19041,16 @@ fn collect_type_param_bindings(
     keys: &[ParamKey],
     reads: &BinderReads<'_>,
     literal: bool,
+    written: Option<&Expr>,
 ) {
-    bind_candidates(param, arg, out, keys, reads, false, literal);
+    bind_candidates(param, arg, out, keys, reads, false, literal, written);
 }
 
 /// [`collect_type_param_bindings`], `flipped` when the position is
-/// contravariant (under an odd number of function parameters).
+/// contravariant (under an odd number of function parameters). `written`
+/// is the expression the argument was written as, where the binder still
+/// stands on it, so a record field's candidate can read its own value.
+#[allow(clippy::too_many_arguments)]
 fn bind_candidates(
     param: &Ty,
     arg: &Ty,
@@ -19055,10 +19059,11 @@ fn bind_candidates(
     reads: &BinderReads<'_>,
     flipped: bool,
     literal: bool,
+    written: Option<&Expr>,
 ) {
     if let Some(read) = read_through_second_names(param, arg, reads) {
         if let Some((param, arg)) = read {
-            bind_candidates(&param, &arg, out, keys, reads, flipped, literal);
+            bind_candidates(&param, &arg, out, keys, reads, flipped, literal, written);
         }
         return;
     }
@@ -19097,9 +19102,9 @@ fn bind_candidates(
             Ty::Fn { params: aparams, return_ty: aret, .. },
         ) => {
             for (pp, ap) in pparams.iter().zip(aparams.iter()) {
-                bind_candidates(&pp.ty, &ap.ty, out, keys, reads, !flipped, literal);
+                bind_candidates(&pp.ty, &ap.ty, out, keys, reads, !flipped, literal, None);
             }
-            bind_candidates(pret, aret, out, keys, reads, flipped, literal);
+            bind_candidates(pret, aret, out, keys, reads, flipped, literal, None);
         }
         // A `Nullable<T>` slot collects the whole value (G680, G738, D92 as
         // record 251 amends it), as `tsc` infers to `T | null` by matching
@@ -19111,7 +19116,7 @@ fn bind_candidates(
         (slot, arg) if !(reads.undecided)(arg) && (reads.nullable)(slot).is_some() => {
             let Some(inner) = (reads.nullable)(slot) else { return };
             let whole = (reads.nullable)(arg).unwrap_or_else(|| arg.clone());
-            bind_candidates(&inner, &whole, out, keys, reads, flipped, literal);
+            bind_candidates(&inner, &whole, out, keys, reads, flipped, literal, written);
         }
         // A record slot given a record written by its fields (G724): each
         // field the slot declares binds against the same field of the
@@ -19120,18 +19125,25 @@ fn bind_candidates(
         // with `type Box<T> = { v: T }` gives `T` the candidates `O` and `M`.
         // A field whose value is undecided marks what it reaches undecided
         // (G816), so an `any` there is never dropped for another candidate.
+        // A field's candidate carries the flags a candidate at the top
+        // carries (record 321): where the object is written here, the
+        // field's own value says whether it is written as a literal, so
+        // `g({ v: { name: "x", n: 2, }, }, xs)` reads the field's literal
+        // last (G840), as `g({ name: "x", n: 2, }, xs)` reads it.
         (slot, Ty::Record { fields: given }) if !matches!(slot, Ty::Param { .. }) => {
             let Some(declared) = (reads.fields)(slot) else { return };
             for d in &declared {
                 if let Some(g) = given.iter().find(|g| g.name == d.name) {
-                    bind_candidates(&d.ty, &g.ty, out, keys, reads, flipped, literal);
+                    let value = written.and_then(|w| written_field_value(w, &d.name));
+                    let literal = value.is_some_and(|v| literal_candidate(&d.ty, v));
+                    bind_candidates(&d.ty, &g.ty, out, keys, reads, flipped, literal, value);
                 }
             }
         }
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
-            bind_candidates(pbase, abase, out, keys, reads, flipped, literal);
+            bind_candidates(pbase, abase, out, keys, reads, flipped, literal, None);
             for (p, a) in pargs.iter().zip(aargs.iter()) {
-                bind_candidates(p, a, out, keys, reads, flipped, literal);
+                bind_candidates(p, a, out, keys, reads, flipped, literal, None);
             }
         }
         // An undecided value given for a whole function-typed slot gives no
@@ -19158,6 +19170,23 @@ fn bind_candidates(
         }
         _ => {}
     }
+}
+
+/// The expression an object written as `w` gives its field `name`: the last
+/// `name: value` written, provided no spread after it may replace it (G724,
+/// record 321). `None` where `w` is not an object written out, or where the
+/// field's value comes from elsewhere.
+fn written_field_value<'e>(w: &'e Expr, name: &str) -> Option<&'e Expr> {
+    let Expr::Object { fields, .. } = w else { return None };
+    let mut found = None;
+    for f in fields {
+        match f {
+            ObjectField::KeyValue { key, value, .. } if key.as_ref() == name => found = Some(value),
+            ObjectField::KeyValue { .. } => {}
+            ObjectField::Spread { .. } => found = None,
+        }
+    }
+    found
 }
 
 /// The pair the binder matches when one side's top is a second name, a
@@ -36594,6 +36623,72 @@ pub fn f() -> number {
             assert!(codes.contains(&(line_of(&src, needle), "E0204")), "{needle}: {:?}", r251_diags(&src));
         }
         assert_eq!(crate::display_ty(&object_ty(&src, "two(ls, ls)")), "Array<Loose>");
+    }
+
+    const G724_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Other = \"x\" | \"y\"\n\
+         type Rec = { name: string, n: number }\n\
+         type Box<T> = { v: T }\n\
+         fn g<T>(p0: Box<T>, p1: T) -> Array<T> {\n  return [p1]\n}\n\
+         fn ga<T>(p0: Array<T>, p1: Box<T>) -> T {\n  return p1.v\n}\n\
+         fn gw<T>(p0: T, p1: Box<T>) -> Array<T> {\n  return [p0]\n}\n\
+         fn gm<T: Mode>(p0: Box<T>, p1: Box<T>) -> T {\n  return p0.v\n}\n\
+         fn gu<T: Rec, U: T>(p0: T, p1: Box<U>) -> Array<U> {\n  return []\n}\n\
+         fn takes(x: Array<bool>) -> void {\n}\n";
+
+    /// G724 (record 313 §9). A record-alias slot given an object written by
+    /// its fields binds through them, as `tsc` infers from the properties of
+    /// an object type: `gm({ v: o, }, { v: m, })` under `T: Mode` gives `T`
+    /// the candidates `Other` and `Mode` and refuses the `Other`, where
+    /// 0.1.252 bound nothing and passed.
+    #[test]
+    fn a_record_slot_binds_through_the_fields_written_for_it() {
+        let src = format!(
+            "{G724_DECLS}\
+             pub fn h(o: Other, m: Mode) -> Other {{\n  let k: Other = gm({{ v: o, }}, {{ v: m, }})\n  return k\n}}\n"
+        );
+        assert_eq!(r251_codes(&src), vec![(line_of(&src, "gm({ v: o, }"), "E0211")], "{:?}", r251_diags(&src));
+    }
+
+    /// Record 321 §5. A candidate taken from a field carries the flags a
+    /// candidate at the top carries, "written as a literal" among them, so
+    /// G840 reads it last and G746 keeps two literal shapes undecided, as
+    /// for the same literal at the top. `g({ v: { name: "x", n: 2, }, },
+    /// xs)` binds `Array<string>` and refuses the literal, as `tsc` refuses
+    /// it (TS2353, seed 236 programs 4244 and 4966); `ga([["a", "c"]], { v:
+    /// { .. }, })` and `gw(["a", "c"], { v: { .. }, })` are undecided, where
+    /// `tsc` binds a union of the two shapes (programs 4507 and 379). A
+    /// value written by a name in the field is no literal: `g({ v: r, },
+    /// xs)` binds `Rec` and refuses `xs`.
+    #[test]
+    fn a_field_candidate_carries_the_written_literal_flag() {
+        let src = format!(
+            "{G724_DECLS}\
+             pub fn f1(xs: Array<string>) -> number {{\n  let k = g({{ v: {{ name: \"x\", n: 2, }}, }}, xs)\n  return 1\n}}\n\
+             pub fn f2() -> number {{\n  let k = ga([[\"a\", \"c\"]], {{ v: {{ name: \"x\", n: 2, }}, }})\n  return 1\n}}\n\
+             pub fn f3() -> number {{\n  let k = gw([\"a\", \"c\"], {{ v: {{ name: \"x\", n: 2, }}, }})\n  return 1\n}}\n\
+             pub fn f4(r: Rec, xs: Array<string>) -> number {{\n  let k = g({{ v: r, }}, xs)\n  return 1\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "g({ v: { name"), "E0211"),
+                (line_of(&src, "g({ v: r, }, xs)"), "E0211"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+        assert_eq!(
+            crate::display_ty(&object_ty(&src, "g({ v: { name: \"x\", n: 2, }, }, xs)")),
+            "Array<Array<string>>"
+        );
+        assert_eq!(object_ty(&src, "ga([[\"a\", \"c\"]], { v: { name: \"x\", n: 2, }, })"), Ty::Unknown);
+        assert_eq!(
+            crate::display_ty(&object_ty(&src, "gw([\"a\", \"c\"], { v: { name: \"x\", n: 2, }, })")),
+            "Array<?>"
+        );
+        assert_eq!(crate::display_ty(&object_ty(&src, "g({ v: r, }, xs)")), "Array<Rec>");
     }
 
     const G840_DECLS: &str = "module x\n\

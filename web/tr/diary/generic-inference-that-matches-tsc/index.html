@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/diary/generic-inference-that-matches-tsc/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -735,6 +734,12 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Güncelleme, 0.1.253.</em> Bir <code>Box&lt;T&gt;</code> alanı artık bir aday veriyor (G724). Bu yüzden <code>T</code>, <code>v</code>'den <code>unknown</code> olur, tıpkı <code>tsc</code>'nin bağladığı gibi, ve <code>box.glyph</code> yeniden <code>glyph check --no-tsc</code>'den geçer.
+        </p>
       </div>
 
       <div class="detail">

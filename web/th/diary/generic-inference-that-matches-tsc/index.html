@@ -416,7 +416,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/diary/generic-inference-that-matches-tsc/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -739,6 +738,12 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>อัปเดต 0.1.253</em> ตอนนี้ field ที่เป็น <code>Box&lt;T&gt;</code> ให้ตัวเลือกแล้ว (G724) <code>T</code> จึงเป็น <code>unknown</code> จาก <code>v</code> ตรงกับที่ <code>tsc</code> ผูกไว้ และ <code>box.glyph</code> ผ่าน <code>glyph check --no-tsc</code> อีกครั้ง
+        </p>
       </div>
 
       <div class="detail">

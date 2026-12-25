@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdiary%2Fgeneric-inference-that-matches-tsc%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/diary/generic-inference-that-matches-tsc/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -735,6 +734,12 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Update, 0.1.253.</em> Ein <code>Box&lt;T&gt;</code>-Feld liefert jetzt einen Kandidaten (G724). Damit ist <code>T</code> aus <code>v</code> <code>unknown</code>, so wie <code>tsc</code> es bindet, und <code>box.glyph</code> besteht <code>glyph check --no-tsc</code> wieder.
+        </p>
       </div>
 
       <div class="detail">

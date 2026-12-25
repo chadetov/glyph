@@ -638,10 +638,11 @@ pub fn assignability(
     }
 }
 
-/// Why a structural record can never stand where a type is declared (G843):
-/// the rule `record_misfit` names, so a query surface states the rule that
-/// decided rather than a neighbouring one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Why a structural record can never stand where a type is declared (G843),
+/// or a tagged union where a structural record is (G854): the rule
+/// `record_misfit` names, so a query surface states the rule that decided
+/// rather than a neighbouring one.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RecordMisfit {
     /// The declared type is an `Array`, and the record lacks this member, one
     /// every array has beyond `Object.prototype`'s.
@@ -649,6 +650,32 @@ pub enum RecordMisfit {
     /// The declared type is a tagged union, and the record has no required
     /// `tag`, which every variant emits with (D8).
     NoTag,
+    /// The value is a tagged union and the declared type a structural record,
+    /// and the object this variant emits (D8) is refused there (G854).
+    Variant {
+        /// The variant whose object is refused.
+        variant: String,
+        /// Why.
+        why: VariantMisfit,
+    },
+}
+
+/// Why the object one variant emits is refused where a structural record is
+/// declared (G854): the first reason, read in the declared record's field
+/// order after the weak-type rule.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VariantMisfit {
+    /// The record requires this field and the variant's object has none.
+    Lacks(String),
+    /// The variant's object holds this field as optional where the record
+    /// requires it.
+    Optional(String),
+    /// The variant's object holds this field and the relation refuses its
+    /// type there.
+    Field(String),
+    /// Every field of the record is optional and the variant's object shares
+    /// none of them (TypeScript's weak-type rule).
+    Disjoint,
 }
 
 impl RecordMisfit {
@@ -665,14 +692,32 @@ impl RecordMisfit {
                  checker refuses a record with no required `tag` there (G843): `{found}` has \
                  no required `tag`, which every variant of `{expected}` carries (D8)"
             ),
+            RecordMisfit::Variant { variant, why } => {
+                let reason = match why {
+                    VariantMisfit::Lacks(f) => format!("which has no field `{f}`"),
+                    VariantMisfit::Optional(f) => format!("which holds `{f}` as optional"),
+                    VariantMisfit::Field(f) => format!("whose field `{f}` the comparison refuses"),
+                    VariantMisfit::Disjoint => {
+                        "which shares no field with a record whose fields are all optional".to_string()
+                    }
+                };
+                format!(
+                    "`{found}` is a tagged union and `{expected}` is a structural record, and the \
+                     checker refuses a union one of whose variants does not fit the record, since \
+                     a union's value is any of its variants (G854): variant `{variant}` emits as an \
+                     object with its `tag` (D8), {reason}"
+                )
+            }
         }
     }
 }
 
 /// G843. The rule that refuses a structural record `found` where `expected`
 /// is declared, when it is the array or tagged-union rule, read on the type
-/// the relation reads (its top through transparent declarations). `None` for
-/// every other pairing, a refused one included.
+/// the relation reads (its top through transparent declarations). G854: the
+/// rule that refuses a tagged union `found` where a structural record is
+/// declared, naming the variant. `None` for every other pairing, a refused
+/// one included.
 pub fn record_misfit(
     module: &Module,
     resolved: &ResolvedModule,
@@ -681,9 +726,6 @@ pub fn record_misfit(
     found: &Ty,
     expected: &Ty,
 ) -> Option<RecordMisfit> {
-    let Ty::Record { fields } = found else {
-        return None;
-    };
     let mut tm = TypeMap::new();
     let mut errors: Vec<TypeError> = Vec::new();
     let mut coverage = FileMatchCoverage::default();
@@ -702,7 +744,41 @@ pub fn record_misfit(
         sql_query::SqlFacts::default(),
     );
     let expected = assigner.fn_shape(expected);
-    assigner.structural_record_misfit(fields, &expected)
+    match found {
+        Ty::Record { fields } => assigner.structural_record_misfit(fields, &expected),
+        _ => assigner.union_record_misfit(found, &expected),
+    }
+}
+
+/// G854. Whether the relation reads `ty` as a tagged union whose variants'
+/// emitted objects it compares against a structural record: the prelude
+/// `Option` and `Result`, and a union declared here or in another module.
+pub fn reads_variant_objects(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    ty: &Ty,
+) -> bool {
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    let ty = assigner.canonicalize_aliases(ty);
+    assigner.variant_objects(&ty).is_some()
 }
 
 /// G775. Why the checker leaves a record value against a `Record` map
@@ -10525,6 +10601,138 @@ impl Assigner<'_> {
         ((local_union || imported_union) && !has("tag")).then_some(RecordMisfit::NoTag)
     }
 
+    /// G854. Why a tagged union `found` can never stand where
+    /// the structural record `expected` is declared: the first variant whose
+    /// emitted object the record refuses, and why. A union's value is any one
+    /// of its variants, so `tsc` refuses the union when one variant's object
+    /// does not fit (TS2322, TS2345). Each object is the one D8 emits: `tag`
+    /// holding the variant's name, a written record payload's fields spread
+    /// beside it, any other payload under `value` (under `value` too for an
+    /// `Err`, with `Result`'s two methods beside it).
+    ///
+    /// The object is compared the way a structural record is: TypeScript's
+    /// weak-type rule, then each declared field, required or optional,
+    /// through the whole relation. A pairing the relation does not decide
+    /// refuses nothing, so a variant whose payload the checker does not read
+    /// leaves the union undecided rather than refused. `None` when `found`
+    /// is not a union whose variants are read here (a stdlib union, an
+    /// application whose arity does not match its declaration) or `expected`
+    /// is not a structural record.
+    fn union_record_misfit(&self, found: &Ty, expected: &Ty) -> Option<RecordMisfit> {
+        let Ty::Record { fields: declared } = expected else {
+            return None;
+        };
+        let found = self.canonicalize_aliases(found);
+        let objects = self.variant_objects(&found)?;
+        let pair = (found.clone(), expected.clone());
+        if self.relating.borrow().contains(&pair) || self.relating.borrow().len() >= RELATING_DEPTH {
+            return None;
+        }
+        self.relating.borrow_mut().push(pair);
+        let misfit = objects.into_iter().find_map(|(variant, have)| {
+            let why = self.object_misfit(&have, declared)?;
+            Some(RecordMisfit::Variant { variant, why })
+        });
+        self.relating.borrow_mut().pop();
+        misfit
+    }
+
+    /// The first reason the object `have` is refused where the record
+    /// `declared` is, in the order `record_fields_incompatible` reads.
+    fn object_misfit(&self, have: &[RecordField], declared: &[RecordField]) -> Option<VariantMisfit> {
+        let value = Ty::Record { fields: have.to_vec() };
+        if weak_record_disjoint(&value, declared) {
+            return Some(VariantMisfit::Disjoint);
+        }
+        declared.iter().find_map(|e| match have.iter().find(|f| f.name == e.name) {
+            Some(f) if f.optional && !e.optional => Some(VariantMisfit::Optional(e.name.to_string())),
+            Some(f) => self
+                .assign_incompatible_at(&f.ty, &e.ty, Position::Ordinary)
+                .then(|| VariantMisfit::Field(e.name.to_string())),
+            None => (!e.optional).then(|| VariantMisfit::Lacks(e.name.to_string())),
+        })
+    }
+
+    /// Each variant of the tagged union `ty` with the fields of the object it
+    /// emits (D8), in declaration order: the prelude `Option` and `Result`, a
+    /// union this module declares and one another module declares, generic
+    /// ones with their arguments substituted. `None` for any other type, and
+    /// for a generic union applied to a number of arguments its declaration
+    /// does not take.
+    fn variant_objects(&self, ty: &Ty) -> Option<Vec<(String, Vec<RecordField>)>> {
+        let field = |name: &str, ty: Ty| RecordField {
+            name: Ident::from(name),
+            ty,
+            optional: false,
+        };
+        let tag = |name: &str| field("tag", Ty::StringLiteralUnion(vec![name.to_string()]));
+        let object = |name: &str, payload: Option<(Ty, bool)>| {
+            let mut fields = vec![tag(name)];
+            match payload {
+                Some((Ty::Record { fields: flat }, true)) => fields.extend(flat),
+                Some((p, _)) => fields.push(field("value", p)),
+                None => {}
+            }
+            (name.to_string(), fields)
+        };
+        if let Some((which, args)) = self.prelude_union(ty) {
+            return match (which, args) {
+                ("Option", [t]) => Some(vec![object("Some", Some((t.clone(), false))), object("None", None)]),
+                ("Result", [t, e]) => {
+                    // `ResultMethods`: both variants carry `map` and
+                    // `map_err`, typed here as nothing the relation reads.
+                    let methods = [field("map", Ty::Unknown), field("map_err", Ty::Unknown)];
+                    let mut ok = object("Ok", Some((t.clone(), false)));
+                    let mut err = object("Err", Some((e.clone(), false)));
+                    ok.1.extend(methods.iter().cloned());
+                    err.1.extend(methods.iter().cloned());
+                    Some(vec![ok, err])
+                }
+                _ => None,
+            };
+        }
+        let (base, args) = split_type_app(ty);
+        if let Ty::Imported { module, name } = &self.resolve_alias_chain(base) {
+            let decl = self.decl_ty_resolver.imported_type_decl(module.as_str(), name)?;
+            let Ty::Union { variants } = &decl.body else { return None };
+            if decl.generics.len() != args.len() {
+                return None;
+            }
+            let owner = ParamOwner::imported_type(module.as_str(), name);
+            let subst = decl_subst(&owner, &decl.generics, args);
+            return Some(
+                variants
+                    .iter()
+                    .map(|v| {
+                        let payload = v.payload.as_ref().map(|p| {
+                            (substitute_type_params(p, &subst), matches!(p, Ty::Record { .. }))
+                        });
+                        object(v.name.as_ref(), payload)
+                    })
+                    .collect(),
+            );
+        }
+        let (td, args) = self.resolve_named_union(ty)?;
+        let TypeExpr::Union { variants, .. } = &td.body else { return None };
+        if td.generics.len() != args.len() {
+            return None;
+        }
+        let generics: Vec<Ident> = td.generics.iter().map(|g| g.name.clone()).collect();
+        let subst = decl_subst(&self.type_decl_owner(td), &generics, args);
+        Some(
+            variants
+                .iter()
+                .map(|v| {
+                    let payload = v.payload.as_ref().map(|te| {
+                        let lowered = substitute_type_params(&self.lowerer.lower(te), &subst);
+                        (lowered, matches!(te, TypeExpr::Record { .. }))
+                    });
+                    object(v.name.as_ref(), payload)
+                })
+                .collect(),
+        )
+    }
+
     /// The literal set of a string-literal-union type, resolving a named alias
     /// (`type Tier = "free" | "pro"`) to its declaration body. Returns `None` for
     /// any other type, so a `match` scrutinee that is not a literal union falls
@@ -15775,6 +15983,12 @@ impl Assigner<'_> {
                         || self.record_fields_incompatible(&have, declared);
                 }
             }
+        }
+        // G854, the reverse of G843. A tagged union where a
+        // structural record is declared: refused when the object one of its
+        // variants emits does not fit the record, as `tsc` refuses it.
+        if matches!(expected, Ty::Record { .. }) && self.union_record_misfit(&found, &expected).is_some() {
+            return true;
         }
         // G773. A function value where a `Nullable<fn(...)>` is declared,
         // written out or through an alias, fills the function half, so it is
@@ -37705,6 +37919,59 @@ pub fn f() -> number {
                 (line_of(&src, "let j: Shape = r\n  return 1\n}\npub fn u2"), "E0204"),
                 (line_of(&src, "let j: S2 ="), "E0204"),
                 (line_of(&src, "let j: Shape = id("), "E0204"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+    }
+
+    const G854_DECLS: &str = "module x\n\
+         type Cell = Text(string) | Num(number) | Blank\n\
+         type Two = T1(string) | T2(string)\n\
+         type Pay = Paid({ id: string, }) | Due({ id: string, n: number, })\n\
+         type Box<T> = Full(T) | Empty\n\
+         type C2 = Cell\n\
+         fn takes(r: { name: string, n: number }) -> number {\n  return 1\n}\n\
+         fn bound<T, U: T>(p0: T, p1: U) -> T {\n  return p0\n}\n";
+
+    /// G854, the reverse of G843. A tagged union where a
+    /// structural record is declared is refused when the object one variant
+    /// emits (D8) does not fit the record, as `tsc` refuses it (TS2322,
+    /// TS2345): a field no variant has, a field one variant lacks, a field
+    /// whose type a variant's payload does not fit, an `Option`, a `Result`,
+    /// a generic union applied, a second name, an argument, and the bound
+    /// `U: T` of seed 236 program 3767. A record every variant fits is left
+    /// undecided, as `tsc` accepts it: `{ value: string }` for `Two`,
+    /// `{ id: string }` for `Pay`, whose record payloads are spread flat, and
+    /// `{ tag: string }` for any union.
+    #[test]
+    fn a_tagged_union_is_refused_where_a_record_no_variant_fits_is_declared() {
+        let src = format!(
+            "{G854_DECLS}\
+             pub fn v1(c: Cell) -> number {{\n  let r: {{ name: string, n: number }} = c\n  return 1\n}}\n\
+             pub fn v2(o: Option<string>) -> number {{\n  let r: {{ value: string }} = o\n  return 1\n}}\n\
+             pub fn v3(x: Result<string, number>) -> number {{\n  let r: {{ tag: string, value: string }} = x\n  return 1\n}}\n\
+             pub fn v4(b: Box<number>) -> {{ value: number }} {{\n  return b\n}}\n\
+             pub fn v5(p: Pay) -> number {{\n  let r: {{ id: string, n: number }} = p\n  return 1\n}}\n\
+             pub fn v6(c: C2) -> number {{\n  return takes(c)\n}}\n\
+             pub fn v7(c: Cell) -> number {{\n  let r: {{ value: string }} = c\n  return 1\n}}\n\
+             pub fn v8() -> number {{\n  let k = bound({{ name: \"x\", n: 2, }}, Num(2))\n  return 1\n}}\n\
+             pub fn k1(t: Two) -> number {{\n  let r: {{ value: string }} = t\n  return 1\n}}\n\
+             pub fn k2(p: Pay) -> number {{\n  let r: {{ id: string }} = p\n  return 1\n}}\n\
+             pub fn k3(c: Cell) -> number {{\n  let r: {{ tag: string }} = c\n  return 1\n}}\n\
+             pub fn k4(x: Result<string, string>) -> number {{\n  let r: {{ tag: string, value: string }} = x\n  return 1\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "let r: { name: string, n: number } = c"), "E0204"),
+                (line_of(&src, "let r: { value: string } = o"), "E0204"),
+                (line_of(&src, "let r: { tag: string, value: string } = x\n  return 1\n}\npub fn v4"), "E0204"),
+                (line_of(&src, "return b"), "E0204"),
+                (line_of(&src, "let r: { id: string, n: number } = p"), "E0204"),
+                (line_of(&src, "return takes(c)"), "E0211"),
+                (line_of(&src, "let r: { value: string } = c"), "E0204"),
+                (line_of(&src, "let k = bound("), "E0211"),
             ],
             "{:?}",
             r251_diags(&src)

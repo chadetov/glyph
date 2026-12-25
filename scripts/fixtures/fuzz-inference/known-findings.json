@@ -13,8 +13,7 @@
     "G735": "A `match`'s variant arms give the scrutinee generic call its type.",
     "G736": "An omitted lambda parameter is typed from an argument written after it and refused against the final binding (D55).",
     "G737": "D66's `let` widening is skipped when the type parameter is bounded `unknown`.",
-    "G739": "A `match` with variant arms over a `Nullable<...>` scrutinee does not require the null case.",
-    "G854": "A tagged-union or `Option` value is not refused where a structural record is declared."
+    "G739": "A `match` with variant arms over a `Nullable<...>` scrutinee does not require the null case."
   },
   "known": [
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2056, "digest": "76cc3bad61ba4e62"},
@@ -65,7 +64,6 @@
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 649, "digest": "759b6c0d7fa58f74"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 1713, "digest": "7f8912f0d07d3063"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2177, "digest": "86ca51c77a80d9dc"},
-    {"gap": "G854", "outcome": "disagreement", "seed": 236, "index": 3767, "digest": "9e0f414497dedf89"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 289, "digest": "fc35b439f2bf3bb2"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 3004, "digest": "7ff2045bcc1dacb6"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 3851, "digest": "fc858b97a04c2a9e"},

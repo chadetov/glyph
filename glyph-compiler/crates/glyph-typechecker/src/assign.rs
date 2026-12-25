@@ -13771,11 +13771,18 @@ impl Assigner<'_> {
                 if let Some(payload) = payload {
                     // A container the relation already refuses as a whole is
                     // one refusal, not that one and another inside it. A
-                    // constructor typed as a function had its argument
-                    // compared at the call (G344, G830), so it is not
-                    // compared a second time here.
+                    // constructor typed as a function whose payload names no
+                    // type parameter had its argument compared at the call
+                    // (G344, G830), so it is not compared a second time here.
+                    // A payload that is the union's parameter was compared
+                    // with nothing the call knew, so the declared type's
+                    // payload judges it here: `Some(2.5)` where an
+                    // `Option<int>` is declared stays G752's refusal.
                     let whole = self.tm.get(value.span()).clone();
-                    let compared = matches!(self.tm.get(callee.span()), Ty::Fn { .. });
+                    let compared = matches!(
+                        self.tm.get(callee.span()),
+                        Ty::Fn { params, .. } if params.first().is_some_and(|p| !ty_has_param(&p.ty))
+                    );
                     if !compared && !self.assign_incompatible(&whole, expected) {
                         self.judge_boundary_value(arg, &payload, argument);
                     }

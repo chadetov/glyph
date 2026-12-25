@@ -1,0 +1,460 @@
+---
+title: A variant you build has a type in Glyph's checker · Glyph
+description: TypeScript types Text("a") as its union and Empty as Box<never>. How Glyph's checker came to type every variant constructor as the function it compiles to.
+layout: article
+nav: diary
+date: 2026-12-25
+covers: 0.1.255
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.255/ | file | The 0.1.255 release notes | What the release changed and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">A variant you build has a type</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does.
+        A tagged union in Glyph is a set of variants, and each variant is built by calling
+        it: <code>Text("a")</code>, <code>Some(1)</code>, <code>Empty</code>. Until 0.1.255
+        Glyph's checker gave the value a constructor built no type at all, unless a
+        declaration typed it. So it let through mistakes that <code>tsc</code> then refused.
+        This post covers what TypeScript does with the code Glyph writes, the choice we made
+        about the type parameters a constructor does not bind, what it cost and what is still
+        open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          Glyph writes a tagged union as a TypeScript union of objects with a <code>tag</code>,
+          and each variant as a function or a constant. A variant with a payload becomes a
+          function. A variant with none becomes a constant. A generic union's constant is typed
+          with <code>never</code> for its parameter, so it fits every instantiation. Here is
+          that shape written by hand:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">variants.ts</span>
+<pre>type Cell =
+  | { tag: "Text"; value: string }
+  | { tag: "Num"; value: number }
+  | { tag: "Blank" };
+
+function Text(value: string): Cell { return { tag: "Text", value }; }
+
+type Box&lt;T&gt; =
+  | { tag: "Full"; value: T }
+  | { tag: "Empty" };
+
+function Full&lt;T&gt;(value: T): Box&lt;T&gt; { return { tag: "Full", value }; }
+const Empty: Box&lt;never&gt; = { tag: "Empty" };
+
+const c = Text("a");
+export const s: string = c;
+export const b: Box&lt;number&gt; = Empty;
+export const f: Box&lt;number&gt; = Full(1);</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit variants.ts (exit 2)</span>
+<pre>variants.ts(16,14): error TS2322: Type 'Cell' is not assignable to type 'string'.
+  Type '{ tag: "Text"; value: string; }' is not assignable to type 'string'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>Text("a")</code> is a call, so <code>c</code> has the function's return type,
+          <code>Cell</code>, and a <code>Cell</code> is not a <code>string</code>.
+          <code>Empty</code> is a <code>Box&lt;never&gt;</code>, and <code>never</code> fits
+          anywhere, so it stands where a <code>Box&lt;number&gt;</code> is declared.
+        </p>
+
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          Glyph's checker typed a constructor's value only where a declaration said what it
+          was. Here is the same mistake in Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cells.glyph</span>
+<pre data-check="expect-error E0204">module cells
+
+pub type Cell =
+  | Text(string)
+  | Num(number)
+  | Blank
+
+pub fn label() -&gt; string {
+  let c = Text("a")
+  let s: string = c
+  return s
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.254, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.254, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'Cell' is not assignable to type 'string'.
+    ╭─[ cells:10:3 ]
+    │
+ 10 │   let s: string = c
+    │   ────────┬────────  
+    │           ╰────────── Type 'Cell' is not assignable to type 'string'.
+    │ 
+    │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+────╯
+  Type '{ tag: "Text"; value: string; }' is not assignable to type 'string'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Glyph's own checker passed it. Hover on <code>c</code> answered nothing. Only the
+          <code>tsc</code> stage of full <code>check</code> caught it, with a caret over the
+          whole statement. The same hole let a constructor's value through as an argument, in
+          a comparison and as an operand of a generic call, wherever the checker needed its
+          type. That was gap G344.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          A variant is already a function in Glyph's language. The question was what type it
+          gets for the parameters it does not bind. <code>Ok(2)</code> says nothing about the
+          error type, and <code>Empty</code> says nothing about <code>T</code>.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What <code>Ok(2)</code> and <code>Empty</code> are</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Keep constructors untyped</td><td>Nothing</td><td><code>cells.glyph</code> stays a <code>tsc</code>-only error</td></tr>
+              <tr><td>Leave the unbound parameters undecided</td><td><code>Result&lt;int, ?&gt;</code> and <code>Box&lt;?&gt;</code></td><td>Glyph's checker never refuses what sits in an undecided position, so it accepts code <code>tsc</code> refuses</td></tr>
+              <tr><td>Take the signature the emitted code declares</td><td><code>Result&lt;int, never&gt;</code> and <code>Box&lt;never&gt;</code></td><td>Some programs that passed Glyph's checker now fail it, as they already failed <code>tsc</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first build took the second row, and we turned it down. It treats
+          <code>Empty</code> as a box of something unknown. TypeScript treats it as a box of
+          nothing. The two read differently as soon as a variable holds one, and an undecided
+          answer cannot tell Glyph which of the two it is. Glyph's runtime declares
+          <code>Ok&lt;T&gt;(value: T): Result&lt;T, never&gt;</code> and
+          <code>Err&lt;E&gt;(error: E): Result&lt;never, E&gt;</code>, and the emitter writes
+          <code>const Empty: Box&lt;never&gt;</code>. Taking those signatures means Glyph's
+          checker types the same code <code>tsc</code> types.
+        </p>
+
+        <h2 class="block-label">What 0.1.255 checks</h2>
+        <p>
+          A constructor is checked as the function it compiles to. A variant with a payload is a
+          generic function over the union's parameters its payload mentions, and every other
+          parameter is <code>never</code>. A variant with no payload has every parameter
+          <code>never</code>. The payload is compared at the argument, once. A written literal
+          used to be compared by the position it stood in, so the code changes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">payload.glyph</span>
+<pre data-check="expect-error E0211">module payload
+
+pub type Cell =
+  | Text(string)
+  | Num(number)
+  | Blank
+
+pub fn first() -&gt; Cell {
+  return Text(5)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.254, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `string`, found `int`
+   ╭─[ payload:9:15 ]
+   │
+ 9 │   return Text(5)
+   │               ┬  
+   │               ╰── type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.255, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `string`, found `int`
+   ╭─[ payload:9:15 ]
+   │
+ 9 │   return Text(5)
+   │               ┬  
+   │               ╰── argument type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          A payload typed by the union's own parameter binds that parameter, and the result is
+          then compared with the declared type as a whole. That is where <code>tsc</code>
+          reports it too. When the payload is what differs, the message says so:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">boxed.glyph</span>
+<pre data-check="expect-error E0204">module boxed
+
+pub type Instant = { ms: int, }
+
+pub type Box&lt;T&gt; =
+  | Full(T)
+  | Empty
+
+pub fn hold(i: Instant) -&gt; Box&lt;int&gt; {
+  let x: Box&lt;int&gt; = Full(i)
+  return x
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.254, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'Box&lt;Instant&gt;' is not assignable to type 'Box&lt;number&gt;'.
+    ╭─[ boxed:10:3 ]
+    │
+ 10 │   let x: Box&lt;int&gt; = Full(i)
+    │   ────────────┬────────────  
+    │               ╰────────────── Type 'Box&lt;Instant&gt;' is not assignable to type 'Box&lt;number&gt;'.
+    │ 
+    │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+────╯
+  Type '{ tag: "Full"; value: Instant; }' is not assignable to type 'Box&lt;number&gt;'.
+    Type '{ tag: "Full"; value: Instant; }' is not assignable to type '{ tag: "Full"; value: number; }'.
+      Types of property 'value' are incompatible.
+        Type 'Instant' is not assignable to type 'number'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.255, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Box&lt;int&gt;`, found `Box&lt;Instant&gt;`: the payload: expected `int`, found `Instant`
+    ╭─[ boxed:10:21 ]
+    │
+ 10 │   let x: Box&lt;int&gt; = Full(i)
+    │                     ───┬───  
+    │                        ╰───── type mismatch: expected `Box&lt;int&gt;`, found `Box&lt;Instant&gt;`: the payload: expected `int`, found `Instant`
+    │ 
+    │ Help: Change the value, or the declared type, so the two agree.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.254 passed <code>boxed.glyph</code> under <code>--no-tsc</code> with exit 0. The
+          <code>never</code> rule shows up as soon as a variable holds a variant with no
+          payload:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">empty.glyph</span>
+<pre data-check="expect-error E0204">module empty
+
+pub type Box&lt;T&gt; =
+  | Full(T)
+  | Empty
+
+pub fn fill() -&gt; Box&lt;int&gt; {
+  let e = Empty
+  mut e = Full(1)
+  return e
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.254, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'Box&lt;number&gt;' is not assignable to type 'Box&lt;never&gt;'.
+   ╭─[ empty:9:7 ]
+   │
+ 9 │   mut e = Full(1)
+   │       ┬  
+   │       ╰── Type 'Box&lt;number&gt;' is not assignable to type 'Box&lt;never&gt;'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Type '{ tag: "Full"; value: number; }' is not assignable to type 'Box&lt;never&gt;'.
+    Type '{ tag: "Full"; value: number; }' is not assignable to type '{ tag: "Full"; value: never; }'.
+      Types of property 'value' are incompatible.
+        Type 'number' is not assignable to type 'never'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.255, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Box&lt;never&gt;`, found `Box&lt;int&gt;`: the payload: expected `never`, found `int`
+   ╭─[ empty:9:11 ]
+   │
+ 9 │   mut e = Full(1)
+   │           ───┬───  
+   │              ╰───── type mismatch: expected `Box&lt;never&gt;`, found `Box&lt;int&gt;`: the payload: expected `never`, found `int`
+   │ 
+   │ Help: Write a value of that type, or bind the new value to a new name.
+   │ 
+   │ Note: `e` holds a `Box&lt;never&gt;`: the type of its initializer at line 8, and a `mut` does not change a binding's type.
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>e</code> holds a <code>Box&lt;never&gt;</code>, as it does in TypeScript, so a
+          later <code>Full(1)</code> does not fit. <code>let e: Box&lt;int&gt; = Empty</code>
+          is the way to write it. The same <code>never</code> drops out where two arms meet:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">joined.glyph</span>
+<pre>module joined
+
+pub fn parse(s: string, n: int) -&gt; Result&lt;int, string&gt; {
+  let r = match s == "" {
+    true =&gt; Err("empty"),
+    false =&gt; Ok(n),
+  }
+  return r
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          On 0.1.255 hover on <code>r</code> answers <code>Result&lt;int, string&gt;</code>:
+          the <code>never</code> from each arm gives way to the other arm's type. On 0.1.254 it
+          answered nothing. Both versions pass the program in both modes.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          0.1.255 is marked Breaking. We ran each program under the published 0.1.254 and the
+          0.1.255 build and compared exit codes:
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.254 <code>--no-tsc</code> / full</th><th>0.1.255 <code>--no-tsc</code> / full</th><th><code>tsc --strict</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>cells.glyph</code></td><td>0 / 1</td><td>1 / 1</td><td>refuses (TS2322)</td></tr>
+              <tr><td><code>boxed.glyph</code></td><td>0 / 1</td><td>1 / 1</td><td>refuses (TS2322)</td></tr>
+              <tr><td><code>empty.glyph</code></td><td>0 / 1</td><td>1 / 1</td><td>refuses (TS2322)</td></tr>
+              <tr><td><code>payload.glyph</code></td><td>1 / 1</td><td>1 / 1</td><td>refuses (TS2345)</td></tr>
+              <tr><td><code>joined.glyph</code></td><td>0 / 0</td><td>0 / 0</td><td>accepts</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first three go from 0 to 1 under <code>--no-tsc</code>, so a script that runs only
+          Glyph's checker goes red on them. Under full <code>check</code> they were already red.
+          <code>payload.glyph</code> keeps its exit codes and changes its message. A few
+          programs fail only Glyph's own rules, which <code>tsc</code> does not have: a variant
+          inside <code>${...}</code> (it prints <code>[object Object]</code>) and an
+          <code>==</code> between two types no value can share. Reading <code>.value</code>
+          straight off <code>Ok(x)</code> is now refused too, as it was for a declared
+          <code>Result</code>.
+        </p>
+        <p>
+          The emitter did not change. Of the 680 test programs the project keeps for this
+          measurement, one changes its exit code, a stored reproduction of a gap this change
+          closes, and five others change their diagnostics. None of the 32 example applications changes. On
+          the generator that compares Glyph with <code>tsc</code>, 678 of 5000 programs move
+          from a miss Glyph could not judge to a refusal at the same place <code>tsc</code>
+          refuses. Over the 3204 programs either version refuses or the release moves, 544 go
+          from an undecided type to <code>tsc</code>'s.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          A tagged union is not refused where a record written by its fields is declared. That
+          is gap G854, and it does not need a constructor to show:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">shapes.glyph</span>
+<pre data-check="expect-error TS2322">module shapes
+
+pub type Cell =
+  | Text(string)
+  | Num(number)
+  | Blank
+
+pub fn named(c: Cell) -&gt; string {
+  let r: { name: string, n: number, } = c
+  return r.name
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.255, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.255, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'Cell' is not assignable to type '{ name: string; n: number; }'.
+   ╭─[ shapes:9:3 ]
+   │
+ 9 │   let r: { name: string, n: number, } = c
+   │   ───────────────────┬───────────────────  
+   │                      ╰───────────────────── Type 'Cell' is not assignable to type '{ name: string; n: number; }'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+  Type '{ tag: "Text"; value: string; }' is missing the following properties from type '{ name: string; n: number; }': name, n
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          It is next in line. Four programs on the generator now get a type for the call that
+          differs from <code>tsc</code>'s. Both tools refuse all four, and each goes through a
+          rule already scheduled to change: a lambda that returns a literal is read after the
+          other arguments, and a literal read through <code>Option&lt;T&gt;</code> widens where
+          <code>tsc</code> keeps it.
+        </p>
+        <p>
+          The rule is D92 (how a call binds its type parameters) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          as amended for 0.1.255. The
+          <a href="/releases/0.1.255/">0.1.255 release notes</a> say what the release changed.
+          The 0.1.254 outputs above came from the published package,
+          <code>@glyphlang/glyph@0.1.254</code>, installed from npm. The 0.1.255 outputs came
+          from the development build of that version. Both ran with <code>tsc</code> 6.0.3 and
+          Node 22, and the TypeScript example ran on the same <code>tsc</code>.
+        </p>
+      </div>

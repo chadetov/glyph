@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/comparisons-that-are-always-false/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why u.id == id was always false, and nothing said so","item":"https://glyphlang.io/diary/comparisons-that-are-always-false/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/comparisons-that-are-always-false/#article","headline":"Why u.id == id was always false, and nothing said so","description":"TypeScript's no-overlap check reads ===, and a value-equality helper hides records from tsc. How Glyph came to refuse == between types no value can share.","url":"https://glyphlang.io/diary/comparisons-that-are-always-false/","inLanguage":"en","dateModified":"2026-12-24","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/comparisons-that-are-always-false/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/comparisons-that-are-always-false/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why u.id == id was always false, and nothing said so","item":"https://glyphlang.io/diary/comparisons-that-are-always-false/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/comparisons-that-are-always-false/#article","headline":"Why u.id == id was always false, and nothing said so","description":"TypeScript's no-overlap check reads ===, and a value-equality helper hides records from tsc. How Glyph came to refuse == between types no value can share.","url":"https://glyphlang.io/diary/comparisons-that-are-always-false/","inLanguage":"en","dateModified":"2026-12-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/comparisons-that-are-always-false/#breadcrumb"}}]}</script>
 
   </head>
   <body>
@@ -921,7 +921,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">ctor.glyph</span>
-<pre><span class="k">module</span> ctor
+<pre data-check="expect-error E0270"><span class="k">module</span> ctor
 
 <span class="k">import</span> std/io
 
@@ -951,6 +951,13 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           Written as a parameter of type <code>Option&lt;int&gt;</code>, the same comparison is
           <code>opt.glyph</code>, and E0270 refuses it. G344 tracks typing the constructor's
           result.
+        </p>
+        <p>
+          <em>Update, 0.1.255.</em> A constructor is now typed as the function it compiles to
+          (G344), so <code>Some(n)</code> is an <code>Option&lt;int&gt;</code> and
+          <code>ctor.glyph</code> is E0270, "<code>Some(n)</code> is an
+          <code>Option&lt;int&gt;</code> and <code>wanted</code> is a <code>string</code>; no
+          value is both, so <code>Some(n) == wanted</code> is always false".
         </p>
       </div>
 

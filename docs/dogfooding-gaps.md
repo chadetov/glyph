@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-717 entries, 519 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-160 are open. G144, the D28 boundary cast that never reached the returns a
+717 entries, 520 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23010,7 +23010,11 @@ and is the owner's to confirm.
   (E0210, TS2339). It joins this gap's acceptance list with 2581, 3957,
   489, 1896 and 2622.
 
-- **G852. G721 widens a literal candidate read from inside an array.**
+  Since 0.1.257 program 2859 binds `tsc`'s `string`: the `"c"` before the
+  `Option` slot widens there, as every slot before it names `T` at the top
+  (G852).
+
+- **G852. [FIXED] G721 widens a literal candidate read from inside an array.**
   `tsc` widens fresh literal candidates only when every candidate was
   inferred at the top of its slot. A candidate read from an array element
   is not, so the literals stay and join. With `fn g<T>(p0: T, p1: Array<T>)
@@ -23034,6 +23038,52 @@ and is the owner's to confirm.
   wrapper, Glyph binds `string` on 0.1.254 too, so the mechanism is this
   gap's; G344 made the `Some` spelling reach it. It joins this gap's
   acceptance list with 694.
+
+  Fixed in 0.1.257. `tsc` 6.0.3 was probed by hand, with its checker traced,
+  before the change. The candidate's top-level test was already `tsc`'s:
+  `g("c", [M])` keeps `"c" | Mode` in both. The difference is in what the
+  call inside the array is given. A generic call passed inside an argument
+  reads its contextual type
+  through the outer call's inference so far (`createOuterReturnMapper`), and
+  a literal context there keeps its own literal regular. Three rules follow,
+  each checked against `tsc`. The shapes below use `id<T>(a: T) -> T`,
+  `some2<T>(a: T) -> Option<T>`, `bx<T>(p0: T, p1: { v: T, }) -> Array<T>`,
+  `go<T>(p0: T, p1: Option<T>) -> Array<T>`, `g5<T>(p0: Array<T>, p1: T,
+  p2: Array<T>) -> Array<T>`, `g9<T>(p0: Array<T>, p1: T, p2: Option<T>) ->
+  Array<T>` and `th<T>(p0: T, p1: fn() -> T, p2: Option<T>) -> T`.
+
+  - A call inside an array, a record, a `match` arm, `??` or an `await` in
+    a generic slot reads the slot as the arguments before it bound it, as a
+    direct call argument already did. So `jn` in `g(O, [jn(M, "c")])` is
+    given `Other`, its `"c"` stays a literal, and `g` binds `Array<Other |
+    Mode | "c">`, `tsc`'s `("c" | Mode | Other)[]`. `g(O, [id("c")])` and
+    `bx(O, { v: jn(M, "c"), })` are the same.
+  - That inference so far widens a fresh literal only when every slot
+    before the call that names the parameter names it at the top, the
+    `topLevel` condition of `getCovariantInference`. Otherwise the literal
+    is passed on still fresh, and a callee whose parameter stands at the top
+    of its own return widens it there, as `tsc`'s fixed return inference
+    does. So `g9([M], "c", some2(jn(M, "d")))` keeps `"d"` (`tsc`:
+    `("d" | Mode | "c")[]`), `g5([M], "c", [jn(M, "d")])` is `string[]`, and
+    `go(jn(M, "c"), some2(jn(M, "c")))` is `string[]`, where 0.1.256 kept
+    `Mode | "c"`.
+  - The type the call's own position declares comes first where it binds
+    the parameter, as `tsc` merges its return mapper ahead of the arguments.
+    Under `-> unknown`, `th("a", fn() { true }, Some("c"))` reads the
+    `Option` slot as `unknown`, so `Some("c")` widens and only the lambda is
+    refused, where `tsc` gives TS2345.
+
+  So the program above binds `tsc`'s type and its declaration is accepted,
+  and seed 236 program 694 binds `tsc`'s `("c" | Mode | Other)[]`. Program
+  2859 (G851's list) also binds `tsc`'s `string` now, by the second rule.
+  Program 3345 still binds `string` where `tsc` binds `Other`. Its `Option`
+  slot now reads the context, but the slot before it is `fn() { O }`, a
+  lambda with no written return type, which the checker walks after the
+  other arguments, so `O`'s candidate is not there yet. Written `fn() ->
+  Other { O }`, the call binds `Other`. The declared positions (`return`, an
+  annotated `let`, a block arm, a nested `match`, `??` and a lambda's tail)
+  agree with `tsc` on the same shapes, and a call whose candidates all
+  stand at the top is unchanged.
 
 - **G853. A lambda that returns an object or array literal gives a
   candidate read after the others.** `tsc` takes candidates in argument
@@ -23701,6 +23751,10 @@ and is the owner's to confirm.
   and the message of `tests/negative/stdlib_array_concat_with_a_scalar.glyph`
   (the same E0211, now "expected `Array<string>`"); no app changes and the
   frozen ledger application at `app-v1.1` is unchanged in both modes.
+
+  Since 0.1.257 a call passed inside an argument reads the outer call's
+  inference so far by the same top-level test, and a call inside an array
+  or a record reads it too (G852).
 
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`

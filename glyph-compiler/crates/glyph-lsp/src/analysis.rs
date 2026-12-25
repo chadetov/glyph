@@ -3361,11 +3361,12 @@ mod tests {
             hover_at_text(HOVER_SRC, "Pending", 0),
             Some("Pending".to_string())
         );
-        // The same variant used in an expression, which resolves rather than
-        // being declared there.
+        // The same variant used in an expression is a value, and hovers as
+        // that value's type: since 0.1.255 a constructor is typed as the
+        // function it lowers to, and a nullary one as its union (G344).
         assert_eq!(
             hover_at_text(HOVER_SRC, "status: Pending", 8),
-            Some("Pending".to_string())
+            Some("OrderStatus".to_string())
         );
     }
 

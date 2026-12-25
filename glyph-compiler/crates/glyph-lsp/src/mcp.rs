@@ -13687,12 +13687,14 @@ pub fn f() -> number {
                 3,
                 json!("Paid({ transaction_id: string })"),
             ),
+            // A value, so it hovers as the value's type: a nullary
+            // constructor is its union since 0.1.255 (G344).
             (
                 "a variant used as a value",
                 "orders.glyph",
                 "status: Pending",
                 9,
-                json!("Pending"),
+                json!("OrderStatus"),
             ),
             (
                 "a local binding at its definition site",
@@ -13847,12 +13849,16 @@ pub fn f() -> number {
         );
         let mut server = Server::new(root.clone());
         for (label, needle, offset, want) in [
-            ("a variant used as a value", "= Pending", 2, "Pending"),
+            // A value, so its type: a nullary constructor is its union, and
+            // the callee of `Paid(…)` is the function it lowers to (G344,
+            // D1), the emitted `function Paid(value: { transaction_id:
+            // string }): OrderStatus`.
+            ("a variant used as a value", "= Pending", 2, "OrderStatus"),
             (
                 "a variant applied to a payload",
                 "Paid({ transaction_id: \"t\"",
                 0,
-                "Paid({ transaction_id: string })",
+                "fn({ transaction_id: string }) -> OrderStatus",
             ),
             ("an annotated const used", "= LIMIT", 2, "int"),
             ("the variant's import binding", "Pending, Paid", 0, "Pending"),

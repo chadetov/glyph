@@ -309,7 +309,10 @@ mod tests {
             ("num", "x: int, y: number", "x == y", false),
             ("opt", "o: Option<int>", "o == None", false),
             ("opt_some", "o: Option<int>", "o == Some(3)", false),
-            ("opt_some_bad", "o: Option<int>", "o == Some(\"x\")", false),
+            // `Some("x")` is an `Option<string>` since 0.1.255 (G344), and
+            // no value is both it and an `Option<int>` (class (b): `==`
+            // lowers to `__glyph_eq`, so `tsc` never sees it).
+            ("opt_some_bad", "o: Option<int>", "o == Some(\"x\")", true),
             ("rec", "a: UserId", "a == ({ value: \"u1\", })", false),
             ("nul", "n: Nullable<int>, x: int", "n == x", false),
             ("unk", "u: unknown, s: string", "u == s", false),
@@ -388,8 +391,12 @@ mod tests {
             assert_eq!(!errs.is_empty(), refused, "`{cmp}`: {errs:?}");
             assert!(errs.iter().all(|e| e.to_string().ends_with("always true")), "{errs:?}");
         }
-        // 4: `Some(s)` is untyped (G344), so not judged: a known limit.
-        assert!(e0270("o: Option<UserId>, s: string", "o == Some(s)").is_empty());
+        // 4: `Some(s)` is an `Option<string>` since 0.1.255 (G344), and
+        // `UserId` is a declared record, so neither side is assignable to
+        // the other and E0270 is right (record 317 §5). `==` lowers to
+        // `__glyph_eq`, so `tsc` never sees it: class (b).
+        let errs = e0270("o: Option<UserId>, s: string", "o == Some(s)");
+        assert_eq!(errs.len(), 1, "{errs:?}");
         // 5: a structural record missing the field.
         let errs = e0270("a: UserId", "a == ({ other: \"u1\", })");
         assert_eq!(errs.len(), 1);

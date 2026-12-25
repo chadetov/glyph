@@ -207,9 +207,12 @@ fn a_generic_body_keeps_its_own_parameter_and_drops_the_callee_one() {
 
 /// G735 (record 311a): the union a `match` recovers from its arms for an
 /// undecided scrutinee is not written as the scrutinee's type, and the arms
-/// are still counted against it. Seed 236 program 3760, G735's ambient hand
-/// program and `wrap(1)` each pass with both arms and draw E0200 with `Empty`
-/// dropped; the call itself stays undecided. Seed 236 program 4718 left this
+/// are still counted against it. G735's ambient hand program and `wrap(1)`
+/// each pass with both arms and draw E0200 with `Empty` dropped; the call
+/// itself stays undecided. Seed 236 program 3760 left this list with G344
+/// (0.1.255): `Circle(2)` is a `Shape`, so `T` binds it through the field
+/// and the record given for `U: T` is E0211 at its argument, where `tsc`
+/// refuses it (TS2353). Seed 236 program 4718 left this
 /// list with G724: its `Box<U>` field gives `U` the candidate `bool`, which
 /// the bound `U: T` refuses against `T`'s binding `string`, so it is E0211 at
 /// that argument, where `tsc` refuses it (TS2322).
@@ -222,7 +225,6 @@ fn arms_are_counted_against_the_recovered_union_without_typing_the_call() {
         const S: string = \"s\"\n\
         fn loose_arr() -> LooseArr {\n  return extern_ts(\"[]\")\n}\n";
     let calls = [
-        ("fn g<T, U: T>(p0: Box<T>, p1: U) -> T {\n  return extern_ts(\"undefined as any\")\n}\n", "g({ v: Circle(2), }, { name: \"x\", n: 2, })"),
         ("fn g<T>(p0: T) -> T {\n  return p0\n}\n", "g(loose_arr())"),
         (WRAP, "wrap(1)"),
     ];

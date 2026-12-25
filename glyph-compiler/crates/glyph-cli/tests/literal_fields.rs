@@ -386,7 +386,15 @@ fn values_at_the_added_positions_are_compared() {
             .collect();
         assert_eq!(errors.len(), 1, "{name}: one refusal, not two: {out}");
         assert_eq!(errors[0]["code"], *code, "{name}: {out}");
-        assert_eq!(errors[0]["actual"], "int", "{name}: {out}");
+        // `Some({ name: 4, })` under `Option<Opt>` is refused as a whole at
+        // its declaration since 0.1.255, as `tsc`'s TS2322 is, with the
+        // payload's field named (G344, records 317 and 328).
+        let actual = match *name {
+            "some_value" => "Option<{ name: number }>",
+            "some_primitive" => "Option<int>",
+            _ => "int",
+        };
+        assert_eq!(errors[0]["actual"], actual, "{name}: {out}");
         let _ = std::fs::remove_dir_all(&dir);
     }
     for (name, f) in [

@@ -7450,6 +7450,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `src/models.glyph` headed `module app/models` and imported from `main` as `models` is `glyph check --no-tsc --no-test` with one unused-import warning and exit 0, nothing naming the disagreement.*
 
+  *Reproduced against 0.1.254 (the stored probe): `src/models.glyph` headed `module app/models` and imported from `main` as `models` is `glyph check --no-tsc --no-test` with one unused-import warning and exit 0, nothing naming the disagreement.*
+
 - **G173. [FIXED] `glyph fix` welded a pruned import onto the line below it and
   reported success.** Pruning some names out of an `import M { a, b }` spliced
   the rewritten declaration over `imp.span.end`, which sits past the newline
@@ -10731,6 +10733,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query definition` answers `null` on `Button` in `import ui { Button, Props }` and in `pub component Button`, while hover answers `fn(Props) -> Component` at both and definition at `<Button` resolves to `ui::Button`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph query definition` answers `null` on `Button` in `import ui { Button, Props }` and in `pub component Button`, while hover answers `fn(Props) -> Component` at both and definition at `<Button` resolves to `ui::Button`.*
+
 - **G260. Hover on a namespace base segment depends on position.** `ui` in
   `ui.Button` (value or element) hovers `null`; `ui` in `ui.Props` hovers
   `Props`, because the type entry spans the whole path.
@@ -10785,6 +10789,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `glyph query hover` on `ui` gives `null` in `let _b = ui.Button` and in `<ui.Button`, and `"Props"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`.*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query hover` on `ui` gives `null` in `let _b = ui.Button` and in `<ui.Button`, and `"Props"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph query hover` on `ui` gives `null` in `let _b = ui.Button` and in `<ui.Button`, and `"Props"` in `fn take(p: ui.Props)` (on the `ui` segment itself); in a component parameter `p: ui.Props` both segments hover `Props`.*
 
 - **G261. A same-file definition is a zero-width range.** `glyph_definition`
   answers a declaration in the same file as a zero-width range at its start,
@@ -10846,6 +10852,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `glyph query definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` gives `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1).*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` gives `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1).*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph query definition` on the same-file calls `higher` and `fold_max` in a copy of `examples/corpus/ranking.glyph` gives `start == end` (16:0 and 40:0), while the cross-module `ui::Button` spans its whole declaration (4:4 to 6:1).*
 
 - **G262. [FIXED] The prelude `Component` takes type arguments without complaint.**
   `-> Component<string>` passes Glyph; since 0.1.126 lowers `Component` to
@@ -11050,6 +11058,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), with react 18.3.1: `pub fn s() -> string { return <p>hi</p> }`, `component A() -> string` over the same JSX, and the generic forms `fn sg<T>`, `component G<T>` and the bounded `component B<T: Named>` returning JSX as `string` are `no diagnostics` under `--no-tsc` and TS2322 with `tsc`; with `component Txt(props: { children: string })`, the children probes `matchkid`, `elemstr`, `ifonly`, `ifmulti` and `forstr` are each `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
 
+  *Reproduced against 0.1.254 (the stored probe), with react 18.3.1: `pub fn s() -> string { return <p>hi</p> }`, `component A() -> string` over the same JSX, and the generic forms `fn sg<T>`, `component G<T>` and the bounded `component B<T: Named>` returning JSX as `string` are `no diagnostics` under `--no-tsc` and TS2322 with `tsc`; with `component Txt(props: { children: string })`, the children probes `matchkid`, `elemstr`, `ifonly`, `ifmulti` and `forstr` are each `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
+
 - **G266. [FIXED] A declared `children` type is never compared with what is written
   between the tags.** With `children?: string`, `<Kids title="t">{5}</Kids>`
   passes Glyph and `tsc` alike, because `createElement` children are
@@ -11154,6 +11164,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`.*
 
   *Reproduced against 0.1.248 (the stored probe): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`.*
+
+  *Reproduced against 0.1.254 (the stored probe): with `ui` declaring only `pub fn fmt`, `import ui { default as f }` and `f(1)` are `no diagnostics` under `--no-tsc` and in `glyph query diagnostics`, and TS1192 `has no default export` with `tsc`.*
 
 - **G268. [FIXED] Impact gives one pairing two verdicts, at an argument and at an
   attribute.** `take(5)` against `take(x: unknown)` is `UNDETERMINED` (the
@@ -11275,6 +11287,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` and the program runs and prints `false`.*
 
   *Reproduced against 0.1.248 (the stored probe): `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` and the program runs and prints `false`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` and the program runs and prints `false`.*
 
 - **G273. [FIXED] A fresh object literal with a field the declaration does not name is
   accepted.** `let u: User = { name: "a", extra: 1 }` passes Glyph and is TS2353
@@ -13003,6 +13017,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
+
 - **G329. A lex error inside a generic-call lookahead is replaced by an E0003
   on valid code.** `let x = f<a, "\q">(x)` reports ``unexpected token: Comma``
   at the `,`. The parser's lookahead for a generic call reaches the invalid
@@ -13057,6 +13073,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): unchanged, `let x = f<a, "\q">(1)` in a function body is `[E0003] Error: parse: unexpected token: Comma` at the comma (main:9:14, the probe declares `f<T>` above `main`) under both `check --no-tsc` and full `check`, exit 1.*
 
   *Reproduced against 0.1.248 (the stored probe): unchanged, `let x = f<a, "\q">(1)` in a function body is `[E0003] Error: parse: unexpected token: Comma` at the comma (main:9:14, the probe declares `f<T>` above `main`) under both `check --no-tsc` and full `check`, exit 1.*
+
+  *Reproduced against 0.1.254 (the stored probe): unchanged, `let x = f<a, "\q">(1)` in a function body is `[E0003] Error: parse: unexpected token: Comma` at the comma (main:9:14, the probe declares `f<T>` above `main`) under both `check --no-tsc` and full `check`, exit 1.*
 
 - **G330. [FIXED] A non-ASCII character in code crashes `glyph check`.**
   `let s = 1 é` exits 101 with a panic in the diagnostic renderer ("end byte
@@ -13121,6 +13139,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): unchanged, `return <p>abc` in a `pub component` then the function's `}` is ``[E0012] Error: parse: `}` cannot appear in JSX text`` at that brace (main:5:1) with the `{"}"}` help, and nothing names the open `<p>`.*
 
+  *Reproduced against 0.1.254 (the stored probe): unchanged, `return <p>abc` in a `pub component` then the function's `}` is ``[E0012] Error: parse: `}` cannot appear in JSX text`` at that brace (main:5:1) with the `{"}"}` help, and nothing names the open `<p>`.*
+
 - **G332. An entity in a JSX attribute string is emitted as written.**
   `<p title="&amp;">x</p>` compiles and emits the five characters `&amp;`,
   where TSX decodes it to `&`. Record 93 refused entities in JSX text for this
@@ -13174,6 +13194,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), with react and react-dom 18.3.1: unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and `run` prints `renderToStaticMarkup` of it as `<p title="&amp;amp;">x</p>`, so the attribute holds the five characters `&amp;` where TSX gives `&`.*
 
+  *Reproduced against 0.1.254 (the stored probe), with react and react-dom 18.3.1: unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and `run` prints `renderToStaticMarkup` of it as `<p title="&amp;amp;">x</p>`, so the attribute holds the five characters `&amp;` where TSX gives `&`.*
+
 - **G333. A `<` in JSX text is E0002 "expected JSX element or attribute name".**
   `<p>a < b</p>` reads the `<` as the start of an element. The four E0012
   refusals each give the spelling to use, and this one gives none: it should
@@ -13225,6 +13247,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): unchanged, `<p>a < b</p>` in a `pub component` is ``[E0002] Error: parse: expected JSX element or attribute name, found LAngle`` with the general help, not `{"<"}`.*
 
   *Reproduced against 0.1.249 (the stored probe): unchanged, `<p>a < b</p>` in a `pub component` is ``[E0002] Error: parse: expected JSX element or attribute name, found LAngle`` with the general help, not `{"<"}`.*
+
+  *Reproduced against 0.1.254 (the stored probe): unchanged, `<p>a < b</p>` in a `pub component` is ``[E0002] Error: parse: expected JSX element or attribute name, found LAngle`` with the general help, not `{"<"}`.*
 
 - **G334. An invisible character outside a string is named raw, and a BOM is
   refused.** `unexpected character` prints a no-break space, U+200B, a lone
@@ -13281,6 +13305,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): unchanged, a BOM at offset 0, a no-break space and U+200B inside `let a = 1` are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`.*
 
   *Reproduced against 0.1.249 (the stored probe): unchanged, a BOM at offset 0, a no-break space and U+200B inside `let a = 1` are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`.*
+
+  *Reproduced against 0.1.254 (the stored probe): unchanged, a BOM at offset 0, a no-break space and U+200B inside `let a = 1` are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`.*
 
 - **G335. [FIXED] `glyph fmt` writes a statement starting with `(` after one that
   absorbs it as a call.** In a block, `let a = 1` followed by `load()?` and an
@@ -13372,6 +13398,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `json` / `// generic head` / `.stringify<number>(1)` / `.length` is a fixed point of `glyph fmt`, and `json.stringify<number>(1)` followed by a comment is laid out with `.stringify<number>(1)` on its own line.*
 
+  *Reproduced against 0.1.254 (the stored probe): `json` / `// generic head` / `.stringify<number>(1)` / `.length` is a fixed point of `glyph fmt`, and `json.stringify<number>(1)` followed by a comment is laid out with `.stringify<number>(1)` on its own line.*
+
 - **G337. A chain broken inside a JSX attribute value glues the closing `}`
   onto its last step.** `title={props` / `.title` / `// attr` / `.trim()}
   class="c">` keeps the brace, the next attribute and the element's `>` on
@@ -13420,6 +13448,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `.trim()} class="c">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0.*
 
   *Reproduced against 0.1.248 (the stored probe): `.trim()} class="c">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0.*
+
+  *Reproduced against 0.1.254 (the stored probe): `.trim()} class="c">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0.*
 
 - **G338. [FIXED] `glyph fmt` deletes a `where` refinement on a tagged union.**
   `pub type Salary = A | B where value >= 1` is E0300 (a refinement on a
@@ -13491,6 +13521,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): refused, "comment inside the tag `<div>` has no canonical place; move it above the statement"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` reports it as E0500 (a warning, exit 0).*
 
+  *Reproduced against 0.1.254 (the stored probe): refused, "comment inside the tag `<div>` has no canonical place; move it above the statement"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` reports it as E0500 (a warning, exit 0).*
+
 - **G340. A comment between the fields of an object pattern is refused.**
   `{ a,` / `// why` / `b }` in a `match` arm has no one-per-line layout, so
   `glyph fmt` refuses it (E0500) since 0.1.137, where a record body or an
@@ -13538,6 +13570,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `Rect({ a,` / `// why` / `b })` in a `match` arm is refused, "comment inside an object pattern has no canonical place; move it above the match arm"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` prints it as an E0500 warning.*
 
   *Reproduced against 0.1.248 (the stored probe): `Rect({ a,` / `// why` / `b })` in a `match` arm is refused, "comment inside an object pattern has no canonical place; move it above the match arm"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` prints it as an E0500 warning.*
+
+  *Reproduced against 0.1.254 (the stored probe): `Rect({ a,` / `// why` / `b })` in a `match` arm is refused, "comment inside an object pattern has no canonical place; move it above the match arm"; `glyph fmt` leaves the file unchanged and exits 1, and `check --no-tsc` prints it as an E0500 warning.*
 
 - **G341. Only the first refused comment in a file is reported.** A file with
   two comments `glyph fmt` cannot place, in two different functions, draws
@@ -13589,6 +13623,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `check --json --no-tsc` on two refused index comments in two functions (declared `-> number`) reports one E0500, at the first (`main:5:5`, entity `main::first`); the second is reported (`main:10:5`, entity `main::second`) only once the first is deleted. E0500 prints as a warning and check exits 0.*
 
   *Reproduced against 0.1.248 (the stored probe): `check --json --no-tsc` on two refused index comments in two functions (declared `-> number`) reports one E0500, at the first (`main:5:5`, entity `main::first`); the second is reported (`main:10:5`, entity `main::second`) only once the first is deleted. E0500 prints as a warning and check exits 0.*
+
+  *Reproduced against 0.1.254 (the stored probe): `check --json --no-tsc` on two refused index comments in two functions (declared `-> number`) reports one E0500, at the first (`main:5:5`, entity `main::first`); the second is reported (`main:10:5`, entity `main::second`) only once the first is deleted. E0500 prints as a warning and check exits 0.*
 
 - **G342. The playground never shows E0500.** `glyph-wasm` does not run the
   formatter, so the refusal `glyph check`, MCP and the editor report is absent
@@ -14030,6 +14066,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`.*
 
+  *Reproduced against 0.1.254 (the stored probe): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`.*
+
 - **G355. `Page.is<U>(v)` passes Glyph's checker and fails `tsc`.** A type
   argument on a generic descriptor's `is` is accepted by the checker, and the
   emitted call is refused by `tsc` with TS2554 (wrong number of arguments).
@@ -14086,6 +14124,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
 
   *Reproduced against 0.1.248 (the stored probe): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
+
+  *Reproduced against 0.1.254 (the stored probe): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
 
 - **G351. [FIXED] An expression followed by `{` on the same line is split into a
   value and an unreachable block.** `return h() { k: 2 }` parses as `return
@@ -14261,6 +14301,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `import std/string` above `import std/array` is left in that order by `glyph fmt`, and `fmt --check` exits 0.*
 
+  *Reproduced against 0.1.254 (the stored probe): `import std/string` above `import std/array` is left in that order by `glyph fmt`, and `fmt --check` exits 0.*
+
 - **G359. `glyph fix` removes the imports an E0200 in the same file needs.**
   With a `match` that has only `Pending` and `import orders { OrderStatus,
   Pending, Paid, Cancelled }`, `glyph fix` prints "removed 2 unused
@@ -14316,6 +14358,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): unchanged, with `import orders { OrderStatus, Pending, Paid, Cancelled }` and a `match` holding only `Pending`, `glyph fix` prints "removed 2 unused import(s)" and then declines the E0200 listing `Paid` and `Cancelled`, and `check` on the fixed file is the same E0200 with no E0106 left.*
 
+  *Reproduced against 0.1.254 (the stored probe): unchanged, with `import orders { OrderStatus, Pending, Paid, Cancelled }` and a `match` holding only `Pending`, `glyph fix` prints "removed 2 unused import(s)" and then declines the E0200 listing `Paid` and `Cancelled`, and `check` on the fixed file is the same E0200 with no E0106 left.*
+
 - **G360. `glyph fix`'s decline names a catch-all that comes before the head
   as the arm a rename would take from.** With `other => 2` before `Loadd(n)
   => n`, the decline says "its arm `other` handles `Loaded` now, so renaming
@@ -14368,6 +14412,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `other => 2` before `Loadd(n) => n`, the `glyph fix` decline (worded as E0220, "this match is missing no case because ...") still says "its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it", while the checker reports the head as E0216.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `other => 2` before `Loadd(n) => n`, the `glyph fix` decline (worded as E0220, "this match is missing no case because ...") still says "its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it", while the checker reports the head as E0216.*
+
 - **G361. After `glyph fix` applies a rename that completes a match, it still
   declines the E0200 the rename fixed.** With a lowercase variant, `fix`
   renames `Loadd` to `Loaded` and then reports "add an arm for each of
@@ -14419,6 +14465,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `glyph fix` on a match with the arm `Loadd` applies the E0220 rename to `Loaded` and still declines the E0200 listing `Loaded`, and `check --no-tsc` on the fixed file reports no diagnostics.*
 
   *Reproduced against 0.1.249 (the stored probe): `glyph fix` on a match with the arm `Loadd` applies the E0220 rename to `Loaded` and still declines the E0200 listing `Loaded`, and `check --no-tsc` on the fixed file reports no diagnostics.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph fix` on a match with the arm `Loadd` applies the E0220 rename to `Loaded` and still declines the E0200 listing `Loaded`, and `check --no-tsc` on the fixed file reports no diagnostics.*
 
 - **G356. A namespaced `is m.T` or `is m.G<X>` pattern has no lowering.** With
   `import w`, `match v { is w.P => … }` is E0300 ("an `is` check on an
@@ -14479,6 +14527,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): unchanged, with `import w`, `is w.P`, `is w.Box<int>` and `is w.Box<int>` beside a local `Box` (record 107's b, d and a, rebuilt) are each ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean under `tsc` and runs.*
 
   *Reproduced against 0.1.249 (the stored probe): unchanged, with `import w`, `is w.P`, `is w.Box<int>` and `is w.Box<int>` beside a local `Box` (record 107's b, d and a, rebuilt) are each ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean under `tsc` and runs.*
+
+  *Reproduced against 0.1.254 (the stored probe): unchanged, with `import w`, `is w.P`, `is w.Box<int>` and `is w.Box<int>` beside a local `Box` (record 107's b, d and a, rebuilt) are each ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean under `tsc` and runs.*
 
 - **G357. [FIXED] `is Record<K, V>` and `is Array<X>` narrow on the container's shape
   alone.** `match v { is Record<string, int> => … }` takes the arm for `{ a:
@@ -14589,6 +14639,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): two refused `is Doc` patterns, and two refused `Doc.is(v)` calls, in two functions draw one E0304 (at the first function only) under `check --no-tsc`; the second appears once the first is made valid.*
 
+  *Reproduced against 0.1.254 (the stored probe): two refused `is Doc` patterns, and two refused `Doc.is(v)` calls, in two functions draw one E0304 (at the first function only) under `check --no-tsc`; the second appears once the first is made valid.*
+
 - **G364. [FIXED] E0304 names a nested generic application instead of the field
   inside it that has no check.** With a private `Box<T> = { v: T, h: H }`
   inside `Meta`, the message reads ``field `meta.b` has type `Box<number>`,
@@ -14673,6 +14725,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `json.parse<Rows>` with `pub type Rows = Box<int>` over a private `Box` is E0304 ("`Rows`'s body names `Box`, which `model` declares without `pub`"), while `pub type R = { b: Box<int> }` is `no diagnostics`, passes `tsc --strict` and runs `v0 Ok`, `v1 Err`.*
 
   *Reproduced against 0.1.248 (the stored probe): `json.parse<Rows>` with `pub type Rows = Box<int>` over a private `Box` is E0304 ("`Rows`'s body names `Box`, which `model` declares without `pub`"), while `pub type R = { b: Box<int> }` is `no diagnostics`, passes `tsc --strict` and runs `v0 Ok`, `v1 Err`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `json.parse<Rows>` with `pub type Rows = Box<int>` over a private `Box` is E0304 ("`Rows`'s body names `Box`, which `model` declares without `pub`"), while `pub type R = { b: Box<int> }` is `no diagnostics`, passes `tsc --strict` and runs `v0 Ok`, `v1 Err`.*
 
 - **G366. [FIXED] A namespaced generic application is checked with a local
   generic of the same name.** `field_check_in` looked a generic up by its last
@@ -14769,6 +14823,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe: `pub type Page<T>` in `model`, `import model { Page }` plus `import model as m`, `json.parse<m.Page<int>>`): `Page` draws ``[E0106] Warning: lint: unused import `Page` ``, `glyph fix` removes it, and the program is then ``[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it``.*
 
   *Reproduced against 0.1.248 (the stored probe: `pub type Page<T>` in `model`, `import model { Page }` plus `import model as m`, `json.parse<m.Page<int>>`): `Page` draws ``[E0106] Warning: lint: unused import `Page` ``, `glyph fix` removes it, and the program is then ``[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it``.*
+
+  *Reproduced against 0.1.254 (the stored probe: `pub type Page<T>` in `model`, `import model { Page }` plus `import model as m`, `json.parse<m.Page<int>>`): `Page` draws ``[E0106] Warning: lint: unused import `Page` ``, `glyph fix` removes it, and the program is then ``[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it``.*
 
 - **G369. [FIXED] A descriptor check recurses without bound, so a deeply nested value
   overflows the stack.** A `Tree` nested 20000 deep throws `RangeError:
@@ -14878,6 +14934,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe, from record 112's `q/a_nextline_let` and `q/a_bare`): `let o = h()` then `{ k: 2, }` on the next line, and `{ k: 2, }`, `"dead"` and `42` as statements, are `glyph check: 2 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
   *Reproduced against 0.1.248 (the stored probe, from record 112's `q/a_nextline_let` and `q/a_bare`): `let o = h()` then `{ k: 2, }` on the next line, and `{ k: 2, }`, `"dead"` and `42` as statements, are `glyph check: 2 module(s) checked, no diagnostics.` under `--no-tsc`.*
+
+  *Reproduced against 0.1.254 (the stored probe, from record 112's `q/a_nextline_let` and `q/a_bare`): `let o = h()` then `{ k: 2, }` on the next line, and `{ k: 2, }`, `"dead"` and `42` as statements, are `glyph check: 2 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
 - **G376. [FIXED] A lambda parameter annotated `unknown` is emitted without its
   type.** `let f = fn(w: unknown) -> string { return "x" }` emits `let f =
@@ -15043,6 +15101,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): `json.parse<Idx<Tier>>` with `type Idx<K: string> = { m: Record<K, int>, }` is still ``[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time``, and so is `Idx.parse<Tier>(json.parse(s))` checked alone; `json.parse<Idx<string>>` passes `check --no-tsc` and runs.*
 
+  *Reproduced against 0.1.254 (the stored probe): `json.parse<Idx<Tier>>` with `type Idx<K: string> = { m: Record<K, int>, }` is still ``[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time``, and so is `Idx.parse<Tier>(json.parse(s))` checked alone; `json.parse<Idx<string>>` passes `check --no-tsc` and runs.*
+
 - **G375. A `Record` check reports the whole map, not the entry.** A bad
   value, a stray key and a missing member all report ``field `m` must be
   Record<Tier, int>``, where a record names ``unexpected field `q` `` and
@@ -15087,6 +15147,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): ``field `m` must be Record<Tier, int>`` with path `["m"]` for a map with a bad value, a stray key and a missing member, one issue each and no entry path; the probe passes full `check`.*
 
   *Reproduced against 0.1.248 (the stored probe): ``field `m` must be Record<Tier, int>`` with path `["m"]` for a map with a bad value, a stray key and a missing member, one issue each and no entry path; the probe passes full `check`.*
+
+  *Reproduced against 0.1.254 (the stored probe): ``field `m` must be Record<Tier, int>`` with path `["m"]` for a map with a bad value, a stray key and a missing member, one issue each and no entry path; the probe passes full `check`.*
 
 - **G377. [FIXED] A refined string-literal union key is checked by its predicate, not
   as an exact set.** With `type Tier = "a" | "b" | "c"` and `type T2 = Tier
@@ -15192,6 +15254,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 1000, and at 1300 `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq`, which still recurses through `Array.prototype.every` (glyph-bootstrap.ts:73); the probe passes full `check`.*
 
   *Reproduced against 0.1.248 (the stored probe, rewritten): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 600, and at 3000, after `build` has returned both values, `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq_at`, which still recurses through `__glyph_eq_parts` and `Array.prototype.every` (glyph-bootstrap.ts:120 and 127); the probe passes full `check`. The old probe's depth 1000 now overflows under the published 0.1.242 as well on this machine, and 1300 passes once the comparison has warmed up at 600, so the depth where it throws follows the JIT, not the release.*
+
+  *Reproduced against 0.1.254 (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 600, and at 3000, after `build` has returned both values, `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq_at`, which still recurses through `__glyph_eq_parts` and `Array.prototype.every` (glyph-bootstrap.ts:120 and 127); the probe passes full `check`.*
 
 - **G379. [FIXED] Two top-level declarations on one line parse.** `pub fn a() -> int {
   return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`
@@ -15447,6 +15511,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `import users { get_user as fetch_user }` is ``[E0002] Error: parse: expected `}`, found As``, with only the generic E0002 help.*
 
   *Reproduced against 0.1.248 (the stored probe): `import users { get_user as fetch_user }` is ``[E0002] Error: parse: expected `}`, found As``, with only the generic E0002 help.*
+
+  *Reproduced against 0.1.254 (the stored probe): `import users { get_user as fetch_user }` is ``[E0002] Error: parse: expected `}`, found As``, with only the generic E0002 help.*
 
 - **G384. [FIXED] An `async` call whose result is dropped is silent.** `save(1)` as a statement inside an `async fn`, where `save` is `async`, and
   `ids.forEach(async fn(id: string) -> void { await save(id) })` both report no
@@ -15942,6 +16008,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `mut wide.push("zzz")` through `let wide: Array<string> = xs` leaves `["a","zzz"]` in the `Array<Tier>`, and `mut rw["k"] = "zzz"` through a widened `Record` alias prints `{"k":"zzz"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push("zzz")` is E0240 whose help writes `mut wide.push("zzz")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `mut wide.push("zzz")` through `let wide: Array<string> = xs` leaves `["a","zzz"]` in the `Array<Tier>`, and `mut rw["k"] = "zzz"` through a widened `Record` alias prints `{"k":"zzz"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push("zzz")` is E0240 whose help writes `mut wide.push("zzz")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })`.*
+
 - **G395. [FIXED] `int` is erased to `number` in the checker.** The lowerer maps
   `int` to `Primitive::Number`, so `Record<number, int>` passes where
   `Record<int, int>` is declared, and after `mut half[1.5] = 7` the
@@ -16040,6 +16108,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `type NotA = string where value != "a"` in a named record field, `json.parse` on `{"s":"a"}` returns the issue message `expected NotA (string where !__glyph_eq(value, "a"))`, verbatim.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `type NotA = string where value != "a"` in a named record field, `json.parse` on `{"s":"a"}` returns the issue message `expected NotA (string where !__glyph_eq(value, "a"))`, verbatim.*
+
 - **G397. An `Option` pattern against a scrutinee that is not an `Option`
   passes Glyph's checker.** `match i.code { Some("missing") => "m", Some(c)
   => c, None => "none" }` on the ambient `Issue.code` passes `check --no-tsc`
@@ -16090,6 +16160,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `Some`/`None` arms on `i.code ?? "type"` for an `Issue` (the `??` added because a bare optional read is E0235 under D102 since 0.1.236) are no diagnostics under `--no-tsc`, and full `check` reports TS2339 (`Property 'tag' does not exist on type ...`) and TS2551; on a plain `string` and a required `string` field the same arms draw only E0218, and on an optional field only E0235, with nothing saying `Some` is not a pattern for a `string`.*
 
   *Reproduced against 0.1.248 (the stored probe): `Some`/`None` arms on `i.code ?? "type"` for an `Issue` (the `??` added because a bare optional read is E0235 under D102 since 0.1.236) are no diagnostics under `--no-tsc`, and full `check` reports TS2339 (`Property 'tag' does not exist on type ...`) and TS2551; on a plain `string` and a required `string` field the same arms draw only E0218, and on an optional field only E0235, with nothing saying `Some` is not a pattern for a `string`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `Some`/`None` arms on `i.code ?? "type"` for an `Issue` (the `??` added because a bare optional read is E0235 under D102 since 0.1.236) are no diagnostics under `--no-tsc`, and full `check` reports TS2339 (`Property 'tag' does not exist on type ...`) and TS2551; on a plain `string` and a required `string` field the same arms draw only E0218, and on an optional field only E0235, with nothing saying `Some` is not a pattern for a `string`.*
 
 - **G398. An inline record field reports `must be an object` for any inner
   issue.** With `type A3 = { t?: { a: int, b?: string, }, }`,
@@ -16142,6 +16214,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `check` reports no diagnostics, and `glyph run` prints ``[{"path":["t"],"message":"field `t` must be an object","code":"type"}]`` for both `{"t":{"a":"x"}}` and `{"t":{"a":1,"b":null}}`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `check` reports no diagnostics, and `glyph run` prints ``[{"path":["t"],"message":"field `t` must be an object","code":"type"}]`` for both `{"t":{"a":"x"}}` and `{"t":{"a":1,"b":null}}`.*
+
 - **G399. A generic alias of `Option` or `Nullable` has no run-time check at a
   record field, `json.parse` or `is`.** With `type Maybe<T> = Option<T>` and a
   field `t?: Maybe<int>`, or `type MaybeN<T> = Nullable<T>` and a field
@@ -16193,6 +16267,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `json.parse<R>` on a record with `t?: Maybe<int>` (`type Maybe<T> = Option<T>`) and on one with `t: MaybeN<int>` (`type MaybeN<T> = Nullable<T>`) is E0304 (``field `t` has type `Maybe<int>`, which has no runtime check``, and the same for `MaybeN<int>`).*
 
+  *Reproduced against 0.1.254 (the stored probe): `json.parse<R>` on a record with `t?: Maybe<int>` (`type Maybe<T> = Option<T>`) and on one with `t: MaybeN<int>` (`type MaybeN<T> = Nullable<T>`) is E0304 (``field `t` has type `Maybe<int>`, which has no runtime check``, and the same for `MaybeN<int>`).*
+
 - **G400. The null hint drops a suggestion the consumer could spell.** With
   `side` declaring `pub type SRec = { a: int, }` and `pub type SMaybeRec =
   Option<SRec>`, a field `t?: s.SMaybeRec` under `import side as s` gets
@@ -16239,6 +16315,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
   *Reproduced against 0.1.248 (the stored probe): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
+
+  *Reproduced against 0.1.254 (the stored probe): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
 - **G401. `record.keys`'s published signature says `Array<K>` for every key.**
   Since 0.1.153 the checker types `record.keys(r)` as `Array<K>` for a
@@ -16290,6 +16368,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `glyph llms --json` still declares `std/record::keys` as `fn(Record<K, V>) -> Array<K>`.*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph llms --json` still declares `std/record::keys` as `fn(Record<K, V>) -> Array<K>`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph llms --json` still declares `std/record::keys` as `fn(Record<K, V>) -> Array<K>`.*
 
 - **G402. `record.set`'s value is not checked without `tsc`.** The checker
   types `record.set`'s third argument as `unknown`, so
@@ -16343,6 +16423,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `record.set(r, "gold", "oops")` on a `Record<Tier, int>` passes `check --no-tsc` with no diagnostics and is `[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'number'` under full `check`; `stdlib.rs` still types the value slot `unknown()`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `record.set(r, "gold", "oops")` on a `Record<Tier, int>` passes `check --no-tsc` with no diagnostics and is `[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'number'` under full `check`; `stdlib.rs` still types the value slot `unknown()`.*
+
 - **G403. E0217 skips the final statement of a block.** `fn tail(s: string)
   -> void { parse(s) }`, where `parse` returns a `Result`, drops it with no
   diagnostic: the warning is raised only for a non-final statement, on the
@@ -16391,6 +16473,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `fn tail(s: string) -> void { parse(s) }` with `parse` returning a `Result` draws nothing under both `check --no-tsc` and full `check` (exit 0), while the same call followed by another statement in `mid` draws E0217, the only warning.*
 
+  *Reproduced against 0.1.254 (the stored probe): `fn tail(s: string) -> void { parse(s) }` with `parse` returning a `Result` draws nothing under both `check --no-tsc` and full `check` (exit 0), while the same call followed by another statement in `mid` draws E0217, the only warning.*
+
 - **G404. A dropped promise from an npm package or a host builtin is silent.**
   `import dns/promises { lookup }` then a bare `lookup("localhost")` gets no
   diagnostic from Glyph's checker and none from `tsc`, and `let n: number =
@@ -16437,6 +16521,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`).*
 
   *Reproduced against 0.1.248 (the stored probe): a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`).*
+
+  *Reproduced against 0.1.254 (the stored probe): a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`).*
 
 - **G405. The prelude `Issue`'s fields are untyped to Glyph's checker.** A
   value read from an `Issue` (the issue type `json.parse` and `T.parse`
@@ -16493,6 +16579,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`.*
 
   *Reproduced against 0.1.248 (the stored probe): `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`.*
 
 - **G406. [FIXED] An unannotated sync lambda is typed as returning `void` whatever
   its tail is.** `let f = fn() { 5 }` then `let n: number = f()` is
@@ -16652,6 +16740,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `regex.matches("a.c", "abc")` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints `matches true`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `regex.matches("a.c", "abc")` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints `matches true`.*
+
 - **G410. `http.html` sends its body unescaped.** `http.html(200, "<p>Hello,
   ${name}</p>")` with `name` from a request is an XSS: the body goes out as
   `text/html` exactly as built. A constant rule is wrong here, because an
@@ -16699,6 +16789,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `http.html(200, ...)` with a body that interpolates `name = "<script>alert(1)</script>"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`.*
 
   *Reproduced against 0.1.248 (the stored probe): `http.html(200, ...)` with a body that interpolates `name = "<script>alert(1)</script>"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `http.html(200, ...)` with a body that interpolates `name = "<script>alert(1)</script>"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`.*
 
 - **G411. E0239 gives prose, not a rewrite, for a quoted literal holding more
   than a value.** `db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])`
@@ -16749,6 +16841,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): a `db.query` whose quoted literal is `LIKE '%` + an interpolated `name` + `%'`, and one whose quoted literal interpolates `first` and `last` with a space between, are each E0239 under `check --no-tsc` with the general help ``Build the query from constants and pass values in the array; a structure that must vary goes through `taint.sanitize` and `sqlite.from_trusted`.`` and no rewrite, while a literal holding only the interpolated `name` gets the `?` rewrite.*
 
   *Reproduced against 0.1.249 (the stored probe): a `db.query` whose quoted literal is `LIKE '%` + an interpolated `name` + `%'`, and one whose quoted literal interpolates `first` and `last` with a space between, are each E0239 under `check --no-tsc` with the general help ``Build the query from constants and pass values in the array; a structure that must vary goes through `taint.sanitize` and `sqlite.from_trusted`.`` and no rewrite, while a literal holding only the interpolated `name` gets the `?` rewrite.*
+
+  *Reproduced against 0.1.254 (the stored probe): a `db.query` whose quoted literal is `LIKE '%` + an interpolated `name` + `%'`, and one whose quoted literal interpolates `first` and `last` with a space between, are each E0239 under `check --no-tsc` with the general help ``Build the query from constants and pass values in the array; a structure that must vary goes through `taint.sanitize` and `sqlite.from_trusted`.`` and no rewrite, while a literal holding only the interpolated `name` gets the `?` rewrite.*
 
 - **G412. [FIXED] The formatter and the emitter erase a written `unknown` on a
   lambda parameter.** The parser recorded an omitted lambda annotation as a
@@ -16948,6 +17042,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `string.from(v)` on the `unknown` that `json.parse("{\"code\":7}")` returns (bound as `Ok(v)` in a `match`) reports no diagnostics under `check --no-tsc` and full `check`, and `glyph run` prints `error: [object Object]`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `string.from(v)` on the `unknown` that `json.parse("{\"code\":7}")` returns (bound as `Ok(v)` in a `match`) reports no diagnostics under `check --no-tsc` and full `check`, and `glyph run` prints `error: [object Object]`.*
+
 - **G417. [FIXED] Hover inside a template string is one column off.** In `return "a
   ${i}"` with `i: number`, hover on the `{` of `${i}` answers `number` and
   hover on `i` itself answers `string`, the type of the whole literal: the
@@ -17010,6 +17106,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
+
 - **G419. `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
   A two-binding `for` over a value Glyph's checker does not type (an
   `extern_ts` value, an npm value with no materialized types) emits
@@ -17057,6 +17155,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
+
 - **G420. Hover on a `for` binding inside a `match` arm answers the arm's
   type.** In `match v { is Array<unknown> => { for i, x in v { .. } } }`,
   hover anywhere from the `for` keyword's binding names to the iterand's
@@ -17100,6 +17200,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `"string"`, the iterand `v` answers `"Array<unknown>"` and the use of `i` in `let n: number = i` answers `null`.*
 
   *Reproduced against 0.1.248 (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `"string"`, the iterand `v` answers `"Array<unknown>"` and the use of `i` in `let n: number = i` answers `null`.*
+
+  *Reproduced against 0.1.254 (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `"string"`, the iterand `v` answers `"Array<unknown>"` and the use of `i` in `let n: number = i` answers `null`.*
 
 - **G421. A function-kind mismatch at a `let`, `const`, `return` or field says
   only ``expected `function`, found `async function` ``.** 0.1.159 refuses
@@ -17153,6 +17255,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), still changed in part: the message names both kinds, ``expected `fn(number) -> void`, found `async fn(number) -> void`: the function is `async` and the slot is not, so the slot gets a pending value``, at the `let`, the `return` and the record field; the help is still the general "Change the value, or the declared type, so the two agree.", so the half of this gap about a help that compiles stands.*
 
+  *Reproduced against 0.1.254 (the stored probe), still changed in part: the message names both kinds, ``expected `fn(number) -> void`, found `async fn(number) -> void`: the function is `async` and the slot is not, so the slot gets a pending value``, at the `let`, the `return` and the record field; the help is still the general "Change the value, or the declared type, so the two agree.", so the half of this gap about a help that compiles stands.*
+
 - **G422. A refused callback erases a result its argument does not decide.**
   When an argument is refused for its kind of function (E0211), the call's
   result is erased to `Unknown` if its declared return mentions a type
@@ -17199,6 +17303,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `int` ``.*
 
   *Reproduced against 0.1.249 (the stored probe): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `int` ``.*
+
+  *Reproduced against 0.1.254 (the stored probe): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `int` ``.*
 
 - **G423. [FIXED] Glyph's checker does not type the stdlib `Set`, `Store` and `Deque`,
   so their writes are outside D5's audit.** `let a: number = set.create<string>()`
@@ -17422,6 +17528,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) is refused by Glyph with three E0235 (`s.opt` may be absent, as an `Array<T>` argument and as the receiver of `.pop`); E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`.*
 
+  *Reproduced against 0.1.254 (the stored probe): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) is refused by Glyph with three E0235 (`s.opt` may be absent, as an `Array<T>` argument and as the receiver of `.pop`); E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`.*
+
 - **G427. The built-in method table is read from `esnext`, and the emitted
   tsconfig asks for `es2022`.** `builtin_methods.rs` is generated from `lib:
   ["esnext", "dom"]`, while `glyph build` writes `"lib": ["es2022", "dom"]`
@@ -17469,6 +17577,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `xs.toSorted(cmp)` and `xs.findLastIndex(pred)` give no diagnostics under `--no-tsc` and TS2550 ("Try changing the 'lib' compiler option to 'es2023' or later") under full `check`; the emitted tsconfig lib is still `["es2022", "dom"]` (runtime.rs:265), while builtin_methods.rs is still generated from `["esnext", "dom"]`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `xs.toSorted(cmp)` and `xs.findLastIndex(pred)` give no diagnostics under `--no-tsc` and TS2550 ("Try changing the 'lib' compiler option to 'es2023' or later") under full `check`; the emitted tsconfig lib is still `["es2022", "dom"]` (runtime.rs:265), while builtin_methods.rs is still generated from `["esnext", "dom"]`.*
+
 - **G428. String indexing, `charAt` and a one-unit `slice` hand back half a
   surrogate pair.** On `s = "a😀"`, `s[2]`, `s.charAt(2)` and `string.slice(s,
   2, 3)` all give the lone second half `"\ude00"`, which reads as a character
@@ -17510,6 +17620,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
 
   *Reproduced against 0.1.248 (the stored probe): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
+
+  *Reproduced against 0.1.254 (the stored probe): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
 
 - **G429. [FIXED] `??` on an `Option` or a `Result` hands back the object.** An
   `Option` and a `Result` are tagged objects at run time and never nullish,
@@ -17582,6 +17694,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the call in place, so `check` still reports E0242.*
 
   *Reproduced against 0.1.248 (the stored probe): in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the call in place, so `check` still reports E0242.*
+
+  *Reproduced against 0.1.254 (the stored probe): in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the call in place, so `check` still reports E0242.*
 
 - **G431. [FIXED] A member Glyph's checker does not know on a `boolean` passes
   without `tsc`.** `let same = 1 == 2` then `same.to_string()` is `no
@@ -17786,6 +17900,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `io.println(string.from(5))` without `import std/string` is `no diagnostics` under `--no-tsc`, full `check` and `glyph run` stop on TS2693 (`'string' only refers to a type`), and `array.len([1])` without its import is E0103.*
 
+  *Reproduced against 0.1.254 (the stored probe): `io.println(string.from(5))` without `import std/string` is `no diagnostics` under `--no-tsc`, full `check` and `glyph run` stop on TS2693 (`'string' only refers to a type`), and `array.len([1])` without its import is E0103.*
+
 - **G433. [FIXED] An unannotated module `const` is typed `Unknown`, so nothing read
   off it is checked.** `const ITEMS = [1, 2]` then a bare `ITEMS.push(3)`
   draws no E0240, `const CFG = { n: 1, }` then `let x: string = CFG.n` draws
@@ -17900,6 +18016,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204.*
 
+  *Reproduced against 0.1.254 (the stored probe): `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204.*
+
 - **G441. [FIXED] An escape inside the `${}` of a `"..."` string moves the nodes
   after it.** In `"a${f(\"x\") + zz}"` the E0103 on `zz` underlines two bytes
   early: the expression is parsed from the string's value, where each `\"` is
@@ -17988,6 +18106,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
 
   *Reproduced against 0.1.248 (the stored probe): `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
+
+  *Reproduced against 0.1.254 (the stored probe): `let o: Opt = { nick: "n", }` and an unannotated `const` with the same value assigned to `Opt` draw E0204 with ``found `record`: missing field `name` ``; with a structural record declared the `const` draws ``expected `record`, found `record`: missing field `name` ``.*
 
 - **G438. [HALF FIXED] An `==` or `!=` whose operands can never be equal passes without
   `tsc`.** With `m: Mode` and `type Mode = "read" | "write"`, `m == "zzz"`
@@ -18181,6 +18301,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is `[E0003] parse: unexpected token: Slash` at the `/` of `</p>` with help "Remove or correct this token; it can't appear here.", under both `check` and `check --no-tsc`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is `[E0003] parse: unexpected token: Slash` at the `/` of `</p>` with help "Remove or correct this token; it can't appear here.", under both `check` and `check --no-tsc`.*
+
 - **G444. [FIXED] `glyph build --watch` beside a Vite dev server reloads the page,
   and the documented layout never reloads.** With a Vite 5.4.11 dev server
   and `@vitejs/plugin-react` importing the output of `glyph build src --out
@@ -18291,6 +18413,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph fmt` on a section with each `{match ...}` child on its own lines produces `<section>{match waiting > 0 {` ... `}}{match props.invites.length {` ... `}}</section>`, the closing `}}` glued to the next `{match`, and that output is stable under `fmt --check`; the `<match>`-element version, one `<match>` child per line, is already formatted under `fmt --check`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph fmt` on a section with each `{match ...}` child on its own lines produces `<section>{match waiting > 0 {` ... `}}{match props.invites.length {` ... `}}</section>`, the closing `}}` glued to the next `{match`, and that output is stable under `fmt --check`; the `<match>`-element version, one `<match>` child per line, is already formatted under `fmt --check`.*
+
 - **G446. E0240's value help for an array no name holds writes a refused
   statement.** `let n = make().pop()` with `fn make() -> Array<number>` is
   E0240, and its help says to read `array.get(make(), array.len(make()) -
@@ -18334,6 +18458,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 ("removes from the new array `make()` returns, and nothing keeps it").*
 
   *Reproduced against 0.1.248 (the stored probe): `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 ("removes from the new array `make()` returns, and nothing keeps it").*
+
+  *Reproduced against 0.1.254 (the stored probe): `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 ("removes from the new array `make()` returns, and nothing keeps it").*
 
 - **G447. [FIXED] A `for` loop over an array literal of applied types gives the loop
   variable the wrong type.** `for s in [seen] { let c = s.has(1) }` with
@@ -18409,6 +18535,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `via(seen)` through `interface Adder` and `viap(xs)` through `interface Pusher` pass `check` (`tsc --strict passed.`) and `run` prints `1 1`, the set and the array each written once with no `mut`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `via(seen)` through `interface Adder` and `viap(xs)` through `interface Pusher` pass `check` (`tsc --strict passed.`) and `run` prints `1 1`, the set and the array each written once with no `mut`.*
+
 - **G449. `Some(x)` infers no type.** `let o = Some(seen)` leaves `o`
   untyped, so `let z: string = o` is not refused and `match o { Some(s) =>
   s.add(2) }` is not judged by D5. This is D5's "receiver the checker cannot
@@ -18451,6 +18579,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
 
   *Reproduced against 0.1.248 (the stored probe): it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
+
+  *Reproduced against 0.1.254 (the stored probe): it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
 
 - **G450. [FIXED] An array of written string-literal arrays with different words has
   no element type.** `let xs = [["read"], ["write"]]` is typed
@@ -18531,6 +18661,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `for i, x in [seen]`, `let c: string = i` is accepted under `--no-tsc` and is TS2322 under full `check`.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `for i, x in [seen]`, `let c: string = i` is accepted under `--no-tsc` and is TS2322 under full `check`.*
+
 - **G452. A nested string inside a `"..."` interpolation inside a `"""`
   string gets the generic E0002.** `"""${g("q${g("x")}")}"""` is refused
   with ``expected valid expression inside `${...}` template interpolation,
@@ -18572,6 +18704,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), `return """${g("q${g("x")}")}"""`: E0002 at 6:10 with ``expected valid expression inside `${...}` template interpolation, found expected matching `}` ...`` and the help "Add the expected token".*
 
+  *Reproduced against 0.1.254 (the stored probe), `return """${g("q${g("x")}")}"""`: E0002 at 6:10 with ``expected valid expression inside `${...}` template interpolation, found expected matching `}` ...`` and the help "Add the expected token".*
+
 - **G453. A `"""` string cannot hold a literal `${`.** A `"""` string
   decodes no escapes, so `\${y}` inside one is a backslash followed by the
   interpolation `${y}`, not a literal `${y}`, and there is no other
@@ -18610,6 +18744,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): the `"""` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f("a\tb")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30.*
 
   *Reproduced against 0.1.248 (the stored probe): the `"""` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f("a\tb")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30.*
+
+  *Reproduced against 0.1.254 (the stored probe): the `"""` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f("a\tb")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30.*
 
 - **G455. A recursive type is compared by name, against its own shape and every other.** `type F =
   Array<F>` against `type G = Array<G>`, `type F = Option<F>` against `type
@@ -18667,6 +18803,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
 
   *Reproduced against 0.1.248 (the stored probe): ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
+
+  *Reproduced against 0.1.254 (the stored probe): ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
 
 - **G456. [FIXED] A record field typed by a second name for the enclosing type
   parameter passes where a string map is declared.** With `type One<T> = {
@@ -18945,6 +19083,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.248 (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.254 (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
 - **G490. [FIXED] A value of an `extern_ts` type is refused where a string-literal
   union is declared.** With `type Mode = "read" | "write"` and `type Raw =
@@ -19381,6 +19521,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `v.indexOf(5)` on an `Array<string>` is E0211 with "Pass a value of the expected type, or change the parameter's type."*
 
+  *Reproduced against 0.1.254 (the stored probe): `v.indexOf(5)` on an `Array<string>` is E0211 with "Pass a value of the expected type, or change the parameter's type."*
+
 - **G526. A primitive where an interface whose members are all optional is
   declared passes when it shares none of them.** `fn w(s: string) -> Weak {
   return s }` with `interface Weak { label?: string }` passes `check
@@ -19416,6 +19558,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`.*
 
   *Reproduced against 0.1.248 (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`.*
 
 - **G527. [HALF] A prelude container and an interface are not compared.** With
   `interface HasName { name: string }`, an `Option<number>`, a `Result<number,
@@ -19544,6 +19688,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
 
   *Reproduced against 0.1.248 (the stored probe): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
+
+  *Reproduced against 0.1.254 (the stored probe): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
 - **G546. The editor's references and rename do not see a name in a test.**
   The language server's `textDocument/references` and `textDocument/rename`
   read each file's own resolution table, so a call inside an `@example` or a
@@ -19615,6 +19761,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query dependencies --entity lib::mk`, whose `@example mk("a").name == "a"` reads a record field, exits 0, lists the example's `CALLS` edge but no `FIELD_ACCESS` edge for it, and names the class under `not_indexed`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph query dependencies --entity lib::mk`, whose `@example mk("a").name == "a"` reads a record field, exits 0, lists the example's `CALLS` edge but no `FIELD_ACCESS` edge for it, and names the class under `not_indexed`.*
+
 - **G548. [FIXED] Two exact-or-absent cases went stale, and the gate was not
   in CI.** "assignability: no rule is not compatible" expected `number` against
   `lib::Id` (`type Id = string`) to be UNDETERMINED, and "an unparsed call site
@@ -19683,6 +19831,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `{"glyph": {"src": "src", "banned_imports": {"std/fs": {"use": "storage"}}},}` beside `src/main.glyph` importing `std/fs` exits 0 under `check --no-tsc .`, printing "invalid ./package.json: trailing comma ... not a Glyph project root"; `check --no-tsc src` also exits 0 and prints no warning at all, while the same manifest without the trailing comma gives E0115 (and E0116 for the undeclared `storage`) and exits 1.*
 
+  *Reproduced against 0.1.254 (the stored probe): `{"glyph": {"src": "src", "banned_imports": {"std/fs": {"use": "storage"}}},}` beside `src/main.glyph` importing `std/fs` exits 0 under `check --no-tsc .`, printing "invalid ./package.json: trailing comma ... not a Glyph project root"; `check --no-tsc src` also exits 0 and prints no warning at all, while the same manifest without the trailing comma gives E0115 (and E0116 for the undeclared `storage`) and exits 1.*
+
 - **G552. No query lists a project's banned imports.** An agent learns the
   bans by reading `package.json` or by meeting E0115 after it has written the
   import. A `glyph query` verb and an MCP tool answering "which import paths
@@ -19719,6 +19869,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): none of the verbs `glyph query --help` lists reads `glyph.banned_imports`, and neither do the `glyph_*` MCP tools `tools/list` returns; neither output mentions a banned import.*
 
   *Reproduced against 0.1.248 (the stored probe): none of the verbs `glyph query --help` lists reads `glyph.banned_imports`, and neither do the `glyph_*` MCP tools `tools/list` returns; neither output mentions a banned import.*
+
+  *Reproduced against 0.1.254 (the stored probe): none of the verbs `glyph query --help` lists reads `glyph.banned_imports`, and neither do the `glyph_*` MCP tools `tools/list` returns; neither output mentions a banned import.*
 
 - **G536. [FIXED] An interface's value is judged by spelling where a record or a
   map is declared.** With `interface HasV { v: number }`, `interface
@@ -19812,6 +19964,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `query assignable` answers UNDETERMINED for `R` into `P<number>` with the "no rule" sentence, and the same holds when `P` is imported from another module.*
 
+  *Reproduced against 0.1.254 (the stored probe): `query assignable` answers UNDETERMINED for `R` into `P<number>` with the "no rule" sentence, and the same holds when `P` is imported from another module.*
+
 - **G538. A recursive pairing against an interface application is never
   accepted.** With `interface Q<X> { next: Q<X>  v: X }` and `type S = {
   next: S, v: number, }`, `S` where `Q<number>` is declared is
@@ -19852,6 +20006,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `query assignable` still answers UNDETERMINED for `S` into `Q<number>`, and the same holds when `Q` is imported from another module.*
 
+  *Reproduced against 0.1.254 (the stored probe): `query assignable` still answers UNDETERMINED for `S` into `Q<number>`, and the same holds when `Q` is imported from another module.*
+
 - **G539. A refusal against an interface does not name the member that
   failed.** With `interface Sink<X> { fn put(x: X) -> void }` and `type
   Mode = "a" | "b"`, `Sink<Mode>` returned where `Sink<string>` is declared
@@ -19889,6 +20045,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `Sink<Mode>` returned where `Sink<string>` is declared, and an interface or a record whose `put` takes `"a" | "b"` returned where `SinkS` is declared, are all E0204 with no member named and no signatures, with the interfaces declared locally or imported.*
 
   *Reproduced against 0.1.248 (the stored probe): `Sink<Mode>` returned where `Sink<string>` is declared, and an interface or a record whose `put` takes `"a" | "b"` returned where `SinkS` is declared, are all E0204 with no member named and no signatures, with the interfaces declared locally or imported.*
+
+  *Reproduced against 0.1.254 (the stored probe): `Sink<Mode>` returned where `Sink<string>` is declared, and an interface or a record whose `put` takes `"a" | "b"` returned where `SinkS` is declared, are all E0204 with no member named and no signatures, with the interfaces declared locally or imported.*
 
 - **G630. [FIXED] An element ref cannot be written, and a wrong one is not refused.**
   React's element ref starts empty, `useRef<HTMLInputElement>(null)`, and
@@ -19977,6 +20135,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe), with react 18.3.1 and @types/react 18.3.32: the `ref` attribute on `component Field(props: { label: string })` is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
 
   *Reproduced against 0.1.249 (the stored probe), with react 18.3.1 and @types/react 18.3.32: the `ref` attribute on `component Field(props: { label: string })` is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
+
+  *Reproduced against 0.1.254 (the stored probe), with react 18.3.1 and @types/react 18.3.32: the `ref` attribute on `component Field(props: { label: string })` is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
 
 - **G635. [FIXED] Context values are not typed by Glyph's checker.** `const Theme =
   createContext("light")`, `<Theme.Provider value="dark">` and
@@ -20242,6 +20402,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `pub fn counter() -> [number, Dispatch<SetStateAction<number>>]` exits 1 under `check --no-tsc` and full `check` with E0002 at line 5, and the record form with `r.set_count("x")` is E0211 at `"x"`.*
 
+  *Reproduced against 0.1.254 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `pub fn counter() -> [number, Dispatch<SetStateAction<number>>]` exits 1 under `check --no-tsc` and full `check` with E0002 at line 5, and the record form with `r.set_count("x")` is E0211 at `"x"`.*
+
 - **G695. A `Context` used as an element under `@types/react` 18 is left to
   `tsc`.** Under 18 a context is not a component, and `tsc` refuses
   `<Theme value="dark">` (TS2769). Glyph has no code for an element whose
@@ -20261,6 +20423,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe), with react 18.3.1 and @types/react 18.3.32: `<Theme value="dark">` and `<Theme value={5}>` exit 0 under `check --no-tsc` and 1 under full `check` with TS2769.*
 
   *Reproduced against 0.1.248 (the stored probe), with react 18.3.1 and @types/react 18.3.32: `<Theme value="dark">` and `<Theme value={5}>` exit 0 under `check --no-tsc` and 1 under full `check` with TS2769.*
+
+  *Reproduced against 0.1.254 (the stored probe), with react 18.3.1 and @types/react 18.3.32: `<Theme value="dark">` and `<Theme value={5}>` exit 0 under `check --no-tsc` and 1 under full `check` with TS2769.*
 
 - **G743. A module `const` declared with a union type is narrowed by `tsc`
   and not by Glyph.** With `type Mode = "a" | "b"` and `const M: Mode =
@@ -20289,6 +20453,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `<C.Provider value="b">` over `createContext(M)` with `const M: Mode = "a"` exits 0 under `check --no-tsc` and 1 under full `check` with TS2769 at the provider element; the same element over `make("a")`, with `fn make(m: Mode) -> Context<Mode> { return createContext(m) }`, passes full `check`.*
 
   *Reproduced against 0.1.248 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `<C.Provider value="b">` over `createContext(M)` with `const M: Mode = "a"` exits 0 under `check --no-tsc` and 1 under full `check` with TS2769 at the provider element; the same element over `make("a")`, with `fn make(m: Mode) -> Context<Mode> { return createContext(m) }`, passes full `check`.*
+
+  *Reproduced against 0.1.254 (the stored probe), with react 18.3.1 and @types/react 18.3.32 and again with react 19.3.1 and @types/react 19.3.3: `<C.Provider value="b">` over `createContext(M)` with `const M: Mode = "a"` exits 0 under `check --no-tsc` and 1 under full `check` with TS2769 at the provider element; the same element over `make("a")`, with `fn make(m: Mode) -> Context<Mode> { return createContext(m) }`, passes full `check`.*
 - **G744. [FIXED] A fresh literal inside an object or array literal candidate is
   kept while inferring.** `tsc` widens the inferred type
   (`getWidenedType` after it picks the candidate), so `g({ name: "x", n: 2,
@@ -20419,6 +20585,8 @@ and is the owner's to confirm.
   programs 2695 and 4912, known rows under G728 on 0.1.250, are undecided
   this way, with hover null where `tsc` binds the union.
 
+  *Reproduced against 0.1.254 (the stored probe): `let q = [{ n: I, s: "a", }, { n: I, s: "b", t: 2, }]` then `mut q.push({ n: 0.5, s: "c", })` with `I: int`, and the `match` form writing `0.5` into `o.n`, each exit 0 under `check --no-tsc` and under full `check`; seed 236 program 3094 (`return g(["a", "c"], { name: "x", n: 2, })` under `-> Array<"a">`) is accepted by `check --no-tsc` with hover `Array<?>` and refused by `tsc` with TS2322, via `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
+
 - **G747. `nullable.none()` given to a `Nullable<T>` slot leaves `T`
   undecided.** `tsc` infers nothing from `null` and binds from the other
   arguments. With `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode`,
@@ -20439,6 +20607,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 "Type 'string' is not assignable to type 'number'." at main:14:3.*
 
   *Reproduced against 0.1.249 (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 "Type 'string' is not assignable to type 'number'." at main:14:3.*
+
+  *Reproduced against 0.1.254 (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 "Type 'string' is not assignable to type 'number'." at main:14:3.*
 
 - **G748. A generic application other than `Array` and `Record` is refused
   where a `Nullable` of it is declared.** G738's fix pairs an array or a
@@ -20463,6 +20633,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `let x: Nullable<Box<number>> = b` with `b: Box<number>` and `let y: Nullable<Result<number, string>> = r` with `r: Result<number, string>` each draw E0204 under `check --no-tsc` ("expected `Nullable<Box<number>>`, found `Box<number>`" and the `Result` twin).*
 
   *Reproduced against 0.1.249 (the stored probe): `let x: Nullable<Box<number>> = b` with `b: Box<number>` and `let y: Nullable<Result<number, string>> = r` with `r: Result<number, string>` each draw E0204 under `check --no-tsc` ("expected `Nullable<Box<number>>`, found `Box<number>`" and the `Result` twin).*
+
+  *Reproduced against 0.1.254 (the stored probe): `let x: Nullable<Box<number>> = b` with `b: Box<number>` and `let y: Nullable<Result<number, string>> = r` with `r: Result<number, string>` each draw E0204 under `check --no-tsc` ("expected `Nullable<Box<number>>`, found `Box<number>`" and the `Result` twin).*
 
 - **G749. An `Option` given to a `Nullable<T>` slot binds `T` to the
   `Option`, and the argument is then refused.** With `fn g<T>(p0:
@@ -20498,6 +20670,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): `g(o, o)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `o: Option<string>` draws the one E0211 "expected `Nullable<Option<string>>`, found `Option<string>`" at main:11:29 under `check --no-tsc`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `g(o, o)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `o: Option<string>` draws the one E0211 "expected `Nullable<Option<string>>`, found `Option<string>`" at main:11:29 under `check --no-tsc`.*
+
 - **G750. [FIXED] E0204's headline printed a literal-keyed `Record` with its
   key widened.** With `fn keyed<K: string>(k: K) -> Record<K, number>`,
   `let r: Record<string, number> = keyed("a")` read "expected
@@ -20526,6 +20700,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `return r[3] + r[k]` with `r: Record<int, number>` and `k: int` exits 1 under `check --no-tsc` with E0224 "`Record<int, number>` is a map, so `that key` may not be there" at both indexes, each with the help `record.get(map, "key")`.*
 
   *Reproduced against 0.1.248 (the stored probe): `return r[3] + r[k]` with `r: Record<int, number>` and `k: int` exits 1 under `check --no-tsc` with E0224 "`Record<int, number>` is a map, so `that key` may not be there" at both indexes, each with the help `record.get(map, "key")`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `return r[3] + r[k]` with `r: Record<int, number>` and `k: int` exits 1 under `check --no-tsc` with E0224 "`Record<int, number>` is a map, so `that key` may not be there" at both indexes, each with the help `record.get(map, "key")`.*
 
 - **G752. [FIXED] A non-whole literal where `int` is declared is not
   refused.** `let a: int = 1.5`, `take(-0.5)` with `take(i: int)` and
@@ -20565,6 +20741,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): `let ys = [id("a"), id("b")]` then `mut ys.push("c")` is E0211 "expected `"a" | "b"`, found `"c"`", and `let o = { s: id("a") }` then `mut o.s = "b"` is E0204 "expected `"a"`, found `"b"`", under `check --no-tsc`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `let ys = [id("a"), id("b")]` then `mut ys.push("c")` is E0211 "expected `"a" | "b"`, found `"c"`", and `let o = { s: id("a") }` then `mut o.s = "b"` is E0204 "expected `"a"`, found `"b"`", under `check --no-tsc`.*
+
 - **G754. In a JSX `<match>`, E0218's help names an `else` arm, and a stray
   `<else>` child draws no message of its own.** The catch-all inside
   `<match value={v}>` is `<case else>` (the spec's D-decision on JSX
@@ -20585,6 +20763,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): a `<match value={props.n}>` with `<case 0>` and an `<else>` child is E0218 "non-exhaustive match on `number`" with the help "Add an `else` arm" and nothing on the `<else>` child, under `check --no-tsc`; `<case else>` in its place checks clean.*
 
   *Reproduced against 0.1.248 (the stored probe): a `<match value={props.n}>` with `<case 0>` and an `<else>` child is E0218 "non-exhaustive match on `number`" with the help "Add an `else` arm" and nothing on the `<else>` child, under `check --no-tsc`; `<case else>` in its place checks clean.*
+
+  *Reproduced against 0.1.254 (the stored probe): a `<match value={props.n}>` with `<case 0>` and an `<else>` child is E0218 "non-exhaustive match on `number`" with the help "Add an `else` arm" and nothing on the `<else>` child, under `check --no-tsc`; `<case else>` in its place checks clean.*
 
 - **G755. [FIXED] A `match` join of records that differ in a string literal
   field, or an array of literal-only records that differ in one, gives no
@@ -20633,6 +20813,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `match b.v { is int => b.v + 1, else => 0, }` with `b.v: unknown`, plus `s - 1` on a string, `t + t` on a bool and `u + 1` on an `unknown`, pass `check --no-tsc` (exit 0, no diagnostics), and full `check` reports TS18046 twice, TS2362 and TS2365.*
 
   *Reproduced against 0.1.249 (the stored probe): `match b.v { is int => b.v + 1, else => 0, }` with `b.v: unknown`, plus `s - 1` on a string, `t + t` on a bool and `u + 1` on an `unknown`, pass `check --no-tsc` (exit 0, no diagnostics), and full `check` reports TS18046 twice, TS2362 and TS2365.*
+
+  *Reproduced against 0.1.254 (the stored probe): `match b.v { is int => b.v + 1, else => 0, }` with `b.v: unknown`, plus `s - 1` on a string, `t + t` on a bool and `u + 1` on an `unknown`, pass `check --no-tsc` (exit 0, no diagnostics), and full `check` reports TS18046 twice, TS2362 and TS2365.*
 
 - **G757. [FIXED] At an unannotated `let` or a lambda's inferred return, a
   `match` does not widen each arm as it would be alone.** A block arm stopped
@@ -20689,6 +20871,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `a: int`, `h(match c { true => 1 + 2, false => a, })` under `T: number`, `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each exit 1 under `check --no-tsc` with E0204 on the later `mut r = 0.5`; `g([1 + 2, a])` and `g([match c { true => 1 + 2, false => a, }])` with `fn g<T: number>(xs: Array<T>) -> T` exit 0.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `a: int`, `h(match c { true => 1 + 2, false => a, })` under `T: number`, `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each exit 1 under `check --no-tsc` with E0204 on the later `mut r = 0.5`; `g([1 + 2, a])` and `g([match c { true => 1 + 2, false => a, }])` with `fn g<T: number>(xs: Array<T>) -> T` exit 0.*
+
 - **G763. A function value inside `Some(...)` where `Option<fn(...)>` is
   declared is not compared.** `let h: Option<fn(number) -> number> =
   Some(width)` with `width(n: string)` passes `check --no-tsc`, and full
@@ -20704,6 +20888,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `let h: Option<fn(number) -> number> = Some(width)` with `width(n: string)` exits 0 under `check --no-tsc`; full `check` exits 1 with TS2322.*
 
+  *Reproduced against 0.1.254 (the stored probe): `let h: Option<fn(number) -> number> = Some(width)` with `width(n: string)` exits 0 under `check --no-tsc`; full `check` exits 1 with TS2322.*
+
 - **G764. A named function passed to a built-in `Array` method's callback slot
   is compared by kind only.** `xs.map(width)` with `width(n: number, m:
   string)` passes `check --no-tsc`, and full `check` reports TS2345, where
@@ -20718,6 +20904,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` and full `check` exits 1 with TS2345, where `array.map(xs, width)` is E0211.*
 
   *Reproduced against 0.1.248 (the stored probe): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` and full `check` exits 1 with TS2345, where `array.map(xs, width)` is E0211.*
+
+  *Reproduced against 0.1.254 (the stored probe): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` and full `check` exits 1 with TS2345, where `array.map(xs, width)` is E0211.*
 
 - **G765. Signature search does not compare a built-in method with a callback,
   overloads or an untyped position.** `map`, `filter`, `every`, `split` and
@@ -20736,6 +20924,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `glyph query signatures --type 'fn(string) -> string'` counts 15 and 27 methods under the two `not_searched` method classes, and `fn(Array<string>, fn(string) -> bool) -> Array<string>` lists `std/array::filter` but not `Array#filter`.*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query signatures --type 'fn(string) -> string'` counts 15 and 27 methods under the two `not_searched` method classes, and `fn(Array<string>, fn(string) -> bool) -> Array<string>` lists `std/array::filter` but not `Array#filter`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph query signatures --type 'fn(string) -> string'` counts 15 and 27 methods under the two `not_searched` method classes, and `fn(Array<string>, fn(string) -> bool) -> Array<string>` lists `std/array::filter` but not `Array#filter`.*
 
 - **G766. A query whose first parameter is an opaque stdlib type lists every
   typed method as `UNDETERMINED`.** `glyph query signatures --type
@@ -20762,6 +20952,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 38 `UNDETERMINED` matches, 37 of them methods, and `Array#includes` is among them, undecided on the receiver.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 38 `UNDETERMINED` matches, 37 of them methods, and `Array#includes` is among them, undecided on the receiver.*
+
 - **G767. A `sort` or `toSorted` comparator is compared in full and decided
   by nothing.** The checker compares a comparator value's arity, parameters
   and return (G505), so giving `cmp` a third parameter is E0211 at
@@ -20780,6 +20972,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query impact --entity main::cmp --change change_arity --arity 3` answers `UNDETERMINED` at the `toSorted` read; making the edit raises E0211 there.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph query impact --entity main::cmp --change change_arity --arity 3` answers `UNDETERMINED` at the `toSorted` read; making the edit raises E0211 there.*
+
 - **G768. A method match's `read_as` drops the optional markers.** For
   `fn(string) -> string`, `string#slice` carries `signature` `fn(string,
   number?, number?) -> string` and `read_as` `fn(string, number, number) ->
@@ -20796,6 +20990,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): for `fn(string) -> string`, `string#slice` carries `signature` `fn(string, number?, number?) -> string` and `read_as` `fn(string, number, number) -> string`.*
 
+  *Reproduced against 0.1.254 (the stored probe): for `fn(string) -> string`, `string#slice` carries `signature` `fn(string, number?, number?) -> string` and `read_as` `fn(string, number, number) -> string`.*
+
 - **G769. A second name for an opaque stdlib type is not refused against a
   primitive.** With `type MyTimer = timers.Timer`, a `MyTimer` value where a
   `string` is declared, and the reverse, pass `check --no-tsc`, and
@@ -20810,6 +21006,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
 
   *Reproduced against 0.1.248 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
+
+  *Reproduced against 0.1.254 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
 
 - **G770. Four more stdlib object types are not refused against a
   primitive.** `websocket.Socket`, `http.Request`, `random.Rng` and
@@ -20826,6 +21024,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): a `websocket.Socket`, `http.Request`, `random.Rng` or `stream.Stream` returned as `string`, and the reverse, pass `check --no-tsc` while `bytes.Bytes` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` for all eight pairings.*
 
+  *Reproduced against 0.1.254 (the stored probe): a `websocket.Socket`, `http.Request`, `random.Rng` or `stream.Stream` returned as `string`, and the reverse, pass `check --no-tsc` while `bytes.Bytes` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` for all eight pairings.*
+
 - **G771. `glyph_assignable` refuses a named-import stdlib type with an empty
   kind word.** Under `import std/timers { Timer }`, `glyph query assignable
   --from Timer --to string` is refused with "resolves in module `main` to a
@@ -20840,6 +21040,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): under `import std/timers { Timer }`, with `Timer` accepted as a parameter and return type by `check --no-tsc`, `glyph query assignable --from Timer --to string` exits 2 with "resolves in module `main` to a , imported from `std/timers`, not to a type".*
 
+  *Reproduced against 0.1.254 (the stored probe): under `import std/timers { Timer }`, with `Timer` accepted as a parameter and return type by `check --no-tsc`, `glyph query assignable --from Timer --to string` exits 2 with "resolves in module `main` to a , imported from `std/timers`, not to a type".*
+
 - **G772. One stdlib type gets two spellings in one E0204 message set.** The
   message prints `Timer` for a written `timers.Timer` parameter and
   `timers.Timer` for a value from `timers.after`. Polish. Filed by record
@@ -20852,6 +21054,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): under `import std/timers`, `let s: string = t` is E0204 "expected `string`, found `Timer`" when `t` is a written `timers.Timer` parameter and "expected `string`, found `timers.Timer`" when `t` comes from `timers.after(10, tick)`, in one `check --no-tsc` run.*
 
   *Reproduced against 0.1.248 (the stored probe): under `import std/timers`, `let s: string = t` is E0204 "expected `string`, found `Timer`" when `t` is a written `timers.Timer` parameter and "expected `string`, found `timers.Timer`" when `t` comes from `timers.after(10, tick)`, in one `check --no-tsc` run.*
+
+  *Reproduced against 0.1.254 (the stored probe): under `import std/timers`, `let s: string = t` is E0204 "expected `string`, found `Timer`" when `t` is a written `timers.Timer` parameter and "expected `string`, found `timers.Timer`" when `t` comes from `timers.after(10, tick)`, in one `check --no-tsc` run.*
 
 - **G773. [FIXED] A function value is not compared where a named function type or a
   `Nullable<fn(...)>` is declared.** With `type Handler = fn(number) ->
@@ -21003,6 +21207,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `pub type Code =` with `| "A"` and `| "B"` on their own lines is E0002 "expected variant name, found String("A")" at `main:4:5` under `check --no-tsc`, while a tagged union `Shape` in the same one-member-per-line form checks with no diagnostics.*
 
+  *Reproduced against 0.1.254 (the stored probe): `pub type Code =` with `| "A"` and `| "B"` on their own lines is E0002 "expected variant name, found String("A")" at `main:4:5` under `check --no-tsc`, while a tagged union `Shape` in the same one-member-per-line form checks with no diagnostics.*
+
 - **G778. Constant SQL is checked only for `std/sqlite`.** D52 holds a
   `sqlite.Sql` argument to constant text, and nothing else has the rule: a
   Postgres client taking `sql: string` accepts interpolated text. Ruled by
@@ -21022,6 +21228,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `import std/sql` is E0104 "the standard library has no module `std/sql`"; a Postgres-style `pg_query(sql: string)` called with query text that interpolates the run-time `name` checks with no diagnostics, while the same call into a `text: sqlite.Sql` parameter is E0239, so only `std/sqlite` declares a constant-text type.*
 
+  *Reproduced against 0.1.254 (the stored probe): `import std/sql` is E0104 "the standard library has no module `std/sql`"; a Postgres-style `pg_query(sql: string)` called with query text that interpolates the run-time `name` checks with no diagnostics, while the same call into a `text: sqlite.Sql` parameter is E0239, so only `std/sqlite` declares a constant-text type.*
+
 - **G779. `is` on `Option`, `Result`, `Nullable` or `unknown` says "not
   implemented yet".** `match v { is Nullable<int> => true, else => false,
   }` is E0300 "TS emission for an `is` check on an unsupported type is not
@@ -21040,6 +21248,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `match v { is Nullable<int> => true, else => false, }` and the same with `is Option<int>` (both on `v: unknown`) and `is unknown` (on `v: string`) are each E0300 "TS emission for an `is` check on an unsupported type is not implemented yet" with the help "Rewrite using a construct the v1 emitter supports" under `check --no-tsc`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `match v { is Nullable<int> => true, else => false, }` and the same with `is Option<int>` (both on `v: unknown`) and `is unknown` (on `v: string`) are each E0300 "TS emission for an `is` check on an unsupported type is not implemented yet" with the help "Rewrite using a construct the v1 emitter supports" under `check --no-tsc`.*
+
 - **G780. `std/decimal` rounds only half away from zero.** Money is usually
   rounded half to even, and round 1's ledger wrote half-even by hand inside
   its `money.scale`. Filed by record 269; the design goes in its own record.
@@ -21052,6 +21262,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `glyph run` prints `3`, `4` and `0.13` for `from_int(25, 1).round(0)`, `from_int(35, 1).round(0)` and `from_int(1, 0).div(from_int(8, 0), 2)`, all half away from zero (half-even gives `2`, `4` and `0.12`), and `.round_half_even(0)` on a `decimal.Decimal` is E0210 "has no field `round_half_even`", so `std/decimal` offers no half-even rounding.*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph run` prints `3`, `4` and `0.13` for `from_int(25, 1).round(0)`, `from_int(35, 1).round(0)` and `from_int(1, 0).div(from_int(8, 0), 2)`, all half away from zero (half-even gives `2`, `4` and `0.12`), and `.round_half_even(0)` on a `decimal.Decimal` is E0210 "has no field `round_half_even`", so `std/decimal` offers no half-even rounding.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph run` prints `3`, `4` and `0.13` for `from_int(25, 1).round(0)`, `from_int(35, 1).round(0)` and `from_int(1, 0).div(from_int(8, 0), 2)`, all half away from zero (half-even gives `2`, `4` and `0.12`), and `.round_half_even(0)` on a `decimal.Decimal` is E0210 "has no field `round_half_even`", so `std/decimal` offers no half-even rounding.*
 
 - **G781. [FIXED] `is` on a second name whose chain leaves its module through a
   second import is E0300, while a field of the same type is checked.**
@@ -21127,6 +21339,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): `let base = { EUR: 1 }` then `let t: Record<Currency, int> = { ...base }` passes `check --no-tsc` (exit 0), and full `check` reports TS2741 for the missing `USD`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `let base = { EUR: 1 }` then `let t: Record<Currency, int> = { ...base }` passes `check --no-tsc` (exit 0), and full `check` reports TS2741 for the missing `USD`.*
+
 - **G784. G752's non-whole-literal rule does not reach a `Record` map
   value.** `Record<Cur, int> = { EUR: 1.5, USD: 2 }` passes both checkers,
   since `tsc` sees a `number`, while a record field typed `int` and an
@@ -21141,6 +21355,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 "expected `int`, found `number`".*
 
   *Reproduced against 0.1.248 (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 "expected `int`, found `number`".*
+
+  *Reproduced against 0.1.254 (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 "expected `int`, found `number`".*
 
 - **G785. An undecided record-against-map pairing says "no rule", and an
   object literal prints as `record`.** For an `@open` declared record
@@ -21161,6 +21377,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `glyph query assignable` answers `UNDETERMINED` with "the checker has no rule comparing" for `@open` `OP` against `Record<Currency, int>`, and `let r: R = {}` draws E0204 "found `record`", with `"actual": "record"` under `--agent`.*
 
   *Reproduced against 0.1.249 (the stored probe): `glyph query assignable` answers `UNDETERMINED` with "the checker has no rule comparing" for `@open` `OP` against `Record<Currency, int>`, and `let r: R = {}` draws E0204 "found `record`", with `"actual": "record"` under `--agent`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph query assignable` answers `UNDETERMINED` with "the checker has no rule comparing" for `@open` `OP` against `Record<Currency, int>`, and `let r: R = {}` draws E0204 "found `record`", with `"actual": "record"` under `--agent`.*
 
 - **G786. [FIXED] A top-level object pattern whose fields only bind names is
   E0300.** It says "not implemented yet", although D44 specifies it. One
@@ -21234,6 +21452,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `a.RuleHit` and `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is declared is E0204 "expected `Array<RuleHit>`, found `Array<RuleHit>`", and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `a.RuleHit` and `b.RuleHit`, returning an `Array<a.RuleHit>` where `Array<b.RuleHit>` is declared is E0204 "expected `Array<RuleHit>`, found `Array<RuleHit>`", and `--agent` gives `Array<RuleHit>` for both `expected` and `actual`.*
+
 - **G791. `gen dts` does not anchor a class a bundler re-exports as a type
   alias and a value.** rollup-plugin-dts writes `type messages_X = X;
   declare const messages_X: typeof X;` and re-exports `messages_X` inside a
@@ -21252,6 +21472,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `gen dts` on pglite 0.6.4 writes the message classes as `unknown` under D101, `RowDescriptionMessage`, `AuthenticationMD5Password` and `DatabaseError` among them, each note naming `dist/index.d.ts`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `gen dts` on pglite 0.6.4 writes the message classes as `unknown` under D101, `RowDescriptionMessage`, `AuthenticationMD5Password` and `DatabaseError` among them, each note naming `dist/index.d.ts`.*
+
 - **G792. A wider or `string` key on a literal-keyed `Record` read draws two
   reports.** `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>`
   is E0204 at the key and E0224 at the read, two reports for one mistake
@@ -21263,6 +21485,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the release build): `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>` is E0204 at the key (13:18) and E0224 at the read (13:10), two reports for one mistake.*
 
   *Reproduced against 0.1.248 (the stored probe): `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>` is E0204 at the key (13:18) and E0224 at the read (13:10), two reports for one mistake.*
+
+  *Reproduced against 0.1.254 (the stored probe): `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>` is E0204 at the key (13:18) and E0224 at the read (13:10), two reports for one mistake.*
 
 - **G793. Forwarding an optional prop to an optional prop is E0235.** With
   `t?: string` on the caller's props and `text?: string` on the child's,
@@ -21276,6 +21500,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the release build): E0235 at the attribute (12:19), `<L text={props.t} />` with `t?: string` and `text?: string`.*
 
   *Reproduced against 0.1.248 (the stored probe): with `t?: string` on the caller's props and `text?: string` on the child's, `<L text={props.t} />` is E0235 at the attribute (12:19).*
+
+  *Reproduced against 0.1.254 (the stored probe): with `t?: string` on the caller's props and `text?: string` on the child's, `<L text={props.t} />` is E0235 at the attribute (12:19).*
 
 - **G794. The stdlib's records are not modeled, so a field read on one has
   no type.** `glyph query symbol std/fetch::Response` (and
@@ -21294,6 +21520,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the release build): `io.println(res.body)` inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1 under full `check` with TS2345.*
 
   *Reproduced against 0.1.248 (the stored probe): `io.println(res.body)` inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1 under full `check` with TS2345 at 9:27; `query symbol --entity std/fetch::Response` says the compiler models neither a declaration nor a signature for it, and `query assignable --from unknown --to string` is `WILL_FAIL`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `io.println(res.body)` inside `Ok(res) =>` of `await fetch.get(url)` exits 0 under `--no-tsc` and 1 under full `check` with TS2345 at 9:27; `query symbol --entity std/fetch::Response` says the compiler models neither a declaration nor a signature for it, and `query assignable --from unknown --to string` is `WILL_FAIL`.*
 
 - **G795. [FIXED] `glyph lsp` ignores `exit` while stdin is open.** After
   `initialize`, `initialized`, `shutdown` and `exit`, the server keeps running
@@ -22532,6 +22760,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and `json.parse<Doc>(t)` are E0304 "field `meta` has type `an object`, which has no runtime check" under `check --no-tsc`; with the field record named `Meta` the same check says "field `meta.b` has type `Box<Hole>`".*
 
+  *Reproduced against 0.1.254 (the stored probe): with `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and `json.parse<Doc>(t)` are E0304 "field `meta` has type `an object`, which has no runtime check" under `check --no-tsc`; with the field record named `Meta` the same check says "field `meta.b` has type `Box<Hole>`".*
+
 - **G760. [FIXED] `~` on an integer literal is not written.** On the
   0.1.233 build before this fix, `let b = ~3` then `mut b = 0.5` was E0204,
   and so were `{ n: ~3, }`, `1 + ~3`, `-(~3)` and `(~3) * 2` each written
@@ -22582,6 +22812,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was ("removed 0 unused import(s) across 0 file(s)", exit 0, and the file is still E0013), and `glyph fmt` refuses it with E0013.*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was ("removed 0 unused import(s) across 0 file(s)", exit 0, and the file is still E0013), and `glyph fmt` refuses it with E0013.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph fix` on `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it was ("removed 0 unused import(s) across 0 file(s)", exit 0, and the file is still E0013), and `glyph fmt` refuses it with E0013.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is
@@ -22624,6 +22856,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
 
   *Reproduced against 0.1.249 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, reloaded the page and left the counter at 0, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react`, and `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
+
+  *Reproduced against 0.1.254 (the stored probe): the counter component in `src/app.glyph` emits a `gen/app.ts` that calls `__glyph_el` and imports neither `react/jsx-runtime` nor `react/jsx-dev-runtime`, which is why @vitejs/plugin-react gives it no Fast Refresh and Vite reloads the page (the reload itself needs a browser and was last seen in the Playwright run).*
 
 - **G639. [DECIDED - not planned] Class components.** Glyph has no classes,
   so `class Old extends Component { }` is E0003 at `class`. Decision record
@@ -22760,6 +22994,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`).*
 
+  *Reproduced against 0.1.254 (the stored probe): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`).*
+
 - **G719. A spread `Fetch` literal widens `redirect` to `string`, refused by
   `tsc` only.** `let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual" }`
   passed to `fetch.send(f)` (or the same with `http`) passes Glyph's checker,
@@ -22789,6 +23025,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
 
+  *Reproduced against 0.1.254 (the stored probe): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
+
 - **G720. An E0211 against React's `SetStateAction<S>` shows the found type
   widened to `string`.** With `let [x, set_x] = useState<Mode>("a")` and
   `type Mode = "a" | "b"`, `set_x("c")` and `set_x(pair(props.m, "c"))` are
@@ -22817,6 +23055,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe), with @types/react 18.3.33 and 19.3.4: `set_x("c")` and `set_x(pair(props.m, "c"))` each draw E0211 "expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`" under both `check --no-tsc` and full `check`, on both majors.*
 
   *Reproduced against 0.1.248 (the stored probe), with @types/react 18.3.33 and 19.3.4: `set_x("c")` and `set_x(pair(props.m, "c"))` each draw E0211 "expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`" under both `check --no-tsc` and full `check`, on both majors.*
+
+  *Reproduced against 0.1.254 (the stored probe), with @types/react 18.3.33 and 19.3.4: `set_x("c")` and `set_x(pair(props.m, "c"))` each draw E0211 "expected `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a `fn(Mode) -> Mode`" under both `check --no-tsc` and full `check`, on both majors.*
 
 - **G648. [FIXED] A named union, then a literal, binds first-wins where `tsc` joins
   them.** With `type Mode = "a" | "b"`, `fn pair<T>(a: T, b: T) -> T` and
@@ -23161,6 +23401,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `let h: async fn() -> string = async fn() { 5 }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => Promise<number>' is not assignable to type '() => Promise<string>'".*
 
+  *Reproduced against 0.1.254 (the stored probe): `let h: async fn() -> string = async fn() { 5 }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => Promise<number>' is not assignable to type '() => Promise<string>'".*
+
 - **G662. A function returning `void` where one returning a value is
   declared is not refused.** `let h: fn() -> number = fn() {
   io.println("x") }` passes `check --no-tsc`; full `check` refuses it
@@ -23190,6 +23432,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `let h: fn() -> number = fn() { io.println("x") }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => void' is not assignable to type '() => number'".*
 
   *Reproduced against 0.1.248 (the stored probe): `let h: fn() -> number = fn() { io.println("x") }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => void' is not assignable to type '() => number'".*
+
+  *Reproduced against 0.1.254 (the stored probe): `let h: fn() -> number = fn() { io.println("x") }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => void' is not assignable to type '() => number'".*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:
@@ -23592,6 +23836,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 "Property 'n' does not exist on type 'Shape'"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339.*
 
+  *Reproduced against 0.1.254 (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 "Property 'n' does not exist on type 'Shape'"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339.*
+
 - **G732. A variant arm over an `unknown` scrutinee is not refused.**
   `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes
   `check --no-tsc`; the emitted switch reads `.tag` off an `unknown`, and
@@ -23612,6 +23858,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  *Reproduced against 0.1.254 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
 - **G733. An async lambda refused under D40 still binds its type parameter
   as `void`.** With `fn g<T>(p0: Box<T>, p1: fn() -> T) -> T`, `g({ v: U, },
@@ -23712,6 +23960,8 @@ and is the owner's to confirm.
   removed.
 
   *Reproduced against 0.1.248 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+  *Reproduced against 0.1.254 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)
@@ -23828,6 +24078,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Shape>`/`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111 (`Nullable<Shape>`/`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
 - **G740. E0211 prints an object literal's binding as `` `record` ``.** With
   `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` is
   E0211 "argument type mismatch: expected `record`, found `Rec`": the
@@ -23858,6 +24110,8 @@ and is the owner's to confirm.
   stays wherever the refusal is real: with the same `g`, `return g([{ name:
   "x", n: 2, }], 5)` is E0211 "expected `record`, found `int`" on 0.1.249 and
   on 0.1.250. The stored probe now runs that program.
+
+  *Reproduced against 0.1.254 (the stored probe): with `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], 5)` draws E0211 "expected `record`, found `int`" under `check --no-tsc`.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,
@@ -23966,6 +24220,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query hover` on `p` in `let p = opt(u, loose())`, with `type Loose = extern_ts("any")`, `fn opt<T>(a: T, b: Option<T>) -> T` and `u: unknown`, prints `null` while `u` answers `"unknown"`; `check --no-tsc` exits 0.*
 
+  *Reproduced against 0.1.254 (the stored probe): `glyph query hover` on `p` in `let p = opt(u, loose())`, with `type Loose = extern_ts("any")`, `fn opt<T>(a: T, b: Option<T>) -> T` and `u: unknown`, prints `null` while `u` answers `"unknown"`; `check --no-tsc` exits 0.*
+
 - **G678. [FIXED] A comparison's result and `!`'s are untyped.** `let same = 1 ==
   2` leaves `same` with no type, so `same.to_string()` passes `check
   --no-tsc` (G431's reproduction), and so does `let n: number = a == b`;
@@ -24023,6 +24279,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
+
 - **G681. A `-> never` lambda bound by an unannotated `let` ends a path for
   Glyph's checker and not for `tsc`.** In `fn f() -> number { let die = fn()
   -> never { process.exit(1) }  die()  let a = 1 }` (one statement per
@@ -24047,6 +24305,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): `pub fn f() -> number { let die = fn() -> never { process.exit(1) }  die()  let a = 1 }` with `import std/process` exits 0 under `check --no-tsc` (one E0107 warning for the unused `a`) and 1 under full `check` with TS2355.*
 
   *Reproduced against 0.1.249 (the stored probe): `pub fn f() -> number { let die = fn() -> never { process.exit(1) }  die()  let a = 1 }` with `import std/process` exits 0 under `check --no-tsc` (one E0107 warning for the unused `a`) and 1 under full `check` with TS2355.*
+
+  *Reproduced against 0.1.254 (the stored probe): `pub fn f() -> number { let die = fn() -> never { process.exit(1) }  die()  let a = 1 }` with `import std/process` exits 0 under `check --no-tsc` (one E0107 warning for the unused `a`) and 1 under full `check` with TS2355.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that
@@ -24204,6 +24464,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.249 (the stored probe): a local `type HasName` and `import a` with `a.HasName` print "expected `HasName`, found `HasName`" under `check --no-tsc`, as E0204 for a `let` annotation and as E0211 for a call argument.*
 
+  *Reproduced against 0.1.254 (the stored probe): a local `type HasName` and `import a` with `a.HasName` print "expected `HasName`, found `HasName`" under `check --no-tsc`, as E0204 for a `let` annotation and as E0211 for a call argument.*
+
 - **G653. The E0251 message on an F-bound prints the bound unsubstituted.**
   Under `fn maxof<T: Cmp<T>>`, a type argument `CBad` that lacks `cmp` is
   E0251, and E0251's own rule checks `CBad` against `Cmp<CBad>`, but the
@@ -24231,6 +24493,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe), local and imported, with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`" (`of lib.maxof` for the imported call). A `CNone` with no `cmp` at all prints "`CNone` has no field `cmp`" instead, so the bound is named unsubstituted only when every member is present with a wrong type.*
 
   *Reproduced against 0.1.248 (the stored probe), local and imported, with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`" (`of lib.maxof` for the imported call). A `CNone` with no `cmp` at all prints "`CNone` has no field `cmp`" instead, so the bound is named unsubstituted only when every member is present with a wrong type.*
+
+  *Reproduced against 0.1.254 (the stored probe), local and imported, with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`" (`of lib.maxof` for the imported call). A `CNone` with no `cmp` at all prints "`CNone` has no field `cmp`" instead, so the bound is named unsubstituted only when every member is present with a wrong type.*
 
 - **G576. [FIXED] An index read refuses under `tsc` a key the same write accepts.**
   `rs[1]` on `rs: Record<string, unknown>`, `v["0"]` on `v: Array<string>`
@@ -24377,6 +24641,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `return o.inner?.xs[0] ?? 0` with `inner: Nullable<Inner>` passes `check --no-tsc` (exit 0), and full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10.*
 
+  *Reproduced against 0.1.254 (the stored probe): `return o.inner?.xs[0] ?? 0` with `inner: Nullable<Inner>` passes `check --no-tsc` (exit 0), and full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10.*
+
 - **G579. [FIXED] An emission change opened a D5 bypass that no gate
   measured.** 0.1.200 changed how an index read is emitted (G576), and
   with it `xs["push"](4)` went from a run-time `TypeError` to a working
@@ -24456,6 +24722,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the stored probe): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
 
   *Reproduced against 0.1.249 (the stored probe): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
+
+  *Reproduced against 0.1.254 (the stored probe): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
 
 - **G563. [FIXED] A modeled stdlib type where a primitive is declared passes.** Closed in 0.1.234 (record 263): `OPAQUE_STDLIB_TYPES` names the nine stdlib types the checker names without modeling, and both scalar arms of the relation refuse them against a `string`, `number`, `bigint` or `bool`, both ways; `let s: string = t` is E0204 under `check --no-tsc`, `glyph_assignable` answers `WILL_FAIL`, and `std/timers::unref` leaves the `fn(string) -> string` answer. The primitive half of G564 closed with it. The original entry follows. With
   `t: timers.Timer`, `let s: string = t` passes `check --no-tsc`; full `check`
@@ -24560,6 +24828,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.254 (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
+
 - **G706. A `where` type is undecided against every type, so signature search
   fills a query that names one with unrelated candidates.** With `type Pos =
   number where value > 0`, `glyph query signatures --type 'fn(Pos) -> number'`
@@ -24589,6 +24859,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 16 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
 
+  *Reproduced against 0.1.254 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 16 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
+
 - **G707. A generic candidate's signature prints without its type-parameter
   list.** Signature search prints `ident<T>(x: T) -> T` as `fn(T) -> T` in
   both `signature` and `read_as`, and `only_mode<T: Mode>` the same way, so
@@ -24615,6 +24887,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`; `glyph query hover` on `ident` at its declaration and at a call prints `fn(T) -> T`, so hover still has no type-parameter list either.*
 
   *Reproduced against 0.1.248 (the stored probe): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`; `glyph query hover` on `ident` at its declaration and at a call prints `fn(T) -> T`, so hover still has no type-parameter list either.*
+
+  *Reproduced against 0.1.254 (the stored probe): `glyph query signatures --type 'fn(Mode) -> Mode' --path src/lib.glyph` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`; `glyph query hover` on `ident` at its declaration and at a call prints `fn(T) -> T`, so hover still has no type-parameter list either.*
 
 - **G613. [FIXED] `glyph run` prints stack frames in the temp cache.** A throw
   in `boom` printed `at boom (/private/var/folders/.../glyph-run-cache/<hash>/main.ts:6:44)`
@@ -24754,6 +25028,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), with `@types/react` 18.3.33, using `let p = useState(0)` and `sum(p)` against `xs: Array<number>` in a component `Arr`: exit 0 under `check --no-tsc`, exit 1 under full `check` with TS2345 at 11:15.*
 
+  *Reproduced against 0.1.254 (the stored probe), with `@types/react` 18.3.33, using `let p = useState(0)` and `sum(p)` against `xs: Array<number>` in a component `Arr`: exit 0 under `check --no-tsc`, exit 1 under full `check` with TS2345 at 11:15.*
+
 - **G594. [FIXED] An effect that returns a value passes Glyph's checker.**
   `useEffect(fn() { storage.set("k", "v") }, [])` exits 0 under `check
   --no-tsc` and in the editor; full `check` reports `TS2345 '() =>
@@ -24873,6 +25149,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe), with `@types/react` 18.3.33: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check`, while the same call in a `match` arm is E0262.*
 
+  *Reproduced against 0.1.254 (the stored probe), with `@types/react` 18.3.33: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check`, while the same call in a `match` arm is E0262.*
+
 - **G598. A hook called from a function no component reaches is not
   refused.** Record 208's third case: a hook called from a function that is
   neither a component nor a hook, outside render. Under D84's fixpoint any
@@ -24903,6 +25181,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe), with `@types/react` 18.3.33: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check`, with only an E0107 unused-variable warning.*
 
   *Reproduced against 0.1.248 (the stored probe), with `@types/react` 18.3.33: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check`, with only an E0107 unused-variable warning.*
+
+  *Reproduced against 0.1.254 (the stored probe), with `@types/react` 18.3.33: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check`, with only an E0107 unused-variable warning.*
 - **G603. [FIXED] Children written between the tags do not fill a required
   `children` prop, so idiomatic React is refused.** `component Card(props: {
   title: string, children: Component })` with `<Card title="x">hello</Card>` is
@@ -25085,6 +25365,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `<Box item={3} show={fn(n: number) { ... }} />`, the lambda returning `n` in a template string, exits 0 under `check --no-tsc`, and full `check` exits 1 with TS2769, `T` inferred as `unknown` on the emitted call (`JSXElementConstructor<{ item: unknown; show: (a0: unknown) => string; }>`).*
 
+  *Reproduced against 0.1.254 (the stored probe): `<Box item={3} show={fn(n: number) { ... }} />`, the lambda returning `n` in a template string, exits 0 under `check --no-tsc`, and full `check` exits 1 with TS2769, `T` inferred as `unknown` on the emitted call (`JSXElementConstructor<{ item: unknown; show: (a0: unknown) => string; }>`).*
+
 - **G709. [FIXED] A keyed `<for>` whose body is two or more elements drops
   the key.** `<for x in={xs} key={x}><dt/><dd/></for>` emitted
   `xs.map((x) => [dt, dd])`, with the key nowhere, so React reconciled the
@@ -25202,6 +25484,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the stored probe): `<div className="a" onClick={fn() -> void {}}>` and `<div class="a" on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.254 (the stored probe): `<div className="a" onClick={fn() -> void {}}>` and `<div class="a" on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`.*
+
 - **G716. E0304 leaves the generic's own field out of the path to a hole in a type argument.** With `Box<T> = { v: T }` and a private `Hole = { h: timers.Timer }`, a public `Doc` holding `meta: { b: Box<Hole> }` read with `json.parse<Doc>` gives ``cannot validate `Doc`: field `meta.b.h` has type `timers.Timer`, which has no runtime check``. The value's real path is `meta.b.v.h`: the step through `Box`'s field `v` is missing, written directly or through an alias `type BA = Box<Hole>`. Found while re-checking G364 at 0.1.209. Polish: the message points at the right hole with a path that does not exist.
 
   *Reproduced against 0.1.209 (the release build): `b: Box<Hole>` and `b: BA` with `type BA = Box<Hole>` each give E0304 naming `meta.b.h`, not `meta.b.v.h`.*
@@ -25219,6 +25503,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.243 (the stored probe): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, `json.parse<Doc>` gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1); written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h`.*
 
   *Reproduced against 0.1.248 (the stored probe): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, `json.parse<Doc>` gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1); written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h`.*
+
+  *Reproduced against 0.1.254 (the stored probe): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, `json.parse<Doc>` gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1); written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h`.*
 
 - **G717. [RESOLVED - premise wrong] Hover answers nothing on a namespaced type in a component parameter.** With `import ui` and `pub component App(p: ui.Props)`, `glyph query hover` and the editor's `textDocument/hover` answer `null` on every character of `ui.Props`, the `Props` segment included, while in `fn take(p: ui.Props)` the same positions answer `Props` (G260 covers the `ui` segment alone). Found while re-checking G260 at 0.1.209. Polish.
 
@@ -25257,6 +25543,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `fn f(x: dom.HtmlElement<"inptu">)` exits 0 under `check --no-tsc`; full `check` reports TS2339 ("Property 'inptu' does not exist on type 'HTMLElementTagNameMap'") and exits 1, while the same function with `"input"` passes full `check`.*
 
   *Reproduced against 0.1.248 (the stored probe): `fn f(x: dom.HtmlElement<"inptu">)` exits 0 under `check --no-tsc`; full `check` reports TS2339 ("Property 'inptu' does not exist on type 'HTMLElementTagNameMap'") and exits 1, while the same function with `"input"` passes full `check`.*
+
+  *Reproduced against 0.1.254 (the stored probe): `fn f(x: dom.HtmlElement<"inptu">)` exits 0 under `check --no-tsc`; full `check` reports TS2339 ("Property 'inptu' does not exist on type 'HTMLElementTagNameMap'") and exits 1, while the same function with `"input"` passes full `check`.*
 
 - **G600. [FIXED] `dom.HtmlElement<Tag>` names a tag and not the interface
   it renders.** The generated tag list held only the keys of
@@ -25403,3 +25691,5 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): `let n = props.n` then `<if n>` exits 1 under `check --no-tsc` and full `check` with "[E0300] Error: emit: TS emission for a directive missing its required attribute is not implemented yet", and the checker does not refuse it first.*
 
   *Reproduced against 0.1.248 (the stored probe): `let n = props.n` then `<if n>` exits 1 under `check --no-tsc` and full `check` with "[E0300] Error: emit: TS emission for a directive missing its required attribute is not implemented yet", and the checker does not refuse it first.*
+
+  *Reproduced against 0.1.254 (the stored probe): `let n = props.n` then `<if n>` exits 1 under `check --no-tsc` and full `check` with "[E0300] Error: emit: TS emission for a directive missing its required attribute is not implemented yet", and the checker does not refuse it first.*

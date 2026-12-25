@@ -782,7 +782,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">shapes.glyph</span>
-<pre data-check="expect-error TS2322"><span class="k">module</span> shapes
+<pre data-check="expect-error E0204"><span class="k">module</span> shapes
 
 <span class="k">pub</span> <span class="k">type</span> <span class="t">Cell</span> =
   | <span class="t">Text</span>(<span class="t">string</span>)
@@ -817,7 +817,9 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          It is next in line. Four programs on the generator now get a type for the call that
+          0.1.256 closes it. The same <code>let</code> is now E0204 under
+          <code>glyph check --no-tsc</code>, because the <code>Blank</code> variant has no
+          <code>name</code>. Four programs on the generator now get a type for the call that
           differs from <code>tsc</code>'s. Both tools refuse all four, and each goes through a
           rule already scheduled to change: a lambda that returns a literal is read after the
           other arguments, and a literal read through <code>Option&lt;T&gt;</code> widens where

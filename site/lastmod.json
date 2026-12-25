@@ -169,7 +169,7 @@
   "/design/vs-effect/": {"date": "2026-12-17", "hash": "1d1bcfaecddbb6bf"},
   "/design/vs-rescript-gleam-elm/": {"date": "2026-12-20", "hash": "afcc47d2f69c7e31"},
   "/diary/": {"date": "2026-12-25", "hash": "44a3de1c8d12a95b"},
-  "/diary/a-variant-you-build-has-a-type/": {"date": "2026-12-25", "hash": "0b3be674584b38e5"},
+  "/diary/a-variant-you-build-has-a-type/": {"date": "2026-12-25", "hash": "3ea7372beca4ee94"},
   "/diary/comparisons-that-are-always-false/": {"date": "2026-12-25", "hash": "56a29bf4563c8552"},
   "/diary/generic-inference-that-matches-tsc/": {"date": "2026-12-25", "hash": "8c6f99f54f042a5a"},
   "/diary/int-map-keys-and-written-literals/": {"date": "2026-12-20", "hash": "86c76e20a4c60d05"},

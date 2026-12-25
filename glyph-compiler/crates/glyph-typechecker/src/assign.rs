@@ -3167,6 +3167,11 @@ impl Assigner<'_> {
         for (i, ((p, a), d)) in params.iter().zip(args).zip(deferred).enumerate() {
             if !*d {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
+                // G744 as the call's own binding reads it (G844), so a
+                // lambda's omitted parameter is typed from what `tsc` binds:
+                // `gc({ v: jn(m, "c"), }, fn(x) { })` gives `x` a `string`.
+                let context = self.literal_context_of_slot(&p.ty, &keys, &from_result);
+                let found = self.widen_fresh_strings_inside(a, &found, context.as_ref());
                 cands.position = i;
                 let reads = self.binder_reads();
                 collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
@@ -14320,9 +14325,47 @@ impl Assigner<'_> {
                     _ => ty.clone(),
                 }
             }
+            // An element that holds a literal it wrote (below) makes the
+            // element type `string` where the array's place does not admit
+            // literals, as `tsc` widens each element's fresh members and
+            // unions them: `[jn(m, "c")]` is a `string[]` (G844).
+            (Expr::Array { elements, .. }, Ty::App { base, args })
+                if args.len() == 1
+                    && self.string_literal_union_values(&args[0]).is_some()
+                    && !admits_literals(&context.as_ref().and_then(array_elem_ty))
+                    && elements.iter().any(|el| match el {
+                        ArrayElem::Expr(e) => self.holds_fresh_literal(e),
+                        ArrayElem::Spread(_) => false,
+                    }) =>
+            {
+                Ty::App {
+                    base: base.clone(),
+                    args: vec![Ty::Prim(Primitive::String)],
+                }
+            }
             _ if produces_fresh_literal(value) && !admits_literals(&context) => widen_literals(ty),
+            // A value inside the literal that holds a literal it wrote, which
+            // no name it reads also supplies (the G658 split G721 reads at
+            // the top), is fresh too: `{ v: jn(m, "c"), }` widens `v` to
+            // `string`, as `tsc` widens a property's fresh members when it
+            // checks the object literal (G844). `{ v: jn(m, m), }` keeps
+            // `Mode`.
+            _ if !admits_literals(&context)
+                && self.string_literal_union_values(ty).is_some()
+                && self.writes_fresh_literal(value, ty) =>
+            {
+                Ty::Prim(Primitive::String)
+            }
             _ => ty.clone(),
         }
+    }
+
+    /// Whether `e`, an element of a written array, holds a string literal it
+    /// wrote that no name it reads supplies too: a literal itself, or a
+    /// value the G658 split reads as writing one (G844).
+    fn holds_fresh_literal(&self, e: &Expr) -> bool {
+        let own = self.tm.get(e.span()).clone();
+        self.string_literal_union_values(&own).is_some() && self.writes_fresh_literal(e, &own)
     }
 
     fn result_keeps_literal(&self, key: &ParamKey, from_result: &Subst) -> bool {
@@ -36747,6 +36790,47 @@ pub fn f() -> number {
         assert_eq!(r251_codes(&src), vec![(line_of(&src, "takes(gu("), "E0211")], "{:?}", r251_diags(&src));
         assert!(r251_diags(&src)[0].2.contains("expected `Rec`, found `string`"), "{:?}", r251_diags(&src));
         assert_eq!(object_ty(&src, "gu(s, { v: m, })"), Ty::Unknown);
+    }
+
+    const G844_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Box<T> = { v: T }\n\
+         fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn g<T>(p0: T) -> T {\n  return p0\n}\n\
+         fn gb<T>(p0: Box<T>) -> T {\n  return p0.v\n}\n\
+         fn ga<T>(p0: Array<T>) -> T {\n  return p0[0]\n}\n\
+         fn gc<T>(p0: Box<T>, p1: fn(T) -> void) -> T {\n  return p0.v\n}\n";
+
+    /// G844. A value inside an object or array literal that holds a literal
+    /// it wrote, which no name it reads supplies too (G658's split), is
+    /// fresh for G744's widening, as `tsc` widens a property's or an
+    /// element's fresh members: `gb({ v: jn(m, "c"), })` binds `string`, and
+    /// so do the whole-`T` and `Array<T>` forms and a lambda whose parameter
+    /// is typed from the binding, so a later `mut` of `"z"` is accepted, as
+    /// `tsc` accepts each. Each was E0204 "expected `Mode | "c"`" (the
+    /// field form since G724 gave it a candidate). `jn(m, m)` writes no
+    /// literal and keeps `Mode`, and a return under `-> Mode` keeps the
+    /// literal and refuses it, as `tsc` does (TS2322).
+    #[test]
+    fn a_written_literal_a_call_holds_inside_a_literal_widens() {
+        let src = format!(
+            "{G844_DECLS}\
+             pub fn w1(m: Mode) -> void {{\n  let r = g({{ v: jn(m, \"c\"), }})\n  mut r = {{ v: \"z\", }}\n}}\n\
+             pub fn w2(m: Mode) -> void {{\n  let r = gb({{ v: jn(m, \"c\"), }})\n  mut r = \"z\"\n}}\n\
+             pub fn w3(m: Mode) -> void {{\n  let r = ga([jn(m, \"c\")])\n  mut r = \"z\"\n}}\n\
+             pub fn w4(m: Mode) -> void {{\n  let r = gc({{ v: jn(m, \"c\"), }}, fn(x) {{ }})\n  mut r = \"z\"\n}}\n\
+             pub fn k1(m: Mode) -> void {{\n  let r = gb({{ v: jn(m, m), }})\n  mut r = \"z\"\n}}\n\
+             pub fn k2(m: Mode) -> Mode {{\n  return gb({{ v: jn(m, \"c\"), }})\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "gb({ v: jn(m, m), })") + 1, "E0204"),
+                (line_of(&src, "return gb({ v: jn(m, \"c\"), })"), "E0204"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
     }
 
     const G840_DECLS: &str = "module x\n\

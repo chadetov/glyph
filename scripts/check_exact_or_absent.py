@@ -3533,6 +3533,9 @@ EQ_SITES = [
     (22, "Result<int, string>", "int"), (23, "Email", "string"), (24, "Nullable<int>", "int"),
     (25, "bigint", "number"), (26, "Mode", "\"read\""), (27, "Mode", "\"zzz\""),
     (28, "UserId", "Code"),
+    # A constructor is typed since 0.1.255 (G344), so `Some(s)` and
+    # `Some("x")` are `Option<string>` operands.
+    (29, "Option<UserId>", "Option<string>"), (30, "Option<int>", "Option<string>"),
 ]
 
 #: The refused comparisons whose operands are two declared records of one

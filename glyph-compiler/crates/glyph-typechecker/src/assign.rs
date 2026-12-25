@@ -30997,9 +30997,12 @@ fn f(a: Answer) -> number {
         ));
         // Six since D57's value comparison (record 160): `Some("nope")` under
         // `Option<Mode>` is refused as `tsc` refuses it (TS2322).
+        // `Some("nope")` under `Option<Mode>` is refused as a whole at its
+        // declaration, where `tsc` reports it, and prints the binding
+        // `tsc` makes (records 317 and 328, G344).
         assert_eq!(
             mismatch_found(&errs),
-            vec!["\"nope\""; 6],
+            vec!["\"nope\"", "\"nope\"", "Option<\"nope\">", "\"nope\"", "\"nope\"", "\"nope\""],
             "each refusal names the literal that is not in the set: {errs:?}"
         );
     }
@@ -35150,9 +35153,10 @@ pub fn a(b: bool) -> number {
         assert_eq!(mut_refusals(src), vec![(7, "number".to_string(), "string".to_string())]);
     }
 
-    /// An undecided initializer takes any later value of its shape, a
-    /// destructured name holds its element's type, and an annotated lambda
-    /// parameter its annotation.
+    /// `None` is an `Option<never>`, as the runtime declares it (G344,
+    /// record 328), so a later `Some(1)` is refused, as `tsc` refuses it
+    /// (TS2322); a destructured name holds its element's type, and an
+    /// annotated lambda parameter its annotation.
     #[test]
     fn g501_undecided_patterns_and_parameters() {
         let src = r#"module x
@@ -35173,6 +35177,7 @@ pub fn a(p: number) -> number {
         assert_eq!(
             mut_refusals(src),
             vec![
+                (5, "Option<never>".to_string(), "Option<int>".to_string()),
                 (7, "number".to_string(), "string".to_string()),
                 (8, "number".to_string(), "string".to_string()),
                 (10, "number".to_string(), "string".to_string()),

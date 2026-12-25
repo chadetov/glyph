@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-717 entries, 517 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-162 are open. G144, the D28 boundary cast that never reached the returns a
+717 entries, 518 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23049,7 +23049,7 @@ and is the owner's to confirm.
   Both tools refuse both programs. They join this gap's acceptance list
   with 686, 1824, 2779, 3557 and 3605.
 
-- **G854. A tagged-union or `Option` value is not refused where a
+- **G854. [FIXED] A tagged-union or `Option` value is not refused where a
   structural record is declared.** With `type Cell = | Text(string) |
   Num(number) | Blank` and `c: Cell`, `let r: { name: string, n: number, }
   = c` passes `check --no-tsc`; full `check` refuses it only at its `tsc`
@@ -23066,6 +23066,32 @@ and is the owner's to confirm.
   *Reproduced against 0.1.254 (the release build): `let r: { name: string,
   n: number, } = c` and the same with `o: Option<string>` exit 0 under
   `check --no-tsc`; full `check` exits 1 with TS2322 at each.*
+
+  Fixed in 0.1.256, in the assignability relation, so E0204, E0211, the
+  binder and bound checks all read it. A union's value is any one of its
+  variants, so a tagged union where a structural record is declared is
+  refused when the object one variant emits does not fit the record, as
+  `tsc` refuses it. Each object is the one D8 emits: `tag` holding the
+  variant's name, a written record payload's fields beside it, any other
+  payload under `value`, and for a `Result` its `map` and `map_err`. It is
+  compared as a structural record is: the weak-type rule, then each field
+  through the whole relation. This covers the prelude `Option` and
+  `Result`, a union declared here or in another module, a generic one
+  applied, and a second name for any of them. So the `let` above is E0204,
+  and so are `let r: { value: string, } = c` (`Num` holds a `number`,
+  `Blank` has no `value`) and, with `type Pay = | Paid({ id: string, }) |
+  Due({ id: string, n: number, })`, `let r: { id: string, n: number, } =
+  p` (`Paid` has no `n`); `tsc` gives TS2322 at each. A record every
+  variant fits is left undecided, as `tsc` accepts it: `{ id: string, }`
+  for `Pay`, `{ tag: string, }` for any union, and `{ value: string, }`
+  with `type Two = | T1(string) | T2(string)`. `assignable` and `impact`
+  answer the pairing alike and name the variant that decided it.
+
+  Program 3767 is now E0211 at `Circle(2)`, the site and code of `tsc`'s
+  TS2345, and its binding is `tsc`'s (`{ name: string, n: number }`, read
+  by the fixed probe); its row is removed. Program 1326 gains the same
+  E0211 at the argument `tsc` refuses. Breaking, class (a) only,
+  established by running 0.1.255 and the build on each program.
 
 - **G855. `impact` does not read the comparison of a value a constructor
   builds.** With `width(n: string)` and `let h: Option<fn(number) ->

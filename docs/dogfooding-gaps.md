@@ -14252,6 +14252,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Tri` counted as introduced), and `add-both` answers `ok: true`.*
 
+  *Reproduced against 0.1.254 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
+
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
   `glyph fmt --check` passes the file. The manifesto listed "Sorted imports"
@@ -21434,6 +21436,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.248 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
 
+  *Reproduced against 0.1.254 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
+
 - **G790. Two records that share a bare name print the same in one
   diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
   `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
@@ -22400,6 +22404,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the release build): a `Result` whose error
   type is `string` returned into a `Schema<infer_output<S1>>` slot is E0204
   naming `Result<?<S1>, Array<Issue>>`.*
+
+  *Reproduced against 0.1.254 (the release build): a lambda returning `Result<Record<string, unknown>, string>` into a `Schema<infer_output<S1>>` slot is E0204 naming the slot `Result<?<S1>, Array<Issue>>`, and the message never spells `infer_output<S1>`.*
 
 - **G836. A refused generic call's message prints the binding widened where
   a result context kept the literal.** With `type Op = "eq" | "ne"` and `fn
@@ -23782,6 +23788,8 @@ and is the owner's to confirm.
   `tsc` binds and refuse where it refuses. Program 3015 moves to G843, the
   object literal accepted against an array that lets its bound pass.
 
+  *Reproduced against 0.1.254 (the release build): seed 1 program 1832 (hover `Mode`, TS2345 `Option<string[]>` against `Option<Mode>`) and seed 236 programs 210 (hover `Array<string>`, TS2345 `Option<Shape>` against `Option<string[]>`) and 1442 (hover `Rec`, TS2345 on the callback) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
+
 - **G729. A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
   the scrutinee (this entry), a variant arm over an `unknown` scrutinee
@@ -23829,6 +23837,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check` refuses each (TS2678 "Type 'true' is not comparable to type 'Other'" on 87; TS2339 "Property 'tag' does not exist on type '{ name: string; n: number; }'" on 538); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check` refuses each (TS2678 "Type 'true' is not comparable to type 'Other'" on 87; TS2339 "Property 'tag' does not exist on type '{ name: string; n: number; }'" on 538); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  *Reproduced against 0.1.254 (the release build): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 "Type 'number' is not comparable to type 'string'") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
 
 - **G731. A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
@@ -23901,6 +23911,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the stored probe): seed 1 program 14251 draws both E0211s ("expected `void`, found `unknown`" at the box argument and D40's "expected `fn() -> void`, found `async fn() -> void`: the function is `async` and the slot is not, so the slot gets a pending value" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.248 (the stored probe): seed 1 program 14251 draws both E0211s ("expected `void`, found `unknown`" at the box argument and D40's "expected `fn() -> void`, found `async fn() -> void`: the function is `async` and the slot is not, so the slot gets a pending value" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  *Reproduced against 0.1.254 (the release build): with `fn g<T>(p0: fn() -> T, p1: T) -> T`, `g(async fn() { 2 }, 1)` draws D40's E0211 at the async lambda ("expected `fn() -> void`, found `async fn() -> void`") and a second E0211 "expected `void`, found `int`" at `1`: the refused lambda still binds `T` as `void`.*
 
 - **G734. [FIXED] Exhaustiveness is judged over a call whose type is undecided.**
   With `SD: typeof SEED`, `match g(SD, S) { "a" => .., "b" => .., "c" => .. }`
@@ -24624,6 +24636,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.242 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
   *Reproduced against 0.1.248 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
+  *Reproduced against 0.1.254 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and

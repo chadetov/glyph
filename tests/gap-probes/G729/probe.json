@@ -7,13 +7,14 @@
         "--seed",
         "1",
         "--only",
-        "87"
+        "538"
       ],
       "expect": {
         "contains": [
-          "seed 1, program 87 (p000087)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2678 [tsc] line 73:3: Type 'true' is not comparable to type 'Other'.\n    TS2678 [tsc] line 73:3: Type 'false' is not comparable to type 'Other'.\n  tsc --strict on the projection:\n    TS2678 [tsc] line 73:3: Type 'true' is not comparable to type 'Other'.\n    TS2678 [tsc] line 73:3: Type 'false' is not comparable to type 'Other'.",
-          "  hover at line 73, column 19 (the generic call): \"Other\""
+          "seed 1, program 538 (p000538)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.",
+          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\"",
+          "  Glyph's type for the call against tsc's: same type"
         ]
       }
     },
@@ -21,18 +22,36 @@
       "kind": "fuzz",
       "args": [
         "--seed",
-        "1",
+        "236",
         "--only",
-        "538"
+        "53"
       ],
       "expect": {
         "contains": [
-          "seed 1, program 538 (p000538)",
+          "seed 236, program 53 (p000053)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2678 [tsc] line 73:3: Type 'number' is not comparable to type 'string'.\n  tsc --strict on the projection:\n    TS2678 [tsc] line 73:3: Type 'number' is not comparable to type 'string'.",
+          "  hover at line 73, column 19 (the generic call): \"string\"",
+          "  Glyph's type for the call against tsc's: same type"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "941"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 941 (p000941)",
           "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.",
-          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\""
+          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\"",
+          "  Glyph's type for the call against tsc's: same type"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check` refuses each (TS2678 \"Type 'true' is not comparable to type 'Other'\" on 87; TS2339 \"Property 'tag' does not exist on type '{ name: string; n: number; }'\" on 538); each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`."
+  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 \"Type 'number' is not comparable to type 'string'\") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`."
 }

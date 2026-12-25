@@ -1,0 +1,14 @@
+{
+  "gap": "G835",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch", "where the slot declares `Result<?<S1>, Array<Issue>>`"],
+        "absent": ["infer_output<S1>"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a lambda returning `Result<Record<string, unknown>, string>` into a `Schema<infer_output<S1>>` slot is E0204 naming the slot `Result<?<S1>, Array<Issue>>`, and the message never spells `infer_output<S1>`."
+}

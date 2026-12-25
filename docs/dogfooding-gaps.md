@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-707 entries, 504 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-167 are open. G144, the D28 boundary cast that never reached the returns a
+707 entries, 505 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22416,7 +22416,7 @@ and is the owner's to confirm.
   (TS2322). Seed 236 programs 699 and 4797 now bind `string`, `tsc`'s type,
   and D9 asks their `match` for a catch-all (E0218, a Glyph-only rule).
 
-- **G845. A lambda typed after the other arguments keeps its returned
+- **G845. [FIXED] A lambda typed after the other arguments keeps its returned
   literal where `tsc` widens it.** With `fn h<T>(p0: fn() -> T, p1: T) -> T`
   and `r: Rec`, `h(fn() { "c" }, r).n` binds `"c"` and refuses `r` (E0211
   "expected `"c"`, found `Rec`"). `tsc` checks the lambda before the later
@@ -22437,6 +22437,20 @@ and is the owner's to confirm.
   unknown` each draw E0211 "expected `"c"`" and E0210 "type `"c"` has no
   field `n`" under `check --no-tsc`; `tsc --strict` refuses each naming
   `string`.*
+
+  Fixed in 0.1.254. A lambda's returned literal is kept only where the
+  parameter at the top of its slot's return keeps it on its own: a base
+  bound that admits a primitive (read through `U: T` to `T`'s own bound),
+  or the call's result context. That is how `tsc` reads a contextual return
+  that is a type parameter, and the top is G721's test, so a `Nullable<T>`
+  slot return counts. What the other arguments bind no longer keeps it, in
+  either argument order, so `h(fn() { "c" }, m)` and `h2(m, fn() { "c" })`
+  with `m: Mode` bind `string`, as `tsc` does. A lambda with an omitted
+  parameter whose slot names `T` still reads the binding, since typing that
+  parameter fixes `T` in `tsc` too. The three programs above now say
+  "expected `string`" and "type `string` has no field `n`", and seed 236
+  program 1520 binds `string`. Under `T: string` the literal stays, and
+  `let t: Mode = h(fn() { "a" }, m)` keeps `"a"`.
 
 - **G846. The string-literal candidates join even when a candidate of
   another kind stands beside them.** D92 joins the string-literal

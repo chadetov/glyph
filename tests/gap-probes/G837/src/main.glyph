@@ -1,0 +1,21 @@
+module main
+
+import std/io
+
+fn pick(t: string) -> fn(int) -> int {
+  return match t {
+    "a" => fn(x) { x.length },
+    else => fn(x) { x },
+  }
+}
+
+fn direct() -> fn(int) -> int {
+  return fn(x) { x + 1 }
+}
+
+fn main(argv: Array<string>) -> number {
+  let f = pick("b")
+  let g = direct()
+  io.println("ok")
+  return 0
+}

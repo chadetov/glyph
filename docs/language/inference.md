@@ -1014,6 +1014,12 @@ each of its conditions has to hold:
   passed on, and an `int` keeps Glyph's own kind.
 - A widened binding its bound refuses binds the bound, as `tsc` falls back
   to the constraint.
+- A generic call nested in another call's argument (inside an array, a
+  record, a `match` arm, `??` or `await`) reads its context as `tsc` does:
+  first the type its position declares, then the outer call's arguments
+  inferred so far, fixed. A fresh literal widens there only while the
+  parameter stands at the top of every slot and its bound admits no
+  primitive (G852).
 
 ```glyph
 module main
@@ -1062,6 +1068,34 @@ pub fn kept() -> Array<"a"> {
 ```
 
 Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`: TS2322.
+
+Here `jn` sits inside the array `g` takes. The argument before it bound `T`
+to `Other`, so `jn` is given `Other`, its `"c"` stays a literal, and `g` binds
+`Array<Other | Mode | "c">`, which the declaration accepts.
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+type Other = "x" | "y"
+type All = "a" | "b" | "c" | "x" | "y"
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn g<T>(p0: T, p1: Array<T>) -> Array<T> {
+  return p1
+}
+
+pub fn nested(m: Mode, o: Other) -> Array<All> {
+  let j = g(o, [jn(m, "c")])
+  let k: Array<All> = j
+  return k
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
 
 A string literal written inside an object or array literal widens in the type
 a generic call infers from it, wherever the parameter stands in the return

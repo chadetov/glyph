@@ -436,7 +436,7 @@ pub fn maybe() -&gt; Nullable&lt;string&gt; {
 
       <div class="code">
         <span class="cap">boxed.glyph</span>
-<pre data-check="expect-error TS2322">module boxed
+<pre data-check="expect-error E0204">module boxed
 
 type Box&lt;T&gt; = { v: T }
 
@@ -478,6 +478,13 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           <code>XS</code> answers <code>Array&lt;?&gt;</code>, a type it has not decided. With
           nothing to compare, Glyph's own checker lets the program through.
           0.1.248 gives the same exit codes.
+        </p>
+        <p>
+          <em>Update, 0.1.253.</em> The field now gives <code>T</code> a candidate (G724), and
+          the <code>"a"</code> written in it widens as it would at the top, so
+          <code>glyph check --no-tsc</code> refuses <code>boxed.glyph</code> with E0204,
+          "expected <code>Array&lt;"a"&gt;</code>, found <code>Array&lt;string&gt;</code>", as
+          <code>tsc</code> refuses it.
         </p>
         <p>
           Constructors are the other half. <code>const O = Some("a")</code> returned under

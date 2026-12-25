@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"How Glyph's generic inference came to match tsc","item":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/#article","headline":"How Glyph's generic inference came to match tsc","description":"Glyph bound a type parameter from its first candidate, so it refused generic calls tsc accepts. How it moved to tsc's rule, and the two refusals it kept.","url":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/","inLanguage":"en","dateModified":"2026-12-18","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"How Glyph's generic inference came to match tsc","item":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/#article","headline":"How Glyph's generic inference came to match tsc","description":"Glyph bound a type parameter from its first candidate, so it refused generic calls tsc accepts. How it moved to tsc's rule, and the two refusals it kept.","url":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/","inLanguage":"en","dateModified":"2026-12-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/generic-inference-that-matches-tsc/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/generic-inference-that-matches-tsc/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/generic-inference-that-matches-tsc/" />
@@ -753,7 +753,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">box.glyph</span>
-<pre data-check="expect-error E0211"><span class="k">module</span> box
+<pre><span class="k">module</span> box
 
 <span class="k">type</span> <span class="t">Mode</span> = <span class="s">"a"</span> | <span class="s">"b"</span>
 <span class="k">type</span> <span class="t">Box</span>&lt;<span class="t">T</span>&gt; = { v: <span class="t">T</span>, }
@@ -793,6 +793,15 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Update, 0.1.253.</em> A <code>Box&lt;T&gt;</code> field now gives a candidate
+          (G724), so <code>T</code> is <code>unknown</code> from <code>v</code>, as
+          <code>tsc</code> binds it, and <code>box.glyph</code> passes
+          <code>glyph check --no-tsc</code> again.
+        </p>
       </div>
 
       <div class="detail">

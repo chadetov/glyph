@@ -105,8 +105,13 @@ The choice goes in this order:
    supertype (G725). A declared record is compared with a literal through
    its fields.
 5. With no contravariant candidate, that choice binds. Where there is no
-   common supertype, the first candidate stands and the others are compared
-   with it.
+   common supertype, the left fold of the candidates by the subtype relation
+   stands (G847), and the others are judged against it: the fold starts at
+   the first candidate and moves to each later one the relation accepts it
+   into, as `tsc`'s `getCommonSupertype` does. So `g(am, r, xs)` with `am:
+   Array<Mode>`, `r: Rec` and `xs: Array<string>` binds `Array<string>` and
+   refuses `r`. A `Nullable` candidate is read through its `Nullable` for the
+   choice, which then puts it back.
 6. With contravariant candidates, three rules follow `tsc` 6.0.3 (D92,
    records 249 and 250):
    - A callback parameter typed `any` or undecided takes the covariant

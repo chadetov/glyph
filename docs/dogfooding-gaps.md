@@ -22420,8 +22420,9 @@ and is the owner's to confirm.
   same argument, so the fuzzer counts it as agreement and does not compare
   the binding. Since G724 the field form does the same: seed 236 program
   1520, `g(fn() { "c" }, { v: { name: "x", n: 2, }, }).n` with `fn g<T:
-  unknown>(p0: fn() -> T, p1: Box<T>) -> T`, binds `"c"` where 0.1.252 bound
-  `string`. Found building 0.1.253.
+  unknown>(p0: fn() -> T, p1: Box<T>) -> T`, binds `"c"` on 0.1.253, where
+  `tsc` binds `string` and 0.1.252 bound `string` too. Found building
+  0.1.253.
 
   *Reproduced against 0.1.252 (the published package): `h(fn() { "c" },
   r).n`, `h(fn() { "c" }, { name: "x", n: 2, }).n` and the same with `T:
@@ -22439,9 +22440,15 @@ and is the owner's to confirm.
   (`o: Other`, `m: Mode`, `r: Rec`) binds `Other | Mode` and refuses `r`,
   where `tsc` binds `Other` and refuses `m` (TS2345). Both refuse, at
   different arguments, so the fuzzer counts it as agreement and does not
-  compare the binding. Since G724 a field's candidate joins the same way:
-  seed 236 programs 2977, 3096 and 4892 bind `Other | Mode` or `"c" | Other`
-  where 0.1.252 bound `tsc`'s `Other` or `"c"`. Found building 0.1.253.
+  compare the binding. Since G724 a field's candidate joins the same way,
+  in seed 236 programs where 0.1.252 bound `tsc`'s type:
+  - 2977, `g([O], { v: M, }, R)`: `Array<Other | Mode>` on 0.1.253, where
+    `tsc` binds `Other[]`;
+  - 3096, `g("c", { name: "x", n: 2, }, { v: O, })`: `"c" | Other` on
+    0.1.253, where `tsc` binds `"c"`;
+  - 4892, `g({ v: O, }, [SH], M)`: `Other | Mode` on 0.1.253, where `tsc`
+    binds `Other`.
+  Found building 0.1.253.
 
   *Reproduced against 0.1.252 (the published package): `return g3([o], m,
   r)` draws E0211 "expected `Other | Mode`, found `Rec`" and E0204

@@ -8092,7 +8092,14 @@ impl Assigner<'_> {
                 // positive.
                 if let Some(EnclosingReturn { class: ReturnClass::Result, ty, .. }) = &enclosing {
                     if let Some((_, fn_err)) = self.result_args(ty) {
-                        if ty_is_decidable(&err_ty) && ty_is_decidable(&fn_err) && err_ty != fn_err {
+                        // A `never` error is the bottom type: `Ok(x)` is a
+                        // `Result<T, never>` (G344, the runtime's `Ok`), and
+                        // it propagates nothing.
+                        if ty_is_decidable(&err_ty)
+                            && ty_is_decidable(&fn_err)
+                            && err_ty != fn_err
+                            && !matches!(err_ty, Ty::Never)
+                        {
                             self.errors.push(TypeError::QuestionErrorTypeMismatch {
                                 expected: ty_display(&fn_err),
                                 found: ty_display(&err_ty),

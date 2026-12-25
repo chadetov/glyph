@@ -29,10 +29,10 @@
       "expect": {
         "exit": 0,
         "contains": [
-          "the checker does not compare a function value against the payload type the declaration expects (G763)"
+          "`impact` does not read the comparison of the value it builds (G855)"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `check --no-tsc` refuses `Some(width)` under `Option<fn(number) -> number>` (E0204), and `glyph query impact` on `main::width` still answers UNDETERMINED, saying the checker does not compare the payload."
+  "stamp": "Reproduced against {version} (the stored probe): `check --no-tsc` refuses `Some(width)` under `Option<fn(number) -> number>` (E0204), and `glyph query impact` on `main::width` answers UNDETERMINED, saying `impact` does not read the comparison of the value the constructor builds (G855)."
 }

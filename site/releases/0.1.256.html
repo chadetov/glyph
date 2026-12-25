@@ -1,0 +1,52 @@
+---
+version: 0.1.256
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: A tagged union used where a record type is declared is refused unless every variant fits
+title: Tagged union assigned to a record type, as in TypeScript
+description: Glyph 0.1.256 refuses a tagged union where a record type is declared unless every variant fits it, as TypeScript does, before tsc runs.
+related: /releases/0.1.255/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. A tagged union compiles to a union of objects, one per variant, each with a <code>tag</code>. TypeScript lets a union stand where a record type is declared only when every one of those objects fits the record. Glyph's checker now applies the same rule.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Cell =
+  | Text(string)
+  | Num(number)
+  | Blank
+
+pub fn named(c: Cell) -&gt; string {
+  let r: { name: string, n: number, } = c
+  return r.name
+}
+// E0204: expected `{ name: string, n: number }`, found `Cell`</code></pre>
+            <p>No variant of <code>Cell</code> has a <code>name</code>. On 0.1.255 this passed <code>check --no-tsc</code>, and only <code>tsc</code> refused it (TS2322). When every variant does fit, the union is accepted, as in TypeScript:</p>
+<pre><code>module main
+
+import std/io
+
+type Label =
+  | Short(string)
+  | Long(string)
+
+pub fn main() -&gt; void {
+  let l = Long("hello")
+  let v: { value: string, } = l
+  io.println(v.value)
+}
+// prints: hello</code></pre>
+            <p>Both variants carry their string as <code>value</code>, so the union fits <code>{ value: string }</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>0.1.252 refused a record where a tagged union is declared. This release covers the other direction. An error found by Glyph's own checker points at the Glyph line and reaches the editor and the agent tools.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Each variant is read as the object it compiles to (D8): its <code>tag</code>, the fields of a record payload, or <code>value</code> for any other payload. The union is refused when any one variant's object does not fit the declared record. The rule sits in the assignability relation, so declared types, call arguments and generic calls all get it. The <code>assignable</code> and <code>impact</code> queries give the same verdict and name the variant that decided it. This release fixes G854.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Passing a union where a plain record is expected now fails in the editor and under <code>check --no-tsc</code>, unless every variant really has the fields the record asks for. Programs that compile are not affected.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.255 and 0.1.256 on the same programs. Every new refusal is one that full <code>check</code> already made through <code>tsc</code>, so a program that passed full <code>check</code> on 0.1.255 still passes. Only <code>check --no-tsc</code> changes. No refusal was removed. No program in the repository corpus or the 32 example applications changes outcome.</p>

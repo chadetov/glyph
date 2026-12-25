@@ -8,6 +8,13 @@
   <updated>2026-12-25T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.255 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.255/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.255</id>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Glyph 0.1.255 gives every variant constructor the type of the function it compiles to, so Glyph's own checker catches a wrong payload or misused variant.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.254 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.254/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.254</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.226</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>Glyph 0.1.226 extends its React hook table to @types/react 19, the version a new project installs, so a wrong setter call is refused as you type.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.225 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.225/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.225</id>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <summary>Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355.</summary>
   </entry>
 </feed>

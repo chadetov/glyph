@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-709 entries, 507 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+709 entries, 508 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22747,7 +22747,7 @@ and is the owner's to confirm.
   candidates G726's rule is unchanged. `p3(am, r, xs)` binds
   `Array<string>`, and so do `p3(am, xs, r)` and `p3(xs, r, am)`, each as
   `tsc` binds it.
-- **G848. The inference probe reads `tsc`'s type from declaration output,
+- **G848. [FIXED] The inference probe reads `tsc`'s type from declaration output,
   which widens a fresh literal in the binding.** `scripts/fuzz_inference.py`
   and the binding sweep take `tsc`'s binding for a call from the emitted
   declaration of a value holding it. Declaration emit widens a fresh literal
@@ -22764,6 +22764,39 @@ and is the owner's to confirm.
   *Reproduced against 0.1.254 (the release build): `tsc` 6.0.3 prints
   `string` for `K` in the declaration output and accepts `K satisfies Mode |
   "c"`; Glyph hovers `Mode | "c"` on the call.*
+
+  Fixed in 0.1.255 (record 326, section 2). The probe asks `tsc`'s checker
+  for the type of the call where the call stands in the projection, and
+  holds that type and the hover type to each other both ways. The old probe
+  copied the call into a declaration of its own and read `typeof` that
+  declaration, which can be wider than the binding twice over. A `let`
+  (the probe's form inside an `async fn`) widens a fresh literal in its
+  declared type. Away from its result context `tsc` widens a literal it
+  keeps in place: seed 236 program 4365, `g([jn(M, "c")], "a")` under
+  `const K: "a"`, binds `Mode | "c"` in place and `string` as a copy. The
+  hover type is written as a declaration's annotation rather than a type
+  alias, because `tsc` relates two instances of one alias by their type
+  arguments and compares a type under an alias of its own structurally.
+  `fuzz_inference.py --self-test` holds `p2(M, "c")` to `Mode | "c"` at a
+  module `const` and at a `let`, and the CI run of the main population runs
+  the same check. Reading the type off the `let`'s declaration instead
+  fails it.
+
+  The fuzzer's verdicts did not move. Seed 236 at 5,000 programs gives 1088
+  agree-accept, 2394 agree-refuse, 58 allowlisted, 58 known and 1402
+  miss-undecided before and after, with every program's outcome and detail
+  the same, and no binding relation moves. The `int` population (seed 254)
+  gives 4288, 328 and 384 before and after; four allowlisted programs there
+  (453, 794, 4544 and 4551) move from glyph-wider to equal, because under a
+  declared `Array<number>` `tsc` binds `number[]` in place where the copy
+  read `3[]`. The known table did not change.
+
+  The binding sweep over the 2,524 refused programs of seed 236, on the
+  0.1.254 build, counted 1474 equal, 1001 undecided, 29 tsc-wider, 14
+  glyph-wider and 6 different before the fix, and 1498, 1001, 5, 14 and 6
+  after. All 24 moves are from tsc-wider to equal. Programs 441 and 3819
+  are two of them: in their result contexts `tsc` binds `Other`, which is
+  Glyph's answer, and `satisfies` with the same contextual type agrees.
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

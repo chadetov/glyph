@@ -1,0 +1,71 @@
+---
+version: 0.1.253
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: Generic calls read type arguments out of record fields, the way TypeScript does
+title: Generic type inference through record fields like TypeScript
+description: Glyph 0.1.253 infers a generic call's type from values inside record fields, as TypeScript does, and leaves a type open when it depends on an opaque type.
+related: /releases/0.1.252/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. When a generic function takes a parameter like <code>Box&lt;T&gt;</code>, TypeScript reads <code>T</code> from the value inside the box. Glyph now does the same, so a field's value decides the type the way an argument does.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Mode = "a" | "b"
+
+type Box&lt;T&gt; = { v: T, }
+
+fn get&lt;T&gt;(p0: Box&lt;T&gt;) -&gt; T {
+  return p0.v
+}
+
+pub fn go() -&gt; Mode {
+  return get({ v: "z", })
+}
+// E0204: expected `Mode`, found `"z"`</code></pre>
+            <p>On 0.1.252 this passed <code>check --no-tsc</code>, because the call's type was never read from the field. Full <code>check</code> refused it through <code>tsc</code> (TS2322).</p>
+            <p>A field's value is treated exactly like the same value passed directly: a written literal widens, and it is weighed after the other candidates. That also removes a false error:</p>
+<pre><code>module main
+
+import std/io
+
+type Mode = "a" | "b"
+
+fn either&lt;T&gt;(a: T, b: T) -&gt; T {
+  return b
+}
+
+fn g&lt;T&gt;(p0: T) -&gt; T {
+  return p0
+}
+
+pub fn main() -&gt; void {
+  let m: Mode = "a"
+  let r = g({ v: either(m, "c"), })
+  mut r = { v: "z", }
+  io.println(r.v)
+}
+// prints: z</code></pre>
+            <p>On 0.1.252 the <code>mut</code> line was E0204: "expected <code>Mode | "c"</code>, found <code>"z"</code>". TypeScript gives <code>v</code> the type <code>string</code>, and so does 0.1.253.</p>
+
+<h2 id="why">Why</h2>
+            <p>An inferred type should be the one TypeScript infers for the same code. When Glyph ignored a field, it missed mistakes that <code>tsc</code> reported later, or refused code that compiles.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>A candidate taken from a field carries the same flags as one taken from an argument, so the widening from 0.1.250 and the ordering from 0.1.251 apply to it (G724). When a bound like <code>U: T</code> names a parameter whose own binding was refused, <code>U</code> is left undecided instead of being judged against a type that is already wrong.</p>
+            <p>When choosing a type depends on an opaque type, such as an <code>extern_ts</code> type, the type is left undecided (G839). Glyph does not read the text of an <code>extern_ts</code> type, so it cannot tell which side wins. Full <code>check</code> still gives <code>tsc</code>'s verdict on these programs.</p>
+            <p>This release fixes G724, G839 and G844. Two gaps are filed and planned for the next release: G845, where a lambda with no parameters keeps its returned literal, and G846, where string literals are joined beside a record candidate.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Generic helpers that take wrapper types, options objects or boxes now infer the same type TypeScript infers. Mistakes in those calls show up in the editor and under <code>check --no-tsc</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.252 and 0.1.253 on the same programs.</p>
+            <ul>
+              <li>Refusals removed: calls that compile in TypeScript, such as the second example.</li>
+              <li>Refusals removed under <code>check --no-tsc</code> only, where the answer depended on an opaque type or on a wrong binding. Full <code>check</code> still refuses these through <code>tsc</code>.</li>
+              <li>New refusals under <code>check --no-tsc</code> that full <code>check</code> already made through <code>tsc</code>, such as the first example.</li>
+              <li>A few <code>match</code> expressions now ask for an <code>else</code>. The match was accepted against a set the call never produced; it now sees <code>tsc</code>'s <code>string</code> and asks for the <code>else</code> that every match over a string needs (D9).</li>
+            </ul>
+            <p>No program in the repository corpus or the 32 example applications changes outcome.</p>

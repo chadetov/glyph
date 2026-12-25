@@ -87,7 +87,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0204",
-        message: "expected `User`, found `record`",
+        message: "expected `User`, found `{ name: string }`",
         tsc: "TS2741: Property 'age' is missing in type '{ name: string; }' but required in type 'User'.",
     },
     // A `return` against a declared return type, both against a primitive and
@@ -120,7 +120,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0204",
-        message: "expected `User`, found `record`",
+        message: "expected `User`, found `{ name: string }`",
         tsc: "TS2741: Property 'age' is missing in type '{ name: string; }' but required in type 'User'.",
     },
     Refused {
@@ -136,7 +136,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0211",
-        message: "expected `User`, found `record`",
+        message: "expected `User`, found `{ name: string }`",
         tsc: "TS2345: Argument of type '{ name: string; }' is not assignable to parameter of type 'User'.",
     },
     // A literal as another record's field value: the rule recursing one level
@@ -157,7 +157,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0204",
-        message: "expected `User`, found `record`",
+        message: "expected `User`, found `{ name: string }`",
         tsc: "TS2741: Property 'age' is missing in type '{ name: string; }' but required in type 'User'.",
     },
     // The shape the release plan named: the type survives the binding, so the
@@ -178,7 +178,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0211",
-        message: "expected `User`, found `record`",
+        message: "expected `User`, found `{ name: string }`",
         tsc: "TS2345: Argument of type '{ name: string; }' is not assignable to parameter of type 'User'.",
     },
     // And the binding widens a fresh literal field, exactly as TypeScript
@@ -238,7 +238,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0211",
-        message: "expected `Nullable<User>`, found `record`",
+        message: "expected `Nullable<User>`, found `{ name: string }`",
         tsc: "TS2345: Argument of type '{ name: string; }' is not assignable to parameter of type 'User'.",
     },
     // A record declared in another module, read through the same field set
@@ -264,7 +264,7 @@ const REFUSED: &[Refused] = &[
             ],
         },
         code: "E0204",
-        message: "expected `Sheet`, found `record`",
+        message: "expected `Sheet`, found `{ rows: int }`",
         tsc: "TS2741: Property 'name' is missing in type '{ rows: number; }' but required in type 'Sheet'.",
     },
 ];
@@ -567,7 +567,7 @@ fn the_refusal_names_the_declared_type_in_json() {
         .find(|d| d["code"] == "E0204")
         .unwrap_or_else(|| panic!("no E0204 in {text}"));
     assert_eq!(d["expected"], "User", "{d}");
-    assert_eq!(d["actual"], "record", "{d}");
+    assert_eq!(d["actual"], "{ name: string }", "{d}");
     let _ = std::fs::remove_dir_all(&root);
 }
 

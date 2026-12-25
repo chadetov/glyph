@@ -224,7 +224,10 @@ fn every_record_site_names_the_missing_fields_in_the_sentence_and_the_json() {
         assert_eq!(errs.len(), 1, "{}: one error expected: {v:#}", case.name);
         let d = &errs[0];
         assert_eq!(d["code"], case.code, "{}: {d:#}", case.name);
-        assert_eq!(d["actual"], "record", "{}: {d:#}", case.name);
+        // The value is written by its fields since 0.1.255 (G832, record
+        // 329), as every other refusal writes it.
+        let actual = d["actual"].as_str().unwrap_or_default();
+        assert!(actual.starts_with("{ ") && actual.ends_with(" }"), "{}: {d:#}", case.name);
         assert_eq!(
             d["missing_fields"],
             serde_json::json!(case.missing),

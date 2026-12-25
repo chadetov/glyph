@@ -13033,7 +13033,48 @@ impl Assigner<'_> {
         args: &[Expr],
     ) -> Vec<Ident> {
         let mut refused = Vec::new();
-        for key in keys {
+        // A bound that names another parameter of the call (`U: T`) is read
+        // against that parameter's final binding (G724, D72), so `T` is
+        // judged before `U`. Where `T`'s binding is refused by its own bound,
+        // `T` is undecided in the result (record 219), and `U`, whose bound
+        // then rests on it, is undecided too and not judged: `tsc` reads `U`
+        // against `T`'s bound, which Glyph does not bind. `g(s, { v: M, })`
+        // with `fn g<T: Rec, U: T>(p0: T, p1: Box<U>) -> Array<U>` is one
+        // E0211 at `s` and an undecided result, where `tsc` has `Rec[]`.
+        let named: Vec<HashSet<Ident>> = keys
+            .iter()
+            .map(|key| {
+                let mut names = HashSet::new();
+                if let Some((bound, _)) = self.instantiated_bound(key, &HashMap::new()) {
+                    param_names_into(&bound, &mut names);
+                }
+                names.remove(&key.1);
+                names.retain(|n| keys.iter().any(|k| k.0 == key.0 && &k.1 == n));
+                names
+            })
+            .collect();
+        let mut ordered: Vec<usize> = Vec::with_capacity(keys.len());
+        // Each pass takes the parameters whose bound names only parameters
+        // already taken; a cycle, refused elsewhere, is taken as it stands.
+        while ordered.len() < keys.len() {
+            let before = ordered.len();
+            for (i, key) in keys.iter().enumerate() {
+                let ready = named[i].iter().all(|n| ordered.iter().any(|&o| keys[o].0 == key.0 && &keys[o].1 == n));
+                if !ordered.contains(&i) && ready {
+                    ordered.push(i);
+                }
+            }
+            if ordered.len() == before {
+                let rest: Vec<usize> = (0..keys.len()).filter(|i| !ordered.contains(i)).collect();
+                ordered.extend(rest);
+            }
+        }
+        for i in ordered {
+            let key = &keys[i];
+            if named[i].iter().any(|n| refused.contains(n)) {
+                refused.push(key.1.clone());
+                continue;
+            }
             // A binding the checker could not type is not judged; the
             // relation decides everything else, an imported type and the
             // body's own parameter included.
@@ -36689,6 +36730,23 @@ pub fn f() -> number {
             "Array<?>"
         );
         assert_eq!(crate::display_ty(&object_ty(&src, "g({ v: r, }, xs)")), "Array<Rec>");
+    }
+
+    /// G724, D72. A bound that names another parameter is read against that
+    /// parameter's final binding. Where `T`'s own bound refuses its binding,
+    /// `T` is undecided (record 219), and so is `U: T`: `gu(s, { v: m, })`
+    /// is one E0211 at `s` and an undecided result, where `tsc` falls back to
+    /// `T`'s bound and has `Rec[]` (seed 236 program 3525). It bound
+    /// `Array<Mode>` and refused the `takes` argument for it.
+    #[test]
+    fn a_bound_naming_a_refused_parameter_leaves_the_parameter_undecided() {
+        let src = format!(
+            "{G724_DECLS}\
+             pub fn u1(s: string, m: Mode) -> void {{\n  takes(gu(s, {{ v: m, }}))\n}}\n"
+        );
+        assert_eq!(r251_codes(&src), vec![(line_of(&src, "takes(gu("), "E0211")], "{:?}", r251_diags(&src));
+        assert!(r251_diags(&src)[0].2.contains("expected `Rec`, found `string`"), "{:?}", r251_diags(&src));
+        assert_eq!(object_ty(&src, "gu(s, { v: m, })"), Ty::Unknown);
     }
 
     const G840_DECLS: &str = "module x\n\

@@ -78,12 +78,16 @@ nothing at the call is refused and Glyph's type for the call is `tsc`'s
 call where it stands in the projection and holds it to the hover type both
 ways (G848): a copy of the call in a declaration of its own can read wider
 than the binding, because a `let` and the declaration output widen a fresh
-literal the binding keeps. `--self-test` runs the probe on `p2(M, "c")`,
-whose binding is `Mode | "c"`. Record 251 adds two rows: E0235 through the
-`Nullable` a callee's `-> Nullable<T>` declares (D45), and E0218 over a call
-Glyph leaves undecided, counted only where `tsc`'s own type for the call,
-read from the projection by assigning the call to a `never` binding, is not a
-set of string literals the arms name in full (D9).
+literal the binding keeps. Before it reads, the probe checks that the
+emitted program gives the call the context the source gives it and no other,
+and refuses the read when it does not. Where `tsc`'s type is narrower only by
+boolean or number literals, which Glyph does not have, `tsc`'s relation folds
+the two (G849). `--self-test` runs the probe on `p2(M, "c")`, whose binding
+is `Mode | "c"`, and on the audit's refusals. Record 251 adds two rows: E0235
+through the `Nullable` a callee's `-> Nullable<T>` declares (D45), and E0218
+over a call Glyph leaves undecided, counted only where `tsc`'s own type for
+the call, read off the checker in place as the probe reads it, is not a set
+of string literals the arms name in full (D9).
 
 The `int` population
 --------------------
@@ -1650,9 +1654,9 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
         if bool(v.glyph) != bool(v.tsc):
             p = by_mod[m]
             req = binding_request(p, v.hover)
-            if req is None:
+            if isinstance(req, str):
                 v.binding_matches = False
-                v.binding_probe = f"hover {json.dumps(v.hover)} is not a type the probe can write"
+                v.binding_probe = req
             else:
                 probes[m] = req
     if probes:
@@ -1662,7 +1666,7 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
                 v.binding_matches = False
                 v.binding_probe = r["problem"]
                 continue
-            v.probe_relation, v.probe_tsc_type = binding_relation(v.hover, r)
+            v.probe_relation, v.probe_tsc_type = binding_relation(r)
             v.binding_matches = v.probe_relation == "equal"
             v.binding_probe = (
                 "same type" if v.binding_matches
@@ -1670,33 +1674,21 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
             )
 
     # 5b. For a refused `match` whose hover on the call is undecided, `tsc`'s
-    # own type for the call, read from the projection with no hover to
-    # write (record 251): the call assigned to a `never` binding, whose
-    # TS2322 names the type. It decides whether E0218 over an undecided
-    # scrutinee is D9's rule judging a value the arms do not cover.
+    # own type for the call (record 251), read off the checker where the
+    # call stands, as step 5 reads it (G848). It decides whether E0218 over
+    # an undecided scrutinee is D9's rule judging a value the arms do not
+    # cover. A read the audit refuses leaves the type unknown.
     never_probes = {}
     for m, v in verdicts.items():
         p = by_mod[m]
         if p.site == "match" and v.hover_asked and undecided(v.hover) and any(d.code == "E0218" for d in v.glyph):
-            never_probes[m] = never_probe_program(p)
+            req = binding_request(p, None, compare=False)
+            if not isinstance(req, str):
+                never_probes[m] = req
     if never_probes:
-        d = work / "never"
-        write_project(d, {m: t for m, (t, _) in never_probes.items()})
-        errs = errors_by_module(run_check(glyph, d, tsc=True))
-        if any(dg.stage != "tsc" for ds in errs.values() for dg in ds):
-            errs = {}
-            for m, (t, _) in never_probes.items():
-                dd = work / "never1" / m
-                write_project(dd, {m: t})
-                errs.update(errors_by_module(run_check(glyph, dd, tsc=True)))
-        for m, (_, line) in never_probes.items():
-            ds = errs.get(m, [])
-            if any(dg.stage != "tsc" for dg in ds):
-                continue
-            for dg in ds:
-                hit = re.match(r"Type '(.*)' is not assignable to type 'never'\.?$", dg.message)
-                if dg.line == line and hit:
-                    verdicts[m].call_tsc_type = hit.group(1)
+        for m, r in read_bindings(glyph, work / "never", never_probes).items():
+            if "problem" not in r:
+                verdicts[m].call_tsc_type = "any" if r["any"] else r["tsc"]
 
     # 6. Long runs: tsc on the plain-TypeScript rendering of each program
     # Glyph refuses, to hold the projection to it.
@@ -1728,27 +1720,46 @@ def display_to_ts(h: str) -> str | None:
     return t
 
 
-# `tsc`'s binding for a call, read off its own checker (G848). The call is
-# left where it stands in the projection, so `tsc` infers it under the same
-# contextual type it had there, and the checker answers the type of the call
-# expression itself. Copying the call into a declaration of its own and asking
-# for `typeof` that declaration gives a different answer twice over: away from
-# its context `tsc` may widen a fresh literal it keeps in place (seed 236
-# program 4365, under `const K: "a"`), and a `let` widens a fresh literal in its
-# declared type (`let k = p2(M, "c")` is `string` while the call is
-# `Mode | "c"`). Glyph's hover type is written as the annotation of a
-# declaration beside the program, and the checker holds the two to each other
-# both ways. It is not written as a type alias: `tsc` relates two instances of
-# one alias (`Record<number, number>` to `Record<3 | -1, number>`) by the
-# alias's type arguments, and the same type under an alias of its own is
-# compared structurally, which can answer differently.
+# `tsc`'s binding for a call, read off its own checker (G848). Both readers
+# use it: the binding probe (step 5), which holds `tsc`'s type to the hover
+# type, and the never-binding probe (step 5b), which reads `tsc`'s type for a
+# call whose hover is undecided. The call is left where it stands in the
+# projection, so `tsc` infers it under the same contextual type it had there,
+# and the checker answers the type of the call expression itself. Copying the
+# call into a declaration of its own and asking for `typeof` that declaration
+# gives a different answer twice over: away from its context `tsc` may widen a
+# fresh literal it keeps in place (seed 236 program 4365, under `const K:
+# "a"`), and a `let` widens a fresh literal in its declared type (`let k =
+# p2(M, "c")` is `string` while the call is `Mode | "c"`).
+#
+# Reading the emitted program is only sound when the emitter gives the call
+# the context the source gives it and no other, so each read first checks
+# that: the node the call stands under in the emitted program (a `let` or
+# `const`, a `return` under the function's declared type, an argument of a
+# named callee, a member read, a `match` scrutinee's temporary) must be the
+# kind the source line has, with an annotation exactly where the source
+# writes one, of the same type. A cast or an annotation the source does not
+# have refuses the read, with its reason.
+#
+# Glyph's hover type is written as the annotation of a declaration beside the
+# program, and the checker holds the two to each other both ways. It is not
+# written as a type alias: `tsc` relates two instances of one alias
+# (`Record<number, number>` to `Record<3 | -1, number>`) by the alias's type
+# arguments, and the same type under an alias of its own is compared
+# structurally, which can answer differently.
+#
+# Glyph has no `true`/`false` or number literal types (`int` is a `number`
+# to `tsc`, D31), so where `tsc`'s type is narrower only by such literals the
+# two are the same binding (G849). `tsc`'s type is written again with those
+# literals widened, and `tsc`'s relation holds that type to the hover type
+# both ways; the spellings are never compared (`1[]` and `Array<int>`).
 BINDING_DECL = "PROBE_H"
+CONTEXT_DECL = "PROBE_CTX"
 
 
-def hover_decl(h: str) -> str:
-    """The Glyph declaration that carries hover's type, `h` written as
-    TypeScript."""
-    return f'const {BINDING_DECL}: extern_ts("{esc(h)}") = extern_ts("(undefined as any)")\n'
+def typed_decl(name: str, h: str) -> str:
+    """A Glyph declaration whose annotation is `h`, written as TypeScript."""
+    return f'const {name}: extern_ts("{esc(h)}") = extern_ts("(undefined as any)")\n'
 
 
 BINDING_ORACLE = r"""
@@ -1759,9 +1770,11 @@ const req = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const cfgPath = path.join(req.out, "tsconfig.json");
 const cfg = ts.readConfigFile(cfgPath, ts.sys.readFile);
 const parsed = ts.parseJsonConfigFileContent(cfg.config, ts.sys, req.out);
-const program = ts.createProgram(parsed.fileNames, parsed.options);
+const host = ts.createCompilerHost(parsed.options);
+const program = ts.createProgram(parsed.fileNames, parsed.options, host);
 const checker = program.getTypeChecker();
 const flat = (s) => s.replace(/\s+/g, " ").trim();
+const same = (c, a, b) => c.isTypeAssignableTo(a, b) && c.isTypeAssignableTo(b, a);
 // The probed expression: the first call of the named callee in document
 // order (the outer call before the ones inside it), with the `await` over it
 // when the call is written awaited, or the first expression written as the
@@ -1794,57 +1807,200 @@ function locate(sf, probe) {
   visit(sf, false);
   return hit;
 }
+// The node the probed expression takes its context from, in the emitted
+// program. Parentheses and an `await` pass the context through; inside a
+// value written whole (an object or array literal, a conditional's arms) the
+// walk climbs to the declaration holding the value.
+function context(sf, node, value) {
+  let cur = node;
+  for (;;) {
+    const p = cur.parent;
+    if (!p) return { kind: "none" };
+    if (ts.isParenthesizedExpression(p) || ts.isAwaitExpression(p)) { cur = p; continue; }
+    if (ts.isAsExpression(p) || ts.isTypeAssertionExpression(p) || ts.isSatisfiesExpression(p) || ts.isNonNullExpression(p)) {
+      return { kind: "cast", text: flat(p.getText(sf)) };
+    }
+    if (value && ((ts.isPropertyAssignment(p) && p.initializer === cur) || ts.isObjectLiteralExpression(p)
+        || ts.isArrayLiteralExpression(p) || (ts.isConditionalExpression(p) && p.condition !== cur))) {
+      cur = p;
+      continue;
+    }
+    if (ts.isVariableDeclaration(p) && p.initializer === cur) {
+      return { kind: "decl", name: p.name.getText(sf), type: p.type || null };
+    }
+    if (ts.isReturnStatement(p)) {
+      let f = p.parent;
+      while (f && !ts.isFunctionLike(f)) f = f.parent;
+      return { kind: "return", type: (f && f.type) || null };
+    }
+    if (ts.isCallExpression(p) && p.arguments.indexOf(cur) >= 0) {
+      return { kind: "argument", callee: flat(p.expression.getText(sf)) };
+    }
+    if (ts.isPropertyAccessExpression(p) && p.expression === cur) return { kind: "member" };
+    return { kind: ts.SyntaxKind[p.kind] };
+  }
+}
+function describe(sf, c) {
+  if (c.kind === "decl") return (c.type ? `a declaration annotated \`${flat(c.type.getText(sf))}\`` : "an unannotated declaration") + ` (\`${c.name}\`)`;
+  if (c.kind === "return") return c.type ? `a return under \`${flat(c.type.getText(sf))}\`` : "a return with no declared type";
+  if (c.kind === "argument") return `an argument of \`${c.callee}\``;
+  if (c.kind === "cast") return `a cast \`${c.text}\``;
+  return c.kind === "member" ? "a member read" : `a \`${c.kind}\` node`;
+}
+function decl(sf, name) {
+  for (const s of sf.statements) {
+    if (!ts.isVariableStatement(s)) continue;
+    for (const d of s.declarationList.declarations) {
+      if (ts.isIdentifier(d.name) && d.name.text === name && d.type) return d.type;
+    }
+  }
+  return null;
+}
+// Whether the emitted context is the one the source gives the call; ->
+// null, or the reason it is not.
+function audit(sf, got, want) {
+  const ctxType = decl(sf, req.ctx);
+  const typed = (node) => {
+    if (!ctxType) return "the source's annotation was not emitted";
+    if (!node) return "the emitted program drops the source's annotation";
+    return same(checker, checker.getTypeFromTypeNode(node), checker.getTypeFromTypeNode(ctxType))
+      ? null : `the emitted annotation \`${flat(node.getText(sf))}\` is not the source's \`${flat(ctxType.getText(sf))}\``;
+  };
+  if (got.kind === "cast") return `the emitted program casts the call (${describe(sf, got)}), which the source does not`;
+  if (want.kind === "match") {
+    return got.kind === "decl" && /^__m\d+$/.test(got.name) && !got.type ? null
+      : `the emitted program gives the call ${describe(sf, got)} where the source has a \`match\` scrutinee`;
+  }
+  if (got.kind !== want.kind) return `the emitted program gives the call ${describe(sf, got)} where the source gives it ${want.kind === "decl" ? "a declaration" : want.kind === "argument" ? "an argument" : "a " + want.kind}`;
+  if (want.kind === "decl") {
+    if (!want.typed) return got.type ? `the emitted program annotates the declaration \`${flat(got.type.getText(sf))}\`, and the source does not` : null;
+    return typed(got.type);
+  }
+  if (want.kind === "return") return typed(got.type);
+  if (want.kind === "argument" && got.callee !== want.callee) return `the emitted call is an argument of \`${got.callee}\`, and the source's of \`${want.callee}\``;
+  return null;
+}
+const widen = (s) => s.replace(/\b(true|false)\b/g, "boolean").replace(/(?<![\w"'])-?\d+(\.\d+)?(?![\w"'])/g, "number");
 const out = { version: ts.version, results: {} };
+const refold = [];
 for (const probe of req.probes) {
-  const sf = program.getSourceFile(path.join(req.out, probe.module + ".ts"));
+  const file = path.join(req.out, probe.module + ".ts");
+  const sf = program.getSourceFile(file);
   if (!sf) { out.results[probe.module] = { problem: "the probe's module was not emitted" }; continue; }
   // Check the file first, so every expression's type is the one the full
   // check gave it in its context.
   const diags = program.getSyntacticDiagnostics(sf).concat(program.getSemanticDiagnostics(sf));
-  let held = null;
-  for (const s of sf.statements) {
-    if (!ts.isVariableStatement(s)) continue;
-    for (const d of s.declarationList.declarations) {
-      if (ts.isIdentifier(d.name) && d.name.text === req.decl && d.type) held = d.type;
-    }
-  }
   const node = locate(sf, probe);
-  if (!held || !node) {
-    out.results[probe.module] = { problem: !held ? "the hover type was not emitted" : "the probe did not find the call in the emitted TypeScript" };
-    continue;
-  }
+  if (!node) { out.results[probe.module] = { problem: "the probe did not find the call in the emitted TypeScript" }; continue; }
+  const got = context(sf, node, !!probe.expect.value);
+  const why = audit(sf, got, probe.expect);
+  if (why) { out.results[probe.module] = { problem: why, context: describe(sf, got) }; continue; }
+  const t = checker.getTypeAtLocation(node);
+  const r = { tsc: checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation), any: (t.flags & ts.TypeFlags.Any) !== 0, context: describe(sf, got) };
+  out.results[probe.module] = r;
+  if (!probe.compare) continue;
+  const held = decl(sf, req.decl);
+  if (!held) { out.results[probe.module] = { problem: "the hover type was not emitted" }; continue; }
   const bad = diags.filter((d) => d.start !== undefined && d.start >= held.pos && d.start < held.end);
   if (bad.length) {
     out.results[probe.module] = { problem: "tsc refused the hover type: " + ts.flattenDiagnosticMessageText(bad[0].messageText, " ") };
     continue;
   }
-  const t = checker.getTypeAtLocation(node);
   const h = checker.getTypeFromTypeNode(held);
-  out.results[probe.module] = {
-    tsc: checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation),
-    tsc_not_in_glyph: !checker.isTypeAssignableTo(t, h),
-    glyph_not_in_tsc: !checker.isTypeAssignableTo(h, t),
-    any: (t.flags & ts.TypeFlags.Any) !== 0,
+  r.tsc_not_in_glyph = !checker.isTypeAssignableTo(t, h);
+  r.glyph_not_in_tsc = !checker.isTypeAssignableTo(h, t);
+  r.folds = false;
+  if (!r.any && !r.tsc_not_in_glyph && r.glyph_not_in_tsc && widen(r.tsc) !== r.tsc) refold.push({ probe, file, r });
+}
+// G849: `tsc`'s type with its boolean and number literals widened, written
+// beside the hover type in a second program built on the first, and held to
+// it both ways by `tsc`'s relation.
+if (refold.length) {
+  const extra = new Map(refold.map((x) => [x.file, x]));
+  const read = host.getSourceFile.bind(host);
+  host.getSourceFile = (name, lang, onError, fresh) => {
+    const x = extra.get(path.resolve(name));
+    if (!x) return read(name, lang, onError, fresh);
+    const text = fs.readFileSync(name, "utf8") + `\nconst PROBE_W: ${widen(x.r.tsc)} = (undefined as any);\n`;
+    return ts.createSourceFile(name, text, lang);
   };
+  const p2 = ts.createProgram(parsed.fileNames, parsed.options, host, program);
+  const c2 = p2.getTypeChecker();
+  for (const x of refold) {
+    const sf = p2.getSourceFile(x.file);
+    const diags = p2.getSemanticDiagnostics(sf);
+    const w = decl(sf, "PROBE_W");
+    const held = decl(sf, req.decl);
+    if (!w || diags.some((d) => d.start !== undefined && d.start >= w.pos && d.start < w.end)) continue;
+    x.r.folds = same(c2, c2.getTypeFromTypeNode(w), c2.getTypeFromTypeNode(held));
+    x.r.widened = flat(w.getText(sf));
+  }
 }
 process.stdout.write(JSON.stringify(out));
 """
 
+VALUE_SITES = ("let-value", "const-value", "arith-let", "arith-const")
 
-def binding_request(p: Program, hover: object, callee: str = "g") -> tuple[str, dict] | None:
-    """The projection with Glyph's hover type written beside it, and where
-    the checker finds the call; -> (text, locator), or None
-    when hover is not a type the probe can write."""
-    if not isinstance(hover, str):
+
+def source_context(p: Program) -> tuple[dict, str | None] | None:
+    """The context the Glyph source gives the probed call, read off its
+    line: -> (the context, its declared type written as TypeScript or None),
+    or None when the line is not one the probe can read."""
+    line = p.glyph.split("\n")[p.call_line]
+    if p.site in VALUE_SITES:
+        return ({"kind": "decl", "typed": False, "value": True}, None) if re.match(r"\s*(let|const) \w+ = ", line) else None
+    at = line.find(p.call_text)
+    if at < 0:
         return None
-    h = display_to_ts(hover)
-    if h is None:
-        return None
-    text = p.projection.rstrip("\n") + "\n\n" + hover_decl(h)
+    before, after = line[:at], line[at + len(p.call_text):]
+    if re.fullmatch(r"\s*let \w+ = ", before) and after.startswith("."):
+        return {"kind": "member"}, None
+    if re.fullmatch(r"\s*let \w+ = match ", before):
+        return {"kind": "match"}, None
+    if re.fullmatch(r"\s*return ", before):
+        m = re.search(r"^pub (async )?fn site\(\) -> (.+) \{$", p.glyph, re.M)
+        ty = display_to_ts(m.group(2)) if m else None
+        if ty is None:
+            return None
+        return {"kind": "return", "typed": True}, (f"Promise<{ty}>" if m.group(1) else ty)
+    m = re.fullmatch(r"\s*(?:let|const) \w+(?:: (.+))? = ", before)
+    if m:
+        if m.group(1) is None:
+            return {"kind": "decl", "typed": False}, None
+        ty = display_to_ts(m.group(1))
+        return ({"kind": "decl", "typed": True}, ty) if ty is not None else None
+    m = re.fullmatch(r"\s*(\w+)\(", before)
+    if m and after.startswith(")"):
+        return {"kind": "argument", "callee": m.group(1)}, None
+    return None
+
+
+def binding_request(p: Program, hover: object, callee: str = "g", compare: bool = True) -> tuple[str, dict] | str:
+    """The projection with what the probe reads written beside it (the
+    hover type when `compare`, and the source's declared type for the call),
+    and where the checker finds the call and what context it must find
+    there; -> (text, request), or why the probe cannot ask."""
+    h = None
+    if compare:
+        h = display_to_ts(hover) if isinstance(hover, str) else None
+        if h is None:
+            return f"hover {json.dumps(hover)} is not a type the probe can write"
+    ctx = source_context(p)
+    if ctx is None:
+        return "the probe cannot read the context the source gives the call"
+    expect, ctx_ty = ctx
+    text = p.projection.rstrip("\n") + "\n\n"
+    if h is not None:
+        text += typed_decl(BINDING_DECL, h)
+    if ctx_ty is not None:
+        text += typed_decl(CONTEXT_DECL, ctx_ty)
+    req = {"expect": expect, "compare": compare}
     called = re.match(rf"(await )?{re.escape(callee)}[(<]", p.call_text)
     if called:
-        return text, {"callee": callee, "awaited": bool(called.group(1))}
-    return text, {"text": p.call_text}
+        req.update({"callee": callee, "awaited": bool(called.group(1))})
+    else:
+        req["text"] = p.call_text
+    return text, req
 
 
 _TS_MODULE: list[pathlib.Path] = []
@@ -1872,10 +2028,11 @@ def typescript_module() -> pathlib.Path:
 
 
 def read_bindings(glyph: pathlib.Path, d: pathlib.Path, probes: dict[str, tuple[str, dict]]) -> dict[str, dict]:
-    """`tsc`'s type for each probe's call and how it relates to Glyph's
-    hover type, read off the checker; -> per module, either `tsc` (the type
-    as `tsc` prints it), `tsc_not_in_glyph`, `glyph_not_in_tsc` and `any`, or
-    `problem`."""
+    """`tsc`'s type for each probe's call, read off the checker after the
+    emitted context is audited; with `compare`, how it relates to Glyph's
+    hover type. -> per module, either `tsc` (the type as `tsc` prints it),
+    `any` and `context`, plus `tsc_not_in_glyph`, `glyph_not_in_tsc` and
+    `folds` with `compare`; or `problem`."""
 
     def emit(where: pathlib.Path, mods: dict[str, tuple[str, dict]]) -> dict:
         write_project(where, {m: t for m, (t, _) in mods.items()})
@@ -1891,7 +2048,7 @@ def read_bindings(glyph: pathlib.Path, d: pathlib.Path, probes: dict[str, tuple[
     def oracle(where: pathlib.Path, mods: dict[str, tuple[str, dict]]) -> dict[str, dict]:
         req = where / "probes.json"
         req.write_text(json.dumps({
-            "out": str(where / "out"), "decl": BINDING_DECL,
+            "out": str((where / "out").resolve()), "decl": BINDING_DECL, "ctx": CONTEXT_DECL,
             "probes": [{"module": m, **loc} for m, (_, loc) in mods.items()],
         }))
         r = subprocess.run(["node", "-e", BINDING_ORACLE, str(typescript_module()), str(req)],
@@ -1919,7 +2076,7 @@ def read_bindings(glyph: pathlib.Path, d: pathlib.Path, probes: dict[str, tuple[
     return out
 
 
-def binding_relation(hover: object, r: dict) -> tuple[str, str]:
+def binding_relation(r: dict) -> tuple[str, str]:
     """How `tsc`'s type for the call relates to Glyph's hover type; ->
     (equal, tsc-wider, glyph-wider or different; `tsc`'s type)."""
     rel = {
@@ -1931,36 +2088,11 @@ def binding_relation(hover: object, r: dict) -> tuple[str, str]:
     if r["any"]:
         # `any` is assignable both ways, so it is asked about on its own.
         return "different", "any"
-    if rel == "glyph-wider" and isinstance(hover, str) and _bare(widened(r["tsc"])) == _bare(display_to_ts(hover)):
-        # Glyph has no `true`/`false` or number literal types, and `tsc`
-        # keeps them in a binding.
+    if rel == "glyph-wider" and r.get("folds"):
+        # Narrower only by boolean or number literals, which Glyph does
+        # not have (G849).
         rel = "equal"
     return rel, r["tsc"]
-
-
-def never_probe_program(p: Program) -> tuple[str, int]:
-    """The projection with the site replaced by the call assigned to a
-    `never` binding, so `tsc`'s TS2322 there names its type for the call
-    with nothing of Glyph's written in (record 251); -> (text, that line,
-    1-based). `any` is not assignable to `never`, so it is named too."""
-    lines = p.projection.rstrip("\n").split("\n")
-    start = next(i for i, l in enumerate(lines) if re.match(r"pub (async )?fn site\(", l))
-    head = lines[:start]
-    if not p.needs_async:
-        body = [
-            f"const PROBE_P = {p.call_text}",
-            'const PROBE_N: extern_ts("never") = extern_ts("(undefined as any as typeof PROBE_P)")',
-        ]
-        line = len(head) + 2
-    else:
-        body = [
-            "pub async fn probe_site() -> void {",
-            f"  let probe_p = {p.call_text}",
-            '  let _n: extern_ts("never") = extern_ts("(undefined as any as typeof probe_p)")',
-            "}",
-        ]
-        line = len(head) + 3
-    return "\n".join(head + body) + "\n", line
 
 
 def string_literal_arms(t: str) -> set[str] | None:
@@ -2763,38 +2895,70 @@ fn mode_a() -> Mode {
 fn p2<T>(a: T, b: T) -> T {
   return a
 }
+
+fn p3<T: number>(a: T) -> Array<T> {
+  return [a]
+}
 """
 
 
 def binding_probe_self_test(glyph: pathlib.Path) -> list[str]:
     """G848: `tsc` binds `p2(M, "c")` to `Mode | "c"`, and the probe reads
-    that, at a module `const` and at a `let` alike. The declaration output
-    prints `string` for such a `const`, and a `let` holding the call is
-    `string`, so a probe that read either would call the binding wider than
-    it is."""
-    sites = {
-        "a module `const`": 'const K = p2(M, "c")\n\npub fn site() -> void {\n  let _k = K\n}\n',
-        "a `let`": 'pub fn site() -> void {\n  let k = p2(M, "c")\n  let _k = k\n}\n',
-    }
-    cases = {}
-    for where, body in sites.items():
-        for hover, want in (('Mode | "c"', "equal"), ("string", "glyph-wider")):
-            m = f"pselftest{len(cases)}"
-            text = f"module {m}\n\n{SELF_TEST_HEAD}\n{body}\n" + hover_decl(hover)
-            cases[m] = (where, hover, want, text)
-    probes = {m: (text, {"callee": "p2", "awaited": False}) for m, (_, _, _, text) in cases.items()}
+    that at a module `const`, at a `let` the program widens with a later
+    write, and at an annotated `let`. The declaration output prints `string`
+    for such a `const`, and a `let` holding the call is `string`, so a probe
+    that read either would call the binding wider than it is. The emitted
+    context is audited: an emitted cast, or an emitted annotation the source
+    does not write (here put in by hand where the emitter would put it), is
+    refused. G849: under `T: number`, `p3(1)` is `1[]` to `tsc`, and the
+    probe folds it to Glyph's `Array<int>` through `tsc`'s relation."""
+    untyped = {"kind": "decl", "typed": False}
+    typed = {"kind": "decl", "typed": True}
+    # (where, body, the context the source gives the call, its declared
+    # type, hover, the relation wanted or the refusal's start, tsc's type)
+    cases = [
+        ("a module `const`", 'const K = p2(M, "c")\n\npub fn site() -> void {\n  let _k = K\n}\n',
+         untyped, None, 'Mode | "c"', "equal", 'Mode | "c"'),
+        ("a module `const`", 'const K = p2(M, "c")\n\npub fn site() -> void {\n  let _k = K\n}\n',
+         untyped, None, "string", "glyph-wider", 'Mode | "c"'),
+        ("a widened `let`", 'pub fn site() -> void {\n  let k = p2(M, "c")\n  mut k = "c"\n}\n',
+         untyped, None, 'Mode | "c"', "equal", 'Mode | "c"'),
+        ("an annotated `let`", 'type Mc = "a" | "b" | "c"\n\npub fn site() -> void {\n  let k: Mc = p2(M, "c")\n  let _k = k\n}\n',
+         typed, 'Mode | "c"', 'Mode | "c"', "equal", 'Mode | "c"'),
+        ("an emitted annotation the source does not write",
+         'pub fn site() -> void {\n  let k: string = p2(M, "c")\n  let _k = k\n}\n',
+         untyped, None, 'Mode | "c"', "refused: the emitted program annotates", None),
+        ("an emitted cast", 'pub fn site() -> void {\n  let k = extern_ts("p2(M, \\"c\\") as string")\n  let _k = k\n}\n',
+         untyped, None, 'Mode | "c"', "refused: the emitted program casts", None),
+        ("a number literal kept in a binding", 'pub fn site() -> void {\n  let k = p3(1)\n  let _k = k\n}\n',
+         untyped, None, "Array<int>", "equal", "1[]"),
+    ]
+    probes, plan = {}, {}
+    for n, (where, body, expect, ctx_ty, hover, want, tsc_want) in enumerate(cases):
+        m = f"pselftest{n}"
+        text = f"module {m}\n\n{SELF_TEST_HEAD}\n{body}\n" + typed_decl(BINDING_DECL, display_to_ts(hover))
+        if ctx_ty is not None:
+            text += typed_decl(CONTEXT_DECL, ctx_ty)
+        callee = re.search(r"\b(p[23])\(", body).group(1)
+        probes[m] = (text, {"callee": callee, "awaited": False, "expect": expect, "compare": True})
+        plan[m] = (where, hover, want, tsc_want)
     with tempfile.TemporaryDirectory(prefix="glyph-binding-") as tmp:
         got = read_bindings(glyph, pathlib.Path(tmp) / "probe", probes)
     problems = []
-    for m, (where, hover, want, _) in cases.items():
+    for m, (where, hover, want, tsc_want) in plan.items():
         r = got.get(m, {"problem": "no answer"})
-        if "problem" in r:
-            problems.append(f"binding probe self-test: `p2(M, \"c\")` at {where}: {r['problem']}")
+        if want.startswith("refused: "):
+            if not r.get("problem", "").startswith(want[len("refused: "):]):
+                problems.append(f"binding probe self-test: at {where} the probe should refuse "
+                                f"({want[len('refused: '):]}...), and it answered {json.dumps(r)}")
             continue
-        rel, tsc_type = binding_relation(hover, r)
-        if rel != want or _bare(tsc_type) != _bare('Mode | "c"'):
-            problems.append(f"binding probe self-test: `p2(M, \"c\")` at {where} against `{hover}`: the probe says "
-                            f"{rel} with tsc `{tsc_type}`, and the answer is {want} with tsc `Mode | \"c\"`")
+        if "problem" in r:
+            problems.append(f"binding probe self-test: at {where}: {r['problem']}")
+            continue
+        rel, tsc_type = binding_relation(r)
+        if rel != want or _bare(tsc_type) != _bare(tsc_want):
+            problems.append(f"binding probe self-test: at {where} against `{hover}`: the probe says "
+                            f"{rel} with tsc `{tsc_type}`, and the answer is {want} with tsc `{tsc_want}`")
     return problems
 
 

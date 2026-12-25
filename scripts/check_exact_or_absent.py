@@ -3581,6 +3581,119 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
                   f"{len(EQ_SAME_SHAPE)} worded as two declarations of one shape")
 
 
+CONSTRUCTOR_TYPES = pathlib.Path("constructor-types")
+
+#: Every constructor value in the constructor-types corpus, by the `let`
+#: that holds it, with the type `tsc` gives the emitted value (G344, records
+#: 313 and 329): the runtime's `Ok`, `Err` and `None` and the emitter's
+#: nullary constants carry `never` where they bind nothing.
+CONSTRUCTOR_VALUES = [
+    ("c1", "Text(\"a\")"), ("c2", "Blank"), ("c3", "Some(1)"), ("c4", "Some(\"a\")"),
+    ("c5", "Ok(2)"), ("c6", "Err(\"x\")"), ("c7", "None"), ("c8", "Full(1)"), ("c9", "Empty"),
+    ("c10", "L(1)"), ("c11", "Some(Text(s))"),
+]
+
+#: Reads `tsc`'s type for each value in place, off the checker, in the
+#: emitted program (as the inference probe does, G848), and holds it to the
+#: type Glyph's hover gives, written beside the program as the annotation of
+#: a declaration, with `tsc`'s relation both ways.
+CONSTRUCTOR_ORACLE = r"""
+const ts = require(process.argv[1]);
+const fs = require("fs");
+const path = require("path");
+const req = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const cfg = ts.readConfigFile(path.join(req.out, "tsconfig.json"), ts.sys.readFile);
+const parsed = ts.parseJsonConfigFileContent(cfg.config, ts.sys, req.out);
+const program = ts.createProgram(parsed.fileNames, parsed.options, ts.createCompilerHost(parsed.options));
+const checker = program.getTypeChecker();
+const sf = program.getSourceFiles().find((f) => f.fileName.endsWith("/main.ts"));
+const decls = {};
+const visit = (n) => {
+  if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) decls[n.name.text] = n;
+  ts.forEachChild(n, visit);
+};
+visit(sf);
+const out = {};
+for (const name of req.names) {
+  const d = decls[name];
+  const h = decls["H" + name];
+  if (!d) { out[name] = { problem: "the emitted program has no `" + name + "`" }; continue; }
+  if (d.type) { out[name] = { problem: "the emitter annotates `" + name + "`, which the source does not" }; continue; }
+  const t = checker.getTypeAtLocation(d.name);
+  const r = { tsc: checker.typeToString(t), any: (t.flags & ts.TypeFlags.Any) !== 0 };
+  if (h && h.type) {
+    const g = checker.getTypeFromTypeNode(h.type);
+    r.equal = checker.isTypeAssignableTo(t, g) && checker.isTypeAssignableTo(g, t);
+  }
+  out[name] = r;
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def case_constructor_types() -> tuple[bool, str]:
+    """Hover on every constructor value equals `tsc`'s type for it, read in
+    place off the checker in the emitted program, or is null with the reason
+    "undecided type parameter" (G344, records 313 and 329).
+
+    The values are bound by unannotated `let`s, so the emitted program gives
+    each the context the source does and no other; an emitted annotation is
+    a refusal. Glyph's hover is written as TypeScript (`int` as `number`) as
+    the annotation of a declaration beside the program, and the two types
+    are held to each other with `tsc`'s relation in both directions. None
+    of these values leaves a type parameter undecided, so a null hover here
+    is a failure.
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fuzz_inference as F
+
+    src = CORPUS / CONSTRUCTOR_TYPES / "src" / "main.glyph"
+    lines = src.read_text().split("\n")
+    hovers = {}
+    for name, text in CONSTRUCTOR_VALUES:
+        line = next((i for i, l in enumerate(lines) if l.strip() == f"let {name} = {text}"), None)
+        if line is None:
+            return False, f"the corpus no longer holds `let {name} = {text}`"
+        h = call(CORPUS / CONSTRUCTOR_TYPES, "glyph_hover",
+                 {"path": "src/main.glyph", "line": line, "character": lines[line].index(name) + 1})
+        if not isinstance(h, str):
+            return False, f"`{text}` hovers {h!r}; no type parameter is undecided there"
+        hovers[name] = h
+    work = pathlib.Path(tempfile.mkdtemp(prefix="exact-ctor-"))
+    try:
+        extra = ""
+        for name, _ in CONSTRUCTOR_VALUES:
+            ts_ty = F.display_to_ts(hovers[name])
+            if ts_ty is None:
+                return False, f"hover `{hovers[name]}` on `{name}` is not a type the probe can write"
+            extra += F.typed_decl(f"H{name}", ts_ty)
+        shutil.copytree(CORPUS / CONSTRUCTOR_TYPES, work / "p")
+        (work / "p" / "src" / "main.glyph").write_text(src.read_text().rstrip("\n") + "\n\n" + extra)
+        r = subprocess.run([str(BIN), "build", "--no-tsc", "--no-test", "--out", str(work / "out"), "src"],
+                           capture_output=True, text=True, cwd=work / "p", timeout=300)
+        if r.returncode != 0:
+            return False, f"the corpus with the hover declarations does not build: {(r.stdout + r.stderr)[-300:]}"
+        req = work / "req.json"
+        req.write_text(json.dumps({"out": str(work / "out"), "names": [n for n, _ in CONSTRUCTOR_VALUES]}))
+        r = subprocess.run(["node", "-e", CONSTRUCTOR_ORACLE, str(F.typescript_module()), str(req)],
+                           capture_output=True, text=True, timeout=300)
+        if r.returncode != 0:
+            return False, f"the checker read failed: {r.stderr[-300:]}"
+        got = json.loads(r.stdout)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    for name, text in CONSTRUCTOR_VALUES:
+        g = got.get(name, {})
+        if "problem" in g:
+            return False, f"`{text}`: {g['problem']}"
+        if g.get("any"):
+            return False, f"`{text}`: `tsc` reads `any`, which no hover can equal"
+        if not g.get("equal"):
+            return False, f"`{text}` hovers `{hovers[name]}`, and `tsc` gives `{g.get('tsc')}`"
+    shown = ", ".join(f"{t} `{hovers[n]}`" for n, t in CONSTRUCTOR_VALUES[4:7] + CONSTRUCTOR_VALUES[8:9])
+    return True, f"{len(CONSTRUCTOR_VALUES)} constructor values hover `tsc`'s type, {shown}"
+
+
 ORDER_OPERANDS = pathlib.Path("order-operands")
 
 #: Every `<`, `<=`, `>` and `>=` in the order-operands corpus whose operand
@@ -3989,6 +4102,7 @@ HARD = [
     ("E0268's alternative is the removal fix writes", case_e0268_alternatives_are_the_removal_fix_writes),
     ("an example diagnostic sits in its annotation", case_example_diagnostics_sit_in_the_annotation),
     ("E0270 exactly where assignable fails both ways", case_eq_overlap_is_assignable_both_ways),
+    ("a constructor value hovers tsc's type", case_constructor_types),
     ("an alias and its written type, one answer", case_alias_spelling_is_one_answer),
     ("E0272 exactly where operands differ in kind", case_order_operands_are_one_kind),
     ("a second name's variants are the union's", case_variants_through_alias),

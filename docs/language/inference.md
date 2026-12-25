@@ -94,7 +94,11 @@ The choice goes in this order:
 
 1. An undecided covariant candidate leaves the parameter undecided (rule 3).
 2. The string-literal candidates and any `string` join into one (rule 2),
-   standing where the first of them was written.
+   standing where the first of them was written. They join only when every
+   candidate is one of them (G846): beside a record, a tagged union or any
+   other kind they stay apart, as `tsc` unions literals only when they share
+   one base type, so `g3([o], m, r)` with `o: Other`, `m: Mode` and `r: Rec`
+   binds `Other`.
 3. The candidates written as object or array literals move after the rest,
    as `tsc` orders them (G840). Where they have one shape it stands once,
    last. Where they have several, `tsc` binds a union of them Glyph cannot

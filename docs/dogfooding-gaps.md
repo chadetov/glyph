@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-708 entries, 506 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+708 entries, 507 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22452,7 +22452,7 @@ and is the owner's to confirm.
   program 1520 binds `string`. Under `T: string` the literal stays, and
   `let t: Mode = h(fn() { "a" }, m)` keeps `"a"`.
 
-- **G846. The string-literal candidates join even when a candidate of
+- **G846. [FIXED] The string-literal candidates join even when a candidate of
   another kind stands beside them.** D92 joins the string-literal
   candidates and any `string` into one before the common-supertype choice.
   `tsc` joins them (`getSupertypeOrUnion`) only when every candidate is a
@@ -22477,6 +22477,16 @@ and is the owner's to confirm.
   "expected `Other`, found `Other | Mode`" under `check --no-tsc`; `tsc
   --strict` refuses it with TS2345 "Argument of type 'Mode' is not
   assignable to parameter of type 'Other'".*
+
+  Fixed in 0.1.254. The string-literal candidates and any `string` join
+  only when every candidate is one of them, as `tsc` unions literals only
+  when they share one base type. Beside a record, a tagged union or any
+  other kind they stay apart, and the choice is the common supertype
+  (G725) or, with none, the left fold (G847), read after G840's ordering.
+  `return g3([o], m, r)` binds `Other` and refuses `m`, as `tsc` does.
+  2977 binds `Array<Other>`, 3096 binds `"c"` and 4892 binds `Other`, each
+  `tsc`'s type. Without the fold this rule would have kept the first
+  candidate where `tsc` folds, which is why G847 ships first.
 - **G847. [FIXED] With no common supertype among the covariant candidates,
   the binder keeps the first candidate where `tsc` folds left to right.**
   `tsc`'s `getCommonSupertype` starts at the first candidate and moves to

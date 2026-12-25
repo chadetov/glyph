@@ -19500,7 +19500,8 @@ impl Candidates {
     ///   back on C (G847), as `tsc` strips `null` before it compares them.
     /// - The string-literal candidates and any `string` join first
     ///   ([`join_literal_candidates`]), standing where the first of them was
-    ///   written; a `string` among them makes the join `string`.
+    ///   written; a `string` among them makes the join `string`. They join
+    ///   only when every candidate is one of them (G846).
     /// - The candidates written as object or array literals move after the
     ///   rest, joined into one where they have one shape
     ///   ([`literals_last`], G840). Where they have several, `tsc` joins
@@ -19755,9 +19756,19 @@ fn literals_last(cands: Vec<(Ty, bool)>) -> (Vec<(Ty, bool)>, usize) {
 /// joined into one, standing where the first of them was written (D92). A
 /// `string` makes the join `string`, whatever its position, as `tsc` unions
 /// literals with their base type and `string` takes them in.
+///
+/// They join only when every candidate is one of them (G846), as `tsc`'s
+/// `getSupertypeOrUnion` unions only literals of one base type. With a
+/// record, a tagged union or any other kind beside them the candidates are
+/// left as they are, for the common supertype or the left fold (G725,
+/// G847) to read in order, so `g3([o], m, r)` with `o: Other`, `m: Mode`
+/// and `r: Rec` binds `Other`, not `Other | Mode`.
 fn reduce_literal_candidates(co: &[(Ty, bool)], reads: &BinderReads<'_>) -> Vec<(Ty, bool)> {
     let lits = &*reads.lits;
     let is_string = |t: &Ty| matches!(t, Ty::Prim(Primitive::String));
+    if co.iter().any(|(t, _)| !is_string(t) && lits(t).is_none()) {
+        return co.to_vec();
+    }
     let mut out: Vec<(Ty, bool)> = Vec::new();
     let mut joined_at: Option<usize> = None;
     for (t, lit) in co {
@@ -37061,6 +37072,43 @@ pub fn f() -> number {
             r251_diags(&src)
         );
         assert!(!codes.iter().any(|(l, _)| *l == line_of(&src, "p2(xs, am)")), "{:?}", r251_diags(&src));
+    }
+
+    const G846_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Other = \"x\" | \"y\"\n\
+         type Rec = { name: string, n: number }\n\
+         type Shape = Circle(number) | Empty\n\
+         fn p2<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn p3<T>(a: T, b: T, c: T) -> T {\n  return a\n}\n\
+         fn g3<T>(a: Array<T>, b: T, c: T) -> T {\n  return b\n}\n";
+
+    /// G846 (records 324 and 325). The string-literal candidates join only
+    /// when every candidate is one of them, as `tsc` unions literals of one
+    /// base type only. `g3([o], m, r)` binds `Other` and refuses `m`, where
+    /// it bound `Other | Mode` and refused `r`, as `tsc` refuses `m`
+    /// (TS2345); a tagged union beside them leaves `p3(m, sh, o)` a `Mode`.
+    /// With the left fold (G847) a later `string` still takes the literals
+    /// before it, so `p3("c", r, s)` binds `string`, and `p2(o, m)` with no
+    /// other kind still joins.
+    #[test]
+    fn literal_candidates_join_only_among_themselves() {
+        let src = format!(
+            "{G846_DECLS}\
+             pub fn a1(o: Other, m: Mode, r: Rec) -> Other {{\n  return g3([o], m, r)\n}}\n\
+             pub fn a2(o: Other, m: Mode, sh: Shape) -> void {{\n  let k = p3(m, sh, o)\n}}\n\
+             pub fn a3(r: Rec, s: string) -> void {{\n  let k = p3(\"c\", r, s)\n}}\n\
+             pub fn a4(o: Other, m: Mode) -> void {{\n  let k = p2(o, m)\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("g3([o], m, r)"), "Other");
+        assert_eq!(shown("p3(m, sh, o)"), "Mode");
+        assert_eq!(shown("p3(\"c\", r, s)"), "string");
+        assert_eq!(shown("p2(o, m)"), "Other | Mode");
+        let line = line_of(&src, "g3([o], m, r)");
+        let at_g3: Vec<String> = r251_diags(&src).into_iter().filter(|d| d.0 == line).map(|d| d.2).collect();
+        assert!(at_g3.iter().any(|m| m.contains("expected `Other`, found `Mode`")), "{at_g3:?}");
+        assert!(!r251_codes(&src).iter().any(|(l, c)| *l == line && *c == "E0204"), "{:?}", r251_diags(&src));
     }
 
     const G840_DECLS: &str = "module x\n\

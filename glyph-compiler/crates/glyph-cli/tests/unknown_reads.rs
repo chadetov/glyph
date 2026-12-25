@@ -320,3 +320,47 @@ fn an_unknown_operand_is_d99s_and_a_read_off_one_is_e0265s() {
     assert_eq!(codes.iter().filter(|c| **c == "E0265").count(), 1, "{found:?}");
     assert_eq!(found.len(), 2, "{found:?}");
 }
+
+/// G839's side effects (record 319, section 2). G675's `ap(u, fn(x: Loose)
+/// { .. })`, G676's `apa(u, fn(xs: Loose) { .. })` and G745's C9c, `g(fn(x:
+/// Loose) { }, m, m)` under `T: Mode`, were refused under `--no-tsc` only
+/// because the binder read `Loose` as `tsc`'s `any`. Since G839 a choice that
+/// rests on a body the checker does not read is undecided, so `--no-tsc`
+/// accepts each, and full `check` still refuses each through `tsc`.
+#[test]
+fn an_opaque_callback_candidate_is_undecided_and_tsc_still_refuses() {
+    let cases = [
+        (
+            "ap",
+            "fn ap<T>(a: T, f: fn(T) -> void) -> T {\n  return a\n}\n\n\
+             pub fn go(u: unknown) -> string {\n  let s: string = ap(u, fn(x: Loose) {\n    return void\n  })\n  return s\n}\n",
+        ),
+        (
+            "apa",
+            "fn apa<T>(a: T, f: fn(Array<T>) -> void) -> T {\n  return a\n}\n\n\
+             pub fn go(u: unknown) -> string {\n  let s: string = apa(u, fn(xs: Loose) {\n    return void\n  })\n  return s\n}\n",
+        ),
+        (
+            "c9c",
+            "type Mode = \"a\" | \"b\"\n\n\
+             fn g<T: Mode>(p0: fn(T) -> void, p1: T, p2: T) -> T {\n  return p1\n}\n\n\
+             pub fn go(m: Mode) -> number {\n  let k: number = g(fn(x: Loose) { }, m, m)\n  return k\n}\n",
+        ),
+    ];
+    for (label, body) in cases {
+        let src = module(body);
+        assert_accepted(label, &src, true);
+        let full = check(&project(label, &src), false);
+        let codes: Vec<&str> = full["diagnostics"]
+            .as_array()
+            .expect("diagnostics")
+            .iter()
+            .filter(|d| d["severity"] == "error")
+            .filter_map(|d| d["code"].as_str())
+            .collect();
+        assert!(
+            !codes.is_empty() && codes.iter().all(|c| c.starts_with("TS")),
+            "{label}: expected only tsc's refusal under the full check:\n{src}\n{full:#}"
+        );
+    }
+}

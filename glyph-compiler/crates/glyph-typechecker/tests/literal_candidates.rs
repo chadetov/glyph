@@ -115,3 +115,87 @@ pub fn k() -> Array<Mode> {\n  let xs = g([\"x\"])\n  return xs\n}\n",
     );
     assert_eq!(codes(&src), vec![("E0204", 16), ("E0204", 21)]);
 }
+
+// G852: a call inside an array, a record or an `Option` the outer call takes
+// reads the slot as the arguments before it have bound it, `tsc`'s outer
+// return mapper. A fresh literal before it widens there only when every slot
+// before it that names the parameter names it at the top (`topLevel`), and
+// the call's own position comes first where it binds anything.
+
+const HEAD852: &str = "module main\n\n\
+pub type Mode = \"a\" | \"b\"\n\
+pub type Other = \"x\" | \"y\"\n\
+pub type All = \"a\" | \"b\" | \"c\" | \"d\" | \"x\" | \"y\"\n\n\
+fn mode_a() -> Mode {\n  return \"a\"\n}\n\n\
+fn other_x() -> Other {\n  return \"x\"\n}\n\n\
+const M: Mode = mode_a()\n\
+const O: Other = other_x()\n\n\
+fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\n\
+fn id<T>(a: T) -> T {\n  return a\n}\n\n\
+fn some2<T>(a: T) -> Option<T> {\n  return Some(a)\n}\n\n\
+fn g<T>(p0: T, p1: Array<T>) -> Array<T> {\n  return p1\n}\n\n\
+fn g4<T>(p0: T, p1: T) -> Array<T> {\n  return [p0]\n}\n\n\
+fn g9<T>(p0: Array<T>, p1: T, p2: Option<T>) -> Array<T> {\n  return p0\n}\n\n\
+fn g5<T>(p0: Array<T>, p1: T, p2: Array<T>) -> Array<T> {\n  return p0\n}\n\n\
+fn bx<T>(p0: T, p1: { v: T, }) -> Array<T> {\n  return [p0]\n}\n\n\
+fn th<T>(p0: T, p1: fn() -> T, p2: Option<T>) -> T {\n  return p0\n}\n\n";
+
+fn program852(body: &str) -> String {
+    format!("{HEAD852}{body}")
+}
+
+#[test]
+fn the_hand_program_of_g852_keeps_the_literal_read_inside_an_array() {
+    // `tsc` binds `("c" | Mode | Other)[]` and accepts the declaration; 0.1.256
+    // widened `jn`'s `"c"` and refused it with E0204.
+    let src = program852("pub fn f() -> Array<All> {\n  let j = g(O, [jn(M, \"c\")])\n  let _k: Array<All> = j\n  return j\n}\n");
+    assert_eq!(ty_at(&src, "g(O, [jn(M, \"c\")])"), "Array<Other | Mode | \"c\">");
+    assert_eq!(codes(&src), vec![]);
+}
+
+#[test]
+fn a_record_field_and_a_plain_generic_inside_an_array_read_the_slot_too() {
+    let src = program852(
+        "pub fn f() -> void {\n  let _a = g(O, [id(\"c\")])\n  let _b = bx(O, { v: jn(M, \"c\"), })\n}\n",
+    );
+    assert_eq!(ty_at(&src, "g(O, [id(\"c\")])"), "Array<Other | \"c\">");
+    assert_eq!(ty_at(&src, "bx(O, { v: jn(M, \"c\"), })"), "Array<Other | Mode | \"c\">");
+}
+
+#[test]
+fn a_fresh_literal_before_widens_only_when_every_slot_before_is_top_level() {
+    // `"c"` alone at the top widens, so `jn`'s `"d"` is fresh and the element
+    // widens. Beside `[M]` it stays fresh, `some2`'s parameter keeps it, and
+    // the `"d"` is kept: `tsc` binds `("d" | Mode | "c")[]`.
+    let src = program852(
+        "pub fn f() -> void {\n  let _a = g(\"c\", [jn(M, \"d\")])\n  let _b = g9([M], \"c\", some2(jn(M, \"d\")))\n}\n",
+    );
+    assert_eq!(ty_at(&src, "g(\"c\", [jn(M, \"d\")])"), "Array<string>");
+    assert_eq!(ty_at(&src, "g9([M], \"c\", some2(jn(M, \"d\")))"), "Array<Mode | \"c\" | \"d\">");
+}
+
+#[test]
+fn every_candidate_at_the_top_is_unchanged() {
+    let src = program852("pub fn f() -> void {\n  let _a = g4(O, jn(M, \"c\"))\n  let _b = g4(O, \"c\")\n}\n");
+    assert_eq!(ty_at(&src, "g4(O, jn(M, \"c\"))"), "Array<Other | Mode | \"c\">");
+    assert_eq!(ty_at(&src, "g4(O, \"c\")"), "Array<string>");
+}
+
+#[test]
+fn the_position_binds_the_slot_ahead_of_the_arguments_before_it() {
+    // Under `-> unknown` the `Option` slot reads `unknown`, so `Some("c")`
+    // widens and only the lambda is refused, at the site `tsc` gives TS2345.
+    let src = program852("pub fn f() -> unknown {\n  return th(\"a\", fn() { true }, Some(\"c\"))\n}\n");
+    let line = HEAD852.matches('\n').count() + 2;
+    assert_eq!(codes(&src), vec![("E0211", line)]);
+}
+
+#[test]
+fn a_call_at_the_top_of_its_return_widens_a_fresh_literal_it_is_given() {
+    // `[M]` stops `"c"` widening in `g5`, so `jn` is given `Mode | "c"` with
+    // `"c"` still fresh. `jn`'s `T` stands at the top of its return, and
+    // `tsc`'s fixed return inference widens it there, so `"d"` stays fresh
+    // and the element widens: `string[]`.
+    let src = program852("pub fn f() -> void {\n  let _a = g5([M], \"c\", [jn(M, \"d\")])\n}\n");
+    assert_eq!(ty_at(&src, "g5([M], \"c\", [jn(M, \"d\")])"), "Array<string>");
+}

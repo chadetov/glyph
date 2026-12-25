@@ -1769,6 +1769,12 @@ struct Assigner<'a> {
     /// `tsc`'s return-type inference does, to decide whether a lambda keeps
     /// the literal it returns.
     call_result_contexts: HashMap<u32, Ty>,
+    /// The calls in `call_result_contexts` whose type holds a literal that is
+    /// still fresh, by span start (G852): an enclosing generic call read it
+    /// from an argument it has not widened, as `tsc`'s outer return mapper
+    /// passes a candidate on as it stands. Such a call widens the literal
+    /// where its own parameter stands at the top of its return.
+    fresh_result_contexts: HashSet<u32>,
     /// Sync lambdas with no written return type whose returned literal set
     /// came from written literals only, by span (D98): `fn() { "a" }`, `fn()
     /// { pair(m, "c") }`. As an argument one is a written literal to the
@@ -1977,6 +1983,7 @@ impl<'a> Assigner<'a> {
             refused_lambdas: HashSet::new(),
             lambda_return_contexts: HashMap::new(),
             call_result_contexts: HashMap::new(),
+            fresh_result_contexts: HashSet::new(),
             written_literal_lambdas: HashSet::new(),
             literal_kept_calls: HashSet::new(),
             sql_facts,
@@ -2972,14 +2979,24 @@ impl Assigner<'_> {
     /// the lambda returns. A position that declares nothing (`Unknown`)
     /// records nothing.
     fn register_result_context(&mut self, e: &Expr, expected: &Ty) {
+        self.register_result_context_as(e, expected, false)
+    }
+
+    /// `register_result_context`, with `fresh` saying whether the type holds
+    /// a literal an enclosing generic call has not widened (G852).
+    fn register_result_context_as(&mut self, e: &Expr, expected: &Ty, fresh: bool) {
         match e {
             Expr::Call { span, .. } if !expected.is_unknown() => {
                 self.call_result_contexts.insert(span.start, expected.clone());
+                match fresh {
+                    true => self.fresh_result_contexts.insert(span.start),
+                    false => self.fresh_result_contexts.remove(&span.start),
+                };
             }
             // `await c` stands where `c`'s awaited result is declared, as
             // `tsc` gives an `await`'s operand its context (G721): `return
             // await pick(m, "a")` under `-> Mode`.
-            Expr::Await { expr, .. } => self.register_result_context(expr, expected),
+            Expr::Await { expr, .. } => self.register_result_context_as(expr, expected, fresh),
             // Every arm's value, an expression arm or a block arm's tail, at
             // any depth of nested `match` (G721): `return match t { "=" =>
             // wrap("eq"), else => wrap("ne"), }` under `-> Array<Op>` keeps
@@ -2987,7 +3004,7 @@ impl Assigner<'_> {
             Expr::Match { arms, .. } => {
                 for arm in arms {
                     if let Some(v) = arm_value(arm) {
-                        self.register_result_context(v, expected);
+                        self.register_result_context_as(v, expected, fresh);
                     }
                 }
             }
@@ -2998,8 +3015,8 @@ impl Assigner<'_> {
                 right,
                 ..
             } => {
-                self.register_result_context(left, expected);
-                self.register_result_context(right, expected);
+                self.register_result_context_as(left, expected, fresh);
+                self.register_result_context_as(right, expected, fresh);
             }
             // A written array or record inside one of these positions passes
             // its element or field type on, as it does at the top.
@@ -3009,7 +3026,7 @@ impl Assigner<'_> {
                 };
                 for el in elements {
                     if let ArrayElem::Expr(el) = el {
-                        self.register_result_context(el, &elem);
+                        self.register_result_context_as(el, &elem, fresh);
                     }
                 }
             }
@@ -3020,7 +3037,7 @@ impl Assigner<'_> {
                 for f in fields {
                     if let ObjectField::KeyValue { key, value, .. } = f {
                         if let Some(rf) = declared.iter().find(|d| d.name == *key) {
-                            self.register_result_context(value, &rf.ty);
+                            self.register_result_context_as(value, &rf.ty, fresh);
                         }
                     }
                 }
@@ -3142,13 +3159,14 @@ impl Assigner<'_> {
         before: &[Expr],
         slot: &Ty,
         result: Option<&Ty>,
-    ) -> Option<Ty> {
+        result_fresh: bool,
+    ) -> Option<(Ty, bool)> {
         let callee_ty = self.tm.get(callee.span()).clone();
         let Ty::Fn {
             params,
             type_params,
             return_ty,
-            ..
+            is_async,
         } = &callee_ty
         else {
             return None;
@@ -3156,6 +3174,7 @@ impl Assigner<'_> {
         let declared = self.callee_generics(callee).or_else(|| type_params.clone());
         let keys = self.call_param_keys(&callee_ty, declared.as_deref());
         let mut subst: Subst = HashMap::new();
+        let mut fresh_keys: HashSet<ParamKey> = HashSet::new();
         let reads = self.binder_reads();
         if let Some(list) = declared.filter(|l| !type_args.is_empty() && l.len() == type_args.len()) {
             for (name, t) in list.into_iter().zip(type_args) {
@@ -3164,18 +3183,70 @@ impl Assigner<'_> {
                 }
             }
         }
-        if subst.is_empty() {
+        let written = !subst.is_empty();
+        if !written {
+            // G852: what the arguments before this one have inferred so far,
+            // read as `tsc` reads it for a call passed here (its outer return
+            // mapper fixes a copy of the inference). A fresh string literal a
+            // slot takes at its top widens only when every slot before this
+            // one that names the parameter names it at the top, the
+            // `topLevel` condition of `getCovariantInference`; otherwise it
+            // is passed on as it stands, still fresh. A literal written
+            // inside an array or an object widens where it is written, as
+            // before.
+            let top_level = |k: &ParamKey| {
+                params.iter().zip(before).all(|(p, a)| {
+                    omits_param_type(a)
+                        || !any_param(&p.ty, &|name, owner| owner == &k.0 && name == &k.1)
+                        || self.param_at_return_top(&p.ty, k)
+                })
+            };
             let mut cands = Candidates::default();
             for (p, a) in params.iter().zip(before) {
-                let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
-                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
+                let raw = self.tm.get(a.span()).clone();
+                let found = match produces_fresh_literal(a) && self.string_literal_union_values(&raw).is_some() {
+                    true => raw,
+                    false => self.widen_fresh_literals(a, raw),
+                };
+                let mut own = Candidates::default();
+                collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
+                for (k, list) in own.co.iter_mut() {
+                    if !self.param_at_return_top(&p.ty, k) || self.base_bound_admits_primitive(k) {
+                        continue;
+                    }
+                    for (t, _, _) in list.iter_mut() {
+                        if self.string_literal_union_values(t).is_none() || !self.writes_fresh_literal(a, t) {
+                            continue;
+                        }
+                        match top_level(k) {
+                            true => *t = Ty::Prim(Primitive::String),
+                            false => {
+                                fresh_keys.insert(k.clone());
+                            }
+                        }
+                    }
+                }
+                cands.absorb(own);
             }
             subst = cands.resolve(&reads).0;
         }
+        // What the call's own position binds comes first where it binds
+        // anything, as `tsc` merges its return mapper ahead of the inference
+        // from the arguments (`createOuterReturnMapper`): under `-> unknown`
+        // the slot reads `unknown`, whatever the arguments before it bound.
+        // A written type argument is the binding, as before.
         if let Some(r) = result {
-            let from_result = self.bindings_from_result(return_ty, r, &keys);
+            let (from_result, fresh_from_result) = self.result_bindings(return_ty, r, &keys, *is_async, result_fresh);
             for (k, t) in from_result {
-                if subst.get(&k).is_none_or(|b| b.is_unknown()) {
+                let takes = match written {
+                    true => subst.get(&k).is_none_or(|b| b.is_unknown()),
+                    false => !t.is_unknown(),
+                };
+                if takes {
+                    fresh_keys.remove(&k);
+                    if fresh_from_result.contains(&k) {
+                        fresh_keys.insert(k.clone());
+                    }
                     subst.insert(k, t);
                 }
             }
@@ -3183,8 +3254,45 @@ impl Assigner<'_> {
         for k in &keys {
             subst.entry(k.clone()).or_insert(Ty::Unknown);
         }
+        let fresh = fresh_keys.iter().any(|k| {
+            any_param(slot, &|name, owner| owner == &k.0 && name == &k.1)
+                && subst.get(k).is_some_and(|t| self.string_literal_union_values(t).is_some())
+        });
         let t = substitute_type_params(slot, &subst);
-        (!ty_mentions_unknown(&t) && !ty_has_param(&t)).then_some(t)
+        (!ty_mentions_unknown(&t) && !ty_has_param(&t)).then_some((t, fresh))
+    }
+
+    /// G660's `bindings_from_result`, for a position whose type may hold a
+    /// fresh literal (G852). `tsc` reads that type through the callee's
+    /// return in an inference it fixes, so a parameter standing alone at the
+    /// top of a sync return widens the literal there (`string`), a bound
+    /// that admits a primitive keeps it regular, and any other parameter
+    /// keeps it fresh. Returns the bindings and the parameters whose binding
+    /// is still fresh.
+    fn result_bindings(
+        &self,
+        return_ty: &Ty,
+        result: &Ty,
+        keys: &[ParamKey],
+        is_async: bool,
+        fresh: bool,
+    ) -> (Subst, HashSet<ParamKey>) {
+        let mut subst = self.bindings_from_result(return_ty, result, keys);
+        let mut fresh_keys = HashSet::new();
+        if fresh {
+            for (k, t) in subst.iter_mut() {
+                if self.string_literal_union_values(t).is_none() || self.base_bound_admits_primitive(k) {
+                    continue;
+                }
+                match !is_async && self.param_at_return_top(return_ty, k) {
+                    true => *t = Ty::Prim(Primitive::String),
+                    false => {
+                        fresh_keys.insert(k.clone());
+                    }
+                }
+            }
+        }
+        (subst, fresh_keys)
     }
 
     /// Walk the arguments of a call that need a contextual type (D55), after
@@ -4915,12 +5023,21 @@ impl Assigner<'_> {
                 // and for a call passed as an argument, the parameter's type
                 // when no type parameter is in it (`takes(ap(fn() { "a" }))`).
                 let result = self.call_result_contexts.remove(&span.start);
+                let result_fresh = self.fresh_result_contexts.remove(&span.start);
                 for (i, (a, _)) in args.iter().zip(&deferred).enumerate().filter(|(_, (_, d))| !**d) {
                     match declared.get(i) {
                         Some(t) if !ty_has_param(t) => self.register_result_context(a, t),
-                        Some(t) if matches!(a, Expr::Call { .. }) => {
-                            if let Some(t) = self.generic_slot_context(callee, type_args, &args[..i], t, result.as_ref()) {
-                                self.register_result_context(a, &t);
+                        // A call in a generic slot, or one inside an array,
+                        // a record, a `match` arm, `??` or an `await` there,
+                        // reads the slot as the arguments before it have
+                        // bound it (G660, G852): `g(o, [jn(m, "c")])` gives
+                        // `jn` the `Other` that `o` bound, as `tsc` gives an
+                        // array element its contextual type.
+                        Some(t) if passes_result_context(a) => {
+                            if let Some((t, fresh)) =
+                                self.generic_slot_context(callee, type_args, &args[..i], t, result.as_ref(), result_fresh)
+                            {
+                                self.register_result_context_as(a, &t, fresh);
                             }
                         }
                         _ => {}
@@ -5077,8 +5194,10 @@ impl Assigner<'_> {
                     let mut generic_values: Vec<usize> = Vec::new();
                     // G721: the parameters whose fresh literal candidates
                     // widen while the call infers them, `tsc`'s rule.
+                    // A position whose type holds a literal still fresh (G852)
+                    // widens it at a parameter at the top of the return.
                     let from_result = match &result {
-                        Some(r) => self.bindings_from_result(return_ty, r, &keys),
+                        Some(r) => self.result_bindings(return_ty, r, &keys, *is_async, result_fresh).0,
                         None => HashMap::new(),
                     };
                     if keys.iter().any(|k| self.result_keeps_literal(k, &from_result)) {
@@ -19233,6 +19352,28 @@ fn weak_record_disjoint(found: &Ty, declared: &[RecordField]) -> bool {
 /// parameter written without an annotation or a sync one with no written
 /// return type (D98), or a record literal one of whose field values is such
 /// a lambda, at any depth.
+/// Whether `e`, an argument, is or holds a call that reads its position's
+/// type through `register_result_context`: a call, or an array, a record, a
+/// `match`, `??` or an `await` around one (G852).
+fn passes_result_context(e: &Expr) -> bool {
+    match e {
+        Expr::Call { .. } => true,
+        Expr::Await { expr, .. } => passes_result_context(expr),
+        Expr::Match { arms, .. } => arms.iter().any(|a| arm_value(a).is_some_and(passes_result_context)),
+        Expr::Binary {
+            op: glyph_ast::BinOp::NullishCoalesce,
+            left,
+            right,
+            ..
+        } => passes_result_context(left) || passes_result_context(right),
+        Expr::Array { elements, .. } => elements.iter().any(|el| matches!(el, ArrayElem::Expr(e) if passes_result_context(e))),
+        Expr::Object { fields, .. } => fields
+            .iter()
+            .any(|f| matches!(f, ObjectField::KeyValue { value, .. } if passes_result_context(value))),
+        _ => false,
+    }
+}
+
 fn needs_context(e: &Expr) -> bool {
     match e {
         // A sync lambda with no written return type reads the slot's return
@@ -28878,6 +29019,7 @@ component View(props: { s: Status }) -> Component {
             refused_lambdas: HashSet::new(),
             lambda_return_contexts: HashMap::new(),
             call_result_contexts: HashMap::new(),
+            fresh_result_contexts: HashSet::new(),
             written_literal_lambdas: HashSet::new(),
             literal_kept_calls: HashSet::new(),
             sql_facts: sql_query::SqlFacts::default(),

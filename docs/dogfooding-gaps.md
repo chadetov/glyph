@@ -13677,6 +13677,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.251 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
+  *Reproduced against 0.1.257 (the release build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
+
 - **G343. [HALF FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
   `let a = 1` then `fn() { return 1 }()` is printed with the second line as
   `(fn() { return 1 })()`, and a second `glyph fmt` reads that line as a call
@@ -19777,6 +19779,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.251 (the release build) by driving `glyph lsp` over stdio on a two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` but not the example call, and `textDocument/rename` leaves the example spelling `dbl`, as the published 0.1.249 does, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`; `global_occurrences_in` (`crates/glyph-lsp/src/analysis.rs`, reached from the server's references and rename in `crates/glyph-lsp/src/lib.rs`) still reads only the file's own resolution table.*
 
+  *Reproduced against 0.1.257 (the release build) by driving `glyph lsp` over stdio on a two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` but not the example call, and `textDocument/rename` leaves the example spelling `dbl`, as the published 0.1.255 does, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`; `global_occurrences_in` (`crates/glyph-lsp/src/analysis.rs`, reached from the server's references and rename in `crates/glyph-lsp/src/lib.rs`) still reads only the file's own resolution table.*
+
 - **G547. A field access or a `match` inside a test is in no relation.** A
   member read inside an `@example` or a `@doc` `glyph @run` fence is not in
   `FIELD_ACCESS`, and a `match` there is not in `MATCH_SITES`, because both
@@ -22383,6 +22387,8 @@ and is the owner's to confirm.
   lists the match over a `MaybeInt`.*
 
   *Reproduced against 0.1.251 (the release build): with `type MaybeInt = Option<int>`, `query variants --name MaybeInt` answers with no variants and no sites because `MaybeInt` is declared as another type, while `--name Option` lists the match over a `MaybeInt`, as the published 0.1.249 does.*
+
+  *Reproduced against 0.1.257 (the stored probe): with `type MaybeInt = Option<int>`, `query variants --name MaybeInt` answers with no variants and no sites because `MaybeInt` is declared as another type, while `--name Option` lists the match over a `MaybeInt` in `describe`.*
 - **G830. [FIXED] A written literal payload in a position with no declared type is
   not judged.** `let p = Text(5)` and `let q = Text(true)`, with
   `Text(string)`, pass `check --no-tsc`; full `check` refuses each only at
@@ -23799,6 +23805,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.245 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
 
   *Reproduced against 0.1.251 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
+
+  *Reproduced against 0.1.257 (the release build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded(["run", entry], 30s)` call with no separate build step, and `spawn_glyph_bounded` is `run_glyph_within` over that one invocation, so the 30-second budget still covers compiling, the tsc type-check and running the program; the suite was not run.*
 
 - **G660. [FIXED] A generic call's declared type does not reach a lambda's
   returned literal.** With `fn ap<T>(f: fn() -> T) -> T` and `type Mode =

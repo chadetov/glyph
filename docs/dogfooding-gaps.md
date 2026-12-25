@@ -23038,6 +23038,7 @@ and is the owner's to confirm.
   wrapper, Glyph binds `string` on 0.1.254 too, so the mechanism is this
   gap's; G344 made the `Some` spelling reach it. It joins this gap's
   acceptance list with 694.
+  Since 0.1.257 it is G853's (see the fix below).
 
   Fixed in 0.1.257. `tsc` 6.0.3 was probed by hand, with its checker traced,
   before the change. The candidate's top-level test was already `tsc`'s:
@@ -23076,11 +23077,10 @@ and is the owner's to confirm.
   So the program above binds `tsc`'s type and its declaration is accepted,
   and seed 236 program 694 binds `tsc`'s `("c" | Mode | Other)[]`. Program
   2859 (G851's list) also binds `tsc`'s `string` now, by the second rule.
-  Program 3345 still binds `string` where `tsc` binds `Other`. Its `Option`
-  slot now reads the context, but the slot before it is `fn() { O }`, a
-  lambda with no written return type, which the checker walks after the
-  other arguments, so `O`'s candidate is not there yet. Written `fn() ->
-  Other { O }`, the call binds `Other`. The declared positions (`return`, an
+  Program 3345 still binds `string` where `tsc` binds `Other`, through a
+  different mechanism: the lambda before its `Option` slot gives its
+  candidate after the other arguments. It moves to G853's acceptance list.
+  The declared positions (`return`, an
   annotated `let`, a block arm, a nested `match`, `??` and a lambda's tail)
   agree with `tsc` on the same shapes, and a call whose candidates all
   stand at the top is unchanged.
@@ -23112,6 +23112,18 @@ and is the owner's to confirm.
   Option<T>` binds `Mode` in Glyph, `tsc` `{ name: string; n: number; }`.
   Both tools refuse both programs. They join this gap's acceptance list
   with 686, 1824, 2779, 3557 and 3605.
+
+  The scope is wider than the lambdas filed first. A lambda that is not
+  context-sensitive (no parameters, or every parameter annotated) gives its
+  return candidate in argument order, as `tsc` does; one whose return is an
+  object or array literal is the case filed first. A lambda with an omitted
+  parameter stays G851's (D55). Seed 236 program 3345 is this: with `fn
+  g<T>(p0: fn() -> T, p1: Option<T>, p2: T) -> T`, `g(fn() { O }, Some(jn(M,
+  "c")), R).n` binds `string` in Glyph on 0.1.257 and `Other` in `tsc`.
+  `fn() { O }` has no written return type, so the checker walks it after
+  the other arguments, and its candidate is not there when `Some` reads the
+  `Option` slot. Written `fn() -> Other { O }`, the call binds `Other`. The
+  acceptance list is 686, 1824, 2779, 3557, 3605, 2799, 4139 and 3345.
 
 - **G854. [FIXED] A tagged-union or `Option` value is not refused where a
   structural record is declared.** With `type Cell = | Text(string) |

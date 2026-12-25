@@ -1,7 +1,7 @@
 ---
 title: Glyph'in generic çıkarımı nasıl tsc ile eşleşti · Glyph
 description: Glyph bir tip parametresini ilk adaydan bağlıyordu, bu yüzden tsc'nin kabul ettiği generic çağrıları reddetti. tsc'nin kuralına geçişi ve kalan iki ret.
-source_hash: d7fc4937df84de61
+source_hash: 6d6c91d9fe1d3c17
 next_steps: |
   Buradan sonra nereye
   Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
@@ -313,6 +313,12 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Güncelleme, 0.1.253.</em> Bir <code>Box&lt;T&gt;</code> alanı artık bir aday veriyor (G724). Bu yüzden <code>T</code>, <code>v</code>'den <code>unknown</code> olur, tıpkı <code>tsc</code>'nin bağladığı gibi, ve <code>box.glyph</code> yeniden <code>glyph check --no-tsc</code>'den geçer.
+        </p>
       </div>
 
       <div class="detail">

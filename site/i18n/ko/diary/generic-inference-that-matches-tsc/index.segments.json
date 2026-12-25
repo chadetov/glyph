@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/generic-inference-that-matches-tsc/index.html",
   "locale": "ko",
-  "source_hash": "d7fc4937df84de61",
+  "source_hash": "6d6c91d9fe1d3c17",
   "segments": [
     {
       "id": "title",
@@ -255,6 +255,12 @@
       "kind": "html",
       "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
       "tr": "<code>Nullable&lt;T&gt;</code> 자리를 바인딩하자, 전에는 통과하던 프로그램 몇 개가 실패했습니다. 다음 프로그램은 0.1.230에서 전체 검사를 통과하고, <code>tsc</code>도 받아들입니다."
+    },
+    {
+      "id": "h-53eef366",
+      "kind": "html",
+      "en": "<em>Update, 0.1.253.</em> A <code>Box&lt;T&gt;</code> field now gives a candidate (G724), so <code>T</code> is <code>unknown</code> from <code>v</code>, as <code>tsc</code> binds it, and <code>box.glyph</code> passes <code>glyph check --no-tsc</code> again.",
+      "tr": "<em>업데이트, 0.1.253.</em> 이제 <code>Box&lt;T&gt;</code> 필드가 후보를 냅니다(G724). 그래서 <code>T</code>는 <code>v</code>로부터 <code>unknown</code>이 되고, 이는 <code>tsc</code>가 바인딩하는 결과와 같습니다. <code>box.glyph</code>는 다시 <code>glyph check --no-tsc</code>를 통과합니다."
     },
     {
       "id": "h-0c9d6461",

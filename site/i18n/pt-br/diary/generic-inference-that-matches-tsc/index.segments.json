@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/generic-inference-that-matches-tsc/index.html",
   "locale": "pt-br",
-  "source_hash": "d7fc4937df84de61",
+  "source_hash": "6d6c91d9fe1d3c17",
   "segments": [
     {
       "id": "title",
@@ -255,6 +255,12 @@
       "kind": "html",
       "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
       "tr": "Fixar a posição <code>Nullable&lt;T&gt;</code> fez falhar alguns programas que passavam antes. Este passa num check completo na 0.1.230, e o <code>tsc</code> o aceita:"
+    },
+    {
+      "id": "h-53eef366",
+      "kind": "html",
+      "en": "<em>Update, 0.1.253.</em> A <code>Box&lt;T&gt;</code> field now gives a candidate (G724), so <code>T</code> is <code>unknown</code> from <code>v</code>, as <code>tsc</code> binds it, and <code>box.glyph</code> passes <code>glyph check --no-tsc</code> again.",
+      "tr": "<em>Atualização, 0.1.253.</em> Um campo <code>Box&lt;T&gt;</code> agora gera um candidato (G724), então <code>T</code> é <code>unknown</code> a partir de <code>v</code>, como o <code>tsc</code> o fixa, e <code>box.glyph</code> volta a passar em <code>glyph check --no-tsc</code>."
     },
     {
       "id": "h-0c9d6461",

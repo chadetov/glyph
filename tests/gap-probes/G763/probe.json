@@ -9,29 +9,30 @@
         "."
       ],
       "expect": {
-        "exit": 0,
+        "exit": 1,
         "contains": [
-          "glyph check: 1 module(s) checked, 1 warning(s)."
-        ],
-        "absent": [
-          "E0204",
-          "E0211"
+          "expected `Option<fn(number) -> number>`, found `Option<fn(string) -> number>`"
         ]
       }
     },
     {
       "args": [
-        "check",
-        "--no-test",
-        "."
+        "query",
+        "--root",
+        ".",
+        "impact",
+        "--entity",
+        "main::width",
+        "--change",
+        "change_signature_type"
       ],
       "expect": {
-        "exit": 1,
+        "exit": 0,
         "contains": [
-          "[TS2322] Error: tsc: Type 'Option<(n: string) => number>' is not assignable to type 'Option<(a0: number) => number>'."
+          "the checker does not compare a function value against the payload type the declaration expects (G763)"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `let h: Option<fn(number) -> number> = Some(width)` with `width(n: string)` exits 0 under `check --no-tsc`; full `check` exits 1 with TS2322."
+  "stamp": "Reproduced against {version} (the stored probe): `check --no-tsc` refuses `Some(width)` under `Option<fn(number) -> number>` (E0204), and `glyph query impact` on `main::width` still answers UNDETERMINED, saying the checker does not compare the payload."
 }

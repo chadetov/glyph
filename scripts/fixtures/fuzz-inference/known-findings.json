@@ -14,26 +14,17 @@
     "G736": "An omitted lambda parameter is typed from an argument written after it and refused against the final binding (D55).",
     "G737": "D66's `let` widening is skipped when the type parameter is bounded `unknown`.",
     "G739": "A `match` with variant arms over a `Nullable<...>` scrutinee does not require the null case.",
-    "G344": "A value built with a variant constructor has no type, so its payload is never compared."
+    "G854": "A tagged-union or `Option` value is not refused where a structural record is declared."
   },
   "known": [
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2056, "digest": "76cc3bad61ba4e62"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 4650, "digest": "c826d5ae61b3809d"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2410, "digest": "04210b8fa611bfd9"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 210, "digest": "8e50c9fc96cbf3ad"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1036, "digest": "1094f4568e3792ca"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1442, "digest": "35739bbabb9f6fbd"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1603, "digest": "e55feb17b1da3486"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1867, "digest": "078e3aaadcc064f1"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2247, "digest": "8e7786b0d6a5b7ec"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2427, "digest": "ed293955344394c9"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2721, "digest": "baf7c0e2f49c8cdf"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2908, "digest": "0a48de0af05dcfa0"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3376, "digest": "e9365fb16b3157bd"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3413, "digest": "ee0807954ecbcc6d"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3773, "digest": "2d2db4784b44a638"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 4343, "digest": "089655bbe11227d7"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 4381, "digest": "a5fdc7a7ad69caed"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 53, "digest": "ea11a1ce51d35f1f"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 131, "digest": "ffc2c3b7538ded34"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 325, "digest": "cea15377c9588127"},
@@ -74,7 +65,22 @@
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 649, "digest": "759b6c0d7fa58f74"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 1713, "digest": "7f8912f0d07d3063"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2177, "digest": "86ca51c77a80d9dc"},
-    {"gap": "G344", "outcome": "disagreement", "seed": 236, "index": 3767, "digest": "9e0f414497dedf89"}
+    {"gap": "G854", "outcome": "disagreement", "seed": 236, "index": 3767, "digest": "9e0f414497dedf89"},
+    {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 289, "digest": "fc35b439f2bf3bb2"},
+    {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 3004, "digest": "7ff2045bcc1dacb6"},
+    {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 3851, "digest": "fc858b97a04c2a9e"},
+    {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 4622, "digest": "47c7fa9be67f39b8"},
+    {"gap": "G731", "outcome": "disagreement", "seed": 236, "index": 1423, "digest": "3688909f30c32a4d"},
+    {"gap": "G731", "outcome": "disagreement", "seed": 236, "index": 2331, "digest": "e76c3aa6ec46c9d0"},
+    {"gap": "G731", "outcome": "disagreement", "seed": 236, "index": 3396, "digest": "dce0ca10dc253beb"},
+    {"gap": "G731", "outcome": "disagreement", "seed": 236, "index": 4660, "digest": "488e7c1c6b947a50"},
+    {"gap": "G731", "outcome": "disagreement", "seed": 236, "index": 4867, "digest": "65e2c9d5048a23f8"},
+    {"gap": "G732", "outcome": "disagreement", "seed": 236, "index": 1117, "digest": "746eb1771f09a9f4"},
+    {"gap": "G732", "outcome": "disagreement", "seed": 236, "index": 2659, "digest": "b85f6b04de649268"},
+    {"gap": "G732", "outcome": "disagreement", "seed": 236, "index": 4092, "digest": "a8abd0d7988c00c7"},
+    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2958, "digest": "4e84c46d3a2d328a"},
+    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 4716, "digest": "c2fd73fd48f11201"}
   ],
-  "known_int": []
+  "known_int": [
+]
 }

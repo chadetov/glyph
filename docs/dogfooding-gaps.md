@@ -13729,7 +13729,7 @@ and is the owner's to confirm.
   (`(): number => {...}()`), so full `check` is TS1005 and TS1109, the same
   family as G798. The stored probe now checks only that half.*
 
-- **G344. A value built with a variant constructor (`Some`, `Ok`, or a
+- **G344. [FIXED] A value built with a variant constructor (`Some`, `Ok`, or a
   generic union's) is not typed, so its members are not checked.** `let r = Ok(x)`
   then `r.value`, and inline `Ok(x).value` or `Some(x).tag`, pass `glyph
   check --no-tsc` and, inline, `tsc` too; with `let o: Option<Note> =
@@ -13825,6 +13825,36 @@ and is the owner's to confirm.
   must clear its known row.
 
   *Reproduced against 0.1.253 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused; seed 1 programs 631 and 162 pass `check --no-tsc` with hover answering nothing on the call, and full `check` refuses each; with `type Box<T> = | Full(T) | Empty` and `i` a declared record, `return Full(i)` under `-> Box<int>` and `let x: Box<int> = Full(i)` exit 0 under `check --no-tsc` with only E0107, and full `check` exits 1 with two TS2322 "Type 'Box<Instant>' is not assignable to type 'Box<number>'".*
+
+  Fixed in 0.1.255 (records 313, 317, 326, 327 and 328, D92 as amended).
+  A variant constructor is checked as the function it lowers to, with
+  exactly the signature the runtime or the emitter declares. A variant
+  with a payload is a generic function over the union's parameters its
+  payload mentions, and every other parameter is `never`; a nullary
+  variant has every parameter `never`. So `Ok(2)` is a `Result<int,
+  never>`, `Err("x")` a `Result<never, string>`, `None` an
+  `Option<never>`, `Text("a")` a `Cell`, and with `type Box<T> = | Full(T)
+  | Empty`, `Empty` is a `Box<never>`. The same path covers a variant
+  declared in the module, one imported by name, one read through a
+  namespace, and the prelude's four. `let r = Ok(x)` then `r.value`,
+  `Ok(x).value` and `Some(x).tag` are E0210, the verdict the annotated
+  forms already got, so the catalogue's E0210 text is now true. `return
+  Full(i)` and `let x: Box<int> = Full(i)` are E0204 "expected `Box<int>`,
+  found `Box<Instant>`". Seed 1 programs 631 and 162 bind `Shape` and
+  refuse with `tsc`. `tsc` accepts the inline `Ok(x).value` and
+  `Some(x).tag` on their own (0.1.254 emits them and full `check` passes),
+  so those two are Glyph's own refusal (class (b)).
+
+  Seed 236 program 3767 binds `tsc`'s type and still misses `tsc`'s
+  TS2345: what is left is G854, a tagged union not refused against a
+  structural record, and its row is relabelled there.
+
+  `Some({ .. })`'s payload was counted as a written object literal and read
+  last (G840); `tsc` reads it in argument order, since the inner call
+  widens its own parameter first, so that clause was deleted (program
+  2896). Four programs the change made decided bind what `tsc` does not,
+  through mechanisms already filed and scheduled: 2799 and 4139 (G853),
+  2859 (G851) and 3345 (G852). Each is in its gap's entry.
 
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
@@ -17973,7 +18003,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.179 (the release build) with stale173c's probes g434a and g434b: `n.update(fn(v: string) -> string { return v })` on a `store.Store<number>` and `apply(fn(v: string) -> string { return v })` both print ``expected `function`, found `function` ``.*
 
-- **G436. `Some(x)` where an `Option<T>` is declared does not compare a
+- **G436. [FIXED] `Some(x)` where an `Option<T>` is declared does not compare a
   non-literal `x` with `T`.** `let o1: Option<number> = Some(d)` with `d` a
   `decimal.Decimal`, and `let o2: Option<number> = Some(u)` with `u` a record
   the program declares, both pass `check --no-tsc`, and `tsc` refuses both
@@ -18019,6 +18049,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the stored probe): `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204.*
 
   *Reproduced against 0.1.254 (the stored probe): `let o1: Option<number> = Some(d)` with `d: decimal.Decimal` and `let o2: Option<number> = Some(u)` with `u` a declared record draw nothing under `check --no-tsc` (unused-variable warnings only), and full `check` reports TS2322 on both; `let a1: Array<number> = ds` and `let a2: Array<number> = [d]` are E0204.*
+
+  Fixed in 0.1.255 by G344: `Some(x)` is checked as the function it lowers
+  to, so the `Option` it builds is compared with the declared one as a
+  whole. `let o1: Option<number> = Some(d)` is E0204 "expected
+  `Option<number>`, found `Option<decimal.Decimal>`: the payload: expected
+  `number`, found `decimal.Decimal`", and `Some(u)` the same, as `tsc`
+  refuses both (TS2322).
 
 - **G441. [FIXED] An escape inside the `${}` of a `"..."` string moves the nodes
   after it.** In `"a${f(\"x\") + zz}"` the E0103 on `zz` underlines two bytes
@@ -18539,7 +18576,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the stored probe): `via(seen)` through `interface Adder` and `viap(xs)` through `interface Pusher` pass `check` (`tsc --strict passed.`) and `run` prints `1 1`, the set and the array each written once with no `mut`.*
 
-- **G449. `Some(x)` infers no type.** `let o = Some(seen)` leaves `o`
+- **G449. [FIXED] `Some(x)` infers no type.** `let o = Some(seen)` leaves `o`
   untyped, so `let z: string = o` is not refused and `match o { Some(s) =>
   s.add(2) }` is not judged by D5. This is D5's "receiver the checker cannot
   type" edge, not a breach of the rule, but the `Option` should carry its
@@ -18583,6 +18620,10 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the stored probe): it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
 
   *Reproduced against 0.1.254 (the stored probe): it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
+
+  Fixed in 0.1.255 by G344: `let o = Some(seen)` is an
+  `Option<set.Set<number>>`, so `let z: string = o` is E0204 "expected
+  `string`, found `Option<set.Set<number>>`".
 
 - **G450. [FIXED] An array of written string-literal arrays with different words has
   no element type.** `let xs = [["read"], ["write"]]` is typed
@@ -20721,6 +20762,11 @@ and is the owner's to confirm.
   and pass, and a `number` value is still accepted. `int15` exits 1 with
   three refusals and `rk_idx` with one, at the key `1.5`.
 
+  Kept in 0.1.255 under G344: a constructor typed as a function compares
+  its payload at the call, but a payload that is the union's own
+  parameter is compared with nothing there, so the declared type's payload
+  still judges it. `let d: Option<int> = Some(2.5)` stays E0204.
+
 - **G753. An unannotated `let`, or a lambda's inferred return, does not
   widen a generic call's literal result inside an object or array
   literal.** With `fn id<T>(x: T) -> T`, `let ys = [id("a"), id("b")]`
@@ -20875,7 +20921,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the stored probe): with `a: int`, `h(match c { true => 1 + 2, false => a, })` under `T: number`, `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each exit 1 under `check --no-tsc` with E0204 on the later `mut r = 0.5`; `g([1 + 2, a])` and `g([match c { true => 1 + 2, false => a, }])` with `fn g<T: number>(xs: Array<T>) -> T` exit 0.*
 
-- **G763. A function value inside `Some(...)` where `Option<fn(...)>` is
+- **G763. [HALF FIXED] A function value inside `Some(...)` where `Option<fn(...)>` is
   declared is not compared.** `let h: Option<fn(number) -> number> =
   Some(width)` with `width(n: string)` passes `check --no-tsc`, and full
   `check` reports TS2322. Impact reports such a read `UNDETERMINED` with
@@ -20891,6 +20937,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the stored probe): `let h: Option<fn(number) -> number> = Some(width)` with `width(n: string)` exits 0 under `check --no-tsc`; full `check` exits 1 with TS2322.*
 
   *Reproduced against 0.1.254 (the stored probe): `let h: Option<fn(number) -> number> = Some(width)` with `width(n: string)` exits 0 under `check --no-tsc`; full `check` exits 1 with TS2322.*
+
+  Half fixed in 0.1.255 by G344. The checker compares the whole `Option`:
+  the program above is E0204 "expected `Option<fn(number) -> number>`,
+  found `Option<fn(string) -> number>`: the payload: expected `fn(number)
+  -> number`, found `fn(string) -> number`", the TS2322 `tsc` gives. `glyph
+  query impact` on `main::width` with `change_signature_type` still answers
+  UNDETERMINED at that read, and its reason says the checker does not
+  compare the payload, which is no longer true. The probe now holds that
+  half.
+
+  *Reproduced against 0.1.255 (the dev build): `check --no-tsc` refuses
+  the program with that E0204, and the impact answer above is unchanged
+  from 0.1.254.*
 
 - **G764. A named function passed to a built-in `Array` method's callback slot
   is compared by kind only.** `xs.map(width)` with `width(n: number, m:
@@ -22185,9 +22244,8 @@ and is the owner's to confirm.
   argument in an unannotated `let`. A written string, number or boolean is
   reported by its position as before (`return Text(5)` stays E0204), so
   `let p = Text(5)` with no declared type is still not judged at the
-  constructor (G830). A payload that mentions the union's own type parameter
-  is not judged there; that is G344's hole, a constructor's result that
-  carries no type.
+  constructor (G830). Both are covered since 0.1.255 by G344's fix, which
+  checks a constructor as the function it lowers to.
 
 - **G825. [FIXED] E0106 misses an unused `import std/string` when the module writes
   the type `string`.** The type name `string` in a parameter or a field is
@@ -22307,7 +22365,7 @@ and is the owner's to confirm.
   lists the match over a `MaybeInt`.*
 
   *Reproduced against 0.1.251 (the release build): with `type MaybeInt = Option<int>`, `query variants --name MaybeInt` answers with no variants and no sites because `MaybeInt` is declared as another type, while `--name Option` lists the match over a `MaybeInt`, as the published 0.1.249 does.*
-- **G830. A written literal payload in a position with no declared type is
+- **G830. [FIXED] A written literal payload in a position with no declared type is
   not judged.** `let p = Text(5)` and `let q = Text(true)`, with
   `Text(string)`, pass `check --no-tsc`; full `check` refuses each only at
   its `tsc` stage (TS2345). G824 compares every payload argument that is
@@ -22325,6 +22383,12 @@ and is the owner's to confirm.
   not assignable to parameter of type 'string'".*
 
   *Reproduced against 0.1.253 (the release build): `let p = Text(5)` and `let q = Text(true)` draw only E0107 under `check --no-tsc` (exit 0); full `check` exits 1 with TS2345 "Argument of type 'number' is not assignable to parameter of type 'string'" and TS2345 "Argument of type 'boolean' is not assignable to parameter of type 'string'".*
+
+  Fixed in 0.1.255 with G344. A payload argument is compared at the
+  constructor, literals included, and reported once as E0211 at the
+  argument: `let p = Text(5)` and `let q = Text(true)` are E0211, and
+  `return Text(5)` and `let x: Cell = Text(5)` move from E0204 to the same
+  single E0211.
 
 - **G831. `glyph query assignable` answers "no rule" for a `where`
   refinement against its primitive.** With `type Email = string where
@@ -22344,7 +22408,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.253 (the release build): `glyph query assignable --from Email --to string` answers UNDETERMINED with "the checker has no rule comparing a `Email` value against a `string` declaration", and `return e < s` and `return e == s` check clean in both modes.*
 
-- **G832. E0211 between two inline records gives no reason when a field's
+- **G832. [FIXED] E0211 between two inline records gives no reason when a field's
   type differs.** With `r = { a: s, }` (`s: string`), `take(r)` against
   `fn take(x: { a: int, })` and `Rec(r)` against `Rec({ a: int, })` print
   "argument type mismatch: expected `record`, found `record`" and nothing
@@ -22365,6 +22429,20 @@ and is the owner's to confirm.
   323). The fix here covers them.
 
   *Reproduced against 0.1.253 (the release build): `take(r)` and `Rec(r)` are each E0211 "argument type mismatch: expected `record`, found `record`" under `check --no-tsc` and full `check`, with no field named; `let z: Array<string> = { name: "x", n: 2, }` is E0204 "expected `Array<string>`, found `record`" and `let j: Shape = r`, `Shape` a tagged union, is E0204 "expected `Shape`, found `record`", with no fields written.*
+
+  Fixed in 0.1.255. A refusal prints a structural record by its fields on
+  both sides, at any depth, and a refusal between two structural records
+  names the first field that differs by its path. `take(r)` and `Rec(r)`
+  are E0211 "expected `{ a: int }`, found `{ a: string }`: field `a`:
+  expected `int`, found `string`"; `let z: Array<string> = { name: "x", n:
+  2, }` is E0204 "expected `Array<string>`, found `{ name: string, n: int
+  }`", and `let j: Shape = r` names the record's fields the same way. A
+  container refused at its declaration prints its binding and the payload:
+  `let f: Option<{ a: int, }> = Some({ a: "x", })` is E0204 "expected
+  `Option<{ a: int }>`, found `Option<{ a: string }>`: the payload: field
+  `a`: expected `int`, found `string`". Record 321's q-series and record
+  323's a1, a2, a5, a6 and a8 lines all print the fields; no message says
+  `record` where the type is known.
 
 - **G833. [FIXED] A decided value in an `infer_output` slot is refused
   against `?<Shape>`.** With `type Schema<T> = { name: string, parse:
@@ -22407,7 +22485,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the release build): a lambda returning `Result<Record<string, unknown>, string>` into a `Schema<infer_output<S1>>` slot is E0204 naming the slot `Result<?<S1>, Array<Issue>>`, and the message never spells `infer_output<S1>`.*
 
-- **G836. A refused generic call's message prints the binding widened where
+- **G836. [FIXED] A refused generic call's message prints the binding widened where
   a result context kept the literal.** With `type Op = "eq" | "ne"` and `fn
   wrap<T>(a: T) -> Array<T>`, `return match t { "=" => wrap("eq"), else =>
   wrap("zz"), }` under `-> Array<Op>` is E0204 "expected `Array<Op>`, found
@@ -22420,6 +22498,12 @@ and is the owner's to confirm.
   E0204 "expected `Array<Op>`, found `Array<string>`" at the `else` arm under
   `check --no-tsc`, and `tsc` 6.0.3 refuses the same function written as
   TypeScript with TS2322 "Type '"zz"[]' is not assignable to type 'Op[]'".*
+
+  Fixed in 0.1.255. A call whose result context kept its literal prints
+  its binding as it is, so the program above is E0204 "expected
+  `Array<Op>`, found `Array<"zz">`", and `let o: Option<Mode> =
+  Some("nope")` is "expected `Option<Mode>`, found `Option<"nope">`: the
+  payload: expected `Mode`, found `"nope"`", as `tsc` prints them.
 
 - **G837. A lambda written as a `match` arm gets no parameter types from
   the arm's declared type.** `return match t { "a" => fn(x) { x.length },
@@ -22884,6 +22968,13 @@ and is the owner's to confirm.
   fn(x) { })` hovers `string`, is E0211 "expected `string`, found `Rec`"
   under `check --no-tsc`, and the fixed probe reads `"a"`.*
 
+  Seed 236 program 2859 reaches this through a constructor typed in
+  0.1.255: `g(jn(M, "c"), Some(jn(M, "c")), fn(x) { }).n` with `fn g<T>(p0:
+  T, p1: Option<T>, p2: fn(T) -> void) -> T` binds `Mode | "c"` in Glyph
+  and `string` in `tsc` (the fixed probe); both refuse the member read
+  (E0210, TS2339). It joins this gap's acceptance list with 2581, 3957,
+  489, 1896 and 2622.
+
 - **G852. G721 widens a literal candidate read from inside an array.**
   `tsc` widens fresh literal candidates only when every candidate was
   inferred at the top of its slot. A candidate read from an array element
@@ -22898,6 +22989,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.254 (the release build): the program above
   hovers `Array<string>` and is E0204 under `check --no-tsc`; the fixed
   probe reads `tsc`'s binding as `("c" | Mode | Other)[]`.*
+
+  Seed 236 program 3345 is this inside an `Option<T>` slot. With `fn g<T>(p0:
+  fn() -> T, p1: Option<T>, p2: T) -> T`, `g(fn() { O }, Some(jn(M,
+  "c")), R).n` binds `string` in Glyph on 0.1.255: the `Mode | "c"` read
+  through `Option<T>` widens to `string`, and the left fold moves from
+  `Other` to it. `tsc` keeps `Mode | "c"`, binds `Other` (the fixed probe),
+  and refuses the `Option` argument (TS2345). With `some2`, a plain generic
+  wrapper, Glyph binds `string` on 0.1.254 too, so the mechanism is this
+  gap's; G344 made the `Some` spelling reach it. It joins this gap's
+  acceptance list with 694.
 
 - **G853. A lambda that returns an object or array literal gives a
   candidate read after the others.** `tsc` takes candidates in argument
@@ -22917,6 +23018,33 @@ and is the owner's to confirm.
   *Reproduced against 0.1.254 (the release build): the program above
   hovers `Array<"c">` and is E0211 at the lambda under `check --no-tsc`;
   the fixed probe reads `tsc`'s binding as `string[][]`.*
+
+  Seed 236 programs 2799 and 4139 reach this through a constructor typed
+  in 0.1.255. 2799: `g(fn() { ["a", "c"] }, await af(), Circle(2))` with
+  `fn g<T>(p0: fn() -> T, p1: T, p2: T) -> Array<T>` binds `Array<string>`
+  in Glyph, `tsc` `string[][]`. 4139: `g(fn() { { name: "x", n: 2, } }, {
+  v: { name: "x", n: 2, }, }, Some(await am()))` with `p1: Box<T>, p2:
+  Option<T>` binds `Mode` in Glyph, `tsc` `{ name: string; n: number; }`.
+  Both tools refuse both programs. They join this gap's acceptance list
+  with 686, 1824, 2779, 3557 and 3605.
+
+- **G854. A tagged-union or `Option` value is not refused where a
+  structural record is declared.** With `type Cell = | Text(string) |
+  Num(number) | Blank` and `c: Cell`, `let r: { name: string, n: number, }
+  = c` passes `check --no-tsc`; full `check` refuses it only at its `tsc`
+  stage (TS2322 "Type 'Cell' is not assignable to type '{ name: string; n:
+  number; }'"). `o: Option<string>` in the same place is the same. A
+  declared record there is refused already (E0204 "expected `Instant`,
+  found `Cell`"). The reverse direction of G843. Seed 236 program 3767 is
+  this once its constructor is typed: with `fn g<T, U: T>(p0: Box<T>, p1:
+  U) -> T`, `const K = g({ v: { name: "x", n: 2, }, }, Circle(2))` binds
+  `{ name: string, n: number }`, `tsc`'s binding, and the bound check does
+  not refuse `Shape` against it, where `tsc` gives TS2345. Its known row
+  moves here from G344. Found measuring G344's fix (record 328).
+
+  *Reproduced against 0.1.254 (the release build): `let r: { name: string,
+  n: number, } = c` and the same with `o: Option<string>` exit 0 under
+  `check --no-tsc`; full `check` exits 1 with TS2322 at each.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
@@ -23944,6 +24072,17 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the release build): seed 1 program 1832 (hover `Mode`, TS2345 `Option<string[]>` against `Option<Mode>`) and seed 236 programs 210 (hover `Array<string>`, TS2345 `Option<Shape>` against `Option<string[]>`) and 1442 (hover `Rec`, TS2345 on the callback) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
 
+  On 0.1.255, with constructors typed (G344), these seed 236 programs bind
+  `tsc`'s type and miss its refusal, and carry known rows under record
+  317a's amendment; each reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`:
+  - 2958: hover `Shape`, TS2345 "Argument of type 'LooseArr' is not
+    assignable to parameter of type 'Shape'";
+  - 4716: hover `Nullable<bool>`, TS2345 against `boolean`.
+
+  Nine rows leave this gap on 0.1.255, since both tools now refuse each
+  program: 210, 1036, 1867, 2247, 2427, 3376, 3773, 4343 and 4381.
+
 - **G729. A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
   the scrutinee (this entry), a variant arm over an `unknown` scrutinee
@@ -23994,6 +24133,15 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the release build): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 "Type 'number' is not comparable to type 'string'") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
 
+  On 0.1.255, with constructors typed (G344), these seed 236 programs bind
+  `tsc`'s type and miss its refusal, and carry known rows under record
+  317a's amendment; each reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`:
+  - 289, 3851: hover `Array<string>`, `tsc` `string[]`, TS2678 on a
+    string arm;
+  - 3004, 4622: hover `Array<unknown>`, `tsc` `unknown[]`, TS2678 on a
+    string arm.
+
 - **G731. A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
   `check --no-tsc`, and so does `g(loose(), SH).n` where a generic call
@@ -24019,6 +24167,15 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 "Property 'n' does not exist on type 'Shape'"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339.*
 
+  On 0.1.255, with constructors typed (G344), these seed 236 programs bind
+  `tsc`'s type and miss its refusal, and carry known rows under record
+  317a's amendment; each reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`:
+  - 1423, 2331: hover `Shape`, TS2339 "Property 'name' does not exist on
+    type 'Shape'";
+  - 3396, 4660: hover `Shape`, TS2339 on `n`;
+  - 4867: hover `Shape`, TS2339 on `length`.
+
 - **G732. A variant arm over an `unknown` scrutinee is not refused.**
   `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes
   `check --no-tsc`; the emitted switch reads `.tag` off an `unknown`, and
@@ -24041,6 +24198,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.254 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  On 0.1.255, with constructors typed (G344), these seed 236 programs bind
+  `tsc`'s type and miss its refusal, and carry known rows under record
+  317a's amendment; each reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`:
+  - 1117, 2659, 4092: hover `unknown`, TS18046 "'__m0' is of type
+    'unknown'" on the variant arms.
 
 - **G733. An async lambda refused under D40 still binds its type parameter
   as `void`.** With `fn g<T>(p0: Box<T>, p1: fn() -> T) -> T`, `g({ v: U, },

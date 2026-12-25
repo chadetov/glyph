@@ -1,0 +1,67 @@
+---
+version: 0.1.254
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: Generic calls pick a type from mixed arguments the way TypeScript does, lambdas included
+title: Pick one generic type from mixed arguments like TypeScript
+description: Glyph 0.1.254 chooses a generic call's type from unrelated arguments by TypeScript's own rule, and widens a literal a lambda returns, fixing wrong types.
+related: /releases/0.1.253/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. When several arguments feed one type parameter and none of them fits all the others, TypeScript walks the candidates from left to right and keeps the wider one at each step. Glyph used to keep the first. It now walks them the same way.</p>
+<pre><code>module main
+
+type Mode = "read" | "write"
+
+fn either&lt;T&gt;(a: T, b: T) -&gt; T {
+  return b
+}
+
+pub fn names(modes: Nullable&lt;Array&lt;Mode&gt;&gt;, xs: Array&lt;string&gt;) -&gt; Nullable&lt;Array&lt;string&gt;&gt; {
+  return either(modes, xs)
+}</code></pre>
+            <p>On 0.1.253 the call was E0211: "expected <code>Nullable&lt;Array&lt;Mode&gt;&gt;</code>, found <code>Array&lt;string&gt;</code>". An <code>Array&lt;Mode&gt;</code> fits where an <code>Array&lt;string&gt;</code> is expected, so TypeScript picks the wider one and accepts the call. 0.1.254 does too.</p>
+            <p>A lambda's returned literal now widens unless something keeps it, as in TypeScript. That catches a mistake that used to pass:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Mode = "read" | "write"
+
+type Access = "read" | "write" | "admin"
+
+const M: Mode = start()
+
+fn start() -&gt; Mode {
+  return "read"
+}
+
+fn orElse&lt;T&gt;(make: fn() -&gt; T, x: T) -&gt; T {
+  return x
+}
+
+const K = orElse(fn() { "admin" }, M)
+
+pub fn access() -&gt; Access {
+  return K
+}
+// E0204: expected `Access`, found `string`</code></pre>
+            <p><code>K</code> has the type <code>string</code> in TypeScript, so it cannot be returned as <code>Access</code>. On 0.1.253 this passed <code>check --no-tsc</code>, and only <code>tsc</code> refused it.</p>
+
+<h2 id="why">Why</h2>
+            <p>A call's inferred type should be the one TypeScript infers. When the two disagreed, Glyph refused calls that compile, or let a wrong type through until <code>tsc</code> ran.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>With no common supertype among the candidates, the left fold by the subtype relation stands, and the others are judged against it (G847). Nullable candidates are set aside and added back, as TypeScript does. Where Glyph cannot tell whether one candidate fits another, the type is left undecided. When a function argument also constrains the parameter, the rule from G726 still decides. This amends D92.</p>
+            <p>String literals are joined into one candidate only when every candidate is a string or a string literal (G846). Beside a record or a tagged union they are not joined. A lambda's returned literal is kept only when the type parameter's bound or the call's result context keeps it (G845).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Helpers that take two values of one type, like <code>either</code> or <code>orElse</code>, now infer what TypeScript infers. Errors in those calls name the type TypeScript names.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.253 and 0.1.254 on the same programs.</p>
+            <ul>
+              <li>Refusals removed: calls where Glyph kept the first candidate and TypeScript keeps a wider one, as in the first example.</li>
+              <li>New refusals under <code>check --no-tsc</code> that full <code>check</code> already made through <code>tsc</code>, as in the second example.</li>
+              <li>A <code>match</code> over a lambda's result that listed literals now asks for an <code>else</code>, because the result is now <code>string</code> (D9).</li>
+            </ul>
+            <p>No program in the repository corpus or the 32 example applications changes outcome.</p>

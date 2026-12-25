@@ -8,6 +8,13 @@
   <updated>2026-12-25T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.254 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.254/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.254</id>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Glyph 0.1.254 chooses a generic call's type from unrelated arguments by TypeScript's own rule, and widens a literal a lambda returns, fixing wrong types.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.253 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.253/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.253</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.225</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.224 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.224/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.224</id>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <summary>Glyph 0.1.224 types the result of equality, ordering and not as bool, so a comparison used as a number is caught before tsc runs.</summary>
   </entry>
 </feed>

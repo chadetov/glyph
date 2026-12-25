@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-709 entries, 508 are fixed, 15 are partly fixed, 21 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+714 entries, 509 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+169 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22797,6 +22797,127 @@ and is the owner's to confirm.
   after. All 24 moves are from tsc-wider to equal. Programs 441 and 3819
   are two of them: in their result contexts `tsc` binds `Other`, which is
   Glyph's answer, and `satisfies` with the same contextual type agrees.
+
+  The fix covers both readers, the binding probe and the never-binding
+  probe (5b). The never-binding probe decides whether E0218 over an
+  undecided scrutinee is D9's rule, and it read the same copy of the call.
+  It now reads the call in place too. Of the 116 programs it reads at seed
+  236, two print their type with the members in another order (`"c" |
+  Mode` for `Mode | "c"`), the same set of literals, and no verdict moves.
+
+  Both readers check the emitted context before they read (record 327,
+  section 1). The node the call stands under in the emitted program must be
+  the kind the source line has: an unannotated or annotated `let` or
+  `const`, with the source's annotation and no other, a `return` under the
+  declared type, an argument of the same callee, a member read, or the
+  temporary a `match` scrutinee is held in. An emitted cast, or an emitted
+  annotation the source does not write, refuses the read with its reason.
+  In the sweep every one of the 1,523 decided programs passed: 585
+  unannotated declarations (the `match` temporaries among them), 263 member
+  reads, 255 annotated declarations, 236 returns and 184 arguments. Program
+  441's context is an argument of `takes`, which declares `x: Other`, and
+  program 3819's is a `return` under `-> "a"`, both as the source writes
+  them. The self-test adds a `let` the program widens with a later write,
+  which the emitter leaves unannotated and the probe reads as written, and
+  two refusals: an annotation the source does not write, put in by hand
+  where the emitter would put one, and a cast.
+
+- **G849. [FIXED] The binding probe's literal fold compares spellings.**
+  Glyph has no `true`/`false` or number literal types, so where `tsc`'s
+  binding is narrower only by such literals the probe counts the two as
+  equal. It decided that by comparing text: `tsc`'s type with its literals
+  widened, against the hover type written as TypeScript. `tsc` prints `1[]`
+  and the hover writes `Array<number>`, so `Array<int>` against `1[]` and
+  `Array<bool>` against `true[]` were counted glyph-wider. Found by the
+  0.1.255 binding sweep (record 327, section 2).
+
+  Fixed in 0.1.255. The probe writes `tsc`'s type again with its boolean
+  and number literals widened and holds it to the hover type both ways with
+  `tsc`'s own relation, in a second program built on the first. In the
+  sweep over seed 236's refused programs on the 0.1.254 build, ten programs
+  move from glyph-wider to equal: 172, 1479, 3486, 3741 and 4233
+  (`Array<int>` against `1[]`) and 587, 1025, 1667, 1730 and 3533
+  (`Array<bool>` against `true[]`). In the `int` population the twelve
+  allowlisted programs 106, 687, 1239, 1311, 1493, 1508, 1821, 2661, 2951,
+  2962, 4141 and 4574 (`Array<number>` against `3[]`, `-1[]`, `(1 | 3)[]`
+  or `(3 | -1)[]`) move to equal. None stays glyph-wider, and no verdict
+  moves. The self-test holds `p3(1)` under `T: number`, `1[]` to `tsc`, to
+  `Array<int>`; without the fold it fails.
+
+- **G850. An `any` argument keeps G721's widening from running.** A type
+  parameter below the top of the callee's return widens a written literal
+  (G721), but not when an argument of type `any` (an `extern_ts("any")`
+  value) stands in a function-typed slot of the same parameter. With `fn
+  g<T>(p0: fn() -> T, p1: T) -> Array<T>` and `loose() -> Loose`, `Loose =
+  extern_ts("any")`, `let xs = g(loose(), "a")` binds `Array<"a">`, so `mut
+  xs = ["b"]` is E0204 "expected `"a"`, found `"b"`". `tsc` binds
+  `string[]` and accepts it. Without the `any` argument Glyph widens as
+  `tsc` does. Seed 236 programs 91 (Glyph `Array<Mode | "c">`, `tsc`
+  `string[]`), 2089 (`Array<"a">` against `string[]`) and 3617
+  (`Array<"c">` against `string[]`), all tsc-wider. Found by the 0.1.255
+  binding sweep (record 327, section 4).
+
+  *Reproduced against 0.1.254 (the release build): the program above hovers
+  `Array<"a">` on the call and is E0204 under `check --no-tsc`; the fixed
+  probe reads `tsc`'s binding as `string[]`.*
+
+- **G851. A lambda parameter that fixes `T` widens `tsc`'s literal
+  candidates, and Glyph models it in the wrong cases.** `tsc` infers the
+  arguments that do not depend on context first. A lambda with an omitted
+  parameter typed `T` fixes `T`, and a fixed parameter widens its fresh
+  literal candidates, so an accepted call binds `string` where the
+  candidates were `Other` and `"a"`. For a refused call `tsc` reports the
+  binding of a second inference that skips the lambda, so nothing fixes
+  `T` and the literal stays. Glyph widens only when the candidates share no
+  supertype, which is the refused case. With `fn g<T>(p0: T, p1: fn(T) ->
+  void, p2: T) -> T`, `let j = g(O, fn(x) { }, "a")` binds `Other | "a"`
+  where `tsc` binds `string`. With `fn h<T>(p0: T, p1: T, p2: fn(T) ->
+  void) -> T`, `let j = h("a", R, fn(x) { })` binds `string` where `tsc`
+  binds `"a"`; both refuse `R`, and Glyph's E0211 says "expected
+  `string`". Seed 236 programs 2581 (Glyph `Other | "a"`, `tsc` `string`)
+  and 3957 (`Mode | "c"` against `string`) are tsc-wider, and 489, 1896 and
+  2622 (`string` against `"a"`) are glyph-wider. Found by the 0.1.255
+  binding sweep (record 327, section 4).
+
+  *Reproduced against 0.1.254 (the release build): `g(O, fn(x) { }, "a")`
+  hovers `Other | "a"` and the fixed probe reads `string`; `h("a", R,
+  fn(x) { })` hovers `string`, is E0211 "expected `string`, found `Rec`"
+  under `check --no-tsc`, and the fixed probe reads `"a"`.*
+
+- **G852. G721 widens a literal candidate read from inside an array.**
+  `tsc` widens fresh literal candidates only when every candidate was
+  inferred at the top of its slot. A candidate read from an array element
+  is not, so the literals stay and join. With `fn g<T>(p0: T, p1: Array<T>)
+  -> Array<T>`, `let j = g(O, [jn(M, "c")])` binds `Array<string>` in
+  Glyph, and `let _k: Array<All> = j` (`All = "a" | "b" | "c" | "x" | "y"`)
+  is E0204 "expected `Array<All>`, found `Array<string>`". `tsc` binds
+  `("c" | Mode | Other)[]` and accepts it. Seed 236 program 694 is this
+  (glyph-wider). Found by the 0.1.255 binding sweep (record 327, section
+  4).
+
+  *Reproduced against 0.1.254 (the release build): the program above
+  hovers `Array<string>` and is E0204 under `check --no-tsc`; the fixed
+  probe reads `tsc`'s binding as `("c" | Mode | Other)[]`.*
+
+- **G853. A lambda that returns an object or array literal gives a
+  candidate read after the others.** `tsc` takes candidates in argument
+  order, and with no common supertype it keeps the first. Glyph reads a
+  lambda's returned object or array literal after the other candidates, so
+  it keeps a later argument's. A lambda that returns a declared value is
+  read in order, as `tsc` reads it. With `fn g<T>(p0: fn() -> T, p1: T) ->
+  Array<T>`, `let xs = g(fn() { ["a", "c"] }, "c")` binds `Array<"c">` and
+  refuses the lambda (E0211 "expected `fn() -> "c"`"), where `tsc` binds
+  `string[][]` and refuses `"c"`. Seed 236 programs 686 (Glyph
+  `Array<Array<string>>`, `tsc` `{ name: string; n: number; }[]`), 1824
+  (`Array<"c">` against `string[][]`), 2779 (`bool` against `string[]`),
+  3557 (`Array<Shape>` against `string[][]`) and 3605 (`Mode` against `{
+  name: string; n: number; }`) are this, all different. Found by the
+  0.1.255 binding sweep (record 327, section 4).
+
+  *Reproduced against 0.1.254 (the release build): the program above
+  hovers `Array<"c">` and is E0211 at the lambda under `check --no-tsc`;
+  the fixed probe reads `tsc`'s binding as `string[][]`.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

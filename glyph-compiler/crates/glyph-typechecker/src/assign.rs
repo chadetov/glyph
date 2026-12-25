@@ -12498,11 +12498,15 @@ impl Assigner<'_> {
                 return Some(inner);
             }
             let shown_found = self.named_params(found);
-            let mut r = self.refusal(
-                &self.named_params(expected),
-                self.found_display(&shown_found, expected),
-                value.span(),
-            );
+            // A call whose result context kept its literal (G721) is printed
+            // as it was bound, as `tsc` prints it: `Some("nope")` where an
+            // `Option<Mode>` is declared is an `Option<"nope">` (record 317).
+            let kept = self.kept_literal_call(value);
+            let found_shown = match kept {
+                true => ty_display_fields(&shown_found),
+                false => self.found_display(&shown_found, expected),
+            };
+            let mut r = self.refusal(&self.named_params(expected), found_shown, value.span());
             r.missing_fields = self.missing_required_fields(found, expected);
             r.no_common_field = self.shares_no_field_with_weak_record(found, expected);
             r.record_key = self.record_key_mismatch(value, found, expected);
@@ -12521,6 +12525,9 @@ impl Assigner<'_> {
                     r.found = fnd;
                     r.fn_cause = r.fn_cause.or(cause);
                 }
+            }
+            if r.fn_cause.is_none() {
+                r.fn_cause = self.payload_cause(value, &shown_found, expected, kept);
             }
             return Some(r);
         }
@@ -14138,6 +14145,59 @@ impl Assigner<'_> {
             }
             _ => None,
         }
+    }
+
+    /// Whether `value` is a generic call whose result context kept a written
+    /// literal (G721), so its bound type is `tsc`'s as it stands and is
+    /// printed without widening.
+    fn kept_literal_call(&self, value: &Expr) -> bool {
+        matches!(value, Expr::Call { span, .. } if self.literal_kept_calls.contains(span))
+    }
+
+    /// D4's payload path on a container refused at its declaration (record
+    /// 317): `value` is a call to a variant constructor typed as the function
+    /// it lowers to (G344), `found` the union it built and `expected` the
+    /// union declared for it, both applications of the same union. The
+    /// declared payload, read under each side's arguments, names what is
+    /// wrong inside: "the payload: expected `Mode`, found `"nope"`", or, for
+    /// two structural records, "the payload: field `a`: expected `int`, found
+    /// `string`". `None` for any other value, and when the payloads agree.
+    fn payload_cause(&self, value: &Expr, found: &Ty, expected: &Ty, kept: bool) -> Option<String> {
+        let Expr::Call { callee, args, .. } = value else { return None };
+        let [_] = args.as_slice() else { return None };
+        self.constructor_value_ty(callee)?;
+        let Ty::Fn { params, return_ty, .. } = self.tm.get(callee.span()).clone() else { return None };
+        let payload = &params.first()?.ty;
+        let Ty::App { base, args: slots } = return_ty.as_ref() else { return None };
+        let read = |ty: &Ty| -> Option<Subst> {
+            let Ty::App { base: b, args } = self.canonicalize_aliases(ty) else { return None };
+            if ty_display(&b) != ty_display(base) || args.len() != slots.len() {
+                return None;
+            }
+            let mut subst = Subst::new();
+            for (slot, arg) in slots.iter().zip(args) {
+                let Ty::Param { name, owner } = slot else { return None };
+                subst.insert((owner.clone(), name.clone()), arg);
+            }
+            Some(subst)
+        };
+        let want = substitute_type_params(payload, &read(expected)?);
+        let have = substitute_type_params(payload, &read(found)?);
+        if ty_has_param(&want) || !self.assign_incompatible(&have, &want) {
+            return None;
+        }
+        let have = match kept {
+            true => have,
+            false => widen_literals(&have),
+        };
+        if let Some((_, _, Some(cause))) = self.record_field_cause(&have, &want) {
+            return Some(format!("the payload: {cause}"));
+        }
+        Some(format!(
+            "the payload: expected `{}`, found `{}`",
+            ty_display_fields(&self.named_params(&want)),
+            ty_display_fields(&have)
+        ))
     }
 
     /// The payload type of the variant `callee` names, when it names one.

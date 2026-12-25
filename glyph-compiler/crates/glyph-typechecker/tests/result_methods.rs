@@ -614,14 +614,17 @@ pub fn aliased(r: Res<Note>, s: Made) -> int {
     assert_eq!(ty_at(src, "r.map_err(fn(e: string) -> int { return 1 })"), "Result<Note, int>");
 }
 
-/// Expected-undecided (record 291a §3): the shape of the frozen ledger
-/// application's `src/app/seed.glyph` lines 319 and 368. `saved` is a
-/// `match` joining `Err(m)` with a call the checker leaves undecided, so
-/// nothing establishes that it is a `Result`, and the call stays undecided
-/// (record 291 §2.6 item 12). The helper assumes a `Result` receiver and
-/// binds `E` from the lambda alone, which over-binds.
+/// The shape of the frozen ledger application's `src/app/seed.glyph` lines
+/// 319 and 368. `saved` is a `match` joining `Err(m)` with
+/// `stored(await insert(rate))`. Until 0.1.255 `Err(m)` had no type, so
+/// `saved` was undecided and so was the member call (record 291 §2.6 item
+/// 12). A constructor now has the signature the runtime declares (G344,
+/// record 328): `Err<E>(error: E): Result<never, E>` in
+/// `runtime/std/result.ts`. `never` disappears in the join, so `saved` is
+/// a `Result<void, string>`, the type `tsc` gives the emitted switch, and
+/// `map_err` keeps that `T`. The helper binds the same.
 #[test]
-fn a_receiver_nothing_types_stays_undecided_where_the_helper_over_binds() {
+fn a_receiver_joined_from_err_and_a_call_is_typed_as_the_runtime_declares() {
     let body = r#"module main
 
 pub type Rate = { base: string }
@@ -655,8 +658,7 @@ pub async fn load(n: int) -> Result<int, string> {
     let member = "saved.map_err(fn(m: string) -> string { m })";
     let helper = "zz_map_err(saved, fn(m: string) -> string { m })";
     let src = body.replace("CALL", member);
-    // A typed receiver would type the call; this one stays undecided.
-    assert_eq!(ty_at(&src, member), "?");
+    assert_eq!(ty_at(&src, member), "Result<void, string>");
     let emulated = format!("{}{HELPERS}", body.replace("CALL", helper));
-    assert_eq!(ty_at(&emulated, helper), "Result<?, string>");
+    assert_eq!(ty_at(&emulated, helper), "Result<void, string>");
 }

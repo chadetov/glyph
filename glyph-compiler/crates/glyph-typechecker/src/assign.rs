@@ -14116,32 +14116,35 @@ impl Assigner<'_> {
         Some(constructor_ty(union, &decl.generics, &owner, v.payload.clone()))
     }
 
-    /// `Some`, `None`, `Ok` and `Err` as the prelude declares them:
-    /// `fn<T>(T) -> Option<T>`, `Option<?>`, `fn<T, E>(T) -> Result<T, E>`
-    /// and `fn<T, E>(E) -> Result<T, E>`.
+    /// `Some`, `None`, `Ok` and `Err` as the runtime declares them
+    /// (`runtime/std/option.ts`, `runtime/std/result.ts`): `fn<T>(T) ->
+    /// Option<T>`, `Option<never>`, `fn<T>(T) -> Result<T, never>` and
+    /// `fn<E>(E) -> Result<never, E>` (G344, D1, record 328).
     fn prelude_constructor_ty(&self, kind: PreludeKind) -> Option<Ty> {
         let prelude = self.lowerer.prelude;
         let param = |module: &str, union: &str, name: &str| Ty::Param {
             name: Ident::from(name),
             owner: ParamOwner::std_type(module, union),
         };
-        let generic = |names: &[&str], payload: Ty, ret: Ty| Ty::Fn {
+        let generic = |name: &str, payload: Ty, ret: Ty| Ty::Fn {
             params: vec![FnParam { name: None, owned: false, ty: payload, optional: false }],
             return_ty: Arc::new(ret),
             is_async: false,
-            type_params: Some(names.iter().map(|n| Ident::from(*n)).collect()),
+            type_params: Some(vec![Ident::from(name)]),
         };
         match kind {
-            PreludeKind::None => crate::stdlib::option_ty(prelude, Ty::Unknown),
+            PreludeKind::None => crate::stdlib::option_ty(prelude, Ty::Never),
             PreludeKind::Some => {
                 let t = param("std/option", "Option", "T");
-                Some(generic(&["T"], t.clone(), crate::stdlib::option_ty(prelude, t)?))
+                Some(generic("T", t.clone(), crate::stdlib::option_ty(prelude, t)?))
             }
-            PreludeKind::Ok | PreludeKind::Err => {
+            PreludeKind::Ok => {
                 let t = param("std/result", "Result", "T");
+                Some(generic("T", t.clone(), crate::stdlib::result_ty(prelude, t, Ty::Never)?))
+            }
+            PreludeKind::Err => {
                 let e = param("std/result", "Result", "E");
-                let payload = if kind == PreludeKind::Ok { t.clone() } else { e.clone() };
-                Some(generic(&["T", "E"], payload, crate::stdlib::result_ty(prelude, t, e)?))
+                Some(generic("E", e.clone(), crate::stdlib::result_ty(prelude, Ty::Never, e)?))
             }
             _ => None,
         }
@@ -14175,9 +14178,11 @@ impl Assigner<'_> {
                 return None;
             }
             let mut subst = Subst::new();
+            // A slot the constructor declares `never` binds nothing.
             for (slot, arg) in slots.iter().zip(args) {
-                let Ty::Param { name, owner } = slot else { return None };
-                subst.insert((owner.clone(), name.clone()), arg);
+                if let Ty::Param { name, owner } = slot {
+                    subst.insert((owner.clone(), name.clone()), arg);
+                }
             }
             Some(subst)
         };
@@ -19400,9 +19405,9 @@ fn join_ty(a: &Ty, b: &Ty) -> Ty {
                 .map(|(x, y)| {
                     if x == y {
                         x.clone()
-                    } else if x.is_unknown() {
+                    } else if x.is_unknown() || matches!(x, Ty::Never) {
                         y.clone()
-                    } else if y.is_unknown() {
+                    } else if y.is_unknown() || matches!(y, Ty::Never) {
                         x.clone()
                     } else {
                         Ty::Unknown
@@ -21134,27 +21139,58 @@ fn constructor_name(callee: &Expr) -> Option<Ident> {
 }
 
 /// The type of a variant of `union` (whose parameters `generics` are owned
-/// by `owner`) as a value: `fn<generics>(payload) -> union<generics>` for a
-/// variant with a payload, and `union` with every parameter undecided for a
-/// nullary one (G344, D1).
+/// by `owner`) as a value, exactly as the emitter declares it (G344, D1,
+/// record 328): a variant with a payload is `fn<used>(payload) ->
+/// union<..>`, where `used` are the union's parameters its payload mentions
+/// and every other parameter is `never`; a nullary variant is `union` with
+/// every parameter `never`. With `type E<A, B> = | L(A) | R(B) | N`, `L` is
+/// `fn<A>(A) -> E<A, never>` and `N` is `E<never, never>`, the emitter's
+/// `function L<A>(value: A): E<A, never>` and `const N: E<never, never>`.
+/// `never` is the bottom type, so `N` fits every `E<X, Y>` and disappears in
+/// a join.
 fn constructor_ty(union: Ty, generics: &[Ident], owner: &ParamOwner, payload: Option<Ty>) -> Ty {
     let applied = |args: Vec<Ty>| match args.is_empty() {
         true => union.clone(),
         false => Ty::App { base: Arc::new(union.clone()), args },
     };
+    let used: Vec<bool> = generics
+        .iter()
+        .map(|g| payload.as_ref().is_some_and(|p| ty_mentions_param_named(p, g)))
+        .collect();
+    let args = generics
+        .iter()
+        .zip(&used)
+        .map(|(g, used)| match used {
+            true => Ty::Param { name: g.clone(), owner: owner.clone() },
+            false => Ty::Never,
+        })
+        .collect();
     match payload {
-        None => applied(generics.iter().map(|_| Ty::Unknown).collect()),
+        None => applied(args),
         Some(payload) => Ty::Fn {
             params: vec![FnParam { name: None, owned: false, ty: payload, optional: false }],
-            return_ty: Arc::new(applied(
-                generics
-                    .iter()
-                    .map(|g| Ty::Param { name: g.clone(), owner: owner.clone() })
-                    .collect(),
-            )),
+            return_ty: Arc::new(applied(args)),
             is_async: false,
-            type_params: Some(generics.to_vec()),
+            type_params: Some(
+                generics.iter().zip(&used).filter(|(_, u)| **u).map(|(g, _)| g.clone()).collect(),
+            ),
         },
+    }
+}
+
+/// Whether `ty` names a type parameter called `name` anywhere, the test the
+/// emitter's `type_mentions` makes on a variant's payload. An `extern_ts` or
+/// `typeof` body mentions nothing, as the emitter reads it.
+fn ty_mentions_param_named(ty: &Ty, name: &Ident) -> bool {
+    let m = |t: &Ty| ty_mentions_param_named(t, name);
+    match ty {
+        Ty::Param { name: n, .. } => n == name,
+        Ty::App { base, args } => m(base) || args.iter().any(m),
+        Ty::Record { fields } => fields.iter().any(|f| m(&f.ty)),
+        Ty::Fn { params, return_ty, .. } => params.iter().any(|p| m(&p.ty)) || m(return_ty),
+        Ty::Union { variants } => variants.iter().any(|v| v.payload.as_ref().is_some_and(m)),
+        Ty::Pending(inner) => m(inner),
+        _ => false,
     }
 }
 

@@ -6609,7 +6609,7 @@ This release is Breaking through D102 alone, established by running the publishe
 
 **Rolling lane, medium · G838, a record value where a declared tagged union is expected is not refused** (filed at 0.1.250). `let j: Shape = r` with `r = { name: "x", n: 2, }` passes `--no-tsc`; `tsc` gives TS2322. Seed 236 program 4681's known row names it. Breaking under `--no-tsc`. Taken by 0.1.252 above, with G843.
 
-**Planned after G344 · G841, an imported `extern_ts` type is read as an omitted parameter when the binder chooses** (filed at 0.1.251, record 319). An imported opaque type crosses the module edge as `Ty::Unknown`, so a callback taking it beside a decided argument gives no candidate and the argument binds, where `tsc` binds the opaque type. The fix carries opacity across the module edge and may reach the resolver. Earlier if the fuzzer or the frozen application reaches it first.
+**Closed · G841, an imported `extern_ts` type is read as an omitted parameter when the binder chooses** (filed at 0.1.251). Fixed by 0.1.253 with G839: an imported `extern_ts` type leaves the binding undecided, as a same-module one does. Confirmed against 0.1.256.
 
 **0.1.252, planned · G843, an object literal where an `Array` is expected is not refused** (filed at 0.1.251; record 321 puts it ahead of G724). `let z: Array<string> = { name: "x", n: 2, }` passes `--no-tsc`; `tsc` gives TS2353. Through a bound `U: T` it lets a wrong binding stand (seed 236 program 3015's known row names it), which G724's bound checks would inherit. Breaking under `--no-tsc`. Taken by 0.1.252 above.
 

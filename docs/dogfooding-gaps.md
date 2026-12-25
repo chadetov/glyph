@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-717 entries, 518 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+717 entries, 519 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -7355,6 +7355,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.250 (the release build), with the same coarse proxy over `tests/negative` (135 entries, files and directories), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%). Each `tests/negative` entry's own files across its per-entry run give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172, 108 indented (62.8%). Identical to 0.1.244; the conclusion stands.*
 
+  *Reproduced against 0.1.256 (the release build), with the same coarse proxy over `tests/negative` (135 entries, files and directories), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%). Each `tests/negative` entry's own files across its per-entry run give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172, 108 indented (62.8%). Identical to 0.1.250; the conclusion stands.*
+
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`
   key a file by where it sits. The typechecker keys a locally declared type by
@@ -14231,6 +14233,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.244 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
   *Reproduced against 0.1.250 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
+
+  *Reproduced against 0.1.256 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
 - **G353. An applyEdit that writes one of an E0200's missing arms is refused
   as introducing an E0200.** An E0200's identity includes its list of missing
@@ -22628,7 +22632,7 @@ and is the owner's to confirm.
   3808 go from refusing to undecided, for the same union. Breaking both
   ways, established by running 0.1.250 and the build on each program.
 
-- **G841. An `extern_ts` type imported from another module is read as an
+- **G841. [FIXED] An `extern_ts` type imported from another module is read as an
   omitted parameter when the binder chooses.** An imported `extern_ts` or
   `typeof` type crosses the module edge as `Ty::Unknown`, so the binder
   cannot tell it from an omitted lambda parameter, which `tsc` does not
@@ -22647,6 +22651,16 @@ and is the owner's to confirm.
   `"string"` on the call, and full `check` exits 1 with TS2322 "Type
   'LooseArr' is not assignable to type 'string'" and TS2345 "Argument of
   type 'string' is not assignable to parameter of type 'LooseArr'".*
+
+  Fixed by 0.1.253, as part of G839, and confirmed against 0.1.256 (the
+  release build): the two-module program above hovers nothing on the call,
+  and with the annotation changed to `let _x: number` it exits 0 under
+  `check --no-tsc`, so `T` is undecided rather than bound to `string`. The
+  published 0.1.250 and 0.1.252 hover `"string"` and refuse that variant
+  with E0204; 0.1.253, 0.1.254 and 0.1.256 do not. A same-module
+  `extern_ts` type gives the same results on every version, and an omitted
+  lambda parameter still binds the covariant argument. No reproduction of
+  the `typeof` form exists; a new one would be filed on its own.
 
 - **G843. [FIXED] An object literal where an `Array` is expected is not
   refused.**

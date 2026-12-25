@@ -1,0 +1,12 @@
+module main
+
+import std/io
+
+type Doc = | Text(string) | Blank
+
+fn main(argv: Array<string>) -> number {
+  let p = Text(5)
+  let q = Text(true)
+  io.println("x")
+  return 0
+}

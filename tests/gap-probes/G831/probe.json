@@ -1,0 +1,53 @@
+{
+  "gap": "G831",
+  "commands": [
+    {
+      "args": [
+        "query",
+        "assignable",
+        "--path",
+        "src/main.glyph",
+        "--from",
+        "Email",
+        "--to",
+        "string"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"verdict\":\"UNDETERMINED\"",
+          "the checker has no rule comparing a `Email` value against a `string` declaration"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics.",
+          "tsc --strict passed."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type Email = string where value.length > 3`, `glyph query assignable --from Email --to string` answers UNDETERMINED with \"the checker has no rule comparing a `Email` value against a `string` declaration\", and `return e < s` and `return e == s` check clean in both modes."
+}

@@ -2,19 +2,121 @@
   "gap": "G344",
   "commands": [
     {
-      "args": ["check", "--no-tsc", "--no-test", "."],
-      "expect": { "exit": 0, "contains": ["3 module(s) checked, no diagnostics."], "absent": ["E0210"] }
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "src"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "3 module(s) checked, no diagnostics."
+        ],
+        "absent": [
+          "E0210"
+        ]
+      }
     },
     {
-      "args": ["check", "--no-test", "."],
-      "expect": { "exit": 0, "contains": ["3 module(s) checked, no diagnostics.", "tsc --strict passed."] }
+      "args": [
+        "check",
+        "--no-test",
+        "src"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "3 module(s) checked, no diagnostics.",
+          "tsc --strict passed."
+        ]
+      }
     },
     {
-      "args": ["--explain", "E0210"],
-      "expect": { "exit": 0, "contains": ["`o.tag == \"Some\"` and `r.value` are refused"] }
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": "box",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, 2 warning(s)."
+        ],
+        "absent": [
+          "E0204",
+          "E0211",
+          "Error:"
+        ]
+      }
     },
-    {"kind": "fuzz", "args": ["--seed", "1", "--only", "631"], "expect": {"contains": ["seed 1, program 631 (p000631)", "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.", "  hover at line 73, column 19 (the generic call): null"]}},
-    {"kind": "fuzz", "args": ["--seed", "1", "--only", "162"], "expect": {"contains": ["seed 1, program 162 (p000162)", "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.", "  hover at line 73, column 19 (the generic call): null"]}}
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "box",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type 'Box<Instant>' is not assignable to type 'Box<number>'."
+        ],
+        "absent": [
+          "E0204",
+          "E0211"
+        ],
+        "matches": [
+          "(?s)TS2322.*TS2322"
+        ]
+      }
+    },
+    {
+      "args": [
+        "--explain",
+        "E0210"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "`o.tag == \"Some\"` and `r.value` are refused"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "631"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 631 (p000631)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:40: Argument of type 'Rec' is not assignable to parameter of type 'Shape'.",
+          "  hover at line 73, column 19 (the generic call): null"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "1",
+        "--only",
+        "162"
+      ],
+      "expect": {
+        "contains": [
+          "seed 1, program 162 (p000162)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<Rec>'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.",
+          "  hover at line 73, column 19 (the generic call): null"
+        ]
+      }
+    }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused; seed 1 programs 631 and 162 pass `check --no-tsc` with hover answering nothing on the call, a bare constructor giving no candidate, and full `check` refuses each."
+  "stamp": "Reproduced against {version} (the stored probe): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`; `glyph --explain E0210` still says `r.value` is refused; seed 1 programs 631 and 162 pass `check --no-tsc` with hover answering nothing on the call, a bare constructor giving no candidate, and full `check` refuses each; with `type Box<T> = | Full(T) | Empty` and `i: Instant` a declared record, `return Full(i)` under `-> Box<int>` and `let x: Box<int> = Full(i)` exit 0 under `check --no-tsc` with only E0107, and full `check` exits 1 with two TS2322 \"Type 'Box<Instant>' is not assignable to type 'Box<number>'\"."
 }

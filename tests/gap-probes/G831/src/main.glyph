@@ -1,0 +1,18 @@
+module main
+
+
+type Email = string where value.length > 3
+
+fn before(e: Email, s: string) -> bool {
+  return e < s
+}
+
+fn same(e: Email, s: string) -> bool {
+  return e == s
+}
+
+fn main(argv: Array<string>) -> number {
+  let _a = before("abcd", "b")
+  let _b = same("abcd", "b")
+  return 0
+}

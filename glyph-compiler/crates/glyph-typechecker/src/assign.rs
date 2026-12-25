@@ -19030,8 +19030,10 @@ fn without_omitted_params(slot: &Ty, found: Ty, arg: &Expr) -> (Ty, Ty) {
 /// literals, which `tsc` unions with one another before it looks for a
 /// common supertype (D92, record 248): the argument itself where the slot is
 /// a type parameter or a `Nullable` of one, every element of an array literal in an `Array<T>`
-/// slot, a `Some(..)` payload, and every value a lambda with no written
-/// return type returns.
+/// slot, and every value a lambda with no written return type returns. A
+/// literal passed through a call, `Some({ .. })` included, is not one: the
+/// inner call infers and widens its own parameter first, so its result
+/// carries no object-literal flag in `tsc`.
 fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
     let written = |e: &Expr| matches!(e, Expr::Object { .. } | Expr::Array { .. });
     match (slot, arg) {
@@ -19049,11 +19051,6 @@ fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
                 && elements
                     .iter()
                     .all(|el| matches!(el, ArrayElem::Expr(e) if literal_candidate(&args[0], e)))
-        }
-        (Ty::App { args, .. }, Expr::Call { callee, args: call_args, .. }) if args.len() == 1 => {
-            matches!(callee.as_ref(), Expr::Ident { name, .. } if name.as_ref() == "Some")
-                && call_args.len() == 1
-                && literal_candidate(&args[0], &call_args[0])
         }
         (Ty::Fn { return_ty, .. }, Expr::Lambda { body, return_ty: None, .. }) => {
             let (values, _) = lambda_returned_exprs(body);

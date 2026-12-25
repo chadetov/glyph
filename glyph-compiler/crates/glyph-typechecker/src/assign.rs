@@ -10422,6 +10422,7 @@ impl Assigner<'_> {
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
             opaque: Box::new(move |t| self.mentions_opaque(t, 0)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
+            make_nullable: Box::new(move |t| crate::stdlib::nullable_ty(self.lowerer.prelude, t)),
             expand: Box::new(move |t| self.binder_step(t)),
             fields: Box::new(move |t| self.record_fields_of(t)),
             bound_params: Box::new(move |key| {
@@ -19495,6 +19496,8 @@ impl Candidates {
     ///
     /// - An undecided covariant candidate leaves the parameter undecided
     ///   (G675): Glyph has no `any` to bind.
+    /// - A `Nullable` candidate is read through its `Nullable`, which is put
+    ///   back on C (G847), as `tsc` strips `null` before it compares them.
     /// - The string-literal candidates and any `string` join first
     ///   ([`join_literal_candidates`]), standing where the first of them was
     ///   written; a `string` among them makes the join `string`.
@@ -19509,12 +19512,15 @@ impl Candidates {
     ///   (G725): `g("c", u, m)` with `u: unknown` binds `unknown`, and `g({
     ///   name: "x", n: 2, }, r)` with `r: Rec` binds `Rec`, in either order.
     ///   A pairing no rule decides proves nothing either way.
+    /// - With no common supertype, C is the left fold of the candidates by
+    ///   the subtype relation (G847), `tsc`'s `getCommonSupertype`: it moves
+    ///   from the candidate it holds to a later one the relation accepts it
+    ///   into, so `g(am, r, xs)` with `am: Array<Mode>` binds `Array<string>`.
     ///
     /// The contravariant candidates are the parameters of function-typed
-    /// slots. With none, C binds; where the covariant candidates have no
-    /// common supertype, the first of them stands and the others are judged
-    /// against it. With contravariant candidates, C binds when it is a common
-    /// supertype and the relation does not refuse it for at least one of them
+    /// slots. With none, C binds, and the others are judged against it. With
+    /// contravariant candidates, C binds when it is a common supertype and
+    /// the relation does not refuse it for at least one of them
     /// (an undecided one, `tsc`'s `any`, takes it, G676). Otherwise an
     /// undecided contravariant candidate leaves the parameter undecided, as
     /// `tsc` binds the `any`; and decided ones bind their common subtype,
@@ -19575,7 +19581,24 @@ impl Candidates {
         let accepts = &*reads.accepts;
         let mut co: Vec<(Ty, bool, usize)> = self.co.get(key).cloned().unwrap_or_default();
         co.sort_by_key(|c| c.2);
-        let co: Vec<(Ty, bool)> = co.into_iter().map(|(t, lit, _)| (t, lit)).collect();
+        // G847: the nullable candidates are read through their `Nullable`
+        // and it is put back on the choice, as `tsc`'s `getCommonSupertype`
+        // strips `null` before it compares the candidates and adds it back.
+        let mut stripped_null = false;
+        let co: Vec<(Ty, bool)> = co
+            .into_iter()
+            .map(|(t, lit, _)| match (reads.nullable)(&t) {
+                Some(inner) => {
+                    stripped_null = true;
+                    (inner, lit)
+                }
+                None => (t, lit),
+            })
+            .collect();
+        let put_back = |t: Ty| match stripped_null {
+            true => (reads.make_nullable)(t.clone()).unwrap_or(t),
+            false => t,
+        };
         let (reduced, shapes) = literals_last(join_int_candidates(reduce_literal_candidates(&co, reads)));
         // With two literal shapes or more, the joined candidate is a union
         // Glyph cannot spell, so it is never the choice: only a candidate
@@ -19591,6 +19614,17 @@ impl Candidates {
         if shapes > 1 && supertype.is_none() {
             return Choice::Undecided;
         }
+        // G847: with no common supertype and no contravariant candidate the
+        // choice is `tsc`'s left fold, the candidate the fold of `s ⊑ t ? t :
+        // s` ends on. Where one holds a type the relation cannot read, the
+        // test below leaves the parameter undecided before the fold's answer
+        // is used. With contravariant candidates G726 reads the common
+        // supertype, as before.
+        let chosen_co: Option<usize> = match supertype {
+            Some(i) => Some(i),
+            None if reduced.is_empty() => None,
+            None => Some(fold_left_supertype(&reduced, accepts)),
+        };
         let mut contra: Vec<(Ty, usize)> = self.contra.get(key).cloned().unwrap_or_default();
         contra.sort_by_key(|c| c.1);
         let contra: Vec<Ty> = join_int_candidates(contra.into_iter().map(|(t, _)| (t, false)).collect())
@@ -19617,11 +19651,10 @@ impl Candidates {
             return Choice::Undecided;
         }
         if contra.is_empty() && !contra_undecided {
-            return match (supertype, reduced.first()) {
-                (Some(i), _) => Choice::Bound(reduced[i].0.clone()),
-                (None, None) if self.weak_undecided.contains(key) => Choice::Undecided,
-                (None, None) => Choice::Unbound,
-                (None, Some((first, _))) => Choice::Bound(first.clone()),
+            return match chosen_co {
+                Some(i) => Choice::Bound(put_back(reduced[i].0.clone())),
+                None if self.weak_undecided.contains(key) => Choice::Undecided,
+                None => Choice::Unbound,
             };
         }
         // The covariant choice against decided contravariant candidates, and
@@ -19640,7 +19673,7 @@ impl Candidates {
         // any common supertype (G676); with none, the parameter is left
         // undecided.
         if let Some(i) = supertype {
-            let c = &reduced[i].0;
+            let c = &put_back(reduced[i].0.clone());
             if contra_undecided || contra.iter().any(|t| fits(c, t)) {
                 // G745 (D92, record 251), `getInferredType`'s constraint
                 // branch: a covariant choice its bound refuses falls back to
@@ -19669,6 +19702,22 @@ impl Candidates {
         }
         Choice::Bound(chosen.clone())
     }
+}
+
+/// `tsc`'s `getCommonSupertype` with no common supertype (G847): a left
+/// fold over the candidates that moves from `s` to a later `t` when the
+/// relation accepts `s` where `t` is declared, `isTypeSubtypeOf(s, t) ? t :
+/// s`. Returns the index the fold ends on. So `g(am, r, xs)` with `am:
+/// Array<Mode>`, `r: Rec` and `xs: Array<string>` binds `Array<string>`,
+/// where the first candidate stood before.
+fn fold_left_supertype(reduced: &[(Ty, bool)], accepts: &dyn Fn(&Ty, &Ty) -> bool) -> usize {
+    let mut s = 0;
+    for (i, (t, _)) in reduced.iter().enumerate().skip(1) {
+        if accepts(&reduced[s].0, t) {
+            s = i;
+        }
+    }
+    s
 }
 
 enum Choice {
@@ -19816,6 +19865,9 @@ struct BinderReads<'a> {
     /// `T` when a type is a `Nullable<T>`, read through second names and
     /// `type` bodies, and `None` for any other type.
     nullable: Box<NullableArg<'a>>,
+    /// `Nullable<T>` of a type, to put back what the covariant choice
+    /// stripped (G847). `None` where the prelude has no `Nullable`.
+    make_nullable: Box<dyn Fn(Ty) -> Option<Ty> + 'a>,
     /// One step through a second name, a transparent declaration or a
     /// function-type alias (G817), as the relation reads it.
     expand: Box<BinderExpand<'a>>,
@@ -36965,6 +37017,50 @@ pub fn f() -> number {
         assert_eq!(shown("h(fn() { \"c\" }, r)"), "string");
         assert_eq!(shown("hb(fn() { \"c\" }, m)"), "\"c\" | Mode");
         assert_eq!(shown("h4(m, fn(x) { \"c\" })"), "Mode");
+    }
+
+    const G847_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Rec = { name: string, n: number }\n\
+         type Loose = extern_ts(\"any\")\n\
+         fn p2<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn p3<T>(a: T, b: T, c: T) -> T {\n  return a\n}\n";
+
+    /// G847 (record 325). With no common supertype the binding is `tsc`'s
+    /// left fold: it starts at the first candidate and moves to each later
+    /// one the first fits into. `p3(am, r, xs)` binds `Array<string>` and
+    /// refuses only `r` (it bound `Array<Mode>` and refused `r` and `xs`),
+    /// in each order `tsc` folds the same way, and `p3(r, am, xs)` keeps
+    /// `Rec`. A `Nullable` candidate is read through for the choice and put
+    /// back, and an undecided candidate in the middle leaves the parameter
+    /// undecided.
+    #[test]
+    fn with_no_common_supertype_the_candidates_fold_left() {
+        let src = format!(
+            "{G847_DECLS}\
+             pub fn f1(am: Array<Mode>, r: Rec, xs: Array<string>) -> void {{\n  let k = p3(am, r, xs)\n}}\n\
+             pub fn f2(am: Array<Mode>, r: Rec, xs: Array<string>) -> void {{\n  let k = p3(am, xs, r)\n}}\n\
+             pub fn f3(am: Array<Mode>, xs: Array<string>) -> void {{\n  let k = p2(xs, am)\n}}\n\
+             pub fn f4(am: Array<Mode>, r: Rec, xs: Array<string>) -> void {{\n  let k = p3(r, am, xs)\n}}\n\
+             pub fn f5(nam: Nullable<Array<Mode>>, r: Rec, xs: Array<string>) -> void {{\n  let k = p3(nam, r, xs)\n}}\n\
+             pub fn f6(am: Array<Mode>, l: Loose, xs: Array<string>) -> void {{\n  let k = p3(am, l, xs)\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("p3(am, r, xs)"), "Array<string>");
+        assert_eq!(shown("p3(am, xs, r)"), "Array<string>");
+        assert_eq!(shown("p2(xs, am)"), "Array<string>");
+        assert_eq!(shown("p3(r, am, xs)"), "Rec");
+        assert_eq!(shown("p3(nam, r, xs)"), "Nullable<Array<string>>");
+        assert_eq!(object_ty(&src, "p3(am, l, xs)"), Ty::Unknown);
+        let codes = r251_codes(&src);
+        assert!(codes.contains(&(line_of(&src, "p3(am, r, xs)"), "E0211")), "{:?}", r251_diags(&src));
+        assert_eq!(
+            codes.iter().filter(|(l, _)| *l == line_of(&src, "p3(am, r, xs)")).count(),
+            1,
+            "{:?}",
+            r251_diags(&src)
+        );
+        assert!(!codes.iter().any(|(l, _)| *l == line_of(&src, "p2(xs, am)")), "{:?}", r251_diags(&src));
     }
 
     const G840_DECLS: &str = "module x\n\

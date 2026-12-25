@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-707 entries, 505 are fixed, 15 are partly fixed, 21 are decided or resolved, and
+708 entries, 506 are fixed, 15 are partly fixed, 21 are decided or resolved, and
 166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -22477,6 +22477,32 @@ and is the owner's to confirm.
   "expected `Other`, found `Other | Mode`" under `check --no-tsc`; `tsc
   --strict` refuses it with TS2345 "Argument of type 'Mode' is not
   assignable to parameter of type 'Other'".*
+- **G847. [FIXED] With no common supertype among the covariant candidates,
+  the binder keeps the first candidate where `tsc` folds left to right.**
+  `tsc`'s `getCommonSupertype` starts at the first candidate and moves to
+  each later one the first is a subtype of. G725's choice kept the first
+  candidate whenever no candidate took every other. With `fn p3<T>(a: T, b:
+  T, c: T) -> T`, `am: Array<Mode>`, `r: Rec` and `xs: Array<string>`,
+  `p3(am, r, xs)` binds `Array<Mode>` and refuses `r` and `xs`, where `tsc`
+  binds `string[]` and refuses `r` (TS2345). Both refuse, so the fuzzer
+  counts it as agreement. D92's literal join hid the same rule for string
+  literals until G846 took the join away beside other kinds. Found building
+  0.1.254 (record 325).
+
+  *Reproduced against 0.1.253 (the release build): `p3(am, r, xs)` hovers
+  `Array<Mode>` and exits 1 under `check --no-tsc`; `tsc --strict` binds
+  `string[]`.*
+
+  Fixed in 0.1.254. With no common supertype and no contravariant
+  candidate, the binding is the left fold of the candidates by the subtype
+  relation, and the others are judged against it. A `Nullable` candidate is
+  read through its `Nullable` for the choice, which puts it back, so `p3(nam,
+  r, xs)` with `nam: Nullable<Array<Mode>>` binds `Nullable<Array<string>>`,
+  as `tsc` binds `string[] | null`. An undecided or opaque candidate still
+  leaves the parameter undecided (G675, G839). With contravariant
+  candidates G726's rule is unchanged. `p3(am, r, xs)` binds
+  `Array<string>`, and so do `p3(am, xs, r)` and `p3(xs, r, am)`, each as
+  `tsc` binds it.
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -23381,6 +23407,9 @@ and is the owner's to confirm.
   not collect (G724), and a fresh literal inside an object or array literal
   that `tsc` widens while it infers (G744). `U: T` acceptances through
   literal widening stay G721's.
+
+  Since 0.1.254 the choice with no common supertype is `tsc`'s left fold, not
+  the first candidate (G847).
 
 - **G726. [FIXED] With no common supertype among the covariant candidates, the
   contravariant one does not bind.** `tsc` binds a type parameter from its

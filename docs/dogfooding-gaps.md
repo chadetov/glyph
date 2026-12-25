@@ -22519,6 +22519,8 @@ and is the owner's to confirm.
   under `check --no-tsc` and 1 under full `check` with TS2339, and `tsc`
   6.0.3 refuses the same function written with `?:` with TS2339.*
 
+  *Reproduced against 0.1.255 (the release build): a `match` arm `fn(x) { x.length }` under `-> fn(int) -> int` exits 0 under `check --no-tsc` and hovers `fn(?) -> ?`, where `return fn(x) { x + 1 }` under the same return hovers `fn(int) -> int`; full `check` exits 1 with TS2339, and `tsc` 6.0.3 refuses the same function written with `?:` with TS2339.*
+
 - **G838. [FIXED] A record value where a declared tagged union is expected
   is not refused.** With `type Shape = | Circle(number) | Empty`, `let r = { name:
   "x", n: 2, }` then `let j: Shape = r` passes `check --no-tsc`; full `check`

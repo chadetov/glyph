@@ -3386,12 +3386,14 @@ impl Assigner<'_> {
     }
 
     /// D98: a lambda argument whose slot returns a callee type parameter
-    /// nothing has bound yet (`ap<T>(f: fn() -> T)`, `array.map`'s `U`)
-    /// keeps the literals it returns only when that parameter's bound holds
-    /// a `string` or a literal set, which is `tsc`'s rule for a contextual
-    /// return that is a type parameter: `ap(fn() { "a" })` binds `string`,
-    /// and under `T: Mode` it binds `"a"`. `expected` filled such a parameter
-    /// with `Unknown`, so this reads the slot's own return.
+    /// at its top (`ap<T>(f: fn() -> T)`, `array.map`'s `U`, or a
+    /// `Nullable<T>`, the test G721 reads, record 313b) keeps the literals
+    /// it returns only when that parameter's base bound holds a `string` or
+    /// a literal set, which is `tsc`'s rule for a contextual return that is
+    /// a type parameter: `ap(fn() { "a" })` binds `string`, and under `T:
+    /// Mode` it binds `"a"`. A bound that names another parameter (`U: T`)
+    /// is read through to that one's own bound, as `tsc` reads the base
+    /// constraint.
     ///
     /// The type the call's position declares for its result reaches the
     /// parameter first (G660, `from_result`, `tsc`'s return-type inference):
@@ -3399,6 +3401,15 @@ impl Assigner<'_> {
     /// so `let t: Mode = ap(fn() { "a" })` binds `"a"` and is accepted, and
     /// `let t: Mode = ap(fn() { "c" })` binds `"c"` and is refused naming it.
     /// A call the lambda returns stands where that type is declared.
+    ///
+    /// What the other arguments bind does not keep the literal (G845). D55
+    /// types a lambda after them, but `tsc` reads the contextual return as
+    /// the parameter itself, so `h(fn() { "c" }, m)` with `fn h<T>(p0: fn()
+    /// -> T, p1: T) -> T` and `m: Mode` binds `string`, in either argument
+    /// order. The exception is a lambda with an omitted parameter whose
+    /// slot names the parameter: typing that parameter fixes it, as `tsc`
+    /// fixes it, so the return reads the binding (`h4(m, fn(x) { "c" })`
+    /// with `f: fn(T) -> T` holds `"c"` to `Mode`).
     fn note_type_parameter_return(
         &mut self,
         arg: &Expr,
@@ -3411,37 +3422,96 @@ impl Assigner<'_> {
             return_ty: None,
             is_async: false,
             span,
+            params: written,
             ..
         } = arg
         else {
             return;
         };
-        let Some(Ty::Param { name, owner }) = self.fn_return_of(slot) else {
+        let Some(slot_return) = self.fn_return_of(slot) else {
             return;
         };
-        let key = (owner, name);
-        if !keys.contains(&key) || at.get(&key).is_some_and(|t| !t.is_unknown()) {
+        let slot_params = self.fn_params_of(slot).unwrap_or_default();
+        let Some(key) = self.return_top_key(&slot_return) else {
+            return;
+        };
+        if !keys.contains(&key) {
             return;
         }
-        let bound_keeps = self.instantiated_bound(&key, at).is_some_and(|(_, bound)| {
-            let bound = self.canonicalize_aliases(&bound);
-            matches!(bound, Ty::Prim(Primitive::String | Primitive::Number | Primitive::Int))
-                || self.string_literal_union_values(&bound).is_some()
-        });
+        let bound_elsewhere = at.get(&key).is_some_and(|t| !t.is_unknown());
+        if bound_elsewhere {
+            let names = |t: &Ty| any_param(t, &|name, owner| owner == &key.0 && name == &key.1);
+            let fixed = written
+                .iter()
+                .zip(slot_params.iter())
+                .any(|(w, s)| w.ty.is_none() && names(&s.ty));
+            if fixed {
+                return;
+            }
+        }
+        let bound_keeps = self.base_bound_keeps_literal(&key);
         let result = from_result.get(&key).filter(|t| !t.is_unknown()).cloned();
         let result_keeps = result.as_ref().is_some_and(|t| {
             let t = self.canonicalize_aliases(t);
             matches!(t, Ty::Prim(Primitive::Int)) || self.string_literal_union_values(&t).is_some()
         });
+        let keeps = bound_keeps || result_keeps;
+        let bound_only = bound_keeps && !result_keeps;
+        // Bound by the other arguments: the context `register_lambda_context`
+        // recorded stays for what the lambda's values are held to and for a
+        // call it returns; only whether its literals are kept changes.
+        if bound_elsewhere {
+            if let Some(c) = self.lambda_return_contexts.get_mut(&span.start) {
+                c.keeps = keeps;
+                c.bound_only = bound_only;
+            }
+            return;
+        }
         self.lambda_return_contexts.insert(
             span.start,
             ReturnContext {
-                keeps: bound_keeps || result_keeps,
-                bound_only: bound_keeps && !result_keeps,
+                keeps,
+                bound_only,
                 declared: None,
                 result,
             },
         );
+    }
+
+    /// The callee type parameter at the top of a lambda slot's return: the
+    /// parameter itself or the `T` of a `Nullable<T>`, the top-level test
+    /// G721 and G658 read (record 313b).
+    fn return_top_key(&self, return_ty: &Ty) -> Option<ParamKey> {
+        match return_ty {
+            Ty::Param { name, owner } => Some((owner.clone(), name.clone())),
+            other => self.return_top_key(&self.nullable_inner(other)?),
+        }
+    }
+
+    /// Whether `key`'s base bound keeps a literal a lambda returns into it:
+    /// a `string`, `number` or `int`, or a literal set, read through a bound
+    /// that is another parameter of the same declaration to that one's own
+    /// bound, never to what the call binds it (G845).
+    fn base_bound_keeps_literal(&self, key: &ParamKey) -> bool {
+        let empty: Subst = HashMap::new();
+        let mut current = key.clone();
+        // Each step follows one bound; a cycle is refused elsewhere, and the
+        // limit ends the walk if one gets here.
+        for _ in 0..16 {
+            let Some((bound, _)) = self.instantiated_bound(&current, &empty) else {
+                return false;
+            };
+            if let Ty::Param { name, owner } = &bound {
+                if owner == &current.0 {
+                    current = (owner.clone(), name.clone());
+                    continue;
+                }
+            }
+            let bound = self.canonicalize_aliases(&bound);
+            return matches!(bound, Ty::Prim(Primitive::String | Primitive::Number | Primitive::Int))
+                || self.string_literal_union_values(&bound).is_some();
+        }
+        false
     }
 
     fn walk_block(&mut self, b: &Block) {
@@ -36848,6 +36918,53 @@ pub fn f() -> number {
             "{:?}",
             r251_diags(&src)
         );
+    }
+
+    const G845_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Rec = { name: string, n: number }\n\
+         fn h<T>(p0: fn() -> T, p1: T) -> T {\n  return p1\n}\n\
+         fn h2<T>(p1: T, p0: fn() -> T) -> T {\n  return p1\n}\n\
+         fn h6<T>(p0: fn() -> Nullable<T>, p1: T) -> T {\n  return p1\n}\n\
+         fn hb<T: string>(p0: fn() -> T, p1: T) -> T {\n  return p1\n}\n\
+         fn h4<T>(p1: T, p0: fn(T) -> T) -> T {\n  return p1\n}\n";
+
+    /// G845. A lambda's returned literal is kept only where the parameter
+    /// its slot returns keeps it on its own: a base bound that admits a
+    /// primitive, or the call's result context, as `tsc` reads a contextual
+    /// return that is a type parameter. What the other arguments bind does
+    /// not keep it, so `h(fn() { "c" }, m)` binds `string` in either
+    /// argument order, through a `Nullable<T>` slot return too, where it
+    /// bound `"c" | Mode`, and `h(fn() { "c" }, r)` is E0211 naming
+    /// `string`, as `tsc` refuses it (TS2345). Under `T: string` the literal
+    /// stays, and an omitted parameter typed from `T` fixes it, so `h4(m,
+    /// fn(x) { "c" })` still holds `"c"` to `Mode`, as `tsc` does (TS2322).
+    #[test]
+    fn a_lambda_typed_after_the_other_arguments_widens_its_literal() {
+        let src = format!(
+            "{G845_DECLS}\
+             pub fn a1(m: Mode) -> void {{\n  let k = h(fn() {{ \"c\" }}, m)\n}}\n\
+             pub fn a2(m: Mode) -> void {{\n  let k = h2(m, fn() {{ \"c\" }})\n}}\n\
+             pub fn a3(m: Mode) -> void {{\n  let k = h6(fn() {{ \"c\" }}, m)\n}}\n\
+             pub fn a4(r: Rec) -> void {{\n  let k = h(fn() {{ \"c\" }}, r)\n}}\n\
+             pub fn a5(m: Mode) -> void {{\n  let k = hb(fn() {{ \"c\" }}, m)\n}}\n\
+             pub fn a6(m: Mode) -> Mode {{\n  return h(fn() {{ \"a\" }}, m)\n}}\n\
+             pub fn a7(m: Mode) -> void {{\n  let k = h4(m, fn(x) {{ \"c\" }})\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![(line_of(&src, "h(fn() { \"c\" }, r)"), "E0211"), (line_of(&src, "h4(m, fn(x)"), "E0211")],
+            "{:?}",
+            r251_diags(&src)
+        );
+        assert!(r251_diags(&src)[0].2.contains("expected `string`, found `Rec`"), "{:?}", r251_diags(&src));
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("h(fn() { \"c\" }, m)"), "string");
+        assert_eq!(shown("h2(m, fn() { \"c\" })"), "string");
+        assert_eq!(shown("h6(fn() { \"c\" }, m)"), "string");
+        assert_eq!(shown("h(fn() { \"c\" }, r)"), "string");
+        assert_eq!(shown("hb(fn() { \"c\" }, m)"), "\"c\" | Mode");
+        assert_eq!(shown("h4(m, fn(x) { \"c\" })"), "Mode");
     }
 
     const G840_DECLS: &str = "module x\n\

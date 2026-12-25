@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-715 entries, 515 are fixed, 16 are partly fixed, 21 are decided or resolved, and
-163 are open. G144, the D28 boundary cast that never reached the returns a
+717 entries, 515 are fixed, 16 are partly fixed, 21 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20943,9 +20943,12 @@ and is the owner's to confirm.
   found `Option<fn(string) -> number>`: the payload: expected `fn(number)
   -> number`, found `fn(string) -> number`", the TS2322 `tsc` gives. `glyph
   query impact` on `main::width` with `change_signature_type` still answers
-  UNDETERMINED at that read, and its reason says the checker does not
-  compare the payload, which is no longer true. The probe now holds that
-  half.
+  UNDETERMINED at that read. Its reason said the checker does not compare
+  the payload, which stopped being true; since record 329 it says the
+  constructor infers its parameter from the value and `impact` does not
+  read the comparison of the value it builds, which `glyph query
+  assignable` decides (WILL_FAIL). The half left is G855: `impact` and
+  `assignable` do not agree yet. The probe now holds that answer.
 
   *Reproduced against 0.1.255 (the dev build): `check --no-tsc` refuses
   the program with that E0204, and the impact answer above is unchanged
@@ -23052,6 +23055,39 @@ and is the owner's to confirm.
   *Reproduced against 0.1.254 (the release build): `let r: { name: string,
   n: number, } = c` and the same with `o: Option<string>` exit 0 under
   `check --no-tsc`; full `check` exits 1 with TS2322 at each.*
+
+- **G855. `impact` does not read the comparison of a value a constructor
+  builds.** With `width(n: string)` and `let h: Option<fn(number) ->
+  number> = Some(width)`, `glyph query impact --entity main::width --change
+  change_signature_type` answers UNDETERMINED at `Some(width)`, saying the
+  constructor infers its parameter from the value and `impact` does not
+  read that pairing. The checker refuses the program (E0204 "expected
+  `Option<fn(number) -> number>`, found `Option<fn(string) -> number>`"),
+  and `glyph query assignable` from `Option<fn(string) -> number>` to
+  `Option<fn(number) -> number>` answers WILL_FAIL. The answer is absent,
+  not wrong, but the two queries disagree on a pairing the checker decides.
+  The rest of G763 (record 329).
+
+  *Reproduced against 0.1.255 (the dev build): `impact` answers
+  UNDETERMINED with that reason, `assignable` answers WILL_FAIL with E0204
+  at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
+
+- **G856. A refused lambda's message names two types for its return.** With
+  `type Op = "eq" | "ne"`, `return fn() { Some("zz") }` under `-> fn() ->
+  Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() ->
+  Option<"zz">`: the return: the function returns an `Option<string>`,
+  where the slot declares `Option<Op>`". The two halves name two types for
+  one return. `tsc` reads the return where the slot gives it its context
+  and prints `Option<"zz">` ("Type 'Option<"zz">' is not assignable to
+  type 'Option<Op>'"); `Option<string>` is the lambda's type with no
+  context, which `tsc` gives the same lambda bound to an unannotated
+  `const`. So the first half is `tsc`'s binding, and the cause should name
+  it too. The verdict is right. Message only. Found reviewing 0.1.255
+  (record 329).
+
+  *Reproduced against 0.1.255 (the dev build): the program above is E0204
+  with that message under `check --no-tsc`; `tsc` 6.0.3 on the same shape
+  written as TypeScript gives TS2322 naming `Option<"zz">`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

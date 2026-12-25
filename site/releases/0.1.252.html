@@ -1,0 +1,45 @@
+---
+version: 0.1.252
+month: 2026-12
+date: 2026-12-25
+tags: breaking
+headline: An object where an array or a tagged union is declared is refused before tsc runs
+title: Catch an object passed where an array or union is expected
+description: Glyph 0.1.252 refuses a record where an Array or a tagged union is declared, in its own checker, so the error arrives with Glyph's position and message.
+related: /releases/0.1.251/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. Its checker now refuses a record written or held where an <code>Array</code> or a tagged union is declared. Before this release only the <code>tsc</code> stage of a full check caught these.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn names() -&gt; Array&lt;string&gt; {
+  return { name: "x", n: 2, }
+}
+// E0204: expected `Array&lt;string&gt;`, found `record`</code></pre>
+            <p>A record can never be an array, because it lacks the members an array has, starting with <code>length</code>. The same holds for a tagged union, since every variant carries a <code>tag</code> and the record has none:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Shape =
+  | Circle(number)
+  | Empty
+
+pub fn shape() -&gt; Shape {
+  let r = { name: "x", n: 2, }
+  let j: Shape = r
+  return j
+}
+// E0204: expected `Shape`, found `record`</code></pre>
+            <p>On 0.1.251 both programs passed <code>check --no-tsc</code>. Full <code>check</code> refused them with TS2353 and TS2322.</p>
+
+<h2 id="why">Why</h2>
+            <p>An error found by Glyph's own checker points at the Glyph line and can be read by the language server and the agent tools. An error found only by <code>tsc</code> arrives later and points at generated TypeScript. When a generic call took a type from such a record, the missing refusal also let the wrong type win.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The rule sits in the assignability relation, so every check that uses it gets it at once: declared types, call arguments, and the choice a generic call makes. A record is refused against an <code>Array</code> when it lacks a member arrays have beyond the ones every object has. A record is refused against a tagged union when it has no required <code>tag</code> field (D8). A record that has a <code>tag</code>, or that holds every array member, is left to <code>tsc</code>. The list of members every object has is now checked against TypeScript's own library.</p>
+            <p>The <code>assignable</code> and <code>impact</code> queries give the same verdict and name the rule that decided it, for example "lacks <code>length</code>". This release fixes G843 and G838. The message still prints <code>record</code> for the written side; naming its shape is planned (G832).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Passing an object where a list or a union is expected now fails in the editor and under <code>check --no-tsc</code>, on the line you wrote. Programs that compile are not affected.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, established by running the published 0.1.251 and 0.1.252 on the same programs. Every new refusal is one full <code>check</code> already made through <code>tsc</code>, so a program that passed full <code>check</code> on 0.1.251 still passes. Only <code>check --no-tsc</code> changes. No refusals were removed. Among the repository corpus and the 32 example applications, one stored test changes: it already failed, and now fails at Glyph's checker.</p>

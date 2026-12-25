@@ -8,6 +8,13 @@
   <updated>2026-12-25T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.252 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.252/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.252</id>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Glyph 0.1.252 refuses a record where an Array or a tagged union is declared, in its own checker, so the error arrives with Glyph's position and message.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.251 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.251/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.251</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.223</id>
     <updated>2026-12-08T00:00:00Z</updated>
     <summary>Glyph 0.1.223 refuses a member read on an unbounded type parameter or a member a bool lacks, with E0210, and an uncalled bool method read with E0234.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.222 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.222/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.222</id>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <summary>Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make.</summary>
   </entry>
 </feed>

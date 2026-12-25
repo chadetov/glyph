@@ -69,7 +69,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0204",
-        message: "expected `string`, found `record`",
+        message: "expected `string`, found `{ x: int }`",
         tsc: "TS2322: Type '{ x: number; }' is not assignable to type 'string'.",
     },
     Refused {
@@ -104,7 +104,7 @@ const REFUSED: &[Refused] = &[
             )],
         },
         code: "E0204",
-        message: "expected `string`, found `record`",
+        message: "expected `string`, found `{ x: int }`",
         tsc: "TS2322: Type '{ x: number; }' is not assignable to type 'string'.",
     },
     Refused {

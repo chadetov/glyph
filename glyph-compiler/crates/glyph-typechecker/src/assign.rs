@@ -12515,6 +12515,13 @@ impl Assigner<'_> {
             };
             let mut r = self.refusal(&self.named_params(expected), found_shown, value.span());
             r.missing_fields = self.missing_required_fields(found, expected);
+            // A missing-field refusal keeps its message (D4 of G832): the
+            // fields it lists are the information, and the record is not
+            // written out beside them.
+            if !r.missing_fields.is_empty() {
+                r.found = ty_display(&widen_literals(&shown_found));
+                r.expected_shown = Some(ty_display(&r.expected));
+            }
             r.no_common_field = self.shares_no_field_with_weak_record(found, expected);
             r.record_key = self.record_key_mismatch(value, found, expected);
             // Read through every transparent name first, so a `type Raw =
@@ -13234,10 +13241,10 @@ impl Assigner<'_> {
                 true => self.named_params(found),
                 false => widen_literals(&self.named_params(found)),
             };
-            let shown = ty_display(&found);
+            let shown = ty_display_fields(&found);
             let expected = self.named_params(&applied);
             self.errors.push(TypeError::ArgumentTypeMismatch {
-                expected: ty_display(&expected),
+                expected: ty_display_fields(&expected),
                 found: shown.clone(),
                 accepted: None,
                 missing_fields: Vec::new(),
@@ -30650,7 +30657,8 @@ fn f(a: Answer) -> number {
         let errs = errors_of(&format!(
             "{MODE}fn f() -> void {{\n  let a: Mode = {{ x: 1 }}\n}}\n"
         ));
-        assert_eq!(mismatch_found(&errs), vec!["record"], "errs: {errs:?}");
+        // Written by its fields since 0.1.255 (G832).
+        assert_eq!(mismatch_found(&errs), vec!["{ x: int }"], "errs: {errs:?}");
     }
 
     /// A `string` that no written form pins to a narrower set. `tsc` refuses
@@ -31639,7 +31647,8 @@ fn f(a: Answer) -> number {
         );
         assert_eq!(
             mismatch_found(&errs),
-            vec!["record", "record", "record"],
+            // Written by its fields since 0.1.255 (G832).
+            vec!["{ x: int }", "{ x: int }", "{ x: int }"],
             "errs: {errs:?}"
         );
     }
@@ -36731,7 +36740,7 @@ pub fn f() -> number {
             .collect();
         assert_eq!(
             found,
-            vec!["`string`", "`string`", "`string`", "`record`", "`Array<string>`", "`string`", "`string`", "`\"b\"`", "`\"d\"`"],
+            vec!["`string`", "`string`", "`string`", "`{ a: string }`", "`Array<string>`", "`string`", "`string`", "`\"b\"`", "`\"d\"`"],
             "{diags:?}"
         );
     }

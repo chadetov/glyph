@@ -329,7 +329,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">box.glyph</span>
-<pre data-check="expect-error E0211">module box
+<pre>module box
 
 type Mode = "a" | "b"
 type Box&lt;T&gt; = { v: T, }
@@ -369,6 +369,15 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Update, 0.1.253.</em> A <code>Box&lt;T&gt;</code> field now gives a candidate
+          (G724), so <code>T</code> is <code>unknown</code> from <code>v</code>, as
+          <code>tsc</code> binds it, and <code>box.glyph</code> passes
+          <code>glyph check --no-tsc</code> again.
+        </p>
       </div>
 
       <div class="detail">

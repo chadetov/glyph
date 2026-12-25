@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/generic-inference-that-matches-tsc/index.html",
   "locale": "th",
-  "source_hash": "d7fc4937df84de61",
+  "source_hash": "6d6c91d9fe1d3c17",
   "segments": [
     {
       "id": "title",
@@ -255,6 +255,12 @@
       "kind": "html",
       "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
       "tr": "การผูกช่อง <code>Nullable&lt;T&gt;</code> ทำให้บางโปรแกรมที่เคยผ่านกลับไม่ผ่าน โปรแกรมนี้ผ่าน check เต็มภายใต้ 0.1.230 และ <code>tsc</code> ยอมรับ:"
+    },
+    {
+      "id": "h-53eef366",
+      "kind": "html",
+      "en": "<em>Update, 0.1.253.</em> A <code>Box&lt;T&gt;</code> field now gives a candidate (G724), so <code>T</code> is <code>unknown</code> from <code>v</code>, as <code>tsc</code> binds it, and <code>box.glyph</code> passes <code>glyph check --no-tsc</code> again.",
+      "tr": "<em>อัปเดต 0.1.253</em> ตอนนี้ field ที่เป็น <code>Box&lt;T&gt;</code> ให้ตัวเลือกแล้ว (G724) <code>T</code> จึงเป็น <code>unknown</code> จาก <code>v</code> ตรงกับที่ <code>tsc</code> ผูกไว้ และ <code>box.glyph</code> ผ่าน <code>glyph check --no-tsc</code> อีกครั้ง"
     },
     {
       "id": "h-0c9d6461",

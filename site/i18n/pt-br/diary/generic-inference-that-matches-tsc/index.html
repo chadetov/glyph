@@ -1,7 +1,7 @@
 ---
 title: Como a inferência genérica do Glyph passou a bater com o tsc · Glyph
 description: O Glyph fixava um parâmetro de tipo pelo primeiro candidato e recusava chamadas genéricas que o tsc aceita. Como adotou a regra do tsc e manteve duas recusas.
-source_hash: d7fc4937df84de61
+source_hash: 6d6c91d9fe1d3c17
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
@@ -313,6 +313,12 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Atualização, 0.1.253.</em> Um campo <code>Box&lt;T&gt;</code> agora gera um candidato (G724), então <code>T</code> é <code>unknown</code> a partir de <code>v</code>, como o <code>tsc</code> o fixa, e <code>box.glyph</code> volta a passar em <code>glyph check --no-tsc</code>.
+        </p>
       </div>
 
       <div class="detail">

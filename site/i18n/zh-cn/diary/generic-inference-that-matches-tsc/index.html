@@ -1,7 +1,7 @@
 ---
 title: Glyph 的泛型推断如何与 tsc 一致 · Glyph
 description: Glyph 过去用第一个候选来绑定类型参数，所以会拒绝 tsc 接受的泛型调用。本文讲它如何改用 tsc 的规则，以及它保留的两个拒绝。
-source_hash: d7fc4937df84de61
+source_hash: 6d6c91d9fe1d3c17
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
@@ -313,6 +313,12 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>更新，0.1.253。</em><code>Box&lt;T&gt;</code> 字段现在会给出候选（G724），所以 <code>T</code> 从 <code>v</code> 得到 <code>unknown</code>，与 <code>tsc</code> 的绑定一致，<code>box.glyph</code> 也重新通过 <code>glyph check --no-tsc</code>。
+        </p>
       </div>
 
       <div class="detail">

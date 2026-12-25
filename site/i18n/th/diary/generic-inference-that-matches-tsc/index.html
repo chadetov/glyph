@@ -1,7 +1,7 @@
 ---
 title: การอนุมาน generic ของ Glyph มาตรงกับ tsc ได้อย่างไร · Glyph
 description: Glyph เคยผูก type parameter จากตัวเลือกแรก จึงปฏิเสธการเรียก generic ที่ tsc ยอมรับ เล่าการย้ายไปใช้กฎของ tsc และการปฏิเสธสองกรณีที่ยังคงไว้
-source_hash: d7fc4937df84de61
+source_hash: 6d6c91d9fe1d3c17
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /start/ | start | ติดตั้ง Glyph และรันโปรแกรม | ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที | เริ่มที่นี่
@@ -313,6 +313,12 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>อัปเดต 0.1.253</em> ตอนนี้ field ที่เป็น <code>Box&lt;T&gt;</code> ให้ตัวเลือกแล้ว (G724) <code>T</code> จึงเป็น <code>unknown</code> จาก <code>v</code> ตรงกับที่ <code>tsc</code> ผูกไว้ และ <code>box.glyph</code> ผ่าน <code>glyph check --no-tsc</code> อีกครั้ง
+        </p>
       </div>
 
       <div class="detail">

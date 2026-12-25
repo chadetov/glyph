@@ -1,7 +1,7 @@
 ---
 title: Как обобщённый вывод типов в Glyph стал совпадать с tsc · Glyph
 description: Glyph связывал параметр типа по первому кандидату и отклонял обобщённые вызовы, которые принимает tsc. Как он перешёл на правило tsc и какие два отказа оставил.
-source_hash: d7fc4937df84de61
+source_hash: 6d6c91d9fe1d3c17
 next_steps: |
   Куда дальше
   Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
@@ -313,6 +313,12 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>Обновление, 0.1.253.</em> Поле <code>Box&lt;T&gt;</code> теперь даёт кандидата (G724), поэтому <code>T</code> из <code>v</code> равен <code>unknown</code>, как его связывает <code>tsc</code>, и <code>box.glyph</code> снова проходит <code>glyph check --no-tsc</code>.
+        </p>
       </div>
 
       <div class="detail">

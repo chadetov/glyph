@@ -1,7 +1,7 @@
 ---
 title: Glyph のジェネリック推論が tsc と一致するまで · Glyph
 description: Glyph は型パラメータを最初の候補から決めていたので、tsc が受け入れるジェネリック呼び出しを拒否していました。tsc のルールに移った経緯と、残した 2 つの拒否を説明します。
-source_hash: d7fc4937df84de61
+source_hash: 6d6c91d9fe1d3c17
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
@@ -313,6 +313,12 @@ glyph check: tsc --strict passed.</pre>
 
 glyph check: 1 error(s) across 1 module(s)</pre>
       </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <em>更新（0.1.253）。</em><code>Box&lt;T&gt;</code> のフィールドが候補になるようになりました（G724）。そのため <code>T</code> は <code>v</code> から <code>unknown</code> になり、<code>tsc</code> の束縛と一致します。<code>box.glyph</code> は再び <code>glyph check --no-tsc</code> を通ります。
+        </p>
       </div>
 
       <div class="detail">

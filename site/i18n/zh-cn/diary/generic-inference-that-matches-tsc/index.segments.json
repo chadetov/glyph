@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "diary/generic-inference-that-matches-tsc/index.html",
   "locale": "zh-cn",
-  "source_hash": "d7fc4937df84de61",
+  "source_hash": "6d6c91d9fe1d3c17",
   "segments": [
     {
       "id": "title",
@@ -255,6 +255,12 @@
       "kind": "html",
       "en": "Binding the <code>Nullable&lt;T&gt;</code> slot made a few programs fail that used to pass. This one passes a full check under 0.1.230, and <code>tsc</code> accepts it:",
       "tr": "绑定 <code>Nullable&lt;T&gt;</code> 位置后，有少数以前通过的程序失败了。下面这个程序在 0.1.230 下能通过完整检查，<code>tsc</code> 也接受它："
+    },
+    {
+      "id": "h-53eef366",
+      "kind": "html",
+      "en": "<em>Update, 0.1.253.</em> A <code>Box&lt;T&gt;</code> field now gives a candidate (G724), so <code>T</code> is <code>unknown</code> from <code>v</code>, as <code>tsc</code> binds it, and <code>box.glyph</code> passes <code>glyph check --no-tsc</code> again.",
+      "tr": "<em>更新，0.1.253。</em><code>Box&lt;T&gt;</code> 字段现在会给出候选（G724），所以 <code>T</code> 从 <code>v</code> 得到 <code>unknown</code>，与 <code>tsc</code> 的绑定一致，<code>box.glyph</code> 也重新通过 <code>glyph check --no-tsc</code>。"
     },
     {
       "id": "h-0c9d6461",

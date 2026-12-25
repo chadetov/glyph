@@ -12515,13 +12515,6 @@ impl Assigner<'_> {
             };
             let mut r = self.refusal(&self.named_params(expected), found_shown, value.span());
             r.missing_fields = self.missing_required_fields(found, expected);
-            // A missing-field refusal keeps its message (D4 of G832): the
-            // fields it lists are the information, and the record is not
-            // written out beside them.
-            if !r.missing_fields.is_empty() {
-                r.found = ty_display(&widen_literals(&shown_found));
-                r.expected_shown = Some(ty_display(&r.expected));
-            }
             r.no_common_field = self.shares_no_field_with_weak_record(found, expected);
             r.record_key = self.record_key_mismatch(value, found, expected);
             // Read through every transparent name first, so a `type Raw =
@@ -14209,7 +14202,7 @@ impl Assigner<'_> {
             true => have,
             false => widen_literals(&have),
         };
-        if let Some((_, _, Some(cause))) = self.record_field_cause(&have, &want) {
+        if let Some(cause) = self.record_payload_cause(&have, &want) {
             return Some(format!("the payload: {cause}"));
         }
         Some(format!(
@@ -14217,6 +14210,29 @@ impl Assigner<'_> {
             ty_display_fields(&self.named_params(&want)),
             ty_display_fields(&have)
         ))
+    }
+
+    /// Inside a refused payload, the reason a structural record does not fit
+    /// the record declared for it, structural or declared by name, in D4's
+    /// nested style (record 329): "missing field `n`" (or "missing fields
+    /// `a`, `b`"), else "field `n`: expected `int`, found `string`" for the
+    /// first field whose type differs. `None` for any other pairing.
+    fn record_payload_cause(&self, have: &Ty, want: &Ty) -> Option<String> {
+        if !matches!(have, Ty::Record { .. }) {
+            return None;
+        }
+        let fields = self.record_fields_of(want)?;
+        let missing = self.missing_required_fields(have, want);
+        match missing.as_slice() {
+            [] => {}
+            [one] => return Some(format!("missing field `{one}`")),
+            many => {
+                let names = many.iter().map(|f| format!("`{f}`")).collect::<Vec<_>>().join(", ");
+                return Some(format!("missing fields {names}"));
+            }
+        }
+        let (path, e, f) = self.first_field_difference(have, &Ty::Record { fields }, String::new())?;
+        Some(format!("field `{path}`: expected `{e}`, found `{f}`"))
     }
 
     /// The payload type of the variant `callee` names, when it names one.
@@ -31674,7 +31690,7 @@ fn f(a: Answer) -> number {
             })
             .unwrap_or_else(|| panic!("errs: {errs:?}"));
         assert_eq!(found.0, "User", "errs: {errs:?}");
-        assert_eq!(found.1, "record", "errs: {errs:?}");
+        assert_eq!(found.1, "{ name: string }", "errs: {errs:?}");
     }
 
     /// An optional field on the declared side may be absent, and an extra
@@ -31718,7 +31734,7 @@ fn f(a: Answer) -> number {
              type Raw = extern_ts(\"any\")\n\
              fn f(raw: Raw) -> void {\n  let u: User = { name: raw }\n}\n",
         );
-        assert_eq!(mismatch_found(&errs), vec!["record"], "errs: {errs:?}");
+        assert_eq!(mismatch_found(&errs), vec!["{ name: Raw }"], "errs: {errs:?}");
         let errs = errors_of(
             "module m\n\
              type User = { name: string, age: number }\n\
@@ -31749,7 +31765,7 @@ fn f(a: Answer) -> number {
         );
         assert_eq!(
             mismatch_found(&errs),
-            vec!["string", "record"],
+            vec!["string", "{ name: string }"],
             "errs: {errs:?}"
         );
     }
@@ -31786,7 +31802,7 @@ fn f(a: Answer) -> number {
              \x20 let map: Record<string, number> = { one: 1 }\n\
              }\n",
         );
-        assert_eq!(mismatch_found(&errs), vec!["record"], "errs: {errs:?}");
+        assert_eq!(mismatch_found(&errs), vec!["{ name: string }"], "errs: {errs:?}");
     }
 
     /// Two names for one declaration are one type (D46), and the field set
@@ -31799,7 +31815,7 @@ fn f(a: Answer) -> number {
              type Person = User\n\
              fn f() -> void {\n  let p: Person = { name: \"a\" }\n}\n",
         );
-        assert_eq!(mismatch_found(&errs), vec!["record"], "errs: {errs:?}");
+        assert_eq!(mismatch_found(&errs), vec!["{ name: string }"], "errs: {errs:?}");
     }
 
     /// The nominal rule (D49) decides two *names* and a written literal has

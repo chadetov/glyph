@@ -1527,7 +1527,7 @@ mod tests {
         );
         assert_eq!(
             d.message,
-            "type mismatch: expected `User`, found `record`: missing fields `age`, `email`"
+            "type mismatch: expected `User`, found `{ name: string }`: missing fields `age`, `email`"
         );
 
         let one = "module main\n\ntype User = {\n  name: string,\n  age: number,\n}\n\n\
@@ -1535,7 +1535,7 @@ mod tests {
         let d = diagnostic_of("main", one, "E0204");
         assert_eq!(
             d.message,
-            "type mismatch: expected `User`, found `record`: missing field `age`"
+            "type mismatch: expected `User`, found `{ name: string }`: missing field `age`"
         );
 
         let other = "module main\n\nfn f() -> number {\n  let x: string = 1\n  return 0\n}\n";

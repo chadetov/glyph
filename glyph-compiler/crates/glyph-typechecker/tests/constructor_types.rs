@@ -211,3 +211,30 @@ fn nullary_and_nested_constructors_are_typed() {
     let p10 = site("c: Cell", "void", &["let v = Some(Text(\"a\"))", "let _u = [v]", "let _w = c"]);
     assert_eq!(ty_at(&p10, "Some(Text(\"a\"))"), "Option<Cell>");
 }
+
+/// Record 329: a refused container names the payload's field, in D4's
+/// nested style, whether the payload's declared record is structural or
+/// declared by name, and a missing field is named as one. The record is
+/// written by its fields at the top level too.
+#[test]
+fn a_refused_container_names_the_payload_field() {
+    let rec = "module main\n\ntype Rec = { name: string, n: int, }\n\n";
+    let at = |body: &str| format!("{rec}pub fn site(s: string) -> void {{\n  {body}\n  let _u = 1\n}}\n");
+    let m2 = diags(&at("let o: Option<Rec> = Some({ name: s, n: \"x\", })"));
+    assert_eq!(m2.len(), 1, "{m2:?}");
+    assert!(
+        m2[0].2.ends_with(
+            "expected `Option<Rec>`, found `Option<{ name: string, n: string }>`: the payload: field `n`: expected `int`, found `string`"
+        ),
+        "{m2:?}"
+    );
+    let m3 = diags(&at("let o: Option<Rec> = Some({ name: s, })"));
+    assert_eq!(m3.len(), 1, "{m3:?}");
+    assert!(
+        m3[0].2.ends_with("expected `Option<Rec>`, found `Option<{ name: string }>`: the payload: missing field `n`"),
+        "{m3:?}"
+    );
+    let top = diags(&at("let x: Rec = { name: s, }"));
+    assert_eq!(top.len(), 1, "{top:?}");
+    assert!(top[0].2.ends_with("expected `Rec`, found `{ name: string }`: missing field `n`"), "{top:?}");
+}

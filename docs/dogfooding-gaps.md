@@ -22442,7 +22442,12 @@ and is the owner's to confirm.
   `Option<{ a: int }>`, found `Option<{ a: string }>`: the payload: field
   `a`: expected `int`, found `string`". Record 321's q-series and record
   323's a1, a2, a5, a6 and a8 lines all print the fields; no message says
-  `record` where the type is known.
+  `record` where the type is known. A missing field is written the same
+  way, "expected `Rec`, found `{ name: string }`: missing field `n`", and
+  inside a container the payload path goes down to the field (record 329):
+  `Some({ name: s, n: "x", })` under `Option<Rec>` ends "the payload: field
+  `n`: expected `int`, found `string`", and `Some({ name: s, })` ends "the
+  payload: missing field `n`".
 
 - **G833. [FIXED] A decided value in an `infer_output` slot is refused
   against `?<Shape>`.** With `type Schema<T> = { name: string, parse:

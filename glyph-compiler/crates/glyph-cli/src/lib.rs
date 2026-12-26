@@ -41,7 +41,9 @@ pub use examples::{count_examples, run_examples, ExampleError, ExampleReport};
 pub use fmt::{format_path, FmtError, FmtReport};
 pub use run::{run_file, RunError, RunOutcome, RunResult};
 
-/// The agent bootstrap (the repo-root `AGENTS.md`, mirrored to `llms.txt`),
-/// embedded into the binary so `glyph llms` prints it with no network or repo
-/// checkout. `AGENTS.md` is the single source; this is the same bytes.
-pub const LLMS_BOOTSTRAP: &str = include_str!("../../../../AGENTS.md");
+/// The full agent reference (the repo-root `AGENTS.md`, mirrored to
+/// `llms.txt`), embedded into the binary so `glyph llms --full` prints it with
+/// no network or repo checkout. `AGENTS.md` is the single source; this is the
+/// same bytes, embedded once, in `glyph-lsp`, whose MCP server serves its
+/// topics. `glyph llms` with no flag prints the core guide instead.
+pub const LLMS_BOOTSTRAP: &str = glyph_lsp::guide::FULL;

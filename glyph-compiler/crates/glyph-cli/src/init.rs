@@ -153,7 +153,7 @@ file it and it gets a typed wrapper the way timers and WebSocket did.\n";
 ///
 /// It is deliberately short. Restating the language here would create a second
 /// source of truth that goes stale against the compiler, so this says what the
-/// project is and names the one command that prints the whole reference.
+/// project is and names the one command that prints the core guide.
 const AGENTS_MD: &str = "# Working in this project\n\
 \n\
 This is a Glyph project. Glyph is a statically typed language that compiles to\n\
@@ -165,11 +165,12 @@ TypeScript, and it is stricter than TypeScript on purpose.\n\
 glyph llms\n\
 ```\n\
 \n\
-That prints the complete language reference to stdout. It works offline, it is\n\
-the same document the compiler ships, and it takes you from zero to correct,\n\
-runnable Glyph in one read. Read it before writing Glyph rather than inferring\n\
-the syntax from the TypeScript it resembles, because the places it differs are\n\
-the places a guess compiles into something you did not mean.\n\
+That prints the core guide to stdout, offline: how to work, when to ask each\n\
+compiler tool, the rules that trip people most, and the common errors. Read it\n\
+before writing Glyph rather than inferring the syntax from the TypeScript it\n\
+resembles, because the places it differs are the places a guess compiles into\n\
+something you did not mean. `glyph llms --topic <name>` prints one section of\n\
+the full reference, and `glyph llms --list-topics` lists them.\n\
 \n\
 ## Ask the compiler instead of searching\n\
 \n\

@@ -420,6 +420,27 @@ fn handle(req: &Value, server: &mut Server) -> Option<Value> {
     match method {
         "initialize" => Some(ok(id?, initialize_result())),
         "tools/list" => Some(ok(id?, json!({ "tools": tool_specs() }))),
+        "resources/list" => Some(ok(id?, json!({ "resources": resource_list() }))),
+        "resources/read" => {
+            let id = id?;
+            let uri = req
+                .get("params")
+                .and_then(|p| p.get("uri"))
+                .and_then(|u| u.as_str())
+                .unwrap_or_default();
+            Some(match resource_read(uri) {
+                Some(contents) => ok(id, json!({ "contents": [contents] })),
+                // -32002 is the protocol's "resource not found".
+                None => err(
+                    id,
+                    -32002,
+                    &format!(
+                        "no guide resource at `{uri}`. `resources/list` names them; \
+                         `{GUIDE_URI}` is the core guide"
+                    ),
+                ),
+            })
+        }
         "tools/call" => {
             let id = id?;
             let params = req.get("params").cloned().unwrap_or(Value::Null);
@@ -461,22 +482,79 @@ pub fn instructions() -> &'static str {
         "compiling and stops being right, so nothing else will tell you. ",
         "`glyph_variants` with `proposed_variant` is the same question ",
         "narrowed to one union's match sites.\n\n",
-        "Run `glyph llms` for the language reference, and `glyph llms --json` ",
-        "for the same knowledge as data: every diagnostic code with a wrong ",
-        "program that draws it, the prelude and stdlib signatures, the ",
-        "language decisions, and each tool here in full. Both work offline. ",
-        "Read one before writing Glyph rather than inferring the syntax from ",
-        "the TypeScript it resembles.\n\n",
+        "Read the core guide before writing Glyph rather than inferring the ",
+        "syntax from the TypeScript it resembles: the resource `glyph://guide`, ",
+        "or `glyph llms`. It holds the workflow, when to use each tool, the ",
+        "rules that most often trip people and the common errors. One section ",
+        "of the full reference is `glyph://guide/<topic>` or ",
+        "`glyph llms --topic <name>`, and `glyph llms --list-topics` lists them. ",
+        "`glyph llms --json` is the same knowledge as data. All of it works ",
+        "offline.\n\n",
         "To update: `glyph --update` moves this installed compiler to the ",
         "newest release. `glyph upgrade` is the different one, moving a ",
         "project's pinned version in package.json."
     )
 }
 
+/// The core guide's resource. Each topic of the full reference is
+/// `glyph://guide/<topic>`, and the whole of it `glyph://guide/full`.
+pub const GUIDE_URI: &str = "glyph://guide";
+
+/// The guide as resources: the core guide, the full reference, and one per
+/// topic. Text a client reads on demand costs nothing until it is read, which
+/// is why the reference is offered here rather than as a tool, whose
+/// description every session pays for.
+pub fn resource_list() -> Value {
+    let mut out = vec![
+        json!({
+            "uri": GUIDE_URI,
+            "name": "core",
+            "title": "Glyph core guide",
+            "description": "Read first: the workflow, when to use each tool, the language rules that most often trip people, and the common errors. The same text `glyph llms` prints.",
+            "mimeType": "text/markdown",
+            "size": crate::guide::core().len(),
+        }),
+        json!({
+            "uri": format!("{GUIDE_URI}/full"),
+            "name": "full",
+            "title": "Glyph full reference",
+            "description": "The whole language and library reference, as `glyph llms --full` prints it. Large: read a topic instead when you know which one you need.",
+            "mimeType": "text/markdown",
+            "size": crate::guide::FULL.len(),
+        }),
+    ];
+    for t in crate::guide::topics() {
+        out.push(json!({
+            "uri": format!("{GUIDE_URI}/{}", t.name),
+            "name": t.name,
+            "title": t.title,
+            "description": format!("The `{}` topic of the reference, as `glyph llms --topic {}` prints it.", t.name, t.name),
+            "mimeType": "text/markdown",
+            "size": t.text.len(),
+        }));
+    }
+    Value::Array(out)
+}
+
+/// The contents of one guide resource, or `None` for a URI that names none.
+/// A topic's alias reads the same text under the URI it was asked by.
+pub fn resource_read(uri: &str) -> Option<Value> {
+    let text = match uri.strip_prefix(GUIDE_URI) {
+        Some("") => crate::guide::core(),
+        Some("/full") => crate::guide::FULL.to_string(),
+        Some(rest) => crate::guide::topic(rest.strip_prefix('/')?)?.text.to_string(),
+        None => return None,
+    };
+    Some(json!({ "uri": uri, "mimeType": "text/markdown", "text": text }))
+}
+
 fn initialize_result() -> Value {
     json!({
         "protocolVersion": PROTOCOL_VERSION,
-        "capabilities": { "tools": { "listChanged": false } },
+        "capabilities": {
+            "tools": { "listChanged": false },
+            "resources": { "listChanged": false, "subscribe": false }
+        },
         "serverInfo": { "name": "glyph-mcp", "version": env!("CARGO_PKG_VERSION") },
         "instructions": instructions(),
     })
@@ -546,8 +624,52 @@ pub fn tool_manual() -> Value {
     })
 }
 
+/// When to reach for each tool, one sentence apiece, in the order the server
+/// lists them.
+///
+/// Each one opens its tool's `description`, so the first thing a model reads
+/// about a tool is the moment it is for, and the core guide `glyph llms`
+/// prints lists the same sentences. A model picks a tool by matching its
+/// situation against the descriptions, and "what breaks if you make one named
+/// change" matches the situation "I am about to rename this" less directly than
+/// "Before renaming" does.
+pub const TOOL_WHEN: &[(&str, &str)] = &[
+    ("glyph_diagnostics", "After every edit: check the file you changed, inside its project, before moving on."),
+    ("glyph_hover", "When you need the type of something in a file: the type at a position, of an expression, a parameter or a local binding."),
+    ("glyph_definition", "When you need the declaration behind a name: where the name at a position is declared, following imports."),
+    ("glyph_references", "Before renaming, moving or deleting a symbol, or to find every read of a record field: every use across the project."),
+    ("glyph_variants", "Before adding or removing a variant of a tagged union: every `match` over it, and which ones silently absorb the new variant."),
+    ("glyph_impact", "Before changing a type or function (rename, remove, change its parameters, add a variant, change what it does): what breaks, site by site."),
+    ("glyph_symbol", "Before writing a call, a record literal or a `match` over a type you did not declare: its fields, variants and parameters, and how to construct each."),
+    ("glyph_symbols", "To orient in a project or find where a name is declared, instead of reading files: an empty query lists every declaration."),
+    ("glyph_assignable", "Before widening a parameter or passing a boundary value into a typed slot: whether one type fits where another is declared."),
+    ("glyph_signatures", "Before writing a helper: the functions in the project and the stdlib that already have the type you need."),
+    ("glyph_dependencies", "Before moving or rewriting a declaration: everything its own body depends on."),
+    ("glyph_exports", "Before importing from a module or opening its file: what it makes public, with one-line signatures."),
+];
+
+/// The sentence that says when to use `tool`, from [`TOOL_WHEN`].
+pub fn tool_when(tool: &str) -> Option<&'static str> {
+    TOOL_WHEN.iter().find(|(name, _)| *name == tool).map(|(_, when)| *when)
+}
+
 /// The tool catalogue the MCP server serves, and `glyph llms --json` publishes.
+/// Every description opens with its [`TOOL_WHEN`] sentence.
 pub fn tool_specs() -> Value {
+    let mut specs = tool_specs_body();
+    if let Some(tools) = specs.as_array_mut() {
+        for tool in tools {
+            let name = tool.get("name").and_then(|n| n.as_str()).unwrap_or_default();
+            let Some(when) = tool_when(name) else { continue };
+            let what = tool.get("description").and_then(|d| d.as_str()).unwrap_or_default();
+            tool["description"] = Value::String(format!("{when} {what}"));
+        }
+    }
+    specs
+}
+
+/// The catalogue before the [`TOOL_WHEN`] sentences are put in front.
+fn tool_specs_body() -> Value {
     let file = json!({ "type": "string", "description": "Path to a .glyph file, relative to the project root or absolute." });
     let line = json!({ "type": "integer", "description": "0-based line number." });
     let assignable_from = json!({ "type": "string", "description": "The value's type. A type, either as `module::name` addressing a type declaration of this project or as a Glyph type expression written as it would appear in an annotation in the file at `path` (`string`, `int`, `Nullable<int>`, `Option<Order>`, `Array<string>`, `{ id: string }`, `fn(number) -> bool`). One line." });
@@ -12670,6 +12792,83 @@ fn text_content(text: &str) -> Value {
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU64, Ordering};
+
+    // -----------------------------------------------------------------------
+    // When to use each tool, and the guide as resources
+    // -----------------------------------------------------------------------
+
+    /// Every description opens with its tool's `TOOL_WHEN` sentence, and every
+    /// served tool has one. A model chooses a tool by matching its situation
+    /// against the descriptions, so the situation goes first.
+    #[test]
+    fn every_tool_description_opens_with_when_to_use_it() {
+        let specs = tool_specs();
+        let tools = specs.as_array().expect("tool_specs answers an array");
+        assert_eq!(tools.len(), TOOL_WHEN.len(), "one TOOL_WHEN sentence per tool");
+        for tool in tools {
+            let name = tool["name"].as_str().unwrap();
+            let when = tool_when(name).unwrap_or_else(|| panic!("`{name}` has no TOOL_WHEN sentence"));
+            let described = tool["description"].as_str().unwrap();
+            assert!(described.starts_with(when), "`{name}` does not open with when to use it: {described}");
+            assert!(
+                when.split_once(": ").is_some_and(|(situation, _)| !situation.is_empty()),
+                "`{name}`'s sentence must name the situation, then a colon: {when}"
+            );
+        }
+    }
+
+    /// The server says it serves resources, lists the core guide, the full
+    /// reference and every topic, and reads each back.
+    #[test]
+    fn the_guide_is_served_as_resources() {
+        let mut server = Server::new(tmp_root());
+        let init = handle(
+            &json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }),
+            &mut server,
+        )
+        .unwrap();
+        assert!(init["result"]["capabilities"]["resources"].is_object(), "{init}");
+        assert!(
+            init["result"]["instructions"].as_str().unwrap_or_default().contains(GUIDE_URI),
+            "the instructions must point at the core guide's resource"
+        );
+
+        let list = handle(
+            &json!({ "jsonrpc": "2.0", "id": 2, "method": "resources/list" }),
+            &mut server,
+        )
+        .unwrap();
+        let listed = list["result"]["resources"].as_array().expect("a resource list");
+        let uris: Vec<&str> = listed.iter().filter_map(|r| r["uri"].as_str()).collect();
+        assert_eq!(uris.first(), Some(&GUIDE_URI), "the core guide is listed first");
+        assert!(uris.contains(&"glyph://guide/full"), "{uris:?}");
+        for t in crate::guide::topics() {
+            let uri = format!("{GUIDE_URI}/{}", t.name);
+            assert!(uris.contains(&uri.as_str()), "`{uri}` is not listed");
+        }
+
+        let read = |id: u64, uri: &str, server: &mut Server| {
+            handle(
+                &json!({ "jsonrpc": "2.0", "id": id, "method": "resources/read", "params": { "uri": uri } }),
+                server,
+            )
+            .unwrap()
+        };
+        let core = read(3, GUIDE_URI, &mut server);
+        assert_eq!(
+            core["result"]["contents"][0]["text"].as_str(),
+            Some(crate::guide::core().as_str()),
+            "{core}"
+        );
+        let array = read(4, "glyph://guide/std/array", &mut server);
+        let text = array["result"]["contents"][0]["text"].as_str().unwrap_or_default();
+        assert!(text.starts_with("### std/array"), "{array}");
+        let full = read(5, "glyph://guide/full", &mut server);
+        assert_eq!(full["result"]["contents"][0]["text"].as_str(), Some(crate::guide::FULL));
+
+        let missing = read(6, "glyph://guide/no-such-topic", &mut server);
+        assert_eq!(missing["error"]["code"], json!(-32002), "{missing}");
+    }
 
     /// The `diagnostics` array of a `glyph_diagnostics` answer. The tool's
     /// reply is an envelope: the list plus what it could not read.

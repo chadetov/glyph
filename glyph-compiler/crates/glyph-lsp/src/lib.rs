@@ -28,6 +28,10 @@ mod overlay;
 /// type; it lives here because `glyph-cli` depends on this crate and not the
 /// other way round.
 pub mod diagnostic;
+/// The agent guide `glyph llms` prints: the core guide, and the full reference
+/// cut into topics. Here rather than in `glyph-cli` because the MCP server
+/// serves the same topics as resources.
+pub mod guide;
 pub mod project_config;
 
 /// The span-containment walk that decides which top-level declaration a byte
@@ -45,7 +49,10 @@ pub use mcp::generated;
 /// The tool catalogue, its full text and the server's `instructions`, so
 /// `glyph llms --json` publishes the object the server serves rather than a
 /// second description of it.
-pub use mcp::{instructions, tool_manual, tool_specs};
+pub use mcp::{
+    instructions, resource_list, resource_read, tool_manual, tool_specs, tool_when, GUIDE_URI,
+    TOOL_WHEN,
+};
 
 /// Run the Model Context Protocol server over stdio, exposing Glyph's language
 /// analysis to a coding agent as tools (see `mcp`). `root` is the project the

@@ -1,7 +1,10 @@
-//! `glyph llms`: the bootstrap document, and the same knowledge as data.
+//! `glyph llms`: the agent guide, and the same knowledge as data.
 //!
-//! `glyph llms` prints `AGENTS.md`, which is prose written by hand. Every line
-//! of it is a claim about the compiler that nothing compares against the
+//! `glyph llms` prints the core guide, and `--topic`, `--list-topics` and
+//! `--full` print the full reference, `AGENTS.md`, or one topic of it; the cut
+//! and the rendering are `glyph_lsp::guide`, because the MCP server serves the
+//! same topics as resources. Both documents are prose written by hand. Every
+//! line of them is a claim about the compiler that nothing compares against the
 //! compiler, and the claims drifted: the document said the MCP server exposed
 //! five tools while the server served seven, for two releases (G222).
 //!
@@ -775,10 +778,41 @@ fn tools() -> Tools {
 // The commands
 // ============================================================================
 
-/// `glyph llms` — print the bootstrap document.
-pub fn run_bootstrap() -> i32 {
+/// `glyph llms` — print the core guide.
+pub fn run_core() -> i32 {
+    print!("{}", glyph_lsp::guide::core());
+    0
+}
+
+/// `glyph llms --full` — print the whole reference, `AGENTS.md`.
+pub fn run_full() -> i32 {
     print!("{}", crate::LLMS_BOOTSTRAP);
     0
+}
+
+/// `glyph llms --list-topics` — the topics of the full reference.
+pub fn run_list_topics() -> i32 {
+    print!("{}", glyph_lsp::guide::listing());
+    0
+}
+
+/// `glyph llms --topic NAME` — print one topic of the full reference.
+pub fn run_topic(name: &str) -> i32 {
+    match glyph_lsp::guide::topic(name) {
+        Some(t) => {
+            print!("{}", t.text);
+            0
+        }
+        None => {
+            let names: Vec<String> = glyph_lsp::guide::topics().into_iter().map(|t| t.name).collect();
+            eprintln!(
+                "glyph llms --topic {name}: not a topic of the reference. The topics are: {}. \
+                 `glyph llms --list-topics` lists them with their sizes.",
+                names.join(", ")
+            );
+            2
+        }
+    }
 }
 
 /// `glyph llms --json` — print the whole knowledge document.

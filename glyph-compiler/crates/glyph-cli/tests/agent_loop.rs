@@ -1947,3 +1947,29 @@ fn every_next_line_runs_as_written() {
         .collect();
     assert_eq!(from_json, lines, "the terminal and `--json` name different queries");
 }
+
+/// The guide over MCP is the guide `glyph llms` prints: `glyph://guide` is
+/// the core guide byte for byte, and a topic URI is `glyph llms --topic` for
+/// the same topic, both read from the running binaries.
+#[test]
+fn the_guide_resource_is_what_glyph_llms_prints() {
+    let llms = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .arg("llms")
+            .args(args)
+            .output()
+            .expect("spawn `glyph llms`");
+        assert!(out.status.success(), "glyph llms {args:?} failed");
+        String::from_utf8(out.stdout).expect("utf-8")
+    };
+    let root = unique_tmp("guide_resource");
+    let mut mcp = McpProcess::start(&root);
+    mcp.handshake(0);
+    for (id, uri, args) in [(1, "glyph://guide", vec![]), (2, "glyph://guide/match", vec!["--topic", "match"])] {
+        let answer = mcp.request(id, "resources/read", json!({ "uri": uri }));
+        let text = answer["result"]["contents"][0]["text"]
+            .as_str()
+            .unwrap_or_else(|| panic!("`{uri}` answered no text: {answer}"));
+        assert_eq!(text, llms(&args), "`{uri}` and `glyph llms {args:?}` differ");
+    }
+}

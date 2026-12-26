@@ -19,6 +19,7 @@
     "notice.translation": "Esta página es una traducción. La versión en inglés es la de referencia.",
     "notice.report": "Informar de un problema con la traducción",
     "notice.stale": "La versión en inglés de esta página ha cambiado desde que se tradujo.",
+    "notice.stale_version": "Esta traducción describe Glyph {version}; la página en inglés está al día.",
     "notice.stale_link": "Leer la versión actual en inglés",
     "subnav.aria": "Secciones",
     "prevnext.aria": "Anterior y siguiente",

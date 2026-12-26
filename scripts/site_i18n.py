@@ -299,6 +299,8 @@ class Ctx:
         self.tr = tr
         self.translated_urls = translated_urls  # locale -> English URLs translated in it
         self.s = strings(loc)
+        # For a stale translation, the Glyph release it describes.
+        self.describes: str | None = None
 
     @property
     def lang(self) -> str:
@@ -444,7 +446,8 @@ def notices(ctx: Ctx) -> str:
            '    <div class="i18n-note" role="note">',
            f'      <p>{s("notice.translation")} <a href="{html.escape(report)}">{s("notice.report")}</a></p>']
     if ctx.tr is not None and ctx.tr.stale:
-        out.append(f'      <p class="i18n-stale">{s("notice.stale")} {en_link}{s("notice.stale_link")}</a></p>')
+        said = s("notice.stale_version", version=ctx.describes) if ctx.describes else s("notice.stale")
+        out.append(f'      <p class="i18n-stale">{said} {en_link}{s("notice.stale_link")}</a></p>')
     out += ["    </div>",
             "    <script>",
             "      (function () {",

@@ -19,6 +19,7 @@
     "notice.translation": "このページは翻訳です。英語版が正式な内容です。",
     "notice.report": "翻訳の問題を報告する",
     "notice.stale": "このページの英語版は、翻訳後に更新されています。",
+    "notice.stale_version": "この翻訳は Glyph {version} の内容です。最新の内容は英語版のページにあります。",
     "notice.stale_link": "最新の英語版を読む",
     "subnav.aria": "セクション",
     "prevnext.aria": "前へ・次へ",

@@ -19,6 +19,7 @@
     "notice.translation": "이 페이지는 번역본입니다. 기준은 영어판입니다.",
     "notice.report": "번역 문제 신고하기",
     "notice.stale": "이 번역 이후 이 페이지의 영어판이 변경되었습니다.",
+    "notice.stale_version": "이 번역은 Glyph {version} 기준입니다. 최신 내용은 영어 페이지에 있습니다.",
     "notice.stale_link": "최신 영어판 읽기",
     "subnav.aria": "섹션",
     "prevnext.aria": "이전과 다음",

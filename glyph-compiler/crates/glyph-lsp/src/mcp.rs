@@ -596,7 +596,7 @@ const DEPENDENCIES_MANUAL: &str = "What one declaration depends on: every declar
 
 const EXPORTS_MANUAL: &str = "What one module makes visible to an importer. The set of names is the compiler's own export query, the one the import verifier reads, so a name is here exactly when another module may `import` it: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not in the list. Each entry is the `glyph_symbols` entry shape: `name`, the `module::name` identity every other tool is keyed by, `module`, `kind` in `glyph_symbol`'s vocabulary, `pub`, `location`, and a one-line `signature` (null with `signature_absent` where the compiler lowered no type, which an unannotated `const` whose initializer the checker cannot type is). `glyph_symbol` on the identity is the rest of the description. A module this project does not hold is refused rather than answered with an empty list, since an empty list says the module exports nothing. A module the compiler could not parse or resolve answers `exports` null with `exports_absent` saying which, and names the file under `unindexed`.";
 
-const MAP_MANUAL: &str = "Every module of the project in one call: its path, the modules it imports, and what it exports, so an agent orients without opening files. The answer is `{ project_root, modules, budget, guarantee }`. Each module is `{ module, path, imports, exports, absent }`. `module` is the path an `import` spells, the module half of every `module::name` identity. `imports` is every module its `import` lines name, in the order written: project modules, `std/` modules and packages alike. `exports` is the compiler's own export set, the one `glyph_exports` reads, with one line per `pub` declaration: its kind in `glyph_symbol`'s vocabulary, its name and its one-line signature, as `function create: fn(string) -> Order`. A variant a `pub` union hoists has no line of its own, since the union's line lists it. A line with no `:` is a declaration the compiler lowered no type for; `glyph_symbol` on it says why. The map is held to a budget so it stays small on a large project: a line longer than `budget.line_width` characters (120) is cut and ends in `...`, `budget.cut` counts those lines, and `glyph_exports` on the module gives every signature whole. A module the compiler could not parse or resolve has `exports` null (and `imports` null when it does not parse) with `absent` saying which; `absent` is null on every other module.";
+const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. `under` narrows either form to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
 
 /// The closed relation vocabulary, in the long form the schemas used to carry
 /// in four copies.
@@ -649,7 +649,7 @@ pub const TOOL_WHEN: &[(&str, &str)] = &[
     ("glyph_signatures", "Before writing a helper: the functions in the project and the stdlib that already have the type you need."),
     ("glyph_dependencies", "Before moving or rewriting a declaration: everything its own body depends on."),
     ("glyph_exports", "Before importing from a module or opening its file: what it makes public, with one-line signatures."),
-    ("glyph_map", "First, to orient in a project: every module with its imports and its exports, with one-line signatures, in one call."),
+    ("glyph_map", "First, to orient in a project: every module with its imports and its exports' names, in one call. Names first; ask glyph_exports for the signatures of the module you will touch."),
 ];
 
 /// The sentence that says when to use `tool`, from [`TOOL_WHEN`].
@@ -734,6 +734,8 @@ fn tool_specs_body() -> Value {
     let dependency_depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Exact at hop 1, since every edge sits inside the declaration's own extent; 2 or more is answered rather than refused, with `next_query` naming the one-call-per-root question that would be exact." });
     let export_module = json!({ "type": "string", "description": "The module path as an `import` spells it (`orders`, `db/catalog`), which is the module half of every `module::name` identity this surface reports." });
     let map_path = json!({ "type": "string", "description": "Optional. A file in the project to map, which is only needed when the server was started above more than one project." });
+    let map_signatures = json!({ "type": "boolean", "description": "Optional, default false. Answer one line per export with its kind, name and signature, cut at 120 characters, instead of one line of names per module." });
+    let map_under = json!({ "type": "string", "description": "Optional. A path prefix (`ledger`, `api/handlers`), matched against each module's path by whole segments; only the modules under it are mapped." });
     let export_path = json!({ "type": "string", "description": "Optional. A file in the project the module belongs to, which is only needed when the server was started above more than one project, since a bare module path names a different file in each." });
     json!([
         {
@@ -798,8 +800,8 @@ fn tool_specs_body() -> Value {
         },
         {
             "name": "glyph_map",
-            "description": "Every module of the project in one call: its path, the modules it imports, and each `pub` declaration as one line of kind, name and signature (`function create: fn(string) -> Order`). A line longer than 120 characters is cut and ends in `...`; `glyph_exports` on the module gives it whole. A union's variants are on its line. A module the compiler could not read has `exports` null with `absent` saying why. The full text is the `tools` section of `glyph llms --json`.",
-            "inputSchema": { "type": "object", "properties": { "path": map_path } }
+            "description": "Every module of the project in one call, one line each: its module path, the project modules it imports, and its exports' names grouped as types, fns, components and consts (`ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text`). A line longer than 320 characters is cut at a name and ends in `...`. `signatures: true` gives one line per export with its signature instead; `under` narrows the map to a path prefix. The full text is the `tools` section of `glyph llms --json`.",
+            "inputSchema": { "type": "object", "properties": { "path": map_path, "signatures": map_signatures, "under": map_under } }
         }
     ])
 }
@@ -10519,15 +10521,19 @@ fn tool_exports(args: &Value, server: &mut Server) -> Result<String, String> {
 // glyph_map
 // ---------------------------------------------------------------------------
 
-/// The widest an export line in a `glyph_map` answer is, in characters. A
-/// longer line is cut to this width, `...` included.
-///
-/// The map is what an agent reads first and keeps in context, so its size is
-/// a cost on every turn after. One line per export with the signature cut at
-/// a fixed width keeps the answer proportional to the number of declarations
-/// rather than to the size of the largest type in the project; a record with
-/// forty fields is a long line in `glyph_exports` and a cut one here.
+/// The widest an export line is under `signatures`, in characters. A longer
+/// line is cut to this width, `...` included.
 const MAP_LINE_WIDTH: usize = 120;
+
+/// The widest a module's line is in the default map, in characters. A longer
+/// line is cut at a name boundary and ends in `...`.
+///
+/// The map is what an agent reads first and keeps in context for the rest of
+/// the session, so its size is paid again on every later turn. The default
+/// names declarations without their signatures and holds each module to one
+/// line of this width, which keeps a 78-module application under 16 KB. A
+/// module with more names than fit is the one to ask `glyph_exports` about.
+const MAP_MODULE_WIDTH: usize = 320;
 
 /// `line` cut to `width` characters, ending in `...`, and whether it was cut.
 fn cut_to_width(line: String, width: usize) -> (String, bool) {
@@ -10538,18 +10544,89 @@ fn cut_to_width(line: String, width: usize) -> (String, bool) {
     (format!("{}...", kept.trim_end()), true)
 }
 
-/// Every module of the project in one call: its path, what it imports, and
-/// what it exports, one line per export.
+/// `line` cut at the last name boundary that leaves room for ` ...` within
+/// `width` characters, and whether it was cut. A name is never cut in half,
+/// since half a name reads as a different one.
+fn cut_at_boundary(line: String, width: usize) -> (String, bool) {
+    if line.chars().count() <= width {
+        return (line, false);
+    }
+    let room: String = line.chars().take(width.saturating_sub(4)).collect();
+    let end = room
+        .rfind([' ', ','])
+        .unwrap_or(room.len());
+    let kept = room[..end].trim_end_matches([' ', ',']);
+    (format!("{kept} ..."), true)
+}
+
+/// One export as the map reads it: its kind in `glyph_symbol`'s vocabulary,
+/// its name, and its signature when the map was asked for signatures.
+type MapExport = (&'static str, String, Option<String>);
+
+/// The group a declaration's name goes under in the default map.
+fn map_group(kind: &str) -> &'static str {
+    match kind {
+        "function" => "fns",
+        "component" => "components",
+        "const" => "consts",
+        _ => "types",
+    }
+}
+
+/// Module paths written with their shared directory once:
+/// `core/{ids, money}, ledger/entry`. Order of first appearance is kept.
+fn group_by_directory(paths: &[String]) -> String {
+    let mut order: Vec<&str> = Vec::new();
+    let mut leaves: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for p in paths {
+        let (dir, leaf) = p.rsplit_once('/').unwrap_or(("", p.as_str()));
+        if !leaves.contains_key(dir) {
+            order.push(dir);
+        }
+        leaves.entry(dir).or_default().push(leaf);
+    }
+    order
+        .iter()
+        .map(|dir| {
+            let names = &leaves[dir];
+            match (dir.is_empty(), names.as_slice()) {
+                (true, _) => names.join(", "),
+                (false, [one]) => format!("{dir}/{one}"),
+                (false, many) => format!("{dir}/{{{}}}", many.join(", ")),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Every module of the project in one call.
+///
+/// The default answers one line per module: its path, the project modules
+/// and packages it imports, and its exports' names grouped by kind. With
+/// `signatures` each module is an object with one line per export carrying
+/// its signature. `under` narrows either form to the modules whose path
+/// starts with a prefix.
 ///
 /// Built from the machinery `glyph_exports` answers from, applied to every
-/// member: the compiler's export query decides which names are lines, and the
+/// member: the compiler's export query decides which names are listed, and a
 /// signature is the one `glyph_symbols` prints. The imports are read off the
-/// module's own `import` declarations, which are the module's dependency
-/// edges at module grain. Nothing here is a second reading of a fact another
-/// tool reports; it is the same facts for every module at once, cut to a
-/// width.
+/// module's own `import` declarations, its dependency edges at module grain.
 fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
     let root = server.root.clone();
+    let signatures = match args.get("signatures") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(other) => return Err(format!("`signatures` must be a boolean, got `{other}`")),
+    };
+    let under = match args.get("under") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim().trim_end_matches('/').to_string()),
+        Some(other) => {
+            return Err(format!(
+                "`under` must be a module path prefix such as `ledger` or `api/handlers`, got `{other}`"
+            ))
+        }
+    };
     let (project_root, target) = match args.get("path") {
         None | Some(Value::Null) => {
             let found = impact_root(&root)?;
@@ -10562,9 +10639,18 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
     };
     let project = server.project(&project_root, &target);
     let db = &project.db;
+    let held: BTreeSet<&str> = project.files.values().map(|f| f.module_path.as_str()).collect();
     let mut members: Vec<(&Path, &ProjectFile)> =
         project.files.iter().map(|(p, f)| (p.as_path(), f)).collect();
     members.sort_by(|a, b| a.1.module_path.cmp(&b.1.module_path));
+    // A prefix matches a whole path segment, so `led` does not reach `ledger`,
+    // and it may be spelled as the module path or as the file's path.
+    let within = |module: &str, shown: &str| match &under {
+        None => true,
+        Some(prefix) => [module, shown.trim_end_matches(".glyph")]
+            .iter()
+            .any(|p| *p == prefix || p.starts_with(&format!("{prefix}/"))),
+    };
 
     let mut modules: Vec<Value> = Vec::new();
     let mut cut = 0usize;
@@ -10572,76 +10658,143 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
     for (fpath, entry) in members {
         let module = entry.module_path.as_str();
         let shown = display_path(&root, fpath);
-        let parsed = glyph_db::parse_module(db, entry.file);
-        let Some(ast) = parsed.module() else {
-            modules.push(json!({
-                "module": module,
-                "path": shown,
-                "imports": null,
-                "exports": null,
-                "absent": "the file does not parse, so neither its imports nor its exports were read",
-            }));
+        if !within(module, &shown) {
             continue;
-        };
-        let mut imports: Vec<String> = Vec::new();
-        for decl in &ast.items {
-            if let glyph_ast::Decl::Import(i) = decl {
-                let path = module_segments(&i.path);
-                if !imports.contains(&path) {
-                    imports.push(path);
+        }
+        let parsed = glyph_db::parse_module(db, entry.file);
+        let read = parsed.module().map(|ast| {
+            let mut imports: Vec<String> = Vec::new();
+            for decl in &ast.items {
+                if let glyph_ast::Decl::Import(i) = decl {
+                    let path = module_segments(&i.path);
+                    if !imports.contains(&path) {
+                        imports.push(path);
+                    }
                 }
             }
-        }
-        if glyph_db::module_symbols(db, entry.file).symbols().is_none() {
+            (ast, imports)
+        });
+        let exports: Result<Vec<MapExport>, &str> = match &read {
+            None => Err("the file does not parse, so neither its imports nor its exports were read"),
+            Some(_) if glyph_db::module_symbols(db, entry.file).symbols().is_none() => {
+                Err("the file parses and does not resolve, so its export surface was never computed")
+            }
+            Some((ast, _)) => {
+                let exported = glyph_db::module_exports(db, entry.file);
+                let names = &exported.exports().names;
+                let mut out = Vec::new();
+                for decl in &ast.items {
+                    let Some(name) = decl.name() else { continue };
+                    if !names.contains(name.as_ref()) {
+                        continue;
+                    }
+                    let what = DeclaredAs::Decl(decl);
+                    let ty = signatures
+                        .then(|| declared_ty(project, entry.file, &what, name.as_ref()))
+                        .flatten()
+                        .filter(|t| !matches!(t, Ty::Unknown))
+                        .map(|t| display_ty(&t));
+                    out.push((symbol_kind_str(&what), name.as_ref().to_string(), ty));
+                }
+                Ok(out)
+            }
+        };
+        let imports = read.as_ref().map(|(_, i)| i.clone());
+
+        if signatures {
+            let (lines, absent) = match exports {
+                Ok(list) => {
+                    let lines: Vec<String> = list
+                        .into_iter()
+                        .map(|(kind, name, ty)| {
+                            let line = match ty {
+                                Some(ty) => format!("{kind} {name}: {ty}"),
+                                None => format!("{kind} {name}"),
+                            };
+                            let (line, was_cut) = cut_to_width(line, MAP_LINE_WIDTH);
+                            cut += usize::from(was_cut);
+                            line
+                        })
+                        .collect();
+                    lines_total += lines.len();
+                    (json!(lines), Value::Null)
+                }
+                Err(why) => (Value::Null, json!(why)),
+            };
             modules.push(json!({
                 "module": module,
                 "path": shown,
                 "imports": imports,
-                "exports": null,
-                "absent": "the file parses and does not resolve, so its export surface was never computed",
+                "exports": lines,
+                "absent": absent,
             }));
             continue;
         }
-        let exported = glyph_db::module_exports(db, entry.file);
-        let names = &exported.exports().names;
-        let mut exports: Vec<String> = Vec::new();
-        for decl in &ast.items {
-            let Some(name) = decl.name() else { continue };
-            if !names.contains(name.as_ref()) {
-                continue;
+
+        let mut parts = vec![module.to_string()];
+        if let Some(imports) = &imports {
+            let (local, rest): (Vec<String>, Vec<String>) =
+                imports.iter().cloned().partition(|i| held.contains(i.as_str()));
+            let packages: Vec<String> = rest.into_iter().filter(|i| !i.starts_with("std/")).collect();
+            if !local.is_empty() {
+                parts.push(format!("imports: {}", group_by_directory(&local)));
             }
-            let what = DeclaredAs::Decl(decl);
-            let kind = symbol_kind_str(&what);
-            let line = match declared_ty(project, entry.file, &what, name.as_ref())
-                .filter(|t| !matches!(t, Ty::Unknown))
-            {
-                Some(ty) => format!("{kind} {}: {}", name.as_ref(), display_ty(&ty)),
-                None => format!("{kind} {}", name.as_ref()),
-            };
-            let (line, was_cut) = cut_to_width(line, MAP_LINE_WIDTH);
-            cut += usize::from(was_cut);
-            exports.push(line);
+            if !packages.is_empty() {
+                parts.push(format!("packages: {}", packages.join(", ")));
+            }
         }
-        lines_total += exports.len();
-        modules.push(json!({
-            "module": module,
-            "path": shown,
-            "imports": imports,
-            "exports": exports,
-            "absent": null,
-        }));
+        match exports {
+            Ok(list) => {
+                let mut groups: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+                for (kind, name, _) in list {
+                    groups.entry(map_group(kind)).or_default().push(name);
+                }
+                for group in ["types", "fns", "components", "consts"] {
+                    if let Some(names) = groups.get(group) {
+                        parts.push(format!("{group}: {}", names.join(", ")));
+                    }
+                }
+            }
+            Err(why) => parts.push(format!("absent: {why}")),
+        }
+        let (line, was_cut) = cut_at_boundary(parts.join("  "), MAP_MODULE_WIDTH);
+        cut += usize::from(was_cut);
+        lines_total += 1;
+        modules.push(json!(line));
     }
+    if modules.is_empty() {
+        if let Some(prefix) = &under {
+            return Err(format!(
+                "no module of this project is under `{prefix}`, so there is nothing to map. An \
+                 empty map would say the area holds no module. The project holds {}.",
+                held.iter().copied().collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    let width = if signatures { MAP_LINE_WIDTH } else { MAP_MODULE_WIDTH };
+    let guarantee = if signatures {
+        "every member of the project the directory walk reaches, each with the names \
+         `glyph_db::module_exports` reports for it, the set `glyph_exports` answers and the \
+         import verifier reads, and every module its `import` lines name."
+    } else {
+        "one line per member of the project the directory walk reaches: its module path (the \
+         file is `project_root`, the module path and `.glyph`), the project modules and packages its `import` lines name (`std/` modules are left out), and the \
+         names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers, \
+         grouped as types, fns, components and consts. A union's variants are not listed. A \
+         line that ends in `...` was cut at a name; `glyph_exports` on that module lists it \
+         whole, with signatures."
+    };
     Ok(to_json(&json!({
         "project_root": project_root_label(&root, &project_root),
+        "signatures": signatures,
+        "under": under,
         "modules": modules,
         "budget": {
-            "line_width": MAP_LINE_WIDTH,
+            "line_width": width,
             "lines": lines_total,
             "cut": cut,
         },
-        "guarantee": "every member of the project the directory walk reaches, each with the names \
-                      `glyph_db::module_exports` reports for it, the set `glyph_exports` answers \
-                      and the import verifier reads, and the modules its `import` lines name.",
+        "guarantee": guarantee,
     })))
 }
 
@@ -21198,10 +21351,10 @@ pub fn f() -> number {
         }
     }
 
-    /// `glyph_map` lists every member with its imports and one line per
-    /// export, cuts a long line at the budget's width, puts a union's
-    /// variants on its own line, and says why a module it could not read has
-    /// no exports rather than answering an empty list.
+    /// `glyph_map` with `signatures` lists every member with its imports and
+    /// one line per export, cuts a long line at the budget's width, puts a
+    /// union's variants on its own line, and says why a module it could not
+    /// read has no exports rather than answering an empty list.
     #[test]
     fn the_map_lists_every_module_within_its_budget() {
         let root = tmp_root();
@@ -21217,7 +21370,7 @@ pub fn f() -> number {
         );
         write(&root, "main.glyph", "module main\n\nimport orders\n\npub fn main() -> number {\n  return orders.create(\"a\")\n}\n");
         write(&root, "broken.glyph", "module broken\n\npub fn f( -> number {\n");
-        let (map, is_error) = call(&root, "glyph_map", json!({}));
+        let (map, is_error) = call(&root, "glyph_map", json!({ "signatures": true }));
         assert!(!is_error, "{map}");
         let modules = map["modules"].as_array().expect("modules");
         let names: Vec<&str> = modules.iter().filter_map(|m| m["module"].as_str()).collect();
@@ -21242,6 +21395,77 @@ pub fn f() -> number {
         let broken = &modules[0];
         assert_eq!(broken["exports"], Value::Null);
         assert!(broken["absent"].as_str().is_some_and(|w| w.contains("does not parse")), "{broken}");
+    }
+
+    /// The default map is one line of names per module, grouped by kind, with
+    /// project imports grouped by directory, `std/` left out and packages
+    /// named; `under` narrows it by whole path segments and refuses a prefix
+    /// nothing is under; a module with more names than the width holds is cut
+    /// at a name and counted.
+    #[test]
+    fn the_default_map_names_each_module_on_one_line() {
+        let root = tmp_root();
+        // A marked root, so the nested directories are modules of one
+        // project rather than projects of their own (D41).
+        write(&root, "package.json", "{ \"name\": \"m\", \"glyph\": {} }\n");
+        std::fs::create_dir_all(root.join("core")).unwrap();
+        std::fs::create_dir_all(root.join("ledger")).unwrap();
+        write(&root, "core/ids.glyph", "module core/ids\n\npub type Id = string\n");
+        write(&root, "core/money.glyph", "module core/money\n\npub type Money = {\n  cents: int,\n}\n\npub const ZERO: int = 0\n");
+        let many: String = (0..60).map(|i| format!("pub fn long_function_name_{i}() -> number {{\n  return {i}\n}}\n\n")).collect();
+        write(
+            &root,
+            "ledger/chart.glyph",
+            &format!(
+                "module ledger/chart\n\nimport std/array\nimport core/ids {{ Id }}\nimport core/money {{ Money }}\nimport zod\n\n\
+                 pub type Kind =\n  | Asset\n  | Debt\n\npub fn kind_text(k: Kind) -> string {{\n  return match k {{\n    Asset => \"a\",\n    Debt => \"d\",\n  }}\n}}\n\n{many}"
+            ),
+        );
+        let (map, is_error) = call(&root, "glyph_map", json!({}));
+        assert!(!is_error, "{map}");
+        assert_eq!(map["signatures"], false, "{map}");
+        let lines: Vec<&str> = map["modules"].as_array().unwrap().iter().filter_map(|l| l.as_str()).collect();
+        assert_eq!(lines.len(), 3, "{map}");
+        assert_eq!(lines[0], "core/ids  types: Id");
+        assert_eq!(lines[1], "core/money  types: Money  consts: ZERO");
+        let chart = lines[2];
+        assert!(
+            chart.starts_with("ledger/chart  imports: core/{ids, money}  packages: zod  types: Kind  fns: kind_text, long_function_name_0"),
+            "{chart}"
+        );
+        assert!(!chart.contains("std/array") && !chart.contains("Asset"), "{chart}");
+        assert!(chart.ends_with(" ..."), "{chart}");
+        assert!(chart.chars().count() <= MAP_MODULE_WIDTH, "{chart}");
+        assert!(!chart.contains("long_function_name_59"), "{chart}");
+        assert_eq!(map["budget"]["cut"], 1, "{map}");
+        assert_eq!(map["budget"]["line_width"], MAP_MODULE_WIDTH, "{map}");
+        assert_eq!(map["budget"]["lines"], 3, "{map}");
+
+        let (core, is_error) = call(&root, "glyph_map", json!({ "under": "core" }));
+        assert!(!is_error, "{core}");
+        assert_eq!(core["modules"].as_array().map(Vec::len), Some(2), "{core}");
+        let (text, is_error) = call_raw(&mut Server::new(root.clone()), "glyph_map", json!({ "under": "cor" }));
+        assert!(is_error, "a prefix that is not a whole segment matched: {text}");
+        assert!(text.contains("no module of this project is under `cor`"), "{text}");
+    }
+
+    /// The default map of the largest multi-module project in the repository
+    /// stays small and every line within the width. csvql is 11 modules; the
+    /// same default holds a 78-module application of 596 KB to 15,530 bytes
+    /// (measured for 0.1.259), under the 16,384-byte budget.
+    #[test]
+    fn the_default_map_of_csvql_stays_within_its_budget() {
+        let csvql = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../examples/apps/csvql");
+        let root = std::fs::canonicalize(csvql).expect("examples/apps/csvql");
+        let (text, is_error) = call_raw(&mut Server::new(root), "glyph_map", json!({}));
+        assert!(!is_error, "{text}");
+        assert!(text.len() <= 2_048, "the csvql map is {} bytes: {text}", text.len());
+        let map: Value = serde_json::from_str(&text).unwrap();
+        let lines: Vec<&str> = map["modules"].as_array().unwrap().iter().filter_map(|l| l.as_str()).collect();
+        assert_eq!(lines.len(), 11, "{map}");
+        assert!(lines.iter().all(|l| l.chars().count() <= MAP_MODULE_WIDTH), "{map}");
+        assert!(lines.contains(&"csv  imports: fail  types: Sheet  fns: read"), "{map}");
+        assert_eq!(map["budget"]["cut"], 0, "{map}");
     }
 
     /// `glyph_diagnostics` names each diagnostic's next query with paths

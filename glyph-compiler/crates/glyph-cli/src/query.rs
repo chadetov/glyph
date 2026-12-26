@@ -174,13 +174,21 @@ pub enum QueryCommand {
         #[arg(long, value_name = "PATH")]
         path: Option<String>,
     },
-    /// Every module of the project in one call: its path, its imports, and
-    /// one line per export with a signature cut at 120 characters.
+    /// Every module of the project in one call, one line each: its path, the
+    /// project modules it imports, and its exports' names grouped by kind.
     Map {
         /// A file naming which project to map, needed only when the current
         /// directory holds more than one.
         #[arg(long, value_name = "PATH")]
         path: Option<String>,
+        /// One line per export with its kind, name and signature, instead of
+        /// one line of names per module.
+        #[arg(long)]
+        signatures: bool,
+        /// Map only the modules under this path prefix (`ledger`,
+        /// `api/handlers`).
+        #[arg(long, value_name = "PREFIX")]
+        under: Option<String>,
     },
     /// Can a value of one type go where another is declared, asked of the
     /// checker's own comparison.
@@ -330,8 +338,12 @@ impl QueryCommand {
                 out.insert("module".to_string(), json!(module));
                 put(&mut out, "path", path.clone());
             }
-            QueryCommand::Map { path } => {
+            QueryCommand::Map { path, signatures, under } => {
                 put(&mut out, "path", path.clone());
+                // A flag the caller did not pass is left out, as every other
+                // verb leaves out an unpassed flag.
+                put(&mut out, "signatures", signatures.then_some(true));
+                put(&mut out, "under", under.clone());
             }
         }
         Value::Object(out)

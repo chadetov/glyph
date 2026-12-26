@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Deinen Agenten über MCP mit Glyph verbinden · Glyph</title>
-    <meta name="description" content="glyph mcp startet einen MCP-Server mit zwölf Tools: was ein Symbol ist, was eine Änderung kaputtmacht, Diagnosen, Referenzen und mehr. Jedes ist auch ein Verb von glyph query." />
+    <meta name="description" content="glyph mcp startet einen MCP-Server mit siebzehn Tools: eine Karte des Projekts, was eine Änderung kaputtmacht, die Liste der Änderungen für eine Umstellung, wer was aufruft, eine Prüfung nach jeder Änderung." />
     <link rel="canonical" href="https://glyphlang.io/de/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/de/mcp/" />
     <meta property="og:title" content="Deinen Agenten über MCP mit Glyph verbinden" />
-    <meta property="og:description" content="glyph mcp startet einen MCP-Server mit zwölf Tools: was ein Symbol ist, was eine Änderung kaputtmacht, Diagnosen, Referenzen und mehr. Jedes ist auch ein Verb von glyph query." />
+    <meta property="og:description" content="glyph mcp startet einen MCP-Server mit siebzehn Tools: eine Karte des Projekts, was eine Änderung kaputtmacht, die Liste der Änderungen für eine Umstellung, wer was aufruft, eine Prüfung nach jeder Änderung." />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -412,7 +412,7 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/mcp/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
+      <p class="i18n-stale">Diese Übersetzung beschreibt Glyph 0.1.262; die englische Seite ist aktuell. <a href="/mcp/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +434,7 @@
       <h1 class="q-title">Verbinde deinen Agenten mit Glyphs Compiler</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> startet einen <strong>Model-Context-Protocol-Server</strong> mit zwölf Tools für dein Projekt: was ein Symbol ist, was kaputtgeht, wenn du es änderst, ob ein Wert eines Typs dort stehen darf, wo ein anderer deklariert ist, wovon eine Deklaration abhängt, was ein Modul exportiert, Diagnosen innerhalb des Projekts, der Typ an einer Cursorposition, wo ein Name definiert ist, jede Referenz darauf, jede <code>match</code>-Stelle über einer Union und die Symbolsuche. Jedes davon ist auch ein Verb von <code>glyph query</code>, sodass ein Agent ohne MCP-Client dieselben Fragen stellt und dieselben Bytes bekommt.
+        <code>glyph mcp</code> startet einen <strong>Model-Context-Protocol-Server</strong> mit siebzehn Tools für dein Projekt: eine Prüfung nach jeder Änderung, die Liste der Änderungen, die eine Umstellung braucht, was ein Symbol ist, was kaputtgeht, wenn du es änderst, ob ein Wert eines Typs dort stehen darf, wo ein anderer deklariert ist, wovon eine Deklaration abhängt, was ein Modul exportiert, Diagnosen innerhalb des Projekts, der Typ an einer Cursorposition, wo ein Name definiert ist, jede Referenz darauf, jede <code>match</code>-Stelle über einer Union und die Symbolsuche. Jedes davon ist auch ein Verb von <code>glyph query</code>, sodass ein Agent ohne MCP-Client dieselben Fragen stellt und dieselben Bytes bekommt.
       </p>
 
       <div class="detail">
@@ -463,13 +463,13 @@
 
       <div class="detail">
         <p>
-          Beim ersten Verbinden ruft der Client <code>initialize</code> und <code>tools/list</code> auf; der Server meldet die zwölf Tools unten. Positionen, die du sendest, folgen der LSP-Konvention: eine 0-basierte <code>line</code> und ein 0-basierter <code>character</code> in UTF-16-Codeeinheiten. Diagnosebereiche kommen so zurück, wie <code>glyph check --json</code> sie ausgibt, mit 1-basierter <code>line</code> und <code>col</code> plus dem Byte-<code>offset</code>.
+          Beim ersten Verbinden ruft der Client <code>initialize</code> und <code>tools/list</code> auf; der Server meldet die siebzehn Tools unten. Positionen, die du sendest, folgen der LSP-Konvention: eine 0-basierte <code>line</code> und ein 0-basierter <code>character</code> in UTF-16-Codeeinheiten. Diagnosebereiche kommen so zurück, wie <code>glyph check --json</code> sie ausgibt, mit 1-basierter <code>line</code> und <code>col</code> plus dem Byte-<code>offset</code>.
         </p>
         <p>
-          Die Beschreibung jedes Tools enthält den Vertrag, den du im Moment des Aufrufs brauchst, und das vollständige Handbuch steht in <code>glyph llms --json</code> unter <code>tools</code>, nach Toolnamen geordnet, mit dem jeweiligen Verb von <code>glyph query</code> daneben. Früher enthielt diese Antwort jedes Handbuch: elf Tools, 31.446 Bytes Beschreibung in einer Antwort von 45.509 Bytes. Mit zwölf Tools sind es 9.311 in einer Antwort von 21.815 Bytes, und nichts wurde gelöscht. Jede Session bezahlt beim Verbinden für <code>tools/list</code> und für das Handbuch nur, wenn sie danach fragt. <a href="/de/answers/generated-docs/">Dieses Dokument</a> wird aus den eigenen Tabellen des Compilers generiert, und ein Test lässt den Build fehlschlagen, wenn es ein Tool nennt, das dieser Server nicht anbietet.
+          Die Beschreibung jedes Tools besteht aus zwei Sätzen: wann du es aufrufst ("Before changing a type or function: ...", "After every edit: ..."), dann was es beantwortet. Das vollständige Handbuch steht in <code>glyph llms --json</code> unter <code>tools</code>, nach Toolnamen geordnet, mit dem jeweiligen Verb von <code>glyph query</code> daneben. Früher enthielt diese Antwort jedes Handbuch: elf Tools, 31.446 Bytes Beschreibung in einer Antwort von 45.509 Bytes. Mit sechzehn Tools in 0.1.261 waren es 13.815 in einer Antwort von 29.369 Bytes. In 0.1.262 wurde jede Beschreibung auf zwei Sätze gekürzt, und dieselben sechzehn Tools kamen auf 4.125 in einer Antwort von 19.679 Bytes. Siebzehn Tools sind 21.100 Bytes, und ein Test hält die Antwort im Schnitt bei 1.700 Bytes pro Tool und insgesamt bei 30.000. Nichts wurde gelöscht. Jede Session bezahlt beim Verbinden für <code>tools/list</code> und für das Handbuch nur, wenn sie danach fragt. <a href="/de/answers/generated-docs/">Dieses Dokument</a> wird aus den eigenen Tabellen des Compilers generiert, und ein Test lässt den Build fehlschlagen, wenn es ein Tool nennt, das dieser Server nicht anbietet.
         </p>
 
-        <h2 class="block-label" id="the-eighteen-tools">Die zwölf Tools<a class="h-anchor" href="#the-eighteen-tools" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="the-eighteen-tools">Die siebzehn Tools<a class="h-anchor" href="#the-eighteen-tools" aria-label="Link zu diesem Abschnitt">#</a></h2>
       </div>
 
       <div class="code">
@@ -529,11 +529,120 @@ glyph_dependencies(entity)
 <span class="cm">// what one module makes visible to an importer: every `pub`</span>
 <span class="cm">// declaration and every variant a `pub` union hoists, each with</span>
 <span class="cm">// its identity, kind and signature</span>
-glyph_exports(module)</pre>
+glyph_exports(module)
+
+<span class="cm">// every module of the project in one call, one line each: its</span>
+<span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
+<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
+<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
+
+<span class="cm">// after every edit: the files you changed and every module that</span>
+<span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
+<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
+<span class="cm">// tests: glyph check stays the final word</span>
+glyph_verify(paths)
+
+<span class="cm">// what implements a record of functions or a function type: every</span>
+<span class="cm">// value the checker held to it, across modules and second names.</span>
+<span class="cm">// With `member`, the function or lambda each one supplies for it</span>
+glyph_implementations(entity)              <span class="cm">// and optionally member</span>
+
+<span class="cm">// who calls a function, or what it calls, 1 to 3 levels: direct,</span>
+<span class="cm">// value and through_field edges, cycles marked, the depth budget</span>
+glyph_calls(entity, direction)             <span class="cm">// and optionally depth</span>
+
+<span class="cm">// before editing: every site one change needs, in order, each with a</span>
+<span class="cm">// one-line edit, its consequence and the query behind it</span>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="the-check-after-every-edit">So sieht es aus<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">Die Prüfung nach jeder Änderung<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          <code>glyph_verify</code> nimmt die Dateien, die du geändert hast. Es prüft sie und jedes Modul, das sie importiert, direkt oder über ein anderes Modul, auf der Datenbank, die der Server warm hält. Eine Änderung am Typ eines Exports wird im importierenden Modul abgelehnt, deshalb meldet eine Prüfung nur der geänderten Datei sie als sauber. Hier gibt <code>prices.glyph</code> jetzt einen <code>string</code> zurück, und <code>cart.glyph</code> speichert das Ergebnis weiterhin in einer <code>number</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query verify, Zusammenfassung und Dateien</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query verify <span class="fl">--path</span> prices.glyph | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.summary, (.files[] | {path, role, codes: [.diagnostics[].code]})'</span>
+{"checked":2,"clean":false,"dependents":["cart.glyph"],"errors":1,"touched":["prices.glyph"],"warnings":0}
+{"path":"prices.glyph","role":"touched","codes":[]}
+{"path":"cart.glyph","role":"dependent","codes":["<span class="e">E0204</span>"]}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Jede Diagnose ist die, die <code>glyph check --json</code> ausgibt, mit ihrer <code>next</code>-Abfrage. Ein abhängiges Modul listet seine Fehler auf, und eine Warnung nur dann, wenn sie sich auf die geänderten Dateien bezieht, etwa ein Import von ihnen. In <code>examples/apps/csvql</code> (11 Module, 2.793 Zeilen) prüft verify auf <code>fail.glyph</code> die Datei und ihre 8 Importeure in 53 ms auf einem frischen Server und in 40 ms nach einer Änderung, sobald der Server warm ist. Es führt weder <code>tsc --strict</code> noch die <code>@example</code>-Tests aus, und jede Antwort sagt das: Zum Abschluss kommt <code>glyph check</code>. Auf der Kommandozeile endet es mit Exit-Code 1, wenn die Antwort nicht sauber ist.
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">Was einen Typ implementiert und wer ihn aufruft<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Glyph hat keine Interfaces oder Klassen. Diese Aufgabe übernimmt ein Record aus Funktionen, wie in <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>. <code>glyph_implementations</code> listet jedes Record-Literal, das der Checker an diesen Typ gebunden hat: ein annotiertes <code>let</code> oder <code>const</code>, das <code>return</code> einer Factory, ein Argument, über jeden zweiten Namen hinweg und in jedem Modul. Mit <code>member</code> sagt es, was jedes davon für dieses Feld liefert. Ein Literal mit denselben Schlüsseln, das nichts an den Typ gebunden hat, wird nicht aufgeführt; es steht unter <code>not_counted</code>.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query implementations, ein Member</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.implementations[] | {path, line: (.range.start.line + 1), slot, factory, cancel: (.member.function // .member.supplied)}'</span>
+{"path":"src/pay.glyph","line":25,"slot":"return","factory":"pay::make_cash","cancel":"pay::cancel_never"}
+{"path":"src/pay.glyph","line":56,"slot":"let_annotation","factory":null,"cancel":"pay::cancel_card"}
+{"path":"src/pay.glyph","line":60,"slot":"let_annotation","factory":null,"cancel":"lambda"}
+{"path":"src/pay.glyph","line":68,"slot":"argument","factory":null,"cancel":"pay::cancel_never"}
+{"path":"src/shop.glyph","line":7,"slot":"const_annotation","factory":null,"cancel":"pay::cancel_card"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph_calls</code> geht den Aufrufgraphen 1 bis 3 Ebenen in beide Richtungen ab. Ein Aufruf über ein Feld, <code>p.cancel(id)</code>, ist eine <code>through_field</code>-Kante zu jeder Funktion und jedem Lambda, die für <code>cancel</code> geliefert werden, markiert als <code>may_call</code>. Hier ruft nichts <code>cancel_card</code> beim Namen auf, und der Feldaufruf in <code>refund</code> erreicht es trotzdem:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query calls, zwei Ebenen tief</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query calls <span class="fl">--entity</span> pay::cancel_card <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2 | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.edges[] | {depth, kind, from, to, line: (.range.start.line + 1)}'</span>
+{"depth":1,"kind":"through_field","from":"pay::refund","to":"pay::cancel_card","line":36}
+{"depth":2,"kind":"direct","from":"pay::top","to":"pay::refund","line":74}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="the-edit-list-for-one-change">Die Änderungsliste für eine Umstellung<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          <code>glyph_plan</code> nimmt die Änderung, die du vorhast, und gibt jede zu bearbeitende Stelle zurück, in der Reihenfolge, in der du sie bearbeitest: die Deklaration, dann die Werte, die sie implementieren, dann die Aufrufer, jeweils mit Datei und Zeile. Bei einer Variantenänderung kommen die <code>ABSORBS</code>-Stellen zuerst, weil sie weiter kompilieren und sonst nichts auf sie zeigt. Die Änderungen sind <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> und <code>change_field_type</code>.
+        </p>
+        <p>
+          Der Plan führt die Tools oben aus, die diese Änderung beantworten, und listet, was sie zurückgeben. Jeder Eintrag nennt seine <code>source</code>, also die Abfrage und die Argumente, mit denen sie gestellt wurde, sodass du diese Abfrage ausführen kannst, um mehr über eine Stelle zu sehen. Ein Test fragt jede Quelle erneut und prüft beide Richtungen: Jeder Eintrag ist eine Stelle, die seine Quelle geliefert hat, und jede Stelle, die eine Quelle geliefert hat, ist ein Eintrag. Hier bekommt eine Union eine Variante, über drei erschöpfende Matches und eines mit Catch-all:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query plan, eine Variante hinzufügen</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query plan <span class="fl">--entity</span> status::Status <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.plan[] | {path, line: (.range.start.line + 1), consequence, edit, source: .source.query}'</span>
+{"path":"src/status.glyph","line":25,"consequence":"ABSORBS","edit":"add an arm for <span class="q">`Refunded`</span>, or confirm the catch-all is right for it","source":"variants"}
+{"path":"src/status.glyph","line":3,"consequence":null,"edit":"add the variant <span class="q">`Refunded`</span> to <span class="q">`Status`</span>","source":"symbol"}
+{"path":"src/status.glyph","line":9,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}
+{"path":"src/status.glyph","line":17,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}
+{"path":"src/view.glyph","line":6,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Ein <code>match</code> innerhalb eines <code>@example</code> ist keine Stelle, die eine Quelle führt, deshalb steht es nicht in der Liste. Es wird unter <code>not_counted</code> genannt, der eigenen Liste jeder Quelle für das, was sie nicht führt, und <code>budget</code> sagt, wann <code>limit</code> einen langen Plan gekürzt hat.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          Der Editor bekommt dieselben Antworten: <code>glyph lsp</code> bedient <code>textDocument/implementation</code> und die Aufrufhierarchie aus demselben Code.
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="the-plan-written-for-you">So sieht es aus<a class="h-anchor" href="#the-plan-written-for-you" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Ein <code>tools/call</code> für <code>glyph_diagnostics</code> auf einer Datei mit einem Tippfehler in einem Feld liefert die Diagnose des Compilers selbst, denselben Rust-Typ, den <code>glyph check --json</code> serialisiert, in einer Hülle, die außerdem sagt, was die Prüfung nicht abgedeckt hat.
         </p>
@@ -572,7 +681,15 @@ glyph_exports(module)</pre>
         <span class="pk">"end"</span>:   { <span class="pk">"line"</span>: <span class="n">9</span>, <span class="pk">"col"</span>: <span class="n">16</span>, <span class="pk">"offset"</span>: <span class="n">105</span> }
       },
       <span class="pk">"union"</span>: <span class="k">null</span>,
-      <span class="pk">"missing_variants"</span>: <span class="k">null</span>
+      <span class="pk">"missing_variants"</span>: <span class="k">null</span>,
+      <span class="pk">"next"</span>: {
+        <span class="pk">"command"</span>: <span class="s">"glyph query symbol --entity user::U
+          --path src/user.glyph"</span>,
+        <span class="pk">"tool"</span>: <span class="s">"glyph_symbol"</span>,
+        <span class="pk">"arguments"</span>: { <span class="pk">"entity"</span>: <span class="s">"user::U"</span>,
+          <span class="pk">"path"</span>: <span class="s">"src/user.glyph"</span> },
+        <span class="pk">"lists"</span>: <span class="s">"the fields and variants of `user::U`"</span>
+      }
     }
   ],
   <span class="pk">"unindexed"</span>: [],
@@ -586,17 +703,20 @@ glyph_exports(module)</pre>
           Die Datei wird innerhalb ihres Projekts geprüft, also werden ein falsches Feld auf einem importierten Record und ein <code>match</code> mit fehlenden Armen über einer importierten Union hier so gemeldet, wie <code>glyph check</code> sie meldet. Die Antwort sagt auch, was das Tool nicht abdecken konnte. <code>member</code> sagt, ob der Durchlauf durch das Projekt die Datei erreicht. <code>unindexed</code> nennt Projektdateien, die sich nicht parsen lassen. <code>not_run</code> nennt die drei Prüfungen, die <code>glyph check</code> macht und diese nicht: <code>tsc</code>; <code>E0104</code> für einen Import, der kein Modul nennt, wofür die Sicht des Builds auf <code>node_modules</code> nötig ist; und <code>E0400</code> für ein fehlschlagendes <code>@example</code>, was durch Ausführen des erzeugten Projekts entschieden wird. Ein Test lässt beide Schnittstellen auf sechs Projekten laufen und vergleicht das JSON Schlüssel für Schlüssel, also können die beiden nicht auseinanderlaufen.
         </p>
         <p>
+          Wenn die Reparatur über die Stelle hinausreicht, ist <code>next</code> die Abfrage, die die anderen Stellen auflistet, als Befehl und als das Tool mit den Argumenten, die sie beantworten: jedes <code>match</code> über der Union bei einem <code>E0200</code>, jeder Aufrufer der Funktion, deren Parameter ein Argument abgelehnt hat, bei einem <code>E0211</code>, die Felder des Records bei einem <code>E0210</code>, die Exports des Moduls bei einem <code>E0105</code>. Ihre Pfade sind relativ zum Root des Servers. <code>glyph check</code> gibt dieselbe Abfrage als <code>next:</code>-Zeile aus, und der Editor zeigt sie unter der Meldung an.
+        </p>
+        <p>
           <code>glyph_references</code> gilt für den ganzen Workspace: Frag nach einem Symbol, und du bekommst seine Deklaration, jede Verwendung und das <code>import</code>-Binding jedes importierenden Moduls, über alle Dateien hinweg. Es verwendet dieselbe dateiübergreifende Identität wie das Umbenennen im Editor.
         </p>
 
-        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">Kein MCP-Client? Dieselben Fragen auf der Kommandozeile<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="see-it">Kein MCP-Client? Dieselben Fragen auf der Kommandozeile<a class="h-anchor" href="#see-it" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Jedes Tool hat ein Verb von <code>glyph query</code>, das die Argumente des Tools als Flags nimmt und das JSON des Tools auf stdout ausgibt. Eine beantwortete Frage endet mit Exit-Code 0; eine abgelehnte schreibt den Grund nach stderr und endet mit 2. Die Verben laufen über denselben Einstiegspunkt, den ein MCP-Client erreicht, und ein Integrationstest stellt beiden Schnittstellen dieselbe Frage und vergleicht die Antworten als Text, sodass ein Verb, das umformatiert oder zusammenfasst, daran scheitern würde.
+          Jedes Tool hat ein Verb von <code>glyph query</code>, das die Argumente des Tools als Flags nimmt und das JSON des Tools auf stdout ausgibt. Eine beantwortete Frage endet mit Exit-Code 0; eine abgelehnte schreibt den Grund nach stderr und endet mit 2. <code>glyph query verify</code> ist als einziges davon eine Prüfung und endet mit 1, wenn eine geprüfte Datei einen Fehler hat. Die Verben laufen über denselben Einstiegspunkt, den ein MCP-Client erreicht, und ein Integrationstest stellt beiden Schnittstellen dieselbe Frage und vergleicht die Antworten als Text, sodass ein Verb, das umformatiert oder zusammenfasst, daran scheitern würde.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">dieselben zwölf Fragen, ohne Client</span>
+        <span class="cap">dieselben siebzehn Tools, ohne Client</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -609,6 +729,11 @@ glyph_exports(module)</pre>
 <span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
+<span class="f">glyph</span> query map
+<span class="f">glyph</span> query verify       <span class="fl">--path</span> src/orders.glyph <span class="fl">--path</span> src/main.glyph
+<span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel
+<span class="f">glyph</span> query calls        <span class="fl">--entity</span> pay::refund <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2
+<span class="f">glyph</span> query plan         <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 <span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> std/result::Result
@@ -616,27 +741,27 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="the-edit-list-for-one-change">Wenn der Build schon rot ist<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Wenn der Build schon rot ist<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Die Tools beantworten Fragen, die vor einer Änderung gestellt werden. Danach liest du <code>glyph check --agent</code>. Es gibt die Diagnosen von <code>check --json</code> mit zwei zusätzlichen Schlüsseln pro Eintrag aus: <code>constraints</code>, die Invarianten, die eine reparierende Änderung erhalten muss, und <code>symbols</code>, die Antwort von <code>glyph_symbol</code> für jedes Symbol, das die Diagnose nennt. Die nächste Änderung braucht also keinen zweiten Aufruf. Bei einem <code>match</code> mit fehlenden Armen kommen die Varianten der Union und ihre Payloads mit dem Fehler an. Ebenso ein Satz, der sagt, dass ein <code>else</code>-Arm die Garantie aufgeben würde, die die Diagnose schützt. Wo die Reparatur vollständig feststeht, schreibt <code>glyph fix</code> sie und sagt, was es abgelehnt hat. Es gibt einen <a href="/de/answers/repair-protocol/">Durchgang durch die ganze Schleife</a> mit echter Ausgabe.
         </p>
       </div>
 
-      <h2 class="block-label" id="the-plan-written-for-you">Wo es steht<a class="h-anchor" href="#the-plan-written-for-you" aria-label="Link zu diesem Abschnitt">#</a></h2>
+      <h2 class="block-label" id="when-the-build-is-already-red">Wo es steht<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Link zu diesem Abschnitt">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Heute verfügbar</h3>
-          <p>Ein Server <code>glyph mcp [root]</code> über stdio mit zwölf Tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (für den ganzen Workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> und <code>glyph_exports</code>. Jedes hat ein Verb von <code>glyph query</code>, das dasselbe JSON ausgibt. Die Antworten kommen aus den eigenen Abfragen des Compilers, und jede Information, die ein Tool nicht hat, ist null, mit einem Satz in <code>&lt;key&gt;_absent</code> daneben, der sagt, warum. Hover antwortet auch bei einem Namen, der in einem anderen Modul deklariert ist, sodass eine importierte Funktion an ihrer Aufrufstelle und ein Feld, das aus einem importierten Record gelesen wird, beide einen Typ haben. Eine Entitätsidentität reicht bis in die Stdlib. Das <code>Result</code> aus dem Prelude ist <code>std/result::Result</code>, das Modul, unter dem der Resolver es registriert und aus dem der Emitter es importiert. <code>glyph_symbol</code> antwortet darauf mit <code>Ok(T)</code> und <code>Err(E)</code>, und <code>glyph_exports</code> auf <code>std/result</code> listet die Schnittstelle. Dahinter steht kein Glyph-Quellcode, also sind <code>path</code> und <code>range</code> null, mit diesem Grund.</p>
+          <p>Ein Server <code>glyph mcp [root]</code> über stdio mit siebzehn Tools: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (für den ganzen Workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> und <code>glyph_calls</code>. Jedes hat ein Verb von <code>glyph query</code>, das dasselbe JSON ausgibt. Die Antworten kommen aus den eigenen Abfragen des Compilers, und jede Information, die ein Tool nicht hat, ist null, mit einem Satz in <code>&lt;key&gt;_absent</code> daneben, der sagt, warum. Hover antwortet auch bei einem Namen, der in einem anderen Modul deklariert ist, sodass eine importierte Funktion an ihrer Aufrufstelle und ein Feld, das aus einem importierten Record gelesen wird, beide einen Typ haben. Eine Entitätsidentität reicht bis in die Stdlib. Das <code>Result</code> aus dem Prelude ist <code>std/result::Result</code>, das Modul, unter dem der Resolver es registriert und aus dem der Emitter es importiert. <code>glyph_symbol</code> antwortet darauf mit <code>Ok(T)</code> und <code>Err(E)</code>, und <code>glyph_exports</code> auf <code>std/result</code> listet die Schnittstelle. Dahinter steht kein Glyph-Quellcode, also sind <code>path</code> und <code>range</code> null, mit diesem Grund.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">In Arbeit</h3>
-          <p>Die Tools lesen nur: Du kannst über MCP nichts umbenennen und keine Änderung anwenden. Änderungen laufen über <code>glyph fix</code> auf der Kommandozeile. Der Server scannt das Projekt bei jedem Aufruf neu und überspringt jede Datei, die sich nicht parsen lässt. Die Antwort auf <code>tools/list</code> ist 21.815 Bytes groß, nach 45.509, und das ist immer noch Kontext, den jede Session beim Verbinden bezahlt.</p>
+          <p>Die Tools lesen nur: <code>glyph_plan</code> listet die Änderungen auf, und du nimmst sie vor. Änderungen laufen über <code>glyph fix</code> auf der Kommandozeile. Der Server scannt das Projekt bei jedem Aufruf neu und überspringt jede Datei, die sich nicht parsen lässt. Die Antwort auf <code>tools/list</code> ist 21.100 Bytes groß, nach 45.509, und das ist immer noch Kontext, den jede Session beim Verbinden bezahlt.</p>
         </div>
       </div>
 
       <div class="detail">
         <p>
-          Neben den Tools kann ein Agent die Sprache und die Diagnosen offline lesen: <a href="/llms.txt">llms.txt</a> ist der Fließtext, <code>glyph llms --json</code> dasselbe Wissen als Daten aus den eigenen Tabellen des Compilers, und <code>glyph build --json</code> der Batch-Weg für codierte Diagnosen über einen ganzen Verzeichnisbaum.
+          Neben den Tools stellt der Server den Agent-Guide als Ressourcen bereit: <code>glyph://guide</code> ist der Kern-Guide, den <code>glyph llms</code> ausgibt, und <code>glyph://guide/&lt;topic&gt;</code> ist ein Thema der vollständigen Referenz. Eine Ressource kostet nichts, bis ein Client sie liest. Offline ist <a href="/llms.txt">llms.txt</a> der Fließtext, <code>glyph llms --json</code> dasselbe Wissen als Daten aus den eigenen Tabellen des Compilers, und <code>glyph build --json</code> der Batch-Weg für codierte Diagnosen über einen ganzen Verzeichnisbaum.
         </p>
       </div>
     </article>

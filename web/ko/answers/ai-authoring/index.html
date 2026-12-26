@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ai-authoring/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"AI가 거의 본 적 없는 언어를 쓸 수 있나요?","item":"https://glyphlang.io/ko/answers/ai-authoring/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ai-authoring/#article","headline":"AI가 거의 본 적 없는 언어를 쓸 수 있나요?","description":"Glyph는 TypeScript처럼 읽히지만 TypeScript의 부분집합은 아닙니다. 모델이 TypeScript에 대해 아는 것은 대부분 그대로 통하고, 통하지 않는 곳은 컴파일러가 알려 줍니다.","url":"https://glyphlang.io/ko/answers/ai-authoring/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ai-authoring/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ai-authoring/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"AI가 거의 본 적 없는 언어를 쓸 수 있나요?","item":"https://glyphlang.io/ko/answers/ai-authoring/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ai-authoring/#article","headline":"AI가 거의 본 적 없는 언어를 쓸 수 있나요?","description":"Glyph는 TypeScript처럼 읽히지만 TypeScript의 부분집합은 아닙니다. 모델이 TypeScript에 대해 아는 것은 대부분 그대로 통하고, 통하지 않는 곳은 컴파일러가 알려 줍니다.","url":"https://glyphlang.io/ko/answers/ai-authoring/","inLanguage":"ko","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ai-authoring/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ai-authoring/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ai-authoring/" />
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fai-authoring%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fai-authoring%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fai-authoring%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/ai-authoring/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -519,7 +518,7 @@ if user.admin { grant() }
       <p class="ak-lede">
         오류는 Glyph 구문을 짚고 그 모양을 보여 주므로, 수정은 편집 한 번이면 됩니다. 이 짧은 루프가 부족한 학습 데이터를 메웁니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>문서 하나인 <a href="/llms.txt">llms.txt</a>가 에이전트에게 프로그램 모양, 표준 라이브러리, 모든 진단과 그 수정 방법을 알려 주고, <code>glyph llms</code>는 같은 레퍼런스를 오프라인으로 출력합니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph llms</code>는 짧은 핵심 가이드를 오프라인으로 출력합니다. 작업하는 방법, 각 컴파일러 도구에 언제 물어야 하는지, 가장 많이 걸리는 규칙, 흔한 오류입니다. 전체 레퍼런스인 <a href="/llms.txt">llms.txt</a>에는 프로그램 모양, 표준 라이브러리, 모든 진단과 그 수정 방법이 들어 있습니다. <code>glyph llms --topic &lt;name&gt;</code>은 그중 한 섹션을, <code>glyph llms --full</code>은 전체를 출력합니다.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">현재 상태<a class="ak-anchor" href="#where-it-stands" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -528,7 +527,7 @@ if user.admin { grant() }
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">TypeScript 모양의 문법.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">수정 방법을 알려 주는 고정된 코드를 가진 오류.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">어떤 에이전트에게나 하나의 레퍼런스 문서가 되는 <code>llms.txt</code> / <code>glyph llms</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms</code>의 짧은 핵심 가이드와, 주제별로 나뉜 전체 레퍼런스.</span></span></li>
           </ul>
         </section>
 
@@ -539,7 +538,7 @@ if user.admin { grant() }
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.263으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.263으로 검사합니다. 마지막 변경: <time datetime="2026-12-27">2026년 12월 27일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/human-value/">
           <span class="dir">&larr; 이전</span>

@@ -368,7 +368,9 @@
       "id": "h-04408b5f",
       "kind": "html",
       "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "Bunların hepsi çevrimdışı ve yereldir. <code>glyph llms</code> temel rehberi, <code>glyph llms --full</code> tüm düz yazı referansı, <code>glyph llms --json</code> veriyi, <code>glyph llms --negative</code> yanlış programları yazdırır."
+      "tr": "Bunların hepsi çevrimdışı ve yereldir. <code>glyph llms</code> temel rehberi, <code>glyph llms --full</code> tüm düz yazı referansı, <code>glyph llms --json</code> veriyi, <code>glyph llms --negative</code> yanlış programları yazdırır.",
+      "was_en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
+      "was_tr": "Bunların hepsi çevrimdışı ve yereldir. <code>glyph llms</code> düz yazıyı, <code>glyph llms --json</code> veriyi, <code>glyph llms --negative</code> yanlış programları yazdırır."
     },
     {
       "id": "h-66d93a53",
@@ -404,7 +406,9 @@
       "id": "h-1f62963a",
       "kind": "html",
       "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'si derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on üç araç."
+      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'si derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on üç araç.",
+      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "was_tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'i derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on iki araç."
     },
     {
       "id": "h-4b53aa9d",

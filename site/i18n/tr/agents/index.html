@@ -1,10 +1,10 @@
 ---
 title: Ajanlar ve araç geliştiriciler için · Glyph
-description: Bir ajan Glyph ile nasıl çalışır: on yedi araçlı bir MCP sunucusu, her düzenlemeden sonra çalıştırılacak bir kontrol ve kırmızı bir build'i onarmak için glyph check --agent.
-source_hash: 1043028b60dd832d
+description: Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.
+source_hash: 6469f957f2ad56ee
 next_steps: |
   Her parça ayrıntılı olarak
-  Buradan başlayın | /mcp/ | agents | MCP sunucusu | Kurulum, argümanlarıyla birlikte on yedi araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları. | Sunucuyu kurun
+  Buradan başlayın | /mcp/ | agents | MCP sunucusu | Kurulum, argümanlarıyla birlikte on iki araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları. | Sunucuyu kurun
   /answers/ask-the-compiler/ | lookup | Ajanım derleyiciye bir sembolün ne olduğunu sorabilir mi? | <code>glyph_symbol</code>: bir union'ın durumları ve her birini oluşturan sözdizimi.
   /answers/impact/ | impact | Derleyici bir değişikliğin neyi bozacağını önceden söyleyebilir mi? | Altı değişiklik türü, her yer için tek bir hüküm ve yukarıdaki csvql çalıştırmasının tamamı.
   /answers/repair-protocol/ | repair | Başarısız bir build ajanıma nasıl düzelteceğini söylüyor mu? | <code>check --agent</code>, <code>glyph fix</code> ve gerçek çıktılarla adım adım bir anlatım.
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">Derleyicinin ajanlara yönelik arayüzü</h1>
 
       <p class="short-answer">
-        Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on yedi araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise hangisinin ne zaman sorulacağını anlatan kısa bir rehber yazdırır.
+        Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on sekiz araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise hangisinin ne zaman sorulacağını anlatan kısa bir rehber yazdırır.
       </p>
 
       <div class="detail">
@@ -225,6 +225,9 @@ unindexed: []</pre>
         <p>
           <code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>), bir düzenlemeden önceki varsayılan çağrıdır. Yapmak istediğiniz değişikliği belirtin, örneğin <code>variant</code> ile <code>add_variant</code>; düzenlenecek her yeri sırayla listeler: tanım, uygulamalar, sonra çağıranlar; yeni bir variant'ı yutacak yerler en başta. Her girdinin tek satırlık bir düzenlemesi, sonucu ve arkasındaki sorgu vardır; böylece hakkında daha fazlasını öğrenmek istediğiniz bir yer bir çağrı uzaklıktadır.
         </p>
+        <p>
+          Yeniden adlandırma, yeni bir variant, yeni bir üye ya da eklenen veya çıkarılan bir parametre için <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) bu düzenlemeleri bir patch olarak yazar ve <code>glyph_verify</code>'ın patch uygulanmış ağaç için bildireceklerini de ekler. Her yeni kol, zorunlu alan ve yeni argüman <code>todo("...")</code> olur ve siz değerini yazana kadar hata (E0273) olarak kalır. <code>glyph refactor</code> patch'i ya her dosyaya uygular ya hiçbirine.
+        </p>
 
         <h2 class="block-label">Her düzenlemeden sonra: verify</h2>
         <p>
@@ -238,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Dili çevrimdışı okumak</h2>
         <p>
-          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, her aracın ne zaman kullanılacağı, en çok takılınan kurallar ve sık görülen hatalar. Kısadır, çünkü harness'lar onu her turda ajanın bağlamına koyar. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 97 diagnostic kodu, 24 prelude ismi, 367 export içeren 42 stdlib modülü, 80 dil kararı ve on yedi araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, her aracın ne zaman kullanılacağı, en çok takılınan kurallar ve sık görülen hatalar. Kısadır, çünkü harness'lar onu her turda ajanın bağlamına koyar. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 104 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 

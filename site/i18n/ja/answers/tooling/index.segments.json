@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "ja",
-  "source_hash": "51eeca87d5a2483c",
+  "source_hash": "afb41dbafb986da8",
   "segments": [
     {
       "id": "title",
@@ -188,7 +188,9 @@
       "id": "h-3688ce28",
       "kind": "html",
       "en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, go to implementation (on a record of functions or a function type, every value the checker held to it), a call hierarchy (incoming and outgoing calls, including calls through a field of a record of functions), and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
-      "tr": "サーバーはエディタに必要な機能を実装しています。後述の安定したコード付きのリアルタイム診断、hover による型表示、定義へのジャンプ（名前付き import 経由ならモジュールをまたいで動きます。namespace 経由の <code>ui.Button</code> にはまだ何も答えません）、補完、アウトラインとシンボル検索のためのドキュメントシンボルとワークスペースシンボル、ワークスペース全体の参照検索、リネーム、実装へのジャンプ（関数のレコードや関数型に対して、チェッカーがそれに照らして検査したすべての値）、コール階層（関数のレコードのフィールドを経由する呼び出しを含む、呼び出し元と呼び出し先）、そして保存時の整形のための正規の <code>glyph fmt</code> レイアウトによるフォーマットです。"
+      "tr": "サーバーはエディタに必要な機能を実装しています。後述の安定したコード付きのリアルタイム診断、hover による型表示、定義へのジャンプ（名前付き import 経由ならモジュールをまたいで動きます。namespace 経由の <code>ui.Button</code> にはまだ何も答えません）、補完、アウトラインとシンボル検索のためのドキュメントシンボルとワークスペースシンボル、ワークスペース全体の参照検索、リネーム、実装へのジャンプ（関数のレコードや関数型に対して、チェッカーがそれに照らして検査したすべての値）、コール階層（関数のレコードのフィールドを経由する呼び出しを含む、呼び出し元と呼び出し先）、そして保存時の整形のための正規の <code>glyph fmt</code> レイアウトによるフォーマットです。",
+      "was_en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
+      "was_tr": "サーバーはエディタに必要な機能を実装しています。後述の安定したコード付きのリアルタイム診断、hover による型表示、定義へのジャンプ（名前付き import 経由ならモジュールをまたいで動きます。namespace 経由の <code>ui.Button</code> にはまだ何も答えません）、補完、アウトラインとシンボル検索のためのドキュメントシンボルとワークスペースシンボル、ワークスペース全体の参照検索、リネーム、そして保存時の整形のための正規の <code>glyph fmt</code> レイアウトによるフォーマットです。"
     },
     {
       "id": "h-7897dc1a",
@@ -398,19 +400,25 @@
       "id": "h-0a447ebb",
       "kind": "html",
       "en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, go to implementation, a call hierarchy, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
-      "tr": "言語サーバー（stdio 上の <code>glyph lsp</code>。どのエディタでも使え、VS Code 拡張を同梱）。ハイライト、診断、hover、定義へのジャンプ、補完、シンボル、ワークスペース全体の参照検索とリネーム、実装へのジャンプ、コール階層、保存時の整形を備え、0.1.124 からはモジュールの境界をまたいで答えます。サーバーはプロジェクトごとに 1 つのデータベースを持ち、開いているバッファをディスク上のファイルに重ねているので、import した関数や import したレコードのフィールドを hover すると <code>glyph query hover</code> と同じ答えが返り、あるファイルの未保存の編集が別のファイルから見え、1 回のキー入力のコストは単一ファイルのときより 1 から 9 パーセント増えるだけです。"
+      "tr": "言語サーバー（stdio 上の <code>glyph lsp</code>。どのエディタでも使え、VS Code 拡張を同梱）。ハイライト、診断、hover、定義へのジャンプ、補完、シンボル、ワークスペース全体の参照検索とリネーム、実装へのジャンプ、コール階層、保存時の整形を備え、0.1.124 からはモジュールの境界をまたいで答えます。サーバーはプロジェクトごとに 1 つのデータベースを持ち、開いているバッファをディスク上のファイルに重ねているので、import した関数や import したレコードのフィールドを hover すると <code>glyph query hover</code> と同じ答えが返り、あるファイルの未保存の編集が別のファイルから見え、1 回のキー入力のコストは単一ファイルのときより 1 から 9 パーセント増えるだけです。",
+      "was_en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
+      "was_tr": "言語サーバー（stdio 上の <code>glyph lsp</code>。どのエディタでも使え、VS Code 拡張を同梱）。ハイライト、診断、hover、定義へのジャンプ、補完、シンボル、ワークスペース全体の参照検索とリネーム、保存時の整形を備え、0.1.124 からはモジュールの境界をまたいで答えます。サーバーはプロジェクトごとに 1 つのデータベースを持ち、開いているバッファをディスク上のファイルに重ねているので、import した関数や import したレコードのフィールドを hover すると <code>glyph query hover</code> と同じ答えが返り、あるファイルの未保存の編集が別のファイルから見え、1 回のキー入力のコストは単一ファイルのときより 1 から 9 パーセント増えるだけです。"
     },
     {
-      "id": "h-a8b4e565",
+      "id": "h-a1dbf32f",
       "kind": "html",
-      "en": "A <code>glyph mcp</code> Model Context Protocol server with seventeen tools",
-      "tr": "17 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー"
+      "en": "A <code>glyph mcp</code> Model Context Protocol server with eighteen tools",
+      "tr": "18 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー",
+      "was_en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
+      "was_tr": "12 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー"
     },
     {
-      "id": "h-d11124c0",
+      "id": "h-16c44e94",
       "kind": "html",
-      "en": "a <code>glyph mcp</code> Model Context Protocol server with seventeen tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code> and <code>glyph_plan</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "tr": "<code>glyph mcp</code> の Model Context Protocol サーバーは 17 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_verify</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>、<code>glyph_plan</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。"
+      "en": "a <code>glyph mcp</code> Model Context Protocol server with eighteen tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> and <code>glyph_refactor</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client. <code>glyph_refactor</code> writes a rename, a new variant, a new member, or an added or removed parameter as a patch, with a <code>todo</code> for each value only you can write;",
+      "tr": "<code>glyph mcp</code> の Model Context Protocol サーバーは 18 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_verify</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>、<code>glyph_plan</code>、<code>glyph_refactor</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。<code>glyph_refactor</code> はリネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除をパッチとして書き、あなたにしか書けない値にはそれぞれ <code>todo</code> を置きます。",
+      "was_en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
+      "was_tr": "<code>glyph mcp</code> の Model Context Protocol サーバーは 12 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。"
     },
     {
       "id": "h-88c1a36e",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "pt-br",
-  "source_hash": "1043028b60dd832d",
+  "source_hash": "6469f957f2ad56ee",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
-      "tr": "Como um agente trabalha com o Glyph: um servidor MCP com dezessete ferramentas, uma checagem para rodar depois de cada edição e glyph check --agent para consertar um build vermelho."
+      "en": "How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
+      "tr": "Como um agente trabalha com o Glyph: um servidor MCP com doze ferramentas, as mesmas consultas na linha de comando e glyph check --agent para consertar um build vermelho."
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "Configuração, as dezessete ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz."
+      "en": "Setup, the eighteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "Configuração, as doze ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz."
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,12 @@
       "tr": "A interface do compilador para agentes"
     },
     {
-      "id": "h-fa260ae4",
+      "id": "h-7e384767",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
-      "tr": "Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve dezessete ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime um guia curto que diz quando fazer cada pergunta."
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
+      "tr": "Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve dezoito ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime um guia curto que diz quando fazer cada pergunta.",
+      "was_en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
+      "was_tr": "Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve doze ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime a referência da linguagem offline."
     },
     {
       "id": "h-a044b673",
@@ -305,6 +307,12 @@
       "tr": "O <code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) é a chamada padrão antes de uma edição. Diga a mudança que você pretende, como <code>add_variant</code> com <code>variant</code>, e ele lista todo local a editar, em ordem: a declaração, as implementações, depois quem chama, com os locais que absorveriam uma nova variante primeiro. Cada entrada tem uma edição de uma linha, a consequência e a consulta por trás dela, então um local sobre o qual você quer saber mais fica a uma chamada de distância."
     },
     {
+      "id": "h-f3400514",
+      "kind": "html",
+      "en": "For a rename, a new variant, a new member, or an added or removed parameter, <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) writes those edits as a patch, with what <code>glyph_verify</code> would report on the patched tree. Each new arm, required field and new argument is <code>todo(\"...\")</code>, which stays an error (E0273) until you write its value. <code>glyph refactor</code> applies the patch to every file or to none.",
+      "tr": "Para um rename, uma nova variante, um novo member, ou um parâmetro adicionado ou removido, o <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) escreve essas edições como um patch, com o que o <code>glyph_verify</code> relataria na árvore com o patch. Cada novo braço, campo obrigatório e novo argumento é <code>todo(\"...\")</code>, que continua sendo um erro (E0273) até você escrever o valor. O <code>glyph refactor</code> aplica o patch a todos os arquivos ou a nenhum."
+    },
+    {
       "id": "h-1a356aed",
       "kind": "html",
       "en": "After every edit: verify",
@@ -335,10 +343,12 @@
       "tr": "Lendo a linguagem offline"
     },
     {
-      "id": "h-56c91850",
+      "id": "h-649291b7",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> imprime o guia principal: como trabalhar, quando usar cada ferramenta, as regras que mais pegam as pessoas e os erros comuns. Ele é curto porque os harnesses o colocam no contexto do agente a cada turno. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 97 códigos de diagnóstico, 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem e as dezessete ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador."
+      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 104 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> imprime o guia principal: como trabalhar, quando usar cada ferramenta, as regras que mais pegam as pessoas e os erros comuns. Ele é curto porque os harnesses o colocam no contexto do agente a cada turno. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 104 códigos de diagnóstico, 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem e as dezoito ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.",
+      "was_en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "was_tr": "<code>glyph llms</code> imprime a referência da linguagem, e <code>/llms.txt</code> neste site é o mesmo documento. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 97 códigos de diagnóstico, 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem e as doze ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador."
     },
     {
       "id": "h-d7b19eb8",

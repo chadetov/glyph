@@ -1,7 +1,7 @@
 ---
 title: Editör, debug ve hata deneyimi nasıl? · Glyph
 description: Her editör için bir dil sunucusu, bir VS Code eklentisi, kararlı kodlu hata mesajları ve glyph --explain. Debug işlemini Glyph'in ürettiği okunabilir TypeScript üzerinde yaparsınız.
-source_hash: 51eeca87d5a2483c
+source_hash: afb41dbafb986da8
 prev: /answers/banned-imports/ | &larr; Önceki | Bir sarmalayıcımız varken bir ajanın ham kütüphaneyi içe aktarmasını engelleyebilir miyim?
 next: /answers/early-errors/ | Sonraki &rarr; | Glyph neden tsc'nin yakaladıklarını daha erken yakalıyor?
 ---
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | Sonraki &rarr; | Glyph neden tsc'nin yakaladıkla
                 <p>Vurgulama, diagnostic'ler, hover, tanıma gitme, tamamlama, semboller, workspace genelinde referans bulma ve yeniden adlandırma, uygulamaya gitme, bir çağrı hiyerarşisi ve kaydederken biçimlendirme sunan bir dil sunucusu (stdio üzerinden <code>glyph lsp</code>, her editör; VS Code eklentisi paketle birlikte). 0.1.124'ten beri modül sınırları arasında da yanıt verir: sunucu proje başına bir veritabanı tutar ve açık buffer'larınızı diskteki dosyaların üzerine katmanlar; böylece import edilmiş bir fonksiyonun ya da import edilmiş bir record'un bir alanının üzerine gelmek <code>glyph query hover</code>'ın verdiği yanıtı verir, bir dosyadaki kaydedilmemiş bir düzenleme başka bir dosyadan görülür ve bir tuş vuruşu tek dosyalı hâline göre yüzde bir ile dokuz arasında daha fazla maliyet getirir;</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">On yedi araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">On sekiz araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>on yedi araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code> ve <code>glyph_plan</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var;</p>
+                <p>on sekiz araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> ve <code>glyph_refactor</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. <code>glyph_refactor</code> yeniden adlandırmayı, yeni bir variant'ı, yeni bir üyeyi ya da eklenen veya çıkarılan bir parametreyi bir patch olarak yazar ve yalnızca sizin yazabileceğiniz her değer için bir <code>todo</code> bırakır;</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Kararlı hata kodları, <code>glyph --explain</code>, <code>.glyph</code> kaynağına eşlenen <code>tsc</code> back-end hataları, bir uyarı seviyesi (kullanılmayan import/bağlama, erişilemeyen kod) ve <code>--json</code> yapılandırılmış diagnostic'ler.</span></span></li>

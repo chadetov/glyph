@@ -28,7 +28,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/agents/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/agents/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/agents/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/th/answers/ai-authoring/</loc>
@@ -43,7 +43,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/ai-authoring/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/ai-authoring/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/ai-authoring/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/th/answers/ask-the-compiler/</loc>
@@ -193,7 +193,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/generated-docs/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/generated-docs/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/generated-docs/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/th/answers/greppability/</loc>
@@ -403,7 +403,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/tooling/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/tooling/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/tooling/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/th/answers/typed-apis/</loc>
@@ -748,7 +748,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/mcp/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/mcp/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/mcp/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/th/pillars/abstraction/</loc>
@@ -838,7 +838,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/teams/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/teams/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/teams/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/th/catches/data-from-outside-the-program/</loc>

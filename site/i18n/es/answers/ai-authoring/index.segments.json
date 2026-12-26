@@ -110,7 +110,9 @@
       "id": "h-b2935ef7",
       "kind": "html",
       "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
-      "tr": "<code>glyph llms</code> imprime sin conexión una guía básica corta: cómo trabajar, cuándo preguntar a cada herramienta del compilador, las reglas que más hacen tropezar y los errores habituales. La referencia completa, <a href=\"/llms.txt\">llms.txt</a>, contiene la forma de un programa, la librería estándar y cada diagnóstico con su arreglo. <code>glyph llms --topic &lt;name&gt;</code> imprime una sección, y <code>glyph llms --full</code> la referencia entera."
+      "tr": "<code>glyph llms</code> imprime sin conexión una guía básica corta: cómo trabajar, cuándo preguntar a cada herramienta del compilador, las reglas que más hacen tropezar y los errores habituales. La referencia completa, <a href=\"/llms.txt\">llms.txt</a>, contiene la forma de un programa, la librería estándar y cada diagnóstico con su arreglo. <code>glyph llms --topic &lt;name&gt;</code> imprime una sección, y <code>glyph llms --full</code> la referencia entera.",
+      "was_en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
+      "was_tr": "Un solo documento, <a href=\"/llms.txt\">llms.txt</a>, le da a un agente la forma de un programa, la librería estándar y cada diagnóstico con su arreglo, y <code>glyph llms</code> imprime la misma referencia sin conexión."
     },
     {
       "id": "h-b55f380c",
@@ -140,7 +142,9 @@
       "id": "h-60c1974b",
       "kind": "html",
       "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
-      "tr": "Una guía básica corta con <code>glyph llms</code>, y la referencia completa dividida en temas."
+      "tr": "Una guía básica corta con <code>glyph llms</code>, y la referencia completa dividida en temas.",
+      "was_en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
+      "was_tr": "<code>llms.txt</code> / <code>glyph llms</code> como documento de referencia único para cualquier agente."
     },
     {
       "id": "h-37be0e88",

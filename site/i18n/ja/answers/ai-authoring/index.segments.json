@@ -110,7 +110,9 @@
       "id": "h-b2935ef7",
       "kind": "html",
       "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
-      "tr": "<code>glyph llms</code> は短いコアガイドをオフラインで出力します。作業の進め方、コンパイラの各ツールに問い合わせる場面、つまずきやすいルール、よくあるエラーです。完全なリファレンスである <a href=\"/llms.txt\">llms.txt</a> には、プログラムの形、標準ライブラリ、そしてすべての診断とその修正方法が載っています。<code>glyph llms --topic &lt;name&gt;</code> はその 1 セクションを、<code>glyph llms --full</code> は全体を出力します。"
+      "tr": "<code>glyph llms</code> は短いコアガイドをオフラインで出力します。作業の進め方、コンパイラの各ツールに問い合わせる場面、つまずきやすいルール、よくあるエラーです。完全なリファレンスである <a href=\"/llms.txt\">llms.txt</a> には、プログラムの形、標準ライブラリ、そしてすべての診断とその修正方法が載っています。<code>glyph llms --topic &lt;name&gt;</code> はその 1 セクションを、<code>glyph llms --full</code> は全体を出力します。",
+      "was_en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
+      "was_tr": "<a href=\"/llms.txt\">llms.txt</a> という 1 つのドキュメントで、エージェントはプログラムの形、標準ライブラリ、そしてすべての診断とその修正方法を把握できます。<code>glyph llms</code> を使えば、同じリファレンスをオフラインで表示できます。"
     },
     {
       "id": "h-b55f380c",
@@ -140,7 +142,9 @@
       "id": "h-60c1974b",
       "kind": "html",
       "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
-      "tr": "<code>glyph llms</code> の短いコアガイドと、トピックに分かれた完全なリファレンス。"
+      "tr": "<code>glyph llms</code> の短いコアガイドと、トピックに分かれた完全なリファレンス。",
+      "was_en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
+      "was_tr": "どのエージェントにも使える 1 つのリファレンスとしての <code>llms.txt</code> / <code>glyph llms</code>。"
     },
     {
       "id": "h-37be0e88",

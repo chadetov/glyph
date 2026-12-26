@@ -1,10 +1,10 @@
 ---
 title: 面向智能体和工具开发者 · Glyph
-description: 智能体如何与 Glyph 配合：一个提供十七个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。
-source_hash: 1043028b60dd832d
+description: 智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。
+source_hash: 6469f957f2ad56ee
 next_steps: |
   每一部分的详细说明
-  从这里开始 | /mcp/ | agents | MCP 服务器 | 配置方法、十七个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。 | 配置服务器
+  从这里开始 | /mcp/ | agents | MCP 服务器 | 配置方法、十二个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。 | 配置服务器
   /answers/ask-the-compiler/ | lookup | 我的智能体能问编译器某个符号是什么吗？ | <code>glyph_symbol</code>：一个联合类型的各种情况，以及构造每种情况的语法。
   /answers/impact/ | impact | 编译器能事先说出一个改动会破坏什么吗？ | 六种改动类型，每个位置一个结论，以及上面 csvql 运行的完整结果。
   /answers/repair-protocol/ | repair | 构建失败时，会告诉智能体怎么修吗？ | <code>check --agent</code>、<code>glyph fix</code>，以及一个带真实输出的演练。
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">编译器面向智能体的接口</h1>
 
       <p class="short-answer">
-        智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十七个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。
+        智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十八个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。
       </p>
 
       <div class="detail">
@@ -225,6 +225,9 @@ unindexed: []</pre>
         <p>
           <code>glyph_plan</code>（<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>）是编辑前默认要做的调用。说明你打算做的改动，比如带 <code>variant</code> 的 <code>add_variant</code>，它就会按顺序列出需要编辑的每一处：声明、实现，然后是调用方，会吸收新变体的位置排在最前。每个条目都有一行编辑说明、后果以及背后的查询，所以想进一步了解某一处，只需再调用一次。
         </p>
+        <p>
+          对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code>（<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>）会把这些编辑写成一个补丁，并附上 <code>glyph_verify</code> 对打过补丁的代码树会报告的内容。每个新分支、必填字段和新实参都写成 <code>todo("...")</code>，在你写出它的值之前一直是错误（E0273）。<code>glyph refactor</code> 要么把补丁应用到所有文件，要么一个都不应用。
+        </p>
 
         <h2 class="block-label">每次编辑之后：verify</h2>
         <p>
@@ -238,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">离线阅读语言</h2>
         <p>
-          <code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：97 个诊断码、24 个 prelude 名称、42 个标准库模块共 367 个导出、80 项语言决策，以及十七个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
+          <code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：104 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
         </p>
       </div>
 

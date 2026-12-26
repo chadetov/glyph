@@ -110,7 +110,9 @@
       "id": "h-b2935ef7",
       "kind": "html",
       "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
-      "tr": "<code>glyph llms</code> çevrimdışı olarak kısa bir temel rehber yazdırır: nasıl çalışılacağı, her derleyici aracına ne zaman sorulacağı, en çok takılınan kurallar ve sık görülen hatalar. Tam referans, <a href=\"/llms.txt\">llms.txt</a>, program yapısını, standart kütüphaneyi ve düzeltmesiyle birlikte her diagnostic'i içerir. <code>glyph llms --topic &lt;name&gt;</code> onun bir bölümünü, <code>glyph llms --full</code> ise tamamını yazdırır."
+      "tr": "<code>glyph llms</code> çevrimdışı olarak kısa bir temel rehber yazdırır: nasıl çalışılacağı, her derleyici aracına ne zaman sorulacağı, en çok takılınan kurallar ve sık görülen hatalar. Tam referans, <a href=\"/llms.txt\">llms.txt</a>, program yapısını, standart kütüphaneyi ve düzeltmesiyle birlikte her diagnostic'i içerir. <code>glyph llms --topic &lt;name&gt;</code> onun bir bölümünü, <code>glyph llms --full</code> ise tamamını yazdırır.",
+      "was_en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
+      "was_tr": "Tek bir belge, <a href=\"/llms.txt\">llms.txt</a>, bir ajana program yapısını, standart kütüphaneyi ve düzeltmesiyle birlikte her diagnostic'i verir; <code>glyph llms</code> aynı referansı çevrimdışı yazdırır."
     },
     {
       "id": "h-b55f380c",
@@ -140,7 +142,9 @@
       "id": "h-60c1974b",
       "kind": "html",
       "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
-      "tr": "<code>glyph llms</code>'ten kısa bir temel rehber ve konulara bölünmüş tam referans."
+      "tr": "<code>glyph llms</code>'ten kısa bir temel rehber ve konulara bölünmüş tam referans.",
+      "was_en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
+      "was_tr": "Her ajan için tek referans belge olarak <code>llms.txt</code> / <code>glyph llms</code>."
     },
     {
       "id": "h-37be0e88",

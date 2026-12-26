@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Wird die Dokumentation, die mein Agent liest, generiert?","item":"https://glyphlang.io/de/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/generated-docs/#article","headline":"Wird die Dokumentation, die mein Agent liest, generiert?","description":"glyph llms --json gibt die Diagnosen, das Prelude, die Stdlib-Signaturen und die Sprachentscheidungen aus den eigenen Tabellen des Compilers aus, also können sie nicht veralten.","url":"https://glyphlang.io/de/answers/generated-docs/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Wird die Dokumentation, die mein Agent liest, generiert?","item":"https://glyphlang.io/de/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/generated-docs/#article","headline":"Wird die Dokumentation, die mein Agent liest, generiert?","description":"glyph llms --json gibt die Diagnosen, das Prelude, die Stdlib-Signaturen und die Sprachentscheidungen aus den eigenen Tabellen des Compilers aus, also können sie nicht veralten.","url":"https://glyphlang.io/de/answers/generated-docs/","inLanguage":"de","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -420,7 +420,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fanswers%2Fgenerated-docs%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fanswers%2Fgenerated-docs%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgenerated-docs%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/answers/generated-docs/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -668,7 +667,7 @@
 
       <h3 class="ak-h3" id="offline-and-local">Offline und lokal<a class="ak-anchor" href="#offline-and-local" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        All das ist offline und lokal. <code>glyph llms</code> gibt den Fließtext aus, <code>glyph llms --json</code> die Daten, <code>glyph llms --negative</code> die fehlerhaften Programme.
+        All das ist offline und lokal. <code>glyph llms</code> gibt den Kern-Guide aus und <code>glyph llms --full</code> die ganze Referenz als Fließtext, <code>glyph llms --json</code> die Daten, <code>glyph llms --negative</code> die fehlerhaften Programme.
       </p>
       <p>
         Derselbe Fließtext wird unter <a href="/llms.txt">llms.txt</a> für einen Agenten mit Netzwerk und ohne Binary ausgeliefert. Was ein Agent über <em>deinen</em> Code fragt statt über die Sprache, beantworten die <a href="/de/answers/ask-the-compiler/">Abfrage-Tools</a>.
@@ -681,7 +680,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus: 97 Diagnosecodes, 57 davon mit einem kompilierten Gegenbeispiel, die 32 reservierten Wörter, die 24 Prelude-Namen, 42 Stdlib-Module mit 367 Exports, 80 aus der Spezifikation geparste Sprachentscheidungen und die zwölf Tools mit ihren Verben von <code>glyph query</code> und vollständigen Handbüchern.</p>
+                <p><code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus: 97 Diagnosecodes, 57 davon mit einem kompilierten Gegenbeispiel, die 32 reservierten Wörter, die 24 Prelude-Namen, 42 Stdlib-Module mit 367 Exports, 80 aus der Spezifikation geparste Sprachentscheidungen und die dreizehn Tools mit ihren Verben von <code>glyph query</code> und vollständigen Handbüchern.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> und die Diagnosetabelle des Einstiegsdokuments werden aus der eigenen Code-Tabelle des Compilers geschrieben</span></span>
@@ -718,7 +717,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.264 geprüft. Zuletzt geändert: <time datetime="2026-12-17">17. Dez. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.264 geprüft. Zuletzt geändert: <time datetime="2026-12-26">26. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/repair-protocol/">
           <span class="dir">&larr; Zurück</span>

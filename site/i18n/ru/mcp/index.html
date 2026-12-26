@@ -1,13 +1,13 @@
 ---
 title: Подключите агента к Glyph через MCP · Glyph
-description: glyph mcp запускает MCP-сервер с семнадцатью инструментами: карта проекта, что сломает изменение, список правок для изменения, кто что вызывает, проверка после каждой правки.
-source_hash: 35d1697fa99acd3f
+description: glyph mcp запускает MCP-сервер с двенадцатью инструментами: что такое символ, что сломает изменение, диагностики, ссылки и другое. Каждый также доступен как команда glyph query.
+source_hash: 60550f3897a0219d
 ---
       <p class="q-eyebrow">Для агентов &middot; Model Context Protocol</p>
       <h1 class="q-title">Подключите агента к компилятору Glyph</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> запускает <strong>сервер Model Context Protocol</strong> с семнадцатью инструментами для вашего проекта: проверка после каждой правки; список правок, которых требует изменение; что такое символ; что сломается, если его изменить; можно ли подставить значение одного типа туда, где объявлен другой; от чего зависит объявление; что экспортирует модуль; диагностики, проверенные внутри проекта; тип под курсором; где определено имя; все ссылки на него; все места <code>match</code> по union; поиск символов. Каждый из них также доступен как команда <code>glyph query</code>, так что агент без MCP-клиента задаёт те же вопросы и получает те же байты.
+        <code>glyph mcp</code> запускает <strong>сервер Model Context Protocol</strong> с восемнадцатью инструментами для вашего проекта: проверка после каждой правки; список правок, которых требует изменение; что такое символ; что сломается, если его изменить; можно ли подставить значение одного типа туда, где объявлен другой; от чего зависит объявление; что экспортирует модуль; диагностики, проверенные внутри проекта; тип под курсором; где определено имя; все ссылки на него; все места <code>match</code> по union; поиск символов. Каждый из них также доступен как команда <code>glyph query</code>, так что агент без MCP-клиента задаёт те же вопросы и получает те же байты.
       </p>
 
       <div class="detail">
@@ -36,13 +36,13 @@ source_hash: 35d1697fa99acd3f
 
       <div class="detail">
         <p>
-          При первом подключении клиент вызывает <code>initialize</code> и <code>tools/list</code>; сервер сообщает о семнадцати инструментах ниже. Позиции, которые вы отправляете, следуют соглашению LSP: <code>line</code> с нуля и <code>character</code> с нуля в единицах кода UTF-16. Диапазоны диагностик возвращаются так же, как их печатает <code>glyph check --json</code>: <code>line</code> и <code>col</code> с единицы плюс байтовый <code>offset</code>.
+          При первом подключении клиент вызывает <code>initialize</code> и <code>tools/list</code>; сервер сообщает о восемнадцати инструментах ниже. Позиции, которые вы отправляете, следуют соглашению LSP: <code>line</code> с нуля и <code>character</code> с нуля в единицах кода UTF-16. Диапазоны диагностик возвращаются так же, как их печатает <code>glyph check --json</code>: <code>line</code> и <code>col</code> с единицы плюс байтовый <code>offset</code>.
         </p>
         <p>
-          Описание каждого инструмента состоит из двух предложений: когда его вызывать ("Before changing a type or function: ...", "After every edit: ..."), затем на что он отвечает. Полное руководство лежит в <code>glyph llms --json</code> под ключом <code>tools</code>, по имени инструмента, рядом с командой <code>glyph query</code> для каждого. Раньше этот ответ содержал все руководства: одиннадцать инструментов, 31 446 байт описаний в ответе размером 45 509 байт. С шестнадцатью инструментами в 0.1.261 это было 13 815 байт в ответе на 29 369 байт. В 0.1.262 каждое описание сократилось до двух предложений, и те же шестнадцать инструментов заняли 4 125 байт в ответе на 19 679 байт. Семнадцать инструментов занимают 21 100 байт, а тест ограничивает ответ в среднем 1 700 байтами на инструмент и 30 000 байтами всего. Ничего не удалено. Каждая сессия платит за <code>tools/list</code> при подключении, а за руководство только когда запрашивает его. <a href="/answers/generated-docs/">Этот документ</a> генерируется из собственных таблиц компилятора, и тест валит сборку, если в нём назван инструмент, которого этот сервер не предоставляет.
+          Описание каждого инструмента состоит из двух предложений: когда его вызывать ("Before changing a type or function: ...", "After every edit: ..."), затем на что он отвечает. Полное руководство лежит в <code>glyph llms --json</code> под ключом <code>tools</code>, по имени инструмента, рядом с командой <code>glyph query</code> для каждого. Раньше этот ответ содержал все руководства: одиннадцать инструментов, 31 446 байт описаний в ответе размером 45 509 байт. С шестнадцатью инструментами в 0.1.261 это было 13 815 байт в ответе на 29 369 байт. В 0.1.262 каждое описание сократилось до двух предложений, и те же шестнадцать инструментов заняли 4 125 байт в ответе на 19 679 байт. Восемнадцать инструментов занимают 22 540 байт, а тест ограничивает ответ в среднем 1 700 байтами на инструмент и 30 000 байтами всего. Ничего не удалено. Каждая сессия платит за <code>tools/list</code> при подключении, а за руководство только когда запрашивает его. <a href="/answers/generated-docs/">Этот документ</a> генерируется из собственных таблиц компилятора, и тест валит сборку, если в нём назван инструмент, которого этот сервер не предоставляет.
         </p>
 
-        <h2 class="block-label">Семнадцать инструментов</h2>
+        <h2 class="block-label">Восемнадцать инструментов</h2>
       </div>
 
       <div class="code">
@@ -128,7 +128,13 @@ glyph_calls(entity, direction)             <span class="cm">// and optionally de
 
 <span class="cm">// before editing: every site one change needs, in order, each with a</span>
 <span class="cm">// one-line edit, its consequence and the query behind it</span>
-glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span>
+
+<span class="cm">// a rename, a new variant, a new member, or an added or removed</span>
+<span class="cm">// parameter written as a patch: one edit per plan entry, each value</span>
+<span class="cm">// only you can write a todo, verify run on the patched tree in</span>
+<span class="cm">// memory. It writes nothing; glyph refactor applies it</span>
+glyph_refactor(kind, entity)               <span class="cm">// and the change's own arguments</span></pre>
       </div>
 
       <div class="detail">
@@ -206,6 +212,44 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
         <p>
           <code>match</code> внутри <code>@example</code> не является местом, которое держит какой-либо источник, поэтому его нет в списке. Он назван в <code>not_counted</code>, где каждый источник сам перечисляет то, чего не держит, а <code>budget</code> сообщает, когда <code>limit</code> обрезал длинный план.
         </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">План, записанный за вас</h2>
+        <p>
+          Для переименования, нового варианта, нового member, а также добавленного или удалённого параметра <code>glyph_refactor</code> записывает правки плана в виде патча. Каждая правка выполняет одну запись плана и называет её. Единственная правка, которой нет в плане, это строка импорта, нужная новой ветке, и для неё указана причина. Переименование никогда не трогает комментарий, строку или другое объявление с тем же написанием.
+        </p>
+        <p>
+          Некоторые значения можете написать только вы, поэтому патч пишет на их месте <code>todo("...")</code>: новую ветку в каждом match, который план помечает <code>WILL_FAIL</code>, и перед catch-all каждого match с <code>ABSORBS</code>, новое обязательное поле в каждом литерале записи этого типа и аргумент нового параметра в каждом вызове, включая вызовы в <code>@example</code>. Каждое использование <code>todo</code> это E0273, так что дерево не собирается, пока вы не замените каждое. Аргумент удалённого параметра удаляется, а необязательное поле меняет только объявление и перечисляет каждый литерал, чтобы вы его проверили.
+        </p>
+        <p>
+          <code>verify</code> это <code>glyph_verify</code>, запущенный на пропатченном дереве в памяти, а <code>refused</code> перечисляет то, что блокирует патч: недопустимое имя, конфликт имён, тип, разобранный из внешних данных, файл, который индекс не смог прочитать, удалённый параметр, который тело всё ещё читает, аргумент, вызов в котором был бы выброшен, или функцию, сигнатуру которой фиксирует поле записи или тип функции. Изменение типа параметра, типа возвращаемого значения или порядка параметров отклоняется, потому что каждое место вызова требует решения: для них запустите <code>glyph_plan</code>. <code>glyph refactor</code> записывает либо все файлы, либо ни одного.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor, добавление варианта</span>
+<pre>$ glyph refactor add_variant --entity pay::Payment --variant Refunded --payload Receipt
+7 edits across 3 files, 6 from the plan
+1 import line the written arms need
+5 `todo` arms to fill
+nothing refused: `glyph refactor` writes this patch
+wrote 3 files
+verify: 5 errors, 0 warnings
+  src/pay.glyph:19: [E0273] `todo("write the Refunded arm")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs
+  ...</pre>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor, добавление параметра</span>
+<pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
+9 edits across 2 files, 12 from the plan
+8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+nothing refused: `glyph refactor` writes this patch
+wrote 2 files
+verify: 7 errors, 0 warnings
+  src/app.glyph:7: [E0273] `todo("pass factor")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs
+  ...</pre>
       </div>
 
       <div class="detail">
@@ -289,7 +333,7 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       </div>
 
       <div class="code">
-        <span class="cap">те же семнадцать инструментов без клиента</span>
+        <span class="cap">те же восемнадцать инструментов без клиента</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -307,6 +351,8 @@ glyph query verify       --path src/orders.glyph --path src/main.glyph
 glyph query implementations --entity pay::PaymentProcessor --member cancel
 glyph query calls        --entity pay::refund --direction incoming --depth 2
 glyph query plan         --entity orders::OrderStatus --change add_variant --variant Refunded
+glyph query refactor     --kind rename --entity orders::create --new-name place_order
+glyph query refactor     --kind change_signature --entity orders::create --remove-param 2
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -324,11 +370,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Уже работает</h3>
-          <p>Сервер <code>glyph mcp [root]</code> через stdio с семнадцатью инструментами: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (по всему рабочему пространству), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> и <code>glyph_calls</code>. У каждого есть команда <code>glyph query</code>, печатающая тот же JSON. Ответы берутся из собственных запросов компилятора, и каждый факт, которого у инструмента нет, равен null, а рядом стоит фраза <code>&lt;key&gt;_absent</code> с объяснением. Hover отвечает на имени, объявленном в другом модуле, так что и у импортированной функции в месте вызова, и у поля, прочитанного из импортированной записи, есть тип. Идентичность сущностей доходит до стандартной библиотеки. <code>Result</code> из прелюдии это <code>std/result::Result</code>, то есть модуль, под которым его регистрирует резолвер и из которого его импортирует эмиттер. <code>glyph_symbol</code> на нём отвечает <code>Ok(T)</code> и <code>Err(E)</code>, а <code>glyph_exports</code> на <code>std/result</code> перечисляет его поверхность. Исходного кода на Glyph за ним нет, поэтому <code>path</code> и <code>range</code> равны null, и причина указана.</p>
+          <p>Сервер <code>glyph mcp [root]</code> через stdio с восемнадцатью инструментами: <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (по всему рабочему пространству), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> и <code>glyph_calls</code>. У каждого есть команда <code>glyph query</code>, печатающая тот же JSON. Ответы берутся из собственных запросов компилятора, и каждый факт, которого у инструмента нет, равен null, а рядом стоит фраза <code>&lt;key&gt;_absent</code> с объяснением. Hover отвечает на имени, объявленном в другом модуле, так что и у импортированной функции в месте вызова, и у поля, прочитанного из импортированной записи, есть тип. Идентичность сущностей доходит до стандартной библиотеки. <code>Result</code> из прелюдии это <code>std/result::Result</code>, то есть модуль, под которым его регистрирует резолвер и из которого его импортирует эмиттер. <code>glyph_symbol</code> на нём отвечает <code>Ok(T)</code> и <code>Err(E)</code>, а <code>glyph_exports</code> на <code>std/result</code> перечисляет его поверхность. Исходного кода на Glyph за ним нет, поэтому <code>path</code> и <code>range</code> равны null, и причина указана.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">В работе</h3>
-          <p>Инструменты только читают: <code>glyph_plan</code> перечисляет правки, а вносите их вы. Правки идут через <code>glyph fix</code> в командной строке. Сервер пересканирует проект при каждом вызове и пропускает файлы, которые не разбираются. Ответ <code>tools/list</code> занимает 21 100 байт, было 45 509, и это всё ещё контекст, за который каждая сессия платит при подключении.</p>
+          <p>Инструменты только читают. <code>glyph_refactor</code> пишет патч для переименования, нового варианта, нового member, а также добавленного или удалённого параметра, не записывая файлы, а <code>glyph refactor</code> в командной строке его применяет. Любую другую правку делаете вы или <code>glyph fix</code>. План пока не перечисляет <code>match</code> внутри <code>@example</code>, поэтому ветка нового варианта там названа и оставлена вам. Сервер пересканирует проект при каждом вызове и пропускает файлы, которые не разбираются. Ответ <code>tools/list</code> занимает 22 540 байт, было 45 509, и это всё ещё контекст, за который каждая сессия платит при подключении.</p>
         </div>
       </div>
 

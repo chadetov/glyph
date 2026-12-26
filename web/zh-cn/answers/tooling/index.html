@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编辑器、调试和报错的体验如何？","item":"https://glyphlang.io/zh-cn/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/tooling/#article","headline":"编辑器、调试和报错的体验如何？","description":"适用于任何编辑器的语言服务器、一个 VS Code 扩展、带稳定错误码的报错以及 glyph --explain。调试时你面对的是它生成的可读 TypeScript。","url":"https://glyphlang.io/zh-cn/answers/tooling/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/tooling/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编辑器、调试和报错的体验如何？","item":"https://glyphlang.io/zh-cn/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/tooling/#article","headline":"编辑器、调试和报错的体验如何？","description":"适用于任何编辑器的语言服务器、一个 VS Code 扩展、带稳定错误码的报错以及 glyph --explain。调试时你面对的是它生成的可读 TypeScript。","url":"https://glyphlang.io/zh-cn/answers/tooling/","inLanguage":"zh-Hans","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/tooling/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/tooling/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/tooling/" />
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Ftooling%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Ftooling%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ftooling%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/tooling/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -540,7 +539,7 @@
 
       <h3 class="ak-h3" id="what-the-server-implements">服务器实现了什么<a class="ak-anchor" href="#what-the-server-implements" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p>
-        服务器实现了编辑器需要的功能：带有下面这些稳定错误码的实时诊断、悬停类型、跳转到定义（通过具名导入可跨模块跳转；通过命名空间时，<code>ui.Button</code> 仍然没有结果）、补全、用于大纲和符号搜索的文档符号与工作区符号、覆盖整个工作区的查找引用、重命名，以及用于保存时格式化的标准 <code>glyph fmt</code> 排版。
+        服务器实现了编辑器需要的功能：带有下面这些稳定错误码的实时诊断、悬停类型、跳转到定义（通过具名导入可跨模块跳转；通过命名空间时，<code>ui.Button</code> 仍然没有结果）、补全、用于大纲和符号搜索的文档符号与工作区符号、覆盖整个工作区的查找引用、重命名、跳转到实现（在函数记录或函数类型上，列出类型检查器按它检查过的每个值）、调用层级（传入和传出调用，包括通过函数记录字段进行的调用），以及用于保存时格式化的标准 <code>glyph fmt</code> 排版。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         重命名是完整的：重命名一个模块级声明，会修改它的定义、每一处引用，以及工作区中每个导入它的模块的 <code>import</code> 绑定，并且在改动任何东西之前先检查新名字（必须是真正的标识符，而不是关键字）。
@@ -624,12 +623,12 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">适用于任何编辑器、可跨模块边界回答的语言服务器<span class="chip since">自 0.1.124 起</span></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>一个语言服务器（通过 stdio 运行 <code>glyph lsp</code>，适用于任何编辑器；随附 VS Code 扩展），提供高亮、诊断、悬停、跳转到定义、补全、符号、覆盖整个工作区的查找引用和重命名，以及保存时格式化；从 0.1.124 开始可以跨模块边界回答：服务器为每个项目维护一个数据库，你打开的缓冲区叠加在磁盘上的文件之上，所以悬停在导入的函数或导入记录的字段上，得到的答案与 <code>glyph query hover</code> 相同，一个文件中未保存的编辑能被另一个文件看到，每次按键的开销比单文件时多 1% 到 9%；</p>
+                <p>一个语言服务器（通过 stdio 运行 <code>glyph lsp</code>，适用于任何编辑器；随附 VS Code 扩展），提供高亮、诊断、悬停、跳转到定义、补全、符号、覆盖整个工作区的查找引用和重命名、跳转到实现、调用层级，以及保存时格式化；从 0.1.124 开始可以跨模块边界回答：服务器为每个项目维护一个数据库，你打开的缓冲区叠加在磁盘上的文件之上，所以悬停在导入的函数或导入记录的字段上，得到的答案与 <code>glyph query hover</code> 相同，一个文件中未保存的编辑能被另一个文件看到，每次按键的开销比单文件时多 1% 到 9%；</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">提供十二个工具的 <code>glyph mcp</code> Model Context Protocol 服务器</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">提供十八个工具的 <code>glyph mcp</code> Model Context Protocol 服务器</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>一个 <code>glyph mcp</code> Model Context Protocol 服务器，提供十二个工具，即编辑器的查询加上 <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>，每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令，供没有 MCP 客户端的智能体使用；</p>
+                <p>一个 <code>glyph mcp</code> Model Context Protocol 服务器，提供十八个工具，即编辑器的查询加上 <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_verify</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>、<code>glyph_plan</code> 和 <code>glyph_refactor</code>，每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令，供没有 MCP 客户端的智能体使用。<code>glyph_refactor</code> 把重命名、新增变体、新增成员，或者新增、删除参数写成补丁，每个只有你能写的值都留一个 <code>todo</code>；</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">稳定的错误码、<code>glyph --explain</code>、映射到 <code>.glyph</code> 源码的 <code>tsc</code> 后端错误、警告级别（未使用的导入/绑定、不可达代码），以及 <code>--json</code> 结构化诊断。</span></span></li>
@@ -645,7 +644,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.264 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.264 检查。最后修改：<time datetime="2026-12-26">2026年12月26日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/banned-imports/">
           <span class="dir">&larr; 上一篇</span>

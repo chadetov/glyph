@@ -1,13 +1,13 @@
 ---
 title: Conecta tu agente a Glyph por MCP · Glyph
-description: glyph mcp ejecuta un servidor MCP con diecisiete herramientas: un mapa del proyecto, qué rompe un cambio, la lista de ediciones de un cambio, quién llama a qué, una comprobación tras cada edición.
-source_hash: 35d1697fa99acd3f
+description: glyph mcp ejecuta un servidor MCP con doce herramientas: qué es un símbolo, qué rompe un cambio, diagnósticos, referencias y más. Cada una es también un verbo de glyph query.
+source_hash: 60550f3897a0219d
 ---
       <p class="q-eyebrow">Para agentes &middot; Model Context Protocol</p>
       <h1 class="q-title">Conecta tu agente al compilador de Glyph</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> ejecuta un <strong>servidor de Model Context Protocol</strong> con diecisiete herramientas sobre tu proyecto: una comprobación para después de cada edición, la lista de ediciones que necesita un cambio, qué es un símbolo, qué se rompe si lo cambias, si un valor de un tipo puede ir donde se declara otro, de qué depende una declaración, qué exporta un módulo, diagnósticos comprobados dentro del proyecto, el tipo en la posición del cursor, dónde se define un nombre, cada referencia a él, cada sitio con <code>match</code> sobre una unión y búsqueda de símbolos. Cada una es también un verbo de <code>glyph query</code>, así que un agente sin cliente MCP hace las mismas preguntas y recibe los mismos bytes.
+        <code>glyph mcp</code> ejecuta un <strong>servidor de Model Context Protocol</strong> con dieciocho herramientas sobre tu proyecto: una comprobación para después de cada edición, la lista de ediciones que necesita un cambio, qué es un símbolo, qué se rompe si lo cambias, si un valor de un tipo puede ir donde se declara otro, de qué depende una declaración, qué exporta un módulo, diagnósticos comprobados dentro del proyecto, el tipo en la posición del cursor, dónde se define un nombre, cada referencia a él, cada sitio con <code>match</code> sobre una unión y búsqueda de símbolos. Cada una es también un verbo de <code>glyph query</code>, así que un agente sin cliente MCP hace las mismas preguntas y recibe los mismos bytes.
       </p>
 
       <div class="detail">
@@ -36,13 +36,13 @@ source_hash: 35d1697fa99acd3f
 
       <div class="detail">
         <p>
-          Al conectarse por primera vez, el cliente llama a <code>initialize</code> y <code>tools/list</code>; el servidor anuncia las diecisiete herramientas de abajo. Las posiciones que envías siguen la convención de LSP: una <code>line</code> empezando en 0 y un <code>character</code> empezando en 0, en unidades de código UTF-16. Los rangos de los diagnósticos vuelven como los imprime <code>glyph check --json</code>, con <code>line</code> y <code>col</code> empezando en 1 más el <code>offset</code> en bytes.
+          Al conectarse por primera vez, el cliente llama a <code>initialize</code> y <code>tools/list</code>; el servidor anuncia las dieciocho herramientas de abajo. Las posiciones que envías siguen la convención de LSP: una <code>line</code> empezando en 0 y un <code>character</code> empezando en 0, en unidades de código UTF-16. Los rangos de los diagnósticos vuelven como los imprime <code>glyph check --json</code>, con <code>line</code> y <code>col</code> empezando en 1 más el <code>offset</code> en bytes.
         </p>
         <p>
-          La descripción de cada herramienta son dos frases: cuándo llamarla ("Before changing a type or function: ...", "After every edit: ...") y luego qué responde. El manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Con dieciséis herramientas en la 0.1.261 eran 13,815 en una respuesta de 29,369 bytes. En la 0.1.262 cada descripción pasó a dos frases, y las mismas dieciséis herramientas quedaron en 4,125 en una respuesta de 19,679 bytes. Diecisiete herramientas ocupan 21,100 bytes, y un test limita la respuesta a 1,700 bytes por herramienta de media y 30,000 en total. No se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. <a href="/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
+          La descripción de cada herramienta son dos frases: cuándo llamarla ("Before changing a type or function: ...", "After every edit: ...") y luego qué responde. El manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Con dieciséis herramientas en la 0.1.261 eran 13,815 en una respuesta de 29,369 bytes. En la 0.1.262 cada descripción pasó a dos frases, y las mismas dieciséis herramientas quedaron en 4,125 en una respuesta de 19,679 bytes. Dieciocho herramientas ocupan 22,540 bytes, y un test limita la respuesta a 1,700 bytes por herramienta de media y 30,000 en total. No se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. <a href="/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
         </p>
 
-        <h2 class="block-label">Las diecisiete herramientas</h2>
+        <h2 class="block-label">Las dieciocho herramientas</h2>
       </div>
 
       <div class="code">
@@ -128,7 +128,13 @@ glyph_calls(entity, direction)             <span class="cm">// and optionally de
 
 <span class="cm">// before editing: every site one change needs, in order, each with a</span>
 <span class="cm">// one-line edit, its consequence and the query behind it</span>
-glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span>
+
+<span class="cm">// a rename, a new variant, a new member, or an added or removed</span>
+<span class="cm">// parameter written as a patch: one edit per plan entry, each value</span>
+<span class="cm">// only you can write a todo, verify run on the patched tree in</span>
+<span class="cm">// memory. It writes nothing; glyph refactor applies it</span>
+glyph_refactor(kind, entity)               <span class="cm">// and the change's own arguments</span></pre>
       </div>
 
       <div class="detail">
@@ -206,6 +212,44 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
         <p>
           Un <code>match</code> dentro de un <code>@example</code> no es un sitio que tenga ninguna fuente, así que no está en la lista. Se nombra en <code>not_counted</code>, que es la lista propia de cada fuente de lo que no cubre, y <code>budget</code> dice cuándo <code>limit</code> recortó un plan largo.
         </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">El plan, escrito para ti</h2>
+        <p>
+          Para un renombrado, una variante nueva, un member nuevo o un parámetro añadido o quitado, <code>glyph_refactor</code> escribe las ediciones del plan como un parche. Cada edición cumple una entrada del plan y la nombra. La única edición que el plan no lista es una línea de import que necesita un brazo nuevo, y dice por qué. Un renombrado nunca toca un comentario, un string ni otra declaración que se escriba igual.
+        </p>
+        <p>
+          Algunos valores solo los puedes escribir tú, así que el parche escribe <code>todo("...")</code> para cada uno: un brazo nuevo en cada match que el plan marca <code>WILL_FAIL</code> y antes del comodín de cada match <code>ABSORBS</code>, un campo obligatorio nuevo en cada literal de record del tipo, y el argumento de un parámetro nuevo en cada llamada, incluidas las llamadas en <code>@example</code>. Cada uso de <code>todo</code> es E0273, así que el árbol no compila hasta que sustituyas cada uno. El argumento de un parámetro quitado se borra, y un campo opcional cambia solo la declaración y lista cada literal para que lo revises.
+        </p>
+        <p>
+          <code>verify</code> es <code>glyph_verify</code> ejecutado en memoria sobre el árbol parcheado, y <code>refused</code> lista lo que bloquea el parche: un nombre no válido, una colisión, un tipo parseado de datos externos, un archivo que el índice no pudo leer, un parámetro quitado que el cuerpo todavía lee, un argumento cuya llamada se perdería, o una función cuya firma fija un campo de record o un tipo función. Cambiar el tipo de un parámetro, el tipo de retorno o el orden se rechaza, porque cada sitio de llamada necesita una decisión: ejecuta <code>glyph_plan</code> para esos casos. <code>glyph refactor</code> escribe todos los archivos o ninguno.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor, añadiendo una variante</span>
+<pre>$ glyph refactor add_variant --entity pay::Payment --variant Refunded --payload Receipt
+7 edits across 3 files, 6 from the plan
+1 import line the written arms need
+5 `todo` arms to fill
+nothing refused: `glyph refactor` writes this patch
+wrote 3 files
+verify: 5 errors, 0 warnings
+  src/pay.glyph:19: [E0273] `todo("write the Refunded arm")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs
+  ...</pre>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor, añadiendo un parámetro</span>
+<pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
+9 edits across 2 files, 12 from the plan
+8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+nothing refused: `glyph refactor` writes this patch
+wrote 2 files
+verify: 7 errors, 0 warnings
+  src/app.glyph:7: [E0273] `todo("pass factor")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs
+  ...</pre>
       </div>
 
       <div class="detail">
@@ -289,7 +333,7 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       </div>
 
       <div class="code">
-        <span class="cap">las mismas diecisiete herramientas, sin cliente</span>
+        <span class="cap">las mismas dieciocho herramientas, sin cliente</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -307,6 +351,8 @@ glyph query verify       --path src/orders.glyph --path src/main.glyph
 glyph query implementations --entity pay::PaymentProcessor --member cancel
 glyph query calls        --entity pay::refund --direction incoming --depth 2
 glyph query plan         --entity orders::OrderStatus --change add_variant --variant Refunded
+glyph query refactor     --kind rename --entity orders::create --new-name place_order
+glyph query refactor     --kind change_signature --entity orders::create --remove-param 2
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -324,11 +370,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Disponible hoy</h3>
-          <p>Un servidor <code>glyph mcp [root]</code> por stdio con diecisiete herramientas: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (en todo el workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> y <code>glyph_calls</code>. Cada una tiene un verbo de <code>glyph query</code> que imprime el mismo JSON. Las respuestas salen de las propias consultas del compilador, y cada dato que una herramienta no tiene es null, junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. El hover responde sobre un nombre declarado en otro módulo, así que tanto una función importada en el sitio de la llamada como un campo leído de un record importado tienen tipo. La identidad de una entidad llega hasta la librería estándar. El <code>Result</code> del preludio es <code>std/result::Result</code>, el módulo bajo el que lo registra el resolver y desde el que lo importa el emisor. <code>glyph_symbol</code> sobre él responde con <code>Ok(T)</code> y <code>Err(E)</code>, y <code>glyph_exports</code> sobre <code>std/result</code> lista su superficie. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null, con ese motivo.</p>
+          <p>Un servidor <code>glyph mcp [root]</code> por stdio con dieciocho herramientas: <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (en todo el workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> y <code>glyph_calls</code>. Cada una tiene un verbo de <code>glyph query</code> que imprime el mismo JSON. Las respuestas salen de las propias consultas del compilador, y cada dato que una herramienta no tiene es null, junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. El hover responde sobre un nombre declarado en otro módulo, así que tanto una función importada en el sitio de la llamada como un campo leído de un record importado tienen tipo. La identidad de una entidad llega hasta la librería estándar. El <code>Result</code> del preludio es <code>std/result::Result</code>, el módulo bajo el que lo registra el resolver y desde el que lo importa el emisor. <code>glyph_symbol</code> sobre él responde con <code>Ok(T)</code> y <code>Err(E)</code>, y <code>glyph_exports</code> sobre <code>std/result</code> lista su superficie. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null, con ese motivo.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">En camino</h3>
-          <p>Las herramientas solo leen: <code>glyph_plan</code> lista las ediciones y tú las haces. Las ediciones van por <code>glyph fix</code> en la línea de comandos. El servidor vuelve a recorrer el proyecto en cada llamada, y se salta cualquier archivo que no se pueda parsear. La respuesta de <code>tools/list</code> ocupa 21,100 bytes, frente a 45,509, y sigue siendo contexto que cada sesión paga al conectarse.</p>
+          <p>Las herramientas solo leen. <code>glyph_refactor</code> escribe un parche para un renombrado, una variante nueva, un member nuevo o un parámetro añadido o quitado sin escribir ningún archivo, y <code>glyph refactor</code> en la línea de comandos lo aplica. Cualquier otra edición es tuya, o de <code>glyph fix</code>. El plan todavía no lista un <code>match</code> dentro de un <code>@example</code>, así que el brazo de una variante nueva ahí se nombra y queda para ti. El servidor vuelve a recorrer el proyecto en cada llamada, y se salta cualquier archivo que no se pueda parsear. La respuesta de <code>tools/list</code> ocupa 22,540 bytes, frente a 45,509, y sigue siendo contexto que cada sesión paga al conectarse.</p>
         </div>
       </div>
 

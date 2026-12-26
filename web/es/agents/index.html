@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Para agentes y para quien construye herramientas · Glyph</title>
-    <meta name="description" content="Cómo trabaja un agente con Glyph: un servidor MCP con diecisiete herramientas, una comprobación para después de cada edición y glyph check --agent para reparar un build en rojo." />
+    <meta name="description" content="Cómo trabaja un agente con Glyph: un servidor MCP con doce herramientas, las mismas consultas en la línea de comandos y glyph check --agent para reparar un build en rojo." />
     <link rel="canonical" href="https://glyphlang.io/es/agents/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/es/agents/" />
     <meta property="og:title" content="Para agentes y para quien construye herramientas" />
-    <meta property="og:description" content="Cómo trabaja un agente con Glyph: un servidor MCP con diecisiete herramientas, una comprobación para después de cada edición y glyph check --agent para reparar un build en rojo." />
+    <meta property="og:description" content="Cómo trabaja un agente con Glyph: un servidor MCP con doce herramientas, las mismas consultas en la línea de comandos y glyph check --agent para reparar un build en rojo." />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Para agentes y para quien construye herramientas","item":"https://glyphlang.io/es/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/agents/#article","headline":"Para agentes y para quien construye herramientas","description":"Cómo trabaja un agente con Glyph: un servidor MCP con diecisiete herramientas, una comprobación para después de cada edición y glyph check --agent para reparar un build en rojo.","url":"https://glyphlang.io/es/agents/","inLanguage":"es","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Para agentes y para quien construye herramientas","item":"https://glyphlang.io/es/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/agents/#article","headline":"Para agentes y para quien construye herramientas","description":"Cómo trabaja un agente con Glyph: un servidor MCP con doce herramientas, las mismas consultas en la línea de comandos y glyph check --agent para reparar un build en rojo.","url":"https://glyphlang.io/es/agents/","inLanguage":"es","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">Esta traducción describe Glyph 0.1.262; la página en inglés está al día. <a href="/agents/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <h1 class="q-title">La interfaz del compilador para agentes</h1>
 
       <p class="short-answer">
-        Un agente puede preguntarle al compilador de Glyph qué es un símbolo, qué va a romper una edición y por qué ha fallado un build, y recibir JSON como respuesta. <code>glyph mcp</code> sirve diecisiete herramientas por stdio, cada una también disponible como verbo de <code>glyph query</code>, y <code>glyph llms</code> imprime una guía corta que dice cuándo preguntar a cada una.
+        Un agente puede preguntarle al compilador de Glyph qué es un símbolo, qué va a romper una edición y por qué ha fallado un build, y recibir JSON como respuesta. <code>glyph mcp</code> sirve dieciocho herramientas por stdio, cada una también disponible como verbo de <code>glyph query</code>, y <code>glyph llms</code> imprime una guía corta que dice cuándo preguntar a cada una.
       </p>
 
       <div class="detail">
@@ -644,6 +643,9 @@ unindexed: []</pre>
         <p>
           <code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) es la llamada por defecto antes de una edición. Nombra el cambio que quieres hacer, como <code>add_variant</code> con <code>variant</code>, y lista cada sitio que editar en orden: la declaración, las implementaciones y luego los llamadores, con primero los sitios que absorberían una variante nueva. Cada entrada trae una edición de una línea, la consecuencia y la consulta que hay detrás, así que un sitio del que quieras saber más está a una llamada.
         </p>
+        <p>
+          Para un renombrado, una variante nueva, un member nuevo o un parámetro añadido o quitado, <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) escribe esas ediciones como un parche, junto con lo que <code>glyph_verify</code> informaría sobre el árbol parcheado. Cada brazo nuevo, campo obligatorio y argumento nuevo es <code>todo("...")</code>, que sigue siendo un error (E0273) hasta que escribas su valor. <code>glyph refactor</code> aplica el parche a todos los archivos o a ninguno.
+        </p>
 
         <h2 class="block-label" id="after-every-edit-verify">Después de cada edición: verify<a class="h-anchor" href="#after-every-edit-verify" aria-label="Enlace a esta sección">#</a></h2>
         <p>
@@ -657,7 +659,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Leer el lenguaje sin conexión<a class="h-anchor" href="#reading-the-language-offline" aria-label="Enlace a esta sección">#</a></h2>
         <p>
-          <code>glyph llms</code> imprime la guía básica: cómo trabajar, cuándo usar cada herramienta, las reglas que más hacen tropezar y los errores habituales. Es corta porque los harnesses la ponen en el contexto del agente en cada turno. La referencia completa es <code>glyph llms --full</code>, y <code>/llms.txt</code> en este sitio es el mismo documento. Está dividida en temas por sus propios encabezados: <code>glyph llms --list-topics</code> los lista, <code>glyph llms --topic std/array</code> imprime uno, y el servidor MCP sirve cada uno como recurso en <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> es ese conocimiento en forma de datos, leído de las propias tablas del compilador: 97 códigos de diagnóstico, 24 nombres del preludio, 42 módulos de la librería estándar con 367 exports, 80 decisiones del lenguaje y las diecisiete herramientas. <code>glyph llms --negative</code> devuelve 172 programas incorrectos en la 0.1.229 con el código que genera cada uno, compilados cuando lo pides. <code>scripts/check_llms_sync.py</code> falla cuando las tablas de diagnósticos y palabras reservadas de la referencia se desvían de las del compilador.
+          <code>glyph llms</code> imprime la guía básica: cómo trabajar, cuándo usar cada herramienta, las reglas que más hacen tropezar y los errores habituales. Es corta porque los harnesses la ponen en el contexto del agente en cada turno. La referencia completa es <code>glyph llms --full</code>, y <code>/llms.txt</code> en este sitio es el mismo documento. Está dividida en temas por sus propios encabezados: <code>glyph llms --list-topics</code> los lista, <code>glyph llms --topic std/array</code> imprime uno, y el servidor MCP sirve cada uno como recurso en <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> es ese conocimiento en forma de datos, leído de las propias tablas del compilador: 104 códigos de diagnóstico, 25 nombres del preludio, 42 módulos de la librería estándar con 371 exports, 85 decisiones del lenguaje y las dieciocho herramientas. <code>glyph llms --negative</code> devuelve 172 programas incorrectos en la 0.1.229 con el código que genera cada uno, compilados cuando lo pides. <code>scripts/check_llms_sync.py</code> falla cuando las tablas de diagnósticos y palabras reservadas de la referencia se desvían de las del compilador.
         </p>
       </div>
 
@@ -674,7 +676,7 @@ unindexed: []</pre>
       <section class="next-steps">
         <h2 class="block-label" id="each-piece-in-depth">Cada pieza en detalle<a class="h-anchor" href="#each-piece-in-depth" aria-label="Enlace a esta sección">#</a></h2>
         <a class="ns-primary" href="/es/mcp/">
-          <span class="ns-body"><span class="ns-eyebrow">Empieza aquí</span><span class="ns-title">El servidor MCP</span><span class="ns-desc">Configuración, las diecisiete herramientas con sus argumentos, los verbos de <code>glyph query</code> y lo que el servidor todavía no hace.</span><span class="ns-cta">Configurar el servidor <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-body"><span class="ns-eyebrow">Empieza aquí</span><span class="ns-title">El servidor MCP</span><span class="ns-desc">Configuración, las doce herramientas con sus argumentos, los verbos de <code>glyph query</code> y lo que el servidor todavía no hace.</span><span class="ns-cta">Configurar el servidor <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>
         </a>
         <div class="ns-grid">

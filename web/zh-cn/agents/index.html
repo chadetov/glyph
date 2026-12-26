@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>面向智能体和工具开发者 · Glyph</title>
-    <meta name="description" content="智能体如何与 Glyph 配合：一个提供十七个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。" />
+    <meta name="description" content="智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。" />
     <link rel="canonical" href="https://glyphlang.io/zh-cn/agents/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/zh-cn/agents/" />
     <meta property="og:title" content="面向智能体和工具开发者" />
-    <meta property="og:description" content="智能体如何与 Glyph 配合：一个提供十七个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。" />
+    <meta property="og:description" content="智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"面向智能体和工具开发者","item":"https://glyphlang.io/zh-cn/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/agents/#article","headline":"面向智能体和工具开发者","description":"智能体如何与 Glyph 配合：一个提供十七个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。","url":"https://glyphlang.io/zh-cn/agents/","inLanguage":"zh-Hans","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"面向智能体和工具开发者","item":"https://glyphlang.io/zh-cn/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/agents/#article","headline":"面向智能体和工具开发者","description":"智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。","url":"https://glyphlang.io/zh-cn/agents/","inLanguage":"zh-Hans","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -416,7 +416,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本译文描述的是 Glyph 0.1.262；英文页面为最新版本。 <a href="/agents/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -438,7 +437,7 @@
       <h1 class="q-title">编译器面向智能体的接口</h1>
 
       <p class="short-answer">
-        智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十七个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。
+        智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十八个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。
       </p>
 
       <div class="detail">
@@ -648,6 +647,9 @@ unindexed: []</pre>
         <p>
           <code>glyph_plan</code>（<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>）是编辑前默认要做的调用。说明你打算做的改动，比如带 <code>variant</code> 的 <code>add_variant</code>，它就会按顺序列出需要编辑的每一处：声明、实现，然后是调用方，会吸收新变体的位置排在最前。每个条目都有一行编辑说明、后果以及背后的查询，所以想进一步了解某一处，只需再调用一次。
         </p>
+        <p>
+          对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code>（<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>）会把这些编辑写成一个补丁，并附上 <code>glyph_verify</code> 对打过补丁的代码树会报告的内容。每个新分支、必填字段和新实参都写成 <code>todo("...")</code>，在你写出它的值之前一直是错误（E0273）。<code>glyph refactor</code> 要么把补丁应用到所有文件，要么一个都不应用。
+        </p>
 
         <h2 class="block-label" id="after-every-edit-verify">每次编辑之后：verify<a class="h-anchor" href="#after-every-edit-verify" aria-label="链接到本节">#</a></h2>
         <p>
@@ -661,7 +663,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">离线阅读语言<a class="h-anchor" href="#reading-the-language-offline" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：97 个诊断码、24 个 prelude 名称、42 个标准库模块共 367 个导出、80 项语言决策，以及十七个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
+          <code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：104 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
         </p>
       </div>
 
@@ -678,7 +680,7 @@ unindexed: []</pre>
       <section class="next-steps">
         <h2 class="block-label" id="each-piece-in-depth">每一部分的详细说明<a class="h-anchor" href="#each-piece-in-depth" aria-label="链接到本节">#</a></h2>
         <a class="ns-primary" href="/zh-cn/mcp/">
-          <span class="ns-body"><span class="ns-eyebrow">从这里开始</span><span class="ns-title">MCP 服务器</span><span class="ns-desc">配置方法、十七个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。</span><span class="ns-cta">配置服务器 <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-body"><span class="ns-eyebrow">从这里开始</span><span class="ns-title">MCP 服务器</span><span class="ns-desc">配置方法、十二个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。</span><span class="ns-cta">配置服务器 <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>
         </a>
         <div class="ns-grid">

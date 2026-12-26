@@ -23450,6 +23450,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.260 (the release build): `let xs = g(loose(), "a")` hovers `Array<"a">` on the call and `mut xs = ["b"]` is E0204 "expected `"a"`, found `"b"`" under `check --no-tsc`, where `tsc` accepts it; the binding probe reads seed 236 programs 91 (`Array<Mode | "c">`), 2089 (`Array<"a">`) and 3617 (`Array<"c">`) as tsc-wider against `string[]`.*
 
+  *Reproduced against 0.1.264 (the stored probe): with `fn g<T>(p0: fn() -> T, p1: T) -> Array<T>` and `loose() -> Loose`, `Loose = extern_ts("any")`, `let xs = g(loose(), "a")` hovers `Array<"a">` and `mut xs = ["b"]` is E0204 "expected `"a"`, found `"b"`" under `check --no-tsc`; seed 236 program 2089 is E0211 "expected `"a"`, found `Rec`" where `tsc`'s TS2345 names parameter type `string`.*
+
 - **G851. A lambda parameter that fixes `T` widens `tsc`'s literal
   candidates, and Glyph models it in the wrong cases.** `tsc` infers the
   arguments that do not depend on context first. A lambda with an omitted
@@ -23485,6 +23487,8 @@ and is the owner's to confirm.
   (G852).
 
   *Reproduced against 0.1.260 (the release build): `g(O, fn(x) { }, "a")` hovers `Other | "a"` where `tsc` binds `string`; `h("a", R, fn(x) { })` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc` where `tsc`'s TS2345 names `"a"`; the binding probe reads seed 236 programs 2581 and 3957 as tsc-wider against `string`, and 489, 1896 and 2622 as glyph-wider (`string` against `"a"`).*
+
+  *Reproduced against 0.1.264 (the stored probe): `g(O, fn(x) { }, "a")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `Other | "a"`; `h("a", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 "expected `string`, found `Shape`" where `tsc`'s TS2345 names parameter type `"a"`.*
 
 - **G852. [FIXED] G721 widens a literal candidate read from inside an array.**
   `tsc` widens fresh literal candidates only when every candidate was
@@ -23598,6 +23602,8 @@ and is the owner's to confirm.
   acceptance list is 686, 1824, 2779, 3557, 3605, 2799, 4139 and 3345.
 
   *Reproduced against 0.1.260 (the release build): `let _xs = g(fn() { ["a", "c"] }, "c")` hovers `Array<"c">` and is E0211 "expected `fn() -> "c"`" at the lambda under `check --no-tsc`, where `tsc` refuses `"c"` against `string[]`; the binding probe reads seed 236 programs 686, 1824, 2779, 3557, 3605, 2799 and 4139 as different from `tsc` and 3345 as glyph-wider (`string` against `Other`).*
+
+  *Reproduced against 0.1.264 (the stored probe): with `fn g<T>(p0: fn() -> T, p1: T) -> Array<T>`, `let _xs = g(fn() { ["a", "c"] }, "c")` hovers `Array<"c">` and is E0211 "expected `fn() -> "c"`" at the lambda under `check --no-tsc`; seed 236 programs 1824, 2779 and 3605 refuse the lambda (E0211) where `tsc`'s TS2345 refuses the later argument against the lambda's type (`string[]`, `string[]`, `() => { name: string; n: number; }`).*
 
 - **G854. [FIXED] A tagged-union or `Option` value is not refused where a
   structural record is declared.** With `type Cell = | Text(string) |

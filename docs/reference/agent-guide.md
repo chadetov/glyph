@@ -9,8 +9,9 @@ common errors. The full reference is split into topics at the end.
 
 1. **Orient.** Ask the compiler for the map instead of reading files whole.
    `glyph_map` (`glyph query map`) lists every module with its imports and its
-   exports, one line each with a signature, in one call. `glyph_exports` gives
-   one module's signatures whole. Open a file when you are about to edit it.
+   exports' names, one line per module. Names first; ask `glyph_exports` for
+   the signatures of the module you will touch. Open a file when you are about
+   to edit it.
 2. **Ask before you change a declaration.** Run `glyph_impact` on its
    `module::name` with the change you plan. Read the `ABSORBS` sites first:
    they keep compiling and stop being right. For a tagged union,
@@ -120,7 +121,9 @@ pub fn make(id: string) -> Order {
 - **Records.** A literal takes its type from the annotation, the parameter or
   the return type: `let o: Order = { id: id, ... }`. There is no
   `Order { ... }` form, no shorthand `{ id }`, and no `as` cast. Validate
-  unknown data with `Order.parse(v)`, which returns a `Result`.
+  unknown data with `Order.parse(v)`, which returns a `Result`. `==` compares
+  values, not references. Comparing two types that can never be equal is
+  E0270.
 - **Tagged unions.** One variant per `|` line. A variant carries at most one
   payload, and a payload with fields is a record: construct it as
   `Paid({ transaction_id: "t1" })` and match it as `Paid({ transaction_id })`.
@@ -134,8 +137,10 @@ pub fn make(id: string) -> Order {
   boundary. A field declared `note?: string` is read with a default
   (`o.note ?? ""`) or through `option.from_optional(o.note)`.
 - **Spelling.** `bool`, not `boolean`. `&&`, `||` and `!` take `bool` only.
-  Strings interpolate with `"${x}"`. One statement per line, no `;`. A line
-  that starts with `(` or `[` starts a new expression.
+  Strings interpolate with `"${x}"`. `${x}` and `+` with a string take only
+  text-like values: a record, a union or an `Option` there is E0237. Read the
+  field you mean. One statement per line, no `;`. A line that starts with `(`
+  or `[` starts a new expression.
 - **Functions.** `fn name(a: T) -> R { ... }`. The last expression is the
   return value, and `return` is optional. A lambda is
   `fn(n: number) -> number { n * 2 }`. Every call to an `async fn` needs

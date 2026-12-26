@@ -89,21 +89,16 @@ glyph query impact --path value.glyph --entity value::Value \
 
 ## First: the map of the project
 
-`glyph_map` answers in one call what an agent would otherwise read every file for: each module's path, the modules it imports, and one line per export with its kind, name and signature. A line longer than 120 characters is cut and ends in `...`; `glyph_exports` on that module gives it whole. On `examples/apps/csvql` (11 modules, 2,793 lines) the answer is 6,333 bytes with 68 export lines, 8 of them cut.
+`glyph_map` answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; `glyph_exports` gives the signatures of the module you are about to touch, and `signatures: true` puts them in the map. On `examples/apps/csvql` (11 modules, 2,793 lines) the answer is 1,731 bytes.
 
-$ glyph query map, one module of csvql
+$ glyph query map, four of csvql's eleven lines
 
 ```
-{ "module": "catalog", "path": "catalog.glyph",
-  "imports": ["std/array", "std/option"],
-  "exports": [
-    "string-literal-union ColType: \"text\" | \"int\" | \"real\" | \"bool\"",
-    "record ColumnSpec: { name: string, kind: ColType }",
-    "record TableSpec: { name: string, file: string, columns: Array<ColumnSpec> }",
-    "function table_named: fn(CatalogFile, string) -> Option<TableSpec>",
-    ... 5 more
-  ],
-  "absent": null }
+catalog  types: ColType, ColumnSpec, TableSpec, CatalogFile  fns: table_named,
+  column_named, column_index, column_names, is_numeric
+csv  imports: fail  types: Sheet  fns: read
+exec  imports: bind, fail, plan, table, value  types: Rows  fns: run, sources
+plan  imports: bind  types: Plan  fns: schema, build
 ```
 
 ## Five questions to ask before an edit

@@ -162,11 +162,14 @@ MCP over stdio and exposes thirteen tools over the project:
   compiler's own export query: every `pub` declaration and every variant a
   `pub` union hoists, each as a `glyph_symbols` entry with its identity, kind
   and signature.
-- `glyph_map` — every module of the project in one call: its path, the
-  modules it imports, and one line per export with its kind, name and
-  signature (`function create: fn(string) -> Order`). A line longer than 120
-  characters is cut and ends in `...`; `glyph_exports` gives it whole. Call it
-  first to orient instead of reading files.
+- `glyph_map` — every module of the project in one call, one line each: its
+  module path, the project modules it imports, and its exports' names grouped
+  as types, fns, components and consts
+  (`ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text`).
+  A line longer than 320 characters is cut at a name and ends in `...`. Call it
+  first to orient instead of reading files, then ask `glyph_exports` for the
+  signatures of the module you will touch. `signatures: true` gives one line
+  per export with its signature, and `under` narrows the map to a path prefix.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エージェントが読むドキュメントは生成されたものか","item":"https://glyphlang.io/ja/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/generated-docs/#article","headline":"エージェントが読むドキュメントは生成されたものか","description":"glyph llms --json は、診断、prelude、stdlib のシグネチャ、言語の設計判断をコンパイラ自身のテーブルから出力します。そのため内容がずれることはありません。","url":"https://glyphlang.io/ja/answers/generated-docs/","inLanguage":"ja","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エージェントが読むドキュメントは生成されたものか","item":"https://glyphlang.io/ja/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/generated-docs/#article","headline":"エージェントが読むドキュメントは生成されたものか","description":"glyph llms --json は、診断、prelude、stdlib のシグネチャ、言語の設計判断をコンパイラ自身のテーブルから出力します。そのため内容がずれることはありません。","url":"https://glyphlang.io/ja/answers/generated-docs/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="メイン">
         <div class="nav-brand">
           <a href="/ja/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.262</a>
+          <a href="/versions/" class="nav-version" title="リリースノート">v0.1.263</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -424,6 +424,7 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fgenerated-docs%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fgenerated-docs%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgenerated-docs%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
+      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/generated-docs/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -671,7 +672,7 @@
 
       <h3 class="ak-h3" id="offline-and-local">オフラインかつローカル<a class="ak-anchor" href="#offline-and-local" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        これはすべてオフラインかつローカルで動きます。<code>glyph llms</code> はコアガイドを、<code>glyph llms --full</code> は文章のリファレンス全体を、<code>glyph llms --json</code> はデータを、<code>glyph llms --negative</code> は誤ったプログラムを出力します。
+        これはすべてオフラインかつローカルで動きます。<code>glyph llms</code> は文章を、<code>glyph llms --json</code> はデータを、<code>glyph llms --negative</code> は誤ったプログラムを出力します。
       </p>
       <p>
         同じ文章は、ネットワークはあるがバイナリのないエージェント向けに <a href="/llms.txt">llms.txt</a> でも提供しています。言語についてではなく<em>あなたの</em>コードについてエージェントが問い合わせるのは、<a href="/ja/answers/ask-the-compiler/">クエリツール</a>です。
@@ -684,7 +685,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力する</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 13 個のツールです。</p>
+                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 12 個のツールです。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> とブートストラップの診断表は、コンパイラ自身のコード表から書き出される</span></span>
@@ -721,7 +722,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.262 で検証しています。最終更新：<time datetime="2026-12-27">2026年12月27日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.263 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/repair-protocol/">
           <span class="dir">&larr; 前へ</span>

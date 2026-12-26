@@ -1,0 +1,13 @@
+{
+  "gap": "G856",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch: expected `fn() -> Option<Op>`, found `fn() -> Option<\"zz\">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `return fn() { Some(\"zz\") }` under `-> fn() -> Option<Op>` is E0204 \"expected `fn() -> Option<Op>`, found `fn() -> Option<\"zz\">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`\" under `check --no-tsc`."
+}

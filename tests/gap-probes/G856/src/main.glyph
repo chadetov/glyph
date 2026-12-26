@@ -1,0 +1,5 @@
+type Op = "eq" | "ne"
+
+pub fn pick() -> fn() -> Option<Op> {
+    return fn() { Some("zz") }
+}

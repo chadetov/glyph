@@ -1,0 +1,28 @@
+{
+  "gap": "G855",
+  "commands": [
+    {
+      "args": ["query", "impact", "--entity", "main::width", "--change", "change_signature_type"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"verdict\":\"UNDETERMINED\"", "`impact` does not read that pairing (G855)", "\"relation\":\"REFERENCES\""],
+        "absent": ["\"verdict\":\"WILL_FAIL\""]
+      }
+    },
+    {
+      "args": ["query", "assignable", "--path", "src/main.glyph", "--from", "Option<fn(string) -> number>", "--to", "Option<fn(number) -> number>"],
+      "expect": {
+        "exit": 0,
+        "contains": ["\"verdict\":\"WILL_FAIL\"", "\"code\":\"E0204\""]
+      }
+    },
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch: expected `Option<fn(number) -> number>`, found `Option<fn(string) -> number>`"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204."
+}

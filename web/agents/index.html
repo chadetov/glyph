@@ -712,11 +712,12 @@ unindexed: []</pre>
           the query behind it, so a site you want to know more about is one call away.
         </p>
         <p>
-          For a rename or a new variant, <code>glyph_refactor</code> (<code>glyph query refactor
-          --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) writes those edits as a patch,
-          with what <code>glyph_verify</code> would report on the patched tree. Each new arm is
-          <code>todo("...")</code>, which stays an error (E0273) until you write its value.
-          <code>glyph refactor</code> applies the patch to every file or to none.
+          For a rename, a new variant, a new member, or an added or removed parameter,
+          <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity
+          &lt;module::name&gt;</code>) writes those edits as a patch, with what
+          <code>glyph_verify</code> would report on the patched tree. Each new arm, required field
+          and new argument is <code>todo("...")</code>, which stays an error (E0273) until you
+          write its value. <code>glyph refactor</code> applies the patch to every file or to none.
         </p>
 
         <h2 class="block-label" id="after-every-edit-verify">After every edit: verify<a class="h-anchor" href="#after-every-edit-verify" aria-label="Link to this section">#</a></h2>

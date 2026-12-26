@@ -213,16 +213,25 @@ MCP over stdio and exposes eighteen tools over the project:
   lists, and `budget` says when `limit` cut the plan. Run it before editing.
 - `glyph_refactor` — the plan's edits written as a patch, for `rename` (with
   `new_name`: a function, a type, a variant, a `const` or
-  `module::Record.field`) and `add_variant` (with `variant`, and `payload`
-  for a variant that carries one). Each edit is one `glyph_plan` entry at its
-  path and range; the only other edit is an import line a new arm needs. A
-  new arm is written as `V => todo("...")`, which is E0273 until you replace
-  it, in each `match` the plan marks `WILL_FAIL` and before the catch-all of
-  each `ABSORBS` match (`leave_absorbing` lists those for review instead).
-  It writes nothing: `patch` is a diff per file, `refused` names what stops
-  it (an invalid name, a collision, a type that crosses a boundary, an
-  unindexed file), and `verify` is `glyph_verify` on the patched tree held in
-  memory. `glyph refactor <kind>` writes every file or none.
+  `module::Record.field`), `add_variant` (with `variant`, and `payload` for a
+  variant that carries one), `add_member` (with `field` and `type`, and
+  `optional`) and `change_signature` (with `add_param` as `name:type` and
+  `at`, or `remove_param`, positions counted from 1). Each edit fulfils one
+  `glyph_plan` entry, named in `plan_entry`; the only other edit is an import
+  line a new arm needs. What only you can decide is written as
+  `todo("...")`, which is E0273 until you replace it: a new arm in each
+  `match` the plan marks `WILL_FAIL` and before the catch-all of each
+  `ABSORBS` match (`leave_absorbing` lists those for review instead), a
+  required field's value in each record literal (after any spread), and an
+  added parameter's argument at each call, `@example` calls included. A
+  removed parameter's argument is deleted. It writes nothing: `patch` is a
+  diff per file, `refused` names what stops it (an invalid name, a
+  collision, a type that crosses a boundary, an unindexed file, a removed
+  parameter the body reads, an argument with effects, a function a field or
+  a function type fixes the signature of), and `verify` is `glyph_verify` on
+  the patched tree held in memory. Changing a parameter's type, the return
+  type or the order is refused: use `glyph_plan`. `glyph refactor <kind>`
+  writes every file or none.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded

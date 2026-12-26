@@ -591,10 +591,11 @@ glyph_calls(entity, direction)             <span class="cm">// and optionally de
 <span class="cm">// one-line edit, its consequence and the query behind it</span>
 glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span>
 
-<span class="cm">// a rename or a new variant written as a patch: one edit per plan</span>
-<span class="cm">// entry, each new arm a todo, verify run on the patched tree in</span>
+<span class="cm">// a rename, a new variant, a new member, or an added or removed</span>
+<span class="cm">// parameter written as a patch: one edit per plan entry, each value</span>
+<span class="cm">// only you can write a todo, verify run on the patched tree in</span>
 <span class="cm">// memory. It writes nothing; glyph refactor applies it</span>
-glyph_refactor(kind, entity)               <span class="cm">// and new_name, or variant and payload</span></pre>
+glyph_refactor(kind, entity)               <span class="cm">// and the change's own arguments</span></pre>
       </div>
 
       <div class="detail">
@@ -713,20 +714,30 @@ glyph_refactor(kind, entity)               <span class="cm">// and new_name, or 
       <div class="detail">
         <h2 class="block-label" id="the-plan-written-for-you">The plan, written for you<a class="h-anchor" href="#the-plan-written-for-you" aria-label="Link to this section">#</a></h2>
         <p>
-          For a rename or a new variant, <code>glyph_refactor</code> writes the plan's edits as a
-          patch. Each edit is one plan entry, at the entry's own path and range. The one edit the
-          plan does not list is an import line a new arm needs, and it says why. A rename never
-          touches a comment, a string or another declaration with the same spelling.
+          For a rename, a new variant, a new member, or an added or removed parameter,
+          <code>glyph_refactor</code> writes the plan's edits as a patch. Each edit fulfils one
+          plan entry and names it. The one edit the plan does not list is an import line a new arm
+          needs, and it says why. A rename never touches a comment, a string or another
+          declaration with the same spelling.
         </p>
         <p>
-          A new arm needs a body only you can write, so the patch writes
-          <code>todo("...")</code>. Every use of <code>todo</code> is E0273, so the tree does not
-          build until you replace each one. The arm goes into every match the plan marks
-          <code>WILL_FAIL</code>, and before the catch-all of every <code>ABSORBS</code> match, in
-          the match's own style. <code>verify</code> is <code>glyph_verify</code> run on the patched
-          tree in memory, and <code>refused</code> lists what stops the patch: an invalid name, a
-          collision, a field or variant whose type is parsed from outside data, or a file the
-          index could not read. <code>glyph refactor</code> writes every file or none.
+          Some values only you can write, so the patch writes <code>todo("...")</code> for each:
+          a new arm in every match the plan marks <code>WILL_FAIL</code> and before the catch-all
+          of every <code>ABSORBS</code> match, a new required field in every record literal of
+          the type, and a new parameter's argument at every call, <code>@example</code> calls
+          included. Every use of <code>todo</code> is E0273, so the tree does not build until you
+          replace each one. A removed parameter's argument is deleted, and an optional field
+          changes only the declaration and lists each literal for you to review.
+        </p>
+        <p>
+          <code>verify</code> is <code>glyph_verify</code> run on the patched tree in memory, and
+          <code>refused</code> lists what stops the patch: an invalid name, a collision, a type
+          parsed from outside data, a file the index could not read, a removed parameter the body
+          still reads, an argument whose call would be dropped, or a function whose signature a
+          record field or a function type fixes. Changing a parameter's type, the return type or
+          the order is refused, because each call site needs a decision: run
+          <code>glyph_plan</code> for those. <code>glyph refactor</code> writes every file or
+          none.
         </p>
       </div>
 
@@ -740,6 +751,18 @@ nothing refused: <span class="q">`glyph refactor`</span> writes this patch
 wrote 3 files
 verify: 5 errors, 0 warnings
   <span class="lc">src/pay.glyph:19</span>: <span class="e">[E0273]</span> <span class="q">`todo("write the Refunded arm")`</span> is an unfinished arm or value, as <span class="q">`glyph refactor`</span> leaves it: replace it with the value this case needs
+  ...</pre>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor, adding a parameter</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> refactor change_signature <span class="fl">--entity</span> calc::total <span class="fl">--add-param</span> factor:int <span class="fl">--at</span> 3
+9 edits across 2 files, 12 from the plan
+8 <span class="q">`todo`</span> arguments to fill, 1 of them in tests, which <span class="q">`glyph check`</span> reports and <span class="q">`verify`</span> does not run
+nothing refused: <span class="q">`glyph refactor`</span> writes this patch
+wrote 2 files
+verify: 7 errors, 0 warnings
+  <span class="lc">src/app.glyph:7</span>: <span class="e">[E0273]</span> <span class="q">`todo("pass factor")`</span> is an unfinished arm or value, as <span class="q">`glyph refactor`</span> leaves it: replace it with the value this case needs
   ...</pre>
       </div>
 
@@ -868,6 +891,7 @@ verify: 5 errors, 0 warnings
 <span class="f">glyph</span> query calls        <span class="fl">--entity</span> pay::refund <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2
 <span class="f">glyph</span> query plan         <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query refactor     <span class="fl">--kind</span> rename <span class="fl">--entity</span> orders::create <span class="fl">--new-name</span> place_order
+<span class="f">glyph</span> query refactor     <span class="fl">--kind</span> change_signature <span class="fl">--entity</span> orders::create <span class="fl">--remove-param</span> 2
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 <span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> std/result::Result
@@ -898,7 +922,7 @@ verify: 5 errors, 0 warnings
         </div>
         <div class="status-card next">
           <h3 class="h">On the way</h3>
-          <p>The tools only read. <code>glyph_refactor</code> writes a patch for a rename or a new variant without writing a file, and <code>glyph refactor</code> on the command line applies it. Every other edit is yours, or <code>glyph fix</code>'s. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 22,216 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
+          <p>The tools only read. <code>glyph_refactor</code> writes a patch for a rename, a new variant, a new member, or an added or removed parameter without writing a file, and <code>glyph refactor</code> on the command line applies it. Every other edit is yours, or <code>glyph fix</code>'s. The plan does not list a <code>match</code> inside an <code>@example</code> yet, so a new variant's arm there is named and left to you. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 22,540 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
         </div>
       </div>
 

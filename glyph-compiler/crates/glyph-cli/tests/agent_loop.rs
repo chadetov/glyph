@@ -370,6 +370,57 @@ fn a_tools_call_over_stdio_answers_from_the_project_on_disk() {
     assert_eq!(mcp.finish(), 0);
 }
 
+/// `glyph query verify` on the command line and `glyph_verify` over stdio answer
+/// the same bytes, clean and broken, and the CLI's exit code follows
+/// `summary.clean`.
+#[test]
+fn glyph_verify_answers_the_same_on_the_command_line_and_over_mcp() {
+    let root = unique_tmp("verify");
+    let put = |name: &str, text: &str| std::fs::write(root.join(name), text).expect("write the fixture");
+    put("prices.glyph", "module prices\n\npub fn total(a: number) -> number {\n  return a\n}\n");
+    put(
+        "cart.glyph",
+        "module cart\n\nimport prices { total }\n\npub fn doubled(a: number) -> number {\n  let t: number = total(a)\n  return t * 2\n}\n",
+    );
+    let cli = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .args(["query", "verify"])
+            .args(args)
+            .current_dir(&root)
+            .output()
+            .expect("run `glyph query verify`");
+        (out.status.code(), String::from_utf8_lossy(&out.stdout).trim_end().to_string())
+    };
+
+    let mut mcp = McpProcess::start(&root);
+    mcp.handshake(1);
+    let over_mcp = mcp.call_tool_text(2, "glyph_verify", json!({ "paths": ["prices.glyph"] }));
+    let (code, on_cli) = cli(&["--path", "prices.glyph"]);
+    assert_eq!(code, Some(0), "{on_cli}");
+    assert_eq!(on_cli, over_mcp);
+
+    // Change the export's type: the importer is refused, on both surfaces.
+    put("prices.glyph", "module prices\n\npub fn total(a: number) -> string {\n  return \"${a}\"\n}\n");
+    let over_mcp = mcp.call_tool_text(3, "glyph_verify", json!({ "paths": ["prices.glyph"] }));
+    let (code, on_cli) = cli(&["--path", "prices.glyph"]);
+    assert_eq!(code, Some(1), "{on_cli}");
+    assert_eq!(on_cli, over_mcp);
+    let answer: Value = serde_json::from_str(&on_cli).expect("JSON");
+    assert_eq!(answer["summary"]["clean"], json!(false), "{answer}");
+    assert_eq!(answer["files"][1]["path"], json!("cart.glyph"), "{answer}");
+
+    // A refusal exits 2 with the reason on stderr.
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .args(["query", "verify", "--path", "notes.txt"])
+        .current_dir(&root)
+        .output()
+        .expect("run `glyph query verify`");
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    assert!(String::from_utf8_lossy(&out.stderr).starts_with("glyph query glyph_verify: "), "{out:?}");
+
+    assert_eq!(mcp.finish(), 0);
+}
+
 #[test]
 fn a_malformed_line_gets_no_answer_and_does_not_end_the_server() {
     let root = unique_tmp("malformed");

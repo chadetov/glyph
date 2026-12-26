@@ -1,6 +1,6 @@
 //! `glyph query <tool> ...` — one CLI verb per MCP tool.
 //!
-//! The MCP server answers thirteen questions about a project, and until this verb
+//! The MCP server answers fourteen questions about a project, and until this verb
 //! existed reaching any of them meant speaking JSON-RPC over a pipe. An agent
 //! without an MCP client had grep and the diagnostics, which is the surface
 //! Glyph exists to improve on.
@@ -19,8 +19,11 @@ use clap::Subcommand;
 use serde_json::{json, Map, Value};
 
 /// Exit code for a tool refusal: the request was read and not answered. `1` is
-/// reserved for a program the compiler rejected, which is a different thing.
+/// reserved for a program the compiler rejected, which is a different thing,
+/// and is what `glyph query verify` exits with when a file it checked has an
+/// error.
 const REFUSED: i32 = 2;
+const REJECTED: i32 = 1;
 
 #[derive(Subcommand)]
 pub enum QueryCommand {
@@ -174,6 +177,14 @@ pub enum QueryCommand {
         #[arg(long, value_name = "PATH")]
         path: Option<String>,
     },
+    /// The check after every edit: the files you changed and every module
+    /// that imports them, with Glyph's own checker (no `tsc`, no `@example`
+    /// tests). Exits 1 when a file it checked has an error.
+    Verify {
+        /// A `.glyph` file you changed. Repeatable; all in one project.
+        #[arg(long = "path", value_name = "PATH", required = true)]
+        paths: Vec<String>,
+    },
     /// Every module of the project in one call, one line each: its path, the
     /// project modules it imports, and its exports' names grouped by kind.
     Map {
@@ -230,6 +241,7 @@ impl QueryCommand {
             QueryCommand::Dependencies { .. } => "glyph_dependencies",
             QueryCommand::Exports { .. } => "glyph_exports",
             QueryCommand::Map { .. } => "glyph_map",
+            QueryCommand::Verify { .. } => "glyph_verify",
         }
     }
 
@@ -345,13 +357,17 @@ impl QueryCommand {
                 put(&mut out, "signatures", signatures.then_some(true));
                 put(&mut out, "under", under.clone());
             }
+            QueryCommand::Verify { paths } => {
+                out.insert("paths".to_string(), json!(paths));
+            }
         }
         Value::Object(out)
     }
 }
 
 /// Run one query. The tool's JSON goes to stdout and the exit code is 0; a
-/// refusal goes to stderr with its reason and the exit code is 2.
+/// refusal goes to stderr with its reason and the exit code is 2. `verify` is
+/// the one check among the verbs, and exits 1 when its answer is not clean.
 pub fn run(root: Option<PathBuf>, command: &QueryCommand) -> i32 {
     let root = root
         .or_else(|| std::env::current_dir().ok())
@@ -359,7 +375,16 @@ pub fn run(root: Option<PathBuf>, command: &QueryCommand) -> i32 {
     match glyph_lsp::call_mcp_tool(root, command.tool(), command.arguments()) {
         Ok(json) => {
             println!("{json}");
-            0
+            let rejected = matches!(command, QueryCommand::Verify { .. })
+                && serde_json::from_str::<Value>(&json)
+                    .ok()
+                    .and_then(|v| v["summary"]["clean"].as_bool())
+                    != Some(true);
+            if rejected {
+                REJECTED
+            } else {
+                0
+            }
         }
         Err(why) => {
             eprintln!("glyph query {}: {why}", command.tool());
@@ -367,3 +392,4 @@ pub fn run(root: Option<PathBuf>, command: &QueryCommand) -> i32 {
         }
     }
 }
+

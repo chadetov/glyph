@@ -78,7 +78,7 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes sixteen tools over the project:
+MCP over stdio and exposes seventeen tools over the project:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's
@@ -200,6 +200,17 @@ MCP over stdio and exposes sixteen tools over the project:
   reaching every implementation of that member, marked `may_call`). Edges
   carry `context` for calls in tests, the call's path and range, and `cycle`
   where recursion closes; `budget` says when the depth cut the answer.
+- `glyph_plan` — every edit one change needs, in order. Send the entity and
+  the change you intend: `rename` (with `new_name`), `remove`,
+  `change_signature_type`, `add_variant` or `remove_variant` (with
+  `variant`), `add_member` or `change_field_type` (with `field`). It runs the
+  queries above that answer that change and lists every site they return,
+  once: the declaration first, then the implementations, then the callers,
+  each by file and line, and for a variant change the `ABSORBS` sites before
+  all of them. Each entry carries a one-line `edit`, the `consequence` its
+  source states, and `source`, the query and arguments behind it, so you can
+  run that query to see more. `not_counted` is the union of the sources' own
+  lists, and `budget` says when `limit` cut the plan. Run it before editing.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded
@@ -219,6 +230,7 @@ glyph query exports --module orders
 glyph query map
 glyph query implementations --entity pay::PaymentProcessor --member cancel
 glyph query calls --entity pay::refund --direction incoming --depth 2
+glyph query plan --entity orders::Status --change add_variant --variant Refunded
 glyph query hover --path src/main.glyph --line 12 --character 6
 ```
 

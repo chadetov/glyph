@@ -1,0 +1,39 @@
+module status
+
+pub type Status =
+  | Active
+  | Paused
+  | Closed
+
+pub fn label(s: Status) -> string {
+  return match s {
+    Active => "active",
+    Paused => "paused",
+    Closed => "closed",
+  }
+}
+
+pub fn rank(s: Status) -> int {
+  return match s {
+    Active => 1,
+    Paused => 2,
+    Closed => 3,
+  }
+}
+
+pub fn is_open(s: Status) -> bool {
+  return match s {
+    Closed => false,
+    else => true,
+  }
+}
+
+@example code(Active) == 1
+pub fn code(s: Status) -> int {
+  return rank(s)
+}
+
+@example (match Paused { Active => 1, Paused => 2, Closed => 3 }) == 2
+pub fn first() -> Status {
+  return Active
+}

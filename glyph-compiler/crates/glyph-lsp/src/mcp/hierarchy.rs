@@ -1141,7 +1141,7 @@ fn decided_bindings(
 // ============================================================================
 
 /// The project an entity-addressed call is answered in, and its members.
-fn entity_project<'s>(args: &Value, server: &'s mut Server) -> Result<(PathBuf, &'s Project), String> {
+pub(super) fn entity_project<'s>(args: &Value, server: &'s mut Server) -> Result<(PathBuf, &'s Project), String> {
     let root = server.root.clone();
     let (project_root, target) = match args.get("path") {
         None | Some(Value::Null) => {
@@ -1157,7 +1157,7 @@ fn entity_project<'s>(args: &Value, server: &'s mut Server) -> Result<(PathBuf, 
 }
 
 /// The view an MCP call answers from: the project's members, in path order.
-fn project_view(project: &Project) -> View<'_> {
+pub(super) fn project_view(project: &Project) -> View<'_> {
     View {
         db: &project.db,
         members: project

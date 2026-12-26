@@ -1,0 +1,15 @@
+module main
+
+import fmt { wrap, twice, show, BRACKETS }
+
+pub fn go() -> string {
+  return show(BRACKETS, twice(wrap("x")))
+}
+
+pub fn unused_helper(n: int) -> int {
+  return n + 1
+}
+
+pub fn uses_helper() -> int {
+  return unused_helper(2) + unused_helper(3)
+}

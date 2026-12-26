@@ -12,13 +12,14 @@ common errors. The full reference is split into topics at the end.
    exports' names, one line per module. Names first; ask `glyph_exports` for
    the signatures of the module you will touch. Open a file when you are about
    to edit it.
-2. **Ask before you change a declaration.** Run `glyph_impact` on its
-   `module::name` with the change you plan. Read the `ABSORBS` sites first:
-   they keep compiling and stop being right. For a tagged union,
-   `glyph_variants` with `proposed_variant` lists every `match` over it.
-   `glyph_references` lists every use. `glyph_implementations` lists every
-   value that implements a record-of-functions or function type, and
-   `glyph_calls` who calls a function and what it calls.
+2. **Ask before you change a declaration.** Run `glyph_plan` with the change
+   you intend (`glyph query plan --entity orders::Status --change add_variant
+   --variant Refunded`). It lists every site, in the order to edit them, and
+   names the query behind each. Read the `ABSORBS` sites first: they keep
+   compiling and stop being right. Run the named query to see more of one
+   site: `glyph_impact` for the verdict, `glyph_variants` for a `match`,
+   `glyph_implementations` for a value that implements a type, `glyph_calls`
+   for a caller, `glyph_references` for every use.
 3. **Edit.**
 4. **After every edit, call `glyph_verify` on the files you changed.**
    `glyph query verify --path src/orders.glyph` is the same call. It checks

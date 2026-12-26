@@ -1,0 +1,11 @@
+module view
+
+import status { Status, Active, Paused, Closed }
+
+pub fn badge(s: Status) -> string {
+  return match s {
+    Active => "+",
+    Paused => "~",
+    Closed => "-",
+  }
+}

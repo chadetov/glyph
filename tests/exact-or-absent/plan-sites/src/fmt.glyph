@@ -1,0 +1,33 @@
+module fmt
+
+pub type Formatter = {
+  render: fn(string) -> string,
+}
+
+@doc """
+Wraps a value in brackets.
+
+```glyph @run
+assert(wrap("a") == "[a]")
+```
+"""
+pub fn wrap(s: string) -> string {
+  return "[" + s + "]"
+}
+
+pub fn twice(s: string) -> string {
+  return wrap(wrap(s))
+}
+
+pub const BRACKETS: Formatter = {
+  render: wrap,
+}
+
+pub fn show(f: Formatter, s: string) -> string {
+  return f.render(s)
+}
+
+pub fn wrapped(s: string) -> string {
+  let w = wrap
+  return w(s)
+}

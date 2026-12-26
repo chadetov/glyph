@@ -1,6 +1,6 @@
 //! `glyph query <tool> ...` — one CLI verb per MCP tool.
 //!
-//! The MCP server answers fourteen questions about a project, and until this verb
+//! The MCP server answers seventeen questions about a project, and until this verb
 //! existed reaching any of them meant speaking JSON-RPC over a pipe. An agent
 //! without an MCP client had grep and the diagnostics, which is the surface
 //! Glyph exists to improve on.
@@ -231,6 +231,34 @@ pub enum QueryCommand {
         #[arg(long, value_name = "PREFIX")]
         under: Option<String>,
     },
+    /// Every edit one change needs, in order: the declaration, then the
+    /// implementations, then the callers, each with the query behind it.
+    Plan {
+        /// The declaration's `module::name`, or `module::Record.field` for
+        /// `rename` and `remove` of a field.
+        #[arg(long, value_name = "MODULE::NAME")]
+        entity: String,
+        /// The change: `rename`, `remove`, `change_signature_type`,
+        /// `add_variant`, `remove_variant`, `add_member`,
+        /// `change_field_type`.
+        #[arg(long, value_name = "KIND")]
+        change: String,
+        /// The new name, for `rename`.
+        #[arg(long, value_name = "NAME")]
+        new_name: Option<String>,
+        /// The variant, for `add_variant` and `remove_variant`.
+        #[arg(long, value_name = "NAME")]
+        variant: Option<String>,
+        /// The field, for `add_member` and `change_field_type`.
+        #[arg(long, value_name = "NAME")]
+        field: Option<String>,
+        /// The most entries to list. Defaults to 200.
+        #[arg(long)]
+        limit: Option<u64>,
+        /// A file naming which project to count the identity in.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+    },
     /// Can a value of one type go where another is declared, asked of the
     /// checker's own comparison.
     Assignable {
@@ -274,6 +302,7 @@ impl QueryCommand {
             QueryCommand::Verify { .. } => "glyph_verify",
             QueryCommand::Implementations { .. } => "glyph_implementations",
             QueryCommand::Calls { .. } => "glyph_calls",
+            QueryCommand::Plan { .. } => "glyph_plan",
         }
     }
 
@@ -406,6 +435,23 @@ impl QueryCommand {
                 out.insert("entity".to_string(), json!(entity));
                 out.insert("direction".to_string(), json!(direction));
                 put(&mut out, "depth", *depth);
+                put(&mut out, "path", path.clone());
+            }
+            QueryCommand::Plan {
+                entity,
+                change,
+                new_name,
+                variant,
+                field,
+                limit,
+                path,
+            } => {
+                out.insert("entity".to_string(), json!(entity));
+                out.insert("change".to_string(), json!(change));
+                put(&mut out, "new_name", new_name.clone());
+                put(&mut out, "variant", variant.clone());
+                put(&mut out, "field", field.clone());
+                put(&mut out, "limit", *limit);
                 put(&mut out, "path", path.clone());
             }
         }

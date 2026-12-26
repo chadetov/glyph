@@ -1,10 +1,10 @@
 ---
 title: Для агентов и разработчиков инструментов · Glyph
-description: Как агент работает с Glyph: MCP-сервер с двенадцатью инструментами, те же запросы в командной строке и glyph check --agent для починки красной сборки.
-source_hash: 9c7aa17e9864048a
+description: Как агент работает с Glyph: MCP-сервер с семнадцатью инструментами, проверка после каждой правки и glyph check --agent для починки красной сборки.
+source_hash: 1043028b60dd832d
 next_steps: |
   Каждая часть подробно
-  Начните здесь | /mcp/ | agents | MCP-сервер | Настройка, двенадцать инструментов с аргументами, команды <code>glyph query</code> и то, чего сервер пока не умеет. | Настроить сервер
+  Начните здесь | /mcp/ | agents | MCP-сервер | Настройка, семнадцать инструментов с аргументами, команды <code>glyph query</code> и то, чего сервер пока не умеет. | Настроить сервер
   /answers/ask-the-compiler/ | lookup | Может ли агент спросить у компилятора, что такое символ? | <code>glyph_symbol</code>: варианты union с синтаксисом, который создаёт каждый из них.
   /answers/impact/ | impact | Может ли компилятор заранее сказать, что сломает изменение? | Шесть видов изменений, один вердикт на каждое место и полный прогон csvql, показанный выше.
   /answers/repair-protocol/ | repair | Говорит ли упавшая сборка агенту, как её починить? | <code>check --agent</code>, <code>glyph fix</code> и пошаговый разбор с настоящим выводом.
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">Интерфейс компилятора для агентов</h1>
 
       <p class="short-answer">
-        Агент может спросить у компилятора Glyph, что такое символ, что сломает правка и почему упала сборка, и получить ответ в JSON. <code>glyph mcp</code> отдаёт двенадцать инструментов через stdio, каждый из них также доступен как команда <code>glyph query</code>, а <code>glyph llms</code> печатает справочник по языку без сети.
+        Агент может спросить у компилятора Glyph, что такое символ, что сломает правка и почему упала сборка, и получить ответ в JSON. <code>glyph mcp</code> отдаёт семнадцать инструментов через stdio, каждый из них также доступен как команда <code>glyph query</code>, а <code>glyph llms</code> печатает короткое руководство о том, когда о чём спрашивать.
       </p>
 
       <div class="detail">
@@ -105,6 +105,22 @@ next_steps: |
         <span class="cap">тот же вопрос в командной строке</span>
 <pre>glyph query impact --path value.glyph --entity value::Value \
   --change add_variant --variant Blob</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Сначала: карта проекта</h2>
+        <p>
+          <code>glyph_map</code> за один вызов отвечает на то, ради чего агенту иначе пришлось бы читать каждый файл: по одной строке на модуль с модулями проекта, которые он импортирует, и именами, которые он экспортирует, сгруппированными по виду. Здесь только имена, потому что карта остаётся в контексте агента до конца сессии; <code>glyph_exports</code> даёт сигнатуры модуля, который вы собираетесь трогать, а <code>signatures: true</code> добавляет их в карту. На <code>examples/apps/csvql</code> (11 модулей, 2 793 строки) ответ занимает 1 731 байт.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ glyph query map, four of csvql's eleven lines</span>
+<pre>catalog  types: ColType, ColumnSpec, TableSpec, CatalogFile  fns: table_named,
+  column_named, column_index, column_names, is_numeric
+csv  imports: fail  types: Sheet  fns: read
+exec  imports: bind, fail, plan, table, value  types: Rows  fns: run, sources
+plan  imports: bind  types: Plan  fns: schema, build</pre>
       </div>
 
       <div class="detail">
@@ -200,6 +216,21 @@ unindexed: []</pre>
       </ol>
 
       <div class="detail">
+        <h2 class="block-label">Перед изменением member или функции: кто от них зависит</h2>
+        <p>
+          <code>glyph_implementations</code> (<code>glyph query implementations</code>) перечисляет каждое значение, которое реализует запись из функций или тип функции (в TypeScript эту роль играет интерфейс), а с <code>member</code> показывает, что каждое из них задаёт для этого поля. <code>glyph_calls</code> (<code>glyph query calls</code>) показывает, кто вызывает функцию и что вызывает она, на глубину от 1 до 3 уровней, включая вызовы через поле записи из функций, которые доходят до каждой реализации.
+        </p>
+
+        <h2 class="block-label">Перед правкой: план</h2>
+        <p>
+          <code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) это вызов по умолчанию перед правкой. Назовите изменение, которое собираетесь сделать, например <code>add_variant</code> с <code>variant</code>, и он перечислит каждое место для правки по порядку: объявление, реализации, затем вызывающие места, причём места, которые поглотили бы новый вариант, идут первыми. У каждой записи есть правка в одну строку, её последствие и запрос, на котором она основана, так что подробности о любом месте в одном вызове от вас.
+        </p>
+
+        <h2 class="block-label">После каждой правки: verify</h2>
+        <p>
+          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) это вызов после каждой правки. Он проверяет изменённые вами файлы и каждый модуль, который их импортирует, так что вызывающее место в другом файле, которое правка сломала, попадает в тот же ответ вместе со своим запросом <code>next</code>. Ответ начинается со сводки: есть ли ошибки, счётчики и просмотренные файлы. На <code>examples/apps/csvql</code> вызов на <code>fail.glyph</code> проверяет 9 файлов за 40 мс, когда сервер прогрет. Он запускает только собственный проверщик Glyph и говорит об этом; <code>glyph check</code> добавляет <code>tsc --strict</code> и тесты <code>@example</code>, и это последний вызов перед тем, как закончить.
+        </p>
+
         <h2 class="block-label">После красной сборки: что исправление должно сохранить?</h2>
         <p>
           <code>glyph check --agent</code> печатает диагностики <code>check --json</code> с двумя дополнительными ключами у каждой. <code>constraints</code> перечисляет, что исправляющая правка не должна сломать; для опечатки выше там написано «the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others». <code>symbols</code> содержит ответ <code>glyph_symbol</code> для каждого символа, упомянутого в диагностике, так что следующей правке не нужен второй вызов. Где исправление определено полностью, его записывает <code>glyph fix</code>.
@@ -207,13 +238,16 @@ unindexed: []</pre>
 
         <h2 class="block-label">Справочник по языку без сети</h2>
         <p>
-          <code>glyph llms</code> печатает справочник по языку, и <code>/llms.txt</code> на этом сайте это тот же документ. <code>glyph llms --json</code> отдаёт те же знания как данные, прочитанные из собственных таблиц компилятора: 97 кодов диагностик, 24 имени прелюдии, 42 модулей стандартной библиотеки с 367 экспортами, 80 решений по языку и двенадцать инструментов. <code>glyph llms --negative</code> возвращает 172 неверных программ в 0.1.229 с кодом, который выдаёт каждая, и компилирует их по запросу. <code>scripts/check_llms_sync.py</code> падает, когда таблицы диагностик и зарезервированных слов в справочнике расходятся с таблицами компилятора.
+          <code>glyph llms</code> печатает основное руководство: как работать, когда использовать каждый инструмент, правила, на которых чаще всего спотыкаются, и частые ошибки. Оно короткое, потому что обвязки агентов кладут его в контекст на каждом ходу. Полный справочник это <code>glyph llms --full</code>, и <code>/llms.txt</code> на этом сайте это тот же документ. Он разбит на темы по собственным заголовкам: <code>glyph llms --list-topics</code> перечисляет их, <code>glyph llms --topic std/array</code> печатает одну, а MCP-сервер отдаёт каждую как ресурс по адресу <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> отдаёт те же знания как данные, прочитанные из собственных таблиц компилятора: 97 кодов диагностик, 24 имени прелюдии, 42 модуля стандартной библиотеки с 367 экспортами, 80 решений по языку и семнадцать инструментов. <code>glyph llms --negative</code> возвращает 172 неверные программы в 0.1.229 с кодом, который выдаёт каждая, и компилирует их по запросу. <code>scripts/check_llms_sync.py</code> падает, когда таблицы диагностик и зарезервированных слов в справочнике расходятся с таблицами компилятора.
         </p>
       </div>
 
       <div class="code">
         <span class="cap">точки входа без сети</span>
-<pre>glyph llms                  <span class="cm"># the reference, as prose</span>
+<pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
+glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
+glyph llms --full           <span class="cm"># the whole reference, as prose</span>
 glyph llms --json           <span class="cm"># the same, as data from the compiler's tables</span>
 glyph llms --negative E0200 <span class="cm"># wrong programs that draw E0200</span>
 glyph --explain E0200       <span class="cm"># the long explanation of one code</span></pre>

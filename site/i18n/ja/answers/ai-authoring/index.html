@@ -1,7 +1,7 @@
 ---
 title: ほとんど見たことのない言語を AI は書けるのか · Glyph
 description: Glyph は TypeScript のように読めますが、そのサブセットではありません。モデルが TypeScript について知っていることの大部分はそのまま通用し、通用しない箇所はコンパイラが指摘します。
-source_hash: 0a8106ec3673d291
+source_hash: bea16e36c1bc3044
 prev: /answers/human-value/ | &larr; 前へ | AI を使っていなくても Glyph に価値はあるか
 next: /answers/upgrades/ | 次へ &rarr; | Glyph の新しいリリースでビルドが壊れることはないか？
 ---
@@ -35,7 +35,7 @@ if user.admin { grant() }
       <p class="ak-lede">
         エラーは Glyph の構文を名指しして形を示すので、修正は 1 回の編集で済みます。この短いループが、学習データの不足を補います。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><a href="/llms.txt">llms.txt</a> という 1 つのドキュメントで、エージェントはプログラムの形、標準ライブラリ、そしてすべての診断とその修正方法を把握できます。<code>glyph llms</code> を使えば、同じリファレンスをオフラインで表示できます。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph llms</code> は短いコアガイドをオフラインで出力します。作業の進め方、コンパイラの各ツールに問い合わせる場面、つまずきやすいルール、よくあるエラーです。完全なリファレンスである <a href="/llms.txt">llms.txt</a> には、プログラムの形、標準ライブラリ、そしてすべての診断とその修正方法が載っています。<code>glyph llms --topic &lt;name&gt;</code> はその 1 セクションを、<code>glyph llms --full</code> は全体を出力します。</p></div>
 
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -44,7 +44,7 @@ if user.admin { grant() }
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">TypeScript に似た構文。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">修正方法を示す、安定したコード付きのエラー。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">どのエージェントにも使える 1 つのリファレンスとしての <code>llms.txt</code> / <code>glyph llms</code>。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms</code> の短いコアガイドと、トピックに分かれた完全なリファレンス。</span></span></li>
           </ul>
         </section>
 

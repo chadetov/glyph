@@ -1,10 +1,10 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
-description: エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。
-source_hash: 9c7aa17e9864048a
+description: エージェントが Glyph とどう連携するか。17 個のツールを持つ MCP サーバー、編集のたびに走らせるチェック、赤いビルドを直すための glyph check --agent。
+source_hash: 1043028b60dd832d
 next_steps: |
   それぞれを詳しく
-  ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
+  ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、17 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
   /answers/ask-the-compiler/ | lookup | シンボルが何なのか、エージェントがコンパイラに聞けるか | <code>glyph_symbol</code>：ユニオンのケースと、それぞれを構築する構文。
   /answers/impact/ | impact | 変更が何を壊すか、コンパイラが先に教えてくれるか | 6 種類の変更、箇所ごとに 1 つの判定、そして上の csvql の実行結果の全体。
   /answers/repair-protocol/ | repair | ビルドが失敗したとき、直し方をエージェントに教えてくれるか | <code>check --agent</code>、<code>glyph fix</code>、実際の出力を使った手順の解説。
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">エージェントのためのコンパイラのインターフェース</h1>
 
       <p class="short-answer">
-        エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 12 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は言語リファレンスをオフラインで出力します。
+        エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 17 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は、それぞれをいつ問い合わせるかを書いた短いガイドを出力します。
       </p>
 
       <div class="detail">
@@ -105,6 +105,22 @@ next_steps: |
         <span class="cap">コマンドラインで同じことを聞く</span>
 <pre>glyph query impact --path value.glyph --entity value::Value \
   --change add_variant --variant Blob</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">最初に：プロジェクトの地図</h2>
+        <p>
+          <code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を指定すると地図に含まれます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ glyph query map, four of csvql's eleven lines</span>
+<pre>catalog  types: ColType, ColumnSpec, TableSpec, CatalogFile  fns: table_named,
+  column_named, column_index, column_names, is_numeric
+csv  imports: fail  types: Sheet  fns: read
+exec  imports: bind, fail, plan, table, value  types: Rows  fns: run, sources
+plan  imports: bind  types: Plan  fns: schema, build</pre>
       </div>
 
       <div class="detail">
@@ -200,6 +216,21 @@ unindexed: []</pre>
       </ol>
 
       <div class="detail">
+        <h2 class="block-label">メンバーや関数を変更する前に：何がそれに依存しているか</h2>
+        <p>
+          <code>glyph_implementations</code>（<code>glyph query implementations</code>）は、関数のレコードや関数型を実装しているすべての値を列挙します。TypeScript でインターフェースが担う役割です。<code>member</code> を指定すると、それぞれがそのフィールドに何を与えているかも示します。<code>glyph_calls</code>（<code>glyph query calls</code>）は、関数を誰が呼び、その関数が何を呼ぶかを 1 から 3 段の深さで返します。関数のレコードのフィールドを経由する呼び出しも含み、それはすべての実装に届きます。
+        </p>
+
+        <h2 class="block-label">編集する前に：プラン</h2>
+        <p>
+          <code>glyph_plan</code>（<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>）は、編集の前に呼ぶ標準の呼び出しです。<code>variant</code> を付けた <code>add_variant</code> のように意図する変更を指定すると、編集すべきすべての箇所を順に列挙します。宣言、実装、呼び出し元の順で、新しいバリアントを吸収してしまう箇所が先に来ます。各項目には 1 行の編集内容、その結果、背後にあるクエリが付いているので、もっと知りたい箇所は 1 回の呼び出しで調べられます。
+        </p>
+
+        <h2 class="block-label">編集のたびに：verify</h2>
+        <p>
+          <code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。答えの冒頭はサマリーで、問題がないかどうか、件数、調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。
+        </p>
+
         <h2 class="block-label">赤いビルドの後で：修正が守るべきものは何か</h2>
         <p>
           <code>glyph check --agent</code> は <code>check --json</code> の診断を、それぞれにキーを 2 つ追加して出力します。<code>constraints</code> は修正の編集が壊してはならないものを並べます。上のタイポなら「レコードのフィールドは閉じている：<code>user::U</code> が宣言するのは <code>name</code> と <code>email</code> だけ」となります。<code>symbols</code> は診断が名指しするすべてのシンボルについて <code>glyph_symbol</code> の答えを含むので、次の編集に 2 回目の呼び出しは要りません。修正内容が完全に決まる場合は、<code>glyph fix</code> がそれを書き込みます。
@@ -207,13 +238,16 @@ unindexed: []</pre>
 
         <h2 class="block-label">オフラインで言語を読む</h2>
         <p>
-          <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、各ツールを使う場面、つまずきやすいルール、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので、短くしてあります。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 17 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 
       <div class="code">
         <span class="cap">オフラインの入口</span>
-<pre>glyph llms                  <span class="cm"># the reference, as prose</span>
+<pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
+glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
+glyph llms --full           <span class="cm"># the whole reference, as prose</span>
 glyph llms --json           <span class="cm"># the same, as data from the compiler's tables</span>
 glyph llms --negative E0200 <span class="cm"># wrong programs that draw E0200</span>
 glyph --explain E0200       <span class="cm"># the long explanation of one code</span></pre>

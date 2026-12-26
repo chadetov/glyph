@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "pt-br",
-  "source_hash": "0cfea194a7761c1e",
+  "source_hash": "51eeca87d5a2483c",
   "segments": [
     {
       "id": "title",
@@ -185,10 +185,10 @@
       "tr": "O que o servidor implementa"
     },
     {
-      "id": "h-99b44c18",
+      "id": "h-3688ce28",
       "kind": "html",
-      "en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
-      "tr": "O servidor implementa o que um editor precisa: diagnósticos ao vivo com os códigos estáveis abaixo, tipos no hover, go-to-definition (entre módulos por meio de um import nomeado; por um namespace, <code>ui.Button</code> ainda não responde nada), autocomplete, símbolos do documento e do workspace para o outline e a busca de símbolos, find-references em todo o workspace, rename e formatação no layout canônico do <code>glyph fmt</code> para format-on-save."
+      "en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, go to implementation (on a record of functions or a function type, every value the checker held to it), a call hierarchy (incoming and outgoing calls, including calls through a field of a record of functions), and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
+      "tr": "O servidor implementa o que um editor precisa: diagnósticos ao vivo com os códigos estáveis abaixo, tipos no hover, go-to-definition (entre módulos por meio de um import nomeado; por um namespace, <code>ui.Button</code> ainda não responde nada), autocomplete, símbolos do documento e do workspace para o outline e a busca de símbolos, find-references em todo o workspace, rename, go to implementation (num record de funções ou num tipo função, todo valor que o checker associou a ele), uma hierarquia de chamadas (chamadas recebidas e feitas, incluindo chamadas por um campo de um record de funções) e formatação no layout canônico do <code>glyph fmt</code> para format-on-save."
     },
     {
       "id": "h-7897dc1a",
@@ -395,22 +395,22 @@
       "tr": "Detalhes"
     },
     {
-      "id": "h-f8afc45f",
+      "id": "h-0a447ebb",
       "kind": "html",
-      "en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
-      "tr": "Um language server (<code>glyph lsp</code> via stdio, qualquer editor; extensão de VS Code incluída) com highlighting, diagnósticos, hover, go-to-def, autocomplete, símbolos, find-references e rename em todo o workspace e format-on-save, respondendo através de fronteiras de módulo desde a 0.1.124: o servidor mantém um banco por projeto com os buffers abertos sobrepostos aos arquivos em disco, então o hover numa função importada ou num campo de um record importado dá a mesma resposta que <code>glyph query hover</code>, uma edição não salva num arquivo é vista de outro, e cada tecla custa de um a nove por cento a mais do que custava com um só arquivo;"
+      "en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, go to implementation, a call hierarchy, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
+      "tr": "Um language server (<code>glyph lsp</code> via stdio, qualquer editor; extensão de VS Code incluída) com highlighting, diagnósticos, hover, go-to-def, autocomplete, símbolos, find-references e rename em todo o workspace, go to implementation, uma hierarquia de chamadas e format-on-save, respondendo através de fronteiras de módulo desde a 0.1.124: o servidor mantém um banco por projeto com os buffers abertos sobrepostos aos arquivos em disco, então o hover numa função importada ou num campo de um record importado dá a mesma resposta que <code>glyph query hover</code>, uma edição não salva num arquivo é vista de outro, e cada tecla custa de um a nove por cento a mais do que custava com um só arquivo;"
     },
     {
-      "id": "h-307caea8",
+      "id": "h-a8b4e565",
       "kind": "html",
-      "en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
-      "tr": "Um servidor Model Context Protocol <code>glyph mcp</code> com doze ferramentas"
+      "en": "A <code>glyph mcp</code> Model Context Protocol server with seventeen tools",
+      "tr": "Um servidor Model Context Protocol <code>glyph mcp</code> com dezessete ferramentas"
     },
     {
-      "id": "h-99fdb046",
+      "id": "h-d11124c0",
       "kind": "html",
-      "en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "tr": "um servidor Model Context Protocol <code>glyph mcp</code> com doze ferramentas, as consultas do editor mais <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>, cada uma com um verbo de <code>glyph query</code> que imprime o mesmo JSON para um agente sem cliente MCP;"
+      "en": "a <code>glyph mcp</code> Model Context Protocol server with seventeen tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code> and <code>glyph_plan</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
+      "tr": "um servidor Model Context Protocol <code>glyph mcp</code> com dezessete ferramentas, as consultas do editor mais <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code> e <code>glyph_plan</code>, cada uma com um verbo de <code>glyph query</code> que imprime o mesmo JSON para um agente sem cliente MCP;"
     },
     {
       "id": "h-88c1a36e",

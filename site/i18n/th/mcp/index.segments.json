@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "mcp/index.html",
   "locale": "th",
-  "source_hash": "fb4a01c39a92963e",
+  "source_hash": "35d1697fa99acd3f",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.",
-      "tr": "glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ: สัญลักษณ์คืออะไร การเปลี่ยนแปลงทำอะไรพัง diagnostic การอ้างอิง และอื่นๆ แต่ละตัวเป็นคำสั่งย่อยของ glyph query ด้วย"
+      "en": "glyph mcp runs an MCP server with seventeen tools: a map of the project, what a change breaks, the edit list for a change, who calls what, a check after each edit.",
+      "tr": "glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบเจ็ดเครื่องมือ: แผนที่ของโปรเจกต์ การเปลี่ยนแปลงทำอะไรพัง รายการการแก้ไขสำหรับการเปลี่ยนแปลง ใครเรียกอะไร และการตรวจหลังการแก้ไขแต่ละครั้ง"
     },
     {
       "id": "h-3e836396",
@@ -29,10 +29,10 @@
       "tr": "เชื่อมเอเจนต์ของคุณเข้ากับคอมไพเลอร์ของ Glyph"
     },
     {
-      "id": "h-afada369",
+      "id": "h-18f1f246",
       "kind": "html",
-      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve tools over your project: what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
-      "tr": "<code>glyph mcp</code> รัน<strong>เซิร์ฟเวอร์ Model Context Protocol</strong> ที่มีสิบสองเครื่องมือบนโปรเจกต์ของคุณ: สัญลักษณ์คืออะไร ถ้าเปลี่ยนแล้วอะไรพัง ค่าของ type หนึ่งไปอยู่ในที่ที่ประกาศเป็นอีก type ได้ไหม declaration หนึ่งพึ่งพาอะไร module หนึ่ง export อะไร diagnostic ที่ตรวจภายในโปรเจกต์ type ที่ตำแหน่งเคอร์เซอร์ ชื่อหนึ่งถูกนิยามไว้ที่ไหน การอ้างอิงถึงมันทุกจุด ทุกจุดที่ <code>match</code> บน union และการค้นหาสัญลักษณ์ แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย เอเจนต์ที่ไม่มี MCP client จึงถามคำถามเดียวกันและได้ไบต์ชุดเดียวกัน"
+      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with seventeen tools over your project: a check to run after every edit, the list of edits a change needs, what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
+      "tr": "<code>glyph mcp</code> รัน<strong>เซิร์ฟเวอร์ Model Context Protocol</strong> ที่มีสิบเจ็ดเครื่องมือบนโปรเจกต์ของคุณ: การตรวจที่ใช้หลังแก้ทุกครั้ง รายการจุดที่ต้องแก้สำหรับการเปลี่ยนแปลงหนึ่ง สัญลักษณ์คืออะไร ถ้าเปลี่ยนแล้วอะไรพัง ค่าของ type หนึ่งไปอยู่ในที่ที่ประกาศเป็นอีก type ได้ไหม declaration หนึ่งพึ่งพาอะไร module หนึ่ง export อะไร diagnostic ที่ตรวจภายในโปรเจกต์ type ที่ตำแหน่งเคอร์เซอร์ ชื่อหนึ่งถูกนิยามไว้ที่ไหน การอ้างอิงถึงมันทุกจุด ทุกจุดที่ <code>match</code> บน union และการค้นหาสัญลักษณ์ แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย เอเจนต์ที่ไม่มี MCP client จึงถามคำถามเดียวกันและได้ไบต์ชุดเดียวกัน"
     },
     {
       "id": "h-77095b90",
@@ -65,28 +65,118 @@
       "tr": "config ของ mcp client (แบบทั่วไป)"
     },
     {
-      "id": "h-b51c01c7",
+      "id": "h-b022217a",
       "kind": "html",
-      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the twelve tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
-      "tr": "เมื่อเชื่อมต่อครั้งแรก client จะเรียก <code>initialize</code> และ <code>tools/list</code> แล้วเซิร์ฟเวอร์จะรายงานสิบสองเครื่องมือด้านล่าง ตำแหน่งที่คุณส่งไปใช้ตามแบบของ LSP: <code>line</code> เริ่มจาก 0 และ <code>character</code> เริ่มจาก 0 นับเป็นหน่วย UTF-16 ช่วงของ diagnostic กลับมาแบบเดียวกับที่ <code>glyph check --json</code> พิมพ์ คือ <code>line</code> และ <code>col</code> เริ่มจาก 1 พร้อม <code>offset</code> เป็นไบต์"
+      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the seventeen tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
+      "tr": "เมื่อเชื่อมต่อครั้งแรก client จะเรียก <code>initialize</code> และ <code>tools/list</code> แล้วเซิร์ฟเวอร์จะรายงานสิบเจ็ดเครื่องมือด้านล่าง ตำแหน่งที่คุณส่งไปใช้ตามแบบของ LSP: <code>line</code> เริ่มจาก 0 และ <code>character</code> เริ่มจาก 0 นับเป็นหน่วย UTF-16 ช่วงของ diagnostic กลับมาแบบเดียวกับที่ <code>glyph check --json</code> พิมพ์ คือ <code>line</code> และ <code>col</code> เริ่มจาก 1 พร้อม <code>offset</code> เป็นไบต์"
     },
     {
-      "id": "h-d5ecb4c0",
+      "id": "h-3afcb93e",
       "kind": "html",
-      "en": "Each tool's description carries the contract you need at the moment of the call, and the full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With twelve tools it is 9,311 in a 21,815-byte reply, and nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
-      "tr": "คำอธิบายของแต่ละเครื่องมือมีข้อตกลงที่คุณต้องใช้ตอนเรียก และคู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ เมื่อมีสิบสองเครื่องมือ เหลือ 9,311 ใน reply ขนาด 21,815 ไบต์ และไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ <a href=\"/answers/generated-docs/\">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ"
+      "en": "Each tool's description is two sentences: when to call it (\"Before changing a type or function: ...\", \"After every edit: ...\"), then what it answers. The full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With sixteen tools in 0.1.261 it was 13,815 in a 29,369-byte reply. In 0.1.262 each description became two sentences, and the same sixteen tools came to 4,125 in a 19,679-byte reply. Seventeen tools are 21,100 bytes, and a test holds the reply to 1,700 bytes a tool on average and 30,000 in all. Nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
+      "tr": "คำอธิบายของแต่ละเครื่องมือมีสองประโยค: ควรเรียกเมื่อไร (\"Before changing a type or function: ...\", \"After every edit: ...\") แล้วตามด้วยว่ามันตอบอะไร คู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ เมื่อมีสิบหกเครื่องมือใน 0.1.261 เหลือ 13,815 ใน reply ขนาด 29,369 ไบต์ ใน 0.1.262 คำอธิบายแต่ละตัวเหลือสองประโยค และสิบหกเครื่องมือชุดเดิมเหลือ 4,125 ใน reply ขนาด 19,679 ไบต์ สิบเจ็ดเครื่องมือมีขนาด 21,100 ไบต์ และมีเทสต์ที่คุม reply ไว้ไม่เกินเฉลี่ย 1,700 ไบต์ต่อเครื่องมือ และ 30,000 ไบต์รวมทั้งหมด ไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ <a href=\"/answers/generated-docs/\">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ"
     },
     {
-      "id": "h-45918ea5",
+      "id": "h-128fc614",
       "kind": "html",
-      "en": "The twelve tools",
-      "tr": "สิบสองเครื่องมือ"
+      "en": "The seventeen tools",
+      "tr": "สิบเจ็ดเครื่องมือ"
     },
     {
       "id": "h-65beb4ac",
       "kind": "html",
       "en": "tools exposed by glyph mcp",
       "tr": "เครื่องมือที่ glyph mcp เปิดให้ใช้"
+    },
+    {
+      "id": "h-5ef65b3e",
+      "kind": "html",
+      "en": "The check after every edit",
+      "tr": "การตรวจหลังแก้ทุกครั้ง"
+    },
+    {
+      "id": "h-5ed64a4f",
+      "kind": "html",
+      "en": "<code>glyph_verify</code> takes the files you changed. It checks them and every module that imports them, directly or through another module, on the database the server keeps warm. An edit that changes an export's type is refused in the importer, so checking the edited file alone reports it clean. Here <code>prices.glyph</code> now returns a <code>string</code> and <code>cart.glyph</code> still stores the result in a <code>number</code>:",
+      "tr": "<code>glyph_verify</code> รับไฟล์ที่คุณเปลี่ยน มันตรวจไฟล์เหล่านั้นและทุก module ที่ import ไฟล์เหล่านั้น ทั้งโดยตรงและผ่าน module อื่น บน database ที่เซิร์ฟเวอร์เก็บไว้พร้อมใช้ การแก้ที่เปลี่ยน type ของ export จะถูกปฏิเสธใน module ที่ import มัน การตรวจเฉพาะไฟล์ที่แก้จึงรายงานว่าผ่าน ในตัวอย่างนี้ <code>prices.glyph</code> ตอนนี้คืน <code>string</code> แต่ <code>cart.glyph</code> ยังเก็บผลลัพธ์ไว้ใน <code>number</code>:"
+    },
+    {
+      "id": "h-bdc8a118",
+      "kind": "html",
+      "en": "glyph query verify, summary and files",
+      "tr": "glyph query verify, summary และ files"
+    },
+    {
+      "id": "h-fd29692d",
+      "kind": "html",
+      "en": "Each diagnostic is the one <code>glyph check --json</code> prints, with its <code>next</code> query. A dependent lists its errors, and a warning only when it cites the edited files, such as an import of them. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines), verify on <code>fail.glyph</code> checks it and its 8 importers in 53 ms on a fresh server and in 40 ms after an edit once the server is warm. It does not run <code>tsc --strict</code> or the <code>@example</code> tests, and every answer says so: finish with <code>glyph check</code>. On the command line it exits 1 when the answer is not clean.",
+      "tr": "diagnostic แต่ละตัวคือตัวเดียวกับที่ <code>glyph check --json</code> พิมพ์ พร้อมคิวรี <code>next</code> ของมัน module ที่พึ่งพาจะแสดง error ของมัน และแสดง warning เฉพาะเมื่ออ้างถึงไฟล์ที่แก้ เช่น การ import ไฟล์เหล่านั้น บน <code>examples/apps/csvql</code> (11 module, 2,793 บรรทัด) verify บน <code>fail.glyph</code> ตรวจไฟล์นั้นและ 8 module ที่ import มันใน 53 ms บนเซิร์ฟเวอร์ที่เพิ่งเริ่ม และ 40 ms หลังการแก้เมื่อเซิร์ฟเวอร์พร้อมแล้ว มันไม่รัน <code>tsc --strict</code> หรือเทสต์ <code>@example</code> และทุกคำตอบบอกไว้: ปิดท้ายด้วย <code>glyph check</code> บน command line มันจะ exit 1 เมื่อคำตอบไม่ผ่าน"
+    },
+    {
+      "id": "h-e3ffb1cc",
+      "kind": "html",
+      "en": "What implements a type, and who calls it",
+      "tr": "อะไร implement type หนึ่ง และใครเรียกมัน"
+    },
+    {
+      "id": "h-44d952de",
+      "kind": "html",
+      "en": "Glyph has no interfaces or classes. A record of functions does that job, as in <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>. <code>glyph_implementations</code> lists every record literal the checker held to that type: an annotated <code>let</code> or <code>const</code>, a factory's <code>return</code>, an argument, through any second name and in any module. With <code>member</code> it says what each one supplies for that field. A literal with the same keys that nothing held to the type is not listed; it is named under <code>not_counted</code>.",
+      "tr": "Glyph ไม่มี interface หรือ class แต่ใช้ record ของฟังก์ชันทำหน้าที่นั้นแทน เช่น <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code> <code>glyph_implementations</code> แสดง record literal ทุกตัวที่ checker ผูกไว้กับ type นั้น: <code>let</code> หรือ <code>const</code> ที่มี annotation, <code>return</code> ของ factory, argument ผ่านชื่อที่สองใดก็ได้ และใน module ใดก็ได้ เมื่อใส่ <code>member</code> มันจะบอกว่าแต่ละตัวให้อะไรกับ field นั้น literal ที่มี key เหมือนกันแต่ไม่มีอะไรผูกไว้กับ type นั้นจะไม่อยู่ในรายการ แต่จะถูกระบุไว้ใต้ <code>not_counted</code>"
+    },
+    {
+      "id": "h-04119d49",
+      "kind": "html",
+      "en": "glyph query implementations, one member",
+      "tr": "glyph query implementations, member เดียว"
+    },
+    {
+      "id": "h-76bcdf03",
+      "kind": "html",
+      "en": "<code>glyph_calls</code> walks the call graph 1 to 3 levels in either direction. A call through a field, <code>p.cancel(id)</code>, is a <code>through_field</code> edge to every function and lambda supplied for <code>cancel</code>, marked <code>may_call</code>. Here nothing calls <code>cancel_card</code> by name, and the field call in <code>refund</code> still reaches it:",
+      "tr": "<code>glyph_calls</code> เดินตาม call graph ลึก 1 ถึง 3 ระดับในทิศทางใดก็ได้ การเรียกผ่าน field อย่าง <code>p.cancel(id)</code> เป็นเส้น <code>through_field</code> ไปยังทุกฟังก์ชันและ lambda ที่ให้ไว้สำหรับ <code>cancel</code> โดยมีเครื่องหมาย <code>may_call</code> ในตัวอย่างนี้ไม่มีอะไรเรียก <code>cancel_card</code> ด้วยชื่อ แต่การเรียกผ่าน field ใน <code>refund</code> ก็ยังไปถึงมัน:"
+    },
+    {
+      "id": "h-79f2ff42",
+      "kind": "html",
+      "en": "glyph query calls, two levels in",
+      "tr": "glyph query calls, ลึกเข้าไปสองระดับ"
+    },
+    {
+      "id": "h-3bcf8f34",
+      "kind": "html",
+      "en": "The edit list for one change",
+      "tr": "รายการจุดที่ต้องแก้สำหรับการเปลี่ยนแปลงหนึ่ง"
+    },
+    {
+      "id": "h-cf88eab6",
+      "kind": "html",
+      "en": "<code>glyph_plan</code> takes the change you are about to make and gives back every site to edit, in the order to edit them: the declaration, then the values that implement it, then the callers, each by file and line. For a variant change the <code>ABSORBS</code> sites come first, because they keep compiling and nothing else will point at them. The changes are <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> and <code>change_field_type</code>.",
+      "tr": "<code>glyph_plan</code> รับการเปลี่ยนแปลงที่คุณกำลังจะทำ แล้วคืนทุกจุดที่ต้องแก้ตามลำดับที่ควรแก้: declaration ก่อน ตามด้วยค่าที่ implement มัน แล้วจึงเป็นผู้เรียก แต่ละจุดระบุไฟล์และบรรทัด สำหรับการเปลี่ยน variant จุด <code>ABSORBS</code> มาก่อน เพราะจุดเหล่านั้นยังคอมไพล์ผ่านและไม่มีอะไรอื่นชี้ไปที่มัน การเปลี่ยนแปลงที่รองรับคือ <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> และ <code>change_field_type</code>"
+    },
+    {
+      "id": "h-b4112836",
+      "kind": "html",
+      "en": "The plan runs the tools above that answer that change and lists what they return. Each entry names its <code>source</code>, the query and the arguments it was asked with, so you can run that query to see more of one site. A test asks every source again and checks both directions: each entry is a site its source returned, and each site a source returned is an entry. Here a union gains a variant over three exhaustive matches and one with a catch-all:",
+      "tr": "plan รันเครื่องมือด้านบนที่ตอบการเปลี่ยนแปลงนั้น แล้วแสดงสิ่งที่เครื่องมือเหล่านั้นคืนมา แต่ละรายการระบุ <code>source</code> ของมัน คือคิวรีและ argument ที่ใช้ถาม คุณจึงรันคิวรีนั้นเพื่อดูจุดหนึ่งเพิ่มเติมได้ มีเทสต์ที่ถามทุก source ซ้ำและตรวจทั้งสองทิศทาง: ทุกรายการเป็นจุดที่ source ของมันคืนมา และทุกจุดที่ source คืนมาเป็นรายการหนึ่ง ในตัวอย่างนี้ union ได้ variant ใหม่ โดยมี match ที่ครบถ้วนสามจุดและอีกหนึ่งจุดที่มี catch-all:"
+    },
+    {
+      "id": "h-70cd7f90",
+      "kind": "html",
+      "en": "glyph query plan, adding a variant",
+      "tr": "glyph query plan, การเพิ่ม variant"
+    },
+    {
+      "id": "h-4866e466",
+      "kind": "html",
+      "en": "A <code>match</code> inside an <code>@example</code> is not a site any source holds, so it is not in the list. It is named under <code>not_counted</code>, which is every source's own list of what it does not hold, and <code>budget</code> says when <code>limit</code> cut a long plan.",
+      "tr": "<code>match</code> ที่อยู่ใน <code>@example</code> ไม่ใช่จุดที่ source ใดถืออยู่ จึงไม่อยู่ในรายการ มันถูกระบุไว้ใต้ <code>not_counted</code> ซึ่งเป็นรายการของแต่ละ source ว่ามันไม่ได้ถืออะไรบ้าง และ <code>budget</code> บอกเมื่อ <code>limit</code> ตัด plan ที่ยาว"
+    },
+    {
+      "id": "h-ff66c3db",
+      "kind": "html",
+      "en": "The editor gets the same answers: <code>glyph lsp</code> serves <code>textDocument/implementation</code> and the call hierarchy from the same code.",
+      "tr": "editor ได้คำตอบเดียวกัน: <code>glyph lsp</code> ให้บริการ <code>textDocument/implementation</code> และ call hierarchy จากโค้ดชุดเดียวกัน"
     },
     {
       "id": "h-90eb7554",
@@ -119,6 +209,12 @@
       "tr": "ไฟล์ถูกตรวจภายในโปรเจกต์ของมัน field ที่ผิดบน record ที่ import มา และ <code>match</code> ที่ขาด arm บน union ที่ import มา จึงถูกรายงานที่นี่แบบเดียวกับที่ <code>glyph check</code> รายงาน คำตอบยังบอกด้วยว่าเครื่องมือครอบคลุมอะไรไม่ได้ <code>member</code> บอกว่าการไล่โปรเจกต์ไปถึงไฟล์นี้หรือไม่ <code>unindexed</code> ระบุไฟล์ในโปรเจกต์ที่ parse ไม่ผ่าน <code>not_run</code> ระบุสามการตรวจที่ <code>glyph check</code> ทำแต่ตัวนี้ไม่ทำ: <code>tsc</code>; <code>E0104</code> สำหรับ import ที่อ้างถึง module ที่ไม่มีอยู่ ซึ่งต้องใช้มุมมอง <code>node_modules</code> ของ build; และ <code>E0400</code> สำหรับ <code>@example</code> ที่ fail ซึ่งตัดสินโดยการรันโปรเจกต์ที่ emit ออกมา มีเทสต์ที่รันทั้งสองช่องทางบนหกโปรเจกต์และเทียบ JSON ทีละ key ทั้งสองจึงเพี้ยนออกจากกันไม่ได้"
     },
     {
+      "id": "h-db66421d",
+      "kind": "html",
+      "en": "When the repair reaches past the site, <code>next</code> is the query that lists the other sites, as a command and as the tool and arguments that answer it: every <code>match</code> over the union for an <code>E0200</code>, every caller of the function whose parameter refused an argument for an <code>E0211</code>, the record's fields for an <code>E0210</code>, the module's exports for an <code>E0105</code>. Its paths are relative to the server's root. <code>glyph check</code> prints the same query as a <code>next:</code> line, and the editor shows it under the message.",
+      "tr": "เมื่อการซ่อมต้องไปไกลกว่าจุดนั้น <code>next</code> คือคิวรีที่แสดงจุดอื่นๆ ทั้งในรูปคำสั่ง และในรูปเครื่องมือกับ argument ที่ตอบมัน: ทุก <code>match</code> บน union สำหรับ <code>E0200</code>, ทุกผู้เรียกของฟังก์ชันที่ parameter ปฏิเสธ argument สำหรับ <code>E0211</code>, field ของ record สำหรับ <code>E0210</code>, export ของ module สำหรับ <code>E0105</code> path ของมันเป็นแบบสัมพัทธ์กับ root ของเซิร์ฟเวอร์ <code>glyph check</code> พิมพ์คิวรีเดียวกันเป็นบรรทัด <code>next:</code> และ editor แสดงมันใต้ข้อความ"
+    },
+    {
       "id": "h-38f36e91",
       "kind": "html",
       "en": "<code>glyph_references</code> is workspace-wide: ask about a symbol and you get its declaration, every use, and each importing module's <code>import</code> binding, across every file. It uses the same cross-file identity the editor's rename does.",
@@ -131,16 +227,16 @@
       "tr": "ไม่มี MCP client? ถามคำถามเดียวกันบน command line"
     },
     {
-      "id": "h-132d1fdb",
+      "id": "h-6e613051",
       "kind": "html",
-      "en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
-      "tr": "ทุกเครื่องมือมีคำสั่งย่อยของ <code>glyph query</code> ที่รับ argument ของเครื่องมือเป็น flag และพิมพ์ JSON ของเครื่องมือออกทาง stdout คำถามที่ได้คำตอบจะ exit 0 คำถามที่ถูกปฏิเสธจะเขียนเหตุผลลง stderr และ exit 2 คำสั่งย่อยวิ่งผ่าน entry point เดียวกับที่ MCP client ใช้ และมี integration test ที่ถามคำถามเดียวกันกับทั้งสองช่องทางแล้วเทียบคำตอบเป็นข้อความ คำสั่งย่อยที่จัดรูปแบบใหม่หรือสรุปคำตอบจะทำให้เทสต์ fail"
+      "en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. <code>glyph query verify</code> is the one check among them and exits 1 when a file it checked has an error. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
+      "tr": "ทุกเครื่องมือมีคำสั่งย่อยของ <code>glyph query</code> ที่รับ argument ของเครื่องมือเป็น flag และพิมพ์ JSON ของเครื่องมือออกทาง stdout คำถามที่ได้คำตอบจะ exit 0 คำถามที่ถูกปฏิเสธจะเขียนเหตุผลลง stderr และ exit 2 <code>glyph query verify</code> เป็นตัวเดียวในนั้นที่เป็นการตรวจ และจะ exit 1 เมื่อไฟล์ที่มันตรวจมี error คำสั่งย่อยวิ่งผ่าน entry point เดียวกับที่ MCP client ใช้ และมี integration test ที่ถามคำถามเดียวกันกับทั้งสองช่องทางแล้วเทียบคำตอบเป็นข้อความ คำสั่งย่อยที่จัดรูปแบบใหม่หรือสรุปคำตอบจะทำให้เทสต์ fail"
     },
     {
-      "id": "h-5615c025",
+      "id": "h-e876dbfd",
       "kind": "html",
-      "en": "the same twelve questions, without a client",
-      "tr": "สิบสองคำถามเดียวกัน โดยไม่ต้องมี client"
+      "en": "the same seventeen tools, without a client",
+      "tr": "สิบเจ็ดเครื่องมือเดียวกัน โดยไม่ต้องมี client"
     },
     {
       "id": "h-4090bfff",
@@ -167,10 +263,10 @@
       "tr": "ใช้ได้วันนี้"
     },
     {
-      "id": "h-e62d41db",
+      "id": "h-b4c7e195",
       "kind": "html",
-      "en": "A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
-      "tr": "เซิร์ฟเวอร์ <code>glyph mcp [root]</code> ผ่าน stdio ที่มีสิบสองเครื่องมือ: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (ทั้ง workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อย <code>glyph query</code> ที่พิมพ์ JSON เดียวกัน คำตอบมาจากคิวรีของคอมไพเลอร์เอง และทุกข้อเท็จจริงที่เครื่องมือไม่มีจะเป็น null โดยมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล hover ตอบได้ที่ชื่อที่ประกาศไว้ใน module อื่น ฟังก์ชันที่ import มา ณ จุดที่เรียก และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งคู่ ตัวตนของ entity ไปถึง stdlib <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้และ emitter import มันมา <code>glyph_symbol</code> บนมันตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code> และ <code>glyph_exports</code> บน <code>std/result</code> แสดงรายการ API ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น"
+      "en": "A <code>glyph mcp [root]</code> server over stdio with seventeen tools: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
+      "tr": "เซิร์ฟเวอร์ <code>glyph mcp [root]</code> ผ่าน stdio ที่มีสิบเจ็ดเครื่องมือ: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (ทั้ง workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> และ <code>glyph_calls</code> แต่ละตัวมีคำสั่งย่อย <code>glyph query</code> ที่พิมพ์ JSON เดียวกัน คำตอบมาจากคิวรีของคอมไพเลอร์เอง และทุกข้อเท็จจริงที่เครื่องมือไม่มีจะเป็น null โดยมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล hover ตอบได้ที่ชื่อที่ประกาศไว้ใน module อื่น ฟังก์ชันที่ import มา ณ จุดที่เรียก และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งคู่ ตัวตนของ entity ไปถึง stdlib <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้และ emitter import มันมา <code>glyph_symbol</code> บนมันตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code> และ <code>glyph_exports</code> บน <code>std/result</code> แสดงรายการ API ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น"
     },
     {
       "id": "h-b63a305d",
@@ -179,16 +275,16 @@
       "tr": "กำลังมา"
     },
     {
-      "id": "h-0afdc253",
+      "id": "h-28a79990",
       "kind": "html",
-      "en": "The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.",
-      "tr": "เครื่องมือทำได้แค่อ่าน: คุณ rename หรือแก้ไขผ่าน MCP ไม่ได้ การแก้ไขทำผ่าน <code>glyph fix</code> บน command line เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียก และข้ามไฟล์ที่ parse ไม่ผ่าน reply ของ <code>tools/list</code> มีขนาด 21,815 ไบต์ ลดลงจาก 45,509 และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ"
+      "en": "The tools only read: <code>glyph_plan</code> lists the edits, and you make them. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,100 bytes, down from 45,509, and that is still context every session pays for on connect.",
+      "tr": "เครื่องมือทำได้แค่อ่าน: <code>glyph_plan</code> แสดงรายการการแก้ไข แล้วคุณเป็นคนแก้เอง การแก้ไขทำผ่าน <code>glyph fix</code> บน command line เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียก และข้ามไฟล์ที่ parse ไม่ผ่าน reply ของ <code>tools/list</code> มีขนาด 21,100 ไบต์ ลดลงจาก 45,509 และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ"
     },
     {
-      "id": "h-51177984",
+      "id": "h-efc77f56",
       "kind": "html",
-      "en": "Beside the tools, an agent can read the language and the diagnostic surface offline: <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
-      "tr": "นอกจากเครื่องมือ เอเจนต์ยังอ่านภาษาและชุด diagnostic แบบออฟไลน์ได้: <a href=\"/llms.txt\">llms.txt</a> คือฉบับร้อยแก้ว <code>glyph llms --json</code> คือความรู้เดียวกันในรูปข้อมูลจากตารางของคอมไพเลอร์เอง และ <code>glyph build --json</code> คือทางสำหรับรับ diagnostic ที่มีรหัสทั้ง tree แบบ batch"
+      "en": "Beside the tools, the server serves the agent guide as resources: <code>glyph://guide</code> is the core guide <code>glyph llms</code> prints, and <code>glyph://guide/&lt;topic&gt;</code> is one topic of the full reference. A resource costs nothing until a client reads it. Offline, <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
+      "tr": "นอกจากเครื่องมือ เซิร์ฟเวอร์ยังให้บริการคู่มือเอเจนต์เป็น resource: <code>glyph://guide</code> คือคู่มือหลักที่ <code>glyph llms</code> พิมพ์ และ <code>glyph://guide/&lt;topic&gt;</code> คือหัวข้อหนึ่งของเอกสารอ้างอิงฉบับเต็ม resource ไม่มีต้นทุนจนกว่า client จะอ่านมัน แบบออฟไลน์ <a href=\"/llms.txt\">llms.txt</a> คือฉบับร้อยแก้ว <code>glyph llms --json</code> คือความรู้เดียวกันในรูปข้อมูลจากตารางของคอมไพเลอร์เอง และ <code>glyph build --json</code> คือทางสำหรับรับ diagnostic ที่มีรหัสทั้ง tree แบบ batch"
     }
   ]
 }

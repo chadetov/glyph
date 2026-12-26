@@ -1,7 +1,7 @@
 ---
 title: Ajanımın okuduğu dokümantasyon üretiliyor mu? · Glyph
 description: glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.
-source_hash: 5b41de10ed41c906
+source_hash: 3e659c86a978ac9f
 prev: /answers/repair-protocol/ | &larr; Önceki | Build başarısız olduğunda derleyici ajanıma nasıl düzelteceğini söylüyor mu?
 next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken bir ajanın ham kütüphaneyi içe aktarmasını engelleyebilir miyim?
 ---
@@ -188,7 +188,7 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
 
       <h3 class="ak-h3" id="offline-and-local">Çevrimdışı ve yerel<a class="ak-anchor" href="#offline-and-local" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Bunların hepsi çevrimdışı ve yereldir. <code>glyph llms</code> düz yazıyı, <code>glyph llms --json</code> veriyi, <code>glyph llms --negative</code> yanlış programları yazdırır.
+        Bunların hepsi çevrimdışı ve yereldir. <code>glyph llms</code> temel rehberi, <code>glyph llms --full</code> tüm düz yazı referansı, <code>glyph llms --json</code> veriyi, <code>glyph llms --negative</code> yanlış programları yazdırır.
       </p>
       <p>
         Aynı düz yazı, ağ erişimi olup binary'si olmayan bir ajan için <a href="/llms.txt">llms.txt</a> adresinde sunulur. Bir ajanın dil hakkında değil de <em>sizin</em> kodunuz hakkında sorduğu şeyler için <a href="/answers/ask-the-compiler/">sorgu araçları</a> var.
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'i derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on iki araç.</p>
+                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'si derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on üç araç.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> ve başlangıç dokümanının diagnostic tablosu derleyicinin kendi kod tablosundan yazılır</span></span>

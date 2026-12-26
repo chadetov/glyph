@@ -1,7 +1,7 @@
 ---
 title: เอกสารที่เอเจนต์อ่านถูก generate ขึ้นมาหรือเปล่า? · Glyph
 description: glyph llms --json emit diagnostic, prelude, signature ของ stdlib และ decision ของภาษา ออกมาจากตารางของคอมไพเลอร์เอง มันจึงเพี้ยนไม่ได้
-source_hash: 5b41de10ed41c906
+source_hash: 3e659c86a978ac9f
 prev: /answers/repair-protocol/ | &larr; ก่อนหน้า | เมื่อ build ล้มเหลว คอมไพเลอร์บอกเอเจนต์ไหมว่าต้องแก้อย่างไร?
 next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?
 ---
@@ -188,7 +188,7 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
 
       <h3 class="ak-h3" id="offline-and-local">ออฟไลน์และในเครื่อง<a class="ak-anchor" href="#offline-and-local" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์ร้อยแก้ว <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด
+        ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์คู่มือหลัก และ <code>glyph llms --full</code> พิมพ์เอกสารอ้างอิงร้อยแก้วทั้งหมด <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด
       </p>
       <p>
         ร้อยแก้วเดียวกันให้บริการที่ <a href="/llms.txt">llms.txt</a> สำหรับเอเจนต์ที่มี network แต่ไม่มี binary สิ่งที่เอเจนต์ถามเกี่ยวกับโค้ด<em>ของคุณ</em> แทนที่จะเกี่ยวกับภาษา คือ<a href="/answers/ask-the-compiler/">เครื่องมือคิวรี</a>
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสองตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
+                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสามตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> และตาราง diagnostic ของเอกสารเริ่มต้นถูกเขียนจากตารางรหัสของคอมไพเลอร์เอง</span></span>

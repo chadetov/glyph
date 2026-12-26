@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "zh-cn",
-  "source_hash": "9c7aa17e9864048a",
+  "source_hash": "1043028b60dd832d",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。"
+      "en": "How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
+      "tr": "智能体如何与 Glyph 配合：一个提供十七个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。"
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "配置方法、十二个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。"
+      "en": "Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "配置方法、十七个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。"
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "编译器面向智能体的接口"
     },
     {
-      "id": "h-3137480d",
+      "id": "h-fa260ae4",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十二个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 可以离线打印语言参考。"
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
+      "tr": "智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十七个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。"
     },
     {
       "id": "h-a044b673",
@@ -189,6 +189,18 @@
       "kind": "html",
       "en": "the same question on the command line",
       "tr": "在命令行上问同一个问题"
+    },
+    {
+      "id": "h-59a52501",
+      "kind": "html",
+      "en": "First: the map of the project",
+      "tr": "第一步：项目地图"
+    },
+    {
+      "id": "h-b2e21e74",
+      "kind": "html",
+      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> puts them in the map. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
+      "tr": "<code>glyph_map</code> 一次调用就能回答智能体原本要读遍所有文件才能知道的事：每个模块一行，列出它导入的项目模块和它导出的名字，按种类分组。只给名字，是因为这份地图会在整个会话中留在智能体的上下文里；<code>glyph_exports</code> 给出你准备修改的模块的签名，<code>signatures: true</code> 会把签名放进地图。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，答案是 1,731 字节。"
     },
     {
       "id": "h-9eadc1b2",
@@ -269,6 +281,42 @@
       "tr": "编辑关卡 <code>glyph/applyEdit</code> 收到同一修改时的结果"
     },
     {
+      "id": "h-ff832d1a",
+      "kind": "html",
+      "en": "Before changing a member or a function: who depends on it",
+      "tr": "修改成员或函数之前：谁依赖它"
+    },
+    {
+      "id": "h-163bb680",
+      "kind": "html",
+      "en": "<code>glyph_implementations</code> (<code>glyph query implementations</code>) lists every value that implements a record of functions or a function type, the job an interface does in TypeScript, and with <code>member</code> what each one supplies for that field. <code>glyph_calls</code> (<code>glyph query calls</code>) gives who calls a function and what it calls, 1 to 3 levels deep, including calls through a field of a record of functions, which reach every implementation.",
+      "tr": "<code>glyph_implementations</code>（<code>glyph query implementations</code>）列出实现某个函数记录或函数类型的每个值，这在 TypeScript 里是接口的作用；加上 <code>member</code> 时，还会说明每个值为这个字段提供了什么。<code>glyph_calls</code>（<code>glyph query calls</code>）给出谁调用了某个函数、它又调用了什么，深度 1 到 3 层，包括通过函数记录字段进行的调用，这类调用会到达每个实现。"
+    },
+    {
+      "id": "h-14dee2ec",
+      "kind": "html",
+      "en": "Before editing: the plan",
+      "tr": "编辑之前：计划"
+    },
+    {
+      "id": "h-78e01950",
+      "kind": "html",
+      "en": "<code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) is the default call before an edit. Name the change you intend, such as <code>add_variant</code> with <code>variant</code>, and it lists every site to edit in order: the declaration, the implementations, then the callers, with the sites that would absorb a new variant first. Each entry has a one-line edit, the consequence and the query behind it, so a site you want to know more about is one call away.",
+      "tr": "<code>glyph_plan</code>（<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>）是编辑前默认要做的调用。说明你打算做的改动，比如带 <code>variant</code> 的 <code>add_variant</code>，它就会按顺序列出需要编辑的每一处：声明、实现，然后是调用方，会吸收新变体的位置排在最前。每个条目都有一行编辑说明、后果以及背后的查询，所以想进一步了解某一处，只需再调用一次。"
+    },
+    {
+      "id": "h-1a356aed",
+      "kind": "html",
+      "en": "After every edit: verify",
+      "tr": "每次编辑之后：verify"
+    },
+    {
+      "id": "h-5d8f9691",
+      "kind": "html",
+      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
+      "tr": "<code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）是每次编辑后要做的调用。它检查你改动过的文件，以及导入它们的每个模块，所以这次编辑在另一个文件中弄坏的调用方也在同一个答案里，并附带它的 <code>next</code> 查询。答案开头是一段摘要：是否干净、各项计数，以及检查了哪些文件。在 <code>examples/apps/csvql</code> 上，服务器热起来之后，对 <code>fail.glyph</code> 的一次调用在 40 ms 内检查 9 个文件。它只运行 Glyph 自己的检查器，并会写明这一点；<code>glyph check</code> 还会加上 <code>tsc --strict</code> 和 <code>@example</code> 测试，是你收尾前的最后一次调用。"
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -287,10 +335,10 @@
       "tr": "离线阅读语言"
     },
     {
-      "id": "h-0d3e4ea3",
+      "id": "h-56c91850",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> 打印语言参考，本站的 <code>/llms.txt</code> 是同一份文档。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：97 个诊断码、24 个 prelude 名称、42 个标准库模块共 367 个导出、80 项语言决策，以及十二个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
+      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：97 个诊断码、24 个 prelude 名称、42 个标准库模块共 367 个导出、80 项语言决策，以及十七个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
     },
     {
       "id": "h-d7b19eb8",

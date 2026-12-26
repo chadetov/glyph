@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "5b41de10ed41c906",
+  "source_hash": "3e659c86a978ac9f",
   "segments": [
     {
       "id": "title",
@@ -365,10 +365,10 @@
       "tr": "オフラインかつローカル"
     },
     {
-      "id": "h-f9c7e75b",
+      "id": "h-04408b5f",
       "kind": "html",
-      "en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "これはすべてオフラインかつローカルで動きます。<code>glyph llms</code> は文章を、<code>glyph llms --json</code> はデータを、<code>glyph llms --negative</code> は誤ったプログラムを出力します。"
+      "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
+      "tr": "これはすべてオフラインかつローカルで動きます。<code>glyph llms</code> はコアガイドを、<code>glyph llms --full</code> は文章のリファレンス全体を、<code>glyph llms --json</code> はデータを、<code>glyph llms --negative</code> は誤ったプログラムを出力します。"
     },
     {
       "id": "h-66d93a53",
@@ -401,10 +401,10 @@
       "tr": "詳細"
     },
     {
-      "id": "h-1946f2e0",
+      "id": "h-1f62963a",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 12 個のツールです。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 13 個のツールです。"
     },
     {
       "id": "h-4b53aa9d",

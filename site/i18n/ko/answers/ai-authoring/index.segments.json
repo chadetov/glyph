@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "ko",
-  "source_hash": "0a8106ec3673d291",
+  "source_hash": "bea16e36c1bc3044",
   "segments": [
     {
       "id": "title",
@@ -92,9 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "답은 구조적입니다. Glyph는 낯선 언어가 아닙니다. TypeScript처럼 보이므로 모델은 이미 대부분을 압니다. 차이는 적고 나열할 수 있으며, 각각 컴파일 시점에 <em>빨리</em> 실패합니다.",
-      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "was_tr": "답은 구조적입니다. Glyph는 낯선 언어가 아닙니다. TypeScript처럼 보이므로 모델은 이미 대부분을 알고 있고, 차이는 적고, 나열할 수 있으며, 각각 조용히 통과하지 않고 컴파일 시점에 <em>빨리</em> 실패합니다."
+      "tr": "답은 구조적입니다. Glyph는 낯선 언어가 아닙니다. TypeScript처럼 보이므로 모델은 이미 대부분을 압니다. 차이는 적고 나열할 수 있으며, 각각 컴파일 시점에 <em>빨리</em> 실패합니다."
     },
     {
       "id": "h-2f7de78a",
@@ -106,15 +104,13 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "오류는 Glyph 구문을 짚고 그 모양을 보여 주므로, 수정은 편집 한 번이면 됩니다. 이 짧은 루프가 부족한 학습 데이터를 메웁니다.",
-      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "was_tr": "오류는 Glyph 구문을 짚고 그 모양을 보여 주므로, 수정은 편집 한 번이면 됩니다. 소스를 뒤질 필요도, 추측할 필요도 없습니다. 이 짧은 루프가 부족한 학습 데이터를 메웁니다."
+      "tr": "오류는 Glyph 구문을 짚고 그 모양을 보여 주므로, 수정은 편집 한 번이면 됩니다. 이 짧은 루프가 부족한 학습 데이터를 메웁니다."
     },
     {
-      "id": "h-28c79279",
+      "id": "h-b2935ef7",
       "kind": "html",
-      "en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
-      "tr": "문서 하나인 <a href=\"/llms.txt\">llms.txt</a>가 에이전트에게 프로그램 모양, 표준 라이브러리, 모든 진단과 그 수정 방법을 알려 주고, <code>glyph llms</code>는 같은 레퍼런스를 오프라인으로 출력합니다."
+      "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
+      "tr": "<code>glyph llms</code>는 짧은 핵심 가이드를 오프라인으로 출력합니다. 작업하는 방법, 각 컴파일러 도구에 언제 물어야 하는지, 가장 많이 걸리는 규칙, 흔한 오류입니다. 전체 레퍼런스인 <a href=\"/llms.txt\">llms.txt</a>에는 프로그램 모양, 표준 라이브러리, 모든 진단과 그 수정 방법이 들어 있습니다. <code>glyph llms --topic &lt;name&gt;</code>은 그중 한 섹션을, <code>glyph llms --full</code>은 전체를 출력합니다."
     },
     {
       "id": "h-b55f380c",
@@ -141,10 +137,10 @@
       "tr": "수정 방법을 알려 주는 고정된 코드를 가진 오류."
     },
     {
-      "id": "h-76133996",
+      "id": "h-60c1974b",
       "kind": "html",
-      "en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
-      "tr": "어떤 에이전트에게나 하나의 레퍼런스 문서가 되는 <code>llms.txt</code> / <code>glyph llms</code>."
+      "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
+      "tr": "<code>glyph llms</code>의 짧은 핵심 가이드와, 주제별로 나뉜 전체 레퍼런스."
     },
     {
       "id": "h-37be0e88",

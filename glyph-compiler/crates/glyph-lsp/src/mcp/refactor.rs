@@ -11,20 +11,22 @@
 //! patched tree held in memory, so the caller sees what the tree will report
 //! before anything is written. `glyph refactor` applies the patch.
 //!
-//! Three kinds: `rename` (a function, a type, a variant, a record field or a
+//! Four kinds: `rename` (a function, a type, a variant, a record field or a
 //! `const`); `add_variant`, which writes `V => todo("...")` (D105) into
-//! every `match` that has to name the new variant; and `add_member`, which
-//! adds a field to a record and writes `f: todo("...")` into every literal
-//! that has to supply it (`member.rs`).
+//! every `match` that has to name the new variant; `add_member`, which adds a
+//! field to a record and writes `f: todo("...")` into every literal that has
+//! to supply it (`member.rs`); and `change_signature`, which adds or removes
+//! one parameter and writes each call site to match (`signature.rs`).
 
 use super::*;
 use glyph_ast::Expr;
 
 mod list;
 mod member;
+mod signature;
 
 /// The kinds of change a refactor writes.
-pub(crate) const REFACTOR_KINDS: &[&str] = &["rename", "add_variant", "add_member"];
+pub(crate) const REFACTOR_KINDS: &[&str] = &["rename", "add_variant", "add_member", "change_signature"];
 
 /// Every argument a kind may take beside `kind`, `entity` and `path`.
 const KIND_KEYS: &[&str] = &[
@@ -36,7 +38,18 @@ const KIND_KEYS: &[&str] = &[
     "field",
     "type",
     "optional",
+    "add_param",
+    "at",
+    "remove_param",
+    "drop_effects",
 ];
+
+/// The signature changes `change_signature` refuses: each needs a decision at
+/// every call site rather than a rewrite.
+const NOT_MECHANICAL_KEYS: &[&str] = &["param_type", "return_type", "reorder"];
+
+/// The start of the refusal for a signature change that is not mechanical.
+const NOT_MECHANICAL: &str = "not a mechanical edit";
 
 /// The refusal for an entity that names a module.
 const MODULE_RENAME: &str = "renaming a module renames its file, which `glyph_refactor` does not do; it renames a declaration, addressed as `module::name`.";
@@ -53,12 +66,17 @@ struct Ask {
     name: String,
     field: Option<String>,
     /// `new_name` for a rename, the variant for `add_variant`, the field for
-    /// `add_member`.
+    /// `add_member`, the added parameter's name for `change_signature`.
     target: String,
     payload: Option<String>,
-    /// The type of the added field.
+    /// The type of the added field or parameter.
     ty: Option<String>,
     optional: bool,
+    /// `change_signature`: where the parameter goes, counted from 1.
+    at: Option<usize>,
+    /// `change_signature`: the parameter to remove, counted from 1.
+    remove_param: Option<usize>,
+    drop_effects: bool,
     allow_wire_change: bool,
     leave_absorbing: bool,
     path: Option<Value>,
@@ -106,12 +124,31 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
         }
     };
     let given = |key: &str| !matches!(args.get(key), None | Some(Value::Null));
+    let index = |key: &str| -> Result<Option<usize>, String> {
+        match args.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            Some(v) => match v.as_u64() {
+                Some(n) if n >= 1 => Ok(Some(n as usize)),
+                _ => Err(format!("`{key}` is a parameter's position counted from 1, got `{v}`")),
+            },
+        }
+    };
+    if kind == "change_signature" {
+        if let Some(key) = NOT_MECHANICAL_KEYS.iter().find(|k| given(k)) {
+            return Err(format!(
+                "{NOT_MECHANICAL}: `{key}` changes what every call site has to pass or do with the \
+                 result, which is a decision at each site rather than a rewrite. Use `glyph_plan` with \
+                 `change_signature_type` for the sites, and edit them yourself."
+            ));
+        }
+    }
     let takes: &[&str] = match kind {
         "rename" => &["new_name", "allow_wire_change"],
         "add_variant" => &["variant", "payload", "leave_absorbing"],
-        _ => &["field", "type", "optional", "allow_wire_change"],
+        "add_member" => &["field", "type", "optional", "allow_wire_change"],
+        _ => &["add_param", "at", "remove_param", "drop_effects"],
     };
-    for key in KIND_KEYS {
+    for key in KIND_KEYS.iter().chain(NOT_MECHANICAL_KEYS) {
         if given(key) && !takes.contains(key) {
             return Err(format!("`{kind}` does not take `{key}`."));
         }
@@ -119,7 +156,8 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
     if field.is_some() && kind != "rename" {
         let of = match kind {
             "add_variant" => "a union",
-            _ => "a record, with the new field as `field`",
+            "add_member" => "a record, with the new field as `field`",
+            _ => "a function",
         };
         return Err(format!(
             "`{kind}` is asked of {of}, not of `module::Record.field`. Name the declaration as `entity`."
@@ -131,7 +169,34 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
     let (target, ty) = match kind {
         "rename" => (needs("new_name")?, None),
         "add_variant" => (needs("variant")?, None),
-        _ => (needs("field")?, Some(needs("type")?)),
+        "add_member" => (needs("field")?, Some(needs("type")?)),
+        _ => match (string_arg("add_param")?, given("remove_param")) {
+            (Some(_), true) | (None, false) => {
+                return Err(
+                    "`change_signature` takes one of `add_param` (with `at`) or `remove_param`.".to_string()
+                )
+            }
+            (Some(p), false) => {
+                let (n, t) = p
+                    .split_once(':')
+                    .map(|(n, t)| (n.trim().to_string(), t.trim().to_string()))
+                    .filter(|(n, t)| !n.is_empty() && !t.is_empty())
+                    .ok_or_else(|| format!("`add_param` is `name:type`, got `{p}`"))?;
+                if !given("at") {
+                    return Err("`add_param` needs `at`, the position the parameter takes, counted from 1.".to_string());
+                }
+                if given("drop_effects") {
+                    return Err("`drop_effects` goes with `remove_param`.".to_string());
+                }
+                (n, Some(t))
+            }
+            (None, true) => {
+                if given("at") {
+                    return Err("`at` goes with `add_param`.".to_string());
+                }
+                (String::new(), None)
+            }
+        },
     };
     Ok(Ask {
         kind,
@@ -143,6 +208,9 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
         payload: string_arg("payload")?,
         ty,
         optional: flag("optional")?,
+        at: index("at")?,
+        remove_param: index("remove_param")?,
+        drop_effects: flag("drop_effects")?,
         allow_wire_change: flag("allow_wire_change")?,
         leave_absorbing: flag("leave_absorbing")?,
         path: args.get("path").filter(|p| !p.is_null()).cloned(),
@@ -383,6 +451,19 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
                 "verify_absent": "the change was refused before a patch existed",
             }))
         }
+        Err(why) if why.starts_with(NOT_MECHANICAL) => {
+            return Ok(json!({
+                "kind": args["kind"],
+                "entity": args["entity"],
+                "edits": [],
+                "patch": [],
+                "files": [],
+                "refused": [{ "reason": why, "sites": [] }],
+                "summary": { "applies": false, "edits": 0, "plan_entries": Value::Null, "files": 0, "lines": ["refused before any edit: not a mechanical edit"] },
+                "verify": Value::Null,
+                "verify_absent": "the change was refused before a patch existed",
+            }))
+        }
         Err(why) => return Err(why),
     };
     let root = server.root.clone();
@@ -455,6 +536,17 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
             });
             return Ok(refused_answer(&ask, refused, None));
         }
+        ("change_signature", _, "function") => Subject::Signature,
+        ("change_signature", _, other) => {
+            refused.push(Refusal {
+                reason: format!(
+                    "not a function: `{decl_entity}` is a {other}, and `change_signature` changes a function \
+                     declaration's parameters."
+                ),
+                sites: vec![],
+            });
+            return Ok(refused_answer(&ask, refused, None));
+        }
         _ => unreachable!("read_ask admits only REFACTOR_KINDS"),
     };
     // A record named through a second name (D46) gets the field where it is
@@ -502,7 +594,8 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
             return Ok(refused_answer(&ask, refused, None));
         }
     }
-    if let Some(why) = invalid_name(&ask.target, what) {
+    let named = !(what == Subject::Signature && ask.remove_param.is_some());
+    if let Some(why) = invalid_name(&ask.target, what).filter(|_| named) {
         refused.push(Refusal { reason: format!("invalid name: {why}"), sites: vec![] });
         return Ok(refused_answer(&ask, refused, None));
     }
@@ -526,7 +619,8 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     let mut plan_args = match ask.kind {
         "rename" => json!({ "entity": ask.entity, "change": "rename", "new_name": ask.target, "limit": PLAN_LIMIT }),
         "add_variant" => json!({ "entity": ask.entity, "change": "add_variant", "variant": ask.target, "limit": PLAN_LIMIT }),
-        _ => json!({ "entity": ask.entity, "change": "add_member", "field": ask.target, "limit": PLAN_LIMIT }),
+        "add_member" => json!({ "entity": ask.entity, "change": "add_member", "field": ask.target, "limit": PLAN_LIMIT }),
+        _ => json!({ "entity": ask.entity, "change": "change_signature_type", "limit": PLAN_LIMIT }),
     };
     if let Some(p) = &ask.path {
         plan_args["path"] = p.clone();
@@ -572,6 +666,9 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
             }
             w = member::write_add_member(&ask, &record, server, &plan, &entries, &mut files, &mut notes, &mut refused, &mut review)?;
         }
+        Subject::Signature => {
+            w = signature::write_change_signature(&ask, &symbol, server, &plan, &entries, &mut files, &mut notes, &mut refused)?;
+        }
         _ => {
             write_rename(&ask, what, server, &entries, &mut files, &mut notes, &mut refused)?;
             if matches!(what, Subject::Field | Subject::Variant) {
@@ -607,23 +704,31 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     // A new kind refused before it wrote anything answers as a refusal; one
     // refused part-way is not verified, since the tree it would verify is
     // not the change asked for.
-    let new_kind = what == Subject::Member;
+    let new_kind = matches!(what, Subject::Member | Subject::Signature);
     if new_kind && !refused.is_empty() && files.by_path.values().all(|f| f.prims.is_empty()) {
         return Ok(refused_answer(&ask, refused, Some(&plan)));
     }
     let refused_early = new_kind && !refused.is_empty();
 
-    // One edit per plan entry, at the entry's own range.
+    // One edit per plan entry, at the entry's own range, or at the call or
+    // parameter list the entry names (`change_signature`).
     let mut edits: Vec<Value> = Vec::new();
     for (i, e) in entries.iter().enumerate() {
         let path = str_of(e, "path");
-        let (s, t) = files.offsets(&path, &e["range"])?;
+        let (s, t) = match w.widened.get(&i) {
+            Some(r) => *r,
+            None => files.offsets(&path, &e["range"])?,
+        };
         let f = files.open(&path)?;
         let old = f.text[s..t].to_string();
         let new = apply(&f.text, s, t, &f.prims);
+        let range = match w.widened.contains_key(&i) {
+            true => lsp_range(f, s, t),
+            false => e["range"].clone(),
+        };
         let mut edit = json!({
             "path": path,
-            "range": e["range"],
+            "range": range,
             "old": old,
             "new": new,
             "plan_entry": {
@@ -719,7 +824,7 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
 
     // The patched tree must report what the tree reports now, with the name
     // changed, plus one E0273 per written `todo` and nothing else.
-    let writes_todo = matches!(ask.kind, "add_variant" | "add_member");
+    let writes_todo = matches!(ask.kind, "add_variant" | "add_member" | "change_signature");
     if !verify.is_null() {
         let new_ones = new_diagnostics(&before, &verify, &ask);
         let mut todos = 0usize;
@@ -793,6 +898,18 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
         "add_member" if !ask.optional => {
             lines.push(format!("{} `todo` {} to fill", w.todos, if w.todos == 1 { "field" } else { "fields" }))
         }
+        "change_signature" if ask.remove_param.is_none() => {
+            let tests = w.extra.get("in_tests").and_then(Value::as_array).map_or(0, Vec::len);
+            lines.push(format!(
+                "{} `todo` {} to fill{}",
+                w.todos + tests,
+                if w.todos + tests == 1 { "argument" } else { "arguments" },
+                match tests {
+                    0 => String::new(),
+                    n => format!(", {n} of them in tests, which `glyph check` reports and `verify` does not run"),
+                }
+            ))
+        }
         _ => {}
     }
     if !review.is_empty() {
@@ -826,7 +943,7 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
         },
         "verify": verify,
         "plan": { "arguments": plan_args, "summary": plan["summary"], "not_counted": plan["not_counted"] },
-        "guarantee": "Every edit with a `plan_entry` fulfils the entry of `glyph_plan` at `plan_entry.path` and `plan_entry.range`, and every plan entry has one. The edit is made inside that range. An edit with `plan_entry` null is an import line a written arm needs. `verify` is `glyph_verify` on the patched tree held in memory; nothing was written.",
+        "guarantee": "Every edit with a `plan_entry` fulfils the entry of `glyph_plan` at `plan_entry.path` and `plan_entry.range`, and every plan entry has one. The edit is made inside that range, or, for `change_signature`, across the parameter list or call the entry names. An edit with `plan_entry` null is an import line a written arm needs. `verify` is `glyph_verify` on the patched tree held in memory; nothing was written.",
     });
     match ask.kind {
         "rename" => answer["new_name"] = json!(ask.target),
@@ -909,6 +1026,8 @@ enum Subject {
     Union,
     /// `add_member`: the new field's name.
     Member,
+    /// `change_signature`: the added parameter's name.
+    Signature,
 }
 
 /// Why `name` cannot be the new name, if it cannot.
@@ -935,6 +1054,7 @@ fn invalid_name(name: &str, what: Subject) -> Option<String> {
     let (ok, rule) = match what {
         Subject::Type | Subject::Variant | Subject::Union => (pascal, "PascalCase, as a type or a variant is"),
         Subject::Function | Subject::Field | Subject::Member => (snake, "snake_case, as a function or a field is"),
+        Subject::Signature => (snake, "snake_case, as a parameter is"),
         Subject::Const => (snake || screaming, "snake_case or SCREAMING_SNAKE_CASE, as a `const` is"),
     };
     (!ok).then(|| format!("`{name}` is not {rule}"))
@@ -1589,6 +1709,9 @@ struct Written {
     type_at: Option<(String, usize, usize)>,
     /// What `type_at` holds, as the refusal names it.
     type_what: &'static str,
+    /// The byte range an entry's edit covers when it is wider than the
+    /// entry's own range: the parameter list or the call it names.
+    widened: BTreeMap<usize, (usize, usize)>,
     /// Keys the kind adds to the answer.
     extra: serde_json::Map<String, Value>,
 }
@@ -1866,6 +1989,9 @@ mod tests {
     /// `implementation-sites`, for `add_member`.
     const IMPL_PAY: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/pay.glyph");
     const IMPL_SHOP: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/shop.glyph");
+    /// `signature-sites`, for `change_signature`.
+    const CALC: &str = include_str!("../../../../../tests/exact-or-absent/signature-sites/src/calc.glyph");
+    const APP: &str = include_str!("../../../../../tests/exact-or-absent/signature-sites/src/app.glyph");
 
     fn project(files: &[(&str, &str)]) -> PathBuf {
         static N: AtomicU64 = AtomicU64::new(0);
@@ -1888,6 +2014,10 @@ mod tests {
 
     fn implementation_sites() -> PathBuf {
         project(&[("pay.glyph", IMPL_PAY), ("shop.glyph", IMPL_SHOP)])
+    }
+
+    fn signature_sites() -> PathBuf {
+        project(&[("calc.glyph", CALC), ("app.glyph", APP)])
     }
 
     fn ask(server: &mut Server, tool: &str, args: Value) -> Value {
@@ -1914,8 +2044,11 @@ mod tests {
         let entries: Vec<Site> = plan["plan"].as_array().unwrap().iter().map(key).collect();
         let edits = answer["edits"].as_array().unwrap();
         let from_plan: Vec<Site> = edits.iter().filter(|e| !e["plan_entry"].is_null()).map(entry_key).collect();
+        // An edit is made at its entry's range, or across the list after it.
         for e in edits.iter().filter(|e| !e["plan_entry"].is_null()) {
-            assert_eq!(key(e), entry_key(e), "{e}");
+            assert_eq!(e["path"], e["plan_entry"]["path"], "{e}");
+            let start = |r: &Value| (r["start"]["line"].as_u64().unwrap(), r["start"]["character"].as_u64().unwrap());
+            assert_eq!(start(&e["range"]), start(&e["plan_entry"]["range"]), "{e}");
         }
         assert_eq!(
             from_plan.iter().collect::<BTreeSet<_>>(),
@@ -2324,5 +2457,128 @@ mod tests {
         assert!(err(json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund" })).contains("needs `type`"));
         assert!(err(json!({ "kind": "add_member", "entity": "pay::PaymentProcessor.cancel", "field": "refund", "type": "int" })).contains("not of `module::Record.field`"));
         assert!(err(json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "int", "variant": "V" })).contains("does not take `variant`"));
+    }
+
+    // ========================================================================
+    // change_signature
+    // ========================================================================
+
+    #[test]
+    fn an_added_parameter_writes_one_todo_per_call_tests_included() {
+        let root = signature_sites();
+        let mut server = Server::new(root.clone());
+        let a = agrees(&mut server, json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "factor:int", "at": 3 }));
+        assert_eq!(a["summary"]["applies"], true, "{a}");
+        let calc = patched(&root, &a, "src/calc.glyph");
+        let app = patched(&root, &a, "src/app.glyph");
+        // The declaration, the `@example`, a nested call, a call through a
+        // `let` and one through a `const`, a named and a qualified call.
+        assert!(calc.contains("pub fn total(a: int, b: int, factor: int) -> int"), "{calc}");
+        assert!(calc.contains("@example total(2, 3, todo(\"pass factor\")) == 5"), "{calc}");
+        assert!(calc.contains("total(total(n, 1, todo(\"pass factor\")), n, todo(\"pass factor\"))"), "{calc}");
+        assert!(calc.contains("return t(n, 1, todo(\"pass factor\"))"), "{calc}");
+        assert!(calc.contains("return SUM(n, 2, todo(\"pass factor\"))"), "{calc}");
+        assert!(app.contains("total(n, 4, todo(\"pass factor\")) + calc.total(1, n, todo(\"pass factor\"))"), "{app}");
+        // A binding read and the imports are entries with nothing to write.
+        let unchanged = a["edits"].as_array().unwrap().iter().filter(|e| e.get("unchanged").is_some()).count();
+        assert_eq!(unchanged, 3, "{a}");
+        // One E0273 per argument `glyph_verify` checks, and nothing else; the
+        // `@example` call is listed apart, because verify runs no tests.
+        let found = codes(&a["verify"]);
+        assert_eq!(found.len(), 7, "{a}");
+        assert!(found.iter().all(|(_, c)| c == "E0273"), "{a}");
+        let tests = a["in_tests"].as_array().unwrap();
+        assert_eq!(tests.len(), 1, "{a}");
+        assert_eq!(tests[0]["context"], "example", "{a}");
+        let paths = paths_of(&a);
+        write_patch(&root, &a);
+        assert_eq!(a["verify"], ask(&mut server, "glyph_verify", json!({ "paths": paths })));
+        fill(&root, "src/calc.glyph", "todo(\"pass factor\")", &["0", "0", "0", "0", "0", "0"]);
+        fill(&root, "src/app.glyph", "todo(\"pass factor\")", &["0", "0"]);
+        let clean = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
+        assert_eq!(clean["summary"]["clean"], true, "{clean}");
+    }
+
+    #[test]
+    fn a_removed_parameter_deletes_each_argument_and_keeps_the_diagnostics() {
+        let root = signature_sites();
+        let mut server = Server::new(root.clone());
+        let a = agrees(&mut server, json!({ "kind": "change_signature", "entity": "calc::scale", "remove_param": 2 }));
+        assert_eq!(a["summary"]["applies"], true, "{a}");
+        let calc = patched(&root, &a, "src/calc.glyph");
+        assert!(calc.contains("@example scale(4) == 8\npub fn scale(n: int) -> int"), "{calc}");
+        assert!(calc.contains("return scale(c.step) + scale(1)"), "{calc}");
+        assert!(patched(&root, &a, "src/app.glyph").contains("+ scale(n)\n"), "{a}");
+        let paths = paths_of(&a);
+        let before = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
+        assert_eq!(codes(&a["verify"]), codes(&before), "{a}");
+        write_patch(&root, &a);
+        assert_eq!(a["verify"], ask(&mut server, "glyph_verify", json!({ "paths": paths })));
+    }
+
+    #[test]
+    fn a_used_parameter_and_an_argument_with_effects_are_refused() {
+        let mut server = Server::new(signature_sites());
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::total", "remove_param": 2 }));
+        assert!(reasons(&a)[0].starts_with("parameter used:"), "{a}");
+        assert_eq!(a["refused"][0]["sites"][0]["range"]["start"]["line"], 14, "{a}");
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::pad", "remove_param": 2 }));
+        assert_eq!(a["summary"]["applies"], false, "{a}");
+        assert_eq!(reasons(&a).len(), 1, "{a}");
+        assert!(reasons(&a)[0].starts_with("an argument with effects: `total(n, 1)`"), "{a}");
+        let dropped = agrees(&mut server, json!({ "kind": "change_signature", "entity": "calc::pad", "remove_param": 2, "drop_effects": true }));
+        assert_eq!(dropped["summary"]["applies"], true, "{dropped}");
+        let d = dropped["dropped_effects"].as_array().unwrap();
+        assert_eq!(d.len(), 1, "{dropped}");
+        assert_eq!(d[0]["argument"], "total(n, 1)", "{dropped}");
+    }
+
+    #[test]
+    fn a_function_whose_signature_a_slot_fixes_is_refused_at_the_slot() {
+        let mut server = Server::new(signature_sites());
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::double", "add_param": "x:int", "at": 2 }));
+        assert_eq!(a["summary"]["applies"], false, "{a}");
+        let r = reasons(&a);
+        assert_eq!(r.len(), 2, "{a}");
+        assert!(r.iter().any(|x| x.starts_with("function-typed slot:") && x.contains("a field slot")), "{a}");
+        assert!(r.iter().any(|x| x.starts_with("through a field:") && x.contains("`calc::Pricer.price`")), "{a}");
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::half", "add_param": "x:int", "at": 2 }));
+        assert!(reasons(&a).iter().any(|x| x.starts_with("function-typed slot:") && x.contains("const annotation")), "{a}");
+        let slot = &a["refused"][0]["sites"][0]["slot"];
+        assert_eq!(slot["type"], "fn(int) -> int", "{a}");
+    }
+
+    #[test]
+    fn change_signature_refuses_what_is_not_mechanical_or_not_its_own() {
+        let mut server = Server::new(signature_sites());
+        for key in ["param_type", "return_type", "reorder"] {
+            let a = ask(&mut server, "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::total", key: "x" }));
+            assert!(reasons(&a)[0].starts_with("not a mechanical edit: "), "{a}");
+            assert!(reasons(&a)[0].contains("glyph_plan"), "{a}");
+        }
+        for (args, want) in [
+            (json!({ "kind": "change_signature", "entity": "calc::Config", "add_param": "x:int", "at": 1 }), "not a function:"),
+            (json!({ "kind": "change_signature", "entity": "std/json::parse", "add_param": "x:int", "at": 1 }), "not owned:"),
+            (json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "X:int", "at": 1 }), "is not snake_case, as a parameter is"),
+            (json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "a:int", "at": 1 }), "collision: `calc::total` already has a parameter `a`"),
+            (json!({ "kind": "change_signature", "entity": "calc::through_let", "add_param": "t:int", "at": 1 }), "collision: the body of `calc::through_let` already writes a name `t`"),
+            (json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "x:Nope", "at": 1 }), "the parameter's type does not resolve"),
+            (json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "x:int", "at": 4 }), "no position 4"),
+            (json!({ "kind": "change_signature", "entity": "calc::total", "remove_param": 3 }), "no parameter 3"),
+        ] {
+            let a = ask(&mut server, "glyph_refactor", args.clone());
+            assert_eq!(a["summary"]["applies"], false, "{args}: {a}");
+            assert!(reasons(&a).iter().any(|r| r.contains(want)), "{args}: {a}");
+        }
+        let root = project(&[("calc.glyph", CALC), ("app.glyph", APP), ("broken.glyph", "module broken\npub fn f( -> int {\n")]);
+        let mut server = Server::new(root);
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::scale", "remove_param": 2 }));
+        assert!(reasons(&a)[0].starts_with("incomplete index:"), "{a}");
+        let mut err = |args: Value| call_tool(&json!({ "name": "glyph_refactor", "arguments": args }), &mut server).expect_err("refused");
+        assert!(err(json!({ "kind": "change_signature", "entity": "calc::total" })).contains("takes one of"));
+        assert!(err(json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "x:int" })).contains("needs `at`"));
+        assert!(err(json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "x", "at": 1 })).contains("`name:type`"));
+        assert!(err(json!({ "kind": "change_signature", "entity": "calc::total", "remove_param": 0 })).contains("counted from 1"));
+        assert!(err(json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "x:int", "at": 1, "drop_effects": true })).contains("goes with `remove_param`"));
     }
 }

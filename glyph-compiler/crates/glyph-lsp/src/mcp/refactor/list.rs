@@ -1,6 +1,6 @@
 //! A bracketed, comma-separated list read off source text: a parameter list,
 //! a call's arguments, a record type's fields or a record literal. The
-//! writers insert one item in the list's own layout, so a list
+//! writers insert or remove one item in the list's own layout, so a list
 //! written one item per line stays that way, and a trailing comma stays.
 
 use super::Prim;
@@ -128,6 +128,51 @@ pub(super) fn insert(text: &str, list: &List, index: usize, item: &str) -> (Prim
     }
 }
 
+/// The primitive that removes item `index` (from 0) and the comma that
+/// separates it from its neighbour.
+pub(super) fn remove(list: &List, index: usize) -> Prim {
+    let n = list.items.len();
+    let (start, end) = match (n, index) {
+        (1, _) => (list.open + 1, list.close),
+        (_, i) if i + 1 < n => (list.items[i].0, list.items[i + 1].0),
+        (_, i) => (list.items[i - 1].1, list.items[i].1),
+    };
+    Prim { start, end, new: String::new() }
+}
+
+/// The opening bracket of the list that follows `from`: whitespace and one
+/// `<...>` of type arguments or generics may come first.
+pub(super) fn open_after(text: &str, from: usize, bracket: u8) -> Option<usize> {
+    let bytes = text.as_bytes();
+    let mut i = from;
+    let skip_ws = |mut i: usize| {
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        i
+    };
+    i = skip_ws(i);
+    if bytes.get(i) == Some(&b'<') {
+        let mut depth = 0i32;
+        while i < bytes.len() {
+            match bytes[i] {
+                b'<' => depth += 1,
+                b'>' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                b'(' | b')' | b'{' | b'}' | b';' => return None,
+                _ => {}
+            }
+            i += 1;
+        }
+        i = skip_ws(i + 1);
+    }
+    (bytes.get(i) == Some(&bracket)).then_some(i)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -137,18 +182,26 @@ mod tests {
     }
 
     #[test]
-    fn an_insert_keeps_the_layout() {
+    fn insert_and_remove_keep_the_layout() {
         let one = "f(a, g(b, \"x,)\"), c)";
         let l = read(one, 1).unwrap();
         assert_eq!(l.items.len(), 3);
         assert_eq!(apply(one, &insert(one, &l, 0, "z").0), "f(z, a, g(b, \"x,)\"), c)");
         assert_eq!(apply(one, &insert(one, &l, 3, "z").0), "f(a, g(b, \"x,)\"), c, z)");
+        assert_eq!(apply(one, &remove(&l, 1)), "f(a, c)");
+        assert_eq!(apply(one, &remove(&l, 2)), "f(a, g(b, \"x,)\"))");
         let multi = "{\n  a: 1,\n  b: 2,\n}";
         let l = read(multi, 0).unwrap();
         assert!(l.multi && l.trailing.is_some());
         assert_eq!(apply(multi, &insert(multi, &l, 2, "c: 3").0), "{\n  a: 1,\n  b: 2,\n  c: 3,\n}");
+        assert_eq!(apply(multi, &remove(&l, 1)), "{\n  a: 1,\n}");
         let empty = "f()";
         let l = read(empty, 1).unwrap();
         assert_eq!(apply(empty, &insert(empty, &l, 0, "x").0), "f(x)");
+        let single = "f(x)";
+        let l = read(single, 1).unwrap();
+        assert_eq!(apply(single, &remove(&l, 0)), "f()");
+        assert_eq!(open_after("wrap<T>(x)", 4, b'('), Some(7));
+        assert_eq!(open_after("wrap == x", 4, b'('), None);
     }
 }

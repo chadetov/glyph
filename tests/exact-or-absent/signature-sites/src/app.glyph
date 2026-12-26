@@ -1,0 +1,8 @@
+module app
+
+import calc
+import calc { total, scale }
+
+pub fn run(n: int) -> int {
+  return total(n, 4) + calc.total(1, n) + scale(n, 0)
+}

@@ -1,0 +1,66 @@
+module calc
+
+pub type Config = {
+  step: int,
+}
+
+pub type Pricer = {
+  price: fn(int) -> int,
+}
+
+pub type Rule = fn(int) -> int
+
+@example total(2, 3) == 5
+pub fn total(a: int, b: int) -> int {
+  return a + b
+}
+
+pub fn twice(n: int) -> int {
+  return total(total(n, 1), n)
+}
+
+pub fn through_let(n: int) -> int {
+  let t = total
+  return t(n, 1)
+}
+
+pub const SUM = total
+
+pub fn through_const(n: int) -> int {
+  return SUM(n, 2)
+}
+
+@example scale(4, 9) == 8
+pub fn scale(n: int, unused: int) -> int {
+  return n * 2
+}
+
+pub fn scaled(c: Config) -> int {
+  return scale(c.step, c.step) + scale(1, -1)
+}
+
+pub fn pad(n: int, unused: int) -> int {
+  return n
+}
+
+pub fn noisy(n: int) -> int {
+  return pad(n, total(n, 1)) + pad(n, 0)
+}
+
+pub fn double(n: int) -> int {
+  return n * 2
+}
+
+pub const DOUBLER: Pricer = {
+  price: double,
+}
+
+pub fn charge(p: Pricer, n: int) -> int {
+  return p.price(n)
+}
+
+pub fn half(n: int) -> int {
+  return n / 2
+}
+
+pub const HALVE: Rule = half

@@ -24491,6 +24491,8 @@ and is the owner's to confirm.
   Nine rows leave this gap on 0.1.255, since both tools now refuse each
   program: 210, 1036, 1867, 2247, 2427, 3376, 3773, 4343 and 4381.
 
+  *Reproduced against 0.1.259 (the release build): seed 236 programs 1442 (hover `Rec`, TS2345 on the callback), 2958 (hover `Shape`, TS2345 `LooseArr` against `Shape`), 4716 (hover `Nullable<bool>`, TS2345 `LooseArr` against `boolean`) and 2721 (hover `Mode`, TS2345 `LooseArr` against `Mode`) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only N`. Seed 1 program 1832 and seed 236 program 210 have been refused by both tools since 0.1.255 (E0211 against TS2345).*
+
 - **G729. A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
   the scrutinee (this entry), a variant arm over an `unknown` scrutinee
@@ -24725,6 +24727,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
   *Reproduced against 0.1.254 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+  *Reproduced against 0.1.259 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 3313 (`match g("c", [N], SD) { .. }`, `tsc` TS2339/TS2551 on `string`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`. Program 1537 has been refused by both tools since 0.1.255 (E0211 against TS2345).*
 
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)

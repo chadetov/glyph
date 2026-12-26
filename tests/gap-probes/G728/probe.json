@@ -5,40 +5,6 @@
       "kind": "fuzz",
       "args": [
         "--seed",
-        "1",
-        "--only",
-        "1832"
-      ],
-      "expect": {
-        "contains": [
-          "seed 1, program 1832 (p001832)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:23: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<Mode>'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:23: Argument of type 'Option<string[]>' is not assignable to parameter of type 'Option<Mode>'.",
-          "  hover at line 73, column 10 (the generic call): \"Mode\"",
-          "  Glyph's type for the call against tsc's: same type"
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "236",
-        "--only",
-        "210"
-      ],
-      "expect": {
-        "contains": [
-          "seed 236, program 210 (p000210)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:26: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<string[]>'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:26: Argument of type 'Option<Shape>' is not assignable to parameter of type 'Option<string[]>'.",
-          "  hover at line 73, column 13 (the generic call): \"Array<string>\"",
-          "  Glyph's type for the call against tsc's: same type"
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
         "236",
         "--only",
         "1442"
@@ -51,7 +17,58 @@
           "  Glyph's type for the call against tsc's: same type"
         ]
       }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "2958"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 2958 (p002958)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:24: Argument of type 'LooseArr' is not assignable to parameter of type 'Shape'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:24: Argument of type 'LooseArr' is not assignable to parameter of type 'Shape'.",
+          "  hover at line 73, column 12 (the generic call): \"Shape\"",
+          "  Glyph's type for the call against tsc's: same type"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "4716"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 4716 (p004716)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:25: Argument of type 'LooseArr' is not assignable to parameter of type 'boolean'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:25: Argument of type 'LooseArr' is not assignable to parameter of type 'boolean'.",
+          "  hover at line 73, column 12 (the generic call): \"Nullable<bool>\"",
+          "  Glyph's type for the call against tsc's: same type"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "2721"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 2721 (p002721)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 70:27: Argument of type 'LooseArr' is not assignable to parameter of type 'Mode'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 70:27: Argument of type 'LooseArr' is not assignable to parameter of type 'Mode'.",
+          "  hover at line 70, column 12 (the generic call): \"Mode\"",
+          "  Glyph's type for the call against tsc's: same type"
+        ]
+      }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 1832 (hover `Mode`, TS2345 `Option<string[]>` against `Option<Mode>`) and seed 236 programs 210 (hover `Array<string>`, TS2345 `Option<Shape>` against `Option<string[]>`) and 1442 (hover `Rec`, TS2345 on the callback) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`."
+  "stamp": "Reproduced against {version} (the stored probe): seed 236 programs 1442 (hover `Rec`, TS2345 on the callback), 2958 (hover `Shape`, TS2345 `LooseArr` against `Shape`), 4716 (hover `Nullable<bool>`, TS2345 `LooseArr` against `boolean`) and 2721 (hover `Mode`, TS2345 `LooseArr` against `Mode`) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only N`."
 }

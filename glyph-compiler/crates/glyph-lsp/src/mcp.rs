@@ -596,6 +596,8 @@ const DEPENDENCIES_MANUAL: &str = "What one declaration depends on: every declar
 
 const EXPORTS_MANUAL: &str = "What one module makes visible to an importer. The set of names is the compiler's own export query, the one the import verifier reads, so a name is here exactly when another module may `import` it: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not in the list. Each entry is the `glyph_symbols` entry shape: `name`, the `module::name` identity every other tool is keyed by, `module`, `kind` in `glyph_symbol`'s vocabulary, `pub`, `location`, and a one-line `signature` (null with `signature_absent` where the compiler lowered no type, which an unannotated `const` whose initializer the checker cannot type is). `glyph_symbol` on the identity is the rest of the description. A module this project does not hold is refused rather than answered with an empty list, since an empty list says the module exports nothing. A module the compiler could not parse or resolve answers `exports` null with `exports_absent` saying which, and names the file under `unindexed`.";
 
+const MAP_MANUAL: &str = "Every module of the project in one call: its path, the modules it imports, and what it exports, so an agent orients without opening files. The answer is `{ project_root, modules, budget, guarantee }`. Each module is `{ module, path, imports, exports, absent }`. `module` is the path an `import` spells, the module half of every `module::name` identity. `imports` is every module its `import` lines name, in the order written: project modules, `std/` modules and packages alike. `exports` is the compiler's own export set, the one `glyph_exports` reads, with one line per `pub` declaration: its kind in `glyph_symbol`'s vocabulary, its name and its one-line signature, as `function create: fn(string) -> Order`. A variant a `pub` union hoists has no line of its own, since the union's line lists it. A line with no `:` is a declaration the compiler lowered no type for; `glyph_symbol` on it says why. The map is held to a budget so it stays small on a large project: a line longer than `budget.line_width` characters (120) is cut and ends in `...`, `budget.cut` counts those lines, and `glyph_exports` on the module gives every signature whole. A module the compiler could not parse or resolve has `exports` null (and `imports` null when it does not parse) with `absent` saying which; `absent` is null on every other module.";
+
 /// The closed relation vocabulary, in the long form the schemas used to carry
 /// in four copies.
 const RELATIONS_MANUAL: &str = "The vocabulary is closed and holds five names, each spelled the same way in a request, in a reply, and in a coverage statement. `CALLS`: the site applies the entity to an argument list. `REFERENCES`: the site names the entity without applying it. `MATCH_SITES`: a `match` whose scrutinee is the entity, answered by `glyph_variants`. `FIELD_ACCESS`: a read or a write of a record field, answered by `glyph_references` when `name` is a `Record.field` address. `GENERATED_FROM`: a declaration a `glyph gen` run wrote and the source artifact it was written from, answered by `glyph_references` when `name` is a symbol. A name outside the set is an error rather than an ignored key, and so is a name in the set that this answer does not hold: an empty list would read as `no such edges exist`.";
@@ -620,6 +622,7 @@ pub fn tool_manual() -> Value {
             "glyph_signatures": { "answer": SIGNATURES_MANUAL },
             "glyph_dependencies": { "answer": DEPENDENCIES_MANUAL },
             "glyph_exports": { "answer": EXPORTS_MANUAL },
+            "glyph_map": { "answer": MAP_MANUAL },
         }
     })
 }
@@ -646,6 +649,7 @@ pub const TOOL_WHEN: &[(&str, &str)] = &[
     ("glyph_signatures", "Before writing a helper: the functions in the project and the stdlib that already have the type you need."),
     ("glyph_dependencies", "Before moving or rewriting a declaration: everything its own body depends on."),
     ("glyph_exports", "Before importing from a module or opening its file: what it makes public, with one-line signatures."),
+    ("glyph_map", "First, to orient in a project: every module with its imports and its exports, with one-line signatures, in one call."),
 ];
 
 /// The sentence that says when to use `tool`, from [`TOOL_WHEN`].
@@ -729,6 +733,7 @@ fn tool_specs_body() -> Value {
     });
     let dependency_depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Exact at hop 1, since every edge sits inside the declaration's own extent; 2 or more is answered rather than refused, with `next_query` naming the one-call-per-root question that would be exact." });
     let export_module = json!({ "type": "string", "description": "The module path as an `import` spells it (`orders`, `db/catalog`), which is the module half of every `module::name` identity this surface reports." });
+    let map_path = json!({ "type": "string", "description": "Optional. A file in the project to map, which is only needed when the server was started above more than one project." });
     let export_path = json!({ "type": "string", "description": "Optional. A file in the project the module belongs to, which is only needed when the server was started above more than one project, since a bare module path names a different file in each." });
     json!([
         {
@@ -790,6 +795,11 @@ fn tool_specs_body() -> Value {
             "name": "glyph_exports",
             "description": "What one module makes visible to an importer. The set of names is the compiler's own export query, the one the import verifier reads, so a name is here exactly when another module may `import` it: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not in the list. Each entry is a `glyph_symbols` entry: `name`, the `module::name` identity, `module`, `kind`, `pub`, `location`, and a one-line `signature`, null with `signature_absent` where the compiler lowered no type. A module this project does not hold is refused rather than answered with an empty list. The full field-by-field text is the `tools` section of `glyph llms --json`.",
             "inputSchema": { "type": "object", "properties": { "module": export_module, "path": export_path }, "required": ["module"] }
+        },
+        {
+            "name": "glyph_map",
+            "description": "Every module of the project in one call: its path, the modules it imports, and each `pub` declaration as one line of kind, name and signature (`function create: fn(string) -> Order`). A line longer than 120 characters is cut and ends in `...`; `glyph_exports` on the module gives it whole. A union's variants are on its line. A module the compiler could not read has `exports` null with `absent` saying why. The full text is the `tools` section of `glyph llms --json`.",
+            "inputSchema": { "type": "object", "properties": { "path": map_path } }
         }
     ])
 }
@@ -828,6 +838,7 @@ fn call_tool(params: &Value, server: &mut Server) -> Result<String, String> {
         "glyph_signatures" => signatures::tool_signatures(&args, server),
         "glyph_dependencies" => tool_dependencies(&args, server),
         "glyph_exports" => tool_exports(&args, server),
+        "glyph_map" => tool_map(&args, server),
         other => Err(format!("unknown tool: {other}")),
     }
 }
@@ -10502,6 +10513,136 @@ fn tool_exports(args: &Value, server: &mut Server) -> Result<String, String> {
         }
     }
     answer(Some(json!(out)), String::new(), json!([]))
+}
+
+// ---------------------------------------------------------------------------
+// glyph_map
+// ---------------------------------------------------------------------------
+
+/// The widest an export line in a `glyph_map` answer is, in characters. A
+/// longer line is cut to this width, `...` included.
+///
+/// The map is what an agent reads first and keeps in context, so its size is
+/// a cost on every turn after. One line per export with the signature cut at
+/// a fixed width keeps the answer proportional to the number of declarations
+/// rather than to the size of the largest type in the project; a record with
+/// forty fields is a long line in `glyph_exports` and a cut one here.
+const MAP_LINE_WIDTH: usize = 120;
+
+/// `line` cut to `width` characters, ending in `...`, and whether it was cut.
+fn cut_to_width(line: String, width: usize) -> (String, bool) {
+    if line.chars().count() <= width {
+        return (line, false);
+    }
+    let kept: String = line.chars().take(width.saturating_sub(3)).collect();
+    (format!("{}...", kept.trim_end()), true)
+}
+
+/// Every module of the project in one call: its path, what it imports, and
+/// what it exports, one line per export.
+///
+/// Built from the machinery `glyph_exports` answers from, applied to every
+/// member: the compiler's export query decides which names are lines, and the
+/// signature is the one `glyph_symbols` prints. The imports are read off the
+/// module's own `import` declarations, which are the module's dependency
+/// edges at module grain. Nothing here is a second reading of a fact another
+/// tool reports; it is the same facts for every module at once, cut to a
+/// width.
+fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
+    let root = server.root.clone();
+    let (project_root, target) = match args.get("path") {
+        None | Some(Value::Null) => {
+            let found = impact_root(&root)?;
+            (found.clone(), found)
+        }
+        Some(_) => {
+            let (path, _) = read_file(args, &root)?;
+            (crate::module_root_for(&path, &root), path)
+        }
+    };
+    let project = server.project(&project_root, &target);
+    let db = &project.db;
+    let mut members: Vec<(&Path, &ProjectFile)> =
+        project.files.iter().map(|(p, f)| (p.as_path(), f)).collect();
+    members.sort_by(|a, b| a.1.module_path.cmp(&b.1.module_path));
+
+    let mut modules: Vec<Value> = Vec::new();
+    let mut cut = 0usize;
+    let mut lines_total = 0usize;
+    for (fpath, entry) in members {
+        let module = entry.module_path.as_str();
+        let shown = display_path(&root, fpath);
+        let parsed = glyph_db::parse_module(db, entry.file);
+        let Some(ast) = parsed.module() else {
+            modules.push(json!({
+                "module": module,
+                "path": shown,
+                "imports": null,
+                "exports": null,
+                "absent": "the file does not parse, so neither its imports nor its exports were read",
+            }));
+            continue;
+        };
+        let mut imports: Vec<String> = Vec::new();
+        for decl in &ast.items {
+            if let glyph_ast::Decl::Import(i) = decl {
+                let path = module_segments(&i.path);
+                if !imports.contains(&path) {
+                    imports.push(path);
+                }
+            }
+        }
+        if glyph_db::module_symbols(db, entry.file).symbols().is_none() {
+            modules.push(json!({
+                "module": module,
+                "path": shown,
+                "imports": imports,
+                "exports": null,
+                "absent": "the file parses and does not resolve, so its export surface was never computed",
+            }));
+            continue;
+        }
+        let exported = glyph_db::module_exports(db, entry.file);
+        let names = &exported.exports().names;
+        let mut exports: Vec<String> = Vec::new();
+        for decl in &ast.items {
+            let Some(name) = decl.name() else { continue };
+            if !names.contains(name.as_ref()) {
+                continue;
+            }
+            let what = DeclaredAs::Decl(decl);
+            let kind = symbol_kind_str(&what);
+            let line = match declared_ty(project, entry.file, &what, name.as_ref())
+                .filter(|t| !matches!(t, Ty::Unknown))
+            {
+                Some(ty) => format!("{kind} {}: {}", name.as_ref(), display_ty(&ty)),
+                None => format!("{kind} {}", name.as_ref()),
+            };
+            let (line, was_cut) = cut_to_width(line, MAP_LINE_WIDTH);
+            cut += usize::from(was_cut);
+            exports.push(line);
+        }
+        lines_total += exports.len();
+        modules.push(json!({
+            "module": module,
+            "path": shown,
+            "imports": imports,
+            "exports": exports,
+            "absent": null,
+        }));
+    }
+    Ok(to_json(&json!({
+        "project_root": project_root_label(&root, &project_root),
+        "modules": modules,
+        "budget": {
+            "line_width": MAP_LINE_WIDTH,
+            "lines": lines_total,
+            "cut": cut,
+        },
+        "guarantee": "every member of the project the directory walk reaches, each with the names \
+                      `glyph_db::module_exports` reports for it, the set `glyph_exports` answers \
+                      and the import verifier reads, and the modules its `import` lines name.",
+    })))
 }
 
 /// The export surface of a stdlib module, or `None` when `module` is not one.
@@ -21056,11 +21197,11 @@ pub fn f() -> number {
         }
     }
 
-    /// The server serves twelve tools, and the set is asserted by name. A
+    /// The server serves thirteen tools, and the set is asserted by name. A
     /// count on its own would pass a release that swapped one tool for
     /// another.
     #[test]
-    fn the_server_serves_twelve_named_tools() {
+    fn the_server_serves_thirteen_named_tools() {
         let mut server = Server::new(tmp_root());
         let list = handle(
             &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
@@ -21084,6 +21225,7 @@ pub fn f() -> number {
                 "glyph_exports",
                 "glyph_hover",
                 "glyph_impact",
+                "glyph_map",
                 "glyph_references",
                 "glyph_signatures",
                 "glyph_symbol",

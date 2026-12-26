@@ -78,7 +78,7 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes twelve tools over the project:
+MCP over stdio and exposes thirteen tools over the project:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's
@@ -162,6 +162,11 @@ MCP over stdio and exposes twelve tools over the project:
   compiler's own export query: every `pub` declaration and every variant a
   `pub` union hoists, each as a `glyph_symbols` entry with its identity, kind
   and signature.
+- `glyph_map` — every module of the project in one call: its path, the
+  modules it imports, and one line per export with its kind, name and
+  signature (`function create: fn(string) -> Order`). A line longer than 120
+  characters is cut and ends in `...`; `glyph_exports` gives it whole. Call it
+  first to orient instead of reading files.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded
@@ -178,6 +183,7 @@ glyph query assignable --path src/main.glyph --from 'Nullable<int>' --to int
 glyph query impact --entity orders::Order --change change_signature_type
 glyph query dependencies --entity checkout::announce
 glyph query exports --module orders
+glyph query map
 glyph query hover --path src/main.glyph --line 12 --character 6
 ```
 

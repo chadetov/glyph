@@ -1,6 +1,6 @@
 //! `glyph query <tool> ...` — one CLI verb per MCP tool.
 //!
-//! The MCP server answers twelve questions about a project, and until this verb
+//! The MCP server answers thirteen questions about a project, and until this verb
 //! existed reaching any of them meant speaking JSON-RPC over a pipe. An agent
 //! without an MCP client had grep and the diagnostics, which is the surface
 //! Glyph exists to improve on.
@@ -174,6 +174,14 @@ pub enum QueryCommand {
         #[arg(long, value_name = "PATH")]
         path: Option<String>,
     },
+    /// Every module of the project in one call: its path, its imports, and
+    /// one line per export with a signature cut at 120 characters.
+    Map {
+        /// A file naming which project to map, needed only when the current
+        /// directory holds more than one.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+    },
     /// Can a value of one type go where another is declared, asked of the
     /// checker's own comparison.
     Assignable {
@@ -213,6 +221,7 @@ impl QueryCommand {
             QueryCommand::Assignable { .. } => "glyph_assignable",
             QueryCommand::Dependencies { .. } => "glyph_dependencies",
             QueryCommand::Exports { .. } => "glyph_exports",
+            QueryCommand::Map { .. } => "glyph_map",
         }
     }
 
@@ -319,6 +328,9 @@ impl QueryCommand {
             }
             QueryCommand::Exports { module, path } => {
                 out.insert("module".to_string(), json!(module));
+                put(&mut out, "path", path.clone());
+            }
+            QueryCommand::Map { path } => {
                 put(&mut out, "path", path.clone());
             }
         }

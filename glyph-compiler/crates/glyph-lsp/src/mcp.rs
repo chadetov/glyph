@@ -6729,6 +6729,20 @@ fn impact_occurrences(
         // element is already said at the opening tag, so it is folded there
         // rather than counted a second time.
         let tags = jsx_component_tags(fmodule);
+        // The declaration's own name: the earliest occurrence inside its span.
+        // Any later one inside the span, a recursive call or a read of the
+        // declaration by its own body, is a site the edit breaks like any
+        // other.
+        let name_start = spans
+            .iter()
+            .filter(|s| {
+                gate.region_of(s.start, s.end).is_none()
+                    && entry.module_path == plan.module
+                    && s.start >= plan.decl_span.0
+                    && s.end <= plan.decl_span.1
+            })
+            .map(|s| s.start)
+            .min();
         for span in spans {
             let tag = tags.get(&(span.start, span.end)).copied();
             if tag == Some(JsxTag::Closing) {
@@ -6795,7 +6809,8 @@ fn impact_occurrences(
             let is_edit_site = test.is_none()
                 && entry.module_path == plan.module
                 && span.start >= plan.decl_span.0
-                && span.end <= plan.decl_span.1;
+                && span.end <= plan.decl_span.1
+                && Some(span.start) == name_start;
             if is_edit_site {
                 let mut held = out.clone();
                 held.insert(

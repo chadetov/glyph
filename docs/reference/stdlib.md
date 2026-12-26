@@ -2083,8 +2083,12 @@ http.segments(req: Request) -> Array<string>         // path split into non-empt
 ```
 
 A `Handler` returns `Ok(response)` for any status (a 404 is a normal `Ok`) or
-`Err(message)` to send a 500. `handler` may also be an `async fn` of the same
-shape.
+`Err(message)` to send a 500 whose body is `{"error": message}`. `handler` may
+also be an `async fn` of the same shape. A handler that throws (a rejected npm
+promise, an index out of range) sends a 500 whose body is
+`{"error": "internal server error"}`, and the exception goes to stderr with its
+stack: its text can name hosts, paths and queries. To tell the client more,
+return an `Err`.
 
 `listen` resolves when the socket is **bound**, and hands back the same `Server`
 `std/net` uses, because node's HTTP server is a TCP server: stop it with

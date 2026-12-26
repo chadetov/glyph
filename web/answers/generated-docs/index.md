@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-26. -->
+<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-27. -->
 
 25 · Docs that can't drift
 
@@ -50,15 +50,15 @@ Every one of those is the same defect. A document about a compiler, maintained b
 
 A diagnostic entry carries the catalogue sentence, the one-line fix, the long explanation, and the help and note taken from a diagnostic the compiler drew.
 
-57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.
+58 of the 104 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.
 
 **Details three copies merged into one **
 
-97 codes come out of one table in the compiler, and `docs/error-codes.md` and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.
+104 codes come out of one table in the compiler, and `docs/error-codes.md` and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.
 
 ## The prelude, the stdlib, and the decisions
 
-The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.
+The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 371 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.
 
 "stdlib"
 
@@ -74,19 +74,19 @@ The prelude is the 24 names the resolver resolves against, with what each one is
     "signature":
       "fn(Array<T>, A, fn(A, T) -> A) -> A" } ] }
 
-"modeled": 155, "partially_modeled": 58,
-"unmodeled": 154
+"modeled": 158, "partially_modeled": 58,
+"unmodeled": 155
 ```
 
 "prelude" and "decisions"
 
 ```
-"prelude": { "count": 24, "names": [
+"prelude": { "count": 25, "names": [
   { "name": "int", "role": "type" },
   { "name": "Ok",  "role": "value" },
   { "name": "par", "role": "namespace" }, ... ] }
 
-"decisions": { "count": 80,
+"decisions": { "count": 85,
   "duplicate_numbers": [],
   "decisions": [
     { "id": "D9",
@@ -98,11 +98,11 @@ The prelude is the 24 names the resolver resolves against, with what each one is
 
 **Details how the exports split **
 
-The exports split three ways: 155 signatures are modeled in every position, 58 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 154 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
+The exports split three ways: 158 signatures are modeled in every position, 58 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 155 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
 
 **History why `duplicate_numbers` exists **
 
-`duplicate_numbers` is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed `"duplicate_numbers": [43]`. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the `mut`-across-`await` rule and `never` is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.
+`duplicate_numbers` is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed `"duplicate_numbers": [43]`. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the `mut`-across-`await` rule and `never` is D47, so the list comes back empty. There are 85 decisions today, numbered between D1 and D105.
 
 ## The wrong programs are readable too
 
@@ -154,7 +154,7 @@ Compiling the documents found two things that reading them had missed. An inline
 
 ## What it costs to hand over, and what it stopped costing
 
-The eleven MCP tools used to carry their whole manual in the `tools/list` reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools carry 8,627 in a 20,386-byte reply now.
+The eleven MCP tools used to carry their whole manual in the `tools/list` reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply, and eighteen tools come to 22,540 bytes today.
 
 Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside `glyph llms --json`, so the contract you need at the moment of the call is in the description and the rest is one command away.
 
@@ -176,7 +176,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  `glyph llms --json` emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their `glyph query` verbs and full manuals.
+  `glyph llms --json` emits seven sections out of the compiler: 104 diagnostic codes, 58 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
 
 - `docs/error-codes.md` and the bootstrap's diagnostic table are written from the compiler's own code table
 
@@ -199,16 +199,16 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
+  Two counts of the wrong programs appear in this document and they count different things: 58 of the 104 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
 - In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
-- 154 of the 367 stdlib exports come back with no signature
+- 155 of the 371 stdlib exports come back with no signature
 
   **Details**
 
-  154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/result::all` or `std/bytes::concat` reports `kind: null` with that reason.
+  155 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/result::all` or `std/bytes::concat` reports `kind: null` with that reason.
 
-- Of the 175 that do have one, 46 still carry a `?` where a parameter type belongs.
+- Of the 216 that do have one, 58 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
-Code examples on this page are checked against Glyph 0.1.264 on every build. Last changed 26 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.264 on every build. Last changed 27 Dec 2026.

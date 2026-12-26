@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 읽는 문서는 생성된 것인가요?","item":"https://glyphlang.io/ko/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/generated-docs/#article","headline":"에이전트가 읽는 문서는 생성된 것인가요?","description":"glyph llms --json은 진단, prelude, stdlib 시그니처, 언어 결정을 컴파일러 자체 테이블에서 출력하므로 어긋날 수 없습니다.","url":"https://glyphlang.io/ko/answers/generated-docs/","inLanguage":"ko","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 읽는 문서는 생성된 것인가요?","item":"https://glyphlang.io/ko/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/generated-docs/#article","headline":"에이전트가 읽는 문서는 생성된 것인가요?","description":"glyph llms --json은 진단, prelude, stdlib 시그니처, 언어 결정을 컴파일러 자체 테이블에서 출력하므로 어긋날 수 없습니다.","url":"https://glyphlang.io/ko/answers/generated-docs/","inLanguage":"ko","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -553,16 +553,16 @@
       <p class="ak-lede">
         진단 항목에는 목록의 설명 문장, 한 줄짜리 수정 방법, 자세한 설명, 그리고 컴파일러가 실제로 낸 진단에서 가져온 도움말과 참고 사항이 담깁니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>코드 97개 중 57개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 40개에는 코퍼스에 사례가 없다고 적혀 있습니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>코드 104개 중 58개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 46개에는 코퍼스에 사례가 없다고 적혀 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">사본 세 개를 하나로 합친 과정</span></summary><div class="body">
         <p>
-          코드 97개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다.
+          코드 104개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude, stdlib, 그리고 결정들<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude는 resolver가 해석에 쓰는 이름 24개와 각각이 무엇인지입니다. stdlib는 모듈 42개와 export 367개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다.
+        prelude는 resolver가 해석에 쓰는 이름 25개와 각각이 무엇인지입니다. stdlib는 모듈 42개와 export 371개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -578,17 +578,17 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">155</span>, <span class="pk">"partially_modeled"</span>: <span class="n">58</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">154</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">158</span>, <span class="pk">"partially_modeled"</span>: <span class="n">58</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">155</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude"와 "decisions"</span>
-<pre><span class="pk">"prelude"</span>: { <span class="pk">"count"</span>: <span class="n">24</span>, <span class="pk">"names"</span>: [
+<pre><span class="pk">"prelude"</span>: { <span class="pk">"count"</span>: <span class="n">25</span>, <span class="pk">"names"</span>: [
   { <span class="pk">"name"</span>: <span class="s">"int"</span>, <span class="pk">"role"</span>: <span class="s">"type"</span> },
   { <span class="pk">"name"</span>: <span class="s">"Ok"</span>,  <span class="pk">"role"</span>: <span class="s">"value"</span> },
   { <span class="pk">"name"</span>: <span class="s">"par"</span>, <span class="pk">"role"</span>: <span class="s">"namespace"</span> }, <span class="c">...</span> ] }
 
-<span class="pk">"decisions"</span>: { <span class="pk">"count"</span>: <span class="n">80</span>,
+<span class="pk">"decisions"</span>: { <span class="pk">"count"</span>: <span class="n">85</span>,
   <span class="pk">"duplicate_numbers"</span>: [],
   <span class="pk">"decisions"</span>: [
     { <span class="pk">"id"</span>: <span class="s">"D9"</span>,
@@ -600,12 +600,12 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">export가 나뉘는 방식</span></summary><div class="body">
         <p>
-          export는 세 가지로 나뉩니다. 155개는 모든 위치가 모델링된 시그니처입니다. 58개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 154개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다.
+          export는 세 가지로 나뉩니다. 158개는 모든 위치가 모델링된 시그니처입니다. 58개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 155개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint"><code>duplicate_numbers</code>가 있는 이유</span></summary><div class="body">
         <p>
-          <code>duplicate_numbers</code>가 있는 이유는 생성기가 명세 자체의 목록을 읽기 때문입니다. 처음 실행했을 때 둘 다 D43번인 서로 다른 결정 두 개를 찾아 <code>"duplicate_numbers": [43]</code>을 출력했습니다. 생성기는 충돌을 보고하며, 그 덕분에 누군가 알아챘습니다. 컴파일러에서 D 번호를 키로 쓰는 곳은 없으므로 영향을 받은 프로그램은 없었고, 인용을 따라가던 독자가 영향을 받았습니다. 이 문제는 고쳐졌습니다. D43은 <code>await</code>를 넘는 <code>mut</code> 규칙이고 <code>never</code>는 D47이므로 목록은 비어서 돌아옵니다. 현재 결정은 80개이며, D1부터 D100 사이의 번호를 씁니다.
+          <code>duplicate_numbers</code>가 있는 이유는 생성기가 명세 자체의 목록을 읽기 때문입니다. 처음 실행했을 때 둘 다 D43번인 서로 다른 결정 두 개를 찾아 <code>"duplicate_numbers": [43]</code>을 출력했습니다. 생성기는 충돌을 보고하며, 그 덕분에 누군가 알아챘습니다. 컴파일러에서 D 번호를 키로 쓰는 곳은 없으므로 영향을 받은 프로그램은 없었고, 인용을 따라가던 독자가 영향을 받았습니다. 이 문제는 고쳐졌습니다. D43은 <code>await</code>를 넘는 <code>mut</code> 규칙이고 <code>never</code>는 D47이므로 목록은 비어서 돌아옵니다. 현재 결정은 85개이며, D1부터 D105 사이의 번호를 씁니다.
         </p>
       </div></details>
 
@@ -660,7 +660,7 @@
 
       <h2 class="ak-h" id="what-it-costs-to-hand-over-and-what-it-stopped-costing">넘겨주는 비용, 그리고 더 이상 들지 않게 된 비용<a class="ak-anchor" href="#what-it-costs-to-hand-over-and-what-it-stopped-costing" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        MCP 도구 열한 개는 예전에 모든 세션이 연결할 때 비용을 치르는 <code>tools/list</code> 응답에 설명서 전체를 담고 있었습니다. 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 같은 도구 열한 개가 지금은 20,386바이트 응답 중 8,627바이트를 담습니다.
+        MCP 도구 열한 개는 예전에 모든 세션이 연결할 때 비용을 치르는 <code>tools/list</code> 응답에 설명서 전체를 담고 있었습니다. 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 같은 도구 열한 개는 그 뒤 20,386바이트 응답 중 8,627바이트를 담았고, 지금은 도구 열여덟 개가 22,540바이트입니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>삭제한 것은 없습니다. 이전 텍스트는 도구 이름을 키로 그대로 보관되어 <code>glyph llms --json</code> 안에 공개됩니다. 그래서 호출하는 순간 필요한 계약은 설명에 있고, 나머지는 명령 하나 거리에 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">개수를 지키는 테스트</span></summary><div class="body">
@@ -684,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 97개(그중 57개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 80개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열세 개입니다.</p>
+                <p><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 104개(그중 58개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code>와 안내 문서의 진단 테이블은 컴파일러 자체 코드 테이블에서 씁니다</span></span>
@@ -707,21 +707,21 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 97개 중 57개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다.</p>
+                <p>이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 104개 중 58개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229에서 코드 32개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 그 코드들을 짚어 줍니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 367개 중 154개는 시그니처 없이 돌아옵니다</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 371개 중 155개는 시그니처 없이 돌아옵니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>stdlib export 367개 중 154개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/result::all</code>이나 <code>std/bytes::concat</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다.</p>
+                <p>stdlib export 371개 중 155개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/result::all</code>이나 <code>std/bytes::concat</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 175개 중 46개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 216개 중 58개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">문서는 받아 가는 스냅숏입니다. 그 위에 검색 계층, 임베딩, 채팅 인터페이스는 없습니다.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.264으로 검사합니다. 마지막 변경: <time datetime="2026-12-26">2026년 12월 26일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.264으로 검사합니다. 마지막 변경: <time datetime="2026-12-27">2026년 12월 27일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/repair-protocol/">
           <span class="dir">&larr; 이전</span>

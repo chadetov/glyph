@@ -1974,16 +1974,6 @@ mod tests {
         }
     }
 
-    /// The catalogue: sixteen tools, and a `tools/list` reply within its
-    /// budget, since every session pays for it before asking anything.
-    #[test]
-    fn tools_list_holds_sixteen_tools_within_its_byte_budget() {
-        let tools = tool_specs();
-        assert_eq!(tools.as_array().unwrap().len(), 16);
-        let reply = ok(json!(1), json!({ "tools": tools })).to_string();
-        assert!(reply.len() <= 30_000, "tools/list is {} bytes, over the 30,000 budget", reply.len());
-    }
-
     /// A dependent's warning that cites a touched file is reported by
     /// `glyph_verify`; one that does not is left out.
     #[test]

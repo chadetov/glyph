@@ -227,9 +227,11 @@ enum Command {
     /// Run the Model Context Protocol server over stdio, exposing the
     /// compiler's analysis to a coding agent as twelve tools: diagnostics,
     /// hover, definition, references, variants, impact, symbol, symbols,
-    /// signatures, assignable, dependencies, exports. `glyph query` asks the
-    /// same tools from the command line. ROOT is the project to query
-    /// (default: current directory).
+    /// signatures, assignable, dependencies, exports. It also serves the agent
+    /// guide `glyph llms` prints, and each topic of the full reference, as
+    /// resources under `glyph://guide`. `glyph query` asks the same tools from
+    /// the command line. ROOT is the project to query (default: current
+    /// directory).
     Mcp {
         #[arg(value_name = "ROOT")]
         root: Option<std::path::PathBuf>,
@@ -245,15 +247,27 @@ enum Command {
         #[command(subcommand)]
         query: glyph_cli::query::QueryCommand,
     },
-    /// Print the agent bootstrap (the AGENTS.md / llms.txt reference) to stdout.
-    /// Works offline: zero to correct, runnable Glyph in one document.
+    /// Print the core guide for coding agents to stdout: the workflow, when to
+    /// use each of the compiler's tools, the language rules that most often
+    /// trip people, and the common errors. Works offline.
     ///
-    /// `--json` answers the same knowledge as data, generated from the
-    /// compiler's own tables rather than from the prose: every diagnostic code
-    /// with a wrong program that draws it, the prelude and the stdlib
-    /// signatures, the language decisions, and the tool catalogue.
+    /// The full reference (AGENTS.md / llms.txt) is cut into topics:
+    /// `--list-topics` lists them, `--topic <name>` prints one, and `--full`
+    /// prints all of it. `--json` answers the same knowledge as data, generated
+    /// from the compiler's own tables rather than from the prose: every
+    /// diagnostic code with a wrong program that draws it, the prelude and the
+    /// stdlib signatures, the language decisions, and the tool catalogue.
     #[command(visible_aliases = ["docs", "cheatsheet"])]
     Llms {
+        /// Print one topic of the full reference (`--list-topics` names them).
+        #[arg(long, value_name = "NAME", conflicts_with_all = ["full", "list_topics", "json", "negative"])]
+        topic: Option<String>,
+        /// List the topics of the full reference, with each one's size in bytes.
+        #[arg(long, conflicts_with_all = ["full", "json", "negative"])]
+        list_topics: bool,
+        /// Print the whole reference, every topic in order.
+        #[arg(long, conflicts_with_all = ["json", "negative"])]
+        full: bool,
         /// Emit the whole knowledge document as JSON instead of the prose.
         #[arg(long, conflicts_with = "negative")]
         json: bool,
@@ -953,14 +967,25 @@ fn main() {
         Some(Command::Query { root, query }) => {
             std::process::exit(glyph_cli::query::run(root, &query));
         }
-        Some(Command::Llms { json, negative }) => {
+        Some(Command::Llms {
+            topic,
+            list_topics,
+            full,
+            json,
+            negative,
+        }) => {
             // Everything here is embedded at compile time, so it works with no
             // network and no repo checkout.
             let code = match (json, negative.as_deref()) {
                 (_, Some("")) => glyph_cli::llms::run_negative(None),
                 (_, Some(code)) => glyph_cli::llms::run_negative(Some(code)),
                 (true, None) => glyph_cli::llms::run_json(),
-                (false, None) => glyph_cli::llms::run_bootstrap(),
+                (false, None) => match (topic.as_deref(), list_topics, full) {
+                    (Some(name), _, _) => glyph_cli::llms::run_topic(name),
+                    (None, true, _) => glyph_cli::llms::run_list_topics(),
+                    (None, false, true) => glyph_cli::llms::run_full(),
+                    (None, false, false) => glyph_cli::llms::run_core(),
+                },
             };
             std::process::exit(code);
         }

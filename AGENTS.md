@@ -53,7 +53,9 @@ glyph fmt --check [path]            # exit non-zero if anything is unformatted (
 glyph gen openapi spec.yaml --out src/  # generate committed Glyph types from an OpenAPI/JSON Schema spec (--client: a typed std/fetch client that bundles for a page; --handlers: server stubs + a router)
 glyph gen dts types.d.ts --out src/     # generate committed Glyph types from a TypeScript .d.ts (needs node + typescript)
 glyph gen zod schemas.ts --out src/     # generate committed Glyph types from zod schemas (needs tsx + zod)
-glyph llms                          # reprint this bootstrap offline (alias: glyph docs)
+glyph llms                          # the short core guide for agents, offline (alias: glyph docs)
+glyph llms --full                   # reprint this whole reference offline
+glyph llms --topic <name>           # one section of it (--list-topics names them)
 glyph --explain E0204               # long-form explanation + fix for any error code
 glyph --explain E0204 --json        # the same as data, with a wrong program from the negative corpus that draws it, compiled now
 glyph mcp [root]                    # run an MCP server (stdio) exposing analysis to an agent as tools

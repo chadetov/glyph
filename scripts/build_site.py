@@ -652,6 +652,20 @@ def page_url(path: pathlib.Path) -> str:
     return "/" if rel == "." else f"/{rel}/"
 
 
+def previous_release(version: str) -> str:
+    """The release before `version`: a stale translation was current in the
+    release before the one whose build first saw it behind."""
+    major, minor, patch = (int(x) for x in version.split("."))
+    return f"{major}.{minor}.{max(patch - 1, 0)}"
+
+
+def not_found_ctx(loc: str, available: list[str], tr, translated_urls, lastmod: "LastMod", version: str):
+    ctx = site_i18n.Ctx(loc, "/404.html", available, tr, translated_urls)
+    if tr is not None and tr.stale:
+        ctx.describes = previous_release(lastmod.since(translated_url(NOT_FOUND, loc), tr, version))
+    return ctx
+
+
 class LastMod:
     """The date each page's content last changed, kept in site/lastmod.json
     as {url: {"date": YYYY-MM-DD, "hash": 16 hex digits}}.
@@ -682,6 +696,12 @@ class LastMod:
         date = old["date"] if old and old.get("hash") == digest else self.today
         self.now[url] = {"date": date, "hash": digest}
         return date
+
+    def since(self, url: str, tr: site_i18n.Translation, version: str) -> str:
+        """The version `behind` records for the translation at `url`: the
+        stored one while it is behind the same English page, else this one."""
+        old = self.stored.get(url, {}).get("behind")
+        return old["since"] if old and old.get("from") == tr.fm["source_hash"] else version
 
     def behind(self, url: str, tr: site_i18n.Translation, version: str) -> None:
         """Record that the translation at `url` is behind its English page."""
@@ -1055,6 +1075,8 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
                 try:
                     ctx = site_i18n.Ctx(loc, url, available, tr, translated_urls)
                     here = ctx.here
+                    if tr is not None and tr.stale:
+                        ctx.describes = previous_release(lastmod.since(here, tr, version))
                     rel = here.strip("/") + "/index.html" if here != "/" else "index.html"
                     date, markdown, files[rel] = render(src, site, version, vfm, vbody, url, ctx, lastmod,
                                                         loc_titles.get(loc, titles),
@@ -1102,7 +1124,7 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
         try:
             _, _, files["404.html" if loc == "en" else f"{loc}/404.html"] = render(
                 NOT_FOUND if tr is None else tr.path, site, version, vfm, body if tr is None else tr.body,
-                "/404.html", site_i18n.Ctx(loc, "/404.html", available, tr, translated_urls), lastmod,
+                "/404.html", not_found_ctx(loc, available, tr, translated_urls, lastmod, version), lastmod,
                 loc_titles.get(loc, titles), ids if loc != "en" else None)
         except site_i18n.I18nError as e:
             raise SiteError(str(e)) from None

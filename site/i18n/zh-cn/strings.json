@@ -19,6 +19,7 @@
     "notice.translation": "本页是译文，以英文版为准。",
     "notice.report": "报告翻译问题",
     "notice.stale": "本页翻译之后，英文版已有更新。",
+    "notice.stale_version": "本译文描述的是 Glyph {version}；英文页面为最新版本。",
     "notice.stale_link": "阅读最新的英文版",
     "subnav.aria": "章节",
     "prevnext.aria": "上一篇和下一篇",

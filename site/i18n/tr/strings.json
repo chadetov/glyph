@@ -19,6 +19,7 @@
     "notice.translation": "Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür.",
     "notice.report": "Çeviriyle ilgili bir sorun bildir",
     "notice.stale": "Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti.",
+    "notice.stale_version": "Bu çeviri Glyph {version} sürümünü anlatıyor; güncel olan İngilizce sayfadır.",
     "notice.stale_link": "Güncel İngilizce sürümü oku",
     "subnav.aria": "Bölümler",
     "prevnext.aria": "Önceki ve sonraki",

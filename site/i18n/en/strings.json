@@ -20,6 +20,7 @@
     "notice.translation": "This page is a translation. The English version is the reference.",
     "notice.report": "Report a translation problem",
     "notice.stale": "The English version of this page has changed since this translation.",
+    "notice.stale_version": "This translation describes Glyph {version}; the English page is current.",
     "notice.stale_link": "Read the current English version",
     "subnav.aria": "Sections",
     "prevnext.aria": "Previous and next",

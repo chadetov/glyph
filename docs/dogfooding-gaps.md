@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-719 entries, 521 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-160 are open. G144, the D28 boundary cast that never reached the returns a
+720 entries, 521 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23483,6 +23483,23 @@ and is the owner's to confirm.
   *Reproduced against 0.1.261 (the release build): the variants call above
   prints `{"sites":4,"not_counted":[]}` under `.summary`, and the impact
   call's first search names the class.*
+
+- **G859. `glyph_impact` has no `add_field` change with an `optional` flag,
+  so `glyph_plan` cannot state whether adding a member breaks each
+  implementation.** `glyph_plan` answers `add_member` from
+  `glyph_implementations`, which lists every record literal the checker
+  held to the record and states no consequence. No query decides what a new
+  field does at a literal: a required field breaks every literal that does
+  not write it, and an optional one breaks none. So every implementation
+  entry is UNDETERMINED, where `impact` with `add_field` and `optional`
+  would give WILL_FAIL or SAFE per literal. Found reviewing 0.1.262.
+
+  *Reproduced against 0.1.262 (the release build): `glyph query plan
+  --entity pay::PaymentProcessor --change add_member --field refund` on
+  `tests/exact-or-absent/implementation-sites` lists five implementation
+  entries, each `consequence` UNDETERMINED with `because`
+  "`glyph_implementations` lists this site and states no consequence for
+  it, and no other query this plan ran returned it with one".*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

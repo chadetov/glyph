@@ -4,7 +4,7 @@ For agents and tool builders
 
 # The compiler's interface for agents
 
-An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves twelve tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints a short guide that says when to ask each one.
+An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves thirteen tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints a short guide that says when to ask each one.
 
 ## Set it up
 
@@ -85,6 +85,25 @@ the same question on the command line
 ```
 glyph query impact --path value.glyph --entity value::Value \
   --change add_variant --variant Blob
+```
+
+## First: the map of the project
+
+`glyph_map` answers in one call what an agent would otherwise read every file for: each module's path, the modules it imports, and one line per export with its kind, name and signature. A line longer than 120 characters is cut and ends in `...`; `glyph_exports` on that module gives it whole. On `examples/apps/csvql` (11 modules, 2,793 lines) the answer is 6,333 bytes with 68 export lines, 8 of them cut.
+
+$ glyph query map, one module of csvql
+
+```
+{ "module": "catalog", "path": "catalog.glyph",
+  "imports": ["std/array", "std/option"],
+  "exports": [
+    "string-literal-union ColType: \"text\" | \"int\" | \"real\" | \"bool\"",
+    "record ColumnSpec: { name: string, kind: ColType }",
+    "record TableSpec: { name: string, file: string, columns: Array<ColumnSpec> }",
+    "function table_named: fn(CatalogFile, string) -> Option<TableSpec>",
+    ... 5 more
+  ],
+  "absent": null }
 ```
 
 ## Five questions to ask before an edit
@@ -183,7 +202,7 @@ unindexed: []
 
 ## Reading the language offline
 
-`glyph llms` prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
+`glyph llms` prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the thirteen tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
 
 offline entry points
 
@@ -199,7 +218,7 @@ glyph --explain E0200       # the long explanation of one code
 
 ## Each piece in depth
 
-- [Start here The MCP server Setup, the twelve tools with their arguments, the glyph query verbs, and what the server doesn't do yet. Set up the server](https://glyphlang.io/mcp/)
+- [Start here The MCP server Setup, the thirteen tools with their arguments, the glyph query verbs, and what the server doesn't do yet. Set up the server](https://glyphlang.io/mcp/)
 - [Can my agent ask the compiler what a symbol is? glyph_symbol: a union's cases with the syntax that constructs each.](https://glyphlang.io/answers/ask-the-compiler/)
 - [Can the compiler say what a change breaks first? Six change kinds, one verdict per site, and the csvql run above in full.](https://glyphlang.io/answers/impact/)
 - [Does a failed build tell my agent how to fix it? check --agent, glyph fix, and a walkthrough with real output.](https://glyphlang.io/answers/repair-protocol/)

@@ -279,6 +279,7 @@ spelling on every code.
 | `missing_variants` | The variants the match leaves unmentioned, in declaration order |
 | `missing_fields` | The required fields a refused record lacks, in the declared record's order, on an `E0204` or `E0211` whose value is a record literal missing one or a component element missing a required prop. A field declared with `?` is never listed |
 | `explain` | `command` (`glyph --explain E0200`, which takes `--json`) and `docs`, the catalogue section for the code. `null` for a `tsc` passthrough code, which has no Glyph documentation |
+| `next` | The query that lists the other sites the repair has to look at, when there are some: `command` (the `glyph query` line, with real names and paths), `tool` and `arguments` (the MCP call that answers the same question) and `lists` (what the answer lists). See the table below. `null` on every other diagnostic |
 
 A wrong argument *count* (`E0213`) is not a type comparison: its two numbers stay
 in its sentence rather than arriving under `expected` and `actual`, which a
@@ -291,6 +292,30 @@ diagnostic: `constraints`, the invariants an edit repairing it has to keep
 the record's fields are closed for `E0210`), and `symbols`, the `glyph_symbol`
 description of every symbol the diagnostic names, with `symbols_absent` for the
 ones the tool refused and its reason for each.
+
+### The next query
+
+When a repair reaches past the site, the diagnostic names the query that lists
+the rest. The terminal prints it as a `next:` line in the note, after the
+background note and before the docs pointer, so a diagnostic keeps one `Help:`
+line. The language server appends the same line to the message and puts the
+object in the diagnostic's `data`.
+
+| Code | When | Query |
+|------|------|-------|
+| `E0200` | A `match` over a tagged union misses variants | `glyph query variants --path <the union's file> --name <Union>`: every `match` over it. A prelude or stdlib union is asked of the diagnostic's own file |
+| `E0211` | An argument refused by the parameter of a project `fn` or `component` (or the props of a component element) | `glyph query impact --entity <module::fn> --change change_signature_type`: every site that depends on the signature, and which break if it changes |
+| `E0204` | A returned value refused by the declared return of the enclosing `fn` or `component` | The same `impact` query on that function |
+| `E0204`, `E0211` | A value refused by the declared type of a module `const` | `glyph query references --path <the const's file> --name <CONST>`: every read of it |
+| `E0210` | A field read a declared record does not have | `glyph query symbol --entity <module::Record>`: its fields and variants |
+| `E0105` | A name the module imported from does not export | `glyph query exports --module <module>` |
+| `E0103` | A name that resolves to nothing | `glyph query symbols --query <name>`: where a declaration of that name is |
+| `E0104` | A local import naming no module | `glyph query map`: every module of the project |
+
+A value refused against a `let` annotation, a `mut` place or a lambda's return
+names no query, since no other site depends on that type. Paths are spelled by
+each surface: `glyph check` relative to where it ran, the MCP server relative
+to its root, the editor as an absolute path.
 
 ## What `glyph fix` repairs
 

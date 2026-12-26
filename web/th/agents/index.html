@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","item":"https://glyphlang.io/th/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/agents/#article","headline":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","description":"เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง","url":"https://glyphlang.io/th/agents/","inLanguage":"th","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","item":"https://glyphlang.io/th/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/agents/#article","headline":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","description":"เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง","url":"https://glyphlang.io/th/agents/","inLanguage":"th","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -531,7 +531,7 @@
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="five-questions-to-ask-before-an-edit">ห้าคำถามที่ควรถามก่อนแก้โค้ด<a class="h-anchor" href="#five-questions-to-ask-before-an-edit" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="first-the-map-of-the-project">ห้าคำถามที่ควรถามก่อนแก้โค้ด<a class="h-anchor" href="#first-the-map-of-the-project" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
           แต่ละข้อคือเครื่องมือหนึ่งบน MCP server ของ Glyph และเป็นคำสั่งย่อยของ <code>glyph query</code> บนบรรทัดคำสั่ง คำตอบด้านล่างได้จากการรันบน <code>examples/apps/csvql</code> ตัดให้เหลือเฉพาะฟิลด์ที่แสดง เลขบรรทัดนับจาก 0 ตามที่ JSON ให้มา
         </p>
@@ -623,12 +623,12 @@ unindexed: []</pre>
       </ol>
 
       <div class="detail">
-        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">หลัง build แดง: การแก้ต้องรักษาอะไรไว้?<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="five-questions-to-ask-before-an-edit">หลัง build แดง: การแก้ต้องรักษาอะไรไว้?<a class="h-anchor" href="#five-questions-to-ask-before-an-edit" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
           <code>glyph check --agent</code> พิมพ์ diagnostic ของ <code>check --json</code> โดยเพิ่ม key อีกสองตัวในแต่ละข้อ <code>constraints</code> แสดงสิ่งที่การแก้ต้องไม่ทำพัง สำหรับคำผิดข้างบนจะอ่านได้ว่า "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others" <code>symbols</code> ถือคำตอบของ <code>glyph_symbol</code> สำหรับทุกสัญลักษณ์ที่ diagnostic อ้างถึง การแก้ครั้งถัดไปจึงไม่ต้องเรียกซ้ำ ในกรณีที่วิธีแก้ถูกกำหนดไว้ชัดเจน <code>glyph fix</code> จะเขียนให้
         </p>
 
-        <h2 class="block-label" id="reading-the-language-offline">อ่านภาษาแบบออฟไลน์<a class="h-anchor" href="#reading-the-language-offline" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">อ่านภาษาแบบออฟไลน์<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
           <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 97 ตัว ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อ และเครื่องมือสิบสองตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
         </p>
@@ -642,7 +642,7 @@ unindexed: []</pre>
 <span class="f">glyph</span> <span class="fl">--explain</span> E0200       <span class="cm"># the long explanation of one code</span></pre>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="each-piece-in-depth">แต่ละส่วนแบบละเอียด<a class="h-anchor" href="#each-piece-in-depth" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="reading-the-language-offline">แต่ละส่วนแบบละเอียด<a class="h-anchor" href="#reading-the-language-offline" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <a class="ns-primary" href="/th/mcp/">
           <span class="ns-body"><span class="ns-eyebrow">เริ่มที่นี่</span><span class="ns-title">เซิร์ฟเวอร์ MCP</span><span class="ns-desc">การตั้งค่า เครื่องมือสิบสองตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้</span><span class="ns-cta">ตั้งค่าเซิร์ฟเวอร์ <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>

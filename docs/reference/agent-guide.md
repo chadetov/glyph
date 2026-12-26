@@ -16,7 +16,9 @@ common errors. The full reference is split into topics at the end.
    `module::name` with the change you plan. Read the `ABSORBS` sites first:
    they keep compiling and stop being right. For a tagged union,
    `glyph_variants` with `proposed_variant` lists every `match` over it.
-   `glyph_references` lists every use.
+   `glyph_references` lists every use. `glyph_implementations` lists every
+   value that implements a record-of-functions or function type, and
+   `glyph_calls` who calls a function and what it calls.
 3. **Edit.**
 4. **After every edit, call `glyph_verify` on the files you changed.**
    `glyph query verify --path src/orders.glyph` is the same call. It checks

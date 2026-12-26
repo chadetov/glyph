@@ -4030,6 +4030,79 @@ def case_alias_spelling_is_one_answer() -> tuple[bool, str]:
                   f"{len(ALIAS_BODIES)} aliases agree with their bodies against {len(ALIAS_PARTNERS)} types both ways")
 
 
+
+IMPLEMENTATION_SITES = CORPUS / "implementation-sites"
+
+
+def literal_lines(text: str, keys: set) -> list:
+    """The 0-based line of every record literal in `text` that ends its line
+    with `{` and writes exactly `keys`, one key per line, as the fixture
+    writes them."""
+    lines = text.splitlines()
+    found = []
+    for i, line in enumerate(lines):
+        head = line.lstrip()
+        if not line.rstrip().endswith("{") or head.startswith(("pub fn", "pub type", "fn ")):
+            continue
+        written = set()
+        for inner in lines[i + 1:]:
+            m = re.match(r"\s*([a-z_]+):", inner)
+            if not m:
+                break
+            written.add(m.group(1))
+        if written == keys:
+            found.append(i)
+    return found
+
+
+def case_implementation_sites() -> tuple[bool, str]:
+    """Every listed implementation is a site the checker held to the type, and
+    every site it held is listed (0.1.261).
+
+    The evidence is the checker's own refusal, not the listing: each record
+    literal in the fixture that writes the record's two keys is copied with
+    one key misspelled. Where the checker held the literal to the type, the
+    copy fails `check` inside the literal; where it never did (a literal that
+    only fits the shape), the copy still passes. The held set must equal the
+    listed set, and the unheld literal must be named under `not_counted`.
+    """
+    a = call(IMPLEMENTATION_SITES, "glyph_implementations", {"entity": "pay::PaymentProcessor"})
+    if "error" in a:
+        return False, f"refused: {a['error'][:160]}"
+    listed = {(i["path"].split("/")[-1], i["range"]["start"]["line"]) for i in a.get("implementations") or []}
+    structural = next((n for n in a.get("not_counted") or [] if n.get("class") == "structural"), None)
+    if not structural:
+        return False, "no `structural` class under not_counted"
+    named = {(s["path"].split("/")[-1], s["range"]["start"]["line"]) for s in structural.get("sites") or []}
+    held, unheld = set(), set()
+    for rel in ("pay.glyph", "shop.glyph"):
+        text = (IMPLEMENTATION_SITES / "src" / rel).read_text()
+        lines = text.splitlines()
+        for line in literal_lines(text, {"charge", "cancel"}):
+            key_line = next(j for j in range(line + 1, len(lines)) if "cancel:" in lines[j])
+            edited = "\n".join(
+                l.replace("cancel:", "cancle:", 1) if j == key_line else l for j, l in enumerate(lines)
+            ) + "\n"
+            with tempfile.TemporaryDirectory() as tmp:
+                work = pathlib.Path(tmp) / "impl"
+                shutil.copytree(IMPLEMENTATION_SITES, work)
+                (work / "src" / rel).write_text(edited)
+                errors = error_sites(work)
+            inside = any(f == rel and line <= l <= key_line + 1 for f, l, _ in errors)
+            (held if inside else unheld).add((rel, line))
+    if len(held) != 5:
+        return False, f"the fixture should hold five literals to the type, the checker held {sorted(held)}"
+    if held != listed:
+        return False, f"listed {sorted(listed)}, the checker held {sorted(held)}"
+    if unheld != named:
+        return False, f"literals the checker never held {sorted(unheld)}, named under structural {sorted(named)}"
+    h = call(IMPLEMENTATION_SITES, "glyph_implementations", {"entity": "pay::Handler"})
+    values = sorted(i.get("value") for i in h.get("implementations") or [])
+    if values != ["function", "lambda", "lambda"]:
+        return False, f"the function type's implementations are {values}"
+    return True, f"{len(listed)} listed, {len(held)} held by the checker, {len(unheld)} unheld and named"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -4107,6 +4180,7 @@ HARD = [
     ("E0272 exactly where operands differ in kind", case_order_operands_are_one_kind),
     ("a second name's variants are the union's", case_variants_through_alias),
     ("a match through a second name is the written match", case_match_through_alias_is_the_written_match),
+    ("implementation-sites: listed iff held", case_implementation_sites),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

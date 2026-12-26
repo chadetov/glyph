@@ -1173,7 +1173,7 @@ mod tests {
     #[test]
     fn every_tool_carries_its_cli_verb_and_its_manual() {
         let t = tools();
-        assert_eq!(t.count, 14, "the tool set changed; say so in AGENTS.md too");
+        assert_eq!(t.count, 16, "the tool set changed; say so in AGENTS.md too");
         assert!(!t.instructions.is_empty());
         for tool in &t.tools {
             assert!(

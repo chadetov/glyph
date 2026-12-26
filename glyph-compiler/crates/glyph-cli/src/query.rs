@@ -185,6 +185,36 @@ pub enum QueryCommand {
         #[arg(long = "path", value_name = "PATH", required = true)]
         paths: Vec<String>,
     },
+    /// What implements a record-of-functions or function type: every value
+    /// the checker held to it, and with `--member` what each supplies for
+    /// that field.
+    Implementations {
+        /// The type's `module::name`, or `module::Record.field`.
+        #[arg(long, value_name = "MODULE::NAME")]
+        entity: String,
+        /// A field of the record.
+        #[arg(long, value_name = "FIELD")]
+        member: Option<String>,
+        /// A file naming which project to count the identity in.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+    },
+    /// The call hierarchy of one function: who calls it, or what it calls,
+    /// 1 to 3 levels deep.
+    Calls {
+        /// The function's `module::name`.
+        #[arg(long, value_name = "MODULE::NAME")]
+        entity: String,
+        /// `incoming` or `outgoing`.
+        #[arg(long, value_name = "DIRECTION")]
+        direction: String,
+        /// Levels to answer, 1 to 3. Defaults to 1.
+        #[arg(long)]
+        depth: Option<u32>,
+        /// A file naming which project to count the identity in.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+    },
     /// Every module of the project in one call, one line each: its path, the
     /// project modules it imports, and its exports' names grouped by kind.
     Map {
@@ -242,6 +272,8 @@ impl QueryCommand {
             QueryCommand::Exports { .. } => "glyph_exports",
             QueryCommand::Map { .. } => "glyph_map",
             QueryCommand::Verify { .. } => "glyph_verify",
+            QueryCommand::Implementations { .. } => "glyph_implementations",
+            QueryCommand::Calls { .. } => "glyph_calls",
         }
     }
 
@@ -359,6 +391,22 @@ impl QueryCommand {
             }
             QueryCommand::Verify { paths } => {
                 out.insert("paths".to_string(), json!(paths));
+            }
+            QueryCommand::Implementations { entity, member, path } => {
+                out.insert("entity".to_string(), json!(entity));
+                put(&mut out, "member", member.clone());
+                put(&mut out, "path", path.clone());
+            }
+            QueryCommand::Calls {
+                entity,
+                direction,
+                depth,
+                path,
+            } => {
+                out.insert("entity".to_string(), json!(entity));
+                out.insert("direction".to_string(), json!(direction));
+                put(&mut out, "depth", *depth);
+                put(&mut out, "path", path.clone());
             }
         }
         Value::Object(out)

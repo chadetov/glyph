@@ -1,0 +1,17 @@
+module shop
+
+import pay { PaymentProcessor, Handler, run, cancel_card, shout }
+
+pub const SHOUTER = shout
+
+pub const GIFT: PaymentProcessor = {
+  charge: fn(amount: number) -> string { "gift" },
+  cancel: cancel_card,
+}
+
+pub const UPPER: Handler = fn(s: string) -> string { s }
+
+pub fn checkout(amount: number) -> string {
+  let _loud = SHOUTER("y")
+  run(GIFT, amount)
+}

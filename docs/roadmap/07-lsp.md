@@ -9,11 +9,11 @@ binding, by `(module path, name)` for a module-level symbol, over an on-demand
 cross-file index) and a **first-party MCP server** (`glyph mcp`) exposing the same
 analysis to an agent. The two servers share the analysis functions and not a
 database: the editor's truth is the buffer it last sent, the agent's is what is
-on disk. The MCP server serves sixteen tools: `glyph_symbol`,
+on disk. The MCP server serves seventeen tools: `glyph_symbol`,
 `glyph_impact`, `glyph_assignable`, `glyph_diagnostics`, `glyph_hover`,
 `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`,
 `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`,
-`glyph_implementations` and `glyph_calls`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
+`glyph_implementations`, `glyph_calls` and `glyph_plan`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
 an MCP client reaches. `glyph_diagnostics` reads the agent server's project
 database, so a file is checked inside its project and answers with the same
 structured diagnostic `glyph check --json` prints, from the same Rust type
@@ -273,6 +273,25 @@ already there).
 - Both surfaces read one core (`mcp/hierarchy.rs`) and a test compares the
   editor's answers with the tools' over the wire. The server advertises
   `implementationProvider` and `callHierarchyProvider` at `initialize`.
+
+## Increment 9 (landed for 0.1.262): the edit list for one change
+
+- **Each tool description is two sentences**: when to call the tool, then
+  what it answers. The rest is the tool's manual in `glyph llms --json`. The
+  `tools/list` reply for sixteen tools fell from 29,369 bytes to 19,679, and
+  a test holds it to 1,700 bytes a tool on average and 30,000 in all.
+- **The MCP tool `glyph_plan`** (`glyph query plan`). It takes an entity and
+  a change (`rename`, `remove`, `change_signature_type`, `add_variant`,
+  `remove_variant`, `add_member`, `change_field_type`) and lists every site
+  the queries that answer that change return, once, in edit order: the
+  declaration, the implementations, then the callers, with the `ABSORBS`
+  sites first for a variant change. Each entry names its source query and
+  arguments, a one-line edit and the consequence the source states. The
+  plan infers nothing; the `plan-sites` case in `check_exact_or_absent.py`
+  checks both directions against the sources' own answers. There is no LSP
+  request for it: it is an agent tool. Seventeen tools come to 21,100 bytes.
+- `glyph_variants` and `glyph_impact`'s match sites carry `range`, the whole
+  `match` expression, beside `line`.
 
 ## Updates from brainstorm session 1 (2026-05-26)
 

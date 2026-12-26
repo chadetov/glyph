@@ -4,7 +4,7 @@ For agents and tool builders
 
 # The compiler's interface for agents
 
-An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves sixteen tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints a short guide that says when to ask each one.
+An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves seventeen tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints a short guide that says when to ask each one.
 
 ## Set it up
 
@@ -195,6 +195,10 @@ unindexed: []
 
 `glyph_implementations` (`glyph query implementations`) lists every value that implements a record of functions or a function type, the job an interface does in TypeScript, and with `member` what each one supplies for that field. `glyph_calls` (`glyph query calls`) gives who calls a function and what it calls, 1 to 3 levels deep, including calls through a field of a record of functions, which reach every implementation.
 
+## Before editing: the plan
+
+`glyph_plan` (`glyph query plan --entity <module::name> --change <kind>`) is the default call before an edit. Name the change you intend, such as `add_variant` with `variant`, and it lists every site to edit in order: the declaration, the implementations, then the callers, with the sites that would absorb a new variant first. Each entry has a one-line edit, the consequence and the query behind it, so a site you want to know more about is one call away.
+
 ## After every edit: verify
 
 `glyph_verify` (`glyph query verify --path <file>`) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its `next` query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On `examples/apps/csvql` a call on `fail.glyph` checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; `glyph check` adds `tsc --strict` and the `@example` tests, and is the last call before you finish.
@@ -205,7 +209,7 @@ unindexed: []
 
 ## Reading the language offline
 
-`glyph llms` prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the sixteen tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
+`glyph llms` prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
 
 offline entry points
 
@@ -221,7 +225,7 @@ glyph --explain E0200       # the long explanation of one code
 
 ## Each piece in depth
 
-- [Start here The MCP server Setup, the sixteen tools with their arguments, the glyph query verbs, and what the server doesn't do yet. Set up the server](https://glyphlang.io/mcp/)
+- [Start here The MCP server Setup, the seventeen tools with their arguments, the glyph query verbs, and what the server doesn't do yet. Set up the server](https://glyphlang.io/mcp/)
 - [Can my agent ask the compiler what a symbol is? glyph_symbol: a union's cases with the syntax that constructs each.](https://glyphlang.io/answers/ask-the-compiler/)
 - [Can the compiler say what a change breaks first? Six change kinds, one verdict per site, and the csvql run above in full.](https://glyphlang.io/answers/impact/)
 - [Does a failed build tell my agent how to fix it? check --agent, glyph fix, and a walkthrough with real output.](https://glyphlang.io/answers/repair-protocol/)

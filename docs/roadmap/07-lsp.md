@@ -9,11 +9,11 @@ binding, by `(module path, name)` for a module-level symbol, over an on-demand
 cross-file index) and a **first-party MCP server** (`glyph mcp`) exposing the same
 analysis to an agent. The two servers share the analysis functions and not a
 database: the editor's truth is the buffer it last sent, the agent's is what is
-on disk. The MCP server serves seventeen tools: `glyph_symbol`,
+on disk. The MCP server serves eighteen tools: `glyph_symbol`,
 `glyph_impact`, `glyph_assignable`, `glyph_diagnostics`, `glyph_hover`,
 `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`,
 `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`,
-`glyph_implementations`, `glyph_calls` and `glyph_plan`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
+`glyph_implementations`, `glyph_calls`, `glyph_plan` and `glyph_refactor`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
 an MCP client reaches. `glyph_diagnostics` reads the agent server's project
 database, so a file is checked inside its project and answers with the same
 structured diagnostic `glyph check --json` prints, from the same Rust type
@@ -292,6 +292,29 @@ already there).
   request for it: it is an agent tool. Seventeen tools come to 21,100 bytes.
 - `glyph_variants` and `glyph_impact`'s match sites carry `range`, the whole
   `match` expression, beside `line`.
+
+## Increment 10 (landed for 0.1.263): the plan, written as a patch
+
+- **The MCP tool `glyph_refactor`** (`glyph query refactor`) and the command
+  `glyph refactor <kind>`. Kinds `rename` (a function, a type, a variant, a
+  record field, a `const`) and `add_variant`. The tool asks `glyph_plan` for
+  the same change and writes one edit per entry at the entry's own path and
+  range; the only other edit is an import line a new arm needs. It writes no
+  file: the answer holds the edits, a unified diff per file, the refusals
+  with their sites, and `verify`, which is `glyph_verify` run on the patched
+  tree held in memory. The command writes every file or none, and refuses a
+  file whose content hash changed since the patch was computed.
+- **`todo(note)` (D105, E0273).** A new arm is written as `V =>
+  todo("...")`. Every use is an error, so the tree does not build until each
+  arm is filled. The diagnostic's `next` is `glyph_symbol` on the arm's
+  declared payload type.
+- The `refactor-plan` case in `check_exact_or_absent.py` (78 cases) checks
+  that the edits are the plan's entries plus named import lines, and that the
+  verify computed in memory is the verify a real write gives. A field
+  destructured in a pattern is refused at that site, because the plan does
+  not list pattern sites yet (G860). `glyph_variants` names the tests that
+  hold a `match` under `not_counted` (G858). Eighteen tools come to 22,216
+  bytes.
 
 ## Updates from brainstorm session 1 (2026-05-26)
 

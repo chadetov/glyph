@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ajanınızı MCP üzerinden Glyph'e bağlayın · Glyph</title>
-    <meta name="description" content="glyph mcp, on yedi araçlı bir MCP sunucusu çalıştırır: projenin haritası, bir değişikliğin neyi bozacağı, bir değişiklik için düzenleme listesi, kimin neyi çağırdığı, her düzenlemeden sonra bir kontrol." />
+    <meta name="description" content="glyph mcp, on iki araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic'ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir." />
     <link rel="canonical" href="https://glyphlang.io/tr/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/tr/mcp/" />
     <meta property="og:title" content="Ajanınızı MCP üzerinden Glyph&#x27;e bağlayın" />
-    <meta property="og:description" content="glyph mcp, on yedi araçlı bir MCP sunucusu çalıştırır: projenin haritası, bir değişikliğin neyi bozacağı, bir değişiklik için düzenleme listesi, kimin neyi çağırdığı, her düzenlemeden sonra bir kontrol." />
+    <meta property="og:description" content="glyph mcp, on iki araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic&#x27;ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir." />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -412,6 +412,7 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
+      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/mcp/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -433,7 +434,7 @@
       <h1 class="q-title">Ajanınızı Glyph derleyicisine bağlayın</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code>, projeniz üzerinde on yedi araçlı bir <strong>Model Context Protocol sunucusu</strong> çalıştırır: her düzenlemeden sonra çalıştırılacak bir kontrol, bir değişikliğin gerektirdiği düzenlemelerin listesi, bir sembolün ne olduğu, onu değiştirirseniz neyin bozulacağı, bir tipteki bir değerin başka bir tipin tanımlandığı yere girip giremeyeceği, bir tanımın neye bağlı olduğu, bir modülün neleri export ettiği, proje içinde kontrol edilen diagnostic'ler, imlecin bulunduğu yerdeki tip, bir ismin nerede tanımlandığı, ona yapılan her referans, bir union üzerindeki her <code>match</code> yeri ve sembol araması. Her biri aynı zamanda bir <code>glyph query</code> fiilidir; böylece MCP istemcisi olmayan bir ajan aynı soruları sorar ve aynı baytları alır.
+        <code>glyph mcp</code>, projeniz üzerinde on iki araçlı bir <strong>Model Context Protocol sunucusu</strong> çalıştırır: bir sembolün ne olduğu, onu değiştirirseniz neyin bozulacağı, bir tipteki bir değerin başka bir tipin tanımlandığı yere girip giremeyeceği, bir tanımın neye bağlı olduğu, bir modülün neleri export ettiği, proje içinde kontrol edilen diagnostic'ler, imlecin bulunduğu yerdeki tip, bir ismin nerede tanımlandığı, ona yapılan her referans, bir union üzerindeki her <code>match</code> yeri ve sembol araması. Her biri aynı zamanda bir <code>glyph query</code> fiilidir; böylece MCP istemcisi olmayan bir ajan aynı soruları sorar ve aynı baytları alır.
       </p>
 
       <div class="detail">
@@ -462,13 +463,13 @@
 
       <div class="detail">
         <p>
-          İlk bağlantıda istemci <code>initialize</code> ve <code>tools/list</code>'i çağırır; sunucu aşağıdaki on yedi aracı bildirir. Gönderdiğiniz konumlar LSP kuralını izler: 0 tabanlı bir <code>line</code> ve UTF-16 kod birimleri cinsinden 0 tabanlı bir <code>character</code>. Diagnostic aralıkları, <code>glyph check --json</code>'un yazdırdığı şekilde, 1 tabanlı <code>line</code> ve <code>col</code> artı bayt cinsinden <code>offset</code> ile döner.
+          İlk bağlantıda istemci <code>initialize</code> ve <code>tools/list</code>'i çağırır; sunucu aşağıdaki on iki aracı bildirir. Gönderdiğiniz konumlar LSP kuralını izler: 0 tabanlı bir <code>line</code> ve UTF-16 kod birimleri cinsinden 0 tabanlı bir <code>character</code>. Diagnostic aralıkları, <code>glyph check --json</code>'un yazdırdığı şekilde, 1 tabanlı <code>line</code> ve <code>col</code> artı bayt cinsinden <code>offset</code> ile döner.
         </p>
         <p>
-          Her aracın açıklaması iki cümledir: ne zaman çağrılacağı ("Before changing a type or function: ...", "After every edit: ...") ve neyi yanıtladığı. Tam kılavuz <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. 0.1.261'de on altı araçla 29.369 baytlık bir yanıtta 13.815 bayttı. 0.1.262'de her açıklama iki cümleye indi ve aynı on altı araç 19.679 baytlık bir yanıtta 4.125 bayt tuttu. On yedi araç 21.100 bayttır ve bir test yanıtı araç başına ortalama 1.700 bayt, toplamda 30.000 bayt ile sınırlar. Hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. <a href="/tr/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
+          Her aracın açıklaması, çağrı anında ihtiyaç duyduğunuz sözleşmeyi taşır; tam kılavuz ise <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. On iki araçla 21.815 baytlık bir yanıtta 9.311 bayt ve hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. <a href="/tr/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
         </p>
 
-        <h2 class="block-label" id="the-seventeen-tools">On yedi araç<a class="h-anchor" href="#the-seventeen-tools" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="the-eighteen-tools">On iki araç<a class="h-anchor" href="#the-eighteen-tools" aria-label="Bu bölümün bağlantısı">#</a></h2>
       </div>
 
       <div class="code">
@@ -528,120 +529,11 @@ glyph_dependencies(entity)
 <span class="cm">// what one module makes visible to an importer: every `pub`</span>
 <span class="cm">// declaration and every variant a `pub` union hoists, each with</span>
 <span class="cm">// its identity, kind and signature</span>
-glyph_exports(module)
-
-<span class="cm">// every module of the project in one call, one line each: its</span>
-<span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
-<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
-<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
-glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
-
-<span class="cm">// after every edit: the files you changed and every module that</span>
-<span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
-<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
-<span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
-<span class="cm">// tests: glyph check stays the final word</span>
-glyph_verify(paths)
-
-<span class="cm">// what implements a record of functions or a function type: every</span>
-<span class="cm">// value the checker held to it, across modules and second names.</span>
-<span class="cm">// With `member`, the function or lambda each one supplies for it</span>
-glyph_implementations(entity)              <span class="cm">// and optionally member</span>
-
-<span class="cm">// who calls a function, or what it calls, 1 to 3 levels: direct,</span>
-<span class="cm">// value and through_field edges, cycles marked, the depth budget</span>
-glyph_calls(entity, direction)             <span class="cm">// and optionally depth</span>
-
-<span class="cm">// before editing: every site one change needs, in order, each with a</span>
-<span class="cm">// one-line edit, its consequence and the query behind it</span>
-glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="the-check-after-every-edit">Her düzenlemeden sonraki kontrol<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Bu bölümün bağlantısı">#</a></h2>
-        <p>
-          <code>glyph_verify</code> değiştirdiğiniz dosyaları alır. Onları ve onları doğrudan ya da başka bir modül üzerinden import eden her modülü, sunucunun sıcak tuttuğu veritabanı üzerinde kontrol eder. Bir export'un tipini değiştiren düzenleme import eden modülde reddedilir, bu yüzden yalnızca düzenlenen dosyayı kontrol etmek onu temiz gösterir. Burada <code>prices.glyph</code> artık bir <code>string</code> döndürüyor ve <code>cart.glyph</code> sonucu hâlâ bir <code>number</code> içinde saklıyor:
-        </p>
-      </div>
-
-      <div class="code">
-        <span class="cap">glyph query verify, özet ve dosyalar</span>
-<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query verify <span class="fl">--path</span> prices.glyph | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.summary, (.files[] | {path, role, codes: [.diagnostics[].code]})'</span>
-{"checked":2,"clean":false,"dependents":["cart.glyph"],"errors":1,"touched":["prices.glyph"],"warnings":0}
-{"path":"prices.glyph","role":"touched","codes":[]}
-{"path":"cart.glyph","role":"dependent","codes":["<span class="e">E0204</span>"]}</pre>
-      </div>
-
-      <div class="detail">
-        <p>
-          Her diagnostic, <code>glyph check --json</code>'un yazdırdığının aynısıdır ve <code>next</code> sorgusuyla gelir. Bağımlı bir modül hatalarını listeler; bir uyarıyı ise yalnızca düzenlenen dosyalara atıf yapıyorsa, örneğin onları import ediyorsa listeler. <code>examples/apps/csvql</code> üzerinde (11 modül, 2.793 satır) <code>fail.glyph</code> üzerinde verify, onu ve onu import eden 8 modülü yeni başlatılmış bir sunucuda 53 ms'de, sunucu ısındıktan sonra bir düzenlemenin ardından 40 ms'de kontrol eder. <code>tsc --strict</code>'i ya da <code>@example</code> testlerini çalıştırmaz ve her yanıt bunu söyler: işi <code>glyph check</code> ile bitirin. Komut satırında yanıt temiz değilse 1 ile çıkar.
-        </p>
-      </div>
-
-      <div class="detail">
-        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">Bir tipi ne uygular, onu kim çağırır<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Bu bölümün bağlantısı">#</a></h2>
-        <p>
-          Glyph'te interface ya da class yoktur. Bu işi bir fonksiyon record'u görür, örneğin <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>. <code>glyph_implementations</code>, checker'ın o tipe tabi tuttuğu her record literal'ını listeler: tipi belirtilmiş bir <code>let</code> ya da <code>const</code>, bir factory'nin <code>return</code>'ü, bir argüman; ikinci bir isim üzerinden ve herhangi bir modülde. <code>member</code> ile her birinin o alan için ne sağladığını söyler. Aynı anahtarlara sahip olup hiçbir şeyin o tipe tabi tutmadığı bir literal listelenmez; <code>not_counted</code> altında adı geçer.
-        </p>
-      </div>
-
-      <div class="code">
-        <span class="cap">glyph query implementations, tek bir üye</span>
-<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.implementations[] | {path, line: (.range.start.line + 1), slot, factory, cancel: (.member.function // .member.supplied)}'</span>
-{"path":"src/pay.glyph","line":25,"slot":"return","factory":"pay::make_cash","cancel":"pay::cancel_never"}
-{"path":"src/pay.glyph","line":56,"slot":"let_annotation","factory":null,"cancel":"pay::cancel_card"}
-{"path":"src/pay.glyph","line":60,"slot":"let_annotation","factory":null,"cancel":"lambda"}
-{"path":"src/pay.glyph","line":68,"slot":"argument","factory":null,"cancel":"pay::cancel_never"}
-{"path":"src/shop.glyph","line":7,"slot":"const_annotation","factory":null,"cancel":"pay::cancel_card"}</pre>
-      </div>
-
-      <div class="detail">
-        <p>
-          <code>glyph_calls</code>, çağrı grafiğinde iki yönde de 1 ile 3 seviye arasında dolaşır. Bir alan üzerinden yapılan çağrı, <code>p.cancel(id)</code>, <code>cancel</code> için sağlanan her fonksiyona ve lambda'ya giden, <code>may_call</code> olarak işaretlenmiş bir <code>through_field</code> kenarıdır. Burada <code>cancel_card</code>'ı adıyla çağıran yok, yine de <code>refund</code> içindeki alan çağrısı ona ulaşıyor:
-        </p>
-      </div>
-
-      <div class="code">
-        <span class="cap">glyph query calls, iki seviye içeri</span>
-<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query calls <span class="fl">--entity</span> pay::cancel_card <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2 | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.edges[] | {depth, kind, from, to, line: (.range.start.line + 1)}'</span>
-{"depth":1,"kind":"through_field","from":"pay::refund","to":"pay::cancel_card","line":36}
-{"depth":2,"kind":"direct","from":"pay::top","to":"pay::refund","line":74}</pre>
-      </div>
-
-      <div class="detail">
-        <h2 class="block-label" id="the-edit-list-for-one-change">Bir değişikliğin düzenleme listesi<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Bu bölümün bağlantısı">#</a></h2>
-        <p>
-          <code>glyph_plan</code> yapmak üzere olduğunuz değişikliği alır ve düzenlenecek her yeri düzenleme sırasıyla geri verir: önce tanım, sonra onu uygulayan değerler, sonra çağıranlar; her biri dosya ve satırıyla. Bir variant değişikliğinde <code>ABSORBS</code> yerleri önce gelir, çünkü derlenmeye devam ederler ve başka hiçbir şey onları göstermez. Değişiklikler şunlardır: <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> ve <code>change_field_type</code>.
-        </p>
-        <p>
-          Plan, o değişikliği yanıtlayan yukarıdaki araçları çalıştırır ve döndürdüklerini listeler. Her girdi kendi <code>source</code>'unu, yani sorguyu ve sorulduğu argümanları belirtir; böylece bir yer hakkında daha fazlasını görmek için o sorguyu çalıştırabilirsiniz. Bir test her kaynağa yeniden sorar ve iki yönü de kontrol eder: her girdi kaynağının döndürdüğü bir yerdir ve bir kaynağın döndürdüğü her yer bir girdidir. Burada bir union, üç exhaustive match ve catch-all içeren bir match üzerinde yeni bir variant kazanıyor:
-        </p>
-      </div>
-
-      <div class="code">
-        <span class="cap">glyph query plan, bir variant eklemek</span>
-<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query plan <span class="fl">--entity</span> status::Status <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.plan[] | {path, line: (.range.start.line + 1), consequence, edit, source: .source.query}'</span>
-{"path":"src/status.glyph","line":25,"consequence":"ABSORBS","edit":"add an arm for <span class="q">`Refunded`</span>, or confirm the catch-all is right for it","source":"variants"}
-{"path":"src/status.glyph","line":3,"consequence":null,"edit":"add the variant <span class="q">`Refunded`</span> to <span class="q">`Status`</span>","source":"symbol"}
-{"path":"src/status.glyph","line":9,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}
-{"path":"src/status.glyph","line":17,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}
-{"path":"src/view.glyph","line":6,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}</pre>
-      </div>
-
-      <div class="detail">
-        <p>
-          Bir <code>@example</code> içindeki <code>match</code> hiçbir kaynağın tuttuğu bir yer değildir, bu yüzden listede yoktur. <code>not_counted</code> altında adı geçer; burası her kaynağın tutmadıklarına dair kendi listesidir. <code>budget</code> ise <code>limit</code> uzun bir planı kestiğinde bunu söyler.
-        </p>
-      </div>
-
-      <div class="detail">
-        <p>
-          Editör de aynı yanıtları alır: <code>glyph lsp</code>, <code>textDocument/implementation</code>'ı ve çağrı hiyerarşisini aynı koddan sunar.
-        </p>
-      </div>
-
-      <div class="detail">
-        <h2 class="block-label" id="see-it">Görün<a class="h-anchor" href="#see-it" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">Görün<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
           Alan adında yazım hatası olan bir dosya için <code>glyph_diagnostics</code>'e yapılan bir <code>tools/call</code>, derleyicinin kendi diagnostic'ini döndürür. Bu, <code>glyph check --json</code>'un serileştirdiği Rust tipinin aynısıdır ve kontrolün neyi kapsamadığını da söyleyen bir zarfın içinde gelir.
         </p>
@@ -680,15 +572,7 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
         <span class="pk">"end"</span>:   { <span class="pk">"line"</span>: <span class="n">9</span>, <span class="pk">"col"</span>: <span class="n">16</span>, <span class="pk">"offset"</span>: <span class="n">105</span> }
       },
       <span class="pk">"union"</span>: <span class="k">null</span>,
-      <span class="pk">"missing_variants"</span>: <span class="k">null</span>,
-      <span class="pk">"next"</span>: {
-        <span class="pk">"command"</span>: <span class="s">"glyph query symbol --entity user::U
-          --path src/user.glyph"</span>,
-        <span class="pk">"tool"</span>: <span class="s">"glyph_symbol"</span>,
-        <span class="pk">"arguments"</span>: { <span class="pk">"entity"</span>: <span class="s">"user::U"</span>,
-          <span class="pk">"path"</span>: <span class="s">"src/user.glyph"</span> },
-        <span class="pk">"lists"</span>: <span class="s">"the fields and variants of `user::U`"</span>
-      }
+      <span class="pk">"missing_variants"</span>: <span class="k">null</span>
     }
   ],
   <span class="pk">"unindexed"</span>: [],
@@ -702,20 +586,17 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
           Dosya kendi projesi içinde kontrol edilir. Bu yüzden import edilmiş bir record'daki yanlış bir alan ve import edilmiş bir union üzerinde arm'ları eksik bir <code>match</code>, burada <code>glyph check</code>'in bildirdiği şekilde bildirilir. Yanıt, aracın kapsayamadığı şeyleri de söyler. <code>member</code>, proje taramasının dosyaya ulaşıp ulaşmadığını söyler. <code>unindexed</code>, parse edilemeyen proje dosyalarını adıyla belirtir. <code>not_run</code> ise <code>glyph check</code>'in yapıp bu aracın yapmadığı üç kontrolü adıyla belirtir: <code>tsc</code>; hiçbir modülü işaret etmeyen bir import için <code>E0104</code> (build'in <code>node_modules</code> görünümünü gerektirir); ve başarısız bir <code>@example</code> için <code>E0400</code> (üretilen proje çalıştırılarak karar verilir). Bir test iki yüzeyi de altı proje üzerinde çalıştırır ve JSON'u anahtar anahtar karşılaştırır, böylece ikisi birbirinden sapamaz.
         </p>
         <p>
-          Onarım hatanın bulunduğu yerin ötesine uzandığında <code>next</code>, diğer yerleri listeleyen sorgudur; hem komut olarak hem de onu yanıtlayan araç ve argümanlar olarak verilir: bir <code>E0200</code> için union üzerindeki her <code>match</code>, bir <code>E0211</code> için parametresi bir argümanı reddeden fonksiyonun her çağıranı, bir <code>E0210</code> için record'un alanları, bir <code>E0105</code> için modülün export'ları. Yolları sunucunun köküne göredir. <code>glyph check</code> aynı sorguyu bir <code>next:</code> satırı olarak yazdırır ve editör onu mesajın altında gösterir.
-        </p>
-        <p>
           <code>glyph_references</code> tüm çalışma alanını kapsar: bir sembol hakkında sorduğunuzda onun tanımını, her kullanımını ve onu import eden her modülün <code>import</code> bağlamasını, tüm dosyalar boyunca alırsınız. Editörün yeniden adlandırma işleminin kullandığı dosyalar arası kimliğin aynısını kullanır.
         </p>
 
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">MCP istemciniz yok mu? Aynı sorular komut satırında<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">MCP istemciniz yok mu? Aynı sorular komut satırında<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          Her aracın, aracın kendi argümanlarını flag olarak alan ve aracın JSON'unu stdout'a yazdıran bir <code>glyph query</code> fiili vardır. Yanıtlanan bir soru 0 ile çıkar; reddedilen bir soru nedenini stderr'e yazar ve 2 ile çıkar. <code>glyph query verify</code> aralarındaki tek kontroldür ve kontrol ettiği bir dosyada hata olduğunda 1 ile çıkar. Fiiller, bir MCP istemcisinin ulaştığı giriş noktasının aynısından geçer ve bir entegrasyon testi iki yüzeye de aynı soruyu sorup yanıtları metin olarak karşılaştırır; yani yeniden biçimlendiren ya da özetleyen bir fiil bu testi geçemez.
+          Her aracın, aracın kendi argümanlarını flag olarak alan ve aracın JSON'unu stdout'a yazdıran bir <code>glyph query</code> fiili vardır. Yanıtlanan bir soru 0 ile çıkar; reddedilen bir soru nedenini stderr'e yazar ve 2 ile çıkar. Fiiller, bir MCP istemcisinin ulaştığı giriş noktasının aynısından geçer ve bir entegrasyon testi iki yüzeye de aynı soruyu sorup yanıtları metin olarak karşılaştırır; yani yeniden biçimlendiren ya da özetleyen bir fiil bu testi geçemez.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">istemci olmadan aynı on yedi araç</span>
+        <span class="cap">istemci olmadan aynı on iki soru</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -728,11 +609,6 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
 <span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
-<span class="f">glyph</span> query map
-<span class="f">glyph</span> query verify       <span class="fl">--path</span> src/orders.glyph <span class="fl">--path</span> src/main.glyph
-<span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel
-<span class="f">glyph</span> query calls        <span class="fl">--entity</span> pay::refund <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2
-<span class="f">glyph</span> query plan         <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 <span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> std/result::Result
@@ -740,27 +616,27 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="when-the-build-is-already-red">Build zaten kırmızıysa<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="the-edit-list-for-one-change">Build zaten kırmızıysa<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
           Araçlar bir düzenlemeden önce sorulan soruları yanıtlar. Düzenlemeden sonra okunacak şey <code>glyph check --agent</code>'tır. <code>check --json</code>'un diagnostic'lerini her birine iki anahtar daha ekleyerek yazdırır: onarıcı bir düzenlemenin koruması gereken değişmezler olan <code>constraints</code> ve diagnostic'in adını verdiği her sembol için <code>glyph_symbol</code> yanıtı olan <code>symbols</code>. Böylece sonraki düzenleme ikinci bir çağrıya ihtiyaç duymaz. Arm'ları eksik bir <code>match</code>'te union'ın variant'ları ve payload'ları hatayla birlikte gelir. Bir <code>else</code> arm'ının diagnostic'in koruduğu garantiden vazgeçmek anlamına geldiğini söyleyen bir cümle de gelir. Onarımın tamamen belirli olduğu yerlerde <code>glyph fix</code> onu yazar ve neyi yapmayı reddettiğini söyler. Gerçek çıktılarla <a href="/tr/answers/repair-protocol/">tüm döngünün adım adım anlatımı</a> var.
         </p>
       </div>
 
-      <h2 class="block-label" id="where-it-stands">Şu anki durum<a class="h-anchor" href="#where-it-stands" aria-label="Bu bölümün bağlantısı">#</a></h2>
+      <h2 class="block-label" id="the-plan-written-for-you">Şu anki durum<a class="h-anchor" href="#the-plan-written-for-you" aria-label="Bu bölümün bağlantısı">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Bugün yayında</h3>
-          <p>stdio üzerinden on yedi araçlı bir <code>glyph mcp [root]</code> sunucusu: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (tüm çalışma alanı), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> ve <code>glyph_calls</code>. Her birinin aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. Yanıtlar derleyicinin kendi sorgularından gelir. Bir aracın elinde olmayan her bilgi, nedenini söyleyen bir <code>&lt;key&gt;_absent</code> cümlesinin yanında null olarak döner. Hover, başka bir modülde tanımlanmış bir isimde de yanıt verir. Böylece çağrı yerindeki import edilmiş bir fonksiyonun da, import edilmiş bir record'dan okunan bir alanın da tipi olur. Varlık kimliği stdlib'e kadar uzanır. Prelude'daki <code>Result</code>, <code>std/result::Result</code>'tır; resolver onu bu modül altında kaydeder ve emitter onu bu modülden import eder. Onun üzerinde <code>glyph_symbol</code>, <code>Ok(T)</code> ve <code>Err(E)</code> ile yanıt verir. <code>std/result</code> üzerinde <code>glyph_exports</code> da yüzeyi listeler. Arkasında Glyph kaynak kodu yoktur, bu yüzden <code>path</code> ve <code>range</code> bu neden belirtilerek null döner.</p>
+          <p>stdio üzerinden on iki araçlı bir <code>glyph mcp [root]</code> sunucusu: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (tüm çalışma alanı), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> ve <code>glyph_exports</code>. Her birinin aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. Yanıtlar derleyicinin kendi sorgularından gelir. Bir aracın elinde olmayan her bilgi, nedenini söyleyen bir <code>&lt;key&gt;_absent</code> cümlesinin yanında null olarak döner. Hover, başka bir modülde tanımlanmış bir isimde de yanıt verir. Böylece çağrı yerindeki import edilmiş bir fonksiyonun da, import edilmiş bir record'dan okunan bir alanın da tipi olur. Varlık kimliği stdlib'e kadar uzanır. Prelude'daki <code>Result</code>, <code>std/result::Result</code>'tır; resolver onu bu modül altında kaydeder ve emitter onu bu modülden import eder. Onun üzerinde <code>glyph_symbol</code>, <code>Ok(T)</code> ve <code>Err(E)</code> ile yanıt verir. <code>std/result</code> üzerinde <code>glyph_exports</code> da yüzeyi listeler. Arkasında Glyph kaynak kodu yoktur, bu yüzden <code>path</code> ve <code>range</code> bu neden belirtilerek null döner.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">Yolda olanlar</h3>
-          <p>Araçlar yalnızca okur: <code>glyph_plan</code> düzenlemeleri listeler, onları siz yaparsınız. Düzenlemeler komut satırında <code>glyph fix</code> ile yapılır. Sunucu her çağrıda projeyi yeniden tarar ve parse edilemeyen dosyaları atlar. <code>tools/list</code> yanıtı 45.509 bayttan 21.100 bayta indi. Bu yine de her oturumun bağlanırken ödediği bir bağlam maliyeti.</p>
+          <p>Araçlar yalnızca okur: MCP üzerinden yeniden adlandırma yapamaz ya da bir düzenleme uygulayamazsınız. Düzenlemeler komut satırında <code>glyph fix</code> ile yapılır. Sunucu her çağrıda projeyi yeniden tarar ve parse edilemeyen dosyaları atlar. <code>tools/list</code> yanıtı 45.509 bayttan 21.815 bayta indi. Bu yine de her oturumun bağlanırken ödediği bir bağlam maliyeti.</p>
         </div>
       </div>
 
       <div class="detail">
         <p>
-          Araçların yanı sıra sunucu ajan rehberini resource olarak sunar: <code>glyph://guide</code>, <code>glyph llms</code>'in yazdırdığı temel rehberdir; <code>glyph://guide/&lt;topic&gt;</code> ise tam referansın tek bir konusudur. Bir resource, istemci onu okuyana kadar hiçbir maliyet getirmez. Çevrimdışı olarak <a href="/llms.txt">llms.txt</a> düz metin hâli, <code>glyph llms --json</code> derleyicinin kendi tablolarından çıkan aynı bilginin veri hâli, <code>glyph build --json</code> ise tüm bir ağaç boyunca kodlu diagnostic'ler için toplu yoldur.
+          Araçların yanı sıra bir ajan, dili ve diagnostic yüzeyini çevrimdışı okuyabilir: <a href="/llms.txt">llms.txt</a> düz metin hâli, <code>glyph llms --json</code> derleyicinin kendi tablolarından çıkan aynı bilginin veri hâli, <code>glyph build --json</code> ise tüm bir ağaç boyunca kodlu diagnostic'ler için toplu yol.
         </p>
       </div>
     </article>

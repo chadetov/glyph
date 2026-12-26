@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Wire your agent into Glyph over MCP · Glyph</title>
-    <meta name="description" content="glyph mcp runs an MCP server with seventeen tools: a map of the project, what a change breaks, the edit list for a change, who calls what, a check after each edit." />
+    <meta name="description" content="glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit." />
     <link rel="canonical" href="https://glyphlang.io/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/mcp/" />
     <meta property="og:title" content="Wire your agent into Glyph over MCP" />
-    <meta property="og:description" content="glyph mcp runs an MCP server with seventeen tools: a map of the project, what a change breaks, the edit list for a change, who calls what, a check after each edit." />
+    <meta property="og:description" content="glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -439,7 +439,7 @@
       <h1 class="q-title">Wire your agent into Glyph's compiler</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with seventeen
+        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with eighteen
         tools over your project: a check to run after every edit, the list of edits a change needs, what a symbol is, what breaks if you change it, whether a value of
         one type can go where another is declared, what a declaration depends on, what a module
         exports, diagnostics checked inside the project, the type at a cursor, where a name is
@@ -483,7 +483,7 @@
       <div class="detail">
         <p>
           On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the
-          server reports the seventeen tools below. Positions you send follow the LSP convention: a
+          server reports the eighteen tools below. Positions you send follow the LSP convention: a
           0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units.
           Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a
           1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.
@@ -496,14 +496,14 @@
           carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply.
           With sixteen tools in 0.1.261 it was 13,815 in a 29,369-byte reply. In 0.1.262 each
           description became two sentences, and the same sixteen tools came to 4,125 in a 19,679-byte
-          reply. Seventeen tools are 21,100 bytes, and a test holds the reply to 1,700 bytes a tool on
+          reply. Eighteen tools are 22,216 bytes, and a test holds the reply to 1,700 bytes a tool on
           average and 30,000 in all. Nothing was deleted. Every session pays for
           <code>tools/list</code> on connect and pays for the manual only when it asks.
           <a href="/answers/generated-docs/">That document</a> is generated from the compiler's own
           tables, and a test fails the build if it names a tool this server does not serve.
         </p>
 
-        <h2 class="block-label" id="the-seventeen-tools">The seventeen tools<a class="h-anchor" href="#the-seventeen-tools" aria-label="Link to this section">#</a></h2>
+        <h2 class="block-label" id="the-eighteen-tools">The eighteen tools<a class="h-anchor" href="#the-eighteen-tools" aria-label="Link to this section">#</a></h2>
       </div>
 
       <div class="code">
@@ -589,7 +589,12 @@ glyph_calls(entity, direction)             <span class="cm">// and optionally de
 
 <span class="cm">// before editing: every site one change needs, in order, each with a</span>
 <span class="cm">// one-line edit, its consequence and the query behind it</span>
-glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span>
+
+<span class="cm">// a rename or a new variant written as a patch: one edit per plan</span>
+<span class="cm">// entry, each new arm a todo, verify run on the patched tree in</span>
+<span class="cm">// memory. It writes nothing; glyph refactor applies it</span>
+glyph_refactor(kind, entity)               <span class="cm">// and new_name, or variant and payload</span></pre>
       </div>
 
       <div class="detail">
@@ -706,6 +711,39 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       </div>
 
       <div class="detail">
+        <h2 class="block-label" id="the-plan-written-for-you">The plan, written for you<a class="h-anchor" href="#the-plan-written-for-you" aria-label="Link to this section">#</a></h2>
+        <p>
+          For a rename or a new variant, <code>glyph_refactor</code> writes the plan's edits as a
+          patch. Each edit is one plan entry, at the entry's own path and range. The one edit the
+          plan does not list is an import line a new arm needs, and it says why. A rename never
+          touches a comment, a string or another declaration with the same spelling.
+        </p>
+        <p>
+          A new arm needs a body only you can write, so the patch writes
+          <code>todo("...")</code>. Every use of <code>todo</code> is E0273, so the tree does not
+          build until you replace each one. The arm goes into every match the plan marks
+          <code>WILL_FAIL</code>, and before the catch-all of every <code>ABSORBS</code> match, in
+          the match's own style. <code>verify</code> is <code>glyph_verify</code> run on the patched
+          tree in memory, and <code>refused</code> lists what stops the patch: an invalid name, a
+          collision, a field or variant whose type is parsed from outside data, or a file the
+          index could not read. <code>glyph refactor</code> writes every file or none.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor, adding a variant</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> refactor add_variant <span class="fl">--entity</span> pay::Payment <span class="fl">--variant</span> Refunded <span class="fl">--payload</span> Receipt
+7 edits across 3 files, 6 from the plan
+1 import line the written arms need
+5 <span class="q">`todo`</span> arms to fill
+nothing refused: <span class="q">`glyph refactor`</span> writes this patch
+wrote 3 files
+verify: 5 errors, 0 warnings
+  <span class="lc">src/pay.glyph:19</span>: <span class="e">[E0273]</span> <span class="q">`todo("write the Refunded arm")`</span> is an unfinished arm or value, as <span class="q">`glyph refactor`</span> leaves it: replace it with the value this case needs
+  ...</pre>
+      </div>
+
+      <div class="detail">
         <p>
           The editor gets the same answers: <code>glyph lsp</code> serves
           <code>textDocument/implementation</code> and the call hierarchy from the same code.
@@ -811,7 +849,7 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       </div>
 
       <div class="code">
-        <span class="cap">the same seventeen tools, without a client</span>
+        <span class="cap">the same eighteen tools, without a client</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -829,6 +867,7 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
 <span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel
 <span class="f">glyph</span> query calls        <span class="fl">--entity</span> pay::refund <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2
 <span class="f">glyph</span> query plan         <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
+<span class="f">glyph</span> query refactor     <span class="fl">--kind</span> rename <span class="fl">--entity</span> orders::create <span class="fl">--new-name</span> place_order
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 <span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> std/result::Result
@@ -855,11 +894,11 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Shipping today</h3>
-          <p>A <code>glyph mcp [root]</code> server over stdio with seventeen tools: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.</p>
+          <p>A <code>glyph mcp [root]</code> server over stdio with eighteen tools: <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">On the way</h3>
-          <p>The tools only read: <code>glyph_plan</code> lists the edits, and you make them. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,100 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
+          <p>The tools only read. <code>glyph_refactor</code> writes a patch for a rename or a new variant without writing a file, and <code>glyph refactor</code> on the command line applies it. Every other edit is yours, or <code>glyph fix</code>'s. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 22,216 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
         </div>
       </div>
 

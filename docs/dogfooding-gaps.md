@@ -23469,8 +23469,8 @@ and is the owner's to confirm.
   `[{"entity":"pay::countdown","line":49},{"entity":"pay::top","line":76}]`
   under 0.1.261.*
 
-- **G858. `glyph_variants` counts a union's match sites without the ones in
-  tests, and says nothing is left out.** In
+- **G858. [FIXED] `glyph_variants` counts a union's match sites without the
+  ones in tests, and says nothing is left out.** In
   `tests/exact-or-absent/plan-sites`, `status::first` carries `@example
   (match Paused { Active => 1, Paused => 2, Closed => 3 }) == 2`, a `match`
   over `Status` that a new variant breaks. `glyph query variants --path
@@ -23487,6 +23487,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.261 (the release build): the variants call above
   prints `{"sites":4,"not_counted":[]}` under `.summary`, and the impact
   call's first search names the class.*
+
+  Fixed in 0.1.263: `summary.not_counted` names the class as `what: "tests"`
+  with impact's sentence, `sites` null, and under `tests` each `@example` or
+  `@doc` `glyph @run` test whose text holds a `match` (path, declaration,
+  context, line), with a line in `lines`. A project whose tests hold no
+  `match` still answers `[]`.
+
+  *Before and after, on the call above piped through `jq -c '.summary |
+  {sites, not_counted: [.not_counted[] | {what, sites, tests: [.tests[] |
+  {declaration, line}]}]}'`: 0.1.262 (the release build) prints
+  `{"sites":4,"not_counted":[]}`; 0.1.263 (the dev build) prints
+  `{"sites":4,"not_counted":[{"what":"tests","sites":null,"tests":[{"declaration":"status::first","line":36}]}]}`.*
 
 - **G859. `glyph_impact` has no `add_field` change with an `optional` flag,
   so `glyph_plan` cannot state whether adding a member breaks each

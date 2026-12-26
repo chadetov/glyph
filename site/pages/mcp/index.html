@@ -131,10 +131,11 @@ glyph_dependencies(entity)
 <span class="cm">// its identity, kind and signature</span>
 glyph_exports(module)
 
-<span class="cm">// every module of the project in one call: its path, its imports,</span>
-<span class="cm">// and one line per export with kind, name and signature, each line</span>
-<span class="cm">// cut at 120 characters. Call it first instead of reading files</span>
-glyph_map()                                <span class="cm">// or (path)</span></pre>
+<span class="cm">// every module of the project in one call, one line each: its</span>
+<span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
+<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
+<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+glyph_map()                                <span class="cm">// or (path, signatures, under)</span></pre>
       </div>
 
       <div class="detail">

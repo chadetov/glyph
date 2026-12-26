@@ -1,6 +1,6 @@
 {
   "/": {"date": "2026-12-20", "hash": "da157ff4a1402def"},
-  "/agents/": {"date": "2026-12-26", "hash": "18aed86ddb541b34"},
+  "/agents/": {"date": "2026-12-26", "hash": "68cbbd88fd288848"},
   "/answers/": {"date": "2026-12-17", "hash": "7e7f0bef466ae1ce"},
   "/answers/ai-authoring/": {"date": "2026-12-26", "hash": "4a5f488b2afa99e8"},
   "/answers/ask-the-compiler/": {"date": "2026-12-20", "hash": "13fa79d00f8c1019"},
@@ -462,7 +462,7 @@
   "/ko/start/": {"date": "2026-12-17", "hash": "c697e047ed465751"},
   "/ko/teams/": {"date": "2026-12-25", "hash": "5bac23606cefe1bd"},
   "/maintainers/": {"date": "2026-12-17", "hash": "69dc67f0cd6a0621"},
-  "/mcp/": {"date": "2026-12-26", "hash": "19e6715d8803fa26"},
+  "/mcp/": {"date": "2026-12-26", "hash": "37d910397fdf7d90"},
   "/pillars/abstraction/": {"date": "2026-12-17", "hash": "cc9c3aa620ebe63b"},
   "/pillars/diff-stability/": {"date": "2026-12-17", "hash": "a0cf7394a1b11af4"},
   "/pillars/greppability/": {"date": "2026-12-17", "hash": "f5a122bca6db6d20"},

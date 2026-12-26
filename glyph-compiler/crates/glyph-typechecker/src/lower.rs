@@ -753,6 +753,7 @@ impl<'a> Lowerer<'a> {
             | PreludeKind::Par
             | PreludeKind::Print
             | PreludeKind::Assert
+            | PreludeKind::Todo
             // `infer_output<S>` (D28) is a type-level operator the checker does
             // not reduce; the emitter lowers it to a TS mapped type and `tsc`
             // reduces and enforces it. Left `Unknown` here so it neither

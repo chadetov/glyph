@@ -804,6 +804,12 @@ fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
             let (module, name) = declared(err.cause()?)?;
             Some(NextSubject::Shape { module, name })
         }
+        // D105: the payload the unfinished arm's value is built from, when
+        // the variant has a declared one.
+        TypeError::UnfinishedTodo { .. } => {
+            let (module, name) = declared(err.cause()?)?;
+            Some(NextSubject::Shape { module, name })
+        }
         _ => None,
     }
 }
@@ -951,6 +957,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
             Some(bare.to_string())
         }
         T::NonExhaustiveMatch { .. }
+        | T::UnfinishedTodo { .. }
         | T::QuestionOutsideResultFn { .. }
         | T::QuestionOnNonResult { .. }
         | T::QuestionErrorTypeMismatch { .. }

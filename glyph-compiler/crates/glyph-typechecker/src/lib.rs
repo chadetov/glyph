@@ -1406,6 +1406,19 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// D105: a use of the prelude `todo`. `glyph refactor` writes
+    /// `todo("...")` where only the author knows the value (a new variant's
+    /// arm), and every use is this error, never a warning, so a program that
+    /// holds one never builds. `payload` is the declared type of the payload
+    /// of the variant whose arm the call is the whole body of, when it has
+    /// one, which is what the author reads to write the value.
+    #[error("`todo(\"{note}\")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs")]
+    UnfinishedTodo {
+        note: String,
+        payload: Option<DiagnosticDecl>,
+        span: Span,
+    },
+
     /// G393a, D102: the argument of `option.from_optional` is not a read
     /// that may be absent, or is one that holds an `Option` or a `Result`.
     /// `arg` is the argument as written; `container` is the container's
@@ -2580,6 +2593,7 @@ impl TypeError {
             TypeError::NullableNested { span, .. } => *span,
             TypeError::NullableRead { span, .. } => *span,
             TypeError::FromOptionalArgument { span, .. } => *span,
+            TypeError::UnfinishedTodo { span, .. } => *span,
             TypeError::DeadCoalesce { span, .. } => *span,
             TypeError::NoOverlapComparison { span, .. } => *span,
             TypeError::UnorderedOperands { span, .. } => *span,
@@ -2657,6 +2671,7 @@ impl TypeError {
             TypeError::NullableNested { .. } => "E0227",
             TypeError::NullableRead { .. } => "E0235",
             TypeError::FromOptionalArgument { .. } => "E0267",
+            TypeError::UnfinishedTodo { .. } => "E0273",
             TypeError::DeadCoalesce { .. } => "E0268",
             TypeError::NoOverlapComparison { .. } => "E0270",
             TypeError::UnorderedOperands { .. } => "E0272",
@@ -3086,6 +3101,9 @@ impl TypeError {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
             TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
+            TypeError::UnfinishedTodo { .. } => {
+                "Write the value this case needs in place of the `todo` call. `glyph refactor` writes one for each arm or value it cannot decide, and the program does not build until each is replaced."
+            }
             TypeError::DeadCoalesce { .. } => unreachable!("DeadCoalesce's help is computed above"),
             TypeError::NoOverlapComparison { .. } => unreachable!("NoOverlapComparison's help is computed above"),
             TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
@@ -3543,6 +3561,7 @@ impl TypeError {
         match self {
             TypeError::NonExhaustiveMatch { union, .. } => union.as_ref(),
             TypeError::UnknownField { record, .. } => record.as_ref(),
+            TypeError::UnfinishedTodo { payload, .. } => payload.as_ref(),
             TypeError::JsxSpreadCarriesKey { component, .. } => component.as_ref(),
             _ => None,
         }

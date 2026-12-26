@@ -224,6 +224,10 @@ pub enum PreludeKind {
     /// `assert(condition)` — used inside `@doc @run` blocks (D26); a failed
     /// assertion throws and fails the build.
     Assert,
+    /// `todo(note)` (D105): the placeholder `glyph refactor` writes where a
+    /// value only the author can supply goes. Every use is E0273, so a
+    /// program holding one never builds.
+    Todo,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

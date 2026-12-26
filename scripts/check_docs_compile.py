@@ -85,8 +85,9 @@ checked, so none of them becomes a blanket way out:
 To add a package for `needs-npm`, pin it in scripts/fixtures/docs-deps/package.json
 and regenerate the lockfile there (`npm install --package-lock-only`).
 
-Four documents are held to a stricter rule: `AGENTS.md`, its two mirrors, and
-`docs/reference/stdlib.md`. These are what `glyph llms` prints and what an agent
+Five documents are held to a stricter rule: `AGENTS.md`, its two mirrors,
+`docs/reference/agent-guide.md` and `docs/reference/stdlib.md`. These are what
+`glyph llms` prints (the core guide by default, `AGENTS.md` under `--full`) and what an agent
 reads before writing Glyph, so an unverified line in them is a claim nothing
 checks. Every fence in them is compiled or carries a marker; a bare fragment is
 an error rather than a skip. The rest of the docs still skip fragments.
@@ -136,7 +137,13 @@ IMPORT_PATH = re.compile(r"^\s*import\s+([\w/.@-]+)", re.M)
 
 # The documents an agent reads before writing Glyph. An unmarked fragment in one
 # of these is an error, not a skip.
-STRICT = ("AGENTS.md", "llms.txt", "web/llms.txt", "docs/reference/stdlib.md")
+STRICT = (
+    "AGENTS.md",
+    "llms.txt",
+    "web/llms.txt",
+    "docs/reference/agent-guide.md",
+    "docs/reference/stdlib.md",
+)
 
 
 def marker(info: str) -> tuple[str, str]:

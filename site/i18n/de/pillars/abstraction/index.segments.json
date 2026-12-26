@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "Glyphs vierte Säule: ein Weg pro Konzept. Pattern Matching statt switch-Kaskaden, Result statt Exceptions, Records statt Tupel und match als Bedingung."
+      "tr": "Glyphs dritte Säule: ein Weg pro Konzept. Pattern Matching statt switch-Kaskaden, Result statt Exceptions, Records statt Tupel und match als Bedingung."
     },
     {
       "id": "prev.label",

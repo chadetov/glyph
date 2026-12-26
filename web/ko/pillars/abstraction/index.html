@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>추상화 · 작고 직교하는 핵심 · Glyph</title>
-    <meta name="description" content="Glyph의 네 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match." />
+    <meta name="description" content="Glyph의 세 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match." />
     <link rel="canonical" href="https://glyphlang.io/ko/pillars/abstraction/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ko/pillars/abstraction/" />
     <meta property="og:title" content="추상화 · 작고 직교하는 핵심" />
-    <meta property="og:description" content="Glyph의 네 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match." />
+    <meta property="og:description" content="Glyph의 세 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"추상화","item":"https://glyphlang.io/ko/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/pillars/abstraction/#article","headline":"추상화 · 작고 직교하는 핵심","description":"Glyph의 네 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match.","url":"https://glyphlang.io/ko/pillars/abstraction/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"추상화","item":"https://glyphlang.io/ko/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/pillars/abstraction/#article","headline":"추상화 · 작고 직교하는 핵심","description":"Glyph의 세 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match.","url":"https://glyphlang.io/ko/pillars/abstraction/","inLanguage":"ko","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/abstraction/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/abstraction/" />
@@ -612,11 +612,11 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/pillars/greppability/">
           <span class="dir">&larr; 이전 기둥</span>
-          <span class="t">diff 안정성: 한 줄을 바꾸면 diff도 한 줄</span>
+          <span class="t">검색 용이성: 이름 하나에 위치 하나</span>
         </a>
         <a href="/ko/pillars/diff-stability/" class="nx cta">
-          <span class="dir">처음으로 돌아가기 &rarr;</span>
-          <span class="t">검증 가능성: 런타임에도 참</span>
+          <span class="dir">다음 기둥 &rarr;</span>
+          <span class="t">diff 안정성: 한 줄을 바꾸면 diff도 한 줄</span>
         </a>
       </nav>
     </article>

@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "Glyph의 네 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match."
+      "tr": "Glyph의 세 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "diff 안정성: 한 줄을 바꾸면 diff도 한 줄"
+      "tr": "검색 용이성: 이름 하나에 위치 하나"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "처음으로 돌아가기 &rarr;"
+      "tr": "다음 기둥 &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "검증 가능성: 런타임에도 참"
+      "tr": "diff 안정성: 한 줄을 바꾸면 diff도 한 줄"
     },
     {
       "id": "h-a6223e90",

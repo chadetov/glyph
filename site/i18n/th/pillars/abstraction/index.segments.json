@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "เสาหลักข้อที่สี่ของ Glyph: หนึ่งวิธีต่อหนึ่งแนวคิด pattern matching แทนบันได switch, Result แทน exception, record แทน tuple และ match เป็นเงื่อนไข"
+      "tr": "เสาหลักข้อที่สามของ Glyph: หนึ่งวิธีต่อหนึ่งแนวคิด pattern matching แทนบันได switch, Result แทน exception, record แทน tuple และ match เป็นเงื่อนไข"
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "diff ที่คงที่: การแก้หนึ่งบรรทัดคือ diff หนึ่งบรรทัด"
+      "tr": "ค้นหาได้ด้วย grep: หนึ่งชื่อ หนึ่งที่"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "กลับไปที่จุดเริ่มต้น &rarr;"
+      "tr": "เสาหลักถัดไป &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "ตรวจสอบได้: จริงตอนรันด้วย"
+      "tr": "diff ที่คงที่: การแก้หนึ่งบรรทัดคือ diff หนึ่งบรรทัด"
     },
     {
       "id": "h-a6223e90",

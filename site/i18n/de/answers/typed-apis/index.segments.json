@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.",
-      "tr": "Nein. In Glyph ist ein Typ sein eigener Laufzeitvalidator, also werden Request- und Response-Bodys geprüft, ohne dass du einen Validator schreibst, und die Typen können aus einer OpenAPI-Spezifikation oder einer .d.ts kommen."
+      "tr": "Nein. Ein Glyph-Typ ist sein eigener Laufzeitvalidator, also werden Request- und Response-Bodys geprüft, ohne dass du etwas schreibst. Typen können aus OpenAPI oder einer .d.ts kommen."
     },
     {
       "id": "prev.label",

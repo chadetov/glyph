@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.",
-      "tr": "React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี"
+      "tr": "React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น jsx runtime ของ React แบบเดียวกับ TSX และ action ของ reducer ถูก match แบบครบทุกกรณี"
     },
     {
       "id": "prev.label",

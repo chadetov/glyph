@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.",
-      "tr": "React가 내장되어 있습니다. component는 함수 컴포넌트로 컴파일되고, JSX는 createElement로 변환되며, reducer의 액션은 망라적으로 매칭됩니다."
+      "tr": "React가 내장되어 있습니다. component는 함수 컴포넌트로 컴파일되고, JSX는 TSX처럼 React의 jsx 런타임으로 변환되며, reducer의 액션은 망라적으로 매칭됩니다."
     },
     {
       "id": "prev.label",

@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "Четвёртый принцип Glyph: один способ на каждое понятие. Сопоставление с образцом вместо лестниц switch, Result вместо исключений, записи вместо кортежей и match как условная конструкция."
+      "tr": "Третий принцип Glyph: один способ на каждое понятие. Сопоставление с образцом вместо лестниц switch, Result вместо исключений, записи вместо кортежей и match как условная конструкция."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "Стабильность диффов: изменение в одну строку даёт дифф в одну строку"
+      "tr": "Удобство поиска: одно имя, одно место"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "В начало &rarr;"
+      "tr": "Следующий принцип &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "Проверяемость: верно и во время выполнения"
+      "tr": "Стабильность диффов: изменение в одну строку даёт дифф в одну строку"
     },
     {
       "id": "h-a6223e90",

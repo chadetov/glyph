@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "Glyph の第 4 の柱：1 つの概念に 1 つのやり方。switch の連なりの代わりにパターンマッチ、例外の代わりに Result、タプルの代わりにレコード、そして条件分岐としての match。"
+      "tr": "Glyph の第 3 の柱：1 つの概念に 1 つのやり方。switch の連なりの代わりにパターンマッチ、例外の代わりに Result、タプルの代わりにレコード、そして条件分岐としての match。"
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "差分の安定性：1 行の変更は 1 行の差分"
+      "tr": "grep しやすさ：1 つの名前、1 つの場所"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "最初に戻る &rarr;"
+      "tr": "次の柱 &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "検証可能性：実行時にも正しい"
+      "tr": "差分の安定性：1 行の変更は 1 行の差分"
     },
     {
       "id": "h-a6223e90",

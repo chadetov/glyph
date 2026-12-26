@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
-      "tr": "เสาหลักข้อที่สามของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงการเปลี่ยนแปลง ไม่ใช่ความวุ่นวาย"
+      "tr": "เสาหลักข้อที่สี่ของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงเฉพาะการเปลี่ยนแปลง"
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Abstraction: a small, orthogonal core",
-      "tr": "ค้นหาได้ด้วย grep: หนึ่งชื่อ หนึ่งที่"
+      "tr": "นามธรรม: core เล็กๆ ที่แต่ละส่วนตั้งฉากกัน"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Back to the start &rarr;",
-      "tr": "เสาหลักถัดไป &rarr;"
+      "tr": "กลับไปที่จุดเริ่มต้น &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Verifiability: true at runtime",
-      "tr": "นามธรรม: core เล็กๆ ที่แต่ละส่วนตั้งฉากกัน"
+      "tr": "ตรวจสอบได้: จริงตอนรันด้วย"
     },
     {
       "id": "h-f24d678d",

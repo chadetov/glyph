@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.",
-      "tr": "React 是内置支持的：component 编译成函数组件，JSX 转换为 createElement，reducer 的 action 会被穷尽匹配。"
+      "tr": "React 是内置支持的：component 编译成函数组件，JSX 像 TSX 一样转换为 React 的 jsx 运行时，reducer 的 action 会被穷尽匹配。"
     },
     {
       "id": "prev.label",

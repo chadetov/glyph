@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
-      "tr": "Glyph'in üçüncü temel ilkesi: tek bir kanonik biçim, sondaki virgüller, asla yeniden paketlenmeyen listeler, barrel dosyası yok ve idempotent kod üretimi. Diff gereksiz değişiklikleri değil, değişikliğin kendisini gösterir."
+      "tr": "Glyph'in dördüncü temel ilkesi: tek bir kanonik biçim, sondaki virgüller, asla yeniden paketlenmeyen listeler, barrel dosyası yok ve idempotent kod üretimi. Diff yalnızca değişikliği gösterir."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Abstraction: a small, orthogonal core",
-      "tr": "Aranabilirlik: tek isim, tek yer"
+      "tr": "Soyutlama: küçük, ortogonal bir çekirdek"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Back to the start &rarr;",
-      "tr": "Sonraki ilke &rarr;"
+      "tr": "Başa dön &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Verifiability: true at runtime",
-      "tr": "Soyutlama: küçük, ortogonal bir çekirdek"
+      "tr": "Doğrulanabilirlik: çalışma zamanında da doğru"
     },
     {
       "id": "h-f24d678d",

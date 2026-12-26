@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
-      "tr": "Glyph 的第三个支柱：唯一的标准格式，尾随逗号，列表从不重新打包，没有 barrel 文件，代码生成是幂等的。diff 显示的是改动，而不是无关的变动。"
+      "tr": "Glyph 的第四个支柱：唯一的标准格式，尾随逗号，列表从不重新打包，没有 barrel 文件，代码生成是幂等的。diff 只显示改动。"
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Abstraction: a small, orthogonal core",
-      "tr": "可检索性：一个名字，一个位置"
+      "tr": "抽象：小而正交的核心"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Back to the start &rarr;",
-      "tr": "下一个支柱 &rarr;"
+      "tr": "回到开头 &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Verifiability: true at runtime",
-      "tr": "抽象：小而正交的核心"
+      "tr": "可验证性：在运行时也成立"
     },
     {
       "id": "h-f24d678d",

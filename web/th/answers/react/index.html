@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ใช้กับ React, hook และ Context ได้ไหม? · Glyph</title>
-    <meta name="description" content="React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี" />
+    <meta name="description" content="React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น jsx runtime ของ React แบบเดียวกับ TSX และ action ของ reducer ถูก match แบบครบทุกกรณี" />
     <link rel="canonical" href="https://glyphlang.io/th/answers/react/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/th/answers/react/" />
     <meta property="og:title" content="ใช้กับ React, hook และ Context ได้ไหม?" />
-    <meta property="og:description" content="React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี" />
+    <meta property="og:description" content="React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น jsx runtime ของ React แบบเดียวกับ TSX และ action ของ reducer ถูก match แบบครบทุกกรณี" />
     <meta property="og:locale" content="th_TH" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ใช้กับ React, hook และ Context ได้ไหม?","item":"https://glyphlang.io/th/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/react/#article","headline":"ใช้กับ React, hook และ Context ได้ไหม?","description":"React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี","url":"https://glyphlang.io/th/answers/react/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ใช้กับ React, hook และ Context ได้ไหม?","item":"https://glyphlang.io/th/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/react/#article","headline":"ใช้กับ React, hook และ Context ได้ไหม?","description":"React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น jsx runtime ของ React แบบเดียวกับ TSX และ action ของ reducer ถูก match แบบครบทุกกรณี","url":"https://glyphlang.io/th/answers/react/","inLanguage":"th","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -746,7 +746,7 @@ useEffect(<span class="k">fn</span>() {
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.264 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-17">17 ธ.ค. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.264 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-27">27 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/codegen/">
           <span class="dir">&larr; ก่อนหน้า</span>

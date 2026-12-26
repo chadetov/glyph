@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.",
-      "tr": "React vem de fábrica: um component compila para um function component, o JSX vira createElement, e as actions de um reducer passam por match exaustivo."
+      "tr": "React vem de fábrica: um component compila para um function component, o JSX vira o runtime jsx do React como no TSX, e as actions de um reducer passam por match exaustivo."
     },
     {
       "id": "prev.label",

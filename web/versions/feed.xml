@@ -8,6 +8,13 @@
   <updated>2026-12-26T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.261</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.261/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.261</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>Glyph 0.1.261 lists every value implementing a record-of-functions or function type, and a call hierarchy, through the language server and MCP.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.260</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.260/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.260</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.232</id>
     <updated>2026-12-18T00:00:00Z</updated>
     <summary>Glyph 0.1.232 gives int its own identity in the checker: messages print int, int and number map keys are told apart, and a written 2.5 is refused.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.231 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.231/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.231</id>
-    <updated>2026-12-17T00:00:00Z</updated>
-    <summary>Glyph 0.1.231 infers T from a value passed where a Nullable&lt;T&gt; is expected, and accepts an array where a Nullable array is declared, as tsc does.</summary>
   </entry>
 </feed>

@@ -1,0 +1,29 @@
+---
+version: 0.1.261
+month: 2026-12
+date: 2026-12-26
+headline: Find every implementation of an interface-like type, and every caller of a function, in the editor and for agents
+title: Find implementations and callers in Glyph code
+description: Glyph 0.1.261 lists every value implementing a record-of-functions or function type, and a call hierarchy, through the language server and MCP.
+related: /releases/0.1.260/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Glyph has no classes or interfaces; the role an interface plays is filled by a record of functions or a named function type:</p>
+<pre><code>pub type PaymentProcessor = {
+  charge: fn(number) -&gt; string,
+  cancel: fn(string) -&gt; bool,
+}</code></pre>
+            <p>Adding a member to a type like this means updating every value that implements it. 0.1.261 answers "where are they?" in one call. <code>glyph query implementations --entity pay::PaymentProcessor</code> (or the <code>glyph_implementations</code> MCP tool, or "go to implementation" in an editor) lists every place a value is built as that type: a factory function's return, an annotated binding, an argument, a constant in another module, written through any alias of the type. Asked about one member, it names the function or lambda supplied for it at each site.</p>
+            <p>The new call hierarchy answers who calls a function and what it calls, a few levels deep, through <code>glyph query calls</code>, the <code>glyph_calls</code> tool and the editor's call hierarchy view. Calls through a function stored in a variable are included, and a call through a record-of-functions field is shown as "may call" every implementation of that member.</p>
+
+<h2 id="why">Why</h2>
+            <p>Changing an interface and missing one implementer is a common way for a change to look finished and not be. TypeScript editors can find implementations of an interface; Glyph now can too, and agents get the same answer through MCP.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>An implementation is listed exactly when the checker typed a value as the target type. A record literal that happens to have the right fields but is never used as the type is not listed; it appears under <code>not_counted</code> with the reason, along with values from npm packages and records built by spreading. A call through a function parameter is not an edge either, and is named there as a class. The direct callers reported by <code>glyph_calls</code> are tested to equal the call sites <code>glyph_impact</code> reports, and the editor and MCP answers are tested to agree. This release also fixes G857: <code>glyph_impact</code> left out a function's calls to itself.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Before you add a member to a record-of-functions type, ask for its implementations and update each one. Before you change what a function takes, ask for its callers. Both work in VS Code and other LSP editors, and for agents through <code>glyph mcp</code>, which now has sixteen tools.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. It adds tools and editor features; no program's verdict changes and the emitted TypeScript is byte-identical. This was established by running the published 0.1.260 and 0.1.261 on the same programs and comparing exit codes and output.</p>

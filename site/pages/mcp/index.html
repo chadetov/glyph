@@ -327,7 +327,8 @@ verify: 5 errors, 0 warnings
         <span class="cap">glyph refactor, adding a parameter</span>
 <pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
 9 edits across 2 files, 12 from the plan
-8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+8 `todo` arguments to fill
+1 `todo` in `@example` code, reported by `glyph check` and not by `verify`
 nothing refused: `glyph refactor` writes this patch
 wrote 2 files
 verify: 7 errors, 0 warnings

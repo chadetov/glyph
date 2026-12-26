@@ -1,7 +1,7 @@
 ---
 title: MCP でエージェントを Glyph につなぐ · Glyph
 description: glyph mcp は 12 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。
-source_hash: 60550f3897a0219d
+source_hash: caa939d20144d8f4
 ---
       <p class="q-eyebrow">エージェント向け &middot; Model Context Protocol</p>
       <h1 class="q-title">エージェントを Glyph のコンパイラにつなぐ</h1>
@@ -244,7 +244,8 @@ verify: 5 errors, 0 warnings
         <span class="cap">glyph refactor、パラメーターの追加</span>
 <pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
 9 edits across 2 files, 12 from the plan
-8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+8 `todo` arguments to fill
+1 `todo` in `@example` code, reported by `glyph check` and not by `verify`
 nothing refused: `glyph refactor` writes this patch
 wrote 2 files
 verify: 7 errors, 0 warnings

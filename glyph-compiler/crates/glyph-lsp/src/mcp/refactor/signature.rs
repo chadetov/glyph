@@ -50,6 +50,63 @@ fn source_sites(server: &mut Server, plan: &Value) -> Result<SourceSites, String
     Ok(out)
 }
 
+/// Whether `end` is just past the closing paren of the list that follows the
+/// anchor ending at `anchor_end`: whitespace and one `<...>` may come first,
+/// then `(`, and `end` is where its own `)` closes it. Counted here on its
+/// own, apart from `list::read`, so an edit can never reach past the call's
+/// arguments or the declaration's parameters that its plan entry heads.
+pub(super) fn ends_at_its_list(text: &str, anchor_end: usize, end: usize) -> bool {
+    let bytes = text.as_bytes();
+    let mut i = anchor_end;
+    while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+        i += 1;
+    }
+    if bytes.get(i) == Some(&b'<') {
+        let mut angle = 0i32;
+        while i < bytes.len() {
+            match bytes[i] {
+                b'<' => angle += 1,
+                b'>' => angle -= 1,
+                _ => {}
+            }
+            i += 1;
+            if angle == 0 {
+                break;
+            }
+        }
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+    }
+    if bytes.get(i) != Some(&b'(') {
+        return false;
+    }
+    let mut depth = 0i32;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'"' => {
+                i += 1;
+                while i < bytes.len() && bytes[i] != b'"' {
+                    if bytes[i] == b'\\' {
+                        i += 1;
+                    }
+                    i += 1;
+                }
+            }
+            b'(' => depth += 1,
+            b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return i + 1 == end;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    false
+}
+
 /// Whether evaluating the argument `text` has no effect: it is a literal, a
 /// name, a field read, or a nest of those in an array or record literal.
 fn free_of_effects(text: &str) -> bool {
@@ -262,6 +319,12 @@ pub(super) fn write_change_signature(
             }
             continue;
         };
+        if !ends_at_its_list(&f.text, t, l.close + 1) {
+            return Err(format!(
+                "the edit for the entry at {path} {} would end past the list its anchor heads",
+                e["range"]
+            ));
+        }
         written.widened.insert(i, (s, l.close + 1));
         if deleted.iter().any(|(p, a, b)| *p == path && *a <= s && t <= *b) {
             notes.insert(i, "deleted with the argument that holds this call".to_string());

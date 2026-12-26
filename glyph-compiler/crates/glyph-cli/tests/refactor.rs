@@ -216,7 +216,7 @@ fn an_added_parameter_leaves_one_todo_per_call_and_filling_them_is_clean() {
     let out = glyph(&dir, &["refactor", "change_signature", "--entity", "calc::total", "--add-param", "factor:int", "--at", "3"]);
     let stdout = String::from_utf8_lossy(&out.stdout).to_string();
     assert!(out.status.success(), "{stdout}{}", String::from_utf8_lossy(&out.stderr));
-    assert!(stdout.contains("8 `todo` arguments to fill, 1 of them in tests"), "{stdout}");
+    assert!(stdout.contains("8 `todo` arguments to fill\n1 `todo` in `@example` code, reported by `glyph check` and not by `verify`"), "{stdout}");
     let codes: Vec<String> = diagnostics(&dir).into_iter().map(|(c, _)| c).collect();
     assert_eq!(codes, vec!["E0273"; 7], "{codes:?}");
     let call = "todo(\"pass factor\")";

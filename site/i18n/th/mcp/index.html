@@ -1,7 +1,7 @@
 ---
 title: เชื่อมเอเจนต์ของคุณเข้ากับ Glyph ผ่าน MCP · Glyph
 description: glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ: สัญลักษณ์คืออะไร การเปลี่ยนแปลงทำอะไรพัง diagnostic การอ้างอิง และอื่นๆ แต่ละตัวเป็นคำสั่งย่อยของ glyph query ด้วย
-source_hash: 60550f3897a0219d
+source_hash: caa939d20144d8f4
 ---
       <p class="q-eyebrow">สำหรับเอเจนต์ &middot; Model Context Protocol</p>
       <h1 class="q-title">เชื่อมเอเจนต์ของคุณเข้ากับคอมไพเลอร์ของ Glyph</h1>
@@ -244,7 +244,8 @@ verify: 5 errors, 0 warnings
         <span class="cap">glyph refactor, การเพิ่ม parameter</span>
 <pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
 9 edits across 2 files, 12 from the plan
-8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+8 `todo` arguments to fill
+1 `todo` in `@example` code, reported by `glyph check` and not by `verify`
 nothing refused: `glyph refactor` writes this patch
 wrote 2 files
 verify: 7 errors, 0 warnings

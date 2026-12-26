@@ -1,0 +1,23 @@
+module view
+
+import pay { Payment, Pending, Paid, Failed, total_due, receipt }
+
+pub fn badge(p: Payment) -> string {
+  return match p {
+    Pending => "~",
+    Paid(_) => "+",
+    Failed(_) => "-",
+  }
+}
+
+pub fn owed(p: Payment) -> int {
+  return total_due(p)
+}
+
+pub fn label() -> string {
+  return "total_due"
+}
+
+pub fn txn(id: string) -> string {
+  return receipt(id).transaction_id
+}

@@ -53,6 +53,8 @@ use crate::{collect_glyph_files, module_path_of};
 mod signatures;
 pub(crate) mod hierarchy;
 mod plan;
+mod refactor;
+pub use refactor::content_hash;
 
 /// The MCP protocol revision this server implements.
 const PROTOCOL_VERSION: &str = "2024-11-05";
@@ -176,7 +178,7 @@ impl Project {
     /// would pay the reads on top of the full analysis. `CompilerDb::set_file_text`
     /// holds that comparison now. The same applies to `set_project`, which is
     /// written only when the entry set changes.
-    fn refresh(&mut self, target: &Path) {
+    fn refresh(&mut self, target: &Path, overlay: &BTreeMap<PathBuf, String>) {
         self.config = crate::project_config::load_project_config(&self.root);
         // The installed `@types/react` decides whether React's hooks are typed
         // (G257, D82). Re-read on every refresh, like the files: an `npm
@@ -197,8 +199,12 @@ impl Project {
             };
             // An unreadable path is a deleted (or never-present) file: leaving
             // it out of `next` is what drops it from the entry list.
-            let Ok(text) = std::fs::read_to_string(&path) else {
-                continue;
+            let text = match overlay.get(&path) {
+                Some(text) => text.clone(),
+                None => match std::fs::read_to_string(&path) {
+                    Ok(text) => text,
+                    Err(_) => continue,
+                },
             };
             let existing = self.files.remove(&path);
             next.insert(path, load(&mut self.db, existing, module_path, text));
@@ -305,6 +311,9 @@ fn load(
 pub struct Server {
     root: PathBuf,
     projects: Vec<Project>,
+    /// Texts read in place of the files on disk, keyed by canonical path.
+    /// Empty except while `glyph_refactor` verifies a patched tree in memory.
+    overlay: BTreeMap<PathBuf, String>,
     /// Set only by tests, which use it to prove a repeat call executed no
     /// queries. `None` in the shipped server, where salsa installs no callback.
     sink: Option<EventSink>,
@@ -331,6 +340,7 @@ impl Server {
         Self {
             root: canonical_root(root),
             projects: Vec::new(),
+            overlay: BTreeMap::new(),
             sink: None,
         }
     }
@@ -341,6 +351,7 @@ impl Server {
         Self {
             root: canonical_root(root),
             projects: Vec::new(),
+            overlay: BTreeMap::new(),
             sink: Some(sink),
         }
     }
@@ -367,8 +378,9 @@ impl Server {
                 self.projects.truncate(MAX_LIVE_DATABASES);
             }
         }
+        let overlay = &self.overlay;
         let project = &mut self.projects[0];
-        project.refresh(target);
+        project.refresh(target, overlay);
         project
     }
 }
@@ -613,6 +625,7 @@ const IMPLEMENTATIONS_MANUAL: &str = "What implements a type. Glyph has no inter
 const CALLS_MANUAL: &str = "The call hierarchy of one function or component, addressed by its `module::name`. `direction` is `incoming` (who calls it) or `outgoing` (what it calls); `depth` is 1 to 3 and defaults to 1. The answer is `{ entity, direction, edges, budget, not_counted, unindexed }`. Each edge is `{ depth, kind, may_call, from, to, context, cycle, path, range }`, where `path` and `range` are the call's callee. `kind` is `direct` (the callee is the function's own name: the `CALLS` relation glyph_references and glyph_impact read, so at depth 1 the incoming `direct` edges are exactly glyph_impact's `CALLS` sites), `value` (the callee is a `const`, or a `let` no `mut` reassigns, initialized with the function's name; `via` is where the binding reads it) or `through_field` (`p.cancel(id)` on a record of functions: its far ends are every function and lambda glyph_implementations lists for that member, so `may_call` is true and `field` names it as `module::Record.field`). A lambda far end is written `lambda at path:line:col` and is not expanded. `context` is `example` or `doc_run` for a call inside a test the example gate runs, and such an edge is not followed further. `cycle` is true when the far end is already on the path from the function, as in recursion, and that edge is not followed. A node is expanded once. `budget` is `{ depth, cut, unexpanded }`: `cut` is true when a node at the last level has edges the depth left out, and `unexpanded` names them. `not_counted` names the calls that are not edges: through a parameter or an undecided binding, into the stdlib or npm, variant constructors, a lambda's own calls, and `through_field` far ends that are a call's result or a parameter (listed under `sites`).";
 
 const PLAN_MANUAL: &str = "The whole list of edits one change needs, in the order they go in. `change` is one of `rename` (with `new_name`), `remove`, `change_signature_type`, `add_variant` and `remove_variant` (each with `variant`), `add_member` and `change_field_type` (each with `field`, on a record); `entity` is the declaration's `module::name`, or `module::Record.field` for `rename` and `remove` of a field. An argument the change does not take is refused. The plan decides nothing: it runs the queries that already answer the change and lists every site they return, once. `rename` and `remove` read `glyph_references` (`CALLS` and `REFERENCES`, or the field's sites) for the sites and `glyph_impact` for the verdict at each; for a field, `glyph_implementations` with it as `member` adds the record literals that write it as a key. `change_signature_type` reads `glyph_impact` and `glyph_calls` (incoming, depth 1, so a call through a decided binding or through a record-of-functions field is listed). `add_variant` reads `glyph_variants` with the variant as `proposed_variant`, and `glyph_impact` for the same change. `remove_variant` reads `glyph_impact` and `glyph_variants`. `add_member` reads `glyph_implementations`: every record literal and factory needs the new field, and a field the record already declares is refused. `change_field_type` reads `glyph_references` on the field and `glyph_implementations` with it as `member`. `glyph_symbol` gives the declaration's own site where no other source names it. The answer is `{ entity, change, sources, plan, summary, not_counted, unindexed, budget, guarantee }`. `sources` lists each query run, as `{ query, arguments }`. Each `plan` entry is `{ group, path, range, enclosing, edit, consequence, because, source, also, context }`: `group` is `declaration`, `implementation` or `caller`; `edit` is a one-line instruction (\"add an arm for Refunded\", \"supply cancel in this record literal\", \"pass an argument of the new type\", \"rename this reference to x\"); `consequence` is the word `source` states for the site (`WILL_FAIL`, `ABSORBS`, `SAFE`, `UNDETERMINED` or `NOT_INDEXED`), or `UNDETERMINED` with `because` saying no query this plan ran stated one, or null with `consequence_absent` at the declaration, which is where the edit is made; `source` is the query and arguments that returned the site, so running it shows more, and `also` lists any other source that returned the same site; `context` is `example` or `doc_run` for a site in a test. Order: for a variant change the `ABSORBS` sites first, each with `flag` `compiles and stops being right`, then the declaration, the implementations and the callers, each by file and line. `summary` counts the entries per consequence and per file. `not_counted` is the union of every source's own list of what it does not hold, each item tagged with its `source`; `unindexed` is the union of the files any source could not read. `budget` is `{ limit, total, listed, cut }`: `limit` defaults to 200, and a longer plan is cut after ordering, with the counts stated.";
+const REFACTOR_MANUAL: &str = "The edits one change needs, written as a patch. `kind` is `rename` (with `new_name`; `entity` is a function, a type, a variant, a `const`, or `module::Record.field`) or `add_variant` (with `variant`, and `payload` for a variant that carries one). It never writes a file: `glyph refactor <kind>` applies the patch. The edits are `glyph_plan`'s entries for the same change, one per entry at the entry's own `path` and `range`, each `{ path, range, old, new, plan_entry }`; an entry whose text does not change carries `unchanged` saying why. The one edit beyond the plan is an import line a written arm needs, with `plan_entry` null and a `reason`. `rename` writes the declaration and every reference the plan lists: imports, qualified uses, second names, match arms, record literal keys and field reads, and code in `@example` and `@doc` `glyph @run`; never a comment, a string or another declaration with the same spelling. `add_variant` adds the variant to the union and writes `V => todo(\"...\")`, or `V(_) => todo(\"...\")` with a payload, into every match the plan marks `WILL_FAIL`, in the match's own arm style (bare or `m.V`), adding `V` to a module's named import where a bare arm needs it; and before the catch-all of every `ABSORBS` match unless `leave_absorbing` is true, which lists those under `review` instead. `todo` is E0273 (D105), so the patched tree does not build until each arm is filled. Matches inside tests the plan's sources do not type are listed under `not_written`. `refused` lists each reason the patch cannot be applied, with its sites: an invalid name or the wrong case for its kind (PascalCase for types and variants, snake_case for functions and fields, snake_case or SCREAMING_SNAKE_CASE for a `const`), a collision with a name in scope, an entity Glyph does not own, an unindexed project file, a field or variant whose type crosses a boundary (a `T.parse`, `T.is`, `T.schema`, `json.parse<T>` or `is T` reaches it; `allow_wire_change` writes it anyway and `wire_change` says what stored data it breaks), a pattern that destructures a renamed field, a payload type that does not resolve, and a `match` the plan could not decide. `patch` is a unified diff per file, `files` the content hash of each before and after, and `verify` is `glyph_verify` run on the patched tree held in memory: what the tree will report once written. A diagnostic it reports that the tree does not report now (beyond one E0273 per written arm) is a refusal. `summary.applies` is true when nothing was refused.";
 
 /// The closed relation vocabulary, in the long form the schemas used to carry
 /// in four copies.
@@ -643,6 +656,7 @@ pub fn tool_manual() -> Value {
             "glyph_implementations": { "answer": IMPLEMENTATIONS_MANUAL },
             "glyph_calls": { "answer": CALLS_MANUAL },
             "glyph_plan": { "answer": PLAN_MANUAL },
+            "glyph_refactor": { "answer": REFACTOR_MANUAL },
         }
     })
 }
@@ -674,6 +688,7 @@ pub const TOOL_WHEN: &[(&str, &str)] = &[
     ("glyph_implementations", "Before adding or changing a member of a record-of-functions or function type: every value that implements it."),
     ("glyph_calls", "Before changing what a function does or takes: who calls it, and what it calls."),
     ("glyph_plan", "Before editing, with the change you intend: every site to edit, what each needs and in what order."),
+    ("glyph_refactor", "For a rename or a new variant: the plan's edits written for you."),
 ];
 
 /// The sentence that says when to use `tool`, from [`TOOL_WHEN`].
@@ -756,6 +771,12 @@ fn tool_specs_body() -> Value {
     let plan_variant = json!({ "type": "string", "description": "Taken by `add_variant` and `remove_variant` alone." });
     let plan_field = json!({ "type": "string", "description": "Taken by `add_member` and `change_field_type` alone." });
     let plan_limit = json!({ "type": "integer", "description": "Optional, default 200. The most entries to list; `budget` counts the rest." });
+    let refactor_kind = json!({ "type": "string", "enum": refactor::REFACTOR_KINDS.to_vec() });
+    let refactor_entity = json!({ "type": "string", "description": "`module::name`, or `module::Record.field` to rename a field." });
+    let refactor_new_name = json!({ "type": "string", "description": "Taken by `rename` alone." });
+    let refactor_variant = json!({ "type": "string", "description": "Taken by `add_variant` alone." });
+    let refactor_payload = json!({ "type": "string", "description": "Optional, `add_variant`: the payload type." });
+    let refactor_flag = json!({ "type": "boolean" });
     let impact_path = json!({ "type": "string", "description": "Optional. A file in the project the entity belongs to, which is only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. With one project under the root it is worked out from the root itself." });
     let proposed_variant = json!({ "type": "string", "description": "Optional. The name of a variant you are about to add to this union. Sending it makes the answer about that edit: every site carries a `consequence` beside its state, and a name the union already has is refused rather than answered." });
     let symbol_entity = json!({ "type": "string", "description": "The symbol's `module::name` identity (`orders::OrderStatus`), the same one a diagnostic, `glyph_references` and `glyph_impact` report. Send this or a position, never both. A record field (`module::Record.field`) is not an address here: ask for the record and read the field out of `fields`." });
@@ -858,6 +879,11 @@ fn tool_specs_body() -> Value {
             "name": "glyph_plan",
             "description": "Each entry is a site one of `variants`, `impact`, `implementations`, `calls` or `references` returned for that change, with a one-line edit, the consequence that query states, and the query and arguments behind it.",
             "inputSchema": { "type": "object", "properties": { "entity": plan_entity, "change": plan_change, "new_name": plan_new_name, "variant": plan_variant, "field": plan_field, "limit": plan_limit, "path": impact_path }, "required": ["entity", "change"] }
+        },
+        {
+            "name": "glyph_refactor",
+            "description": "A patch that writes `glyph_plan`'s edits for the same change, each new arm a `todo`, with `verify` run on the patched tree in memory; it writes nothing.",
+            "inputSchema": { "type": "object", "properties": { "kind": refactor_kind, "entity": refactor_entity, "new_name": refactor_new_name, "variant": refactor_variant, "payload": refactor_payload, "allow_wire_change": refactor_flag, "leave_absorbing": refactor_flag.clone(), "path": impact_path }, "required": ["kind", "entity"] }
         }
     ])
 }
@@ -901,6 +927,7 @@ fn call_tool(params: &Value, server: &mut Server) -> Result<String, String> {
         "glyph_implementations" => hierarchy::tool_implementations(&args, server),
         "glyph_calls" => hierarchy::tool_calls(&args, server),
         "glyph_plan" => plan::tool_plan(&args, server),
+        "glyph_refactor" => refactor::tool_refactor(&args, server),
         other => Err(format!("unknown tool: {other}")),
     }
 }
@@ -22019,11 +22046,11 @@ pub fn f() -> number {
         assert_eq!(sites["sites"].as_array().map(Vec::len), Some(1), "{sites}");
     }
 
-    /// The server serves seventeen tools, and the set is asserted by name. A
+    /// The server serves eighteen tools, and the set is asserted by name. A
     /// count on its own would pass a release that swapped one tool for
     /// another.
     #[test]
-    fn the_server_serves_seventeen_named_tools() {
+    fn the_server_serves_eighteen_named_tools() {
         let mut server = Server::new(tmp_root());
         let list = handle(
             &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
@@ -22051,6 +22078,7 @@ pub fn f() -> number {
                 "glyph_implementations",
                 "glyph_map",
                 "glyph_plan",
+                "glyph_refactor",
                 "glyph_references",
                 "glyph_signatures",
                 "glyph_symbol",

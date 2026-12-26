@@ -22,6 +22,7 @@ pub mod fmt;
 pub mod gen;
 pub mod publish;
 pub mod query;
+pub mod refactor;
 pub mod doctor;
 pub mod regen;
 pub mod registry;

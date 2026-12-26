@@ -95,9 +95,9 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
     }
     let target = string_arg(wanted)?.ok_or_else(|| format!("`{kind}` needs `{wanted}` beside `entity`."))?;
     if kind == "add_variant" && field.is_some() {
-        return Err(format!(
-            "`add_variant` is asked of a union, not of `module::Record.field`. Name the union as `entity`."
-        ));
+        return Err(
+            "`add_variant` is asked of a union, not of `module::Record.field`. Name the union as `entity`.".to_string()
+        );
     }
     Ok(Ask {
         kind,
@@ -156,12 +156,15 @@ struct FileEdit {
 
 struct Files {
     root: PathBuf,
+    /// The project root and the declaration's file, which name the project
+    /// database every reading here asks.
+    place: (PathBuf, PathBuf),
     by_path: BTreeMap<String, FileEdit>,
 }
 
 impl Files {
-    fn new(root: PathBuf) -> Self {
-        Files { root, by_path: BTreeMap::new() }
+    fn new(root: PathBuf, place: (PathBuf, PathBuf)) -> Self {
+        Files { root, place, by_path: BTreeMap::new() }
     }
 
     fn open(&mut self, path: &str) -> Result<&mut FileEdit, String> {
@@ -439,7 +442,7 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     }
     let entries: Vec<Value> = plan["plan"].as_array().cloned().unwrap_or_default();
 
-    let mut files = Files::new(root.clone());
+    let mut files = Files::new(root.clone(), place.clone());
     let mut notes: BTreeMap<usize, String> = BTreeMap::new();
     let mut extra: Vec<(String, (usize, usize), String)> = Vec::new();
     let mut review: Vec<Value> = Vec::new();
@@ -449,13 +452,13 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
 
     match what {
         Subject::Union => {
-            let w = write_add_variant(&ask, server, &place, &entries, &mut files, &mut notes, &mut refused, &mut review)?;
+            let w = write_add_variant(&ask, server, &entries, &mut files, &mut notes, &mut refused, &mut review)?;
             extra = w.imports;
             written_arms = w.arms;
             payload_at = w.payload_at;
         }
         _ => {
-            write_rename(&ask, what, server, &place, &entries, &mut files, &mut notes, &mut refused)?;
+            write_rename(&ask, what, server, &entries, &mut files, &mut notes, &mut refused)?;
             if matches!(what, Subject::Field | Subject::Variant) {
                 let owner = match what {
                     Subject::Field => (ask.module.clone(), ask.name.clone()),
@@ -871,7 +874,6 @@ fn write_rename(
     ask: &Ask,
     what: Subject,
     server: &mut Server,
-    place: &(PathBuf, PathBuf),
     entries: &[Value],
     files: &mut Files,
     notes: &mut BTreeMap<usize, String>,
@@ -935,7 +937,7 @@ fn write_rename(
         }
     }
     if what == Subject::Field {
-        for (path, range, form) in pattern_sites(server, &files.root, place, &ask.module, &ask.name, &old)? {
+        for (path, range, form) in pattern_sites(server, &files.root, &files.place.clone(), &ask.module, &ask.name, &old)? {
             refused.push(Refusal {
                 reason: format!(
                     "a pattern destructures `{old}` here ({form}). Glyph can keep the binding under its \
@@ -1208,7 +1210,7 @@ fn wire_uses(server: &mut Server, root: &Path, place: &(PathBuf, PathBuf), owner
         ast: glyph_ast::Module,
     }
     let mut mods: BTreeMap<String, Mod> = BTreeMap::new();
-    let mut uses: Vec<(String, String, usize, usize, (String, String))> = Vec::new();
+    let mut uses: Vec<DescriptorUse> = Vec::new();
     for (fpath, entry) in project.searched() {
         let parsed = glyph_db::parse_module(db, entry.file);
         let Some(ast) = parsed.module() else { continue };
@@ -1277,6 +1279,10 @@ fn wire_uses(server: &mut Server, root: &Path, place: &(PathBuf, PathBuf), owner
     }
     Ok(out)
 }
+
+/// One descriptor use: the file, its text, the byte range and the type it
+/// checks.
+type DescriptorUse = (String, String, usize, usize, (String, String));
 
 /// The descriptor uses in a token stream: `(start, end, namespace, type)`.
 fn descriptor_uses(tokens: &[glyph_lexer::Spanned<glyph_lexer::Token>]) -> Vec<(usize, usize, Option<String>, String)> {
@@ -1416,7 +1422,6 @@ struct Written {
 fn write_add_variant(
     ask: &Ask,
     server: &mut Server,
-    place: &(PathBuf, PathBuf),
     entries: &[Value],
     files: &mut Files,
     notes: &mut BTreeMap<usize, String>,
@@ -1432,6 +1437,7 @@ fn write_add_variant(
     let mut asts: BTreeMap<String, glyph_ast::Module> = BTreeMap::new();
     let mut module_of: BTreeMap<String, String> = BTreeMap::new();
     {
+        let place = files.place.clone();
         let project = server.project(&place.0, &place.1);
         let db = &project.db;
         for (fpath, entry) in project.searched() {
@@ -1585,7 +1591,7 @@ fn write_add_variant(
         };
         let catch_all = arms.iter().find(|a| match &a.pattern {
             glyph_ast::Pattern::Else { .. } | glyph_ast::Pattern::Wildcard { .. } => true,
-            glyph_ast::Pattern::Ident { name, .. } => !glyph_ast::is_variant_shaped(&name),
+            glyph_ast::Pattern::Ident { name, .. } => !glyph_ast::is_variant_shaped(name),
             _ => false,
         });
         let prim = match (consequence.as_str(), catch_all) {

@@ -1881,3 +1881,69 @@ fn change_behavior_from_the_command_line() {
         "{stderr}"
     );
 }
+
+/// Every `next:` line `glyph check` prints is a command that runs as written
+/// from the directory the check ran in, and its `--json` twin is the same
+/// command. Five codes are drawn: E0105, E0103, E0210, E0211 and E0200, and a
+/// `let` annotation's E0204, which names none.
+#[test]
+fn every_next_line_runs_as_written() {
+    let root = unique_tmp("next_lines");
+    let app = root.join("app");
+    std::fs::create_dir_all(&app).expect("create app");
+    std::fs::write(
+        app.join("shapes.glyph"),
+        "module shapes\n\npub type Shape =\n  | Circle(number)\n  | Square(number)\n\n\
+         pub fn area(s: Shape) -> number {\n  return match s {\n    Circle(r) => r * r,\n  }\n}\n",
+    )
+    .expect("write shapes");
+    std::fs::write(
+        app.join("main.glyph"),
+        "module main\n\nimport shapes { Shape, area, Circle }\nimport shapes { nope }\n\n\
+         type User = {\n  name: string,\n}\n\n\
+         fn show(u: User) -> string {\n  return u.nmae\n}\n\n\
+         pub fn main() -> number {\n  let a = area(5)\n  let b: string = area(Circle(1))\n  let c = missing(1)\n  return 0\n}\n",
+    )
+    .expect("write main");
+    let check = |json: bool| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_glyph"));
+        cmd.current_dir(&root).args(["check", "app", "--no-tsc", "--no-test"]);
+        if json {
+            cmd.arg("--json");
+        }
+        let out = cmd.output().expect("spawn `glyph check`");
+        format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr))
+    };
+    let text = check(false);
+    let lines: Vec<String> = text
+        .lines()
+        .filter_map(|l| l.split("next: `").nth(1))
+        .filter_map(|rest| rest.split('`').next())
+        .map(str::to_string)
+        .collect();
+    assert_eq!(lines.len(), 5, "five diagnostics name a next query:\n{text}");
+    for (verb, line) in ["exports", "symbols", "symbol", "impact", "variants"].iter().zip(&lines) {
+        assert!(line.starts_with(&format!("glyph query {verb} ")), "{line}");
+    }
+    for line in &lines {
+        let words: Vec<&str> = line.split(' ').skip(1).collect();
+        let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+            .current_dir(&root)
+            .args(&words)
+            .output()
+            .expect("spawn the next query");
+        assert!(
+            out.status.success(),
+            "`{line}` did not run: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let report: Value = serde_json::from_str(&check(true)).expect("--json is JSON");
+    let from_json: Vec<String> = report["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter_map(|d| d["next"]["command"].as_str().map(str::to_string))
+        .collect();
+    assert_eq!(from_json, lines, "the terminal and `--json` name different queries");
+}

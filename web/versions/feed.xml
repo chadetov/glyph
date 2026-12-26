@@ -8,6 +8,13 @@
   <updated>2026-12-26T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.260</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.260/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.260</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>Glyph 0.1.260 adds glyph_verify, which checks edited files and every module importing them in about 40 ms, so a broken caller shows up right away.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.259</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.259/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.259</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.231</id>
     <updated>2026-12-17T00:00:00Z</updated>
     <summary>Glyph 0.1.231 infers T from a value passed where a Nullable&lt;T&gt; is expected, and accepts an array where a Nullable array is declared, as tsc does.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.230 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.230/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.230</id>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <summary>Glyph 0.1.230 infers a generic call's type parameters the way tsc does, from every argument at once, so fewer calls that tsc accepts are refused.</summary>
   </entry>
 </feed>

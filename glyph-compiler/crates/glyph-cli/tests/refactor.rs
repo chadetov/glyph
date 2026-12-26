@@ -1,11 +1,13 @@
 //! `glyph refactor` applies the patch `glyph_refactor` computes, to every
 //! file or to none, on a copy of a fixture under `tests/exact-or-absent`:
-//! `refactor-sites`, and `implementation-sites` for `add_member`.
+//! `refactor-sites`, `implementation-sites` for `add_member` and
+//! `signature-sites` for `change_signature`.
 //!
 //! After a rename the tree checks as it did before and the emitted code
-//! differs only in the renamed identifier. After a new variant or a required
-//! member the tree reports one E0273 per written `todo`, and filling them
-//! leaves it clean.
+//! differs only in the renamed identifier. After a new variant, a required
+//! member or an added parameter the tree reports one E0273 per written
+//! `todo`, and filling them leaves it clean. After a removed parameter it
+//! checks as before.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -158,6 +160,8 @@ fn the_verify_in_memory_is_the_verify_after_writing() {
         ("refactor-sites", vec!["--kind", "add_variant", "--entity", "pay::Payment", "--variant", "Refunded", "--payload", "Receipt"]),
         ("implementation-sites", vec!["--kind", "add_member", "--entity", "pay::PaymentProcessor", "--field", "refund", "--type", "fn(string) -> bool"]),
         ("implementation-sites", vec!["--kind", "add_member", "--entity", "pay::PaymentProcessor", "--field", "refund", "--type", "bool", "--optional"]),
+        ("signature-sites", vec!["--kind", "change_signature", "--entity", "calc::total", "--add-param", "factor:int", "--at", "2"]),
+        ("signature-sites", vec!["--kind", "change_signature", "--entity", "calc::scale", "--remove-param", "2"]),
     ] {
         let dir = fixture_of(name);
         let mut q = vec!["query", "refactor"];
@@ -202,4 +206,45 @@ fn a_required_member_leaves_one_todo_per_literal_and_filling_them_is_clean() {
     fill(&dir, "shop.glyph", "todo(\"supply refund\")", &[lambda]);
     assert_eq!(diagnostics(&dir), vec![]);
     assert!(glyph(&dir, &["check", "--no-tsc", "."]).status.success());
+}
+
+/// The `@example` call's `todo` is reported by the example gate once the
+/// module's own errors are fixed, and the tree is clean once it is filled.
+#[test]
+fn an_added_parameter_leaves_one_todo_per_call_and_filling_them_is_clean() {
+    let dir = fixture_of("signature-sites");
+    let out = glyph(&dir, &["refactor", "change_signature", "--entity", "calc::total", "--add-param", "factor:int", "--at", "3"]);
+    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success(), "{stdout}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(stdout.contains("8 `todo` arguments to fill, 1 of them in tests"), "{stdout}");
+    let codes: Vec<String> = diagnostics(&dir).into_iter().map(|(c, _)| c).collect();
+    assert_eq!(codes, vec!["E0273"; 7], "{codes:?}");
+    let call = "todo(\"pass factor\")";
+    let calc = std::fs::read_to_string(dir.join("src/calc.glyph")).unwrap();
+    let body = calc.replacen("@example total(2, 3, todo(\"pass factor\"))", "@example total(2, 3, EXAMPLE)", 1);
+    std::fs::write(dir.join("src/calc.glyph"), body.replace(call, "0")).unwrap();
+    fill(&dir, "app.glyph", call, &["0", "0"]);
+    assert_eq!(diagnostics(&dir), vec![]);
+    let calc = std::fs::read_to_string(dir.join("src/calc.glyph")).unwrap();
+    std::fs::write(dir.join("src/calc.glyph"), calc.replace("EXAMPLE", call)).unwrap();
+    let checked = glyph(&dir, &["check", "--no-tsc", "."]);
+    let stderr = String::from_utf8_lossy(&checked.stderr).to_string() + &String::from_utf8_lossy(&checked.stdout);
+    assert!(!checked.status.success());
+    assert_eq!(stderr.matches("[E0273]").count(), 1, "{stderr}");
+    fill(&dir, "calc.glyph", call, &["0"]);
+    let checked = glyph(&dir, &["check", "--no-tsc", "."]);
+    assert!(checked.status.success(), "{}", String::from_utf8_lossy(&checked.stderr));
+}
+
+#[test]
+fn a_removed_parameter_checks_as_before() {
+    let dir = fixture_of("signature-sites");
+    let checked = diagnostics(&dir);
+    let out = glyph(&dir, &["refactor", "change_signature", "--entity", "calc::scale", "--remove-param", "2"]);
+    assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert_eq!(diagnostics(&dir), checked);
+    assert!(glyph(&dir, &["check", "--no-tsc", "."]).status.success());
+    let out = glyph(&dir, &["refactor", "change_signature", "--entity", "calc::total", "--return-type", "string"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("refused: not a mechanical edit"), "{}", String::from_utf8_lossy(&out.stderr));
 }

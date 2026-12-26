@@ -233,11 +233,11 @@ pub enum QueryCommand {
     },
     /// Every edit one change needs, in order: the declaration, then the
     /// implementations, then the callers, each with the query behind it.
-    /// The patch one rename, new variant or new member needs, with `verify`
-    /// run on the patched tree in memory. Writes nothing: `glyph refactor`
-    /// applies it.
+    /// The patch one rename, new variant, new member or added or removed
+    /// parameter needs, with `verify` run on the patched tree in memory.
+    /// Writes nothing: `glyph refactor` applies it.
     Refactor {
-        /// `rename`, `add_variant` or `add_member`.
+        /// `rename`, `add_variant`, `add_member` or `change_signature`.
         #[arg(long, value_name = "KIND")]
         kind: String,
         /// The declaration's `module::name`, or `module::Record.field`.
@@ -261,6 +261,29 @@ pub enum QueryCommand {
         /// Declare the new field `f?: T`, for `add_member`.
         #[arg(long)]
         optional: bool,
+        /// The parameter to add, as `name:type`, for `change_signature`.
+        #[arg(long, value_name = "NAME:TYPE")]
+        add_param: Option<String>,
+        /// The position the added parameter takes, counted from 1.
+        #[arg(long, value_name = "INDEX")]
+        at: Option<u64>,
+        /// The position of the parameter to remove, counted from 1, for
+        /// `change_signature`.
+        #[arg(long, value_name = "INDEX")]
+        remove_param: Option<u64>,
+        /// Delete a removed argument that is not a literal, a name or a field
+        /// read, dropping what it does.
+        #[arg(long)]
+        drop_effects: bool,
+        /// Refused: changing a parameter's type is not a mechanical edit.
+        #[arg(long, value_name = "INDEX:TYPE")]
+        param_type: Option<String>,
+        /// Refused: changing the return type is not a mechanical edit.
+        #[arg(long, value_name = "TYPE")]
+        return_type: Option<String>,
+        /// Refused: reordering the parameters is not a mechanical edit.
+        #[arg(long, value_name = "ORDER")]
+        reorder: Option<String>,
         /// Write a rename that changes what stored or sent data parses as.
         #[arg(long)]
         allow_wire_change: bool,
@@ -502,6 +525,13 @@ impl QueryCommand {
                 field,
                 ty,
                 optional,
+                add_param,
+                at,
+                remove_param,
+                drop_effects,
+                param_type,
+                return_type,
+                reorder,
                 allow_wire_change,
                 leave_absorbing,
                 path,
@@ -515,6 +545,13 @@ impl QueryCommand {
                     field: field.clone(),
                     ty: ty.clone(),
                     optional: *optional,
+                    add_param: add_param.clone(),
+                    at: *at,
+                    remove_param: *remove_param,
+                    drop_effects: *drop_effects,
+                    param_type: param_type.clone(),
+                    return_type: return_type.clone(),
+                    reorder: reorder.clone(),
                     allow_wire_change: *allow_wire_change,
                     leave_absorbing: *leave_absorbing,
                     path: path.clone(),
@@ -535,6 +572,13 @@ pub struct RefactorArgs {
     pub field: Option<String>,
     pub ty: Option<String>,
     pub optional: bool,
+    pub add_param: Option<String>,
+    pub at: Option<u64>,
+    pub remove_param: Option<u64>,
+    pub drop_effects: bool,
+    pub param_type: Option<String>,
+    pub return_type: Option<String>,
+    pub reorder: Option<String>,
     pub allow_wire_change: bool,
     pub leave_absorbing: bool,
     pub path: Option<String>,
@@ -551,7 +595,13 @@ pub fn refactor_arguments(a: &RefactorArgs) -> Value {
     put(&mut out, "field", a.field.clone());
     put(&mut out, "type", a.ty.clone());
     put(&mut out, "optional", a.optional.then_some(true));
-
+    put(&mut out, "add_param", a.add_param.clone());
+    put(&mut out, "at", a.at);
+    put(&mut out, "remove_param", a.remove_param);
+    put(&mut out, "drop_effects", a.drop_effects.then_some(true));
+    put(&mut out, "param_type", a.param_type.clone());
+    put(&mut out, "return_type", a.return_type.clone());
+    put(&mut out, "reorder", a.reorder.clone());
     put(&mut out, "allow_wire_change", a.allow_wire_change.then_some(true));
     put(&mut out, "leave_absorbing", a.leave_absorbing.then_some(true));
     put(&mut out, "path", a.path.clone());

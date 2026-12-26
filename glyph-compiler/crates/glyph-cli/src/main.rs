@@ -248,20 +248,22 @@ enum Command {
         #[command(subcommand)]
         query: glyph_cli::query::QueryCommand,
     },
-    /// Apply one rename, new variant or new member across the project: the
-    /// patch `glyph query refactor` prints, written to every file or to none.
+    /// Apply one rename, new variant, new member or added or removed
+    /// parameter across the project: the patch `glyph query refactor`
+    /// prints, written to every file or to none.
     ///
     /// KIND is `rename` (with `--new-name`), `add_variant` (with
-    /// `--variant`, and `--payload` for a variant that carries one), or
-    /// `add_member` (with `--field` and `--type`, and `--optional`). The
-    /// edits are `glyph query plan`'s entries for the same change. A new arm
-    /// or field is written as `todo("...")`, which is E0273 until you
-    /// replace it.
+    /// `--variant`, and `--payload` for a variant that carries one),
+    /// `add_member` (with `--field` and `--type`, and `--optional`), or
+    /// `change_signature` (with `--add-param name:type --at <index>`, or
+    /// `--remove-param <index>`, counted from 1). The edits are `glyph query
+    /// plan`'s entries for the same change. A new arm, field or argument is
+    /// written as `todo("...")`, which is E0273 until you replace it.
     /// Nothing is written when anything is refused or when a file changed
     /// since the patch was computed. After writing, prints what `glyph query
     /// verify` reports on the written files. `--dry-run` prints the patch.
     Refactor {
-        /// `rename`, `add_variant` or `add_member`.
+        /// `rename`, `add_variant`, `add_member` or `change_signature`.
         #[arg(value_name = "KIND")]
         kind: String,
         /// The declaration's `module::name`, or `module::Record.field`.
@@ -285,6 +287,29 @@ enum Command {
         /// Declare the new field `f?: T`, for `add_member`.
         #[arg(long)]
         optional: bool,
+        /// The parameter to add, as `name:type`, for `change_signature`.
+        #[arg(long, value_name = "NAME:TYPE")]
+        add_param: Option<String>,
+        /// The position the added parameter takes, counted from 1.
+        #[arg(long, value_name = "INDEX")]
+        at: Option<u64>,
+        /// The position of the parameter to remove, counted from 1, for
+        /// `change_signature`.
+        #[arg(long, value_name = "INDEX")]
+        remove_param: Option<u64>,
+        /// Delete a removed argument that is not a literal, a name or a field
+        /// read, dropping what it does.
+        #[arg(long)]
+        drop_effects: bool,
+        /// Refused: changing a parameter's type is not a mechanical edit.
+        #[arg(long, value_name = "INDEX:TYPE")]
+        param_type: Option<String>,
+        /// Refused: changing the return type is not a mechanical edit.
+        #[arg(long, value_name = "TYPE")]
+        return_type: Option<String>,
+        /// Refused: reordering the parameters is not a mechanical edit.
+        #[arg(long, value_name = "ORDER")]
+        reorder: Option<String>,
         /// Write a rename of a field or variant whose type crosses a
         /// boundary. Stored or sent data with the old name will no longer
         /// parse.
@@ -1032,6 +1057,13 @@ fn main() {
             field,
             ty,
             optional,
+            add_param,
+            at,
+            remove_param,
+            drop_effects,
+            param_type,
+            return_type,
+            reorder,
             allow_wire_change,
             leave_absorbing,
             path,
@@ -1047,6 +1079,13 @@ fn main() {
                 field,
                 ty,
                 optional,
+                add_param,
+                at,
+                remove_param,
+                drop_effects,
+                param_type,
+                return_type,
+                reorder,
                 allow_wire_change,
                 leave_absorbing,
                 path,

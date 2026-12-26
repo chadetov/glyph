@@ -482,6 +482,10 @@ pub fn instructions() -> &'static str {
         "compiling and stops being right, so nothing else will tell you. ",
         "`glyph_variants` with `proposed_variant` is the same question ",
         "narrowed to one union's match sites.\n\n",
+        "After every edit, call `glyph_verify` with the files you changed. It ",
+        "checks them and every module that imports them, so a caller the edit ",
+        "broke is in the same answer. Finish with `glyph check`, which adds ",
+        "`tsc --strict` and the `@example` tests.\n\n",
         "Read the core guide before writing Glyph rather than inferring the ",
         "syntax from the TypeScript it resembles: the resource `glyph://guide`, ",
         "or `glyph llms`. It holds the workflow, when to use each tool, the ",
@@ -596,6 +600,8 @@ const DEPENDENCIES_MANUAL: &str = "What one declaration depends on: every declar
 
 const EXPORTS_MANUAL: &str = "What one module makes visible to an importer. The set of names is the compiler's own export query, the one the import verifier reads, so a name is here exactly when another module may `import` it: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not in the list. Each entry is the `glyph_symbols` entry shape: `name`, the `module::name` identity every other tool is keyed by, `module`, `kind` in `glyph_symbol`'s vocabulary, `pub`, `location`, and a one-line `signature` (null with `signature_absent` where the compiler lowered no type, which an unannotated `const` whose initializer the checker cannot type is). `glyph_symbol` on the identity is the rest of the description. A module this project does not hold is refused rather than answered with an empty list, since an empty list says the module exports nothing. A module the compiler could not parse or resolve answers `exports` null with `exports_absent` saying which, and names the file under `unindexed`.";
 
+const VERIFY_MANUAL: &str = "The check to run after every edit. Send `paths`, the files you changed (relative to the project root or absolute, all in one project). The answer checks those files and every module that imports one of them, directly or through another module, with Glyph's own checker: parse, resolution, types, the lints and the emitter, against the same database the other tools answer from. It does not run `tsc --strict` or the `@example` tests, and the answer says so under `checker` and `not_run`: the full `glyph check` stays the final word. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`. `summary` is `{ clean, errors, warnings, touched, dependents, checked }`: `clean` is true when no file checked has an error, `errors` counts the errors across every file checked, `warnings` counts the touched files' warnings, `touched` and `dependents` list the file paths checked in each role, and `checked` counts them. `files` holds one entry per touched file, and one per dependent that has an error, as `{ path, module, role, diagnostics }` with `role` `touched` or `dependent`. A touched file's `diagnostics` is every diagnostic `glyph_diagnostics` reports for it; a dependent's is its errors only, because a warning in a file you did not edit is not about the edit. Each diagnostic is the structured diagnostic `glyph check --json` prints, `next` included: when the repair reaches past the site, it holds the query that lists the other sites. `unindexed` names the project files that do not parse or resolve and are not touched, since nothing they declare is visible to the check. A path outside the project walk (a dot directory, `target/`, `node_modules/`) is refused; `glyph_diagnostics` checks such a file from its own contents. `glyph query verify --path <file>` (repeatable) is the same call from the command line, and exits 1 when the answer is not clean.";
+
 const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. `under` narrows either form to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
 
 /// The closed relation vocabulary, in the long form the schemas used to carry
@@ -623,6 +629,7 @@ pub fn tool_manual() -> Value {
             "glyph_dependencies": { "answer": DEPENDENCIES_MANUAL },
             "glyph_exports": { "answer": EXPORTS_MANUAL },
             "glyph_map": { "answer": MAP_MANUAL },
+            "glyph_verify": { "answer": VERIFY_MANUAL },
         }
     })
 }
@@ -637,7 +644,7 @@ pub fn tool_manual() -> Value {
 /// change" matches the situation "I am about to rename this" less directly than
 /// "Before renaming" does.
 pub const TOOL_WHEN: &[(&str, &str)] = &[
-    ("glyph_diagnostics", "After every edit: check the file you changed, inside its project, before moving on."),
+    ("glyph_diagnostics", "When you want every diagnostic for one file: all of them, warnings included, checked inside its project."),
     ("glyph_hover", "When you need the type of something in a file: the type at a position, of an expression, a parameter or a local binding."),
     ("glyph_definition", "When you need the declaration behind a name: where the name at a position is declared, following imports."),
     ("glyph_references", "Before renaming, moving or deleting a symbol, or to find every read of a record field: every use across the project."),
@@ -650,6 +657,7 @@ pub const TOOL_WHEN: &[(&str, &str)] = &[
     ("glyph_dependencies", "Before moving or rewriting a declaration: everything its own body depends on."),
     ("glyph_exports", "Before importing from a module or opening its file: what it makes public, with one-line signatures."),
     ("glyph_map", "First, to orient in a project: every module with its imports and its exports' names, in one call. Names first; ask glyph_exports for the signatures of the module you will touch."),
+    ("glyph_verify", "After every edit: check the files you changed and every module that imports them, with Glyph's own checker, within a second."),
 ];
 
 /// The sentence that says when to use `tool`, from [`TOOL_WHEN`].
@@ -736,6 +744,7 @@ fn tool_specs_body() -> Value {
     let map_path = json!({ "type": "string", "description": "Optional. A file in the project to map, which is only needed when the server was started above more than one project." });
     let map_signatures = json!({ "type": "boolean", "description": "Optional, default false. Answer one line per export with its kind, name and signature, cut at 120 characters, instead of one line of names per module." });
     let map_under = json!({ "type": "string", "description": "Optional. A path prefix (`ledger`, `api/handlers`), matched against each module's path by whole segments; only the modules under it are mapped." });
+    let verify_paths = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "The `.glyph` files you changed, relative to the project root or absolute. All of them in one project." });
     let export_path = json!({ "type": "string", "description": "Optional. A file in the project the module belongs to, which is only needed when the server was started above more than one project, since a bare module path names a different file in each." });
     json!([
         {
@@ -802,6 +811,11 @@ fn tool_specs_body() -> Value {
             "name": "glyph_map",
             "description": "Every module of the project in one call, one line each: its module path, the project modules it imports, and its exports' names grouped as types, fns, components and consts (`ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text`). A line longer than 320 characters is cut at a name and ends in `...`. `signatures: true` gives one line per export with its signature instead; `under` narrows the map to a path prefix. The full text is the `tools` section of `glyph llms --json`.",
             "inputSchema": { "type": "object", "properties": { "path": map_path, "signatures": map_signatures, "under": map_under } }
+        },
+        {
+            "name": "glyph_verify",
+            "description": "Check the files you changed and every module that imports them, directly or through another module, with Glyph's own checker and the server's warm database. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`: `summary.clean` is true when no file checked has an error, and `files` lists each touched file with all its diagnostics and each dependent that has an error with its errors, every diagnostic carrying its `next` query. It does not run `tsc --strict` or the `@example` tests; finish with `glyph check`. The full text is the `tools` section of `glyph llms --json`.",
+            "inputSchema": { "type": "object", "properties": { "paths": verify_paths }, "required": ["paths"] }
         }
     ])
 }
@@ -841,6 +855,7 @@ fn call_tool(params: &Value, server: &mut Server) -> Result<String, String> {
         "glyph_dependencies" => tool_dependencies(&args, server),
         "glyph_exports" => tool_exports(&args, server),
         "glyph_map" => tool_map(&args, server),
+        "glyph_verify" => tool_verify(&args, server),
         other => Err(format!("unknown tool: {other}")),
     }
 }
@@ -950,30 +965,249 @@ fn tool_diagnostics(args: &Value, server: &mut Server) -> Result<String, String>
         },
         "diagnostics": diagnostics,
         "unindexed": unindexed,
-        "not_run": [
-            {
-                "what": "tsc",
-                "why": "the TypeScript back-end checks emitted files on disk, and this \
-                        reads a project without writing one. Run `glyph check` for that half."
-            },
-            {
-                "what": "E0104, a local import naming no module",
-                "why": "telling a mistyped sibling import from an installed npm package \
-                        needs the build's view of `node_modules` and `package.json`, which \
-                        this server does not read."
-            },
-            {
-                "what": "E0400, a failing `@example` or `@doc @run`",
-                "why": "an example is a claim about what the code does at run time (D23, \
-                        D26), so `glyph check` decides it by emitting the project and \
-                        running the example, and this reads a project without writing or \
-                        running one. A project whose examples fail exits 1 under `glyph \
-                        check` with every file here reported clean."
-            }
-        ],
+        "not_run": not_run(),
     });
     Ok(to_json(&answer))
 }
+
+/// The three checks `glyph check` makes and the database answers do not, as
+/// `glyph_diagnostics` and `glyph_verify` both state them.
+fn not_run() -> Value {
+    json!([
+        {
+            "what": "tsc",
+            "why": "the TypeScript back-end checks emitted files on disk, and this \
+                    reads a project without writing one. Run `glyph check` for that half."
+        },
+        {
+            "what": "E0104, a local import naming no module",
+            "why": "telling a mistyped sibling import from an installed npm package \
+                    needs the build's view of `node_modules` and `package.json`, which \
+                    this server does not read."
+        },
+        {
+            "what": "E0400, a failing `@example` or `@doc @run`",
+            "why": "an example is a claim about what the code does at run time (D23, \
+                    D26), so `glyph check` decides it by emitting the project and \
+                    running the example, and this reads a project without writing or \
+                    running one. A project whose examples fail exits 1 under `glyph \
+                    check` with every file here reported clean."
+        }
+    ])
+}
+
+/// What `glyph_verify` says about itself, on every answer, clean or not.
+const VERIFY_CHECKER: &str = "Glyph's own checker alone: parse, resolution, types, \
+    the lints and the emitter, read from the server's database. `tsc --strict` on \
+    the emitted TypeScript and the `@example` tests did not run. Run `glyph check` \
+    on the project before you finish; it is the final word.";
+
+/// The check an agent runs after each edit: the touched files and every
+/// module that imports one of them, transitively.
+///
+/// An edit that changes an export's type is refused in the importer, not in
+/// the file that was edited, so a check of the edited file alone reports it
+/// clean while a caller elsewhere stopped compiling. The dependents are found
+/// from the modules' own `import` declarations, the edges `glyph_map` reads,
+/// and closed transitively: an importer's inferred signature can carry the
+/// changed type one module further.
+///
+/// The answer reads the same warm database every other tool reads, so only
+/// what the edit invalidated is recomputed, and each file's list is
+/// `project_file_diagnostics`, the function `glyph_diagnostics` and `glyph
+/// check --json` read. A dependent reports its errors only: its warnings were
+/// there before the edit and are not about it.
+fn tool_verify(args: &Value, server: &mut Server) -> Result<String, String> {
+    let root = server.root.clone();
+    let raw: Vec<String> = match args.get("paths") {
+        Some(Value::Array(items)) if !items.is_empty() => items
+            .iter()
+            .map(|v| {
+                v.as_str()
+                    .map(str::to_string)
+                    .ok_or_else(|| format!("each entry of `paths` must be a string, got `{v}`"))
+            })
+            .collect::<Result<_, _>>()?,
+        Some(Value::Array(_)) => {
+            return Err("`paths` is empty: name the files you changed".to_string())
+        }
+        None | Some(Value::Null) => return Err("missing `paths`".to_string()),
+        Some(other) => {
+            return Err(format!(
+                "`paths` must be an array of file paths, got `{other}`"
+            ))
+        }
+    };
+    let mut touched: Vec<PathBuf> = Vec::new();
+    for p in &raw {
+        let (path, _) = read_file(&json!({ "path": p }), &root)?;
+        if !touched.contains(&path) {
+            touched.push(path);
+        }
+    }
+    let project_root = crate::module_root_for(&touched[0], &root);
+    for p in &touched[1..] {
+        let other = crate::module_root_for(p, &root);
+        if other != project_root {
+            return Err(format!(
+                "{} is in the project at {} and {} is in the project at {}; \
+                 verify one project per call",
+                display_path(&root, &touched[0]),
+                project_root_label(&root, &project_root),
+                display_path(&root, p),
+                project_root_label(&root, &other),
+            ));
+        }
+    }
+    let project = server.project(&project_root, &touched[0]);
+    for p in &touched {
+        if !project.files.contains_key(p) {
+            return Err(format!(
+                "{} is not a module of the project at {}: the project walk skips dot \
+                 directories, `target/` and `node_modules/`, so no module imports it. \
+                 `glyph_diagnostics` checks such a file from its own contents.",
+                display_path(&root, p),
+                project_root_label(&root, &project_root),
+            ));
+        }
+    }
+    let db = &project.db;
+
+    // The module graph at module grain: who imports whom, among the members.
+    let by_module: BTreeMap<&str, &Path> = project
+        .files
+        .iter()
+        .map(|(p, f)| (f.module_path.as_str(), p.as_path()))
+        .collect();
+    let mut importers: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for f in project.files.values() {
+        let parsed = glyph_db::parse_module(db, f.file);
+        let Some(ast) = parsed.module() else { continue };
+        for decl in &ast.items {
+            if let glyph_ast::Decl::Import(i) = decl {
+                let imported = module_segments(&i.path);
+                if let Some((&key, _)) = by_module.get_key_value(imported.as_str()) {
+                    let list = importers.entry(key).or_default();
+                    if !list.contains(&f.module_path.as_str()) {
+                        list.push(f.module_path.as_str());
+                    }
+                }
+            }
+        }
+    }
+    let touched_modules: BTreeSet<&str> = touched
+        .iter()
+        .filter_map(|p| project.files.get(p).map(|f| f.module_path.as_str()))
+        .collect();
+    let mut dependents: BTreeSet<&str> = BTreeSet::new();
+    let mut queue: VecDeque<&str> = touched_modules.iter().copied().collect();
+    while let Some(module) = queue.pop_front() {
+        for &importer in importers.get(module).map(Vec::as_slice).unwrap_or_default() {
+            if !touched_modules.contains(importer) && dependents.insert(importer) {
+                queue.push_back(importer);
+            }
+        }
+    }
+
+    let searched = project.searched();
+    let entries: Vec<(&str, glyph_db::SourceFile)> = searched
+        .iter()
+        .map(|(_, f)| (f.module_path.as_str(), f.file))
+        .collect();
+    let tables = crate::diagnostic::project_tables(db, &entries);
+
+    let check = |path: &Path| -> Vec<crate::diagnostic::Diagnostic> {
+        let entry = &project.files[path];
+        let mut diagnostics = crate::diagnostic::project_file_diagnostics(
+            db,
+            entry.file,
+            &entry.module_path,
+            &tables,
+            &project.config.policy,
+        );
+        let shown = display_path(&root, path);
+        for d in &mut diagnostics {
+            d.attach_next(&shown);
+        }
+        diagnostics
+    };
+
+    let mut files: Vec<Value> = Vec::new();
+    let mut errors = 0usize;
+    let mut warnings = 0usize;
+    let mut touched_shown: Vec<String> = Vec::new();
+    for path in &touched {
+        let mut diagnostics = check(path);
+        // A malformed `glyph` key (E0116) fails every file of the project, so
+        // it belongs to the first touched file's list, once.
+        if touched_shown.is_empty() {
+            diagnostics.extend(project.config.diagnostics(&project_root));
+        }
+        errors += diagnostics.iter().filter(|d| d.severity == "error").count();
+        warnings += diagnostics.iter().filter(|d| d.severity != "error").count();
+        let shown = display_path(&root, path);
+        files.push(json!({
+            "path": shown,
+            "module": project.files[path].module_path,
+            "role": "touched",
+            "diagnostics": diagnostics,
+        }));
+        touched_shown.push(shown);
+    }
+    let mut dependents_shown: Vec<String> = Vec::new();
+    for module in &dependents {
+        let path = by_module[module];
+        let shown = display_path(&root, path);
+        let refused: Vec<crate::diagnostic::Diagnostic> = check(path)
+            .into_iter()
+            .filter(|d| d.severity == "error")
+            .collect();
+        if !refused.is_empty() {
+            errors += refused.len();
+            files.push(json!({
+                "path": shown,
+                "module": module,
+                "role": "dependent",
+                "diagnostics": refused,
+            }));
+        }
+        dependents_shown.push(shown);
+    }
+
+    let mut unindexed: Vec<Value> = Vec::new();
+    for (fpath, entry) in &searched {
+        if touched.iter().any(|t| t == fpath) {
+            continue;
+        }
+        let why = if glyph_db::parse_module(db, entry.file).module().is_none() {
+            "the file does not parse, so nothing it declares is visible to this check"
+        } else if glyph_db::resolve(db, entry.file).resolved().is_none() {
+            "the file does not resolve, so nothing it declares is visible to this check"
+        } else {
+            continue;
+        };
+        unindexed.push(json!({ "path": display_path(&root, fpath), "why": why }));
+    }
+
+    let checked = touched_shown.len() + dependents_shown.len();
+    let answer = json!({
+        "summary": {
+            "clean": errors == 0,
+            "errors": errors,
+            "warnings": warnings,
+            "touched": touched_shown,
+            "dependents": dependents_shown,
+            "checked": checked,
+        },
+        "files": files,
+        "checker": VERIFY_CHECKER,
+        "project_root": project_root_label(&root, &project_root),
+        "unindexed": unindexed,
+        "not_run": not_run(),
+    });
+    Ok(to_json(&answer))
+}
+
 
 /// The type at a position, read inside the file's project.
 ///
@@ -21500,11 +21734,11 @@ pub fn f() -> number {
         assert_eq!(sites["sites"].as_array().map(Vec::len), Some(1), "{sites}");
     }
 
-    /// The server serves thirteen tools, and the set is asserted by name. A
+    /// The server serves fourteen tools, and the set is asserted by name. A
     /// count on its own would pass a release that swapped one tool for
     /// another.
     #[test]
-    fn the_server_serves_thirteen_named_tools() {
+    fn the_server_serves_fourteen_named_tools() {
         let mut server = Server::new(tmp_root());
         let list = handle(
             &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
@@ -21534,8 +21768,146 @@ pub fn f() -> number {
                 "glyph_symbol",
                 "glyph_symbols",
                 "glyph_variants",
+                "glyph_verify",
             ]
         );
+    }
+
+    // -----------------------------------------------------------------------
+    // glyph_verify
+    // -----------------------------------------------------------------------
+
+    /// A two-module project: `prices` exports `total`, `cart` calls it and
+    /// treats the result as a number, and `report` imports `cart` only.
+    fn verify_project(root: &Path) {
+        write(
+            root,
+            "prices.glyph",
+            "module prices\n\npub fn total(a: number, b: number) -> number {\n  return a + b\n}\n",
+        );
+        write(
+            root,
+            "cart.glyph",
+            "module cart\n\nimport prices { total }\n\npub fn doubled(a: number) -> number {\n  let t: number = total(a, a)\n  return t * 2\n}\n",
+        );
+        write(
+            root,
+            "report.glyph",
+            "module report\n\nimport cart { doubled }\n\npub fn line(a: number) -> number {\n  return doubled(a)\n}\n",
+        );
+        write(root, "lonely.glyph", "module lonely\n\npub fn one() -> number {\n  return 1\n}\n");
+    }
+
+    /// Changing the type of an export is refused in the importer, and verify
+    /// on the edited file alone reports it there, with the importer's path.
+    #[test]
+    fn verify_reports_an_error_in_an_importer_when_an_export_changes_type() {
+        let root = tmp_root();
+        verify_project(&root);
+        let mut server = Server::new(root.clone());
+        let (clean, is_error) = call_on(&mut server, "glyph_verify", json!({ "paths": ["prices.glyph"] }));
+        assert!(!is_error, "{clean}");
+        assert_eq!(clean["summary"]["clean"], json!(true), "{clean}");
+
+        write(
+            &root,
+            "prices.glyph",
+            "module prices\n\npub fn total(a: number, b: number) -> string {\n  return \"${a + b}\"\n}\n",
+        );
+        let (value, is_error) = call_on(&mut server, "glyph_verify", json!({ "paths": ["prices.glyph"] }));
+        assert!(!is_error, "{value}");
+        assert_eq!(value["summary"]["clean"], json!(false), "{value}");
+        let files = value["files"].as_array().unwrap();
+        let prices = files.iter().find(|f| f["path"] == "prices.glyph").expect("touched file listed");
+        assert_eq!(prices["role"], "touched", "{value}");
+        assert_eq!(prices["diagnostics"], json!([]), "the edited file itself is fine: {value}");
+        let cart = files.iter().find(|f| f["path"] == "cart.glyph").expect("the importer is reported");
+        assert_eq!(cart["role"], "dependent", "{value}");
+        let diags = cart["diagnostics"].as_array().unwrap();
+        assert!(!diags.is_empty(), "{value}");
+        assert!(diags.iter().all(|d| d["severity"] == "error"), "{value}");
+        assert!(diags.iter().all(|d| d.get("next").is_some()), "each diagnostic carries `next`: {value}");
+        // The same error `glyph_diagnostics` reports on the importer.
+        let (direct, _) = call_on(&mut server, "glyph_diagnostics", json!({ "path": "cart.glyph" }));
+        assert_eq!(direct["diagnostics"], cart["diagnostics"], "{direct}");
+    }
+
+    /// After the importer is repaired, the same call answers clean again.
+    #[test]
+    fn verify_is_clean_after_the_fix() {
+        let root = tmp_root();
+        verify_project(&root);
+        let mut server = Server::new(root.clone());
+        write(
+            &root,
+            "prices.glyph",
+            "module prices\n\npub fn total(a: number, b: number) -> string {\n  return \"${a + b}\"\n}\n",
+        );
+        let (broken, _) = call_on(&mut server, "glyph_verify", json!({ "paths": ["prices.glyph"] }));
+        assert_eq!(broken["summary"]["clean"], json!(false), "{broken}");
+        write(
+            &root,
+            "cart.glyph",
+            "module cart\n\nimport prices { total }\n\npub fn doubled(a: number) -> number {\n  let t: string = total(a, a)\n  return t.length * 2\n}\n",
+        );
+        let (fixed, is_error) =
+            call_on(&mut server, "glyph_verify", json!({ "paths": ["prices.glyph", "cart.glyph"] }));
+        assert!(!is_error, "{fixed}");
+        assert_eq!(fixed["summary"]["clean"], json!(true), "{fixed}");
+        assert_eq!(fixed["summary"]["errors"], json!(0), "{fixed}");
+    }
+
+    /// The summary names every file it looked at, in its role: the touched
+    /// files, then every transitive importer, and never a module that
+    /// imports none of them.
+    #[test]
+    fn verify_summary_names_the_files_it_checked() {
+        let root = tmp_root();
+        verify_project(&root);
+        let (value, is_error) = call(&root, "glyph_verify", json!({ "paths": ["prices.glyph", "prices.glyph"] }));
+        assert!(!is_error, "{value}");
+        let summary = &value["summary"];
+        assert_eq!(summary["clean"], json!(true), "{value}");
+        assert_eq!(summary["errors"], json!(0), "{value}");
+        assert_eq!(summary["warnings"], json!(0), "{value}");
+        assert_eq!(summary["touched"], json!(["prices.glyph"]), "{value}");
+        assert_eq!(summary["dependents"], json!(["cart.glyph", "report.glyph"]), "{value}");
+        assert_eq!(summary["checked"], json!(3), "{value}");
+        // A clean dependent is in the summary and not in `files`.
+        let files = value["files"].as_array().unwrap();
+        assert_eq!(files.len(), 1, "{value}");
+        let checker = value["checker"].as_str().unwrap();
+        assert!(checker.contains("tsc --strict") && checker.contains("glyph check"), "{checker}");
+        let not_run: Vec<&str> = value["not_run"].as_array().unwrap().iter().map(|n| n["what"].as_str().unwrap()).collect();
+        assert!(not_run.contains(&"tsc"), "{value}");
+    }
+
+    /// Requests verify cannot answer are refused with the reason.
+    #[test]
+    fn verify_refuses_what_it_cannot_check() {
+        let root = tmp_root();
+        verify_project(&root);
+        let mut server = Server::new(root.clone());
+        let (text, is_error) = call_raw(&mut server, "glyph_verify", json!({ "paths": [] }));
+        assert!(is_error && text.contains("empty"), "{text}");
+        let (text, is_error) = call_raw(&mut server, "glyph_verify", json!({ "paths": "prices.glyph" }));
+        assert!(is_error && text.contains("array"), "{text}");
+        let (text, is_error) = call_raw(&mut server, "glyph_verify", json!({}));
+        assert!(is_error && text.contains("missing `paths`"), "{text}");
+
+        // A file under `node_modules` is not a member of its project.
+        let marked = tmp_root();
+        let src = marked.join("src");
+        std::fs::create_dir_all(src.join("node_modules")).unwrap();
+        std::fs::write(marked.join("package.json"), r#"{"name":"p","glyph":{"src":"src"}}"#).unwrap();
+        write(&src, "a.glyph", "module a\n");
+        write(&src.join("node_modules"), "vendored.glyph", "module vendored\n");
+        let (text, is_error) = call_raw(
+            &mut Server::new(marked.clone()),
+            "glyph_verify",
+            json!({ "paths": ["src/node_modules/vendored.glyph"] }),
+        );
+        assert!(is_error && text.contains("not a module of the project"), "{text}");
     }
 
     #[test]

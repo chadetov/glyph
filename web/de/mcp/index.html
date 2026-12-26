@@ -469,7 +469,7 @@
           Die Beschreibung jedes Tools enthält den Vertrag, den du im Moment des Aufrufs brauchst, und das vollständige Handbuch steht in <code>glyph llms --json</code> unter <code>tools</code>, nach Toolnamen geordnet, mit dem jeweiligen Verb von <code>glyph query</code> daneben. Früher enthielt diese Antwort jedes Handbuch: elf Tools, 31.446 Bytes Beschreibung in einer Antwort von 45.509 Bytes. Mit zwölf Tools sind es 9.311 in einer Antwort von 21.815 Bytes, und nichts wurde gelöscht. Jede Session bezahlt beim Verbinden für <code>tools/list</code> und für das Handbuch nur, wenn sie danach fragt. <a href="/de/answers/generated-docs/">Dieses Dokument</a> wird aus den eigenen Tabellen des Compilers generiert, und ein Test lässt den Build fehlschlagen, wenn es ein Tool nennt, das dieser Server nicht anbietet.
         </p>
 
-        <h2 class="block-label" id="the-thirteen-tools">Die zwölf Tools<a class="h-anchor" href="#the-thirteen-tools" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="the-fourteen-tools">Die zwölf Tools<a class="h-anchor" href="#the-fourteen-tools" aria-label="Link zu diesem Abschnitt">#</a></h2>
       </div>
 
       <div class="code">
@@ -533,7 +533,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="see-it">So sieht es aus<a class="h-anchor" href="#see-it" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">So sieht es aus<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Ein <code>tools/call</code> für <code>glyph_diagnostics</code> auf einer Datei mit einem Tippfehler in einem Feld liefert die Diagnose des Compilers selbst, denselben Rust-Typ, den <code>glyph check --json</code> serialisiert, in einer Hülle, die außerdem sagt, was die Prüfung nicht abgedeckt hat.
         </p>
@@ -589,7 +589,7 @@ glyph_exports(module)</pre>
           <code>glyph_references</code> gilt für den ganzen Workspace: Frag nach einem Symbol, und du bekommst seine Deklaration, jede Verwendung und das <code>import</code>-Binding jedes importierenden Moduls, über alle Dateien hinweg. Es verwendet dieselbe dateiübergreifende Identität wie das Umbenennen im Editor.
         </p>
 
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Kein MCP-Client? Dieselben Fragen auf der Kommandozeile<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="see-it">Kein MCP-Client? Dieselben Fragen auf der Kommandozeile<a class="h-anchor" href="#see-it" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Jedes Tool hat ein Verb von <code>glyph query</code>, das die Argumente des Tools als Flags nimmt und das JSON des Tools auf stdout ausgibt. Eine beantwortete Frage endet mit Exit-Code 0; eine abgelehnte schreibt den Grund nach stderr und endet mit 2. Die Verben laufen über denselben Einstiegspunkt, den ein MCP-Client erreicht, und ein Integrationstest stellt beiden Schnittstellen dieselbe Frage und vergleicht die Antworten als Text, sodass ein Verb, das umformatiert oder zusammenfasst, daran scheitern würde.
         </p>
@@ -616,13 +616,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="when-the-build-is-already-red">Wenn der Build schon rot ist<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Wenn der Build schon rot ist<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Die Tools beantworten Fragen, die vor einer Änderung gestellt werden. Danach liest du <code>glyph check --agent</code>. Es gibt die Diagnosen von <code>check --json</code> mit zwei zusätzlichen Schlüsseln pro Eintrag aus: <code>constraints</code>, die Invarianten, die eine reparierende Änderung erhalten muss, und <code>symbols</code>, die Antwort von <code>glyph_symbol</code> für jedes Symbol, das die Diagnose nennt. Die nächste Änderung braucht also keinen zweiten Aufruf. Bei einem <code>match</code> mit fehlenden Armen kommen die Varianten der Union und ihre Payloads mit dem Fehler an. Ebenso ein Satz, der sagt, dass ein <code>else</code>-Arm die Garantie aufgeben würde, die die Diagnose schützt. Wo die Reparatur vollständig feststeht, schreibt <code>glyph fix</code> sie und sagt, was es abgelehnt hat. Es gibt einen <a href="/de/answers/repair-protocol/">Durchgang durch die ganze Schleife</a> mit echter Ausgabe.
         </p>
       </div>
 
-      <h2 class="block-label" id="where-it-stands">Wo es steht<a class="h-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt">#</a></h2>
+      <h2 class="block-label" id="when-the-build-is-already-red">Wo es steht<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Link zu diesem Abschnitt">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Heute verfügbar</h3>

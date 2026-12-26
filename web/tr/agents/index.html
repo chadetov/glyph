@@ -624,7 +624,7 @@ unindexed: []</pre>
           <code>glyph check --agent</code>, <code>check --json</code>'un diagnostic'lerini her birine iki anahtar daha ekleyerek yazdırır. <code>constraints</code>, onarıcı bir düzenlemenin bozmaması gerekenleri listeler; yukarıdaki yazım hatası için "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others" der. <code>symbols</code>, diagnostic'in adını verdiği her sembol için <code>glyph_symbol</code> yanıtını taşır, böylece sonraki düzenleme ikinci bir çağrıya ihtiyaç duymaz. Düzeltmenin tamamen belirli olduğu yerlerde <code>glyph fix</code> onu yazar.
         </p>
 
-        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">Dili çevrimdışı okumak<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="after-every-edit-verify">Dili çevrimdışı okumak<a class="h-anchor" href="#after-every-edit-verify" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
           <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 97 diagnostic kodu, 24 prelude ismi, 367 export içeren 42 stdlib modülü, 80 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
@@ -638,7 +638,7 @@ unindexed: []</pre>
 <span class="f">glyph</span> <span class="fl">--explain</span> E0200       <span class="cm"># the long explanation of one code</span></pre>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="reading-the-language-offline">Her parça ayrıntılı olarak<a class="h-anchor" href="#reading-the-language-offline" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">Her parça ayrıntılı olarak<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <a class="ns-primary" href="/tr/mcp/">
           <span class="ns-body"><span class="ns-eyebrow">Buradan başlayın</span><span class="ns-title">MCP sunucusu</span><span class="ns-desc">Kurulum, argümanlarıyla birlikte on iki araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları.</span><span class="ns-cta">Sunucuyu kurun <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>

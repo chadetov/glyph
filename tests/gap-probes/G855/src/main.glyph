@@ -1,0 +1,7 @@
+fn width(n: string) -> number {
+    return n.length
+}
+
+fn main() {
+    let h: Option<fn(number) -> number> = Some(width)
+}

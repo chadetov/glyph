@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-26. -->
 
 27 · Day-to-day
 
@@ -101,11 +101,11 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
   A language server (`glyph lsp` over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer `glyph query hover` gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;
 
-- A `glyph mcp` Model Context Protocol server with twelve tools
+- A `glyph mcp` Model Context Protocol server with thirteen tools
 
   **Details**
 
-  a `glyph mcp` Model Context Protocol server with twelve tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies` and `glyph_exports`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
+  a `glyph mcp` Model Context Protocol server with thirteen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports` and `glyph_map`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
 
 - Stable error codes, `glyph --explain`, `tsc` back-end errors mapped onto `.glyph` source, a warning tier (unused import/binding, unreachable code), and `--json` structured diagnostics.
 - `glyph check [path]` type-checks a single file or a tree without running it or writing output.
@@ -115,4 +115,4 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
 - Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).
 
-Code examples on this page are checked against Glyph 0.1.259 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.259 on every build. Last changed 26 Dec 2026.

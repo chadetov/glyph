@@ -1,6 +1,6 @@
 ---
 title: Wire your agent into Glyph over MCP · Glyph
-description: glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.
+description: glyph mcp runs an MCP server with thirteen tools: a map of the project, what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.
 layout: article
 nav: agents
 ---
@@ -8,7 +8,7 @@ nav: agents
       <h1 class="q-title">Wire your agent into Glyph's compiler</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve
+        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with thirteen
         tools over your project: what a symbol is, what breaks if you change it, whether a value of
         one type can go where another is declared, what a declaration depends on, what a module
         exports, diagnostics checked inside the project, the type at a cursor, where a name is
@@ -52,7 +52,7 @@ nav: agents
       <div class="detail">
         <p>
           On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the
-          server reports the twelve tools below. Positions you send follow the LSP convention: a
+          server reports the thirteen tools below. Positions you send follow the LSP convention: a
           0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units.
           Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a
           1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.
@@ -63,13 +63,13 @@ nav: agents
           full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by
           tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to
           carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply.
-          With twelve tools in 0.1.258 it is 11,186 in a 24,455-byte reply, each description opening with when to call the tool, and nothing was deleted. Every session pays for
+          With thirteen tools in 0.1.259 it is 11,771 in a 25,285-byte reply, each description opening with when to call the tool, and nothing was deleted. Every session pays for
           <code>tools/list</code> on connect and pays for the manual only when it asks.
           <a href="/answers/generated-docs/">That document</a> is generated from the compiler's own
           tables, and a test fails the build if it names a tool this server does not serve.
         </p>
 
-        <h2 class="block-label">The twelve tools</h2>
+        <h2 class="block-label">The thirteen tools</h2>
       </div>
 
       <div class="code">
@@ -129,7 +129,12 @@ glyph_dependencies(entity)
 <span class="cm">// what one module makes visible to an importer: every `pub`</span>
 <span class="cm">// declaration and every variant a `pub` union hoists, each with</span>
 <span class="cm">// its identity, kind and signature</span>
-glyph_exports(module)</pre>
+glyph_exports(module)
+
+<span class="cm">// every module of the project in one call: its path, its imports,</span>
+<span class="cm">// and one line per export with kind, name and signature, each line</span>
+<span class="cm">// cut at 120 characters. Call it first instead of reading files</span>
+glyph_map()                                <span class="cm">// or (path)</span></pre>
       </div>
 
       <div class="detail">
@@ -174,7 +179,15 @@ glyph_exports(module)</pre>
         "end":   { "line": 9, "col": 16, "offset": 105 }
       },
       "union": null,
-      "missing_variants": null
+      "missing_variants": null,
+      "next": {
+        "command": "glyph query symbol --entity user::U
+          --path src/user.glyph",
+        "tool": "glyph_symbol",
+        "arguments": { "entity": "user::U",
+          "path": "src/user.glyph" },
+        "lists": "the fields and variants of `user::U`"
+      }
     }
   ],
   "unindexed": [],
@@ -197,6 +210,15 @@ glyph_exports(module)</pre>
           projects and compares the JSON key for key, so the two can't drift.
         </p>
         <p>
+          When the repair reaches past the site, <code>next</code> is the query that lists the
+          other sites, as a command and as the tool and arguments that answer it: every
+          <code>match</code> over the union for an <code>E0200</code>, every caller of the function
+          whose parameter refused an argument for an <code>E0211</code>, the record's fields for an
+          <code>E0210</code>, the module's exports for an <code>E0105</code>. Its paths are relative
+          to the server's root. <code>glyph check</code> prints the same query as a
+          <code>next:</code> line, and the editor shows it under the message.
+        </p>
+        <p>
           <code>glyph_references</code> is workspace-wide: ask about a symbol and you get its
           declaration, every use, and each importing module's <code>import</code> binding, across
           every file. It uses the same cross-file identity the editor's rename does.
@@ -213,7 +235,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">the same twelve questions, without a client</span>
+        <span class="cap">the same thirteen questions, without a client</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -226,6 +248,7 @@ glyph query symbols      --query order
 glyph query signatures   --path src/main.glyph --type 'fn(string) -> string'
 glyph query dependencies --path src/main.glyph --entity main::build
 glyph query exports      --path src/main.glyph --module orders
+glyph query map
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -252,11 +275,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Shipping today</h3>
-          <p>A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.</p>
+          <p>A <code>glyph mcp [root]</code> server over stdio with thirteen tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code> and <code>glyph_map</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">On the way</h3>
-          <p>The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 24,455 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
+          <p>The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 25,285 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
         </div>
       </div>
 

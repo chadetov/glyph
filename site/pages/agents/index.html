@@ -1,11 +1,11 @@
 ---
 title: For agents and tool builders · Glyph
-description: How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.
+description: How an agent works with Glyph: an MCP server with thirteen tools, the same queries on the command line, and glyph check --agent for repairing a red build.
 layout: article
 nav: agents
 next_steps: |
   Each piece in depth
-  Start here | /mcp/ | agents | The MCP server | Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
+  Start here | /mcp/ | agents | The MCP server | Setup, the thirteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
   /answers/ask-the-compiler/ | lookup | Can my agent ask the compiler what a symbol is? | <code>glyph_symbol</code>: a union's cases with the syntax that constructs each.
   /answers/impact/ | impact | Can the compiler say what a change breaks first? | Six change kinds, one verdict per site, and the csvql run above in full.
   /answers/repair-protocol/ | repair | Does a failed build tell my agent how to fix it? | <code>check --agent</code>, <code>glyph fix</code>, and a walkthrough with real output.
@@ -17,7 +17,7 @@ next_steps: |
 
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
-        build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio,
+        build failed, and get JSON back. <code>glyph mcp</code> serves thirteen tools over stdio,
         each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a
         short guide that says when to ask each one.
       </p>
@@ -123,6 +123,32 @@ next_steps: |
         <span class="cap">the same question on the command line</span>
 <pre>glyph query impact --path value.glyph --entity value::Value \
   --change add_variant --variant Blob</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">First: the map of the project</h2>
+        <p>
+          <code>glyph_map</code> answers in one call what an agent would otherwise read every file
+          for: each module's path, the modules it imports, and one line per export with its kind,
+          name and signature. A line longer than 120 characters is cut and ends in
+          <code>...</code>; <code>glyph_exports</code> on that module gives it whole. On
+          <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 6,333 bytes
+          with 68 export lines, 8 of them cut.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ glyph query map, one module of csvql</span>
+<pre>{ "module": "catalog", "path": "catalog.glyph",
+  "imports": ["std/array", "std/option"],
+  "exports": [
+    "string-literal-union ColType: \"text\" | \"int\" | \"real\" | \"bool\"",
+    "record ColumnSpec: { name: string, kind: ColType }",
+    "record TableSpec: { name: string, file: string, columns: Array&lt;ColumnSpec&gt; }",
+    "function table_named: fn(CatalogFile, string) -&gt; Option&lt;TableSpec&gt;",
+    <span class="cm">... 5 more</span>
+  ],
+  "absent": null }</pre>
       </div>
 
       <div class="detail">
@@ -268,7 +294,7 @@ unindexed: []</pre>
           std/array</code> prints one, and the MCP server serves each as a resource at
           <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read
           from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules
-          with 367 exports, 80 language decisions, and the twelve tools.
+          with 367 exports, 80 language decisions, and the thirteen tools.
           <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one
           draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the
           diagnostic and reserved-word tables in the reference drift from the compiler's own.

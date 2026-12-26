@@ -2645,6 +2645,12 @@ $ glyph check --json --no-tsc
       "explain": {
         "command": "glyph --explain E0200",
         "docs": "https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0200"
+      },
+      "next": {
+        "command": "glyph query variants --path orders.glyph --name OrderStatus",
+        "tool": "glyph_variants",
+        "arguments": { "path": "orders.glyph", "name": "OrderStatus" },
+        "lists": "every `match` over `OrderStatus` and the variants each one names"
       }
     }
   ]
@@ -2683,6 +2689,13 @@ second call:
   record's order. A field declared with `?` is never listed.
 - `explain` says where the code's own explanation is. `glyph --explain E0200
   --json` returns it as data, with the compiled counter-example that draws it.
+- `next` is the query that lists the other sites the repair has to look at,
+  as a command and as the MCP tool and arguments: every `match` over the union
+  for an E0200, every caller of the function whose parameter refused an
+  argument for an E0211, the record's fields for an E0210, the module's
+  exports for an E0105. Run it before editing, so the fix covers every site
+  at once. The terminal prints the same query as a `next:` line in the note.
+  `null` when the repair stays at the site.
 
 Every one of these keys is always present. A fact the compiler does not hold
 arrives as an explicit `null`, never as a missing key, so absence has one

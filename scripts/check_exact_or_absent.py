@@ -4103,6 +4103,100 @@ def case_implementation_sites() -> tuple[bool, str]:
     return True, f"{len(listed)} listed, {len(held)} held by the checker, {len(unheld)} unheld and named"
 
 
+PLAN_SITES = CORPUS / "plan-sites"
+
+# One plan per change kind, on the fixture its acceptance names.
+PLAN_CASES = [
+    (PLAN_SITES, {"entity": "status::Status", "change": "add_variant", "variant": "Refunded"}),
+    (PLAN_SITES, {"entity": "status::Status", "change": "remove_variant", "variant": "Paused"}),
+    (IMPLEMENTATION_SITES, {"entity": "pay::PaymentProcessor", "change": "add_member", "field": "refund"}),
+    (PLAN_SITES, {"entity": "fmt::wrap", "change": "change_signature_type"}),
+    (PLAN_SITES, {"entity": "fmt::wrap", "change": "rename", "new_name": "bracket"}),
+    (PLAN_SITES, {"entity": "main::unused_helper", "change": "remove"}),
+    (PLAN_SITES, {"entity": "fmt::Formatter", "change": "change_field_type", "field": "render"}),
+]
+
+
+def plan_key(site: dict) -> tuple:
+    return (site.get("path"), json.dumps(site.get("range"), sort_keys=True))
+
+
+def plan_source_sites(query: str, a: dict) -> set:
+    """Every site one source query's answer returns, read off the answer."""
+    found = []
+    if query == "impact":
+        found += a.get("impact") or []
+        for search in a.get("searches") or []:
+            found += search.get("excluded") or []
+    elif query == "variants":
+        for key in ("sites", "nested", "unkeyed"):
+            found += a.get(key) or []
+    elif query == "references":
+        if isinstance(a.get("relations"), dict):
+            for name, r in a["relations"].items():
+                if name != "GENERATED_FROM":
+                    found += r.get("edges") or []
+        else:
+            found += (a.get("sites") or []) + (a.get("unkeyed") or [])
+    elif query == "calls":
+        found += a.get("edges") or []
+    elif query == "implementations":
+        found += a.get("implementations") or []
+    elif query == "symbol":
+        found.append(a)
+    else:
+        raise ValueError(f"`{query}` is not a source a plan may cite")
+    return {plan_key(s) for s in found}
+
+
+def case_plan_sites() -> tuple[bool, str]:
+    """`glyph_plan` decides nothing (0.1.262).
+
+    For one change of every kind: each plan entry is a site of its `source`
+    query's answer and of each query under `also`, asked again here with the
+    arguments the plan names; and every site those sources return is an entry.
+    Then the two things the acceptance names: the absorbing match comes first
+    in a variant change, and under `remove` every reference is WILL_FAIL.
+    """
+    told = []
+    for project, args in PLAN_CASES:
+        a = call(project, "glyph_plan", args)
+        if "error" in a:
+            return False, f"{args['change']}: refused: {a['error'][:160]}"
+        by_source, union = {}, set()
+        for s in a.get("sources") or []:
+            answer = call(project, f"glyph_{s['query']}", s["arguments"])
+            if "error" in answer:
+                return False, f"{args['change']}: its source {s['query']} refused: {answer['error'][:120]}"
+            sites = plan_source_sites(s["query"], answer)
+            by_source[json.dumps(s, sort_keys=True)] = sites
+            union |= sites
+        entries = a.get("plan") or []
+        listed = [plan_key(e) for e in entries]
+        if len(set(listed)) != len(listed):
+            return False, f"{args['change']}: a site is listed twice"
+        for e in entries:
+            for label in [e["source"]] + (e.get("also") or []):
+                if plan_key(e) not in by_source.get(json.dumps(label, sort_keys=True), set()):
+                    return False, f"{args['change']}: {e['path']}:{e['range']['start']['line'] + 1} has no site in {label['query']}"
+        missing = union - set(listed)
+        if missing:
+            return False, f"{args['change']}: source sites missing from the plan: {sorted(missing)[:3]}"
+        told.append(f"{args['change']} {len(entries)}")
+        if args["change"] == "add_variant":
+            if not entries or entries[0].get("consequence") != "ABSORBS":
+                return False, "add_variant: the absorbing match is not first"
+        if args["change"] == "remove":
+            rest = [e for e in entries if e.get("group") != "declaration"]
+            if not rest or any(e.get("consequence") != "WILL_FAIL" for e in rest):
+                return False, "remove: a reference is not WILL_FAIL"
+        if args["change"] == "add_member":
+            impls = [e for e in entries if e.get("group") == "implementation"]
+            if len(impls) != 5:
+                return False, f"add_member: {len(impls)} implementations, the fixture holds five"
+    return True, "every entry sourced, every source site listed: " + ", ".join(told)
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -4181,6 +4275,7 @@ HARD = [
     ("a second name's variants are the union's", case_variants_through_alias),
     ("a match through a second name is the written match", case_match_through_alias_is_the_written_match),
     ("implementation-sites: listed iff held", case_implementation_sites),
+    ("plan-sites: every entry sourced, every site listed", case_plan_sites),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

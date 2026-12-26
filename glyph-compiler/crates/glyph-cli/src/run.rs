@@ -231,36 +231,8 @@ pub fn run_file(
     with_color: bool,
     check: bool,
 ) -> Result<RunResult, RunError> {
-    if !file.exists() {
-        return Err(RunError::FileMissing(file.to_path_buf()));
-    }
-    // A directory runs its `main.glyph`, matching `glyph build <dir>`: the two
-    // commands a multi-module app needs are spelled the same way.
-    let target: PathBuf = if file.is_dir() {
-        // A *project* directory runs the `main.glyph` at its resolution root
-        // (D41): `glyph run app` finds `app/src/main.glyph` when `app` carries a
-        // marker. A directory with no marker is not a project and gets no `src/`
-        // convention applied to it, so it still runs its own `main.glyph` —
-        // which is what `glyph build <dir>` roots at, and the two commands must
-        // agree.
-        let root_main = crate::config::project_src(file).map(|src| src.join("main.glyph"));
-        let main = match root_main {
-            Some(m) if m.is_file() => m,
-            _ => file.join("main.glyph"),
-        };
-        if !main.is_file() {
-            return Err(RunError::NoMainGlyph {
-                dir: file.to_path_buf(),
-            });
-        }
-        main
-    } else {
-        file.to_path_buf()
-    };
+    let target = run_target(file)?;
     let file: &Path = target.as_path();
-    if file.extension().and_then(|e| e.to_str()) != Some("glyph") {
-        return Err(RunError::NotGlyph(file.to_path_buf()));
-    }
 
     // `src` is the program's *project* resolution root: the nearest enclosing
     // directory carrying a `package.json` with a `"glyph"` key, else the file's
@@ -464,6 +436,46 @@ pub fn run_file(
         }
         Err(e) => Err(RunError::Io(e)),
     }
+}
+
+/// The `.glyph` file a `glyph run` path names: the file itself, or a
+/// directory's `main.glyph`.
+///
+/// The `@example` gate places the program in its project from this file, the
+/// same one `run_file` builds. Placed from a directory instead, `glyph run .`
+/// in a scaffold read the project as rooted beside `src/`, so the gate built
+/// `src/util.glyph` as the module `src/util` and `import util` was an E0104.
+pub fn run_target(file: &Path) -> Result<PathBuf, RunError> {
+    if !file.exists() {
+        return Err(RunError::FileMissing(file.to_path_buf()));
+    }
+    // A directory runs its `main.glyph`, matching `glyph build <dir>`: the two
+    // commands a multi-module app needs are spelled the same way.
+    let target: PathBuf = if file.is_dir() {
+        // A *project* directory runs the `main.glyph` at its resolution root
+        // (D41): `glyph run app` finds `app/src/main.glyph` when `app` carries a
+        // marker. A directory with no marker is not a project and gets no `src/`
+        // convention applied to it, so it still runs its own `main.glyph` —
+        // which is what `glyph build <dir>` roots at, and the two commands must
+        // agree.
+        let root_main = crate::config::project_src(file).map(|src| src.join("main.glyph"));
+        let main = match root_main {
+            Some(m) if m.is_file() => m,
+            _ => file.join("main.glyph"),
+        };
+        if !main.is_file() {
+            return Err(RunError::NoMainGlyph {
+                dir: file.to_path_buf(),
+            });
+        }
+        main
+    } else {
+        file.to_path_buf()
+    };
+    if target.extension().and_then(|e| e.to_str()) != Some("glyph") {
+        return Err(RunError::NotGlyph(target));
+    }
+    Ok(target)
 }
 
 /// The entry file for one target: `__glyph_run.{key}.ts`, where `key` is a

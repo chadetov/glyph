@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "th",
-  "source_hash": "5b41de10ed41c906",
+  "source_hash": "3e659c86a978ac9f",
   "segments": [
     {
       "id": "title",
@@ -365,10 +365,10 @@
       "tr": "ออฟไลน์และในเครื่อง"
     },
     {
-      "id": "h-f9c7e75b",
+      "id": "h-04408b5f",
       "kind": "html",
-      "en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์ร้อยแก้ว <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด"
+      "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
+      "tr": "ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์คู่มือหลัก และ <code>glyph llms --full</code> พิมพ์เอกสารอ้างอิงร้อยแก้วทั้งหมด <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด"
     },
     {
       "id": "h-66d93a53",
@@ -401,10 +401,10 @@
       "tr": "รายละเอียด"
     },
     {
-      "id": "h-1946f2e0",
+      "id": "h-1f62963a",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสองตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสามตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม"
     },
     {
       "id": "h-4b53aa9d",

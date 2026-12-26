@@ -1,13 +1,13 @@
 ---
 title: MCP でエージェントを Glyph につなぐ · Glyph
-description: glyph mcp は 12 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。
-source_hash: fb4a01c39a92963e
+description: glyph mcp は 17 個のツールを持つ MCP サーバーを起動します。プロジェクトの地図、変更が何を壊すか、変更に必要な編集の一覧、誰が何を呼ぶか、編集ごとのチェックを提供します。
+source_hash: 35d1697fa99acd3f
 ---
       <p class="q-eyebrow">エージェント向け &middot; Model Context Protocol</p>
       <h1 class="q-title">エージェントを Glyph のコンパイラにつなぐ</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> は、プロジェクトを対象に 12 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。
+        <code>glyph mcp</code> は、プロジェクトを対象に 17 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。編集のたびに実行する検査、ある変更に必要な編集の一覧、シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。
       </p>
 
       <div class="detail">
@@ -36,13 +36,13 @@ source_hash: fb4a01c39a92963e
 
       <div class="detail">
         <p>
-          最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 12 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
+          最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 17 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
         </p>
         <p>
-          各ツールの説明には、呼び出す時点で必要な約束事が書かれています。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。12 個のツールになった今は、21,815 バイトの応答のうち 9,311 バイトで、削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href="/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
+          各ツールの説明は 2 文です。いつ呼び出すか（"Before changing a type or function: ..."、"After every edit: ..."）と、何に答えるかです。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。17 個のツールでは 21,100 バイトで、応答を平均 1 ツールあたり 1,700 バイト、全体で 30,000 バイト以内に収めることをテストが確かめています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href="/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
         </p>
 
-        <h2 class="block-label">12 個のツール</h2>
+        <h2 class="block-label">17 個のツール</h2>
       </div>
 
       <div class="code">
@@ -102,7 +102,116 @@ glyph_dependencies(entity)
 <span class="cm">// what one module makes visible to an importer: every `pub`</span>
 <span class="cm">// declaration and every variant a `pub` union hoists, each with</span>
 <span class="cm">// its identity, kind and signature</span>
-glyph_exports(module)</pre>
+glyph_exports(module)
+
+<span class="cm">// every module of the project in one call, one line each: its</span>
+<span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
+<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
+<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
+
+<span class="cm">// after every edit: the files you changed and every module that</span>
+<span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
+<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
+<span class="cm">// tests: glyph check stays the final word</span>
+glyph_verify(paths)
+
+<span class="cm">// what implements a record of functions or a function type: every</span>
+<span class="cm">// value the checker held to it, across modules and second names.</span>
+<span class="cm">// With `member`, the function or lambda each one supplies for it</span>
+glyph_implementations(entity)              <span class="cm">// and optionally member</span>
+
+<span class="cm">// who calls a function, or what it calls, 1 to 3 levels: direct,</span>
+<span class="cm">// value and through_field edges, cycles marked, the depth budget</span>
+glyph_calls(entity, direction)             <span class="cm">// and optionally depth</span>
+
+<span class="cm">// before editing: every site one change needs, in order, each with a</span>
+<span class="cm">// one-line edit, its consequence and the query behind it</span>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">編集のたびに行う検査</h2>
+        <p>
+          <code>glyph_verify</code> は変更したファイルを受け取ります。サーバーが温めたまま保持しているデータベース上で、そのファイルと、それを直接または別のモジュール経由でインポートしているすべてのモジュールを検査します。エクスポートの型を変える編集はインポート側で拒否されるので、編集したファイルだけを検査すると問題なしと報告されます。この例では <code>prices.glyph</code> が <code>string</code> を返すようになり、<code>cart.glyph</code> はまだその結果を <code>number</code> に格納しています。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query verify、サマリーとファイル</span>
+<pre>$ glyph query verify --path prices.glyph | jq -c '.summary, (.files[] | {path, role, codes: [.diagnostics[].code]})'
+{"checked":2,"clean":false,"dependents":["cart.glyph"],"errors":1,"touched":["prices.glyph"],"warnings":0}
+{"path":"prices.glyph","role":"touched","codes":[]}
+{"path":"cart.glyph","role":"dependent","codes":["E0204"]}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          各診断は <code>glyph check --json</code> が出力するものと同じで、<code>next</code> クエリが付きます。依存側はエラーを列挙し、警告は編集したファイルに言及するもの（そのファイルのインポートなど）だけを列挙します。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）で <code>fail.glyph</code> に verify を実行すると、そのファイルと 8 個のインポート側を、起動したばかりのサーバーで 53 ms、温まったサーバーで編集後に 40 ms で検査します。<code>tsc --strict</code> や <code>@example</code> のテストは実行せず、どの答えにもそう書かれています。最後は <code>glyph check</code> で締めくくってください。コマンドラインでは、答えが問題なしでないとき終了コード 1 で終わります。
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">型を実装しているもの、それを呼び出すもの</h2>
+        <p>
+          Glyph にはインターフェースもクラスもありません。その役割は関数のレコードが担います。たとえば <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code> です。<code>glyph_implementations</code> は、チェッカーがその型に照らして検査したすべてのレコードリテラルを列挙します。注釈付きの <code>let</code> や <code>const</code>、ファクトリの <code>return</code>、引数で、別名を経由していても、どのモジュールにあっても対象です。<code>member</code> を指定すると、それぞれがそのフィールドに何を与えているかを答えます。同じキーを持っていても、どこでもその型に照らして検査されていないリテラルは列挙されず、<code>not_counted</code> の下に名前が挙がります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query implementations、メンバー 1 つ</span>
+<pre>$ glyph query implementations --entity pay::PaymentProcessor --member cancel | jq -c '.implementations[] | {path, line: (.range.start.line + 1), slot, factory, cancel: (.member.function // .member.supplied)}'
+{"path":"src/pay.glyph","line":25,"slot":"return","factory":"pay::make_cash","cancel":"pay::cancel_never"}
+{"path":"src/pay.glyph","line":56,"slot":"let_annotation","factory":null,"cancel":"pay::cancel_card"}
+{"path":"src/pay.glyph","line":60,"slot":"let_annotation","factory":null,"cancel":"lambda"}
+{"path":"src/pay.glyph","line":68,"slot":"argument","factory":null,"cancel":"pay::cancel_never"}
+{"path":"src/shop.glyph","line":7,"slot":"const_annotation","factory":null,"cancel":"pay::cancel_card"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph_calls</code> はコールグラフをどちらの方向にも 1 から 3 段たどります。フィールド経由の呼び出し <code>p.cancel(id)</code> は、<code>cancel</code> に与えられたすべての関数とラムダへの <code>through_field</code> の辺になり、<code>may_call</code> と印が付きます。この例では <code>cancel_card</code> を名前で呼んでいる箇所はありませんが、<code>refund</code> の中のフィールド呼び出しがそこに届いています。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query calls、内向きに 2 段</span>
+<pre>$ glyph query calls --entity pay::cancel_card --direction incoming --depth 2 | jq -c '.edges[] | {depth, kind, from, to, line: (.range.start.line + 1)}'
+{"depth":1,"kind":"through_field","from":"pay::refund","to":"pay::cancel_card","line":36}
+{"depth":2,"kind":"direct","from":"pay::top","to":"pay::refund","line":74}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">1 つの変更に対する編集の一覧</h2>
+        <p>
+          <code>glyph_plan</code> はこれから行う変更を受け取り、編集すべきすべての箇所を編集する順に返します。宣言、それを実装する値、呼び出し元の順で、それぞれファイルと行が付きます。バリアントの変更では <code>ABSORBS</code> の箇所が先に来ます。これらはコンパイルが通り続け、ほかに指し示すものがないからです。変更の種類は <code>rename</code>、<code>remove</code>、<code>change_signature_type</code>、<code>add_variant</code>、<code>remove_variant</code>、<code>add_member</code>、<code>change_field_type</code> です。
+        </p>
+        <p>
+          プランは、その変更に答える上記のツールを実行し、返ってきたものを列挙します。各項目には <code>source</code> として、問い合わせたクエリとその引数が書かれているので、ある箇所についてもっと知りたければそのクエリを実行できます。テストはすべての source に問い合わせ直し、両方向を確かめます。各項目はその source が返した箇所であり、source が返した各箇所は項目になっています。この例では、ユニオンにバリアントが 1 つ加わり、網羅的な match が 3 つと catch-all を持つ match が 1 つあります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query plan、バリアントの追加</span>
+<pre>$ glyph query plan --entity status::Status --change add_variant --variant Refunded | jq -c '.plan[] | {path, line: (.range.start.line + 1), consequence, edit, source: .source.query}'
+{"path":"src/status.glyph","line":25,"consequence":"ABSORBS","edit":"add an arm for `Refunded`, or confirm the catch-all is right for it","source":"variants"}
+{"path":"src/status.glyph","line":3,"consequence":null,"edit":"add the variant `Refunded` to `Status`","source":"symbol"}
+{"path":"src/status.glyph","line":9,"consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","source":"variants"}
+{"path":"src/status.glyph","line":17,"consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","source":"variants"}
+{"path":"src/view.glyph","line":6,"consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","source":"variants"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>@example</code> の中の <code>match</code> はどの source も保持していない箇所なので、一覧には入りません。<code>not_counted</code> の下に名前が挙がります。これは各 source が保持していないものの一覧です。長いプランを <code>limit</code> で切ったときは <code>budget</code> がそう伝えます。
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          エディタも同じ答えを得ます。<code>glyph lsp</code> は同じコードから <code>textDocument/implementation</code> とコール階層を提供します。
+        </p>
       </div>
 
       <div class="detail">
@@ -145,7 +254,15 @@ glyph_exports(module)</pre>
         "end":   { "line": 9, "col": 16, "offset": 105 }
       },
       "union": null,
-      "missing_variants": null
+      "missing_variants": null,
+      "next": {
+        "command": "glyph query symbol --entity user::U
+          --path src/user.glyph",
+        "tool": "glyph_symbol",
+        "arguments": { "entity": "user::U",
+          "path": "src/user.glyph" },
+        "lists": "the fields and variants of `user::U`"
+      }
     }
   ],
   "unindexed": [],
@@ -159,17 +276,20 @@ glyph_exports(module)</pre>
           ファイルはプロジェクトの中で検査されます。そのため、インポートしたレコードの誤ったフィールドや、インポートしたユニオンに対してアームの足りない <code>match</code> も、<code>glyph check</code> と同じようにここで報告されます。ツールが対象にできなかったものも答えに書かれています。<code>member</code> はプロジェクトの走査がそのファイルに届くかどうかを示します。<code>unindexed</code> はパースできないプロジェクト内のファイルを挙げます。<code>not_run</code> は <code>glyph check</code> が行いこのツールが行わない 3 つの検査を挙げます。<code>tsc</code>、どのモジュールも指さないインポートに対する <code>E0104</code>（ビルドから見た <code>node_modules</code> が必要です）、失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトを実行して判定します）です。テストが 6 つのプロジェクトで両方の経路を実行し、JSON をキーごとに比較するので、両者がずれることはありません。
         </p>
         <p>
+          修正がその箇所の外に及ぶとき、<code>next</code> はほかの箇所を列挙するクエリで、コマンドとしても、それに答えるツールと引数としても示されます。<code>E0200</code> ならユニオンに対するすべての <code>match</code>、<code>E0211</code> なら引数を拒否したパラメーターを持つ関数のすべての呼び出し元、<code>E0210</code> ならレコードのフィールド、<code>E0105</code> ならモジュールのエクスポートです。パスはサーバーのルートからの相対パスです。<code>glyph check</code> は同じクエリを <code>next:</code> の行として出力し、エディタはメッセージの下に表示します。
+        </p>
+        <p>
           <code>glyph_references</code> はワークスペース全体が対象です。シンボルについて聞くと、その宣言、すべての使用箇所、インポートする各モジュールの <code>import</code> 束縛が、すべてのファイルにわたって返ります。エディタのリネームと同じファイル横断の同一性を使います。
         </p>
 
         <h2 class="block-label">MCP クライアントがない場合：コマンドラインで同じ質問をする</h2>
         <p>
-          どのツールにも <code>glyph query</code> の動詞があり、ツールと同じ引数をフラグとして受け取り、ツールの JSON を stdout に出力します。答えられた質問は終了コード 0 で終わり、拒否された質問は理由を stderr に書いて終了コード 2 で終わります。動詞は MCP クライアントが到達するのと同じエントリポイントを通り、統合テストが両方の経路に同じ質問をして答えをテキストとして比較するので、整形し直したり要約したりする動詞があればテストが失敗します。
+          どのツールにも <code>glyph query</code> の動詞があり、ツールと同じ引数をフラグとして受け取り、ツールの JSON を stdout に出力します。答えられた質問は終了コード 0 で終わり、拒否された質問は理由を stderr に書いて終了コード 2 で終わります。その中で検査を行うのは <code>glyph query verify</code> だけで、検査したファイルにエラーがあると終了コード 1 で終わります。動詞は MCP クライアントが到達するのと同じエントリポイントを通り、統合テストが両方の経路に同じ質問をして答えをテキストとして比較するので、整形し直したり要約したりする動詞があればテストが失敗します。
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">同じ 12 個の質問を、クライアントなしで</span>
+        <span class="cap">同じ 17 個のツールを、クライアントなしで</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -182,6 +302,11 @@ glyph query symbols      --query order
 glyph query signatures   --path src/main.glyph --type 'fn(string) -> string'
 glyph query dependencies --path src/main.glyph --entity main::build
 glyph query exports      --path src/main.glyph --module orders
+glyph query map
+glyph query verify       --path src/orders.glyph --path src/main.glyph
+glyph query implementations --entity pay::PaymentProcessor --member cancel
+glyph query calls        --entity pay::refund --direction incoming --depth 2
+glyph query plan         --entity orders::OrderStatus --change add_variant --variant Refunded
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -199,16 +324,16 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">提供中</h3>
-          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 12 個のツール：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。</p>
+          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 17 個のツール：<code>glyph_plan</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">予定</h3>
-          <p>ツールは読み取りだけです。MCP を通じてリネームしたり編集を適用したりはできません。編集はコマンドラインの <code>glyph fix</code> で行います。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,815 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
+          <p>ツールは読み取りだけです。<code>glyph_plan</code> は編集の一覧を出し、編集そのものはあなたが行います。編集はコマンドラインの <code>glyph fix</code> で行います。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,100 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
         </div>
       </div>
 
       <div class="detail">
         <p>
-          ツールのほかに、エージェントは言語と診断の仕様をオフラインで読めます。<a href="/llms.txt">llms.txt</a> は文章で、<code>glyph llms --json</code> は同じ知識をコンパイラ自身のテーブルからデータとして出したもの、<code>glyph build --json</code> はツリー全体にわたるコード付き診断を一括で得る経路です。
+          ツールのほかに、サーバーはエージェントガイドをリソースとして提供します。<code>glyph://guide</code> は <code>glyph llms</code> が出力するコアガイドで、<code>glyph://guide/&lt;topic&gt;</code> は完全なリファレンスの 1 トピックです。リソースはクライアントが読むまでコストがかかりません。オフラインでは、<a href="/llms.txt">llms.txt</a> が文章で、<code>glyph llms --json</code> は同じ知識をコンパイラ自身のテーブルからデータとして出したもの、<code>glyph build --json</code> はツリー全体にわたるコード付き診断を一括で得る経路です。
         </p>
       </div>

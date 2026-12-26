@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>エージェントとツールの開発者向け · Glyph</title>
-    <meta name="description" content="エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。" />
+    <meta name="description" content="エージェントが Glyph とどう連携するか。17 個のツールを持つ MCP サーバー、編集のたびに走らせるチェック、赤いビルドを直すための glyph check --agent。" />
     <link rel="canonical" href="https://glyphlang.io/ja/agents/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ja/agents/" />
     <meta property="og:title" content="エージェントとツールの開発者向け" />
-    <meta property="og:description" content="エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。" />
+    <meta property="og:description" content="エージェントが Glyph とどう連携するか。17 個のツールを持つ MCP サーバー、編集のたびに走らせるチェック、赤いビルドを直すための glyph check --agent。" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。17 個のツールを持つ MCP サーバー、編集のたびに走らせるチェック、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -416,7 +416,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">この翻訳は Glyph 0.1.258 の内容です。最新の内容は英語版のページにあります。 <a href="/agents/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -438,7 +437,7 @@
       <h1 class="q-title">エージェントのためのコンパイラのインターフェース</h1>
 
       <p class="short-answer">
-        エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 12 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は言語リファレンスをオフラインで出力します。
+        エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 17 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は、それぞれをいつ問い合わせるかを書いた短いガイドを出力します。
       </p>
 
       <div class="detail">
@@ -531,7 +530,23 @@
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="first-the-map-of-the-project">編集の前に聞く 5 つの質問<a class="h-anchor" href="#first-the-map-of-the-project" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="first-the-map-of-the-project">最初に：プロジェクトの地図<a class="h-anchor" href="#first-the-map-of-the-project" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          <code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を指定すると地図に含まれます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ glyph query map, four of csvql's eleven lines</span>
+<pre class="wraps">catalog  types: ColType, ColumnSpec, TableSpec, CatalogFile  fns: table_named,
+  column_named, column_index, column_names, is_numeric
+csv  imports: fail  types: Sheet  fns: read
+exec  imports: bind, fail, plan, table, value  types: Rows  fns: run, sources
+plan  imports: bind  types: Plan  fns: schema, build</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="five-questions-to-ask-before-an-edit">編集の前に聞く 5 つの質問<a class="h-anchor" href="#five-questions-to-ask-before-an-edit" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           どれも Glyph の MCP サーバーのツールであり、コマンドラインでは <code>glyph query</code> のサブコマンドです。以下の答えは <code>examples/apps/csvql</code> で実際に実行したもので、表示しているフィールドだけに絞っています。行番号は JSON と同じく 0 始まりです。
         </p>
@@ -623,28 +638,46 @@ unindexed: []</pre>
       </ol>
 
       <div class="detail">
-        <h2 class="block-label" id="five-questions-to-ask-before-an-edit">赤いビルドの後で：修正が守るべきものは何か<a class="h-anchor" href="#five-questions-to-ask-before-an-edit" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="before-changing-a-member-or-a-function-who-depends-on-it">メンバーや関数を変更する前に：何がそれに依存しているか<a class="h-anchor" href="#before-changing-a-member-or-a-function-who-depends-on-it" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          <code>glyph_implementations</code>（<code>glyph query implementations</code>）は、関数のレコードや関数型を実装しているすべての値を列挙します。TypeScript でインターフェースが担う役割です。<code>member</code> を指定すると、それぞれがそのフィールドに何を与えているかも示します。<code>glyph_calls</code>（<code>glyph query calls</code>）は、関数を誰が呼び、その関数が何を呼ぶかを 1 から 3 段の深さで返します。関数のレコードのフィールドを経由する呼び出しも含み、それはすべての実装に届きます。
+        </p>
+
+        <h2 class="block-label" id="before-editing-the-plan">編集する前に：プラン<a class="h-anchor" href="#before-editing-the-plan" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          <code>glyph_plan</code>（<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>）は、編集の前に呼ぶ標準の呼び出しです。<code>variant</code> を付けた <code>add_variant</code> のように意図する変更を指定すると、編集すべきすべての箇所を順に列挙します。宣言、実装、呼び出し元の順で、新しいバリアントを吸収してしまう箇所が先に来ます。各項目には 1 行の編集内容、その結果、背後にあるクエリが付いているので、もっと知りたい箇所は 1 回の呼び出しで調べられます。
+        </p>
+
+        <h2 class="block-label" id="after-every-edit-verify">編集のたびに：verify<a class="h-anchor" href="#after-every-edit-verify" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          <code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。答えの冒頭はサマリーで、問題がないかどうか、件数、調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。
+        </p>
+
+        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">赤いビルドの後で：修正が守るべきものは何か<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           <code>glyph check --agent</code> は <code>check --json</code> の診断を、それぞれにキーを 2 つ追加して出力します。<code>constraints</code> は修正の編集が壊してはならないものを並べます。上のタイポなら「レコードのフィールドは閉じている：<code>user::U</code> が宣言するのは <code>name</code> と <code>email</code> だけ」となります。<code>symbols</code> は診断が名指しするすべてのシンボルについて <code>glyph_symbol</code> の答えを含むので、次の編集に 2 回目の呼び出しは要りません。修正内容が完全に決まる場合は、<code>glyph fix</code> がそれを書き込みます。
         </p>
 
-        <h2 class="block-label" id="before-changing-a-member-or-a-function-who-depends-on-it">オフラインで言語を読む<a class="h-anchor" href="#before-changing-a-member-or-a-function-who-depends-on-it" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="reading-the-language-offline">オフラインで言語を読む<a class="h-anchor" href="#reading-the-language-offline" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、各ツールを使う場面、つまずきやすいルール、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので、短くしてあります。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 17 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 
       <div class="code">
         <span class="cap">オフラインの入口</span>
-<pre><span class="f">glyph</span> llms                  <span class="cm"># the reference, as prose</span>
+<pre><span class="f">glyph</span> llms                  <span class="cm"># the core guide</span>
+<span class="f">glyph</span> llms <span class="fl">--topic</span> std/fs   <span class="cm"># one topic of the full reference</span>
+<span class="f">glyph</span> llms <span class="fl">--list-topics</span>    <span class="cm"># every topic, with its size</span>
+<span class="f">glyph</span> llms <span class="fl">--full</span>           <span class="cm"># the whole reference, as prose</span>
 <span class="f">glyph</span> llms <span class="fl">--json</span>           <span class="cm"># the same, as data from the compiler's tables</span>
 <span class="f">glyph</span> llms <span class="fl">--negative</span> E0200 <span class="cm"># wrong programs that draw E0200</span>
 <span class="f">glyph</span> <span class="fl">--explain</span> E0200       <span class="cm"># the long explanation of one code</span></pre>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="before-editing-the-plan">それぞれを詳しく<a class="h-anchor" href="#before-editing-the-plan" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="each-piece-in-depth">それぞれを詳しく<a class="h-anchor" href="#each-piece-in-depth" aria-label="このセクションへのリンク">#</a></h2>
         <a class="ns-primary" href="/ja/mcp/">
-          <span class="ns-body"><span class="ns-eyebrow">ここから始める</span><span class="ns-title">MCP サーバー</span><span class="ns-desc">セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。</span><span class="ns-cta">サーバーをセットアップする <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-body"><span class="ns-eyebrow">ここから始める</span><span class="ns-title">MCP サーバー</span><span class="ns-desc">セットアップ、17 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。</span><span class="ns-cta">サーバーをセットアップする <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>
         </a>
         <div class="ns-grid">

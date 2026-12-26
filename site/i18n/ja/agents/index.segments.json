@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "ja",
-  "source_hash": "9c7aa17e9864048a",
+  "source_hash": "1043028b60dd832d",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。"
+      "en": "How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
+      "tr": "エージェントが Glyph とどう連携するか。17 個のツールを持つ MCP サーバー、編集のたびに走らせるチェック、赤いビルドを直すための glyph check --agent。"
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。"
+      "en": "Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "セットアップ、17 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。"
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "エージェントのためのコンパイラのインターフェース"
     },
     {
-      "id": "h-3137480d",
+      "id": "h-fa260ae4",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 12 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は言語リファレンスをオフラインで出力します。"
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
+      "tr": "エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 17 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は、それぞれをいつ問い合わせるかを書いた短いガイドを出力します。"
     },
     {
       "id": "h-a044b673",
@@ -189,6 +189,18 @@
       "kind": "html",
       "en": "the same question on the command line",
       "tr": "コマンドラインで同じことを聞く"
+    },
+    {
+      "id": "h-59a52501",
+      "kind": "html",
+      "en": "First: the map of the project",
+      "tr": "最初に：プロジェクトの地図"
+    },
+    {
+      "id": "h-b2e21e74",
+      "kind": "html",
+      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> puts them in the map. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
+      "tr": "<code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を指定すると地図に含まれます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。"
     },
     {
       "id": "h-9eadc1b2",
@@ -269,6 +281,42 @@
       "tr": "編集ゲート <code>glyph/applyEdit</code> に同じ変更を渡した結果"
     },
     {
+      "id": "h-ff832d1a",
+      "kind": "html",
+      "en": "Before changing a member or a function: who depends on it",
+      "tr": "メンバーや関数を変更する前に：何がそれに依存しているか"
+    },
+    {
+      "id": "h-163bb680",
+      "kind": "html",
+      "en": "<code>glyph_implementations</code> (<code>glyph query implementations</code>) lists every value that implements a record of functions or a function type, the job an interface does in TypeScript, and with <code>member</code> what each one supplies for that field. <code>glyph_calls</code> (<code>glyph query calls</code>) gives who calls a function and what it calls, 1 to 3 levels deep, including calls through a field of a record of functions, which reach every implementation.",
+      "tr": "<code>glyph_implementations</code>（<code>glyph query implementations</code>）は、関数のレコードや関数型を実装しているすべての値を列挙します。TypeScript でインターフェースが担う役割です。<code>member</code> を指定すると、それぞれがそのフィールドに何を与えているかも示します。<code>glyph_calls</code>（<code>glyph query calls</code>）は、関数を誰が呼び、その関数が何を呼ぶかを 1 から 3 段の深さで返します。関数のレコードのフィールドを経由する呼び出しも含み、それはすべての実装に届きます。"
+    },
+    {
+      "id": "h-14dee2ec",
+      "kind": "html",
+      "en": "Before editing: the plan",
+      "tr": "編集する前に：プラン"
+    },
+    {
+      "id": "h-78e01950",
+      "kind": "html",
+      "en": "<code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) is the default call before an edit. Name the change you intend, such as <code>add_variant</code> with <code>variant</code>, and it lists every site to edit in order: the declaration, the implementations, then the callers, with the sites that would absorb a new variant first. Each entry has a one-line edit, the consequence and the query behind it, so a site you want to know more about is one call away.",
+      "tr": "<code>glyph_plan</code>（<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>）は、編集の前に呼ぶ標準の呼び出しです。<code>variant</code> を付けた <code>add_variant</code> のように意図する変更を指定すると、編集すべきすべての箇所を順に列挙します。宣言、実装、呼び出し元の順で、新しいバリアントを吸収してしまう箇所が先に来ます。各項目には 1 行の編集内容、その結果、背後にあるクエリが付いているので、もっと知りたい箇所は 1 回の呼び出しで調べられます。"
+    },
+    {
+      "id": "h-1a356aed",
+      "kind": "html",
+      "en": "After every edit: verify",
+      "tr": "編集のたびに：verify"
+    },
+    {
+      "id": "h-5d8f9691",
+      "kind": "html",
+      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
+      "tr": "<code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。答えの冒頭はサマリーで、問題がないかどうか、件数、調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。"
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -287,10 +335,10 @@
       "tr": "オフラインで言語を読む"
     },
     {
-      "id": "h-0d3e4ea3",
+      "id": "h-56c91850",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。"
+      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> はコアガイドを出力します。作業の進め方、各ツールを使う場面、つまずきやすいルール、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので、短くしてあります。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 17 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。"
     },
     {
       "id": "h-d7b19eb8",

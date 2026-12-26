@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Подключите агента к Glyph через MCP · Glyph</title>
-    <meta name="description" content="glyph mcp запускает MCP-сервер с двенадцатью инструментами: что такое символ, что сломает изменение, диагностики, ссылки и другое. Каждый также доступен как команда glyph query." />
+    <meta name="description" content="glyph mcp запускает MCP-сервер с семнадцатью инструментами: карта проекта, что сломает изменение, список правок для изменения, кто что вызывает, проверка после каждой правки." />
     <link rel="canonical" href="https://glyphlang.io/ru/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ru/mcp/" />
     <meta property="og:title" content="Подключите агента к Glyph через MCP" />
-    <meta property="og:description" content="glyph mcp запускает MCP-сервер с двенадцатью инструментами: что такое символ, что сломает изменение, диагностики, ссылки и другое. Каждый также доступен как команда glyph query." />
+    <meta property="og:description" content="glyph mcp запускает MCP-сервер с семнадцатью инструментами: карта проекта, что сломает изменение, список правок для изменения, кто что вызывает, проверка после каждой правки." />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Этот перевод описывает Glyph 0.1.258; актуальна английская страница. <a href="/mcp/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <h1 class="q-title">Подключите агента к компилятору Glyph</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> запускает <strong>сервер Model Context Protocol</strong> с двенадцатью инструментами для вашего проекта: что такое символ; что сломается, если его изменить; можно ли подставить значение одного типа туда, где объявлен другой; от чего зависит объявление; что экспортирует модуль; диагностики, проверенные внутри проекта; тип под курсором; где определено имя; все ссылки на него; все места <code>match</code> по union; поиск символов. Каждый из них также доступен как команда <code>glyph query</code>, так что агент без MCP-клиента задаёт те же вопросы и получает те же байты.
+        <code>glyph mcp</code> запускает <strong>сервер Model Context Protocol</strong> с семнадцатью инструментами для вашего проекта: проверка после каждой правки; список правок, которых требует изменение; что такое символ; что сломается, если его изменить; можно ли подставить значение одного типа туда, где объявлен другой; от чего зависит объявление; что экспортирует модуль; диагностики, проверенные внутри проекта; тип под курсором; где определено имя; все ссылки на него; все места <code>match</code> по union; поиск символов. Каждый из них также доступен как команда <code>glyph query</code>, так что агент без MCP-клиента задаёт те же вопросы и получает те же байты.
       </p>
 
       <div class="detail">
@@ -463,13 +462,13 @@
 
       <div class="detail">
         <p>
-          При первом подключении клиент вызывает <code>initialize</code> и <code>tools/list</code>; сервер сообщает о двенадцати инструментах ниже. Позиции, которые вы отправляете, следуют соглашению LSP: <code>line</code> с нуля и <code>character</code> с нуля в единицах кода UTF-16. Диапазоны диагностик возвращаются так же, как их печатает <code>glyph check --json</code>: <code>line</code> и <code>col</code> с единицы плюс байтовый <code>offset</code>.
+          При первом подключении клиент вызывает <code>initialize</code> и <code>tools/list</code>; сервер сообщает о семнадцати инструментах ниже. Позиции, которые вы отправляете, следуют соглашению LSP: <code>line</code> с нуля и <code>character</code> с нуля в единицах кода UTF-16. Диапазоны диагностик возвращаются так же, как их печатает <code>glyph check --json</code>: <code>line</code> и <code>col</code> с единицы плюс байтовый <code>offset</code>.
         </p>
         <p>
-          Описание каждого инструмента содержит контракт, который нужен в момент вызова, а полное руководство лежит в <code>glyph llms --json</code> под ключом <code>tools</code>, по имени инструмента, рядом с командой <code>glyph query</code> для каждого. Раньше этот ответ содержал все руководства: одиннадцать инструментов, 31 446 байт описаний в ответе размером 45 509 байт. С двенадцатью инструментами это 9 311 байт в ответе на 21 815 байт, и ничего не удалено. Каждая сессия платит за <code>tools/list</code> при подключении, а за руководство только когда запрашивает его. <a href="/ru/answers/generated-docs/">Этот документ</a> генерируется из собственных таблиц компилятора, и тест валит сборку, если в нём назван инструмент, которого этот сервер не предоставляет.
+          Описание каждого инструмента состоит из двух предложений: когда его вызывать ("Before changing a type or function: ...", "After every edit: ..."), затем на что он отвечает. Полное руководство лежит в <code>glyph llms --json</code> под ключом <code>tools</code>, по имени инструмента, рядом с командой <code>glyph query</code> для каждого. Раньше этот ответ содержал все руководства: одиннадцать инструментов, 31 446 байт описаний в ответе размером 45 509 байт. С шестнадцатью инструментами в 0.1.261 это было 13 815 байт в ответе на 29 369 байт. В 0.1.262 каждое описание сократилось до двух предложений, и те же шестнадцать инструментов заняли 4 125 байт в ответе на 19 679 байт. Семнадцать инструментов занимают 21 100 байт, а тест ограничивает ответ в среднем 1 700 байтами на инструмент и 30 000 байтами всего. Ничего не удалено. Каждая сессия платит за <code>tools/list</code> при подключении, а за руководство только когда запрашивает его. <a href="/ru/answers/generated-docs/">Этот документ</a> генерируется из собственных таблиц компилятора, и тест валит сборку, если в нём назван инструмент, которого этот сервер не предоставляет.
         </p>
 
-        <h2 class="block-label" id="the-seventeen-tools">Двенадцать инструментов<a class="h-anchor" href="#the-seventeen-tools" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="the-seventeen-tools">Семнадцать инструментов<a class="h-anchor" href="#the-seventeen-tools" aria-label="Ссылка на этот раздел">#</a></h2>
       </div>
 
       <div class="code">
@@ -529,11 +528,120 @@ glyph_dependencies(entity)
 <span class="cm">// what one module makes visible to an importer: every `pub`</span>
 <span class="cm">// declaration and every variant a `pub` union hoists, each with</span>
 <span class="cm">// its identity, kind and signature</span>
-glyph_exports(module)</pre>
+glyph_exports(module)
+
+<span class="cm">// every module of the project in one call, one line each: its</span>
+<span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
+<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
+<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
+
+<span class="cm">// after every edit: the files you changed and every module that</span>
+<span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
+<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
+<span class="cm">// tests: glyph check stays the final word</span>
+glyph_verify(paths)
+
+<span class="cm">// what implements a record of functions or a function type: every</span>
+<span class="cm">// value the checker held to it, across modules and second names.</span>
+<span class="cm">// With `member`, the function or lambda each one supplies for it</span>
+glyph_implementations(entity)              <span class="cm">// and optionally member</span>
+
+<span class="cm">// who calls a function, or what it calls, 1 to 3 levels: direct,</span>
+<span class="cm">// value and through_field edges, cycles marked, the depth budget</span>
+glyph_calls(entity, direction)             <span class="cm">// and optionally depth</span>
+
+<span class="cm">// before editing: every site one change needs, in order, each with a</span>
+<span class="cm">// one-line edit, its consequence and the query behind it</span>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="the-check-after-every-edit">Посмотрите сами<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">Проверка после каждой правки<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Ссылка на этот раздел">#</a></h2>
+        <p>
+          <code>glyph_verify</code> принимает изменённые вами файлы. Он проверяет их и каждый модуль, который их импортирует, напрямую или через другой модуль, на базе данных, которую сервер держит прогретой. Правка, меняющая тип экспорта, отклоняется в импортирующем модуле, поэтому проверка одного изменённого файла показывает, что ошибок нет. Здесь <code>prices.glyph</code> теперь возвращает <code>string</code>, а <code>cart.glyph</code> по-прежнему сохраняет результат в <code>number</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query verify, сводка и файлы</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query verify <span class="fl">--path</span> prices.glyph | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.summary, (.files[] | {path, role, codes: [.diagnostics[].code]})'</span>
+{"checked":2,"clean":false,"dependents":["cart.glyph"],"errors":1,"touched":["prices.glyph"],"warnings":0}
+{"path":"prices.glyph","role":"touched","codes":[]}
+{"path":"cart.glyph","role":"dependent","codes":["<span class="e">E0204</span>"]}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Каждая диагностика та же, что печатает <code>glyph check --json</code>, вместе с её запросом <code>next</code>. Для зависимого модуля перечисляются его ошибки, а предупреждение только тогда, когда оно ссылается на изменённые файлы, например на их импорт. На <code>examples/apps/csvql</code> (11 модулей, 2 793 строки) verify на <code>fail.glyph</code> проверяет его и 8 импортирующих модулей за 53 мс на свежем сервере и за 40 мс после правки, когда сервер прогрет. Он не запускает <code>tsc --strict</code> и тесты <code>@example</code>, и каждый ответ говорит об этом: в конце запустите <code>glyph check</code>. В командной строке он завершается с кодом 1, если в ответе есть ошибки.
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">Что реализует тип и кто его вызывает<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Ссылка на этот раздел">#</a></h2>
+        <p>
+          В Glyph нет интерфейсов и классов. Эту роль играет запись из функций, например <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>. <code>glyph_implementations</code> перечисляет каждый литерал записи, который проверщик сверил с этим типом: аннотированный <code>let</code> или <code>const</code>, <code>return</code> фабрики, аргумент, через любое второе имя и в любом модуле. С <code>member</code> он говорит, что каждый из них задаёт для этого поля. Литерал с теми же ключами, который ничто не сверяло с типом, в список не попадает; он назван в <code>not_counted</code>.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query implementations, один member</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.implementations[] | {path, line: (.range.start.line + 1), slot, factory, cancel: (.member.function // .member.supplied)}'</span>
+{"path":"src/pay.glyph","line":25,"slot":"return","factory":"pay::make_cash","cancel":"pay::cancel_never"}
+{"path":"src/pay.glyph","line":56,"slot":"let_annotation","factory":null,"cancel":"pay::cancel_card"}
+{"path":"src/pay.glyph","line":60,"slot":"let_annotation","factory":null,"cancel":"lambda"}
+{"path":"src/pay.glyph","line":68,"slot":"argument","factory":null,"cancel":"pay::cancel_never"}
+{"path":"src/shop.glyph","line":7,"slot":"const_annotation","factory":null,"cancel":"pay::cancel_card"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph_calls</code> обходит граф вызовов на 1–3 уровня в любом направлении. Вызов через поле, <code>p.cancel(id)</code>, это ребро <code>through_field</code> к каждой функции и лямбде, заданной для <code>cancel</code>, с пометкой <code>may_call</code>. Здесь никто не вызывает <code>cancel_card</code> по имени, а вызов через поле в <code>refund</code> всё равно до неё доходит:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query calls, два уровня вглубь</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query calls <span class="fl">--entity</span> pay::cancel_card <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2 | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.edges[] | {depth, kind, from, to, line: (.range.start.line + 1)}'</span>
+{"depth":1,"kind":"through_field","from":"pay::refund","to":"pay::cancel_card","line":36}
+{"depth":2,"kind":"direct","from":"pay::top","to":"pay::refund","line":74}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="the-edit-list-for-one-change">Список правок для одного изменения<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Ссылка на этот раздел">#</a></h2>
+        <p>
+          <code>glyph_plan</code> принимает изменение, которое вы собираетесь сделать, и возвращает каждое место для правки в том порядке, в котором их править: объявление, затем значения, которые его реализуют, затем вызывающие места, каждое с файлом и строкой. При изменении варианта первыми идут места <code>ABSORBS</code>, потому что они продолжают компилироваться и больше ничто на них не укажет. Виды изменений: <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> и <code>change_field_type</code>.
+        </p>
+        <p>
+          План запускает те инструменты выше, которые отвечают на это изменение, и перечисляет то, что они возвращают. Каждая запись называет свой <code>source</code>: запрос и аргументы, с которыми его вызвали, так что этот запрос можно запустить, чтобы подробнее увидеть одно место. Тест заново опрашивает каждый источник и проверяет оба направления: каждая запись это место, которое вернул её источник, и каждое место, которое вернул источник, есть среди записей. Здесь union получает вариант, и по нему есть три исчерпывающих match и один с catch-all:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query plan, добавление варианта</span>
+<pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> query plan <span class="fl">--entity</span> status::Status <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded | <span class="f">jq</span> <span class="fl">-c</span> <span class="s">'.plan[] | {path, line: (.range.start.line + 1), consequence, edit, source: .source.query}'</span>
+{"path":"src/status.glyph","line":25,"consequence":"ABSORBS","edit":"add an arm for <span class="q">`Refunded`</span>, or confirm the catch-all is right for it","source":"variants"}
+{"path":"src/status.glyph","line":3,"consequence":null,"edit":"add the variant <span class="q">`Refunded`</span> to <span class="q">`Status`</span>","source":"symbol"}
+{"path":"src/status.glyph","line":9,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}
+{"path":"src/status.glyph","line":17,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}
+{"path":"src/view.glyph","line":6,"consequence":"<span class="e">WILL_FAIL</span>","edit":"add an arm for <span class="q">`Refunded`</span>","source":"variants"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>match</code> внутри <code>@example</code> не является местом, которое держит какой-либо источник, поэтому его нет в списке. Он назван в <code>not_counted</code>, где каждый источник сам перечисляет то, чего не держит, а <code>budget</code> сообщает, когда <code>limit</code> обрезал длинный план.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          Редактор получает те же ответы: <code>glyph lsp</code> обслуживает <code>textDocument/implementation</code> и иерархию вызовов из того же кода.
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="see-it">Посмотрите сами<a class="h-anchor" href="#see-it" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
           <code>tools/call</code> для <code>glyph_diagnostics</code> на файле с опечаткой в поле возвращает собственную диагностику компилятора, тот же тип Rust, который сериализует <code>glyph check --json</code>, внутри обёртки, которая также говорит, что проверка не покрыла.
         </p>
@@ -572,7 +680,15 @@ glyph_exports(module)</pre>
         <span class="pk">"end"</span>:   { <span class="pk">"line"</span>: <span class="n">9</span>, <span class="pk">"col"</span>: <span class="n">16</span>, <span class="pk">"offset"</span>: <span class="n">105</span> }
       },
       <span class="pk">"union"</span>: <span class="k">null</span>,
-      <span class="pk">"missing_variants"</span>: <span class="k">null</span>
+      <span class="pk">"missing_variants"</span>: <span class="k">null</span>,
+      <span class="pk">"next"</span>: {
+        <span class="pk">"command"</span>: <span class="s">"glyph query symbol --entity user::U
+          --path src/user.glyph"</span>,
+        <span class="pk">"tool"</span>: <span class="s">"glyph_symbol"</span>,
+        <span class="pk">"arguments"</span>: { <span class="pk">"entity"</span>: <span class="s">"user::U"</span>,
+          <span class="pk">"path"</span>: <span class="s">"src/user.glyph"</span> },
+        <span class="pk">"lists"</span>: <span class="s">"the fields and variants of `user::U`"</span>
+      }
     }
   ],
   <span class="pk">"unindexed"</span>: [],
@@ -586,17 +702,20 @@ glyph_exports(module)</pre>
           Файл проверяется внутри своего проекта, поэтому неверное поле у импортированной записи и <code>match</code> без части веток по импортированному union сообщаются здесь так же, как их сообщает <code>glyph check</code>. Ответ также говорит, что инструмент не смог покрыть. <code>member</code> говорит, доходит ли обход проекта до файла. <code>unindexed</code> называет файлы проекта, которые не разбираются. <code>not_run</code> называет три проверки, которые делает <code>glyph check</code>, а эта нет: <code>tsc</code>; <code>E0104</code> для импорта несуществующего модуля, которому нужен взгляд сборки на <code>node_modules</code>; и <code>E0400</code> для упавшего <code>@example</code>, что решается запуском сгенерированного проекта. Тест запускает обе поверхности на шести проектах и сравнивает JSON ключ за ключом, так что они не могут разойтись.
         </p>
         <p>
+          Когда исправление выходит за пределы одного места, <code>next</code> это запрос, который перечисляет остальные места, в виде команды и в виде инструмента с аргументами, которые на него отвечают: каждый <code>match</code> по union для <code>E0200</code>, каждое место вызова функции, параметр которой отклонил аргумент, для <code>E0211</code>, поля записи для <code>E0210</code>, экспорты модуля для <code>E0105</code>. Его пути указаны относительно корня сервера. <code>glyph check</code> печатает тот же запрос строкой <code>next:</code>, а редактор показывает его под сообщением.
+        </p>
+        <p>
           <code>glyph_references</code> работает по всему рабочему пространству: спросите о символе, и вы получите его объявление, каждое использование и привязку <code>import</code> в каждом импортирующем модуле, во всех файлах. Он использует ту же межфайловую идентичность, что и переименование в редакторе.
         </p>
 
-        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">Нет MCP-клиента? Те же вопросы в командной строке<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Нет MCP-клиента? Те же вопросы в командной строке<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          У каждого инструмента есть команда <code>glyph query</code>, которая принимает аргументы инструмента как флаги и печатает его JSON в stdout. Отвеченный вопрос завершается с кодом 0; отклонённый пишет причину в stderr и завершается с кодом 2. Команды идут через ту же точку входа, что и MCP-клиент, а интеграционный тест задаёт обеим поверхностям один и тот же вопрос и сравнивает ответы как текст, так что команда, которая переформатировала бы или сократила ответ, его не пройдёт.
+          У каждого инструмента есть команда <code>glyph query</code>, которая принимает аргументы инструмента как флаги и печатает его JSON в stdout. Отвеченный вопрос завершается с кодом 0; отклонённый пишет причину в stderr и завершается с кодом 2. <code>glyph query verify</code> единственная проверка среди них и завершается с кодом 1, когда в проверенном файле есть ошибка. Команды идут через ту же точку входа, что и MCP-клиент, а интеграционный тест задаёт обеим поверхностям один и тот же вопрос и сравнивает ответы как текст, так что команда, которая переформатировала бы или сократила ответ, его не пройдёт.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">те же двенадцать вопросов без клиента</span>
+        <span class="cap">те же семнадцать инструментов без клиента</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -609,6 +728,11 @@ glyph_exports(module)</pre>
 <span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
+<span class="f">glyph</span> query map
+<span class="f">glyph</span> query verify       <span class="fl">--path</span> src/orders.glyph <span class="fl">--path</span> src/main.glyph
+<span class="f">glyph</span> query implementations <span class="fl">--entity</span> pay::PaymentProcessor <span class="fl">--member</span> cancel
+<span class="f">glyph</span> query calls        <span class="fl">--entity</span> pay::refund <span class="fl">--direction</span> incoming <span class="fl">--depth</span> 2
+<span class="f">glyph</span> query plan         <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 <span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> std/result::Result
@@ -616,27 +740,27 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="the-edit-list-for-one-change">Когда сборка уже красная<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="when-the-build-is-already-red">Когда сборка уже красная<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
           Инструменты отвечают на вопросы, заданные до правки. После неё читать нужно <code>glyph check --agent</code>: он печатает диагностики <code>check --json</code> с двумя дополнительными ключами у каждой. <code>constraints</code> это инварианты, которые исправляющая правка должна сохранить, а <code>symbols</code> это ответ <code>glyph_symbol</code> для каждого символа, упомянутого в диагностике, так что следующей правке не нужен второй вызов. Для <code>match</code> без части веток варианты union с их полезной нагрузкой приходят вместе с ошибкой. Вместе с ними приходит фраза о том, что ветка <code>else</code> отказалась бы от гарантии, которую защищает диагностика. Где исправление определено полностью, <code>glyph fix</code> записывает его и сообщает, от чего отказался. Есть <a href="/ru/answers/repair-protocol/">пошаговый разбор всего цикла</a> с настоящим выводом.
         </p>
       </div>
 
-      <h2 class="block-label" id="see-it">Текущее состояние<a class="h-anchor" href="#see-it" aria-label="Ссылка на этот раздел">#</a></h2>
+      <h2 class="block-label" id="where-it-stands">Текущее состояние<a class="h-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Уже работает</h3>
-          <p>Сервер <code>glyph mcp [root]</code> через stdio с двенадцатью инструментами: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (по всему рабочему пространству), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> и <code>glyph_exports</code>. У каждого есть команда <code>glyph query</code>, печатающая тот же JSON. Ответы берутся из собственных запросов компилятора, и каждый факт, которого у инструмента нет, равен null, а рядом стоит фраза <code>&lt;key&gt;_absent</code> с объяснением. Hover отвечает на имени, объявленном в другом модуле, так что и у импортированной функции в месте вызова, и у поля, прочитанного из импортированной записи, есть тип. Идентичность сущностей доходит до стандартной библиотеки. <code>Result</code> из прелюдии это <code>std/result::Result</code>, то есть модуль, под которым его регистрирует резолвер и из которого его импортирует эмиттер. <code>glyph_symbol</code> на нём отвечает <code>Ok(T)</code> и <code>Err(E)</code>, а <code>glyph_exports</code> на <code>std/result</code> перечисляет его поверхность. Исходного кода на Glyph за ним нет, поэтому <code>path</code> и <code>range</code> равны null, и причина указана.</p>
+          <p>Сервер <code>glyph mcp [root]</code> через stdio с семнадцатью инструментами: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (по всему рабочему пространству), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> и <code>glyph_calls</code>. У каждого есть команда <code>glyph query</code>, печатающая тот же JSON. Ответы берутся из собственных запросов компилятора, и каждый факт, которого у инструмента нет, равен null, а рядом стоит фраза <code>&lt;key&gt;_absent</code> с объяснением. Hover отвечает на имени, объявленном в другом модуле, так что и у импортированной функции в месте вызова, и у поля, прочитанного из импортированной записи, есть тип. Идентичность сущностей доходит до стандартной библиотеки. <code>Result</code> из прелюдии это <code>std/result::Result</code>, то есть модуль, под которым его регистрирует резолвер и из которого его импортирует эмиттер. <code>glyph_symbol</code> на нём отвечает <code>Ok(T)</code> и <code>Err(E)</code>, а <code>glyph_exports</code> на <code>std/result</code> перечисляет его поверхность. Исходного кода на Glyph за ним нет, поэтому <code>path</code> и <code>range</code> равны null, и причина указана.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">В работе</h3>
-          <p>Инструменты только читают: переименовать или применить правку через MCP нельзя. Правки идут через <code>glyph fix</code> в командной строке. Сервер пересканирует проект при каждом вызове и пропускает файлы, которые не разбираются. Ответ <code>tools/list</code> занимает 21 815 байт, было 45 509, и это всё ещё контекст, за который каждая сессия платит при подключении.</p>
+          <p>Инструменты только читают: <code>glyph_plan</code> перечисляет правки, а вносите их вы. Правки идут через <code>glyph fix</code> в командной строке. Сервер пересканирует проект при каждом вызове и пропускает файлы, которые не разбираются. Ответ <code>tools/list</code> занимает 21 100 байт, было 45 509, и это всё ещё контекст, за который каждая сессия платит при подключении.</p>
         </div>
       </div>
 
       <div class="detail">
         <p>
-          Помимо инструментов, агент может читать описание языка и диагностик без сети: <a href="/llms.txt">llms.txt</a> это текст, <code>glyph llms --json</code> те же знания как данные из собственных таблиц компилятора, а <code>glyph build --json</code> пакетный путь для диагностик с кодами по всему дереву.
+          Помимо инструментов, сервер отдаёт руководство для агента как ресурсы: <code>glyph://guide</code> это основное руководство, которое печатает <code>glyph llms</code>, а <code>glyph://guide/&lt;topic&gt;</code> одна тема полного справочника. Ресурс ничего не стоит, пока клиент его не прочитает. Без сети <a href="/llms.txt">llms.txt</a> это текст, <code>glyph llms --json</code> те же знания как данные из собственных таблиц компилятора, а <code>glyph build --json</code> пакетный путь для диагностик с кодами по всему дереву.
         </p>
       </div>
     </article>

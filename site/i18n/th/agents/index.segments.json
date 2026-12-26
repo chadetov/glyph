@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "th",
-  "source_hash": "9c7aa17e9864048a",
+  "source_hash": "1043028b60dd832d",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง"
+      "en": "How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
+      "tr": "เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบเจ็ดเครื่องมือ การตรวจที่รันหลังการแก้ไขทุกครั้ง และ glyph check --agent สำหรับซ่อม build ที่แดง"
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "การตั้งค่า เครื่องมือสิบสองตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้"
+      "en": "Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "การตั้งค่า เครื่องมือสิบเจ็ดตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้"
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "อินเทอร์เฟซของคอมไพเลอร์สำหรับเอเจนต์"
     },
     {
-      "id": "h-3137480d",
+      "id": "h-fa260ae4",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบสองเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษาแบบออฟไลน์"
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
+      "tr": "เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบเจ็ดเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์คู่มือสั้นๆ ที่บอกว่าควรถามแต่ละตัวเมื่อไร"
     },
     {
       "id": "h-a044b673",
@@ -189,6 +189,18 @@
       "kind": "html",
       "en": "the same question on the command line",
       "tr": "คำถามเดียวกันบน command line"
+    },
+    {
+      "id": "h-59a52501",
+      "kind": "html",
+      "en": "First: the map of the project",
+      "tr": "ก่อนอื่น: แผนที่ของโปรเจกต์"
+    },
+    {
+      "id": "h-b2e21e74",
+      "kind": "html",
+      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> puts them in the map. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
+      "tr": "<code>glyph_map</code> ตอบในการเรียกครั้งเดียวสิ่งที่เอเจนต์ต้องอ่านทุกไฟล์เพื่อให้รู้: หนึ่งบรรทัดต่อหนึ่ง module พร้อม module ในโปรเจกต์ที่มัน import และชื่อที่มัน export จัดกลุ่มตามชนิด ชื่อมาก่อนเพราะแผนที่จะอยู่ใน context ของเอเจนต์ไปตลอด session <code>glyph_exports</code> ให้ signature ของ module ที่คุณกำลังจะแก้ และ <code>signatures: true</code> ใส่ signature ลงในแผนที่ บน <code>examples/apps/csvql</code> (11 module, 2,793 บรรทัด) คำตอบมีขนาด 1,731 ไบต์"
     },
     {
       "id": "h-9eadc1b2",
@@ -269,6 +281,42 @@
       "tr": "edit gate <code>glyph/applyEdit</code> เมื่อได้รับการเปลี่ยนแปลงเดียวกัน"
     },
     {
+      "id": "h-ff832d1a",
+      "kind": "html",
+      "en": "Before changing a member or a function: who depends on it",
+      "tr": "ก่อนเปลี่ยน member หรือฟังก์ชัน: ใครพึ่งพามัน"
+    },
+    {
+      "id": "h-163bb680",
+      "kind": "html",
+      "en": "<code>glyph_implementations</code> (<code>glyph query implementations</code>) lists every value that implements a record of functions or a function type, the job an interface does in TypeScript, and with <code>member</code> what each one supplies for that field. <code>glyph_calls</code> (<code>glyph query calls</code>) gives who calls a function and what it calls, 1 to 3 levels deep, including calls through a field of a record of functions, which reach every implementation.",
+      "tr": "<code>glyph_implementations</code> (<code>glyph query implementations</code>) แสดงทุกค่าที่ implement record ของฟังก์ชันหรือ function type ซึ่งเป็นงานที่ interface ทำใน TypeScript และเมื่อใส่ <code>member</code> จะบอกว่าแต่ละตัวให้อะไรกับ field นั้น <code>glyph_calls</code> (<code>glyph query calls</code>) บอกว่าใครเรียกฟังก์ชันหนึ่งและมันเรียกอะไร ลึก 1 ถึง 3 ระดับ รวมถึงการเรียกผ่าน field ของ record ของฟังก์ชัน ซึ่งไปถึงทุก implementation"
+    },
+    {
+      "id": "h-14dee2ec",
+      "kind": "html",
+      "en": "Before editing: the plan",
+      "tr": "ก่อนแก้: plan"
+    },
+    {
+      "id": "h-78e01950",
+      "kind": "html",
+      "en": "<code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) is the default call before an edit. Name the change you intend, such as <code>add_variant</code> with <code>variant</code>, and it lists every site to edit in order: the declaration, the implementations, then the callers, with the sites that would absorb a new variant first. Each entry has a one-line edit, the consequence and the query behind it, so a site you want to know more about is one call away.",
+      "tr": "<code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) คือการเรียกตั้งต้นก่อนแก้ ระบุการเปลี่ยนแปลงที่คุณตั้งใจ เช่น <code>add_variant</code> พร้อม <code>variant</code> แล้วมันจะแสดงทุกจุดที่ต้องแก้ตามลำดับ: declaration, implementation แล้วจึงเป็นผู้เรียก โดยจุดที่จะดูดซับ variant ใหม่มาก่อน แต่ละรายการมีการแก้หนึ่งบรรทัด ผลที่ตามมา และคิวรีที่อยู่เบื้องหลัง จุดที่คุณอยากรู้เพิ่มจึงห่างไปแค่การเรียกครั้งเดียว"
+    },
+    {
+      "id": "h-1a356aed",
+      "kind": "html",
+      "en": "After every edit: verify",
+      "tr": "หลังแก้ทุกครั้ง: verify"
+    },
+    {
+      "id": "h-5d8f9691",
+      "kind": "html",
+      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
+      "tr": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) คือการเรียกหลังแก้แต่ละครั้ง มันตรวจไฟล์ที่คุณเปลี่ยนและทุก module ที่ import ไฟล์เหล่านั้น ผู้เรียกในไฟล์อื่นที่การแก้ทำพังจึงอยู่ในคำตอบเดียวกัน พร้อมคิวรี <code>next</code> ของมัน คำตอบเริ่มด้วยสรุป: ผ่านหรือไม่ จำนวนต่างๆ และไฟล์ที่มันดู บน <code>examples/apps/csvql</code> การเรียกบน <code>fail.glyph</code> ตรวจ 9 ไฟล์ใน 40 ms เมื่อเซิร์ฟเวอร์พร้อมแล้ว มันรันเฉพาะ checker ของ Glyph เองและบอกไว้ <code>glyph check</code> เพิ่ม <code>tsc --strict</code> และเทสต์ <code>@example</code> และเป็นการเรียกสุดท้ายก่อนคุณจบงาน"
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -287,10 +335,10 @@
       "tr": "อ่านภาษาแบบออฟไลน์"
     },
     {
-      "id": "h-0d3e4ea3",
+      "id": "h-56c91850",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 97 ตัว ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อ และเครื่องมือสิบสองตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์"
+      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน ควรใช้แต่ละเครื่องมือเมื่อไร กฎที่คนพลาดบ่อยที่สุด และ error ที่พบบ่อย มันสั้นเพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 97 ตัว ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อ และเครื่องมือสิบเจ็ดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์"
     },
     {
       "id": "h-d7b19eb8",

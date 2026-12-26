@@ -1,7 +1,7 @@
 ---
 title: A documentação que meu agente lê é gerada? · Glyph
 description: O glyph llms --json emite os diagnósticos, o prelude, as assinaturas da stdlib e as decisões da linguagem a partir das tabelas do próprio compilador, então não podem ficar defasados.
-source_hash: 5b41de10ed41c906
+source_hash: 3e659c86a978ac9f
 prev: /answers/repair-protocol/ | &larr; Anterior | Quando o build falha, o compilador diz ao meu agente como consertar?
 next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente importe a biblioteca crua quando temos um wrapper para ela?
 ---
@@ -188,7 +188,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
 
       <h3 class="ak-h3" id="offline-and-local">Offline e local<a class="ak-anchor" href="#offline-and-local" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Tudo isso é offline e local. O <code>glyph llms</code> imprime o texto, o <code>glyph llms --json</code> os dados, o <code>glyph llms --negative</code> os programas errados.
+        Tudo isso é offline e local. O <code>glyph llms</code> imprime o guia principal e o <code>glyph llms --full</code> a referência completa em texto, o <code>glyph llms --json</code> os dados, o <code>glyph llms --negative</code> os programas errados.
       </p>
       <p>
         O mesmo texto é servido em <a href="/llms.txt">llms.txt</a> para um agente com rede e sem o binário. O que um agente pergunta sobre o <em>seu</em> código, e não sobre a linguagem, fica com as <a href="/answers/ask-the-compiler/">ferramentas de consulta</a>.
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph llms --json</code> emite sete seções a partir do compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 97 códigos de diagnóstico, 57 deles com um contraexemplo compilado, as 32 palavras reservadas, os 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem lidas da especificação, e as doze ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
+                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 97 códigos de diagnóstico, 57 deles com um contraexemplo compilado, as 32 palavras reservadas, os 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem lidas da especificação, e as treze ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>docs/error-codes.md</code> e a tabela de diagnósticos do bootstrap são escritos a partir da tabela de códigos do próprio compilador</span></span>

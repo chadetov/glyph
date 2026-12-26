@@ -1,7 +1,7 @@
 ---
 title: AI เขียนภาษาที่แทบไม่เคยเห็นได้หรือ? · Glyph
 description: Glyph อ่านแล้วเหมือน TypeScript แต่ไม่ใช่ subset ของมัน สิ่งที่โมเดลรู้เกี่ยวกับ TypeScript ส่วนใหญ่ใช้ต่อได้ และคอมไพเลอร์บอกจุดที่ใช้ไม่ได้
-source_hash: 0a8106ec3673d291
+source_hash: bea16e36c1bc3044
 prev: /answers/human-value/ | &larr; ก่อนหน้า | Glyph คุ้มไหมถ้าฉันไม่ได้ใช้ AI?
 next: /answers/upgrades/ | ถัดไป &rarr; | รุ่นใหม่ของ Glyph จะทำให้ build ของฉันพังไหม?
 ---
@@ -35,7 +35,7 @@ if user.admin { grant() }
       <p class="ak-lede">
         error ระบุ construct ของ Glyph และแสดงรูปแบบ จึงแก้ได้ในครั้งเดียว loop ที่กระชับนี้ชดเชยข้อมูลฝึกที่ขาดไป
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>เอกสารเดียวคือ <a href="/llms.txt">llms.txt</a> ให้เอเจนต์ได้รูปแบบของโปรแกรม standard library และทุก diagnostic พร้อมวิธีแก้ และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงเดียวกันแบบออฟไลน์</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph llms</code> พิมพ์คู่มือหลักสั้นๆ แบบออฟไลน์: วิธีทำงาน ควรถามเครื่องมือของคอมไพเลอร์แต่ละตัวเมื่อไร กฎที่คนพลาดบ่อยที่สุด และ error ที่พบบ่อย เอกสารอ้างอิงฉบับเต็ม <a href="/llms.txt">llms.txt</a> มีรูปแบบของโปรแกรม standard library และทุก diagnostic พร้อมวิธีแก้ <code>glyph llms --topic &lt;name&gt;</code> พิมพ์หนึ่งส่วนของเอกสารนั้น และ <code>glyph llms --full</code> พิมพ์ทั้งหมด</p></div>
 
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -44,7 +44,7 @@ if user.admin { grant() }
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">syntax ที่หน้าตาแบบ TypeScript</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">error ที่มีรหัสคงที่ซึ่งบอกวิธีแก้</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>llms.txt</code> / <code>glyph llms</code> เป็นเอกสารอ้างอิงเดียวสำหรับเอเจนต์ทุกตัว</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">คู่มือหลักสั้นๆ จาก <code>glyph llms</code> และเอกสารอ้างอิงฉบับเต็มที่แบ่งเป็นหัวข้อ</span></span></li>
           </ul>
         </section>
 

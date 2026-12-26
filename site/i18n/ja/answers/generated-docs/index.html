@@ -1,7 +1,7 @@
 ---
 title: エージェントが読むドキュメントは生成されたものか · Glyph
 description: glyph llms --json は、診断、prelude、stdlib のシグネチャ、言語の設計判断をコンパイラ自身のテーブルから出力します。そのため内容がずれることはありません。
-source_hash: 5b41de10ed41c906
+source_hash: 3e659c86a978ac9f
 prev: /answers/repair-protocol/ | &larr; 前へ | ビルドが失敗したとき、コンパイラはエージェントに直し方を教えてくれるか？
 next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、エージェントがライブラリを直接インポートするのを止められますか？
 ---
@@ -188,7 +188,7 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
 
       <h3 class="ak-h3" id="offline-and-local">オフラインかつローカル<a class="ak-anchor" href="#offline-and-local" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        これはすべてオフラインかつローカルで動きます。<code>glyph llms</code> は文章を、<code>glyph llms --json</code> はデータを、<code>glyph llms --negative</code> は誤ったプログラムを出力します。
+        これはすべてオフラインかつローカルで動きます。<code>glyph llms</code> はコアガイドを、<code>glyph llms --full</code> は文章のリファレンス全体を、<code>glyph llms --json</code> はデータを、<code>glyph llms --negative</code> は誤ったプログラムを出力します。
       </p>
       <p>
         同じ文章は、ネットワークはあるがバイナリのないエージェント向けに <a href="/llms.txt">llms.txt</a> でも提供しています。言語についてではなく<em>あなたの</em>コードについてエージェントが問い合わせるのは、<a href="/answers/ask-the-compiler/">クエリツール</a>です。
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力する</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 12 個のツールです。</p>
+                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 13 個のツールです。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> とブートストラップの診断表は、コンパイラ自身のコード表から書き出される</span></span>

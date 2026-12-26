@@ -1,10 +1,10 @@
 ---
 title: 에이전트와 도구 개발자를 위한 안내 · Glyph
-description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.
-source_hash: 9c7aa17e9864048a
+description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열일곱 개를 갖춘 MCP 서버, 편집할 때마다 돌리는 검사, 실패한 빌드를 고치기 위한 glyph check --agent.
+source_hash: 1043028b60dd832d
 next_steps: |
   각 부분 자세히 보기
-  여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열두 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
+  여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열일곱 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
   /answers/ask-the-compiler/ | lookup | 에이전트가 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요? | <code>glyph_symbol</code>: 유니언의 case와 각 case를 생성하는 문법.
   /answers/impact/ | impact | 변경이 무엇을 깨뜨리는지 컴파일러가 먼저 알려 줄 수 있나요? | 여섯 가지 변경 종류, 위치마다 하나의 판정, 그리고 위에서 본 csvql 실행 전체.
   /answers/repair-protocol/ | repair | 실패한 빌드가 에이전트에게 고치는 방법을 알려 주나요? | <code>check --agent</code>, <code>glyph fix</code>, 그리고 실제 출력으로 따라가는 안내.
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">에이전트를 위한 컴파일러 인터페이스</h1>
 
       <p class="short-answer">
-        에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열두 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 오프라인에서 언어 레퍼런스를 출력합니다.
+        에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열일곱 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 각 도구를 언제 쓰는지 알려 주는 짧은 가이드를 출력합니다.
       </p>
 
       <div class="detail">
@@ -105,6 +105,22 @@ next_steps: |
         <span class="cap">명령줄에서 같은 질문하기</span>
 <pre>glyph query impact --path value.glyph --entity value::Value \
   --change add_variant --variant Blob</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">먼저: 프로젝트 지도</h2>
+        <p>
+          <code>glyph_map</code>은 에이전트가 원래라면 모든 파일을 읽어야 알 수 있는 것을 한 번의 호출로 답합니다. 모듈마다 한 줄씩, 그 모듈이 import하는 프로젝트 모듈과 export하는 이름을 종류별로 묶어 보여 줍니다. 지도는 세션이 끝날 때까지 에이전트의 컨텍스트에 남기 때문에 이름만 먼저 줍니다. 손댈 모듈의 시그니처는 <code>glyph_exports</code>가 주고, <code>signatures: true</code>를 주면 지도에 시그니처가 들어갑니다. <code>examples/apps/csvql</code>(모듈 11개, 2,793줄)에서 답은 1,731바이트입니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ glyph query map, four of csvql's eleven lines</span>
+<pre>catalog  types: ColType, ColumnSpec, TableSpec, CatalogFile  fns: table_named,
+  column_named, column_index, column_names, is_numeric
+csv  imports: fail  types: Sheet  fns: read
+exec  imports: bind, fail, plan, table, value  types: Rows  fns: run, sources
+plan  imports: bind  types: Plan  fns: schema, build</pre>
       </div>
 
       <div class="detail">
@@ -200,6 +216,21 @@ unindexed: []</pre>
       </ol>
 
       <div class="detail">
+        <h2 class="block-label">멤버나 함수를 바꾸기 전에: 누가 그것에 의존하는가</h2>
+        <p>
+          <code>glyph_implementations</code>(<code>glyph query implementations</code>)는 함수로 이루어진 레코드나 함수 타입을 구현하는 모든 값을 나열합니다. TypeScript에서 인터페이스가 하는 역할이며, <code>member</code>를 주면 각 값이 그 필드에 무엇을 제공하는지 알려 줍니다. <code>glyph_calls</code>(<code>glyph query calls</code>)는 함수를 누가 호출하고 함수가 무엇을 호출하는지 1~3단계 깊이로 알려 주며, 함수로 이루어진 레코드의 필드를 통한 호출도 포함합니다. 그런 호출은 모든 구현에 닿습니다.
+        </p>
+
+        <h2 class="block-label">편집하기 전에: plan</h2>
+        <p>
+          <code>glyph_plan</code>(<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>)은 편집 전에 기본으로 하는 호출입니다. <code>add_variant</code>와 <code>variant</code>처럼 하려는 변경을 지정하면, 편집할 모든 위치를 순서대로 나열합니다. 선언, 구현, 호출하는 곳 순이며, 새 variant를 흡수할 위치가 맨 앞에 옵니다. 각 항목에는 한 줄짜리 편집, 그 결과, 그 뒤의 쿼리가 있으므로, 더 알고 싶은 위치는 호출 한 번이면 됩니다.
+        </p>
+
+        <h2 class="block-label">편집할 때마다: verify</h2>
+        <p>
+          <code>glyph_verify</code>(<code>glyph query verify --path &lt;file&gt;</code>)는 편집할 때마다 하는 호출입니다. 바꾼 파일과 그 파일을 import하는 모든 모듈을 검사하므로, 편집 때문에 다른 파일에서 깨진 호출자도 <code>next</code> 쿼리와 함께 같은 답에 들어 있습니다. 답은 요약으로 시작합니다. 깨끗한지, 개수, 살펴본 파일입니다. <code>examples/apps/csvql</code>에서 <code>fail.glyph</code>에 호출하면 서버가 데워진 뒤 파일 9개를 40 ms에 검사합니다. Glyph 자체 검사기만 돌리며 답에 그렇게 적습니다. <code>glyph check</code>는 <code>tsc --strict</code>와 <code>@example</code> 테스트를 더하며, 마무리하기 전 마지막 호출입니다.
+        </p>
+
         <h2 class="block-label">빌드가 실패한 뒤에: 수정이 지켜야 할 것은?</h2>
         <p>
           <code>glyph check --agent</code>는 <code>check --json</code>의 진단에 키 두 개를 더해 출력합니다. <code>constraints</code>는 수정하는 편집이 깨뜨리면 안 되는 것을 나열합니다. 위의 오타라면 "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others"라고 나옵니다. <code>symbols</code>는 진단이 언급한 모든 심볼에 대한 <code>glyph_symbol</code> 응답을 담고 있으므로, 다음 편집에 두 번째 호출이 필요 없습니다. 수정 방법이 완전히 정해지는 경우에는 <code>glyph fix</code>가 직접 수정합니다.
@@ -207,13 +238,16 @@ unindexed: []</pre>
 
         <h2 class="block-label">오프라인에서 언어 읽기</h2>
         <p>
-          <code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 97개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 언어 결정 80개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
+          <code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 각 도구를 언제 쓰는지, 가장 많이 걸리는 규칙, 흔한 오류입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 짧습니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 97개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 언어 결정 80개, 그리고 도구 열일곱 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
         </p>
       </div>
 
       <div class="code">
         <span class="cap">오프라인 진입점</span>
-<pre>glyph llms                  <span class="cm"># the reference, as prose</span>
+<pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
+glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
+glyph llms --full           <span class="cm"># the whole reference, as prose</span>
 glyph llms --json           <span class="cm"># the same, as data from the compiler's tables</span>
 glyph llms --negative E0200 <span class="cm"># wrong programs that draw E0200</span>
 glyph --explain E0200       <span class="cm"># the long explanation of one code</span></pre>

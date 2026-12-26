@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "zh-cn",
-  "source_hash": "0a8106ec3673d291",
+  "source_hash": "bea16e36c1bc3044",
   "segments": [
     {
       "id": "title",
@@ -92,9 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败。",
-      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "was_tr": "答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败，而不是悄悄通过。"
+      "tr": "答案在于结构：Glyph 并不陌生。它看起来像 TypeScript，所以模型已经懂得其中大部分；差异很少，可以逐一列出，而且每一处都会在编译时<em>立即</em>失败。"
     },
     {
       "id": "h-2f7de78a",
@@ -106,15 +104,13 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑。正是这个紧凑的循环弥补了训练数据的不足。",
-      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "was_tr": "错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑：不用翻源码，也不用猜。正是这个紧凑的循环弥补了训练数据的不足。"
+      "tr": "错误信息指出对应的 Glyph 结构并给出写法，所以修复只差一次编辑。正是这个紧凑的循环弥补了训练数据的不足。"
     },
     {
-      "id": "h-28c79279",
+      "id": "h-b2935ef7",
       "kind": "html",
-      "en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
-      "tr": "一份文档 <a href=\"/llms.txt\">llms.txt</a> 就能给智能体提供程序结构、标准库，以及每条诊断及其修复方法，<code>glyph llms</code> 也能离线打印同样的参考内容。"
+      "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
+      "tr": "<code>glyph llms</code> 离线打印一份简短的核心指南：怎么工作、什么时候问哪个编译器工具、最容易出错的规则，以及常见错误。完整参考 <a href=\"/llms.txt\">llms.txt</a> 包含程序结构、标准库，以及每条诊断及其修复方法。<code>glyph llms --topic &lt;name&gt;</code> 打印其中一节，<code>glyph llms --full</code> 打印全部。"
     },
     {
       "id": "h-b55f380c",
@@ -141,10 +137,10 @@
       "tr": "带稳定错误码并指出修复方法的报错。"
     },
     {
-      "id": "h-76133996",
+      "id": "h-60c1974b",
       "kind": "html",
-      "en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
-      "tr": "作为任何智能体统一参考文档的 <code>llms.txt</code> / <code>glyph llms</code>。"
+      "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
+      "tr": "来自 <code>glyph llms</code> 的简短核心指南，以及按主题划分的完整参考。"
     },
     {
       "id": "h-37be0e88",

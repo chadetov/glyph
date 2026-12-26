@@ -1,7 +1,7 @@
 ---
 title: Bir yapay zekâ neredeyse hiç görmediği bir dili yazabilir mi? · Glyph
 description: Glyph TypeScript gibi okunur ama onun bir alt kümesi değildir. Bir modelin TypeScript hakkında bildiklerinin çoğu aynen geçerlidir; geçerli olmadığı yerleri derleyici adıyla söyler.
-source_hash: 0a8106ec3673d291
+source_hash: bea16e36c1bc3044
 prev: /answers/human-value/ | &larr; Önceki | Yapay zekâ kullanmıyorsam Glyph'e değer mi?
 next: /answers/upgrades/ | Sonraki &rarr; | Yeni bir Glyph sürümü build'imi bozar mı?
 ---
@@ -35,7 +35,7 @@ if user.admin { grant() }
       <p class="ak-lede">
         Hata Glyph yapısını adıyla belirtir ve biçimini gösterir, yani düzeltme tek bir düzenleme uzağındadır. Eksik eğitim verisini telafi eden bu sıkı döngüdür.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Tek bir belge, <a href="/llms.txt">llms.txt</a>, bir ajana program yapısını, standart kütüphaneyi ve düzeltmesiyle birlikte her diagnostic'i verir; <code>glyph llms</code> aynı referansı çevrimdışı yazdırır.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph llms</code> çevrimdışı olarak kısa bir temel rehber yazdırır: nasıl çalışılacağı, her derleyici aracına ne zaman sorulacağı, en çok takılınan kurallar ve sık görülen hatalar. Tam referans, <a href="/llms.txt">llms.txt</a>, program yapısını, standart kütüphaneyi ve düzeltmesiyle birlikte her diagnostic'i içerir. <code>glyph llms --topic &lt;name&gt;</code> onun bir bölümünü, <code>glyph llms --full</code> ise tamamını yazdırır.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -44,7 +44,7 @@ if user.admin { grant() }
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">TypeScript'e benzeyen bir sözdizimi.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Düzeltmeyi adıyla söyleyen kararlı kodlu hatalar.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Her ajan için tek referans belge olarak <code>llms.txt</code> / <code>glyph llms</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms</code>'ten kısa bir temel rehber ve konulara bölünmüş tam referans.</span></span></li>
           </ul>
         </section>
 

@@ -1,7 +1,7 @@
 ---
 title: Kann eine KI eine Sprache schreiben, die sie kaum gesehen hat? · Glyph
 description: Glyph liest sich wie TypeScript, ist aber keine Teilmenge davon. Das meiste, was ein Modell über TypeScript weiß, lässt sich übertragen, und der Compiler benennt die Stellen, an denen es nicht so ist.
-source_hash: 0a8106ec3673d291
+source_hash: bea16e36c1bc3044
 prev: /answers/human-value/ | &larr; Zurück | Lohnt sich Glyph, wenn ich keine KI verwende?
 next: /answers/upgrades/ | Weiter &rarr; | Macht ein neues Glyph-Release meinen Build kaputt?
 ---
@@ -35,7 +35,7 @@ if user.admin { grant() }
       <p class="ak-lede">
         Der Fehler nennt das Glyph-Konstrukt und zeigt die Form, also ist der Fix eine Änderung entfernt. Diese enge Schleife gleicht die fehlenden Trainingsdaten aus.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ein einziges Dokument, <a href="/llms.txt">llms.txt</a>, gibt einem Agenten die Form eines Programms, die Standardbibliothek und jede Diagnose mit ihrem Fix, und <code>glyph llms</code> gibt dieselbe Referenz offline aus.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph llms</code> gibt offline einen kurzen Kern-Guide aus: wie man arbeitet, wann man welches Compiler-Tool fragt, die Regeln, über die man am häufigsten stolpert, und die häufigen Fehler. Die vollständige Referenz, <a href="/llms.txt">llms.txt</a>, enthält die Form eines Programms, die Standardbibliothek und jede Diagnose mit ihrem Fix. <code>glyph llms --topic &lt;name&gt;</code> gibt einen Abschnitt davon aus, und <code>glyph llms --full</code> alles.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -44,7 +44,7 @@ if user.admin { grant() }
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Eine Syntax in der Form von TypeScript.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Fehler mit stabilem Code, die den Fix nennen.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>llms.txt</code> / <code>glyph llms</code> als ein einziges Referenzdokument für jeden Agenten.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein kurzer Kern-Guide aus <code>glyph llms</code> und die vollständige Referenz in Themen.</span></span></li>
           </ul>
         </section>
 

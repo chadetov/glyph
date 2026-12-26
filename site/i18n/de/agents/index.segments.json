@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "de",
-  "source_hash": "9c7aa17e9864048a",
+  "source_hash": "1043028b60dd832d",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds."
+      "en": "How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
+      "tr": "Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit siebzehn Tools, eine Prüfung nach jeder Änderung und glyph check --agent zum Reparieren eines roten Builds."
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "Einrichtung, die zwölf Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann."
+      "en": "Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "Einrichtung, die siebzehn Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann."
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "Die Schnittstelle des Compilers für Agenten"
     },
     {
-      "id": "h-3137480d",
+      "id": "h-fa260ae4",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "Ein Agent kann Glyphs Compiler fragen, was ein Symbol ist, was eine Änderung kaputtmachen wird und warum ein Build fehlgeschlagen ist, und bekommt JSON zurück. <code>glyph mcp</code> stellt zwölf Tools über stdio bereit, jedes davon auch ein Verb von <code>glyph query</code>, und <code>glyph llms</code> gibt die Sprachreferenz offline aus."
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
+      "tr": "Ein Agent kann Glyphs Compiler fragen, was ein Symbol ist, was eine Änderung kaputtmachen wird und warum ein Build fehlgeschlagen ist, und bekommt JSON zurück. <code>glyph mcp</code> stellt siebzehn Tools über stdio bereit, jedes davon auch ein Verb von <code>glyph query</code>, und <code>glyph llms</code> gibt einen kurzen Guide aus, der sagt, wann man welches fragt."
     },
     {
       "id": "h-a044b673",
@@ -189,6 +189,18 @@
       "kind": "html",
       "en": "the same question on the command line",
       "tr": "dieselbe Frage auf der Kommandozeile"
+    },
+    {
+      "id": "h-59a52501",
+      "kind": "html",
+      "en": "First: the map of the project",
+      "tr": "Zuerst: die Karte des Projekts"
+    },
+    {
+      "id": "h-b2e21e74",
+      "kind": "html",
+      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> puts them in the map. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
+      "tr": "<code>glyph_map</code> beantwortet in einem Aufruf, wofür ein Agent sonst jede Datei lesen würde: eine Zeile pro Modul mit den Projektmodulen, die es importiert, und den Namen, die es exportiert, nach Art gruppiert. Es liefert nur Namen, weil die Karte für den Rest der Session im Kontext des Agenten bleibt; <code>glyph_exports</code> gibt die Signaturen des Moduls, das du gleich anfasst, und <code>signatures: true</code> nimmt sie in die Karte auf. In <code>examples/apps/csvql</code> (11 Module, 2.793 Zeilen) ist die Antwort 1.731 Bytes groß."
     },
     {
       "id": "h-9eadc1b2",
@@ -269,6 +281,42 @@
       "tr": "das Edit-Gate, <code>glyph/applyEdit</code>, mit derselben Änderung"
     },
     {
+      "id": "h-ff832d1a",
+      "kind": "html",
+      "en": "Before changing a member or a function: who depends on it",
+      "tr": "Bevor du einen Member oder eine Funktion änderst: wer davon abhängt"
+    },
+    {
+      "id": "h-163bb680",
+      "kind": "html",
+      "en": "<code>glyph_implementations</code> (<code>glyph query implementations</code>) lists every value that implements a record of functions or a function type, the job an interface does in TypeScript, and with <code>member</code> what each one supplies for that field. <code>glyph_calls</code> (<code>glyph query calls</code>) gives who calls a function and what it calls, 1 to 3 levels deep, including calls through a field of a record of functions, which reach every implementation.",
+      "tr": "<code>glyph_implementations</code> (<code>glyph query implementations</code>) listet jeden Wert, der einen Record aus Funktionen oder einen Funktionstyp implementiert (die Aufgabe, die in TypeScript ein Interface übernimmt), und mit <code>member</code>, was jeder davon für dieses Feld liefert. <code>glyph_calls</code> (<code>glyph query calls</code>) zeigt, wer eine Funktion aufruft und was sie aufruft, 1 bis 3 Ebenen tief, einschließlich Aufrufen über ein Feld eines Records aus Funktionen, die jede Implementierung erreichen."
+    },
+    {
+      "id": "h-14dee2ec",
+      "kind": "html",
+      "en": "Before editing: the plan",
+      "tr": "Vor dem Bearbeiten: der Plan"
+    },
+    {
+      "id": "h-78e01950",
+      "kind": "html",
+      "en": "<code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) is the default call before an edit. Name the change you intend, such as <code>add_variant</code> with <code>variant</code>, and it lists every site to edit in order: the declaration, the implementations, then the callers, with the sites that would absorb a new variant first. Each entry has a one-line edit, the consequence and the query behind it, so a site you want to know more about is one call away.",
+      "tr": "<code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) ist der Standardaufruf vor einer Änderung. Nenne die Änderung, die du vorhast, etwa <code>add_variant</code> mit <code>variant</code>, und es listet jede zu bearbeitende Stelle in Reihenfolge auf: die Deklaration, die Implementierungen, dann die Aufrufer, wobei die Stellen, die eine neue Variante schlucken würden, zuerst kommen. Jeder Eintrag hat eine einzeilige Änderung, die Folge und die Abfrage dahinter, sodass eine Stelle, über die du mehr wissen willst, einen Aufruf entfernt ist."
+    },
+    {
+      "id": "h-1a356aed",
+      "kind": "html",
+      "en": "After every edit: verify",
+      "tr": "Nach jeder Änderung: verify"
+    },
+    {
+      "id": "h-5d8f9691",
+      "kind": "html",
+      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
+      "tr": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) ist der Aufruf nach jeder Änderung. Es prüft die Dateien, die du geändert hast, und jedes Modul, das sie importiert, sodass ein Aufrufer in einer anderen Datei, den die Änderung kaputtgemacht hat, in derselben Antwort steht, mit seiner <code>next</code>-Abfrage. Die Antwort beginnt mit einer Zusammenfassung: ob sie sauber ist, die Zahlen und die Dateien, die sie angesehen hat. In <code>examples/apps/csvql</code> prüft ein Aufruf auf <code>fail.glyph</code> 9 Dateien in 40 ms, sobald der Server warm ist. Es führt nur Glyphs eigenen Checker aus und sagt das; <code>glyph check</code> fügt <code>tsc --strict</code> und die <code>@example</code>-Tests hinzu und ist der letzte Aufruf, bevor du fertig bist."
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -287,10 +335,10 @@
       "tr": "Die Sprache offline lesen"
     },
     {
-      "id": "h-0d3e4ea3",
+      "id": "h-56c91850",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 97 Diagnosecodes, 24 Prelude-Namen, 42 Stdlib-Module mit 367 Exports, 80 Sprachentscheidungen und die zwölf Tools. <code>glyph llms --negative</code> liefert 172 fehlerhafte Programme in 0.1.229 mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen."
+      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> gibt den Kern-Guide aus: wie man arbeitet, wann man welches Tool nutzt, die Regeln, über die man am häufigsten stolpert, und die häufigen Fehler. Er ist kurz, weil Harnesses ihn bei jedem Turn in den Kontext des Agenten legen. Die vollständige Referenz ist <code>glyph llms --full</code>, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. Sie ist entlang ihrer eigenen Überschriften in Themen aufgeteilt: <code>glyph llms --list-topics</code> listet sie, <code>glyph llms --topic std/array</code> gibt eines aus, und der MCP-Server stellt jedes als Ressource unter <code>glyph://guide/&lt;topic&gt;</code> bereit. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 97 Diagnosecodes, 24 Prelude-Namen, 42 Stdlib-Module mit 367 Exports, 80 Sprachentscheidungen und die siebzehn Tools. <code>glyph llms --negative</code> liefert 172 fehlerhafte Programme in 0.1.229 mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen."
     },
     {
       "id": "h-d7b19eb8",

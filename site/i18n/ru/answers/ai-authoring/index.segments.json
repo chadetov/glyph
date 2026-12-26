@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ai-authoring/index.html",
   "locale": "ru",
-  "source_hash": "0a8106ec3673d291",
+  "source_hash": "bea16e36c1bc3044",
   "segments": [
     {
       "id": "title",
@@ -107,10 +107,10 @@
       "tr": "Ошибка называет конструкцию Glyph и показывает её форму, так что до исправления одна правка. Этот короткий цикл и компенсирует нехватку обучающих данных."
     },
     {
-      "id": "h-28c79279",
+      "id": "h-b2935ef7",
       "kind": "html",
-      "en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
-      "tr": "Один документ, <a href=\"/llms.txt\">llms.txt</a>, даёт агенту структуру программы, стандартную библиотеку и каждую диагностику с исправлением, а <code>glyph llms</code> выводит тот же справочник офлайн."
+      "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
+      "tr": "<code>glyph llms</code> выводит короткое основное руководство офлайн: как работать, когда обращаться к каждому инструменту компилятора, правила, на которых чаще всего спотыкаются, и частые ошибки. Полный справочник, <a href=\"/llms.txt\">llms.txt</a>, содержит структуру программы, стандартную библиотеку и каждую диагностику с исправлением. <code>glyph llms --topic &lt;name&gt;</code> выводит один его раздел, а <code>glyph llms --full</code> весь справочник."
     },
     {
       "id": "h-b55f380c",
@@ -137,10 +137,10 @@
       "tr": "Ошибки со стабильным кодом, которые называют исправление."
     },
     {
-      "id": "h-76133996",
+      "id": "h-60c1974b",
       "kind": "html",
-      "en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
-      "tr": "<code>llms.txt</code> / <code>glyph llms</code> как единый справочник для любого агента."
+      "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
+      "tr": "Короткое основное руководство из <code>glyph llms</code> и полный справочник, разбитый на темы."
     },
     {
       "id": "h-37be0e88",

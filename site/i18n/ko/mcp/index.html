@@ -1,13 +1,13 @@
 ---
 title: MCP로 에이전트를 Glyph에 연결하기 · Glyph
-description: glyph mcp는 도구 열두 개를 갖춘 MCP 서버를 실행합니다. 심볼이 무엇인지, 변경이 무엇을 깨뜨리는지, 진단, 참조 등을 답합니다. 각 도구는 glyph query 동사로도 쓸 수 있습니다.
-source_hash: fb4a01c39a92963e
+description: glyph mcp는 도구 열일곱 개를 갖춘 MCP 서버를 실행합니다. 프로젝트 지도, 변경이 무엇을 깨뜨리는지, 변경에 필요한 편집 목록, 누가 무엇을 호출하는지, 편집마다 돌리는 검사를 제공합니다.
+source_hash: 35d1697fa99acd3f
 ---
       <p class="q-eyebrow">에이전트를 위한 안내 &middot; Model Context Protocol</p>
       <h1 class="q-title">에이전트를 Glyph 컴파일러에 연결하기</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code>는 프로젝트를 대상으로 도구 열두 개를 제공하는 <strong>Model Context Protocol 서버</strong>를 실행합니다. 심볼이 무엇인지, 바꾸면 무엇이 깨지는지, 한 타입의 값을 다른 타입이 선언된 곳에 넣을 수 있는지, 선언이 무엇에 의존하는지, 모듈이 무엇을 export하는지, 프로젝트 안에서 검사한 진단, 커서 위치의 타입, 이름이 정의된 곳, 그 이름에 대한 모든 참조, 유니언에 대한 모든 <code>match</code> 위치, 그리고 심볼 검색입니다. 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있으므로, MCP 클라이언트가 없는 에이전트도 같은 질문을 하고 바이트 단위로 같은 답을 받습니다.
+        <code>glyph mcp</code>는 프로젝트를 대상으로 도구 열일곱 개를 제공하는 <strong>Model Context Protocol 서버</strong>를 실행합니다. 편집할 때마다 돌리는 검사, 변경 하나에 필요한 편집 목록, 심볼이 무엇인지, 바꾸면 무엇이 깨지는지, 한 타입의 값을 다른 타입이 선언된 곳에 넣을 수 있는지, 선언이 무엇에 의존하는지, 모듈이 무엇을 export하는지, 프로젝트 안에서 검사한 진단, 커서 위치의 타입, 이름이 정의된 곳, 그 이름에 대한 모든 참조, 유니언에 대한 모든 <code>match</code> 위치, 그리고 심볼 검색입니다. 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있으므로, MCP 클라이언트가 없는 에이전트도 같은 질문을 하고 바이트 단위로 같은 답을 받습니다.
       </p>
 
       <div class="detail">
@@ -36,13 +36,13 @@ source_hash: fb4a01c39a92963e
 
       <div class="detail">
         <p>
-          처음 연결할 때 클라이언트는 <code>initialize</code>와 <code>tools/list</code>를 호출하고, 서버는 아래의 도구 열두 개를 알려 줍니다. 보내는 위치는 LSP 규칙을 따릅니다. 0부터 시작하는 <code>line</code>과, UTF-16 코드 단위로 센 0부터 시작하는 <code>character</code>입니다. 진단 범위는 <code>glyph check --json</code>이 출력하는 형식 그대로, 1부터 시작하는 <code>line</code>과 <code>col</code>, 그리고 바이트 <code>offset</code>으로 돌아옵니다.
+          처음 연결할 때 클라이언트는 <code>initialize</code>와 <code>tools/list</code>를 호출하고, 서버는 아래의 도구 열일곱 개를 알려 줍니다. 보내는 위치는 LSP 규칙을 따릅니다. 0부터 시작하는 <code>line</code>과, UTF-16 코드 단위로 센 0부터 시작하는 <code>character</code>입니다. 진단 범위는 <code>glyph check --json</code>이 출력하는 형식 그대로, 1부터 시작하는 <code>line</code>과 <code>col</code>, 그리고 바이트 <code>offset</code>으로 돌아옵니다.
         </p>
         <p>
-          각 도구의 설명에는 호출하는 순간에 필요한 계약이 담겨 있고, 전체 설명서는 <code>glyph llms --json</code>의 <code>tools</code> 아래에 도구 이름을 키로, 각 도구의 <code>glyph query</code> 동사와 함께 들어 있습니다. 예전에는 그 응답에 모든 설명서가 들어 있었습니다. 도구 열한 개, 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 도구 열두 개인 지금은 21,815바이트 응답 중 9,311바이트이고, 삭제한 것은 없습니다. 모든 세션은 연결할 때 <code>tools/list</code> 비용을 치르고, 설명서 비용은 요청할 때만 치릅니다. <a href="/answers/generated-docs/">그 문서</a>는 컴파일러 자체 테이블에서 생성되며, 이 서버가 제공하지 않는 도구를 언급하면 테스트가 빌드를 실패시킵니다.
+          각 도구의 설명은 두 문장입니다. 언제 호출하는지("Before changing a type or function: ...", "After every edit: ...")와, 무엇에 답하는지입니다. 전체 설명서는 <code>glyph llms --json</code>의 <code>tools</code> 아래에 도구 이름을 키로, 각 도구의 <code>glyph query</code> 동사와 함께 들어 있습니다. 예전에는 그 응답에 모든 설명서가 들어 있었습니다. 도구 열한 개, 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 0.1.261에서 도구가 열여섯 개일 때는 29,369바이트 응답 중 13,815바이트였습니다. 0.1.262에서 각 설명을 두 문장으로 줄이자, 같은 도구 열여섯 개가 19,679바이트 응답 중 4,125바이트가 되었습니다. 도구 열일곱 개는 21,100바이트이며, 테스트가 응답을 도구당 평균 1,700바이트, 전체 30,000바이트 이내로 유지합니다. 삭제한 것은 없습니다. 모든 세션은 연결할 때 <code>tools/list</code> 비용을 치르고, 설명서 비용은 요청할 때만 치릅니다. <a href="/answers/generated-docs/">그 문서</a>는 컴파일러 자체 테이블에서 생성되며, 이 서버가 제공하지 않는 도구를 언급하면 테스트가 빌드를 실패시킵니다.
         </p>
 
-        <h2 class="block-label">도구 열두 개</h2>
+        <h2 class="block-label">도구 열일곱 개</h2>
       </div>
 
       <div class="code">
@@ -102,7 +102,116 @@ glyph_dependencies(entity)
 <span class="cm">// what one module makes visible to an importer: every `pub`</span>
 <span class="cm">// declaration and every variant a `pub` union hoists, each with</span>
 <span class="cm">// its identity, kind and signature</span>
-glyph_exports(module)</pre>
+glyph_exports(module)
+
+<span class="cm">// every module of the project in one call, one line each: its</span>
+<span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
+<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
+<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
+
+<span class="cm">// after every edit: the files you changed and every module that</span>
+<span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
+<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
+<span class="cm">// tests: glyph check stays the final word</span>
+glyph_verify(paths)
+
+<span class="cm">// what implements a record of functions or a function type: every</span>
+<span class="cm">// value the checker held to it, across modules and second names.</span>
+<span class="cm">// With `member`, the function or lambda each one supplies for it</span>
+glyph_implementations(entity)              <span class="cm">// and optionally member</span>
+
+<span class="cm">// who calls a function, or what it calls, 1 to 3 levels: direct,</span>
+<span class="cm">// value and through_field edges, cycles marked, the depth budget</span>
+glyph_calls(entity, direction)             <span class="cm">// and optionally depth</span>
+
+<span class="cm">// before editing: every site one change needs, in order, each with a</span>
+<span class="cm">// one-line edit, its consequence and the query behind it</span>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">편집할 때마다 돌리는 검사</h2>
+        <p>
+          <code>glyph_verify</code>는 바꾼 파일을 받습니다. 서버가 계속 띄워 두는 데이터베이스에서 그 파일과, 그 파일을 직접 또는 다른 모듈을 거쳐 import하는 모든 모듈을 검사합니다. export의 타입을 바꾸는 편집은 import하는 쪽에서 거부되므로, 편집한 파일만 검사하면 문제없다고 나옵니다. 여기서는 <code>prices.glyph</code>가 이제 <code>string</code>을 반환하는데, <code>cart.glyph</code>는 여전히 결과를 <code>number</code>에 저장합니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query verify, 요약과 파일</span>
+<pre>$ glyph query verify --path prices.glyph | jq -c '.summary, (.files[] | {path, role, codes: [.diagnostics[].code]})'
+{"checked":2,"clean":false,"dependents":["cart.glyph"],"errors":1,"touched":["prices.glyph"],"warnings":0}
+{"path":"prices.glyph","role":"touched","codes":[]}
+{"path":"cart.glyph","role":"dependent","codes":["E0204"]}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          각 진단은 <code>glyph check --json</code>이 출력하는 것과 같으며, <code>next</code> 쿼리가 붙어 있습니다. 의존하는 파일은 오류를 나열하고, 경고는 편집한 파일을 가리킬 때만(예를 들어 그 파일의 import) 나열합니다. <code>examples/apps/csvql</code>(모듈 11개, 2,793줄)에서 <code>fail.glyph</code>에 verify를 호출하면 그 파일과 import하는 파일 8개를 새로 띄운 서버에서 53 ms, 서버가 데워진 뒤 편집 후에는 40 ms에 검사합니다. <code>tsc --strict</code>나 <code>@example</code> 테스트는 돌리지 않으며, 모든 답에 그렇게 적혀 있습니다. 마무리는 <code>glyph check</code>로 하세요. 명령줄에서는 답이 깨끗하지 않으면 1로 종료합니다.
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">무엇이 타입을 구현하고, 누가 호출하는가</h2>
+        <p>
+          Glyph에는 인터페이스도 클래스도 없습니다. 그 역할은 <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>처럼 함수로 이루어진 레코드가 맡습니다. <code>glyph_implementations</code>는 검사기가 그 타입에 맞춰 검사한 모든 레코드 리터럴을 나열합니다. 타입을 명시한 <code>let</code>이나 <code>const</code>, 팩토리의 <code>return</code>, 인자 등이며, 다른 이름을 거치거나 어느 모듈에 있든 찾습니다. <code>member</code>를 주면 각 리터럴이 그 필드에 무엇을 제공하는지 알려 줍니다. 키가 같아도 아무것도 그 타입에 맞춰 검사하지 않은 리터럴은 나열하지 않고, <code>not_counted</code> 아래에 이름을 적습니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query implementations, 멤버 하나</span>
+<pre>$ glyph query implementations --entity pay::PaymentProcessor --member cancel | jq -c '.implementations[] | {path, line: (.range.start.line + 1), slot, factory, cancel: (.member.function // .member.supplied)}'
+{"path":"src/pay.glyph","line":25,"slot":"return","factory":"pay::make_cash","cancel":"pay::cancel_never"}
+{"path":"src/pay.glyph","line":56,"slot":"let_annotation","factory":null,"cancel":"pay::cancel_card"}
+{"path":"src/pay.glyph","line":60,"slot":"let_annotation","factory":null,"cancel":"lambda"}
+{"path":"src/pay.glyph","line":68,"slot":"argument","factory":null,"cancel":"pay::cancel_never"}
+{"path":"src/shop.glyph","line":7,"slot":"const_annotation","factory":null,"cancel":"pay::cancel_card"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph_calls</code>는 호출 그래프를 어느 방향으로든 1~3단계 따라갑니다. 필드를 통한 호출 <code>p.cancel(id)</code>는 <code>cancel</code>에 제공된 모든 함수와 람다로 이어지는 <code>through_field</code> 간선이며, <code>may_call</code>로 표시됩니다. 여기서는 <code>cancel_card</code>를 이름으로 호출하는 곳이 없지만, <code>refund</code>의 필드 호출이 여전히 그 함수에 닿습니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query calls, 안쪽으로 두 단계</span>
+<pre>$ glyph query calls --entity pay::cancel_card --direction incoming --depth 2 | jq -c '.edges[] | {depth, kind, from, to, line: (.range.start.line + 1)}'
+{"depth":1,"kind":"through_field","from":"pay::refund","to":"pay::cancel_card","line":36}
+{"depth":2,"kind":"direct","from":"pay::top","to":"pay::refund","line":74}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">변경 하나의 편집 목록</h2>
+        <p>
+          <code>glyph_plan</code>은 하려는 변경을 받아, 편집해야 할 모든 위치를 편집할 순서대로 돌려줍니다. 선언, 그것을 구현하는 값, 호출하는 곳 순이며, 각각 파일과 줄을 적습니다. variant 변경에서는 <code>ABSORBS</code> 위치가 먼저 옵니다. 그곳은 계속 컴파일되고 다른 무엇도 그곳을 가리키지 않기 때문입니다. 변경 종류는 <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code>, <code>change_field_type</code>입니다.
+        </p>
+        <p>
+          plan은 그 변경에 답하는 위의 도구들을 실행하고 그 결과를 나열합니다. 각 항목에는 <code>source</code>, 즉 물어본 쿼리와 인자가 적혀 있으므로, 한 위치를 더 보고 싶으면 그 쿼리를 실행하면 됩니다. 테스트가 모든 source에 다시 물어 양방향으로 확인합니다. 각 항목은 그 source가 돌려준 위치이고, source가 돌려준 각 위치는 항목으로 들어 있습니다. 여기서는 유니언에 variant가 하나 추가되며, 망라하는 match 세 개와 catch-all이 있는 match 하나가 걸립니다.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query plan, variant 추가</span>
+<pre>$ glyph query plan --entity status::Status --change add_variant --variant Refunded | jq -c '.plan[] | {path, line: (.range.start.line + 1), consequence, edit, source: .source.query}'
+{"path":"src/status.glyph","line":25,"consequence":"ABSORBS","edit":"add an arm for `Refunded`, or confirm the catch-all is right for it","source":"variants"}
+{"path":"src/status.glyph","line":3,"consequence":null,"edit":"add the variant `Refunded` to `Status`","source":"symbol"}
+{"path":"src/status.glyph","line":9,"consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","source":"variants"}
+{"path":"src/status.glyph","line":17,"consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","source":"variants"}
+{"path":"src/view.glyph","line":6,"consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","source":"variants"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>@example</code> 안의 <code>match</code>는 어떤 source도 갖고 있지 않은 위치라서 목록에 없습니다. 대신 <code>not_counted</code> 아래에 이름이 적히는데, 이것은 각 source가 스스로 갖고 있지 않은 것을 적은 목록입니다. <code>limit</code> 때문에 긴 plan이 잘렸을 때는 <code>budget</code>이 알려 줍니다.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          에디터도 같은 답을 받습니다. <code>glyph lsp</code>는 같은 코드로 <code>textDocument/implementation</code>과 호출 계층을 제공합니다.
+        </p>
       </div>
 
       <div class="detail">
@@ -145,7 +254,15 @@ glyph_exports(module)</pre>
         "end":   { "line": 9, "col": 16, "offset": 105 }
       },
       "union": null,
-      "missing_variants": null
+      "missing_variants": null,
+      "next": {
+        "command": "glyph query symbol --entity user::U
+          --path src/user.glyph",
+        "tool": "glyph_symbol",
+        "arguments": { "entity": "user::U",
+          "path": "src/user.glyph" },
+        "lists": "the fields and variants of `user::U`"
+      }
     }
   ],
   "unindexed": [],
@@ -159,17 +276,20 @@ glyph_exports(module)</pre>
           파일은 프로젝트 안에서 검사됩니다. 그래서 import한 레코드의 잘못된 필드나, import한 유니언에 대해 arm이 빠진 <code>match</code>도 <code>glyph check</code>와 똑같이 여기서 보고됩니다. 답에는 도구가 다루지 못한 것도 적혀 있습니다. <code>member</code>는 프로젝트 탐색이 그 파일에 닿는지 알려 줍니다. <code>unindexed</code>는 파싱되지 않는 프로젝트 파일을 짚습니다. <code>not_run</code>은 <code>glyph check</code>는 하지만 이 도구는 하지 않는 검사 세 가지를 짚습니다. <code>tsc</code>, 존재하지 않는 모듈을 import할 때의 <code>E0104</code>(빌드가 보는 <code>node_modules</code>가 필요합니다), 실패하는 <code>@example</code>에 대한 <code>E0400</code>(생성된 프로젝트를 실행해야 판정합니다)입니다. 테스트가 프로젝트 여섯 개에서 두 경로를 모두 실행하고 JSON을 키 단위로 비교하므로 둘이 어긋날 수 없습니다.
         </p>
         <p>
+          수정이 그 위치 밖까지 미칠 때, <code>next</code>는 다른 위치를 나열하는 쿼리이며, 명령어 형태와 그 쿼리에 답하는 도구와 인자 형태로 함께 주어집니다. <code>E0200</code>이면 그 유니언에 대한 모든 <code>match</code>, <code>E0211</code>이면 매개변수가 인자를 거부한 함수의 모든 호출자, <code>E0210</code>이면 레코드의 필드, <code>E0105</code>이면 모듈의 export입니다. 경로는 서버 루트 기준 상대 경로입니다. <code>glyph check</code>는 같은 쿼리를 <code>next:</code> 줄로 출력하고, 에디터는 메시지 아래에 보여 줍니다.
+        </p>
+        <p>
           <code>glyph_references</code>는 워크스페이스 전체를 대상으로 합니다. 심볼에 대해 물으면 모든 파일에 걸쳐 그 선언, 모든 사용처, 그것을 import하는 각 모듈의 <code>import</code> 바인딩을 받습니다. 에디터의 이름 바꾸기와 같은 파일 간 식별 방식을 씁니다.
         </p>
 
         <h2 class="block-label">MCP 클라이언트가 없나요? 명령줄에서 같은 질문하기</h2>
         <p>
-          모든 도구에는 도구 자체의 인자를 플래그로 받아 도구의 JSON을 stdout으로 출력하는 <code>glyph query</code> 동사가 있습니다. 답한 질문은 0으로 종료하고, 거부한 질문은 이유를 stderr에 쓰고 2로 종료합니다. 동사는 MCP 클라이언트가 닿는 것과 같은 진입점을 거치며, 통합 테스트가 두 경로에 같은 질문을 하고 답을 텍스트로 비교하므로, 형식을 바꾸거나 요약하는 동사는 테스트에 실패합니다.
+          모든 도구에는 도구 자체의 인자를 플래그로 받아 도구의 JSON을 stdout으로 출력하는 <code>glyph query</code> 동사가 있습니다. 답한 질문은 0으로 종료하고, 거부한 질문은 이유를 stderr에 쓰고 2로 종료합니다. <code>glyph query verify</code>는 그중 유일한 검사이며, 검사한 파일에 오류가 있으면 1로 종료합니다. 동사는 MCP 클라이언트가 닿는 것과 같은 진입점을 거치며, 통합 테스트가 두 경로에 같은 질문을 하고 답을 텍스트로 비교하므로, 형식을 바꾸거나 요약하는 동사는 테스트에 실패합니다.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">클라이언트 없이 묻는 같은 질문 열두 개</span>
+        <span class="cap">클라이언트 없이 쓰는 같은 도구 열일곱 개</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -182,6 +302,11 @@ glyph query symbols      --query order
 glyph query signatures   --path src/main.glyph --type 'fn(string) -> string'
 glyph query dependencies --path src/main.glyph --entity main::build
 glyph query exports      --path src/main.glyph --module orders
+glyph query map
+glyph query verify       --path src/orders.glyph --path src/main.glyph
+glyph query implementations --entity pay::PaymentProcessor --member cancel
+glyph query calls        --entity pay::refund --direction incoming --depth 2
+glyph query plan         --entity orders::OrderStatus --change add_variant --variant Refunded
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -199,16 +324,16 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">지금 제공되는 것</h3>
-          <p>stdio로 동작하는 <code>glyph mcp [root]</code> 서버와 도구 열두 개입니다. <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>(워크스페이스 전체), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>. 각 도구에는 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다. 답은 컴파일러 자체 쿼리에서 나옵니다. 도구가 갖고 있지 않은 사실은 모두 null이며, 그 옆의 <code>&lt;key&gt;_absent</code> 문장이 이유를 알려 줍니다. hover는 다른 모듈에서 선언된 이름에서도 답하므로, 호출 위치의 import한 함수와 import한 레코드에서 읽은 필드 모두 타입을 가집니다. 엔티티 식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, resolver가 이를 등록하는 모듈이자 emitter가 이를 import하는 모듈입니다. 여기에 <code>glyph_symbol</code>을 호출하면 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>std/result</code>에 <code>glyph_exports</code>를 호출하면 공개 표면을 나열합니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 그 이유와 함께 null입니다.</p>
+          <p>stdio로 동작하는 <code>glyph mcp [root]</code> 서버와 도구 열일곱 개입니다. <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>(워크스페이스 전체), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>. 각 도구에는 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다. 답은 컴파일러 자체 쿼리에서 나옵니다. 도구가 갖고 있지 않은 사실은 모두 null이며, 그 옆의 <code>&lt;key&gt;_absent</code> 문장이 이유를 알려 줍니다. hover는 다른 모듈에서 선언된 이름에서도 답하므로, 호출 위치의 import한 함수와 import한 레코드에서 읽은 필드 모두 타입을 가집니다. 엔티티 식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, resolver가 이를 등록하는 모듈이자 emitter가 이를 import하는 모듈입니다. 여기에 <code>glyph_symbol</code>을 호출하면 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>std/result</code>에 <code>glyph_exports</code>를 호출하면 공개 표면을 나열합니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 그 이유와 함께 null입니다.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">앞으로 할 것</h3>
-          <p>도구는 읽기만 합니다. MCP를 통해 이름을 바꾸거나 편집을 적용할 수는 없습니다. 편집은 명령줄의 <code>glyph fix</code>로 합니다. 서버는 호출할 때마다 프로젝트를 다시 탐색하며, 파싱되지 않는 파일은 건너뜁니다. <code>tools/list</code> 응답은 45,509바이트에서 줄어든 21,815바이트이고, 여전히 모든 세션이 연결할 때 치르는 컨텍스트 비용입니다.</p>
+          <p>도구는 읽기만 합니다. <code>glyph_plan</code>은 편집 목록을 내놓고, 편집은 당신이 합니다. 편집은 명령줄의 <code>glyph fix</code>로 합니다. 서버는 호출할 때마다 프로젝트를 다시 탐색하며, 파싱되지 않는 파일은 건너뜁니다. <code>tools/list</code> 응답은 45,509바이트에서 줄어든 21,100바이트이고, 여전히 모든 세션이 연결할 때 치르는 컨텍스트 비용입니다.</p>
         </div>
       </div>
 
       <div class="detail">
         <p>
-          도구 외에도 에이전트는 언어와 진단 표면을 오프라인으로 읽을 수 있습니다. <a href="/llms.txt">llms.txt</a>는 설명 글이고, <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 꺼낸 데이터이며, <code>glyph build --json</code>은 트리 전체에 대해 코드가 붙은 진단을 한 번에 얻는 방법입니다.
+          서버는 도구 외에 에이전트 가이드를 리소스로 제공합니다. <code>glyph://guide</code>는 <code>glyph llms</code>가 출력하는 핵심 가이드이고, <code>glyph://guide/&lt;topic&gt;</code>은 전체 레퍼런스의 주제 하나입니다. 리소스는 클라이언트가 읽기 전까지 비용이 들지 않습니다. 오프라인에서는 <a href="/llms.txt">llms.txt</a>가 설명 글이고, <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 꺼낸 데이터이며, <code>glyph build --json</code>은 트리 전체에 대해 코드가 붙은 진단을 한 번에 얻는 방법입니다.
         </p>
       </div>

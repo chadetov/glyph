@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "mcp/index.html",
   "locale": "pt-br",
-  "source_hash": "fb4a01c39a92963e",
+  "source_hash": "35d1697fa99acd3f",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.",
-      "tr": "O glyph mcp roda um servidor MCP com doze ferramentas: o que é um símbolo, o que uma mudança quebra, diagnósticos, referências e mais. Cada uma também é um verbo do glyph query."
+      "en": "glyph mcp runs an MCP server with seventeen tools: a map of the project, what a change breaks, the edit list for a change, who calls what, a check after each edit.",
+      "tr": "O glyph mcp roda um servidor MCP com dezessete ferramentas: um mapa do projeto, o que uma mudança quebra, a lista de edições de uma mudança, quem chama o quê, uma checagem depois de cada edição."
     },
     {
       "id": "h-3e836396",
@@ -29,10 +29,10 @@
       "tr": "Ligue seu agente ao compilador do Glyph"
     },
     {
-      "id": "h-afada369",
+      "id": "h-18f1f246",
       "kind": "html",
-      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve tools over your project: what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
-      "tr": "O <code>glyph mcp</code> roda um <strong>servidor Model Context Protocol</strong> com doze ferramentas sobre o seu projeto: o que é um símbolo, o que quebra se você mudá-lo, se um valor de um tipo pode ir onde outro está declarado, do que uma declaração depende, o que um módulo exporta, diagnósticos verificados dentro do projeto, o tipo sob o cursor, onde um nome é definido, todas as referências a ele, todo local de <code>match</code> sobre uma union, e busca de símbolos. Cada uma também é um verbo do <code>glyph query</code>, então um agente sem cliente MCP faz as mesmas perguntas e recebe os mesmos bytes."
+      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with seventeen tools over your project: a check to run after every edit, the list of edits a change needs, what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
+      "tr": "O <code>glyph mcp</code> roda um <strong>servidor Model Context Protocol</strong> com dezessete ferramentas sobre o seu projeto: uma verificação para rodar depois de cada edição, a lista de edições que uma mudança exige, o que é um símbolo, o que quebra se você mudá-lo, se um valor de um tipo pode ir onde outro está declarado, do que uma declaração depende, o que um módulo exporta, diagnósticos verificados dentro do projeto, o tipo sob o cursor, onde um nome é definido, todas as referências a ele, todo local de <code>match</code> sobre uma union, e busca de símbolos. Cada uma também é um verbo do <code>glyph query</code>, então um agente sem cliente MCP faz as mesmas perguntas e recebe os mesmos bytes."
     },
     {
       "id": "h-77095b90",
@@ -65,28 +65,118 @@
       "tr": "configuração do cliente mcp (genérica)"
     },
     {
-      "id": "h-b51c01c7",
+      "id": "h-b022217a",
       "kind": "html",
-      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the twelve tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
-      "tr": "Na primeira conexão o cliente chama <code>initialize</code> e <code>tools/list</code>; o servidor informa as doze ferramentas abaixo. As posições que você envia seguem a convenção do LSP: uma <code>line</code> a partir de 0 e um <code>character</code> a partir de 0, em unidades de código UTF-16. Os intervalos dos diagnósticos voltam do jeito que o <code>glyph check --json</code> os imprime, com <code>line</code> e <code>col</code> a partir de 1, mais o <code>offset</code> em bytes."
+      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the seventeen tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
+      "tr": "Na primeira conexão o cliente chama <code>initialize</code> e <code>tools/list</code>; o servidor informa as dezessete ferramentas abaixo. As posições que você envia seguem a convenção do LSP: uma <code>line</code> a partir de 0 e um <code>character</code> a partir de 0, em unidades de código UTF-16. Os intervalos dos diagnósticos voltam do jeito que o <code>glyph check --json</code> os imprime, com <code>line</code> e <code>col</code> a partir de 1, mais o <code>offset</code> em bytes."
     },
     {
-      "id": "h-d5ecb4c0",
+      "id": "h-3afcb93e",
       "kind": "html",
-      "en": "Each tool's description carries the contract you need at the moment of the call, and the full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With twelve tools it is 9,311 in a 21,815-byte reply, and nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
-      "tr": "A descrição de cada ferramenta traz o contrato de que você precisa no momento da chamada, e o manual completo fica no <code>glyph llms --json</code> em <code>tools</code>, indexado pelo nome da ferramenta, com o verbo <code>glyph query</code> de cada uma ao lado. Essa resposta trazia todos os manuais: onze ferramentas, 31.446 bytes de descrição em uma resposta de 45.509 bytes. Com doze ferramentas são 9.311 em uma resposta de 21.815 bytes, e nada foi apagado. Toda sessão paga pelo <code>tools/list</code> ao conectar e só paga pelo manual quando o pede. <a href=\"/answers/generated-docs/\">Esse documento</a> é gerado a partir das tabelas do próprio compilador, e um teste quebra o build se ele citar uma ferramenta que este servidor não oferece."
+      "en": "Each tool's description is two sentences: when to call it (\"Before changing a type or function: ...\", \"After every edit: ...\"), then what it answers. The full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With sixteen tools in 0.1.261 it was 13,815 in a 29,369-byte reply. In 0.1.262 each description became two sentences, and the same sixteen tools came to 4,125 in a 19,679-byte reply. Seventeen tools are 21,100 bytes, and a test holds the reply to 1,700 bytes a tool on average and 30,000 in all. Nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
+      "tr": "A descrição de cada ferramenta tem duas frases: quando chamá-la (\"Before changing a type or function: ...\", \"After every edit: ...\"), e depois o que ela responde. O manual completo fica no <code>glyph llms --json</code> em <code>tools</code>, indexado pelo nome da ferramenta, com o verbo <code>glyph query</code> de cada uma ao lado. Essa resposta trazia todos os manuais: onze ferramentas, 31.446 bytes de descrição em uma resposta de 45.509 bytes. Com dezesseis ferramentas na 0.1.261 eram 13.815 em uma resposta de 29.369 bytes. Na 0.1.262 cada descrição passou a ter duas frases, e as mesmas dezesseis ferramentas ficaram em 4.125 em uma resposta de 19.679 bytes. Dezessete ferramentas dão 21.100 bytes, e um teste limita a resposta a 1.700 bytes por ferramenta em média e 30.000 no total. Nada foi apagado. Toda sessão paga pelo <code>tools/list</code> ao conectar e só paga pelo manual quando o pede. <a href=\"/answers/generated-docs/\">Esse documento</a> é gerado a partir das tabelas do próprio compilador, e um teste quebra o build se ele citar uma ferramenta que este servidor não oferece."
     },
     {
-      "id": "h-45918ea5",
+      "id": "h-128fc614",
       "kind": "html",
-      "en": "The twelve tools",
-      "tr": "As doze ferramentas"
+      "en": "The seventeen tools",
+      "tr": "As dezessete ferramentas"
     },
     {
       "id": "h-65beb4ac",
       "kind": "html",
       "en": "tools exposed by glyph mcp",
       "tr": "ferramentas expostas pelo glyph mcp"
+    },
+    {
+      "id": "h-5ef65b3e",
+      "kind": "html",
+      "en": "The check after every edit",
+      "tr": "A verificação depois de cada edição"
+    },
+    {
+      "id": "h-5ed64a4f",
+      "kind": "html",
+      "en": "<code>glyph_verify</code> takes the files you changed. It checks them and every module that imports them, directly or through another module, on the database the server keeps warm. An edit that changes an export's type is refused in the importer, so checking the edited file alone reports it clean. Here <code>prices.glyph</code> now returns a <code>string</code> and <code>cart.glyph</code> still stores the result in a <code>number</code>:",
+      "tr": "O <code>glyph_verify</code> recebe os arquivos que você mudou. Ele verifica esses arquivos e todo módulo que os importa, direta ou indiretamente, no banco que o servidor mantém aquecido. Uma edição que muda o tipo de um export é recusada no módulo que importa, então verificar só o arquivo editado o dá como limpo. Aqui <code>prices.glyph</code> agora retorna uma <code>string</code> e <code>cart.glyph</code> ainda guarda o resultado em um <code>number</code>:"
+    },
+    {
+      "id": "h-bdc8a118",
+      "kind": "html",
+      "en": "glyph query verify, summary and files",
+      "tr": "glyph query verify, resumo e arquivos"
+    },
+    {
+      "id": "h-fd29692d",
+      "kind": "html",
+      "en": "Each diagnostic is the one <code>glyph check --json</code> prints, with its <code>next</code> query. A dependent lists its errors, and a warning only when it cites the edited files, such as an import of them. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines), verify on <code>fail.glyph</code> checks it and its 8 importers in 53 ms on a fresh server and in 40 ms after an edit once the server is warm. It does not run <code>tsc --strict</code> or the <code>@example</code> tests, and every answer says so: finish with <code>glyph check</code>. On the command line it exits 1 when the answer is not clean.",
+      "tr": "Cada diagnóstico é o mesmo que o <code>glyph check --json</code> imprime, com a sua consulta <code>next</code>. Um dependente lista os seus erros, e um aviso só quando ele cita os arquivos editados, como um import deles. Em <code>examples/apps/csvql</code> (11 módulos, 2.793 linhas), o verify em <code>fail.glyph</code> verifica o arquivo e os seus 8 importadores em 53 ms com o servidor recém-iniciado e em 40 ms depois de uma edição, com o servidor aquecido. Ele não roda o <code>tsc --strict</code> nem os testes de <code>@example</code>, e toda resposta diz isso: termine com <code>glyph check</code>. Na linha de comando ele sai com 1 quando a resposta não está limpa."
+    },
+    {
+      "id": "h-e3ffb1cc",
+      "kind": "html",
+      "en": "What implements a type, and who calls it",
+      "tr": "O que implementa um tipo, e quem o chama"
+    },
+    {
+      "id": "h-44d952de",
+      "kind": "html",
+      "en": "Glyph has no interfaces or classes. A record of functions does that job, as in <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>. <code>glyph_implementations</code> lists every record literal the checker held to that type: an annotated <code>let</code> or <code>const</code>, a factory's <code>return</code>, an argument, through any second name and in any module. With <code>member</code> it says what each one supplies for that field. A literal with the same keys that nothing held to the type is not listed; it is named under <code>not_counted</code>.",
+      "tr": "O Glyph não tem interfaces nem classes. Um record de funções faz esse papel, como em <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>. O <code>glyph_implementations</code> lista todo record literal que o checker associou a esse tipo: um <code>let</code> ou <code>const</code> anotado, o <code>return</code> de uma factory, um argumento, por qualquer segundo nome e em qualquer módulo. Com <code>member</code> ele diz o que cada um fornece para aquele campo. Um literal com as mesmas chaves que nada associou ao tipo não entra na lista; ele aparece em <code>not_counted</code>."
+    },
+    {
+      "id": "h-04119d49",
+      "kind": "html",
+      "en": "glyph query implementations, one member",
+      "tr": "glyph query implementations, um member"
+    },
+    {
+      "id": "h-76bcdf03",
+      "kind": "html",
+      "en": "<code>glyph_calls</code> walks the call graph 1 to 3 levels in either direction. A call through a field, <code>p.cancel(id)</code>, is a <code>through_field</code> edge to every function and lambda supplied for <code>cancel</code>, marked <code>may_call</code>. Here nothing calls <code>cancel_card</code> by name, and the field call in <code>refund</code> still reaches it:",
+      "tr": "O <code>glyph_calls</code> percorre o grafo de chamadas de 1 a 3 níveis em qualquer direção. Uma chamada por um campo, <code>p.cancel(id)</code>, é uma aresta <code>through_field</code> para toda função e lambda fornecida para <code>cancel</code>, marcada como <code>may_call</code>. Aqui nada chama <code>cancel_card</code> pelo nome, e a chamada pelo campo em <code>refund</code> ainda chega nela:"
+    },
+    {
+      "id": "h-79f2ff42",
+      "kind": "html",
+      "en": "glyph query calls, two levels in",
+      "tr": "glyph query calls, dois níveis para dentro"
+    },
+    {
+      "id": "h-3bcf8f34",
+      "kind": "html",
+      "en": "The edit list for one change",
+      "tr": "A lista de edições de uma mudança"
+    },
+    {
+      "id": "h-cf88eab6",
+      "kind": "html",
+      "en": "<code>glyph_plan</code> takes the change you are about to make and gives back every site to edit, in the order to edit them: the declaration, then the values that implement it, then the callers, each by file and line. For a variant change the <code>ABSORBS</code> sites come first, because they keep compiling and nothing else will point at them. The changes are <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> and <code>change_field_type</code>.",
+      "tr": "O <code>glyph_plan</code> recebe a mudança que você vai fazer e devolve todo local a editar, na ordem em que editar: a declaração, depois os valores que a implementam, depois quem chama, cada um por arquivo e linha. Numa mudança de variante os locais <code>ABSORBS</code> vêm primeiro, porque continuam compilando e nada mais vai apontar para eles. As mudanças são <code>rename</code>, <code>remove</code>, <code>change_signature_type</code>, <code>add_variant</code>, <code>remove_variant</code>, <code>add_member</code> e <code>change_field_type</code>."
+    },
+    {
+      "id": "h-b4112836",
+      "kind": "html",
+      "en": "The plan runs the tools above that answer that change and lists what they return. Each entry names its <code>source</code>, the query and the arguments it was asked with, so you can run that query to see more of one site. A test asks every source again and checks both directions: each entry is a site its source returned, and each site a source returned is an entry. Here a union gains a variant over three exhaustive matches and one with a catch-all:",
+      "tr": "O plano roda as ferramentas acima que respondem a essa mudança e lista o que elas retornam. Cada entrada cita a sua <code>source</code>, a consulta e os argumentos com que ela foi feita, então você pode rodar essa consulta para ver mais de um local. Um teste refaz a pergunta a cada fonte e confere as duas direções: cada entrada é um local que a sua fonte retornou, e cada local que uma fonte retornou é uma entrada. Aqui uma union ganha uma variante sobre três matches exaustivos e um com catch-all:"
+    },
+    {
+      "id": "h-70cd7f90",
+      "kind": "html",
+      "en": "glyph query plan, adding a variant",
+      "tr": "glyph query plan, adicionando uma variante"
+    },
+    {
+      "id": "h-4866e466",
+      "kind": "html",
+      "en": "A <code>match</code> inside an <code>@example</code> is not a site any source holds, so it is not in the list. It is named under <code>not_counted</code>, which is every source's own list of what it does not hold, and <code>budget</code> says when <code>limit</code> cut a long plan.",
+      "tr": "Um <code>match</code> dentro de um <code>@example</code> não é um local que alguma fonte tenha, então não entra na lista. Ele aparece em <code>not_counted</code>, que é a lista de cada fonte do que ela não cobre, e <code>budget</code> diz quando <code>limit</code> cortou um plano longo."
+    },
+    {
+      "id": "h-ff66c3db",
+      "kind": "html",
+      "en": "The editor gets the same answers: <code>glyph lsp</code> serves <code>textDocument/implementation</code> and the call hierarchy from the same code.",
+      "tr": "O editor recebe as mesmas respostas: o <code>glyph lsp</code> serve <code>textDocument/implementation</code> e a hierarquia de chamadas a partir do mesmo código."
     },
     {
       "id": "h-90eb7554",
@@ -119,6 +209,12 @@
       "tr": "O arquivo é verificado dentro do seu projeto, então um campo errado em um record importado e um <code>match</code> sem braços sobre uma union importada são relatados aqui do jeito que o <code>glyph check</code> os relata. A resposta também diz o que a ferramenta não conseguiu cobrir. <code>member</code> diz se a varredura do projeto alcança o arquivo. <code>unindexed</code> nomeia arquivos do projeto cujo parse falha. <code>not_run</code> nomeia as três verificações que o <code>glyph check</code> faz e esta não: <code>tsc</code>; <code>E0104</code> para um import que não aponta para nenhum módulo, que precisa da visão que o build tem de <code>node_modules</code>; e <code>E0400</code> para um <code>@example</code> que falha, que é decidido rodando o projeto gerado. Um teste roda as duas interfaces em seis projetos e compara o JSON chave por chave, então as duas não podem divergir."
     },
     {
+      "id": "h-db66421d",
+      "kind": "html",
+      "en": "When the repair reaches past the site, <code>next</code> is the query that lists the other sites, as a command and as the tool and arguments that answer it: every <code>match</code> over the union for an <code>E0200</code>, every caller of the function whose parameter refused an argument for an <code>E0211</code>, the record's fields for an <code>E0210</code>, the module's exports for an <code>E0105</code>. Its paths are relative to the server's root. <code>glyph check</code> prints the same query as a <code>next:</code> line, and the editor shows it under the message.",
+      "tr": "Quando o reparo vai além do local, <code>next</code> é a consulta que lista os outros locais, como comando e como a ferramenta e os argumentos que a respondem: todo <code>match</code> sobre a union para um <code>E0200</code>, todo chamador da função cujo parâmetro recusou um argumento para um <code>E0211</code>, os campos do record para um <code>E0210</code>, os exports do módulo para um <code>E0105</code>. Os caminhos são relativos à raiz do servidor. O <code>glyph check</code> imprime a mesma consulta como uma linha <code>next:</code>, e o editor a mostra abaixo da mensagem."
+    },
+    {
       "id": "h-38f36e91",
       "kind": "html",
       "en": "<code>glyph_references</code> is workspace-wide: ask about a symbol and you get its declaration, every use, and each importing module's <code>import</code> binding, across every file. It uses the same cross-file identity the editor's rename does.",
@@ -131,16 +227,16 @@
       "tr": "Sem cliente MCP? As mesmas perguntas na linha de comando"
     },
     {
-      "id": "h-132d1fdb",
+      "id": "h-6e613051",
       "kind": "html",
-      "en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
-      "tr": "Toda ferramenta tem um verbo <code>glyph query</code> que recebe os argumentos da própria ferramenta como flags e imprime o JSON da ferramenta no stdout. Uma pergunta respondida sai com 0; uma recusada escreve o motivo no stderr e sai com 2. Os verbos passam pelo mesmo ponto de entrada que um cliente MCP alcança, e um teste de integração faz a mesma pergunta às duas interfaces e compara as respostas como texto, então um verbo que reformatasse ou resumisse falharia."
+      "en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. <code>glyph query verify</code> is the one check among them and exits 1 when a file it checked has an error. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
+      "tr": "Toda ferramenta tem um verbo <code>glyph query</code> que recebe os argumentos da própria ferramenta como flags e imprime o JSON da ferramenta no stdout. Uma pergunta respondida sai com 0; uma recusada escreve o motivo no stderr e sai com 2. O <code>glyph query verify</code> é a única verificação entre eles e sai com 1 quando um arquivo verificado tem um erro. Os verbos passam pelo mesmo ponto de entrada que um cliente MCP alcança, e um teste de integração faz a mesma pergunta às duas interfaces e compara as respostas como texto, então um verbo que reformatasse ou resumisse falharia."
     },
     {
-      "id": "h-5615c025",
+      "id": "h-e876dbfd",
       "kind": "html",
-      "en": "the same twelve questions, without a client",
-      "tr": "as mesmas doze perguntas, sem cliente"
+      "en": "the same seventeen tools, without a client",
+      "tr": "as mesmas dezessete ferramentas, sem cliente"
     },
     {
       "id": "h-4090bfff",
@@ -167,10 +263,10 @@
       "tr": "Disponível hoje"
     },
     {
-      "id": "h-e62d41db",
+      "id": "h-b4c7e195",
       "kind": "html",
-      "en": "A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
-      "tr": "Um servidor <code>glyph mcp [root]</code> via stdio com doze ferramentas: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (no workspace inteiro), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>. Cada uma tem um verbo <code>glyph query</code> que imprime o mesmo JSON. As respostas vêm das consultas do próprio compilador, e todo fato que uma ferramenta não tem é null ao lado de uma frase <code>&lt;key&gt;_absent</code> dizendo por quê. O hover responde em um nome declarado em outro módulo, então uma função importada no local da chamada e um campo lido de um record importado têm, ambos, um tipo. A identidade de uma entidade chega à stdlib. O <code>Result</code> do prelude é <code>std/result::Result</code>, o módulo em que o resolver o registra e de onde o emissor o importa. O <code>glyph_symbol</code> sobre ele responde com <code>Ok(T)</code> e <code>Err(E)</code>, e o <code>glyph_exports</code> sobre <code>std/result</code> lista a interface. Não há código Glyph por trás, então <code>path</code> e <code>range</code> são null, com esse motivo informado."
+      "en": "A <code>glyph mcp [root]</code> server over stdio with seventeen tools: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
+      "tr": "Um servidor <code>glyph mcp [root]</code> via stdio com dezessete ferramentas: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (no workspace inteiro), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> e <code>glyph_calls</code>. Cada uma tem um verbo <code>glyph query</code> que imprime o mesmo JSON. As respostas vêm das consultas do próprio compilador, e todo fato que uma ferramenta não tem é null ao lado de uma frase <code>&lt;key&gt;_absent</code> dizendo por quê. O hover responde em um nome declarado em outro módulo, então uma função importada no local da chamada e um campo lido de um record importado têm, ambos, um tipo. A identidade de uma entidade chega à stdlib. O <code>Result</code> do prelude é <code>std/result::Result</code>, o módulo em que o resolver o registra e de onde o emissor o importa. O <code>glyph_symbol</code> sobre ele responde com <code>Ok(T)</code> e <code>Err(E)</code>, e o <code>glyph_exports</code> sobre <code>std/result</code> lista a interface. Não há código Glyph por trás, então <code>path</code> e <code>range</code> são null, com esse motivo informado."
     },
     {
       "id": "h-b63a305d",
@@ -179,16 +275,16 @@
       "tr": "A caminho"
     },
     {
-      "id": "h-0afdc253",
+      "id": "h-28a79990",
       "kind": "html",
-      "en": "The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.",
-      "tr": "As ferramentas só leem: você não consegue renomear nem aplicar uma edição via MCP. Edições passam pelo <code>glyph fix</code> na linha de comando. O servidor varre o projeto de novo a cada chamada, e pula qualquer arquivo cujo parse falha. A resposta de <code>tools/list</code> tem 21.815 bytes, contra 45.509 antes, e isso ainda é contexto que toda sessão paga ao conectar."
+      "en": "The tools only read: <code>glyph_plan</code> lists the edits, and you make them. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,100 bytes, down from 45,509, and that is still context every session pays for on connect.",
+      "tr": "As ferramentas só leem: o <code>glyph_plan</code> lista as edições, e você as faz. Edições passam pelo <code>glyph fix</code> na linha de comando. O servidor varre o projeto de novo a cada chamada, e pula qualquer arquivo cujo parse falha. A resposta de <code>tools/list</code> tem 21.100 bytes, contra 45.509 antes, e isso ainda é contexto que toda sessão paga ao conectar."
     },
     {
-      "id": "h-51177984",
+      "id": "h-efc77f56",
       "kind": "html",
-      "en": "Beside the tools, an agent can read the language and the diagnostic surface offline: <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
-      "tr": "Além das ferramentas, um agente pode ler a linguagem e os diagnósticos offline: <a href=\"/llms.txt\">llms.txt</a> é o texto, <code>glyph llms --json</code> é o mesmo conhecimento como dados vindos das tabelas do próprio compilador, e <code>glyph build --json</code> é o caminho em lote para diagnósticos com código em uma árvore inteira."
+      "en": "Beside the tools, the server serves the agent guide as resources: <code>glyph://guide</code> is the core guide <code>glyph llms</code> prints, and <code>glyph://guide/&lt;topic&gt;</code> is one topic of the full reference. A resource costs nothing until a client reads it. Offline, <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
+      "tr": "Além das ferramentas, o servidor oferece o guia do agente como resources: <code>glyph://guide</code> é o guia principal que o <code>glyph llms</code> imprime, e <code>glyph://guide/&lt;topic&gt;</code> é um tópico da referência completa. Um resource não custa nada até um cliente lê-lo. Offline, <a href=\"/llms.txt\">llms.txt</a> é o texto, <code>glyph llms --json</code> é o mesmo conhecimento como dados vindos das tabelas do próprio compilador, e <code>glyph build --json</code> é o caminho em lote para diagnósticos com código em uma árvore inteira."
     }
   ]
 }

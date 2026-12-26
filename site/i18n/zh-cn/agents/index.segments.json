@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
-      "tr": "智能体如何与 Glyph 配合：一个提供十二个工具的 MCP 服务器，命令行上的同一组查询，以及用于修复失败构建的 glyph check --agent。"
+      "tr": "智能体如何与 Glyph 配合：一个提供十八个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。"
     },
     {
       "id": "ns.heading",
@@ -38,7 +38,7 @@
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
       "en": "Setup, the eighteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "配置方法、十二个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。"
+      "tr": "配置方法、十八个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。"
     },
     {
       "id": "ns.cta",

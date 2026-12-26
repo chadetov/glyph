@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit.",
-      "tr": "glyph mcp 运行一个提供十二个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。"
+      "tr": "glyph mcp 运行一个提供十八个工具的 MCP 服务器：项目地图、改动会破坏什么、一次改动需要的编辑清单及其补丁、每次编辑后的检查。"
     },
     {
       "id": "h-3e836396",

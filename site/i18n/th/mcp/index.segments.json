@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit.",
-      "tr": "glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ: สัญลักษณ์คืออะไร การเปลี่ยนแปลงทำอะไรพัง diagnostic การอ้างอิง และอื่นๆ แต่ละตัวเป็นคำสั่งย่อยของ glyph query ด้วย"
+      "tr": "glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบแปดเครื่องมือ: แผนที่ของโปรเจกต์ การเปลี่ยนแปลงทำอะไรพัง รายการจุดที่ต้องแก้สำหรับการเปลี่ยนแปลงหนึ่งพร้อม patch ของมัน และการตรวจหลังแก้ทุกครั้ง"
     },
     {
       "id": "h-3e836396",

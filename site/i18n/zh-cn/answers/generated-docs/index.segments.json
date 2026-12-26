@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "zh-cn",
-  "source_hash": "3e659c86a978ac9f",
+  "source_hash": "b599fa9a1efae049",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,12 @@
       "tr": "一个诊断条目包含目录中的说明句、一行修复提示、详细解释，以及从编译器实际给出的诊断中取得的 help 和 note。"
     },
     {
-      "id": "h-f830d95b",
+      "id": "h-93b1cc2b",
       "kind": "html",
-      "en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
-      "tr": "97 个错误码中有 57 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 40 个会说明语料库中没有它的案例。"
+      "en": "58 of the 104 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
+      "tr": "104 个错误码中有 58 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 46 个会说明语料库中没有它的案例。",
+      "was_en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
+      "was_tr": "97 个错误码中有 57 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 40 个会说明语料库中没有它的案例。"
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +193,12 @@
       "tr": "详情 <span class=\"hint\">三份副本合并成一份</span>"
     },
     {
-      "id": "h-0f1f58df",
+      "id": "h-3acbdf00",
       "kind": "html",
-      "en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "97 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。"
+      "en": "104 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "104 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。",
+      "was_en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "was_tr": "97 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。"
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +207,12 @@
       "tr": "prelude、标准库和语言决策"
     },
     {
-      "id": "h-08bf84a4",
+      "id": "h-c722e947",
       "kind": "html",
-      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude 是解析器用来解析名字的 24 个名字，并说明每个是什么。标准库有 42 个模块、367 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。"
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 371 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude 是解析器用来解析名字的 25 个名字，并说明每个是什么。标准库有 42 个模块、371 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。",
+      "was_en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "was_tr": "prelude 是解析器用来解析名字的 24 个名字，并说明每个是什么。标准库有 42 个模块、367 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。"
     },
     {
       "id": "h-1016682f",
@@ -227,10 +233,12 @@
       "tr": "详情 <span class=\"hint\">导出是如何分类的</span>"
     },
     {
-      "id": "h-9756011c",
+      "id": "h-09491b3d",
       "kind": "html",
-      "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "这些导出分为三类：155 个签名在每个位置都有建模；58 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；154 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。"
+      "en": "The exports split three ways: 158 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 155 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "这些导出分为三类：158 个签名在每个位置都有建模；58 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；155 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。",
+      "was_en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "was_tr": "这些导出分为三类：155 个签名在每个位置都有建模；58 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；154 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。"
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +247,12 @@
       "tr": "历史 <span class=\"hint\"><code>duplicate_numbers</code> 为什么存在</span>"
     },
     {
-      "id": "h-6aa53742",
+      "id": "h-1a035f61",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>\"duplicate_numbers\": [43]</code>。它会报告冲突，大家正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 80 项决策，编号在 D1 到 D100 之间。"
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 85 decisions today, numbered between D1 and D105.",
+      "tr": "之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>\"duplicate_numbers\": [43]</code>。它会报告冲突，大家正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 85 项决策，编号在 D1 到 D105 之间。",
+      "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "was_tr": "之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>\"duplicate_numbers\": [43]</code>。它会报告冲突，大家正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 80 项决策，编号在 D1 到 D100 之间。"
     },
     {
       "id": "h-8539cac7",
@@ -335,10 +345,12 @@
       "tr": "交付它的成本，以及省下的成本"
     },
     {
-      "id": "h-eadd10b0",
+      "id": "h-291b8ef0",
       "kind": "html",
-      "en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools carry 8,627 in a 20,386-byte reply now.",
-      "tr": "十一个 MCP 工具以前把整份手册都放在 <code>tools/list</code> 回复中，而每个会话在连接时都要为它付出代价：45,509 字节的回复中有 31,446 字节是描述。现在同样十一个工具，20,386 字节的回复中描述占 8,627 字节。"
+      "en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply, and eighteen tools come to 22,540 bytes today.",
+      "tr": "十一个 MCP 工具以前把整份手册都放在 <code>tools/list</code> 回复中，而每个会话在连接时都要为它付出代价：45,509 字节的回复中有 31,446 字节是描述。之后同样十一个工具在 20,386 字节的回复中描述占 8,627 字节，如今十八个工具共 22,540 字节。",
+      "was_en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools carry 8,627 in a 20,386-byte reply now.",
+      "was_tr": "十一个 MCP 工具以前把整份手册都放在 <code>tools/list</code> 回复中，而每个会话在连接时都要为它付出代价：45,509 字节的回复中有 31,446 字节是描述。现在同样十一个工具，20,386 字节的回复中描述占 8,627 字节。"
     },
     {
       "id": "h-068d0059",
@@ -368,9 +380,7 @@
       "id": "h-04408b5f",
       "kind": "html",
       "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "这一切都离线在本地完成。<code>glyph llms</code> 打印核心指南，<code>glyph llms --full</code> 打印完整的文字参考，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。",
-      "was_en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "was_tr": "这一切都离线在本地完成。<code>glyph llms</code> 打印文字说明，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。"
+      "tr": "这一切都离线在本地完成。<code>glyph llms</code> 打印核心指南，<code>glyph llms --full</code> 打印完整的文字参考，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。"
     },
     {
       "id": "h-66d93a53",
@@ -403,12 +413,12 @@
       "tr": "详情"
     },
     {
-      "id": "h-1f62963a",
+      "id": "h-512ad84d",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十三个工具及其 <code>glyph query</code> 子命令和完整手册。",
-      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
-      "was_tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十二个工具及其 <code>glyph query</code> 子命令和完整手册。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 104 diagnostic codes, 58 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：104 个诊断错误码，其中 58 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；42 个标准库模块及其 371 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。",
+      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "was_tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十三个工具及其 <code>glyph query</code> 子命令和完整手册。"
     },
     {
       "id": "h-4b53aa9d",
@@ -459,10 +469,12 @@
       "tr": "本页中出现了两个错误程序的数量，它们统计的东西不同"
     },
     {
-      "id": "h-e9754221",
+      "id": "h-f2d6492d",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "本页中出现了两个错误程序的数量，它们统计的东西不同：97 个错误码中有 57 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。"
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 58 of the 104 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "本页中出现了两个错误程序的数量，它们统计的东西不同：104 个错误码中有 58 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。",
+      "was_en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "was_tr": "本页中出现了两个错误程序的数量，它们统计的东西不同：97 个错误码中有 57 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。"
     },
     {
       "id": "h-21220580",
@@ -471,22 +483,28 @@
       "tr": "在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。"
     },
     {
-      "id": "h-51020527",
+      "id": "h-e415e0d8",
       "kind": "html",
-      "en": "154 of the 367 stdlib exports come back with no signature",
-      "tr": "367 个标准库导出中有 154 个没有签名"
+      "en": "155 of the 371 stdlib exports come back with no signature",
+      "tr": "371 个标准库导出中有 155 个没有签名",
+      "was_en": "154 of the 367 stdlib exports come back with no signature",
+      "was_tr": "367 个标准库导出中有 154 个没有签名"
     },
     {
-      "id": "h-6b32cc1a",
+      "id": "h-c85d62c9",
       "kind": "html",
-      "en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "367 个标准库导出中有 154 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/result::all</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。"
+      "en": "155 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "371 个标准库导出中有 155 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/result::all</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。",
+      "was_en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "was_tr": "367 个标准库导出中有 154 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/result::all</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。"
     },
     {
-      "id": "h-f773b8d6",
+      "id": "h-90037ad3",
       "kind": "html",
-      "en": "Of the 175 that do have one, 46 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "在有签名的 175 个中，仍有 46 个在参数类型的位置带有 <code>?</code>。"
+      "en": "Of the 216 that do have one, 58 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "在有签名的 216 个中，仍有 58 个在参数类型的位置带有 <code>?</code>。",
+      "was_en": "Of the 175 that do have one, 46 still carry a <code>?</code> where a parameter type belongs.",
+      "was_tr": "在有签名的 175 个中，仍有 46 个在参数类型的位置带有 <code>?</code>。"
     },
     {
       "id": "h-8ba5c2ac",

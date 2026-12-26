@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "th",
-  "source_hash": "3e659c86a978ac9f",
+  "source_hash": "b599fa9a1efae049",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,12 @@
       "tr": "รายการ diagnostic มีประโยคจากแคตตาล็อก วิธีแก้หนึ่งบรรทัด คำอธิบายแบบยาว และ help กับ note ที่เอามาจาก diagnostic ที่คอมไพเลอร์สร้าง"
     },
     {
-      "id": "h-f830d95b",
+      "id": "h-93b1cc2b",
       "kind": "html",
-      "en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
-      "tr": "57 จาก 97 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 40 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน"
+      "en": "58 of the 104 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
+      "tr": "58 จาก 104 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 46 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน",
+      "was_en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
+      "was_tr": "57 จาก 97 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 40 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน"
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +193,12 @@
       "tr": "รายละเอียด <span class=\"hint\">สำเนาสามชุดรวมเป็นชุดเดียว</span>"
     },
     {
-      "id": "h-0f1f58df",
+      "id": "h-3acbdf00",
       "kind": "html",
-      "en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "รหัส 97 ตัวมาจากตารางเดียวในคอมไพเลอร์ และ <code>docs/error-codes.md</code> กับตารางแคตตาล็อกในเอกสารเริ่มต้นสำหรับเอเจนต์ถูกเขียนจากมันโดยสคริปต์ที่ fail เมื่อเพี้ยน การรวมสามสำเนาที่เคยมีเจอรหัสหนึ่งที่มีคำอธิบายแต่ไม่มีที่ในรายการ และแถวหนึ่งที่ pipe ที่ escape ไว้ทำให้ตารางที่มันอยู่พังไปเงียบๆ"
+      "en": "104 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "รหัส 104 ตัวมาจากตารางเดียวในคอมไพเลอร์ และ <code>docs/error-codes.md</code> กับตารางแคตตาล็อกในเอกสารเริ่มต้นสำหรับเอเจนต์ถูกเขียนจากมันโดยสคริปต์ที่ fail เมื่อเพี้ยน การรวมสามสำเนาที่เคยมีเจอรหัสหนึ่งที่มีคำอธิบายแต่ไม่มีที่ในรายการ และแถวหนึ่งที่ pipe ที่ escape ไว้ทำให้ตารางที่มันอยู่พังไปเงียบๆ",
+      "was_en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "was_tr": "รหัส 97 ตัวมาจากตารางเดียวในคอมไพเลอร์ และ <code>docs/error-codes.md</code> กับตารางแคตตาล็อกในเอกสารเริ่มต้นสำหรับเอเจนต์ถูกเขียนจากมันโดยสคริปต์ที่ fail เมื่อเพี้ยน การรวมสามสำเนาที่เคยมีเจอรหัสหนึ่งที่มีคำอธิบายแต่ไม่มีที่ในรายการ และแถวหนึ่งที่ pipe ที่ escape ไว้ทำให้ตารางที่มันอยู่พังไปเงียบๆ"
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +207,12 @@
       "tr": "prelude, stdlib และ decision"
     },
     {
-      "id": "h-08bf84a4",
+      "id": "h-c722e947",
       "kind": "html",
-      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude คือ 24 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 42 module กับ 367 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ"
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 371 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude คือ 25 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 42 module กับ 371 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ",
+      "was_en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "was_tr": "prelude คือ 24 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 42 module กับ 367 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ"
     },
     {
       "id": "h-1016682f",
@@ -227,10 +233,12 @@
       "tr": "รายละเอียด <span class=\"hint\">export แบ่งกลุ่มอย่างไร</span>"
     },
     {
-      "id": "h-9756011c",
+      "id": "h-09491b3d",
       "kind": "html",
-      "en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "export แบ่งเป็นสามกลุ่ม: 155 signature ถูก model ครบทุกตำแหน่ง 58 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 154 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์"
+      "en": "The exports split three ways: 158 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 155 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "export แบ่งเป็นสามกลุ่ม: 158 signature ถูก model ครบทุกตำแหน่ง 58 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 155 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์",
+      "was_en": "The exports split three ways: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "was_tr": "export แบ่งเป็นสามกลุ่ม: 155 signature ถูก model ครบทุกตำแหน่ง 58 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 154 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์"
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +247,12 @@
       "tr": "ที่มา <span class=\"hint\">ทำไมจึงมี <code>duplicate_numbers</code></span>"
     },
     {
-      "id": "h-6aa53742",
+      "id": "h-1a035f61",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
-      "tr": "<code>duplicate_numbers</code> มีอยู่เพราะ generator อ่านรายการของสเปกเอง และครั้งแรกที่รัน มันเจอ decision สองข้อที่ต่างกันแต่มีหมายเลข D43 ทั้งคู่ แล้วพิมพ์ <code>\"duplicate_numbers\": [43]</code> มันรายงานการชน และนั่นคือวิธีที่ทำให้มีคนรู้ ไม่มีอะไรในคอมไพเลอร์ใช้หมายเลข D เป็น key จึงไม่มีโปรแกรมไหนได้รับผลกระทบ แต่คนอ่านที่ตามการอ้างอิงได้รับผลกระทบ ข้อนั้นแก้แล้ว: D43 คือกฎ <code>mut</code> ข้าม <code>await</code> และ <code>never</code> คือ D47 รายการจึงกลับมาว่าง ตอนนี้มี 80 decision ตั้งแต่ D1 ถึง D100"
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 85 decisions today, numbered between D1 and D105.",
+      "tr": "<code>duplicate_numbers</code> มีอยู่เพราะ generator อ่านรายการของสเปกเอง และครั้งแรกที่รัน มันเจอ decision สองข้อที่ต่างกันแต่มีหมายเลข D43 ทั้งคู่ แล้วพิมพ์ <code>\"duplicate_numbers\": [43]</code> มันรายงานการชน และนั่นคือวิธีที่ทำให้มีคนรู้ ไม่มีอะไรในคอมไพเลอร์ใช้หมายเลข D เป็น key จึงไม่มีโปรแกรมไหนได้รับผลกระทบ แต่คนอ่านที่ตามการอ้างอิงได้รับผลกระทบ ข้อนั้นแก้แล้ว: D43 คือกฎ <code>mut</code> ข้าม <code>await</code> และ <code>never</code> คือ D47 รายการจึงกลับมาว่าง ตอนนี้มี 85 decision ตั้งแต่ D1 ถึง D105",
+      "was_en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "was_tr": "<code>duplicate_numbers</code> มีอยู่เพราะ generator อ่านรายการของสเปกเอง และครั้งแรกที่รัน มันเจอ decision สองข้อที่ต่างกันแต่มีหมายเลข D43 ทั้งคู่ แล้วพิมพ์ <code>\"duplicate_numbers\": [43]</code> มันรายงานการชน และนั่นคือวิธีที่ทำให้มีคนรู้ ไม่มีอะไรในคอมไพเลอร์ใช้หมายเลข D เป็น key จึงไม่มีโปรแกรมไหนได้รับผลกระทบ แต่คนอ่านที่ตามการอ้างอิงได้รับผลกระทบ ข้อนั้นแก้แล้ว: D43 คือกฎ <code>mut</code> ข้าม <code>await</code> และ <code>never</code> คือ D47 รายการจึงกลับมาว่าง ตอนนี้มี 80 decision ตั้งแต่ D1 ถึง D100"
     },
     {
       "id": "h-8539cac7",
@@ -335,10 +345,12 @@
       "tr": "ต้นทุนของการส่งมอบ และสิ่งที่ไม่ต้องจ่ายอีกแล้ว"
     },
     {
-      "id": "h-eadd10b0",
+      "id": "h-291b8ef0",
       "kind": "html",
-      "en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools carry 8,627 in a 20,386-byte reply now.",
-      "tr": "เครื่องมือ MCP สิบเอ็ดตัวเคยแบกคู่มือทั้งหมดไว้ใน reply ของ <code>tools/list</code> ซึ่งทุก session จ่ายตอนเชื่อมต่อ: คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ ตอนนี้เครื่องมือสิบเอ็ดตัวเดิมแบก 8,627 ใน reply ขนาด 20,386 ไบต์"
+      "en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply, and eighteen tools come to 22,540 bytes today.",
+      "tr": "เครื่องมือ MCP สิบเอ็ดตัวเคยแบกคู่มือทั้งหมดไว้ใน reply ของ <code>tools/list</code> ซึ่งทุก session จ่ายตอนเชื่อมต่อ: คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ ต่อมาเครื่องมือสิบเอ็ดตัวเดิมแบก 8,627 ใน reply ขนาด 20,386 ไบต์ และวันนี้เครื่องมือสิบแปดตัวรวมเป็น 22,540 ไบต์",
+      "was_en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools carry 8,627 in a 20,386-byte reply now.",
+      "was_tr": "เครื่องมือ MCP สิบเอ็ดตัวเคยแบกคู่มือทั้งหมดไว้ใน reply ของ <code>tools/list</code> ซึ่งทุก session จ่ายตอนเชื่อมต่อ: คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ ตอนนี้เครื่องมือสิบเอ็ดตัวเดิมแบก 8,627 ใน reply ขนาด 20,386 ไบต์"
     },
     {
       "id": "h-068d0059",
@@ -368,9 +380,7 @@
       "id": "h-04408b5f",
       "kind": "html",
       "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์คู่มือหลัก และ <code>glyph llms --full</code> พิมพ์เอกสารอ้างอิงร้อยแก้วทั้งหมด <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด",
-      "was_en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "was_tr": "ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์ร้อยแก้ว <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด"
+      "tr": "ทั้งหมดนี้ทำงานแบบออฟไลน์และในเครื่อง <code>glyph llms</code> พิมพ์คู่มือหลัก และ <code>glyph llms --full</code> พิมพ์เอกสารอ้างอิงร้อยแก้วทั้งหมด <code>glyph llms --json</code> พิมพ์ข้อมูล <code>glyph llms --negative</code> พิมพ์โปรแกรมที่ผิด"
     },
     {
       "id": "h-66d93a53",
@@ -403,12 +413,12 @@
       "tr": "รายละเอียด"
     },
     {
-      "id": "h-1f62963a",
+      "id": "h-512ad84d",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสามตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม",
-      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
-      "was_tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสองตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 104 diagnostic codes, 58 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 104 ตัว 58 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม",
+      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "was_tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสามตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม"
     },
     {
       "id": "h-4b53aa9d",
@@ -459,10 +469,12 @@
       "tr": "จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง"
     },
     {
-      "id": "h-e9754221",
+      "id": "h-f2d6492d",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 57 จาก 97 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 172 กรณีบน 65 รหัสใน 0.1.229 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย"
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 58 of the 104 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 58 จาก 104 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 172 กรณีบน 65 รหัสใน 0.1.229 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย",
+      "was_en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "was_tr": "จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 57 จาก 97 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 172 กรณีบน 65 รหัสใน 0.1.229 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย"
     },
     {
       "id": "h-21220580",
@@ -471,22 +483,28 @@
       "tr": "ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมัน"
     },
     {
-      "id": "h-51020527",
+      "id": "h-e415e0d8",
       "kind": "html",
-      "en": "154 of the 367 stdlib exports come back with no signature",
-      "tr": "154 จาก 367 export ของ stdlib กลับมาโดยไม่มี signature"
+      "en": "155 of the 371 stdlib exports come back with no signature",
+      "tr": "155 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature",
+      "was_en": "154 of the 367 stdlib exports come back with no signature",
+      "was_tr": "154 จาก 367 export ของ stdlib กลับมาโดยไม่มี signature"
     },
     {
-      "id": "h-6b32cc1a",
+      "id": "h-c85d62c9",
       "kind": "html",
-      "en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "154 จาก 367 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/result::all</code> หรือ <code>std/bytes::concat</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น"
+      "en": "155 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "155 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/result::all</code> หรือ <code>std/bytes::concat</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น",
+      "was_en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "was_tr": "154 จาก 367 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/result::all</code> หรือ <code>std/bytes::concat</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น"
     },
     {
-      "id": "h-f773b8d6",
+      "id": "h-90037ad3",
       "kind": "html",
-      "en": "Of the 175 that do have one, 46 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "ใน 175 ตัวที่มี มี 46 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter"
+      "en": "Of the 216 that do have one, 58 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "ใน 216 ตัวที่มี มี 58 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter",
+      "was_en": "Of the 175 that do have one, 46 still carry a <code>?</code> where a parameter type belongs.",
+      "was_tr": "ใน 175 ตัวที่มี มี 46 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter"
     },
     {
       "id": "h-8ba5c2ac",

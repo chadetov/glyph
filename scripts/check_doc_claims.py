@@ -32,6 +32,13 @@ Three checks:
    outside reviewer quoted it back. A number that is published in two places
    with one gate is a number that will disagree.
 
+5. **Compiler figures on the site.** The counts the generated-docs and agents
+   pages give for what `glyph llms --json` emits (diagnostic codes, the ones
+   with a counter-example, reserved words, prelude names, stdlib modules and
+   exports, decisions, tools) have to be the counts the release binary's
+   `glyph llms --json` reports. The generated-docs page said "thirteen tools"
+   and 97 codes for months after the compiler had moved on (record 340).
+
 Frozen history is exempt by design: archive/, the implementation plan, the open
 questions, and the per-release entries in releases.md, site/releases/ and
 every page under web/versions/ and web/releases/ are records of what was true when written. Editing those to match the present is
@@ -41,8 +48,11 @@ the one thing this repo treats as worse than leaving them alone.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -292,6 +302,103 @@ def check_next_marker(fails: list[str]) -> str | None:
     return top
 
 
+GLYPH_BIN = pathlib.Path(os.environ["GLYPH_BIN"]) if os.environ.get("GLYPH_BIN") else (
+    ROOT / "glyph-compiler" / "target" / "release" / "glyph"
+)
+
+NUMBER_WORDS = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+    "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five",
+]
+
+
+def llms_figures() -> dict[str, str] | None:
+    """The counts `glyph llms --json` reports, as the strings a page writes."""
+    try:
+        r = subprocess.run([str(GLYPH_BIN), "llms", "--json"], capture_output=True, text=True, timeout=60)
+    except OSError:
+        return None
+    if r.returncode != 0:
+        return None
+    a = json.loads(r.stdout)
+    codes = a["diagnostics"]["codes"]
+    examples = sum(1 for c in codes if c.get("counter_example"))
+    s = a["stdlib"]
+    exports = s["modeled"] + s["partially_modeled"] + s["unmodeled"]
+    decisions = a["decisions"]["decisions"]
+    tools = a["tools"]["count"]
+    return {
+        "codes": str(len(codes)),
+        "examples": str(examples),
+        "no_example": str(len(codes) - examples),
+        "keywords": str(a["keywords"]["count"]),
+        "prelude": str(a["prelude"]["count"]),
+        "modules": str(len(s["modules"])),
+        "exports": str(exports),
+        "modeled": str(s["modeled"]),
+        "partial": str(s["partially_modeled"]),
+        "unmodeled": str(s["unmodeled"]),
+        "signed": str(exports - s["unmodeled"]),
+        "decisions": str(len(decisions)),
+        "last_decision": max(decisions, key=lambda d: d["number"])["id"],
+        "tools": NUMBER_WORDS[tools] if tools < len(NUMBER_WORDS) else str(tools),
+    }
+
+
+# Each sentence that states a compiler figure, with the figure it states in
+# each named group. A sentence reworded so that it no longer matches is a
+# failure too: the check must be moved with the sentence.
+FIGURES = {
+    "site/pages/answers/generated-docs/index.html": [
+        r"<p>(?P<examples>\d+) of the (?P<codes>\d+) codes also carry a wrong program",
+        r"the other (?P<no_example>\d+) say the corpus has no",
+        r"(?P<codes>\d+) codes come out of one table",
+        r"The prelude is the (?P<prelude>\d+) names",
+        r"stdlib is (?P<modules>\d+) modules and (?P<exports>\d+) exports",
+        r'"modeled": (?P<modeled>\d+), "partially_modeled": (?P<partial>\d+),\s*"unmodeled": (?P<unmodeled>\d+)',
+        r'"prelude": \{ "count": (?P<prelude>\d+),',
+        r'"decisions": \{ "count": (?P<decisions>\d+),',
+        r"ways: (?P<modeled>\d+) signatures are modeled in every position, (?P<partial>\d+) carry",
+        r"positions are left, and (?P<unmodeled>\d+)\s+have no signature",
+        r"There are (?P<decisions>\d+) decisions today, numbered between D1 and (?P<last_decision>D\d+)\.",
+        r"(?P<codes>\d+) diagnostic codes, (?P<examples>\d+) of them with a compiled counter-example, "
+        r"the (?P<keywords>\d+) reserved words, the (?P<prelude>\d+) prelude names, (?P<modules>\d+) stdlib "
+        r"modules with (?P<exports>\d+) exports, (?P<decisions>\d+) language decisions parsed from the spec, "
+        r"and the (?P<tools>[a-z-]+) tools",
+        r"different things: (?P<examples>\d+) of the (?P<codes>\d+) codes carry a counter-example",
+        r"(?P<unmodeled>\d+) of the (?P<exports>\d+) stdlib exports come back with no signature</span>",
+        r"<p>(?P<unmodeled>\d+) of the (?P<exports>\d+) stdlib exports come back",
+        r"Of the (?P<signed>\d+) that do have one, (?P<partial>\d+) still carry",
+        r"and (?P<tools>[a-z-]+) tools come to",
+    ],
+    "site/pages/agents/index.html": [
+        r"(?P<codes>\d+) diagnostic codes, (?P<prelude>\d+) prelude names, (?P<modules>\d+) stdlib modules\s+"
+        r"with (?P<exports>\d+) exports, (?P<decisions>\d+) language decisions, and the (?P<tools>[a-z-]+) tools",
+    ],
+}
+
+
+def check_compiler_figures(fails: list[str]) -> int:
+    figures = llms_figures()
+    if figures is None:
+        fails.append(f"`{GLYPH_BIN} llms --json` did not run, so the site's compiler figures cannot be checked")
+        return 0
+    checked = 0
+    for rel, patterns in FIGURES.items():
+        text = (ROOT / rel).read_text()
+        for pattern in patterns:
+            m = re.search(pattern, text)
+            if not m:
+                fails.append(f"{rel}: no sentence matches `{pattern[:60]}...`; move the check with the sentence")
+                continue
+            for key, said in m.groupdict().items():
+                checked += 1
+                if said != figures[key]:
+                    fails.append(f"{rel} says {said} for {key}; `glyph llms --json` reports {figures[key]}")
+    return checked
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
@@ -311,6 +418,7 @@ def main() -> int:
     if top:
         check_forward_refs(top, fails)
     totals = check_density_claims(fails)
+    figures = check_compiler_figures(fails)
 
     total = args.tests
     if total is None:
@@ -344,7 +452,7 @@ def main() -> int:
             print(f"  - {f}")
         return 1
     density = f", density figures match {totals['glyph']} tokens" if totals else ""
-    print(f"doc claims OK: test counts match {total}, no stale version promises{density}")
+    print(f"doc claims OK: test counts match {total}, no stale version promises{density}, {figures} compiler figures on the site match `glyph llms --json`")
     return 0
 
 

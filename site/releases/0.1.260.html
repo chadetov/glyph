@@ -1,0 +1,26 @@
+---
+version: 0.1.260
+month: 2026-12
+date: 2026-12-26
+headline: glyph_verify checks the files an agent just edited, and every module that imports them, in about 40 ms
+title: A fast check after every edit for AI coding agents
+description: Glyph 0.1.260 adds glyph_verify, which checks edited files and every module importing them in about 40 ms, so a broken caller shows up right away.
+related: /releases/0.1.259/, /diary/a-compiler-that-says-what-to-ask-next/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release adds <code>glyph_verify</code>, the call an agent makes after every edit. Give it the files you changed. It checks them, and every module that imports them, directly or through another module, and answers with every error, each with the query that lists its other sites.</p>
+<pre><code>glyph query verify --path src/orders.glyph</code></pre>
+            <p>That matters because an edit rarely breaks only the file it touched. Change what a function returns, and the error is in its callers. Checking only the edited file says it is clean. <code>glyph_verify</code> reports the caller's error straight away.</p>
+            <p>It uses the warm state of the <code>glyph mcp</code> server. On an 11-module example application, a check after an edit took a median of 40 ms, against 650 ms for a fresh <code>glyph check</code> process. It runs Glyph's own checker only and says so: the answer states that <code>tsc --strict</code> and the <code>@example</code> tests did not run, and that the full <code>glyph check</code> is the final word before finishing.</p>
+
+<h2 id="why">Why</h2>
+            <p>An agent edits, then needs to know whether the edit is done. Running the full check after every small edit is slow enough that agents skip it. A check that answers in tens of milliseconds, and looks at the files the edit can break, can be run every time.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>In Glyph a module can only be affected by an edit through its import lines, so following importers gives the complete set of files an edit can break. For touched files the answer lists every diagnostic; for importers it lists errors only, since their warnings were there before the edit. One call checks one project, and a file outside the project is refused rather than guessed at. On the command line the tool is <code>glyph query verify</code>, because <code>glyph verify</code> already names another command. The core guide's workflow now says to call it after every edit. The diary post <a href="/diary/a-compiler-that-says-what-to-ask-next/">"A compiler that says what to ask next"</a> explains how this release fits with the short guide, the <code>next</code> line in errors and the project map.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>An agent working in Glyph can now check its work after every step, quickly, and see breakage in callers before it moves on. <code>glyph mcp</code> now has fourteen tools.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. It adds a tool and a command; no program's verdict changes. This was established by running the published 0.1.259 and 0.1.260 on the same programs and comparing exit codes.</p>

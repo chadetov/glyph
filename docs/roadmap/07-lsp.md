@@ -9,10 +9,11 @@ binding, by `(module path, name)` for a module-level symbol, over an on-demand
 cross-file index) and a **first-party MCP server** (`glyph mcp`) exposing the same
 analysis to an agent. The two servers share the analysis functions and not a
 database: the editor's truth is the buffer it last sent, the agent's is what is
-on disk. The MCP server serves fourteen tools: `glyph_symbol`,
+on disk. The MCP server serves sixteen tools: `glyph_symbol`,
 `glyph_impact`, `glyph_assignable`, `glyph_diagnostics`, `glyph_hover`,
 `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`,
-`glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map` and `glyph_verify`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
+`glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`,
+`glyph_implementations` and `glyph_calls`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
 an MCP client reaches. `glyph_diagnostics` reads the agent server's project
 database, so a file is checked inside its project and answers with the same
 structured diagnostic `glyph check --json` prints, from the same Rust type
@@ -245,6 +246,33 @@ structured edit (Q29). The two remaining items are explicit v1.1 increments:
 Rename + find-references remain v1.1. The analysis will move onto the salsa
 `glyph-db` queries for incremental multi-file work later (the substrate is
 already there).
+
+## Increment 8 (landed for 0.1.261): implementations and the call hierarchy
+
+- **`textDocument/implementation`** and the MCP tool `glyph_implementations`.
+  Glyph has no interfaces; a record of functions and a named function type
+  fill that role. On a record type the answer is every record literal the
+  checker held to it at a slot (an annotated `let` or `const`, a `return`, an
+  argument, a field or element of a written literal, an attribute, a `mut`),
+  through any second name (D46) and across modules. On a field name in the
+  record's declaration, or with `member`, it is the value each one supplies
+  for that field. On a function type it is every lambda or function name
+  compared where the type is declared. The checker records each comparison it
+  makes at a slot in `TypeMap::value_slots`, so a site is listed exactly when
+  that comparison ran; the `implementation-sites` case in
+  `check_exact_or_absent.py` checks that against the checker's own refusals.
+  Literals that only fit the shape, values passed along, spreads, npm and
+  `extern_ts` values and tests are named under `not_counted`.
+- **`prepareCallHierarchy`, `incomingCalls` and `outgoingCalls`**, and the MCP
+  tool `glyph_calls` (1 to 3 levels). Edges are `direct` (the `CALLS`
+  relation), `value` (through a `const`, or a `let` no `mut` reassigns,
+  initialized with the function's name) and `through_field` (a call through a
+  field of a record of functions, reaching every implementation of that
+  member, marked `may_call`). Recursion is marked as a cycle; a depth limit
+  that cuts the answer is reported in `budget`.
+- Both surfaces read one core (`mcp/hierarchy.rs`) and a test compares the
+  editor's answers with the tools' over the wire. The server advertises
+  `implementationProvider` and `callHierarchyProvider` at `initialize`.
 
 ## Updates from brainstorm session 1 (2026-05-26)
 

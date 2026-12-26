@@ -628,7 +628,7 @@ unindexed: []</pre>
           <code>glyph check --agent</code> は <code>check --json</code> の診断を、それぞれにキーを 2 つ追加して出力します。<code>constraints</code> は修正の編集が壊してはならないものを並べます。上のタイポなら「レコードのフィールドは閉じている：<code>user::U</code> が宣言するのは <code>name</code> と <code>email</code> だけ」となります。<code>symbols</code> は診断が名指しするすべてのシンボルについて <code>glyph_symbol</code> の答えを含むので、次の編集に 2 回目の呼び出しは要りません。修正内容が完全に決まる場合は、<code>glyph fix</code> がそれを書き込みます。
         </p>
 
-        <h2 class="block-label" id="after-every-edit-verify">オフラインで言語を読む<a class="h-anchor" href="#after-every-edit-verify" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="before-changing-a-member-or-a-function-who-depends-on-it">オフラインで言語を読む<a class="h-anchor" href="#before-changing-a-member-or-a-function-who-depends-on-it" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
@@ -642,7 +642,7 @@ unindexed: []</pre>
 <span class="f">glyph</span> <span class="fl">--explain</span> E0200       <span class="cm"># the long explanation of one code</span></pre>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">それぞれを詳しく<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="after-every-edit-verify">それぞれを詳しく<a class="h-anchor" href="#after-every-edit-verify" aria-label="このセクションへのリンク">#</a></h2>
         <a class="ns-primary" href="/ja/mcp/">
           <span class="ns-body"><span class="ns-eyebrow">ここから始める</span><span class="ns-title">MCP サーバー</span><span class="ns-desc">セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。</span><span class="ns-cta">サーバーをセットアップする <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>

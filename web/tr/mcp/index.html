@@ -469,7 +469,7 @@
           Her aracın açıklaması, çağrı anında ihtiyaç duyduğunuz sözleşmeyi taşır; tam kılavuz ise <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. On iki araçla 21.815 baytlık bir yanıtta 9.311 bayt ve hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. <a href="/tr/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
         </p>
 
-        <h2 class="block-label" id="the-fourteen-tools">On iki araç<a class="h-anchor" href="#the-fourteen-tools" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="the-sixteen-tools">On iki araç<a class="h-anchor" href="#the-sixteen-tools" aria-label="Bu bölümün bağlantısı">#</a></h2>
       </div>
 
       <div class="code">
@@ -589,7 +589,7 @@ glyph_exports(module)</pre>
           <code>glyph_references</code> tüm çalışma alanını kapsar: bir sembol hakkında sorduğunuzda onun tanımını, her kullanımını ve onu import eden her modülün <code>import</code> bağlamasını, tüm dosyalar boyunca alırsınız. Editörün yeniden adlandırma işleminin kullandığı dosyalar arası kimliğin aynısını kullanır.
         </p>
 
-        <h2 class="block-label" id="see-it">MCP istemciniz yok mu? Aynı sorular komut satırında<a class="h-anchor" href="#see-it" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">MCP istemciniz yok mu? Aynı sorular komut satırında<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
           Her aracın, aracın kendi argümanlarını flag olarak alan ve aracın JSON'unu stdout'a yazdıran bir <code>glyph query</code> fiili vardır. Yanıtlanan bir soru 0 ile çıkar; reddedilen bir soru nedenini stderr'e yazar ve 2 ile çıkar. Fiiller, bir MCP istemcisinin ulaştığı giriş noktasının aynısından geçer ve bir entegrasyon testi iki yüzeye de aynı soruyu sorup yanıtları metin olarak karşılaştırır; yani yeniden biçimlendiren ya da özetleyen bir fiil bu testi geçemez.
         </p>
@@ -616,13 +616,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Build zaten kırmızıysa<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="see-it">Build zaten kırmızıysa<a class="h-anchor" href="#see-it" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
           Araçlar bir düzenlemeden önce sorulan soruları yanıtlar. Düzenlemeden sonra okunacak şey <code>glyph check --agent</code>'tır. <code>check --json</code>'un diagnostic'lerini her birine iki anahtar daha ekleyerek yazdırır: onarıcı bir düzenlemenin koruması gereken değişmezler olan <code>constraints</code> ve diagnostic'in adını verdiği her sembol için <code>glyph_symbol</code> yanıtı olan <code>symbols</code>. Böylece sonraki düzenleme ikinci bir çağrıya ihtiyaç duymaz. Arm'ları eksik bir <code>match</code>'te union'ın variant'ları ve payload'ları hatayla birlikte gelir. Bir <code>else</code> arm'ının diagnostic'in koruduğu garantiden vazgeçmek anlamına geldiğini söyleyen bir cümle de gelir. Onarımın tamamen belirli olduğu yerlerde <code>glyph fix</code> onu yazar ve neyi yapmayı reddettiğini söyler. Gerçek çıktılarla <a href="/tr/answers/repair-protocol/">tüm döngünün adım adım anlatımı</a> var.
         </p>
       </div>
 
-      <h2 class="block-label" id="when-the-build-is-already-red">Şu anki durum<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Bu bölümün bağlantısı">#</a></h2>
+      <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Şu anki durum<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Bu bölümün bağlantısı">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Bugün yayında</h3>

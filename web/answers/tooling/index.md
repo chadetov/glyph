@@ -31,7 +31,7 @@ It's the same binary you already installed (`npx @glyphlang/glyph lsp`), so ther
 
 ### What the server implements
 
-The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, `ui.Button` still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, and formatting in the canonical `glyph fmt` layout for format-on-save.
+The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, `ui.Button` still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, go to implementation (on a record of functions or a function type, every value the checker held to it), a call hierarchy (incoming and outgoing calls, including calls through a field of a record of functions), and formatting in the canonical `glyph fmt` layout for format-on-save.
 
 Rename is complete: renaming a module-level declaration edits its definition, every reference, and each importing module's `import` binding across the workspace, and it checks the new name (a real identifier, not a keyword) before touching anything.
 
@@ -99,13 +99,13 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
   **Details**
 
-  A language server (`glyph lsp` over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer `glyph query hover` gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;
+  A language server (`glyph lsp` over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, go to implementation, a call hierarchy, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer `glyph query hover` gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;
 
-- A `glyph mcp` Model Context Protocol server with fourteen tools
+- A `glyph mcp` Model Context Protocol server with sixteen tools
 
   **Details**
 
-  a `glyph mcp` Model Context Protocol server with fourteen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map` and `glyph_verify`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
+  a `glyph mcp` Model Context Protocol server with sixteen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`, `glyph_implementations` and `glyph_calls`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
 
 - Stable error codes, `glyph --explain`, `tsc` back-end errors mapped onto `.glyph` source, a warning tier (unused import/binding, unreachable code), and `--json` structured diagnostics.
 - `glyph check [path]` type-checks a single file or a tree without running it or writing output.

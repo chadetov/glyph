@@ -624,7 +624,7 @@ unindexed: []</pre>
           <code>glyph check --agent</code> печатает диагностики <code>check --json</code> с двумя дополнительными ключами у каждой. <code>constraints</code> перечисляет, что исправляющая правка не должна сломать; для опечатки выше там написано «the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others». <code>symbols</code> содержит ответ <code>glyph_symbol</code> для каждого символа, упомянутого в диагностике, так что следующей правке не нужен второй вызов. Где исправление определено полностью, его записывает <code>glyph fix</code>.
         </p>
 
-        <h2 class="block-label" id="after-every-edit-verify">Справочник по языку без сети<a class="h-anchor" href="#after-every-edit-verify" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="before-changing-a-member-or-a-function-who-depends-on-it">Справочник по языку без сети<a class="h-anchor" href="#before-changing-a-member-or-a-function-who-depends-on-it" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
           <code>glyph llms</code> печатает справочник по языку, и <code>/llms.txt</code> на этом сайте это тот же документ. <code>glyph llms --json</code> отдаёт те же знания как данные, прочитанные из собственных таблиц компилятора: 97 кодов диагностик, 24 имени прелюдии, 42 модулей стандартной библиотеки с 367 экспортами, 80 решений по языку и двенадцать инструментов. <code>glyph llms --negative</code> возвращает 172 неверных программ в 0.1.229 с кодом, который выдаёт каждая, и компилирует их по запросу. <code>scripts/check_llms_sync.py</code> падает, когда таблицы диагностик и зарезервированных слов в справочнике расходятся с таблицами компилятора.
         </p>
@@ -638,7 +638,7 @@ unindexed: []</pre>
 <span class="f">glyph</span> <span class="fl">--explain</span> E0200       <span class="cm"># the long explanation of one code</span></pre>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">Каждая часть подробно<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="after-every-edit-verify">Каждая часть подробно<a class="h-anchor" href="#after-every-edit-verify" aria-label="Ссылка на этот раздел">#</a></h2>
         <a class="ns-primary" href="/ru/mcp/">
           <span class="ns-body"><span class="ns-eyebrow">Начните здесь</span><span class="ns-title">MCP-сервер</span><span class="ns-desc">Настройка, двенадцать инструментов с аргументами, команды <code>glyph query</code> и то, чего сервер пока не умеет.</span><span class="ns-cta">Настроить сервер <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>

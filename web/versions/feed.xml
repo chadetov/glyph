@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.264</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.264/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.264</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.264 extends glyph refactor to add a member to every implementation and to add or remove a function parameter at every call site.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.263</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.263/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.263</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.235</id>
     <updated>2026-12-22T00:00:00Z</updated>
     <summary>Glyph 0.1.235 lets `is int` narrow an unknown value, checks a record against a Record map keyed by a literal union, and fixes gen dts host types.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.234 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.234/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.234</id>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <summary>Glyph 0.1.234 decides impact where a function is passed as a value, lists built-in methods in signature search, and refuses stdlib objects as strings.</summary>
   </entry>
 </feed>

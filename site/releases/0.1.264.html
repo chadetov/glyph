@@ -1,0 +1,30 @@
+---
+version: 0.1.264
+month: 2026-12
+date: 2026-12-27
+headline: glyph refactor adds a member to every implementation and adds or removes a parameter at every call site
+title: Add a field or a parameter everywhere in one Glyph command
+description: Glyph 0.1.264 extends glyph refactor to add a member to every implementation and to add or remove a function parameter at every call site.
+related: /releases/0.1.263/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. <code>glyph refactor</code> gains two kinds. <code>add_member</code> adds a field to a record or record-of-functions type and supplies it in every value that implements the type. <code>change_signature</code> adds or removes a function parameter and updates every call:</p>
+<pre><code>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3 --dry-run
+9 edits across 2 files, 12 from the plan
+8 `todo` arguments to fill
+1 `todo` in `@example` code, reported by `glyph check` and not by `verify`
+nothing refused: `glyph refactor` writes this patch
+verify (in memory): 7 errors, 0 warnings</code></pre>
+            <p>As with 0.1.263, the tool writes the shape and leaves the values: each new argument or field is <code>todo("…")</code>, which the compiler refuses until you replace it. An optional field writes no values and lists every implementation for review instead. Removing a parameter deletes the argument at each call, and refuses when the function still reads the parameter or when an argument has side effects that deleting it would drop.</p>
+
+<h2 id="why">Why</h2>
+            <p>Adding a member to an interface-like type and adding a parameter to a function are the two changes that most often touch every corner of a codebase. Both are mechanical until the new value is needed, which is exactly where the tool stops.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The edits are the entries <code>glyph_plan</code> lists for the same change. Each parameter edit starts at its plan entry and ends at the closing parenthesis of the list that entry heads, and a check holds every edit to that bound. A function whose signature is fixed by a record field or a named function type is refused, naming that slot, because changing it alone would break the type it implements. Changing a parameter's type, the return type or the parameter order is refused as not mechanical; <code>glyph_plan</code> lists those sites instead. Adding a required field to a type that crosses a wire boundary is refused unless you pass <code>--allow-wire-change</code>. The translated pages for agents and tools were refreshed in all nine languages, and a check now ties the figures on the site to what the compiler reports.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Add a field, add a parameter, or remove one, with one command and a reviewable diff. Then fill each <code>todo</code>; the compiler keeps the list for you.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. It adds refactor kinds; no program's verdict changes and the emitted TypeScript is byte-identical. This was established by running the published 0.1.263 and 0.1.264 on the same programs.</p>

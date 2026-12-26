@@ -18,17 +18,18 @@ common errors. The full reference is split into topics at the end.
    `glyph_variants` with `proposed_variant` lists every `match` over it.
    `glyph_references` lists every use.
 3. **Edit.**
-4. **Check only what you touched.** `glyph check src/orders.glyph --no-tsc --agent`
-   (or `glyph_diagnostics` on the file) checks the file inside its project.
-   Each diagnostic carries a `code`, a `help` line, `cause` (the declaration at
-   fault, as `module::name`) and, under `--agent`, the constraints the repair
-   has to keep. When the repair reaches past the site, `next` holds the query
-   that lists the other sites (every `match` over a union, every caller of a
-   function), as a command and as the tool's arguments; the terminal prints it
-   as a `next:` line. Run it before you edit. Ask `glyph_symbol` about the
-   `cause` when the fix depends on its shape, and run `glyph --explain <code>`
-   for the long form.
-5. **Finish with the full check.** When the file is clean, run `glyph check`
+4. **After every edit, call `glyph_verify` on the files you changed.**
+   `glyph query verify --path src/orders.glyph` is the same call. It checks
+   those files and every module that imports them, so a caller you broke
+   elsewhere shows up now, within a second. `summary.clean` says whether
+   to move on. Each diagnostic carries a `code`, a `help` line and `cause`
+   (the declaration at fault, as `module::name`). When the repair reaches
+   past the site, `next` holds the query that lists the other sites (every
+   `match` over a union, every caller of a function). Run it before you
+   edit. `glyph check src/orders.glyph --no-tsc --agent` adds the
+   constraints the repair has to keep, and `glyph --explain <code>` gives
+   the long form.
+5. **Finish with the full check.** When verify is clean, run `glyph check`
    on the project. It adds `tsc --strict` on the emitted TypeScript and runs
    the `@example` tests.
 

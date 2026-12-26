@@ -78,7 +78,7 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes thirteen tools over the project:
+MCP over stdio and exposes fourteen tools over the project:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's
@@ -170,6 +170,16 @@ MCP over stdio and exposes thirteen tools over the project:
   first to orient instead of reading files, then ask `glyph_exports` for the
   signatures of the module you will touch. `signatures: true` gives one line
   per export with its signature, and `under` narrows the map to a path prefix.
+- `glyph_verify` — the check after every edit. Send `paths`, the files you
+  changed. It checks them and every module that imports them, directly or
+  through another module, with Glyph's own checker and the server's warm
+  database, so a caller the edit broke is reported in the same answer.
+  `summary` says whether it is `clean`, counts errors and warnings, and names
+  the touched and dependent files it checked. `files` lists each touched file
+  with all its diagnostics and each dependent with its errors, each carrying
+  `next`. It does not run `tsc --strict` or the `@example` tests, and says so;
+  `glyph check` stays the final word. `glyph query verify --path <file>` is
+  the same call and exits 1 when the answer is not clean.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded

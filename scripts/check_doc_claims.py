@@ -302,8 +302,15 @@ def check_next_marker(fails: list[str]) -> str | None:
     return top
 
 
-GLYPH_BIN = pathlib.Path(os.environ["GLYPH_BIN"]) if os.environ.get("GLYPH_BIN") else (
-    ROOT / "glyph-compiler" / "target" / "release" / "glyph"
+# The compiler this tree builds: GLYPH_BIN, else target/release, else
+# target/debug (CI's test job builds only the debug binary). glyph_bin.find
+# never falls back to a `glyph` on PATH, so the figures always come from this
+# tree's code. No binary at all is a failure, never a skip.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import glyph_bin  # noqa: E402
+GLYPH_BIN = (
+    pathlib.Path(os.environ["GLYPH_BIN"]) if os.environ.get("GLYPH_BIN")
+    else glyph_bin.find() or (ROOT / "glyph-compiler" / "target" / "release" / "glyph")
 )
 
 NUMBER_WORDS = [

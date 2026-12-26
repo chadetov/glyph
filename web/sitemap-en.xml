@@ -836,11 +836,15 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.262/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/releases/0.1.261/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/releases/0.1.260/</loc>
@@ -848,11 +852,11 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/0.1.259/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/releases/0.1.258/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/releases/0.1.257/</loc>
@@ -1906,15 +1910,15 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/teams/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/teams/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/teams/" />
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/2026-12/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/2026-11/</loc>

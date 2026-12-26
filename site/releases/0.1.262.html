@@ -1,0 +1,26 @@
+---
+version: 0.1.262
+month: 2026-12
+date: 2026-12-27
+headline: glyph_plan lists every edit a change needs, in order, each with the query that justifies it
+title: Plan every edit of a code change before you make it
+description: Glyph 0.1.262 adds glyph_plan, which lists every site a change to a declaration needs, in order, with the compiler query behind each one.
+related: /releases/0.1.261/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Before changing a declaration, an agent now asks one question: what is the whole list of edits? <code>glyph query plan</code> (and the <code>glyph_plan</code> MCP tool) answers it for a rename, a removal, a signature change, a new or removed variant, a new member, or a field's type change.</p>
+<pre><code>glyph query plan --entity status::Status --change add_variant --variant Refunded</code></pre>
+            <p>On a small project the summary reads "5 edits across 2 files, 1 at the declaration, 1 ABSORBS, 3 WILL_FAIL", and the list starts with the one that is easiest to miss: a <code>match</code> with a catch-all, which keeps compiling after the change and stops being right. Then the declaration, then each exhaustive match that will fail, each entry with its file, range, a one-line instruction such as "add an arm for <code>Refunded</code>", and the query that produced it.</p>
+            <p>The tool descriptions <code>glyph mcp</code> sends were also cut to two sentences each, with the longer text in the manual <code>glyph llms --json</code> serves. The tool list an agent reads on every connection went from 29,369 bytes to 21,100, with one more tool in it.</p>
+
+<h2 id="why">Why</h2>
+            <p>A change that touches many places is where a missed site turns into a bug. The compiler already knows every site through its other queries. A plan puts them in one ordered list, so nothing is left to remembering which query to run.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>A plan decides nothing on its own. Every entry is a site one of the other queries returned for the same change, and a check holds it to that in both directions: no entry without a source, no source site left out. Where no source states whether a site will break, the entry says so instead of guessing. This release also files G858, where the variants query reported nothing left out while skipping matches inside examples, and G859, where adding a member cannot yet be marked as breaking or not.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Before a change that spans files, run the plan and work down the list. Agents using <code>glyph mcp</code> get the same list, with seventeen tools in a smaller catalogue.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. It adds a tool and a command and shortens tool descriptions; no program's verdict changes and the emitted TypeScript is byte-identical. This was established by running the published 0.1.261 and 0.1.262 on the same programs and comparing exit codes and output.</p>

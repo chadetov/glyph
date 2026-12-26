@@ -171,6 +171,28 @@ pub struct Diagnostic {
     /// `null` for a `tsc` passthrough code, which has no Glyph documentation.
     #[serde(default)]
     pub explain: Option<ExplainPointer>,
+    /// The query that lists the other sites this diagnostic's repair has to
+    /// look at, when there are some: every `match` over the union an E0200
+    /// misses variants of, every site that depends on the declared type an
+    /// E0211 or E0204 was refused against, the fields of the record an E0210
+    /// names, the exports of the module an E0105 imports from.
+    ///
+    /// The terminal prints the same query as a `next:` line in the note, the
+    /// language server appends it to the message, and this carries it as a
+    /// command to run and as the MCP tool and arguments that answer it, so
+    /// the three surfaces name one question. Always present, as an explicit
+    /// `null` when the diagnostic has no such query or the surface could not
+    /// spell the file paths it needs (G184).
+    #[serde(default)]
+    pub next: Option<NextQuery>,
+    /// What `next` is about, read off the error when it is built. The file
+    /// paths a query takes are the surface's to spell (the command line's
+    /// are relative to where it ran, the MCP server's to its root), so the
+    /// subject is kept here and `attach_next` turns it into `next`.
+    ///
+    /// Never serialized: `next` is the fact on the wire.
+    #[serde(skip)]
+    pub next_subject: Option<NextSubject>,
     /// The message with its suggestion left out, when the message carries
     /// one; `None` when the message is its own subject (see `subject`).
     ///
@@ -243,6 +265,157 @@ pub fn explain_pointer(code: &str) -> Option<ExplainPointer> {
             code.to_lowercase()
         ),
     })
+}
+
+/// The query that lists the other sites a diagnostic's repair has to look at
+/// (see `Diagnostic::next`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct NextQuery {
+    /// The command line that asks it, with real names and paths, runnable as
+    /// written from the directory the check ran in.
+    pub command: String,
+    /// The MCP tool that answers the same question.
+    pub tool: String,
+    /// That tool's arguments, as an MCP client sends them.
+    pub arguments: serde_json::Value,
+    /// What the answer lists, as a phrase: "every `match` over `Shape`".
+    pub lists: String,
+}
+
+impl NextQuery {
+    /// The line the terminal prints in the note and the language server
+    /// appends to the message.
+    pub fn line(&self) -> String {
+        format!("next: `{}` lists {}", self.command, self.lists)
+    }
+}
+
+/// What a diagnostic's next query is about, before the surface spells the
+/// paths it takes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NextSubject {
+    /// Every `match` over a tagged union. `module` is the module declaring
+    /// it; `None` for a prelude or stdlib union, which is asked of the
+    /// diagnostic's own file by the name that file writes.
+    MatchSites { module: Option<String>, name: String },
+    /// Every site that depends on a declaration's declared type: the callee
+    /// whose parameter refused an argument, the `const` or function whose
+    /// declared type refused a value.
+    DeclaredType { module: String, name: String },
+    /// The fields and variants of a declared type.
+    Shape { module: String, name: String },
+    /// What one module exports.
+    Exports { module: String },
+    /// Every declaration whose name contains this one.
+    Declared { name: String },
+    /// Every module of the project.
+    Modules,
+}
+
+impl NextSubject {
+    /// The query, given the diagnostic's own file as the surface spells it
+    /// and its module. `None` when a path the query needs cannot be spelled
+    /// from that file: a query with a guessed path is not runnable as
+    /// written, and `next` promises that it is.
+    pub fn query(&self, this_file: &str, this_module: &str) -> Option<NextQuery> {
+        // A module's file is the project root plus its module path, and the
+        // diagnostic's own file is the same root plus this module's path, so
+        // the root is what is left of `this_file` once its module path is cut.
+        let file_of = |module: &str| -> Option<String> {
+            let root = this_file.strip_suffix(&format!("{this_module}.glyph"))?;
+            Some(format!("{root}{module}.glyph"))
+        };
+        let this = this_file.to_string();
+        Some(match self {
+            NextSubject::MatchSites { module, name } => {
+                let path = match module {
+                    Some(m) => file_of(m)?,
+                    None => this,
+                };
+                NextQuery::build(
+                    "variants",
+                    "glyph_variants",
+                    &[("path", path), ("name", name.clone())],
+                    format!("every `match` over `{name}` and the variants each one names"),
+                )
+            }
+            NextSubject::DeclaredType { module, name } => {
+                let mut q = NextQuery::build(
+                    "impact",
+                    "glyph_impact",
+                    &[
+                        ("entity", format!("{module}::{name}")),
+                        ("change", "change_signature_type".to_string()),
+                        ("path", this),
+                    ],
+                    format!(
+                        "every site that depends on the declared type of `{module}::{name}` and which of them break if it changes"
+                    ),
+                );
+                q.arguments["change"] = serde_json::json!({ "kind": "change_signature_type" });
+                q
+            }
+            NextSubject::Shape { module, name } => NextQuery::build(
+                "symbol",
+                "glyph_symbol",
+                &[("entity", format!("{module}::{name}")), ("path", this)],
+                format!("the fields and variants of `{module}::{name}`"),
+            ),
+            NextSubject::Exports { module } => NextQuery::build(
+                "exports",
+                "glyph_exports",
+                &[("module", module.clone()), ("path", this)],
+                format!("what `{module}` exports, with signatures"),
+            ),
+            NextSubject::Declared { name } => NextQuery::build(
+                "symbols",
+                "glyph_symbols",
+                &[("query", name.clone())],
+                format!("every declaration in the project whose name contains `{name}`"),
+            ),
+            NextSubject::Modules => NextQuery::build(
+                "map",
+                "glyph_map",
+                &[("path", this)],
+                "every module of the project with its exports and imports".to_string(),
+            ),
+        })
+    }
+}
+
+impl NextQuery {
+    /// One query from its flags, so the command and the tool's arguments are
+    /// written from one list and cannot name two questions. A flag's
+    /// argument key is its name with `-` for `_`, which is the rule every
+    /// `glyph query` verb follows.
+    fn build(verb: &str, tool: &str, flags: &[(&str, String)], lists: String) -> NextQuery {
+        let mut command = format!("glyph query {verb}");
+        let mut arguments = serde_json::Map::new();
+        for (key, value) in flags {
+            command.push_str(&format!(" --{} {}", key.replace('_', "-"), shell_word(value)));
+            arguments.insert((*key).to_string(), serde_json::Value::String(value.clone()));
+        }
+        NextQuery {
+            command,
+            tool: tool.to_string(),
+            arguments: serde_json::Value::Object(arguments),
+            lists,
+        }
+    }
+}
+
+/// `value` as one shell word: bare when it holds nothing a POSIX shell would
+/// split or expand, single-quoted otherwise.
+fn shell_word(value: &str) -> String {
+    let bare = !value.is_empty()
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_-./:@".contains(c));
+    if bare {
+        value.to_string()
+    } else {
+        format!("'{}'", value.replace('\'', "'\\''"))
+    }
 }
 
 /// The union a diagnostic concerns, addressed rather than described.
@@ -342,12 +515,44 @@ impl Diagnostic {
             alternatives_kind: None,
             related: None,
             explain: explain_pointer(code),
+            next: None,
+            next_subject: None,
             subject: None,
             insert_before: None,
             insert_replaces_from: None,
             repair: None,
             literal_keys: None,
         }
+    }
+
+    /// Spell this diagnostic's next query against `this_file`, the path the
+    /// calling surface reports the diagnostic's own file under: relative to
+    /// where `glyph check` ran, to the MCP server's root, or absolute in the
+    /// editor. Leaves `next` null when there is no subject or no module.
+    pub fn attach_next(&mut self, this_file: &str) {
+        let Some(module) = self.module.as_deref() else { return };
+        // Module paths are written with `/`, so a path the platform spells
+        // with `\` is put in the same form before one is cut from the other.
+        let this_file = match cfg!(windows) {
+            true => this_file.replace('\\', "/"),
+            false => this_file.to_string(),
+        };
+        self.next = self
+            .next_subject
+            .as_ref()
+            .and_then(|s| s.query(&this_file, module));
+    }
+
+    /// `attach_next`, by value.
+    pub fn with_next_at(mut self, this_file: &str) -> Self {
+        self.attach_next(this_file);
+        self
+    }
+
+    /// Attach the subject `next` will be spelled from.
+    fn with_next_subject(mut self, subject: Option<NextSubject>) -> Self {
+        self.next_subject = subject;
+        self
     }
 
     /// What this diagnostic says is wrong, without what it suggests doing
@@ -538,6 +743,56 @@ pub fn from_resolve_error(
         None,
     )
     .with_subject(resolve_subject(err))
+    .with_next_subject(resolve_next(err))
+}
+
+/// The next query a resolver error names: the exports of the module an
+/// import asked a name of, where a name that resolves to nothing is
+/// declared, and the modules there are when an import names none of them.
+/// Every other resolver error is about its own site.
+fn resolve_next(err: &ResolveError) -> Option<NextSubject> {
+    match err {
+        ResolveError::UnknownExportedName { module, .. } => Some(NextSubject::Exports {
+            module: module.clone(),
+        }),
+        ResolveError::UnresolvedName { name, .. } => Some(NextSubject::Declared { name: name.clone() }),
+        ResolveError::UnresolvedModule { .. } => Some(NextSubject::Modules),
+        _ => None,
+    }
+}
+
+/// The next query a checker error names. An exhaustiveness error over a
+/// union asks for every `match` over it; a value refused against a
+/// declaration's declared type asks what else depends on that type; a field
+/// read a record does not declare asks for the record's fields.
+fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
+    if let Some(union) = err.union() {
+        return Some(match union {
+            DiagnosticDecl::Builtin { name, .. } => NextSubject::MatchSites {
+                module: None,
+                name: name.clone(),
+            },
+            _ => NextSubject::MatchSites {
+                module: union.module(module_path).map(str::to_string),
+                name: union.name().to_string(),
+            },
+        });
+    }
+    let declared = |d: &DiagnosticDecl| match d {
+        DiagnosticDecl::Builtin { .. } => None,
+        _ => Some((d.module(module_path)?.to_string(), d.name().to_string())),
+    };
+    match err {
+        TypeError::TypeMismatch { .. } | TypeError::ArgumentTypeMismatch { .. } => {
+            let (module, name) = declared(err.declared_by()?)?;
+            Some(NextSubject::DeclaredType { module, name })
+        }
+        TypeError::UnknownField { .. } => {
+            let (module, name) = declared(err.cause()?)?;
+            Some(NextSubject::Shape { module, name })
+        }
+        _ => None,
+    }
 }
 
 pub fn from_type_error(
@@ -589,6 +844,7 @@ pub fn from_type_error(
     )
     .missing_fields(err.missing_fields().map(<[String]>::to_vec))
     .with_subject(type_subject(err))
+    .with_next_subject(type_next(err, module_path))
     .with_insertion(match err {
         // A sort with no comparator over values that are not text takes a
         // comparator as well as the `mut` (G388), which only the help writes.

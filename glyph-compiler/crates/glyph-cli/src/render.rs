@@ -67,11 +67,13 @@ pub fn render_format_refusal(
 
 /// Render a `ResolveError` (covers DuplicateName, RelativeImport,
 /// UnresolvedName, UnresolvedModule, UnknownExportedName) as an ariadne
-/// report.
+/// report. `next` is the structured diagnostic's `next` query as a line
+/// (`NextQuery::line`), printed in the note.
 pub fn render_resolve_error(
     path: &str,
     source: &str,
     err: &ResolveError,
+    next: Option<&str>,
     with_color: bool,
 ) -> String {
     let span = err.span();
@@ -81,7 +83,7 @@ pub fn render_resolve_error(
         glyph_resolver::Severity::Warning => Severity::Warning,
         glyph_resolver::Severity::Error => Severity::Error,
     };
-    build_report(
+    build_report_labeled(
         path,
         source,
         span,
@@ -90,8 +92,10 @@ pub fn render_resolve_error(
         err.code(),
         err.help().as_deref(),
         None,
+        next,
         with_color,
         severity,
+        None,
     )
 }
 
@@ -117,14 +121,14 @@ pub fn render_config_error(
     )
 }
 
-/// Render a `TypeError` (day-14: non-exhaustive match) as an ariadne
-/// report. Single-stage tag (`typecheck`) for now; future
-/// bidirectional-checker errors can refine the tag if it helps the
-/// reader.
+/// Render a `TypeError` as an ariadne report under the `typecheck` stage
+/// tag. `next` is the structured diagnostic's `next` query as a line, printed
+/// in the note.
 pub fn render_type_error(
     path: &str,
     source: &str,
     err: &TypeError,
+    next: Option<&str>,
     with_color: bool,
 ) -> String {
     let span = err.span();
@@ -138,6 +142,7 @@ pub fn render_type_error(
         err.code(),
         err.help().as_deref(),
         err.note_in(source).as_deref(),
+        next,
         with_color,
         err.severity(),
         err.labels(),
@@ -271,13 +276,19 @@ fn build_report(
     severity: Severity,
 ) -> String {
     build_report_labeled(
-        path, source, span, stage, message, code, help, note, with_color, severity, None,
+        path, source, span, stage, message, code, help, note, None, with_color, severity, None,
     )
 }
 
-/// `build_report`, for a diagnostic that points at two places (E0263, D94):
-/// `labels` is its own label, which replaces the message under the caret, and
-/// a second span with the label drawn there.
+/// `build_report`, for a diagnostic that points at two places (E0263, D94)
+/// or names a next query: `labels` is its own label, which replaces the
+/// message under the caret, and a second span with the label drawn there;
+/// `next` is a `next:` line printed in the note, after the background note
+/// and before the docs pointer.
+///
+/// The query goes in the note rather than in a second help, so a diagnostic
+/// keeps one `Help:` line (the fix) and the note keeps the pointers: where
+/// the other affected sites are listed, then where the code is explained.
 #[allow(clippy::too_many_arguments)]
 fn build_report_labeled(
     path: &str,
@@ -288,6 +299,7 @@ fn build_report_labeled(
     code: &str,
     help: Option<&str>,
     note: Option<&str>,
+    next: Option<&str>,
     with_color: bool,
     severity: Severity,
     labels: Option<(&str, Span, &str)>,
@@ -354,11 +366,9 @@ fn build_report_labeled(
     // different places (G220).
     let doc_note = glyph_lsp::diagnostic::explain_pointer(code)
         .map(|p| format!("docs: {} (or run `{}`)", p.docs, p.command));
-    match (note, doc_note.as_deref()) {
-        (Some(n), Some(d)) => builder = builder.with_note(format!("{n}\n{d}")),
-        (Some(n), None) => builder = builder.with_note(n),
-        (None, Some(d)) => builder = builder.with_note(d),
-        (None, None) => {}
+    let lines: Vec<&str> = [note, next, doc_note.as_deref()].into_iter().flatten().collect();
+    if !lines.is_empty() {
+        builder = builder.with_note(lines.join("\n"));
     }
     let report = builder.finish();
 
@@ -418,7 +428,7 @@ mod tests {
             span: Span::new(9, 14),
         };
         let source = "module x\nimport lib { bogus }\n";
-        let out = render_resolve_error("app.glyph", source, &err, false);
+        let out = render_resolve_error("app.glyph", source, &err, None, false);
         assert!(out.contains("app.glyph"), "missing path; got:\n{out}");
         assert!(out.contains("bogus"), "missing offending name; got:\n{out}");
         assert!(
@@ -443,7 +453,7 @@ mod tests {
             exports: Vec::new(),
             span: Span::new(import_start as u32, import_end as u32),
         };
-        let out = render_resolve_error("app.glyph", source, &err, false);
+        let out = render_resolve_error("app.glyph", source, &err, None, false);
         assert!(out.contains("bogus"), "missing offending name:\n{out}");
         // The source line that contains `bogus` must appear in the
         // rendered output. Without IndexType::Byte, ariadne's

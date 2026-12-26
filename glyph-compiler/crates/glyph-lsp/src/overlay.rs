@@ -317,6 +317,17 @@ pub(crate) struct Workspace {
     sink: Option<glyph_db::EventSink>,
 }
 
+/// Spell each diagnostic's next query against the file's absolute path. The
+/// editor has no working directory a relative path could be read from, and
+/// an absolute one runs from anywhere.
+fn attach_next_at(diagnostics: &mut [Diagnostic], uri: &Url) {
+    let Ok(path) = uri.to_file_path() else { return };
+    let shown = path.to_string_lossy();
+    for d in diagnostics {
+        d.attach_next(&shown);
+    }
+}
+
 impl Workspace {
     pub(crate) fn new() -> Self {
         Workspace {
@@ -508,7 +519,7 @@ impl Workspace {
             entries.push((module_path.as_str(), file));
         }
         let tables = project_tables(&project.db, &entries);
-        let (diagnostics, ran) =
+        let (mut diagnostics, ran) =
             project_file_diagnostics_staged(
                 &project.db,
                 file,
@@ -517,6 +528,7 @@ impl Workspace {
                 &project.config.policy,
                 stages,
             );
+        attach_next_at(&mut diagnostics, uri);
         Some((file.source_text(&project.db).as_str(), diagnostics, ran))
     }
 
@@ -569,7 +581,7 @@ impl Workspace {
         let mut out: Vec<(Url, Vec<Diagnostic>, Option<String>, StagesRan)> = members
             .iter()
             .map(|(uri, file, module_path)| {
-                let (list, ran) = project_file_diagnostics_staged(
+                let (mut list, ran) = project_file_diagnostics_staged(
                     &project.db,
                     *file,
                     module_path,
@@ -577,6 +589,7 @@ impl Workspace {
                     &project.config.policy,
                     Stages::All,
                 );
+                attach_next_at(&mut list, uri);
                 let text = (!list.is_empty()).then(|| file.source_text(&project.db).clone());
                 (uri.clone(), list, text, ran)
             })

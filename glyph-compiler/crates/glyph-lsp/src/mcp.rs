@@ -892,6 +892,13 @@ fn tool_diagnostics(args: &Value, server: &mut Server) -> Result<String, String>
         &tables,
         &project.config.policy,
     );
+    // Each diagnostic's next query names files the way this answer does,
+    // relative to the server's root, so it is runnable from there and its
+    // `arguments` are what this server reads.
+    let shown = display_path(&root, &path);
+    for d in &mut diagnostics {
+        d.attach_next(&shown);
+    }
     // A malformed `glyph` key (E0116) fails `glyph check` on every file of the
     // project, so it is in every file's answer, at the manifest.
     diagnostics.extend(project.config.diagnostics(&project_root));

@@ -533,6 +533,43 @@ fn field<'a>(answer: &'a Value, path: &[&str]) -> &'a str {
 /// `--no-tsc` keeps the check to the Glyph stages, which is what "the compiler
 /// accepts this program" means here, and `--no-test` keeps it off node; the
 /// fixture declares no examples, so it removes no check.
+/// Each diagnostic with its `next` taken out, and the `next` values in order.
+fn split_next(list: Vec<Value>) -> (Vec<Value>, Vec<Value>) {
+    let mut nexts = Vec::new();
+    let rest = list
+        .into_iter()
+        .map(|mut d| {
+            let next = d.as_object_mut().and_then(|o| o.remove("next")).unwrap_or(Value::Null);
+            nexts.push(next);
+            d
+        })
+        .collect();
+    (rest, nexts)
+}
+
+/// Whether two `next` values name one query: the same tool, the same phrase,
+/// and the same arguments once each `path` is resolved against the directory
+/// its surface spells paths from. `None` when a path does not resolve.
+fn same_query(a: &Value, a_base: &Path, b: &Value, b_base: &Path) -> Option<bool> {
+    if a.is_null() || b.is_null() {
+        return Some(a.is_null() && b.is_null());
+    }
+    let resolve = |v: &Value, base: &Path| -> Option<Value> {
+        let mut args = v["arguments"].clone();
+        if let Some(path) = args.get("path").and_then(|p| p.as_str()) {
+            let joined = base.join(path);
+            let real = std::fs::canonicalize(joined).ok()?;
+            args["path"] = Value::String(real.to_string_lossy().into_owned());
+        }
+        Some(args)
+    };
+    Some(
+        a["tool"] == b["tool"]
+            && a["lists"] == b["lists"]
+            && resolve(a, a_base)? == resolve(b, b_base)?,
+    )
+}
+
 fn check_json(src: &Path) -> (i32, Value) {
     let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
         .arg("check")
@@ -1483,6 +1520,29 @@ fn one_diagnostic_has_one_shape_on_both_surfaces() {
             case.dir,
             case.code,
         );
+        // `next` names files, and each surface spells a path its own way: the
+        // CLI as it was given the project, the tool relative to its root. So
+        // it is taken out of the comparison below and compared on its own,
+        // with every `path` argument resolved to the file it names.
+        let (from_cli, cli_next) = split_next(from_cli);
+        let (from_tool, tool_next) = split_next(from_tool);
+        assert_eq!(cli_next.len(), tool_next.len(), "`{}`: the two lists differ in length", case.dir);
+        for (c, t) in cli_next.iter().zip(&tool_next) {
+            assert_eq!(
+                same_query(c, &src, t, &root),
+                Some(true),
+                "`{}`: the two surfaces name different next queries:\n{c}\n{t}",
+                case.dir,
+            );
+        }
+        if matches!(case.code, "E0200" | "E0210" | "E0105") {
+            assert!(
+                cli_next.iter().any(|n| !n.is_null()),
+                "`{}`: {} names no next query: {report}",
+                case.dir,
+                case.code,
+            );
+        }
         assert_eq!(
             Value::Array(from_cli),
             Value::Array(from_tool),

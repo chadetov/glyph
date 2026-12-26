@@ -751,6 +751,15 @@ pub enum TypeError {
         /// whose value is not a whole number, written where the type is
         /// `int`. Holds the literal as written. `None` everywhere else.
         non_whole: Option<String>,
+        /// The project declaration whose own declared type the value was
+        /// refused against, when there is one: an annotated module `const`,
+        /// or the `fn` or `component` whose declared return a returned value
+        /// does not fit. Changing that type is the other repair, and every
+        /// other reader of the declaration depends on it, so the diagnostic
+        /// can name the query that lists them. `None` for a `let`
+        /// annotation, a `mut` place, a lambda's return and every other
+        /// position no top-level declaration types.
+        declared_by: Option<DiagnosticDecl>,
         span: Span,
     },
 
@@ -1016,6 +1025,13 @@ pub enum TypeError {
         bound: Option<Box<BoundBinding>>,
         /// Same rule as `TypeMismatch::non_whole`.
         non_whole: Option<String>,
+        /// The project declaration whose parameter refused the value: the
+        /// `fn`, `component` or function-typed `const` the call names, or the
+        /// component an element renders. Same rule as
+        /// `TypeMismatch::declared_by`. `None` for a stdlib or npm callee, a
+        /// constructor, a callback slot of a built-in method, and a callee
+        /// that is not a name.
+        declared_by: Option<DiagnosticDecl>,
         span: Span,
     },
 
@@ -3508,6 +3524,22 @@ impl TypeError {
             TypeError::NonExhaustiveMatch { union, .. } => union.as_ref(),
             TypeError::UnknownField { record, .. } => record.as_ref(),
             TypeError::JsxSpreadCarriesKey { component, .. } => component.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The project declaration whose own declared type this error's value
+    /// was refused against, when one declares it: the callee of an E0211,
+    /// the annotated `const` or the function whose return an E0204 is about.
+    ///
+    /// Not the same fact as `cause`. For a refused return value this is the
+    /// function the diagnostic sits in, which `cause` never repeats; it is
+    /// read by the surface that names the query listing every other site
+    /// that depends on the declaration's type.
+    pub fn declared_by(&self) -> Option<&DiagnosticDecl> {
+        match self {
+            TypeError::TypeMismatch { declared_by, .. }
+            | TypeError::ArgumentTypeMismatch { declared_by, .. } => declared_by.as_ref(),
             _ => None,
         }
     }

@@ -192,6 +192,7 @@ impl Assigner<'_> {
             fn_cause: r.fn_cause,
             lambda_slot: None,
             coalesce: Some(Box::new(site)),
+            declared_by: None,
             span: r.span,
         });
         Ty::Unknown

@@ -214,6 +214,7 @@ impl Assigner<'_> {
                 )),
                 bound: None,
                 non_whole: None,
+                declared_by: None,
                 span,
             });
         }

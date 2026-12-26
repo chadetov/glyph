@@ -7,15 +7,42 @@ you already use for a Node or TypeScript project.
 
 ## The build artifact
 
-`glyph build src --out dist` emits one `.ts` per module plus a source map. For
-deployment you typically compile that to `.js` with `tsc` (or bundle it), and ship
-the result:
+`glyph build src --out dist` emits one `.ts` per module plus a source map. Those
+files are modules: they export `main`, and nothing in them calls it. `glyph run`
+generates the file that does; for a deployment you write it, once, beside
+`package.json`:
+
+```js
+// entry.mjs
+import { main } from "./dist/main";
+
+async function run() {
+  const code = await main(process.argv.slice(2));
+  if (typeof code === "number") process.exitCode = code;
+}
+
+run();
+```
+
+It assigns the exit code instead of calling `process.exit`, so a program that
+started a server keeps serving. Bundle it into one JavaScript file and run that:
 
 ```sh
-glyph build src --out dist
-npx tsc                     # dist/*.ts -> dist/*.js, per your tsconfig
-node dist/main.js
+npm install --save-dev esbuild
+npx glyph build src --out dist
+npx esbuild entry.mjs --bundle --platform=node --sourcemap --outfile=dist/main.cjs
+node --enable-source-maps dist/main.cjs
 ```
+
+`dist/main.cjs` holds your modules, the parts of the standard library they
+reach, and the npm packages they import, so it is all you copy to the target,
+with `dist/main.cjs.map` beside it for stack traces that name `.glyph` lines. A
+package with a native addon cannot be bundled: add `--external:<package>` and
+ship its `node_modules` too.
+
+Compiling `dist/` with `tsc` alone does not give files `node` can run. The
+imports in it have no extension, which a bundler and `tsx` resolve and node's
+ES module loader does not.
 
 Glyph checks the emitted code with `noUncheckedIndexedAccess` off, as the
 tsconfig it generates has it. An index read `xs[i]` on an `Array<E>` is an `E`
@@ -30,8 +57,8 @@ story.
 
 ## Targets
 
-- **Node servers and CLIs.** The default. Run the emitted JS with `node`, or run
-  the `.ts` directly with `tsx` in development.
+- **Node servers and CLIs.** The default. Run the bundle with `node`; in
+  development use `glyph run`, or `npx tsx entry.mjs` on the emitted `.ts`.
 - **Containers.** The output runs on any Node base image, including minimal ones
   (`node:*-slim`, `distroless/nodejs`), so the image is small and the attack
   surface is a plain Node app, nothing Glyph-specific to harden.

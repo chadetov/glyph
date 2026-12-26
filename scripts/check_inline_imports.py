@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every standard-library import written in AGENTS.md's prose resolves.
+"""Every standard-library import written in the agent guides' prose resolves.
 
 `check_docs_compile.py` compiles fenced blocks, so an import written inline, in
 backticks inside a sentence or a recipe, was checked by nobody. "Recipes by
@@ -18,7 +18,9 @@ catalogue (`check_llms_sync.py`), and its examples are wrong on purpose:
 `import std/zzznope` is there to show what E0104 says.
 
 `llms.txt` and `web/llms.txt` are byte-identical mirrors of `AGENTS.md`, held
-to that by `check_llms_sync.py`, so checking `AGENTS.md` checks all three.
+to that by `check_llms_sync.py`, so checking `AGENTS.md` checks all three. The
+core guide `glyph llms` prints, `docs/reference/agent-guide.md`, is read the
+same way.
 
 Hard-fails (exit 1) when any import does not resolve, or when the document has
 no inline imports at all, which would mean this script stopped reading it.
@@ -36,6 +38,7 @@ import glyph_bin
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOC = ROOT / "AGENTS.md"
+CORE = ROOT / "docs" / "reference" / "agent-guide.md"
 
 # A backtick span on one line. Double-backtick spans do not occur around imports.
 SPAN = re.compile(r"`([^`\n]+)`")
@@ -88,21 +91,23 @@ def check(glyph: pathlib.Path, statement: str) -> tuple[bool, str]:
 
 def main() -> int:
     glyph = glyph_bin.resolve()
-    found = inline_imports(DOC.read_text())
-    if not found:
-        print(f"inline imports: found none in {DOC.relative_to(ROOT)}; the scan is broken.")
-        return 1
-
     failed = 0
-    for line, statement in found:
-        ok, output = check(glyph, statement)
-        if not ok:
-            failed += 1
-            print(f"{DOC.relative_to(ROOT)}:{line} — `{statement}` does not resolve")
-            print("\n".join("    " + l for l in output.splitlines()))
-            print()
+    for doc in (DOC, CORE):
+        found = inline_imports(doc.read_text())
+        if not found:
+            print(f"inline imports: found none in {doc.relative_to(ROOT)}; the scan is broken.")
+            return 1
 
-    print(f"inline imports: {len(found)} checked in {DOC.relative_to(ROOT)}, {failed} failed.")
+        for line, statement in found:
+            ok, output = check(glyph, statement)
+            if not ok:
+                failed += 1
+                print(f"{doc.relative_to(ROOT)}:{line} — `{statement}` does not resolve")
+                print("\n".join("    " + l for l in output.splitlines()))
+                print()
+
+        print(f"inline imports: {len(found)} checked in {doc.relative_to(ROOT)}.")
+    print(f"inline imports: {failed} failed.")
     return 1 if failed else 0
 
 

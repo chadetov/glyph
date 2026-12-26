@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-722 entries, 523 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+723 entries, 523 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23781,6 +23781,25 @@ and is the owner's to confirm.
   inside `Failed(string)`, and `{"character":18,"line":10}` under 0.1.263
   (the dev build); `--entity pay::Paid` prints `{"character":16,"line":9}`
   and `{"character":17,"line":9}`.*
+
+- **G862. `check_i18n` flags a translation only when it is empty or its page is
+  behind, so a filled front-matter string whose English changed stays
+  stale.** A front-matter segment (`title`, `description`, `prev.*`,
+  `next.*`, `ns.*`) has a fixed id, so `i18n_extract.py` writes the new
+  English into it and keeps the old translation. `check_i18n.py` sees a
+  filled segment on a page that is not behind and passes it. Found in
+  0.1.264: the translated mcp and agents pages still said twelve tools
+  after the English said eighteen. The fix is to record each segment's
+  English source hash beside its translation, and flag a filled segment
+  whose hash no longer matches the English.
+
+  *Reproduced against 0.1.264 (the dev tree), by comparing each filled
+  front-matter segment's English today with its English in the commit where
+  its translation last changed: 122 segments over 9 languages had moved,
+  and `check_i18n.py --strict` passed on all of them. Among them, the
+  pillar pages kept the old order for many releases: in every language the
+  abstraction page said "fourth pillar" and the diff-stability page "third",
+  and their previous and next links pointed at the old neighbours.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

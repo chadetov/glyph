@@ -78,7 +78,7 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes seventeen tools over the project:
+MCP over stdio and exposes eighteen tools over the project:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's
@@ -211,6 +211,18 @@ MCP over stdio and exposes seventeen tools over the project:
   source states, and `source`, the query and arguments behind it, so you can
   run that query to see more. `not_counted` is the union of the sources' own
   lists, and `budget` says when `limit` cut the plan. Run it before editing.
+- `glyph_refactor` — the plan's edits written as a patch, for `rename` (with
+  `new_name`: a function, a type, a variant, a `const` or
+  `module::Record.field`) and `add_variant` (with `variant`, and `payload`
+  for a variant that carries one). Each edit is one `glyph_plan` entry at its
+  path and range; the only other edit is an import line a new arm needs. A
+  new arm is written as `V => todo("...")`, which is E0273 until you replace
+  it, in each `match` the plan marks `WILL_FAIL` and before the catch-all of
+  each `ABSORBS` match (`leave_absorbing` lists those for review instead).
+  It writes nothing: `patch` is a diff per file, `refused` names what stops
+  it (an invalid name, a collision, a type that crosses a boundary, an
+  unindexed file), and `verify` is `glyph_verify` on the patched tree held in
+  memory. `glyph refactor <kind>` writes every file or none.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded
@@ -846,6 +858,7 @@ number.parse(s: string) -> Result<number, string>
 result.all<T, E>(xs: Array<Result<T, E>>) -> Result<Array<T>, E>   // first Err wins
 print(message: string) -> void                       // quick stdout line
 assert(condition: bool) -> void                      // throws if false
+todo(note: string) -> never                          // E0273 at every use (D105)
 ```
 
 Ambient types (usable with no import): `number`, `string`, `bool`, `void`,
@@ -2634,6 +2647,7 @@ written. The full catalogue:
 | E0270 | An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826) | Compare values of one type: read the field (`a.value == b`) or make the other side the same type |
 | E0271 | A statement that is a bare name or a member read rooted at a name, is not the last statement of its block, and is not a call (warning, G807). It computes nothing and does nothing; most often it is a call missing its `()`. A block's last statement is its value, and a call, an `await`, a JSX element and a read through a call (`g().x`) are not reported | Call it (`save()`), use the value (`let v = o.field`), or remove the line |
 | E0272 | An ordering (`<`, `<=`, `>`, `>=`) whose operand types are both decided and are not two numbers (`number`, `int` or `bigint`, in any mix, as D38 allows) or two strings (G823). A string-literal union orders as a `string`, and a second name or `where` refinement as its base. Refused: a record, a tagged union, an `Option`, a `Nullable`, a `bool`, an array or an inline union on either side, and two primitives of different kinds. `tsc` refuses a `string` against a number (TS2365) and accepts two records of one type, which JavaScript orders by their text, so they always compare equal. `unknown`, an untyped value, a type parameter and `never` are not judged | Order two values of one kind: read the field that orders them (`x.ms < y.ms`) or convert one side |
+| E0273 | A use of the prelude `todo(note)` (D105): an unfinished arm or value, as `glyph refactor` leaves it. Always an error, never a warning, in `glyph check`, `glyph build` and `glyph_verify`, so a program holding one never builds. Its `next` is the `glyph_symbol` query for the declared payload type of the variant whose arm it is, when there is one | Replace the `todo(...)` call with the value this case needs |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |

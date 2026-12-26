@@ -1,11 +1,11 @@
 ---
 title: For agents and tool builders · Glyph
-description: How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.
+description: How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.
 layout: article
 nav: agents
 next_steps: |
   Each piece in depth
-  Start here | /mcp/ | agents | The MCP server | Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
+  Start here | /mcp/ | agents | The MCP server | Setup, the eighteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
   /answers/ask-the-compiler/ | lookup | Can my agent ask the compiler what a symbol is? | <code>glyph_symbol</code>: a union's cases with the syntax that constructs each.
   /answers/impact/ | impact | Can the compiler say what a change breaks first? | Six change kinds, one verdict per site, and the csvql run above in full.
   /answers/repair-protocol/ | repair | Does a failed build tell my agent how to fix it? | <code>check --agent</code>, <code>glyph fix</code>, and a walkthrough with real output.
@@ -17,7 +17,7 @@ next_steps: |
 
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
-        build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio,
+        build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio,
         each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a
         short guide that says when to ask each one.
       </p>
@@ -287,6 +287,13 @@ unindexed: []</pre>
           would absorb a new variant first. Each entry has a one-line edit, the consequence and
           the query behind it, so a site you want to know more about is one call away.
         </p>
+        <p>
+          For a rename or a new variant, <code>glyph_refactor</code> (<code>glyph query refactor
+          --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) writes those edits as a patch,
+          with what <code>glyph_verify</code> would report on the patched tree. Each new arm is
+          <code>todo("...")</code>, which stays an error (E0273) until you write its value.
+          <code>glyph refactor</code> applies the patch to every file or to none.
+        </p>
 
         <h2 class="block-label">After every edit: verify</h2>
         <p>
@@ -320,8 +327,8 @@ unindexed: []</pre>
           own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic
           std/array</code> prints one, and the MCP server serves each as a resource at
           <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read
-          from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules
-          with 367 exports, 80 language decisions, and the seventeen tools.
+          from the compiler's own tables: 104 diagnostic codes, 25 prelude names, 42 stdlib modules
+          with 371 exports, 85 language decisions, and the eighteen tools.
           <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one
           draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the
           diagnostic and reserved-word tables in the reference drift from the compiler's own.

@@ -101,11 +101,11 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
   A language server (`glyph lsp` over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, go to implementation, a call hierarchy, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer `glyph query hover` gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;
 
-- A `glyph mcp` Model Context Protocol server with seventeen tools
+- A `glyph mcp` Model Context Protocol server with eighteen tools
 
   **Details**
 
-  a `glyph mcp` Model Context Protocol server with seventeen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`, `glyph_implementations`, `glyph_calls` and `glyph_plan`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
+  a `glyph mcp` Model Context Protocol server with eighteen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`, `glyph_implementations`, `glyph_calls`, `glyph_plan` and `glyph_refactor`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
 
 - Stable error codes, `glyph --explain`, `tsc` back-end errors mapped onto `.glyph` source, a warning tier (unused import/binding, unreachable code), and `--json` structured diagnostics.
 - `glyph check [path]` type-checks a single file or a tree without running it or writing output.

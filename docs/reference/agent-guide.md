@@ -20,8 +20,9 @@ common errors. The full reference is split into topics at the end.
    site: `glyph_impact` for the verdict, `glyph_variants` for a `match`,
    `glyph_implementations` for a value that implements a type, `glyph_calls`
    for a caller, `glyph_references` for every use.
-3. **Edit.** For a rename or a new variant, `glyph_refactor` writes the plan's
-   edits for you; fill each `todo` it leaves.
+3. **Edit.** For a rename, new variant, new member, or added or removed
+   parameter, `glyph_refactor` writes the plan's edits for you; fill each
+   `todo` it leaves.
 4. **After every edit, call `glyph_verify` on the files you changed.**
    `glyph query verify --path src/orders.glyph` is the same call. It checks
    those files and every module that imports them, so a caller you broke

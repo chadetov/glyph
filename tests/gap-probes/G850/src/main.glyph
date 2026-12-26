@@ -1,0 +1,16 @@
+module main
+
+type Loose = extern_ts("any")
+
+fn loose() -> Loose {
+  return extern_ts("1")
+}
+
+fn g<T>(p0: fn() -> T, p1: T) -> Array<T> {
+  return extern_ts("undefined as any")
+}
+
+pub fn site() -> void {
+  let xs = g(loose(), "a")
+  mut xs = ["b"]
+}

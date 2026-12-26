@@ -8,8 +8,12 @@
 //
 // The server (`listen`) is errors-as-values too: a `Handler` returns
 // `Result<Response, string>` — `Ok(response)` is written with the handler's
-// status (a 404 is a normal `Ok`), and `Err(message)` (or a thrown exception)
-// becomes a 500. `listen` resolves when the socket is **bound**, handing back a
+// status (a 404 is a normal `Ok`), and `Err(message)` becomes a 500 carrying
+// that message. An exception that escapes the handler becomes a 500 that says
+// only `internal server error`, and is printed on stderr: its text was written
+// for the program's author, not for the client.
+//
+// `listen` resolves when the socket is **bound**, handing back a
 // `net.Server`, because node's HTTP server is a TCP server: stop it with
 // `net.stop`, and `net.on_stop` says when it stopped. The process stays alive
 // while a listener is pending, so a server nobody stops runs for the life of
@@ -118,7 +122,9 @@ export function json(status: number, body: unknown): Response {
 // ---------------------------------------------------------------------------
 
 /// A request handler. May be sync or async; returns `Ok(response)` for any
-/// status (a 404 is a normal `Ok`) or `Err(message)` to send a 500.
+/// status (a 404 is a normal `Ok`) or `Err(message)` to send a 500 whose body is
+/// `{"error": message}`. A handler that throws sends a 500 without the
+/// exception's text, which goes to stderr.
 export type Handler = (
   req: Request,
 ) => Result<Response, string> | Promise<Result<Response, string>>;
@@ -290,8 +296,12 @@ async function respond(
   try {
     result = await handler(req);
   } catch (e: unknown) {
-    const message = (e as { message?: string } | null)?.message ?? String(e);
-    result = Err(message);
+    // The handler chose no message here, so none is sent: a rejected `fetch` or
+    // a driver's error names hosts, paths and queries. The path is logged
+    // without its query string, which can carry a token, and as an argument:
+    // in the format string, `%d0` from an encoded path would consume `e`.
+    console.error("std/http: the handler for %s %s threw:", req.method, path(req), e);
+    result = Err("internal server error");
   }
   const resp: Response = result.tag === "Ok" ? result.value : json(500, { error: result.value });
   const is_text = typeof resp.body === "string";

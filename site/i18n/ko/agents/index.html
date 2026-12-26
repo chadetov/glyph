@@ -1,7 +1,7 @@
 ---
 title: 에이전트와 도구 개발자를 위한 안내 · Glyph
 description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.
-source_hash: 9c7aa17e9864048a
+source_hash: 353eb11c4353270d
 next_steps: |
   각 부분 자세히 보기
   여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열두 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph", "mcp"]
     }
   }
 }</pre>

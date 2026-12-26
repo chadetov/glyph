@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-20. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-26. -->
 
 For agents and tool builders
 
@@ -16,8 +16,8 @@ An agent can ask Glyph's compiler what a symbol is, what an edit will break, and
 {
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph", "mcp"]
     }
   }
 }

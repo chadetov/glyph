@@ -239,8 +239,17 @@ fn the_scaffold_tells_an_agent_where_the_reference_is() {
     let mcp = std::fs::read_to_string(dir.join(".mcp.json")).expect(".mcp.json");
     let parsed: serde_json::Value =
         serde_json::from_str(&mcp).expect(".mcp.json must be valid JSON");
-    assert_eq!(parsed["mcpServers"]["glyph"]["command"], "glyph");
-    assert_eq!(parsed["mcpServers"]["glyph"]["args"][0], "mcp");
+    // The compiler is a devDependency here, so after `npm install` it is in
+    // `node_modules` and not on `PATH`: a bare `glyph` does not start.
+    let manifest: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.join("package.json")).expect("package.json"),
+    )
+    .expect("package.json must be valid JSON");
+    let package = "@glyphlang/glyph";
+    assert!(manifest["devDependencies"][package].is_string(), "{manifest}");
+    let server = &parsed["mcpServers"]["glyph"];
+    assert_eq!(server["command"], "npx");
+    assert_eq!(server["args"], serde_json::json!(["-y", package, "mcp"]));
 }
 
 /// Opening a scaffolded project in VS Code offers the Glyph extension.

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/ai-authoring/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/ai-authoring/, generated from the same source as the page. Last changed 2026-12-26. -->
 
 07 · The premise
 
@@ -29,7 +29,7 @@ The answer is structural: Glyph isn't alien. It looks like TypeScript, so the mo
 
 The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.
 
-One document, [llms.txt](https://glyphlang.io/llms.txt), gives an agent the program shape, the standard library and every diagnostic with its fix, and `glyph llms` prints the same reference offline.
+`glyph llms` prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, [llms.txt](https://glyphlang.io/llms.txt), holds the program shape, the standard library and every diagnostic with its fix. `glyph llms --topic <name>` prints one section of it, and `glyph llms --full` all of it.
 
 ## Where it stands
 
@@ -37,10 +37,10 @@ One document, [llms.txt](https://glyphlang.io/llms.txt), gives an agent the prog
 
 - A TypeScript-shaped syntax.
 - Errors with a stable code that name the fix.
-- `llms.txt` / `glyph llms` as one reference document for any agent.
+- A short core guide from `glyph llms`, and the full reference in topics.
 
 ### Being proven
 
 - A success-rate benchmark (tries-to-correct against TypeScript on the same task) to turn “it held up” into a measured number.
 
-Code examples on this page are checked against Glyph 0.1.258 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.258 on every build. Last changed 26 Dec 2026.

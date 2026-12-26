@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-20. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-26. -->
 
 For agents and tool builders
 
 # The compiler's interface for agents
 
-An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves twelve tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints the language reference offline.
+An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves twelve tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints a short guide that says when to ask each one.
 
 ## Set it up
 
@@ -183,12 +183,15 @@ unindexed: []
 
 ## Reading the language offline
 
-`glyph llms` prints the language reference, and `/llms.txt` on this site is the same document. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
+`glyph llms` prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
 
 offline entry points
 
 ```
-glyph llms                  # the reference, as prose
+glyph llms                  # the core guide
+glyph llms --topic std/fs   # one topic of the full reference
+glyph llms --list-topics    # every topic, with its size
+glyph llms --full           # the whole reference, as prose
 glyph llms --json           # the same, as data from the compiler's tables
 glyph llms --negative E0200 # wrong programs that draw E0200
 glyph --explain E0200       # the long explanation of one code

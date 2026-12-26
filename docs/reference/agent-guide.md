@@ -8,9 +8,9 @@ common errors. The full reference is split into topics at the end.
 ## How to work
 
 1. **Orient.** Ask the compiler for the map instead of reading files whole.
-   `glyph_symbols` with an empty query lists every declaration, and
-   `glyph_exports` lists what one module offers, with signatures. Open a file
-   when you are about to edit it.
+   `glyph_map` (`glyph query map`) lists every module with its imports and its
+   exports, one line each with a signature, in one call. `glyph_exports` gives
+   one module's signatures whole. Open a file when you are about to edit it.
 2. **Ask before you change a declaration.** Run `glyph_impact` on its
    `module::name` with the change you plan. Read the `ABSORBS` sites first:
    they keep compiling and stop being right. For a tagged union,

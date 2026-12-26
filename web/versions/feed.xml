@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-25T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.258</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.258/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.258</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>Glyph 0.1.258 makes glyph llms print an 11 KB core guide for coding agents instead of the 182 KB reference, which moves into topics fetched on demand.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.257 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.257/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.229</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>Glyph 0.1.229 refuses a top-level function, type or const that starts on the line where another ended, with E0013, so a search for ^pub fn finds them all.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.228 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.228/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.228</id>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <summary>Glyph 0.1.228 types createContext from its default and checks a Provider's value against it on React 18 and 19, so a wrong context read is refused.</summary>
   </entry>
 </feed>

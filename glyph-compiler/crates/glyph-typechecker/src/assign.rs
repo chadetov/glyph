@@ -2577,7 +2577,7 @@ impl Assigner<'_> {
                             fn_cause: r.fn_cause,
                             lambda_slot: None,
                             coalesce: None,
-                            declared_by: Some(DiagnosticDecl::Local { name: c.name.to_string() }),
+                            declared_by: Some(crate::DeclaredBy { decl: DiagnosticDecl::Local { name: c.name.to_string() }, kind: crate::DeclaredKind::Const }),
                             span: r.span,
                         });
                     }
@@ -6483,7 +6483,7 @@ impl Assigner<'_> {
                     fn_cause: r.fn_cause,
                     kind_help: None,
                     bound: None,
-                    declared_by: self.jsx_component_decl(j),
+                    declared_by: self.jsx_component_decl(j).map(|decl| crate::DeclaredBy { decl, kind: crate::DeclaredKind::Callable }),
                     span: r.span,
                 });
             }
@@ -6572,7 +6572,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 kind_help: None,
                 bound: None,
-                declared_by: self.jsx_component_decl(j),
+                declared_by: self.jsx_component_decl(j).map(|decl| crate::DeclaredBy { decl, kind: crate::DeclaredKind::Callable }),
                 span: r.span,
             });
         }
@@ -6722,7 +6722,7 @@ impl Assigner<'_> {
     /// `None` for a stdlib or npm callee, a variant constructor, a local
     /// binding, a method read off a value, and any callee that is not a name:
     /// none of them is a declaration this project can change the type of.
-    fn callee_decl(&self, callee: &Expr) -> Option<DiagnosticDecl> {
+    fn callee_decl(&self, callee: &Expr) -> Option<crate::DeclaredBy> {
         let (at, member) = match callee {
             Expr::Ident { span, .. } => (*span, None),
             Expr::Member {
@@ -6741,12 +6741,16 @@ impl Assigner<'_> {
         };
         let sym = self.resolved.symbols.table.get(id)?;
         let (path, name) = match (&sym.kind, member) {
-            (
-                SymbolKind::Function { .. } | SymbolKind::Component { .. } | SymbolKind::Const { .. },
-                None,
-            ) => {
-                return Some(DiagnosticDecl::Local {
-                    name: sym.name.to_string(),
+            (SymbolKind::Function { .. } | SymbolKind::Component { .. }, None) => {
+                return Some(crate::DeclaredBy {
+                    decl: DiagnosticDecl::Local { name: sym.name.to_string() },
+                    kind: crate::DeclaredKind::Callable,
+                });
+            }
+            (SymbolKind::Const { .. }, None) => {
+                return Some(crate::DeclaredBy {
+                    decl: DiagnosticDecl::Local { name: sym.name.to_string() },
+                    kind: crate::DeclaredKind::Const,
                 });
             }
             (SymbolKind::ImportNamed { path, original }, None) => (path, original.to_string()),
@@ -6762,12 +6766,21 @@ impl Assigner<'_> {
         // type a call's argument is held to.
         if module.starts_with("std/")
             || self.decl_ty_resolver.module_exports_name(&module, &name) != Some(true)
-            || (self.decl_ty_resolver.imported_fn_decl(&module, &name).is_none()
-                && self.decl_ty_resolver.imported_const_decl(&module, &name).is_none())
         {
             return None;
         }
-        Some(DiagnosticDecl::Imported { module, name })
+        let kind = match (
+            self.decl_ty_resolver.imported_fn_decl(&module, &name).is_some(),
+            self.decl_ty_resolver.imported_const_decl(&module, &name).is_some(),
+        ) {
+            (true, _) => crate::DeclaredKind::Callable,
+            (false, true) => crate::DeclaredKind::Const,
+            (false, false) => return None,
+        };
+        Some(crate::DeclaredBy {
+            decl: DiagnosticDecl::Imported { module, name },
+            kind,
+        })
     }
 
     /// The required props a component element does not write (see the last
@@ -6823,7 +6836,7 @@ impl Assigner<'_> {
             kind_help: None,
             bound: None,
             non_whole: None,
-            declared_by: self.jsx_component_decl(j),
+            declared_by: self.jsx_component_decl(j).map(|decl| crate::DeclaredBy { decl, kind: crate::DeclaredKind::Callable }),
             span: j.name_span,
         });
     }
@@ -8446,7 +8459,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 lambda_slot: None,
                 coalesce: None,
-                declared_by: self.return_stack.last().and_then(|er| er.owner.clone()).map(|name| DiagnosticDecl::Local { name }),
+                declared_by: self.return_stack.last().and_then(|er| er.owner.clone()).map(|name| crate::DeclaredBy { decl: DiagnosticDecl::Local { name }, kind: crate::DeclaredKind::Callable }),
                 span: r.span,
             });
         }

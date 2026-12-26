@@ -298,10 +298,13 @@ pub enum NextSubject {
     /// it; `None` for a prelude or stdlib union, which is asked of the
     /// diagnostic's own file by the name that file writes.
     MatchSites { module: Option<String>, name: String },
-    /// Every site that depends on a declaration's declared type: the callee
-    /// whose parameter refused an argument, the `const` or function whose
-    /// declared type refused a value.
+    /// Every site that depends on a function's declared signature: the
+    /// callee whose parameter refused an argument, the function whose
+    /// declared return refused a returned value.
     DeclaredType { module: String, name: String },
+    /// Every read of a module `const` whose declared type refused a value,
+    /// asked of the file that declares it.
+    ConstReaders { module: String, name: String },
     /// The fields and variants of a declared type.
     Shape { module: String, name: String },
     /// What one module exports.
@@ -355,6 +358,12 @@ impl NextSubject {
                 q.arguments["change"] = serde_json::json!({ "kind": "change_signature_type" });
                 q
             }
+            NextSubject::ConstReaders { module, name } => NextQuery::build(
+                "references",
+                "glyph_references",
+                &[("path", file_of(module)?), ("name", name.clone())],
+                format!("every read of `{module}::{name}`, each of which depends on its declared type"),
+            ),
             NextSubject::Shape { module, name } => NextQuery::build(
                 "symbol",
                 "glyph_symbol",
@@ -784,8 +793,12 @@ fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
     };
     match err {
         TypeError::TypeMismatch { .. } | TypeError::ArgumentTypeMismatch { .. } => {
-            let (module, name) = declared(err.declared_by()?)?;
-            Some(NextSubject::DeclaredType { module, name })
+            let by = err.declared_by()?;
+            let (module, name) = declared(&by.decl)?;
+            Some(match by.kind {
+                glyph_typechecker::DeclaredKind::Callable => NextSubject::DeclaredType { module, name },
+                glyph_typechecker::DeclaredKind::Const => NextSubject::ConstReaders { module, name },
+            })
         }
         TypeError::UnknownField { .. } => {
             let (module, name) = declared(err.cause()?)?;
@@ -1367,6 +1380,87 @@ pub fn project_file_diagnostics_staged(
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+
+    /// A query that names another module's file spells it from the
+    /// diagnostic's own path, under the same root and in the same form, and
+    /// names none when the path does not end in the module's own path.
+    #[test]
+    fn a_next_query_spells_other_files_from_this_one() {
+        let union = NextSubject::MatchSites {
+            module: Some("db/catalog".to_string()),
+            name: "Row".to_string(),
+        };
+        let q = union.query("src/main.glyph", "main").expect("spelled");
+        assert_eq!(q.command, "glyph query variants --path src/db/catalog.glyph --name Row");
+        assert_eq!(q.tool, "glyph_variants");
+        assert_eq!(q.arguments, serde_json::json!({ "path": "src/db/catalog.glyph", "name": "Row" }));
+        let q = union.query("/abs/p/src/a/b.glyph", "a/b").expect("spelled");
+        assert_eq!(q.arguments["path"], "/abs/p/src/db/catalog.glyph");
+        assert!(union.query("elsewhere.glyph", "main").is_none(), "a guessed path is not runnable");
+
+        // A builtin union is asked of this file, which names it.
+        let builtin = NextSubject::MatchSites { module: None, name: "Result".to_string() };
+        assert_eq!(builtin.query("x.glyph", "x").unwrap().arguments["path"], "x.glyph");
+    }
+
+    /// The command and the arguments come from one list, and an impact
+    /// query's `change` is the object the tool reads.
+    #[test]
+    fn a_next_query_command_and_arguments_agree() {
+        let q = NextSubject::DeclaredType { module: "shapes".to_string(), name: "area".to_string() }
+            .query("main.glyph", "main")
+            .unwrap();
+        assert_eq!(
+            q.command,
+            "glyph query impact --entity shapes::area --change change_signature_type --path main.glyph"
+        );
+        assert_eq!(q.arguments["change"], serde_json::json!({ "kind": "change_signature_type" }));
+        let q = NextSubject::ConstReaders { module: "cfg".to_string(), name: "LIMIT".to_string() }
+            .query("src/main.glyph", "main")
+            .unwrap();
+        assert_eq!(q.command, "glyph query references --path src/cfg.glyph --name LIMIT");
+        // A path with a space is one shell word.
+        let q = NextSubject::Modules.query("my app/main.glyph", "main").unwrap();
+        assert_eq!(q.command, "glyph query map --path 'my app/main.glyph'");
+        assert_eq!(q.arguments["path"], "my app/main.glyph");
+        assert!(q.line().starts_with("next: `glyph query map"));
+    }
+
+    /// Which diagnostics carry a next query, read off the checker's own
+    /// errors: a `let` annotation names none, a const and a function's return
+    /// do, and a field typo on a declared record does.
+    #[test]
+    fn the_checker_errors_that_name_a_next_query() {
+        let src = "module main\n\n\
+                   type User = { name: string }\n\n\
+                   const LIMIT: number = \"ten\"\n\n\
+                   fn label(n: number) -> string {\n  return n\n}\n\n\
+                   fn show(u: User) -> string {\n  u.nmae\n}\n\n\
+                   pub fn main() -> number {\n  let s: string = 1\n  return 0\n}\n";
+        let next: Vec<(String, Option<String>)> = diagnostics_of("main", src)
+            .into_iter()
+            .map(|d| {
+                let d = d.with_next_at("main.glyph");
+                (d.code.clone(), d.next.map(|n| n.command))
+            })
+            .collect();
+        assert!(
+            next.contains(&("E0204".to_string(), Some("glyph query references --path main.glyph --name LIMIT".to_string()))),
+            "{next:?}"
+        );
+        assert!(
+            next.contains(&(
+                "E0204".to_string(),
+                Some("glyph query impact --entity main::label --change change_signature_type --path main.glyph".to_string())
+            )),
+            "{next:?}"
+        );
+        assert!(
+            next.contains(&("E0210".to_string(), Some("glyph query symbol --entity main::User --path main.glyph".to_string()))),
+            "{next:?}"
+        );
+        assert!(next.contains(&("E0204".to_string(), None)), "the `let` names a query: {next:?}");
+    }
 
     #[test]
     fn pos_of_computes_line_and_col() {

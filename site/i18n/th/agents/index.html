@@ -1,7 +1,7 @@
 ---
 title: สำหรับเอเจนต์และคนสร้างเครื่องมือ · Glyph
 description: เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง
-source_hash: 9c7aa17e9864048a
+source_hash: 353eb11c4353270d
 next_steps: |
   แต่ละส่วนแบบละเอียด
   เริ่มที่นี่ | /mcp/ | agents | เซิร์ฟเวอร์ MCP | การตั้งค่า เครื่องมือสิบสองตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้ | ตั้งค่าเซิร์ฟเวอร์
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph", "mcp"]
     }
   }
 }</pre>

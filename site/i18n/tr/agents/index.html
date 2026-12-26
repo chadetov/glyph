@@ -1,7 +1,7 @@
 ---
 title: Ajanlar ve araç geliştiriciler için · Glyph
 description: Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.
-source_hash: 9c7aa17e9864048a
+source_hash: 353eb11c4353270d
 next_steps: |
   Her parça ayrıntılı olarak
   Buradan başlayın | /mcp/ | agents | MCP sunucusu | Kurulum, argümanlarıyla birlikte on iki araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları. | Sunucuyu kurun
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph", "mcp"]
     }
   }
 }</pre>

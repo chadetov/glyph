@@ -1,7 +1,7 @@
 ---
 title: Для агентов и разработчиков инструментов · Glyph
 description: Как агент работает с Glyph: MCP-сервер с двенадцатью инструментами, те же запросы в командной строке и glyph check --agent для починки красной сборки.
-source_hash: 9c7aa17e9864048a
+source_hash: 353eb11c4353270d
 next_steps: |
   Каждая часть подробно
   Начните здесь | /mcp/ | agents | MCP-сервер | Настройка, двенадцать инструментов с аргументами, команды <code>glyph query</code> и то, чего сервер пока не умеет. | Настроить сервер
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph", "mcp"]
     }
   }
 }</pre>

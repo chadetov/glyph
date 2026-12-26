@@ -12584,7 +12584,7 @@ fn describe_symbol(
 
     let text = file.source_text(db);
     let index = LineIndex::new(text);
-    let span = what.span();
+    let span = closed_span(text, what.span());
 
     let mut out = serde_json::Map::new();
     out.insert("entity".to_string(), json!(format!("{module}::{name}")));
@@ -12978,6 +12978,36 @@ fn describe_stdlib_symbol(
 
 /// A kind with its article, for a sentence that says what a symbol is instead
 /// of what it is not.
+/// `span` extended past any parenthesis it opens and does not close (G861).
+/// The parser ends a variant's span before its payload's closing paren, so a
+/// union whose last variant carries a payload, and such a variant itself,
+/// would otherwise answer a range one character short of the declaration.
+fn closed_span(text: &str, span: glyph_lexer::Span) -> glyph_lexer::Span {
+    let (start, end) = (span.start as usize, span.end as usize);
+    let Some(inside) = text.get(start..end) else { return span };
+    let mut depth = inside.chars().fold(0i32, |d, c| match c {
+        '(' => d + 1,
+        ')' => d - 1,
+        _ => d,
+    });
+    let mut at = end;
+    for c in text[end..].chars() {
+        if depth <= 0 {
+            break;
+        }
+        match c {
+            ')' => depth -= 1,
+            c if c.is_whitespace() => {}
+            _ => return span,
+        }
+        at += c.len_utf8();
+    }
+    match depth {
+        0 => glyph_lexer::Span::new(span.start, at as u32),
+        _ => span,
+    }
+}
+
 fn a_kind(kind: &str) -> String {
     match kind {
         "interface" => "an interface".to_string(),
@@ -17908,6 +17938,21 @@ pub fn f() -> number {
         );
         let answer = proposing(&mut server, "a.glyph", "S", "R");
         assert_eq!(answer["summary"]["not_counted"], json!([]), "{answer}");
+    }
+
+    /// G861: a union whose last variant carries a payload, and that variant,
+    /// answer a range that ends after the payload's closing paren.
+    #[test]
+    fn a_payload_variant_range_ends_after_its_paren() {
+        let root = tmp_root();
+        write(&root, "a.glyph", "module a\npub type P =\n  | A\n  | B(string)\n");
+        let mut server = Server::new(root.clone());
+        for entity in ["a::P", "a::B"] {
+            let (text, is_error) = call_raw(&mut server, "glyph_symbol", json!({ "entity": entity }));
+            assert!(!is_error, "{text}");
+            let v: Value = serde_json::from_str(&text).unwrap();
+            assert_eq!(v["range"]["end"], json!({ "line": 3, "character": 13 }), "{entity}: {v}");
+        }
     }
 
     // ---- the summary: the arithmetic, and what it could not count ----

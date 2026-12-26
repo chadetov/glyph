@@ -573,9 +573,11 @@ fn initialize_result() -> Value {
 // Every tool's full field-by-field text, verbatim. It used to be the tool's
 // `description`, which a client pays for in every session whether it calls the
 // tool or not: eleven descriptions came to 31,446 bytes and a `tools/list`
-// reply to 45,509, before a single question was asked. The descriptions carry
-// the contract now and point here for the rest, and nothing was deleted to do
-// it: what follows is the text that was in them.
+// reply to 45,509, before a single question was asked. Since 0.1.262 each
+// description is two sentences, when to call the tool and what it answers,
+// and everything else is here: sixteen tools fell from a 29,369-byte reply to
+// 19,679. Nothing was deleted to do it: what follows is the text that was
+// in them.
 
 const DIAGNOSTICS_MANUAL: &str = "Every diagnostic the compiler reports for one file, checked inside its project. The answer is `{ path, module, project_root, member, diagnostics, unindexed, not_run }`, and each entry of `diagnostics` is the structured diagnostic `glyph check --json` prints, field for field, from the same type: `code`, `severity` (`error` or `warning`), `message`, `help`, `note`, `file` (the module half of the file's identity, the same spelling `entity` is counted from), `range` (1-based `line` and `col`, with the byte `offset`), `stage` (`parse`, `collect`, `import`, `resolve`, `typecheck`, `lint`, `emit`, `config`), and `entity`, the `module::name` declaration the diagnostic sits in or null when there is none. An exhaustiveness error also carries `union` and `missing_variants`, which address the union rather than describing it: `union.name` is what `glyph_variants` takes and `union.declaration` is what `glyph_impact` takes, so the repair continues without a regex over the message. The file is checked in its project, so a non-exhaustive match over an imported union, a wrong field on an imported record, and an unknown export are all answered the way the compiler answers them; a reading of the file on its own reports none of the three, and reports the import of a variant the missing arms would have named as unused. Coverage is stated on the answer. `member` is false for a file the project walk does not reach (a dot directory, `target/`, `node_modules/`), which is still checked from its own contents against the project's modules, with `member_detail` saying so. `unindexed` names the project files that could not be read, one by one, because a sibling that does not parse declares nothing this file's check can see. `not_run` names the three checks `glyph check` makes and this does not: `tsc`, which reads emitted TypeScript on disk; `E0104`, an import naming no module, where telling a mistyped sibling from an installed package needs the build's view of `node_modules`; and `E0400`, a failing `@example` or `@doc @run`, which is decided by emitting the project and running the example rather than by reading it. A banned import (E0115) is reported against the bans in the project's `package.json`, which is re-read on every call. A malformed `glyph` key in that manifest (E0116) is in every file's answer, with `file` naming the manifest from the project root (`../package.json` under `src/`), `module` and `entity` null, and `stage` `config`. A file that does not parse answers with its parse error alone, since every stage after it needs an AST. A path that is not a readable `.glyph` file is an error rather than an empty answer.";
 
@@ -663,7 +665,7 @@ pub const TOOL_WHEN: &[(&str, &str)] = &[
     ("glyph_signatures", "Before writing a helper: the functions in the project and the stdlib that already have the type you need."),
     ("glyph_dependencies", "Before moving or rewriting a declaration: everything its own body depends on."),
     ("glyph_exports", "Before importing from a module or opening its file: what it makes public, with one-line signatures."),
-    ("glyph_map", "First, to orient in a project: every module with its imports and its exports' names, in one call. Names first; ask glyph_exports for the signatures of the module you will touch."),
+    ("glyph_map", "First, to orient in a project: every module with its imports and its exports' names, in one call."),
     ("glyph_verify", "After every edit: check the files you changed and every module that imports them, with Glyph's own checker, within a second."),
     ("glyph_implementations", "Before adding or changing a member of a record-of-functions or function type: every value that implements it."),
     ("glyph_calls", "Before changing what a function does or takes: who calls it, and what it calls."),
@@ -763,82 +765,82 @@ fn tool_specs_body() -> Value {
     json!([
         {
             "name": "glyph_diagnostics",
-            "description": "Every diagnostic the compiler reports for one file, checked inside its project, so an error that depends on another module is reported here the way `glyph check` reports it. The answer is `{ path, module, project_root, member, diagnostics, unindexed, not_run }`, and each entry of `diagnostics` is the structured diagnostic `glyph check --json` prints, field for field, out of the same type. Coverage is stated on the answer: `unindexed` names the project files that could not be read, and `not_run` the three checks `glyph check` makes and this does not (`tsc`, `E0104`, and a failing `@example`). A path that is not a readable `.glyph` file is refused rather than answered with an empty list. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The answer is every structured diagnostic `glyph check --json` prints for the file, with the files it could not read under `unindexed` and the checks it does not run under `not_run`.",
             "inputSchema": { "type": "object", "properties": { "path": file }, "required": ["path"] }
         },
         {
             "name": "glyph_hover",
-            "description": "The type at a position in a Glyph file, read inside the file's project: an expression, a declaration's own name, a parameter, a written annotation, a tagged-union variant (as the syntax that constructs it), a local binding, and a name declared in another module, answered from that module's own declaration rather than from the import binding. `null` where the compiler holds no type for the position, which a keyword, a literal, an unannotated `const` whose initializer the checker cannot type and a namespace import binding all are. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The answer is the type the compiler holds at the position, or `null` where it holds none.",
             "inputSchema": { "type": "object", "properties": { "path": file, "line": line, "character": character }, "required": ["path", "line", "character"] }
         },
         {
             "name": "glyph_definition",
-            "description": "Where the name at a position is defined (a file path and range), following imports across modules.",
+            "description": "The answer is the declaration's file path and range, with the `module::name` `entity` it names.",
             "inputSchema": { "type": "object", "properties": { "path": file, "line": line, "character": character }, "required": ["path", "line", "character"] }
         },
         {
             "name": "glyph_references",
-            "description": "Every edge into a symbol across the whole project, split by relation. Address the symbol by position, or by `name`: a declaration in that file, which still means the same symbol after the lines above it move, or `module::Record.field` for a field. It answers `CALLS` and `REFERENCES` for a symbol address, `FIELD_ACCESS` for a field one, and `GENERATED_FROM`, the artifact a `glyph gen` run wrote the declaration from. Together `CALLS` and `REFERENCES` are every occurrence, so asking for one loses no site. Each edge carries `relation`, `from`, `to`, `provenance` (`PROVED` where a Glyph or stdlib declaration was read, `ASSERTED` where a TypeScript declaration claims it, `UNDETERMINED` where neither) and where it sits. Coverage is stated per relation and never per answer: `unindexed` names the files the sweep could not read, one by one, and `not_indexed` the classes the relation does not hold at all, of which a record literal constructing the record is one. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The answer splits every edge into `CALLS`, `REFERENCES`, `FIELD_ACCESS` and `GENERATED_FROM`, each edge with where it sits and its `provenance`, and each relation with its own coverage.",
             "inputSchema": { "type": "object", "properties": { "path": file, "line": line, "character": character, "name": name, "relation": relation }, "required": ["path"] }
         },
         {
             "name": "glyph_variants",
-            "description": "Every `match` site in the project over one tagged union, and which variants each site's arms name. Call it before adding or removing a variant: it is the list of places that have to change. The relation is `MATCH_SITES`, named on the envelope and on every site. Each site carries the declaration it sits in, the scrutinee as written, its line, the arm ordinals with the variant each names, and a `state`: `exhaustive`, `has_catch_all` (the dangerous one: an arm is a catch-all, so the site keeps compiling and silently absorbs a new variant), `declined`, or `scrutinee_unresolved`. Send `proposed_variant` to ask what your edit does instead of what is there, and each site carries `WILL_FAIL`, `ABSORBS`, `UNDETERMINED` or `NOT_INDEXED`. A site that reaches the type through a payload is under `nested` and one this project cannot key to the type is under `unkeyed`, never dropped. A name that is not a tagged union is refused rather than answered with an empty list. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "Each site carries its `state` (`exhaustive`, `has_catch_all`, `declined` or `scrutinee_unresolved`), and with `proposed_variant` a consequence (`WILL_FAIL`, `ABSORBS`, `UNDETERMINED` or `NOT_INDEXED`).",
             "inputSchema": { "type": "object", "properties": { "path": file, "name": type_name, "relation": match_relation, "proposed_variant": proposed_variant }, "required": ["path", "name"] }
         },
         {
             "name": "glyph_impact",
-            "description": "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a field. `change` is required, because a verdict is a fact about an edit: the kinds are `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity` (with an optional `change.arity`), `change_signature_type`, `remove` and `change_behavior`. A function read as a value is decided at the slot the checker compared it in. Each kind but the last travels along one carrier relation and no other, exact at hop 1 and empty at hop 2. `change_behavior` keeps the signature and changes what a `fn` or `component` does, so it walks every transitive caller (calls, elements and value reads), with `hop` and `via` per site, and lists the `@example`s that reach the change and the callers none of them does. Each site carries a verdict, and the five are closed: `WILL_FAIL` (proved to stop compiling), `ABSORBS` (proved to be taken silently, which is the one nothing will tell you about), `SAFE` (proved still correct), `UNDETERMINED` (indexed, looked, could not decide) and `NOT_INDEXED` (the semantic class is not indexed, so no site of this shape can be decided). The last two are different claims. Beside each verdict are `because`, the reason that one and no other, and `diagnostic`, the code the compiler raises. Coverage is stated per search and never per answer. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "Each site carries a verdict (`WILL_FAIL`, `ABSORBS`, `SAFE`, `UNDETERMINED` or `NOT_INDEXED`) with its reason and the code the compiler raises, and coverage is stated per search.",
             "inputSchema": { "type": "object", "properties": { "entity": entity, "change": change, "relations": impact_relations, "depth": depth, "path": impact_path }, "required": ["entity", "change"] }
         },
         {
             "name": "glyph_symbol",
-            "description": "Everything the compiler holds about one symbol, in one call: what it is, how it is written, and what a `match` over it must do. Address it by its `module::name` identity or by a position (`path`, `line`, `character`). Ask it before writing a call, a record literal or a `match` over a type you did not declare; it is the answer grep cannot give, because the compiler resolved the name to emit the program. `kind` is the vocabulary the rest is read by (`record`, `union`, `string-literal-union`, `alias`, `function-type`, `extern-ts`, `typeof`, `function`, `component`, `const`, `interface`, `variant`), and beside it come `fields`, `variants` with the `construct` string that writes each one, `literals`, `parameters` and `returns`, `members`, the lowered `type`, `exhaustive_match`, and the `@example` expressions verbatim. Every key is present, and a null one carries `<key>_absent` saying why, so absence is never omission and never a guess. An import binding, a `module::Record.field` address and a file-private binding are each refused, naming the tool that answers instead. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The answer is its kind, identity, fields, variants with the `construct` string for each, parameters, members and `@example`s, with `<key>_absent` beside every null.",
             "inputSchema": { "type": "object", "properties": { "entity": symbol_entity, "path": symbol_path, "line": line, "character": character } }
         },
         {
             "name": "glyph_symbols",
-            "description": "Search the project's top-level declarations (and tagged-union variants) by name substring; an empty query lists them all.",
+            "description": "The answer is each matching declaration and variant, with its `module::name`, kind and location.",
             "inputSchema": { "type": "object", "properties": { "query": { "type": "string", "description": "Case-insensitive name substring; empty matches everything." } } }
         },
         {
             "name": "glyph_assignable",
-            "description": "Can a value of one type go where another is declared, asked of the checker's own assignability relation, the one it runs at a `let`, a `const`, a `return` and a call argument. Use it before you widen a parameter or assume a boundary type flows into a scalar: `Nullable<int>` into `int` is refused here and TypeScript cannot catch it, because the emitted `number | null` narrows. `from` and `to` are each a `module::name` addressing a type declaration, or a Glyph type expression written as it would appear in an annotation in the file at `path`, and both are resolved by the compiler in that file's scope. The verdicts are closed: `WILL_FAIL`, with the code each site would raise; `COMPATIBLE`, only where a rule is total over the pairing; `UNDETERMINED`, where no rule covers it, with `because` naming what is missing. `COMPATIBLE` is Glyph accepting, never a proof that `tsc` will: a generic function value whose type parameters the declared type does not bind comes back `UNDETERMINED`. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The verdict is the checker's own: `WILL_FAIL` with the code each site raises, `COMPATIBLE` where a rule reads the pairing, or `UNDETERMINED` with what is missing.",
             "inputSchema": { "type": "object", "properties": { "path": file, "from": assignable_from, "to": assignable_to }, "required": ["path", "from", "to"] }
         },
         {
             "name": "glyph_signatures",
-            "description": "Find the functions that already do what you are about to write, by type: every project `fn`, function-typed `const`, fully typed stdlib export and typed built-in method (`string#trim`, matched receiver first, never one newer than the `es2022` library the build targets) that fits a Glyph function type. Three closed tiers and no score: `EXACT` (the same type), `ASSIGNABLE` (a call with arguments of the query's parameter types type-checks under the checker's call rules and its result fits the query's return) and `UNDETERMINED` (nothing refused, something undecided, named in `because`). With `path`, each match says whether it is `importable_from_scope`. `not_searched` counts what is not compared. `glyph llms --json` carries the full manual.",
+            "description": "Each match is `EXACT`, `ASSIGNABLE` or `UNDETERMINED`, and what was not compared is counted under `not_searched`.",
             "inputSchema": { "type": "object", "properties": { "type": signature_type, "path": signature_path, "limit": signature_limit }, "required": ["type"] }
         },
         {
             "name": "glyph_dependencies",
-            "description": "What one declaration depends on: every declaration its own source names, split by relation. The mirror of `glyph_references`, which asks the same tables from the other end, so the two agree edge for edge over one declaration's extent. Address it by its `module::name` identity. It answers `CALLS`, `REFERENCES` and `FIELD_ACCESS`; `MATCH_SITES` is refused, naming `glyph_variants`. The name relations are read out of the resolver's own table rather than a scan of the text, and the field relation out of the checker's field-use table. A name bound to a local binding or to a prelude built-in is not an edge, because neither has a `module::name` to put at the far end. Exact at hop 1, since every edge sits inside the declaration's own extent; a deeper `depth` is answered with `next_query` rather than refused. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The answer is every `CALLS`, `REFERENCES` and `FIELD_ACCESS` edge out of the declaration's own source, each relation with its coverage.",
             "inputSchema": { "type": "object", "properties": { "entity": dependency_entity, "relation": dependency_relations, "depth": dependency_depth, "path": impact_path }, "required": ["entity"] }
         },
         {
             "name": "glyph_exports",
-            "description": "What one module makes visible to an importer. The set of names is the compiler's own export query, the one the import verifier reads, so a name is here exactly when another module may `import` it: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not in the list. Each entry is a `glyph_symbols` entry: `name`, the `module::name` identity, `module`, `kind`, `pub`, `location`, and a one-line `signature`, null with `signature_absent` where the compiler lowered no type. A module this project does not hold is refused rather than answered with an empty list. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "The answer is each name another module may import, with its `module::name`, kind, location and a one-line signature.",
             "inputSchema": { "type": "object", "properties": { "module": export_module, "path": export_path }, "required": ["module"] }
         },
         {
             "name": "glyph_map",
-            "description": "Every module of the project in one call, one line each: its module path, the project modules it imports, and its exports' names grouped as types, fns, components and consts (`ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text`). A line longer than 320 characters is cut at a name and ends in `...`. `signatures: true` gives one line per export with its signature instead; `under` narrows the map to a path prefix. The full text is the `tools` section of `glyph llms --json`.",
+            "description": "`signatures: true` gives one line per export with its signature instead, and `under` narrows the map to a path prefix.",
             "inputSchema": { "type": "object", "properties": { "path": map_path, "signatures": map_signatures, "under": map_under } }
         },
         {
             "name": "glyph_verify",
-            "description": "Check the files you changed and every module that imports them, directly or through another module, with Glyph's own checker and the server's warm database. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`: `summary.clean` is true when no file checked has an error, and `files` lists each touched file with all its diagnostics and each dependent with its errors and any warning citing those files, every diagnostic carrying its `next` query. It does not run `tsc --strict` or the `@example` tests; finish with `glyph check`. The full text is the `tools` section of `glyph llms --json`.",
+            "description": "`summary.clean` is true when no file checked has an error, and every diagnostic carries its `next` query; `tsc` and the `@example` tests are left to `glyph check`.",
             "inputSchema": { "type": "object", "properties": { "paths": verify_paths }, "required": ["paths"] }
         },
         {
             "name": "glyph_implementations",
-            "description": "On a record type, every record literal the checker held to it (an annotated `let` or `const`, a factory's `return`, an argument, a field), through any second name and across modules. With `member`, the function or lambda each one supplies for that field. On a function type, every function or lambda supplied where it is declared. `not_counted` names what is left out, with sites: literals that only fit the shape, values passed along, spreads. The full text is the `tools` section of `glyph llms --json`.",
+            "description": "On a record, every record literal the checker held to it, with `member` naming what each supplies for that field; on a function type, every function or lambda supplied where it is declared.",
             "inputSchema": { "type": "object", "properties": { "entity": implementations_entity, "member": implementations_member, "path": impact_path }, "required": ["entity"] }
         },
         {
             "name": "glyph_calls",
-            "description": "The call hierarchy of one function, `incoming` (its callers) or `outgoing` (what it calls), 1 to 3 levels deep. Each edge has a `kind`: `direct`, `value` (through a decided binding) or `through_field` (a call through a record-of-functions field, reaching every implementation; `may_call`). Edges carry `context` for calls in tests, the call's path and range, and `cycle` where recursion closes; `budget` says when the depth cut the answer. The full text is the `tools` section of `glyph llms --json`.",
+            "description": "Each edge is `direct`, `value` or `through_field`, with the call's path and range, and `budget` says when the depth cut the answer.",
             "inputSchema": { "type": "object", "properties": { "entity": calls_entity, "direction": calls_direction, "depth": calls_depth, "path": impact_path }, "required": ["entity", "direction"] }
         }
     ])
@@ -13421,6 +13423,47 @@ mod tests {
         }
     }
 
+    /// Each description is two sentences at most: when to call the tool, then
+    /// what it answers. Everything else is the tool's manual in
+    /// `glyph llms --json`, which costs nothing until it is read.
+    #[test]
+    fn every_tool_description_is_two_sentences() {
+        for tool in tool_specs().as_array().unwrap() {
+            let name = tool["name"].as_str().unwrap();
+            let described = tool["description"].as_str().unwrap();
+            // Code spans hold dots that end no sentence (`glyph llms --json`,
+            // `...`), so they are left out of the count.
+            let plain: String = described
+                .split('`')
+                .enumerate()
+                .filter(|(i, _)| i % 2 == 0)
+                .map(|(_, s)| s)
+                .collect::<Vec<_>>()
+                .join("x");
+            let sentences = plain.trim_end().split(". ").count();
+            assert!(sentences <= 2, "`{name}` has {sentences} sentences: {described}");
+            assert!(
+                tool_manual()["tools"][name]["answer"].is_string(),
+                "`{name}` has no manual entry for the rest"
+            );
+        }
+    }
+
+    /// `tools/list` is read on every connect, so it is budgeted like the
+    /// guide: at most 1,700 bytes per tool on average, and 30,000 in all.
+    #[test]
+    fn tools_list_stays_within_its_byte_budget() {
+        let tools = tool_specs();
+        let count = tools.as_array().unwrap().len();
+        let reply = ok(json!(1), json!({ "tools": tools })).to_string();
+        assert!(reply.len() <= 30_000, "tools/list is {} bytes, over the 30,000 budget", reply.len());
+        assert!(
+            reply.len() <= 1_700 * count,
+            "tools/list is {} bytes for {count} tools, over 1,700 a tool",
+            reply.len()
+        );
+    }
+
     /// The server says it serves resources, lists the core guide, the full
     /// reference and every topic, and reads each back.
     #[test]
@@ -17516,19 +17559,17 @@ pub fn f() -> number {
         ] {
             assert!(described.contains(state), "`{state}` is undescribed: {described}");
         }
-        for phrase in ["catch-all", "silently", "compil"] {
-            assert!(
-                described.contains(phrase),
-                "the description must say why a catch-all is the dangerous state: {described}"
-            );
-        }
-        // The two lists that are not `sites` exist because an answer must not
-        // report a site absent, so the description has to say what is in them.
-        for phrase in ["nested", "unkeyed"] {
-            assert!(
-                described.contains(phrase),
-                "the description must say what `{phrase}` holds: {described}"
-            );
+        // Why a catch-all is the dangerous state, and what the two lists that
+        // are not `sites` hold, is the manual's half of the contract: an
+        // answer must not report a site absent, so it has to be written down
+        // somewhere a caller can read it, and the description is two
+        // sentences.
+        let manual = tool_manual()["tools"]["glyph_variants"]["answer"]
+            .as_str()
+            .expect("glyph_variants has a manual entry")
+            .to_string();
+        for phrase in ["catch-all", "silently", "compil", "nested", "unkeyed"] {
+            assert!(manual.contains(phrase), "the manual must say `{phrase}`: {manual}");
         }
     }
 
@@ -20581,20 +20622,16 @@ pub fn f() -> number {
             .clone();
         assert_eq!(spec["inputSchema"]["required"], json!(["entity", "change"]), "{spec}");
         let described = spec["description"].as_str().unwrap();
-        for word in [
-            "WILL_FAIL",
-            "ABSORBS",
-            "SAFE",
-            "UNDETERMINED",
-            "NOT_INDEXED",
-            "add_variant",
-            "remove_variant",
-            "rename",
-            "change_arity",
-            "change_signature_type",
-            "remove",
-        ] {
+        for word in ["WILL_FAIL", "ABSORBS", "SAFE", "UNDETERMINED", "NOT_INDEXED"] {
             assert!(described.contains(word), "`{word}` is undescribed: {described}");
+        }
+        // The change kinds are the schema's enum, which a caller reads beside
+        // the description, and the manual names each one.
+        let kinds = spec["inputSchema"]["properties"]["change"]["properties"]["kind"]["enum"].clone();
+        let manual_text = tool_manual()["tools"]["glyph_impact"]["answer"].as_str().unwrap_or_default().to_string();
+        for word in ["add_variant", "remove_variant", "rename", "change_arity", "change_signature_type", "remove"] {
+            assert!(kinds.as_array().unwrap().iter().any(|k| k == word), "`{word}` is not in the schema: {kinds}");
+            assert!(manual_text.contains(word), "`{word}` is not in the manual");
         }
         // Coverage is per search, and the description has to say so, or a
         // caller looks for a total that deliberately is not there.

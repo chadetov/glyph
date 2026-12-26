@@ -106,6 +106,10 @@ struct EnclosingReturn {
     /// The return type as written, when there is one, for a diagnostic that
     /// suggests code in the program's own spelling.
     written: Option<TypeExpr>,
+    /// The top-level `fn` or `component` this is the return of, by name, so
+    /// a refused returned value can name the declaration whose type it is
+    /// held to. `None` for a lambda, which no other site names.
+    owner: Option<String>,
 }
 
 /// Source of per-declaration `Ty` answers. The Assigner queries the resolver
@@ -2472,7 +2476,8 @@ impl Assigner<'_> {
             Decl::Interface(_) => {}
             Decl::Type(t) => self.check_redact_annotation(t),
             Decl::Fn(f) => {
-                let er = self.enclosing_return(f.return_ty.as_ref(), f.is_async);
+                let mut er = self.enclosing_return(f.return_ty.as_ref(), f.is_async);
+                er.owner = Some(f.name.to_string());
                 self.return_stack.push(er);
                 self.key_generics = f.generics.iter().map(|g| g.name.clone()).collect();
                 self.enclosing_owner = Some(self.lowerer.param_owner(f.span.start));
@@ -2515,10 +2520,11 @@ impl Assigner<'_> {
                 // written without a return type returns the prelude
                 // `Component` (D19), and its body is held to exactly what
                 // `-> Component` would hold it to.
-                let er = match c.return_ty.as_ref() {
+                let mut er = match c.return_ty.as_ref() {
                     Some(te) => self.enclosing_return(Some(te), false),
                     None => self.enclosing_return_ty(self.lowerer.prelude_component(), false),
                 };
+                er.owner = Some(c.name.to_string());
                 self.return_stack.push(er);
                 self.key_generics = c.generics.iter().map(|g| g.name.clone()).collect();
                 self.enclosing_owner = Some(self.lowerer.param_owner(c.span.start));
@@ -2571,6 +2577,7 @@ impl Assigner<'_> {
                             fn_cause: r.fn_cause,
                             lambda_slot: None,
                             coalesce: None,
+                            declared_by: Some(DiagnosticDecl::Local { name: c.name.to_string() }),
                             span: r.span,
                         });
                     }
@@ -3553,6 +3560,7 @@ impl Assigner<'_> {
                     fn_cause: r.fn_cause,
                     lambda_slot: Some(shown.to_string()),
                     coalesce: None,
+                    declared_by: None,
                     span: r.span,
                 });
             }
@@ -3865,6 +3873,7 @@ impl Assigner<'_> {
                             fn_cause: r.fn_cause,
                             lambda_slot: None,
                             coalesce: None,
+                            declared_by: None,
                             span: r.span,
                         });
                     }
@@ -4173,6 +4182,7 @@ impl Assigner<'_> {
                 place,
                 lambda_slot: None,
                 coalesce: None,
+                declared_by: None,
                 span: r.span,
             });
         }
@@ -5498,6 +5508,7 @@ impl Assigner<'_> {
                                 fn_cause: r.fn_cause,
                                 kind_help: kind_help.clone(),
                                 bound: None,
+                                declared_by: self.callee_decl(callee),
                                 span: r.span,
                             });
                         }
@@ -6472,6 +6483,7 @@ impl Assigner<'_> {
                     fn_cause: r.fn_cause,
                     kind_help: None,
                     bound: None,
+                    declared_by: self.jsx_component_decl(j),
                     span: r.span,
                 });
             }
@@ -6560,6 +6572,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 kind_help: None,
                 bound: None,
+                declared_by: self.jsx_component_decl(j),
                 span: r.span,
             });
         }
@@ -6700,6 +6713,63 @@ impl Assigner<'_> {
         Some(DiagnosticDecl::Imported { module, name })
     }
 
+    /// The project declaration a call's callee names, for an E0211's
+    /// `declared_by`: a `fn`, `component` or `const` of this module, one
+    /// imported by name from another project module, or a member of a
+    /// namespace import of one. The rule is `jsx_component_decl`'s, read off
+    /// a callee expression rather than an element's tag.
+    ///
+    /// `None` for a stdlib or npm callee, a variant constructor, a local
+    /// binding, a method read off a value, and any callee that is not a name:
+    /// none of them is a declaration this project can change the type of.
+    fn callee_decl(&self, callee: &Expr) -> Option<DiagnosticDecl> {
+        let (at, member) = match callee {
+            Expr::Ident { span, .. } => (*span, None),
+            Expr::Member {
+                object,
+                field,
+                optional: false,
+                ..
+            } => match object.as_ref() {
+                Expr::Ident { span, .. } => (*span, Some(field.to_string())),
+                _ => return None,
+            },
+            _ => return None,
+        };
+        let ResolvedRef::Module(id) = self.resolved.resolutions.get(at)? else {
+            return None;
+        };
+        let sym = self.resolved.symbols.table.get(id)?;
+        let (path, name) = match (&sym.kind, member) {
+            (
+                SymbolKind::Function { .. } | SymbolKind::Component { .. } | SymbolKind::Const { .. },
+                None,
+            ) => {
+                return Some(DiagnosticDecl::Local {
+                    name: sym.name.to_string(),
+                });
+            }
+            (SymbolKind::ImportNamed { path, original }, None) => (path, original.to_string()),
+            (
+                SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. },
+                Some(member),
+            ) => (path, member),
+            _ => return None,
+        };
+        let module = crate::lower::module_key(path).as_str().to_string();
+        // A variant is exported too, so the export check alone would let a
+        // constructor through; only a function or a constant has a declared
+        // type a call's argument is held to.
+        if module.starts_with("std/")
+            || self.decl_ty_resolver.module_exports_name(&module, &name) != Some(true)
+            || (self.decl_ty_resolver.imported_fn_decl(&module, &name).is_none()
+                && self.decl_ty_resolver.imported_const_decl(&module, &name).is_none())
+        {
+            return None;
+        }
+        Some(DiagnosticDecl::Imported { module, name })
+    }
+
     /// The required props a component element does not write (see the last
     /// reading on `check_jsx_component_attrs`).
     ///
@@ -6753,6 +6823,7 @@ impl Assigner<'_> {
             kind_help: None,
             bound: None,
             non_whole: None,
+            declared_by: self.jsx_component_decl(j),
             span: j.name_span,
         });
     }
@@ -8161,7 +8232,7 @@ impl Assigner<'_> {
         } else {
             ReturnClass::Unknown
         };
-        EnclosingReturn { class, ty, is_async, written: None }
+        EnclosingReturn { class, ty, is_async, written: None, owner: None }
     }
 
     fn enclosing_return(&self, return_ty: Option<&TypeExpr>, is_async: bool) -> EnclosingReturn {
@@ -8171,6 +8242,7 @@ impl Assigner<'_> {
                 ty: Ty::Unknown,
                 is_async,
                 written: None,
+                owner: None,
             };
         };
         let ty = self.lowerer.lower(te);
@@ -8190,6 +8262,7 @@ impl Assigner<'_> {
             ty,
             is_async,
             written: Some(te.clone()),
+            owner: None,
         }
     }
 
@@ -8373,6 +8446,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 lambda_slot: None,
                 coalesce: None,
+                declared_by: self.return_stack.last().and_then(|er| er.owner.clone()).map(|name| DiagnosticDecl::Local { name }),
                 span: r.span,
             });
         }
@@ -13032,6 +13106,7 @@ impl Assigner<'_> {
             kind_help: self.fn_kind_help(callee, args, arg, found, &slot),
             bound: None,
             non_whole: None,
+            declared_by: None,
             span: arg.span(),
         })
     }
@@ -13088,6 +13163,7 @@ impl Assigner<'_> {
             kind_help: Some(help),
             bound: None,
             non_whole: None,
+            declared_by: None,
             span: arg.span(),
         })
     }
@@ -13582,6 +13658,7 @@ impl Assigner<'_> {
                     missing,
                 })),
                 non_whole: None,
+                declared_by: self.callee_decl(callee),
                 span: arg.span(),
             });
         }
@@ -14230,6 +14307,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 kind_help: None,
                 bound: None,
+                declared_by: None,
                 span: r.span,
             }
         } else {
@@ -14247,6 +14325,7 @@ impl Assigner<'_> {
                 fn_cause: r.fn_cause,
                 lambda_slot: None,
                 coalesce: None,
+                declared_by: None,
                 span: r.span,
             }
         });
@@ -14357,6 +14436,7 @@ impl Assigner<'_> {
             fn_cause: r.fn_cause,
             kind_help: None,
             bound: None,
+            declared_by: None,
             span: r.span,
         });
     }

@@ -469,7 +469,7 @@
           La descripción de cada herramienta lleva el contrato que necesitas en el momento de la llamada, y el manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Con doce herramientas son 9,311 en una respuesta de 21,815 bytes, y no se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. <a href="/es/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
         </p>
 
-        <h2 class="block-label" id="the-sixteen-tools">Las doce herramientas<a class="h-anchor" href="#the-sixteen-tools" aria-label="Enlace a esta sección">#</a></h2>
+        <h2 class="block-label" id="the-seventeen-tools">Las doce herramientas<a class="h-anchor" href="#the-seventeen-tools" aria-label="Enlace a esta sección">#</a></h2>
       </div>
 
       <div class="code">
@@ -616,13 +616,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="see-it">Cuando el build ya está en rojo<a class="h-anchor" href="#see-it" aria-label="Enlace a esta sección">#</a></h2>
+        <h2 class="block-label" id="the-edit-list-for-one-change">Cuando el build ya está en rojo<a class="h-anchor" href="#the-edit-list-for-one-change" aria-label="Enlace a esta sección">#</a></h2>
         <p>
           Las herramientas responden preguntas hechas antes de una edición. Después de una, lo que hay que leer es <code>glyph check --agent</code>, que imprime los diagnósticos de <code>check --json</code> con dos claves más en cada uno: <code>constraints</code>, los invariantes que una edición de reparación tiene que mantener, y <code>symbols</code>, la respuesta de <code>glyph_symbol</code> para cada símbolo que nombra el diagnóstico, así que la siguiente edición no necesita una segunda llamada. En un <code>match</code> al que le faltan brazos, las variantes de la unión y sus payloads llegan junto con el error. También llega una frase que dice que un brazo <code>else</code> renunciaría a la garantía que protege el diagnóstico. Cuando la reparación está totalmente determinada, <code>glyph fix</code> la escribe y dice lo que ha descartado. Hay un <a href="/es/answers/repair-protocol/">recorrido por todo el ciclo</a> con salida real.
         </p>
       </div>
 
-      <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Dónde está<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Enlace a esta sección">#</a></h2>
+      <h2 class="block-label" id="see-it">Dónde está<a class="h-anchor" href="#see-it" aria-label="Enlace a esta sección">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Disponible hoy</h3>

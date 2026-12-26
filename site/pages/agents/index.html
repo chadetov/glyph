@@ -1,11 +1,11 @@
 ---
 title: For agents and tool builders · Glyph
-description: How an agent works with Glyph: an MCP server with sixteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.
+description: How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.
 layout: article
 nav: agents
 next_steps: |
   Each piece in depth
-  Start here | /mcp/ | agents | The MCP server | Setup, the sixteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
+  Start here | /mcp/ | agents | The MCP server | Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
   /answers/ask-the-compiler/ | lookup | Can my agent ask the compiler what a symbol is? | <code>glyph_symbol</code>: a union's cases with the syntax that constructs each.
   /answers/impact/ | impact | Can the compiler say what a change breaks first? | Six change kinds, one verdict per site, and the csvql run above in full.
   /answers/repair-protocol/ | repair | Does a failed build tell my agent how to fix it? | <code>check --agent</code>, <code>glyph fix</code>, and a walkthrough with real output.
@@ -17,7 +17,7 @@ next_steps: |
 
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
-        build failed, and get JSON back. <code>glyph mcp</code> serves sixteen tools over stdio,
+        build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio,
         each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a
         short guide that says when to ask each one.
       </p>
@@ -278,6 +278,16 @@ unindexed: []</pre>
           record of functions, which reach every implementation.
         </p>
 
+        <h2 class="block-label">Before editing: the plan</h2>
+        <p>
+          <code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change
+          &lt;kind&gt;</code>) is the default call before an edit. Name the change you intend, such
+          as <code>add_variant</code> with <code>variant</code>, and it lists every site to edit
+          in order: the declaration, the implementations, then the callers, with the sites that
+          would absorb a new variant first. Each entry has a one-line edit, the consequence and
+          the query behind it, so a site you want to know more about is one call away.
+        </p>
+
         <h2 class="block-label">After every edit: verify</h2>
         <p>
           <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call
@@ -311,7 +321,7 @@ unindexed: []</pre>
           std/array</code> prints one, and the MCP server serves each as a resource at
           <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read
           from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules
-          with 367 exports, 80 language decisions, and the sixteen tools.
+          with 367 exports, 80 language decisions, and the seventeen tools.
           <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one
           draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the
           diagnostic and reserved-word tables in the reference drift from the compiler's own.

@@ -51,7 +51,7 @@ use crate::ty::{
     RecordField, SymbolRef, Ty, UnionRef, UnionVariant,
 };
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
-use crate::type_map::{FnSlotKind, FnValueSlot, IdentPattern, TypeMap, Written};
+use crate::type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, TypeMap, ValueSlot, Written};
 use crate::{
     MutPlaceOrigin, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
     PropsRefusal, TypeError,
@@ -466,6 +466,10 @@ pub fn assign_types_with_relations(
             let slots = std::mem::take(&mut *assigner.fn_value_slots.borrow_mut());
             for (span, slot) in slots {
                 assigner.tm.record_fn_value_slot(span, slot);
+            }
+            let slots = std::mem::take(&mut *assigner.value_slots.borrow_mut());
+            for (span, slot) in slots {
+                assigner.tm.record_value_slot(span, slot);
             }
         }
     }
@@ -1816,6 +1820,10 @@ struct Assigner<'a> {
     /// The function values compared where `fn_mismatch` ran, moved into the
     /// type map after each declaration's walk (`TypeMap::fn_value_slots`).
     fn_value_slots: RefCell<Vec<(Span, FnValueSlot)>>,
+    /// The values compared at a declared slot whose type is a declared
+    /// name, moved into the type map after each declaration's walk
+    /// (`TypeMap::value_slots`).
+    value_slots: RefCell<Vec<(Span, ValueSlot)>>,
     /// Which bindings a `mut` reassigns anywhere in the module, computed on
     /// the first `is` arm that asks (record 134, B1).
     reassigned: OnceCell<crate::reassign::Reassigned>,
@@ -1997,6 +2005,7 @@ impl<'a> Assigner<'a> {
             fn_slot_context: RefCell::new(None),
             fn_slot_target: RefCell::new(None),
             fn_value_slots: RefCell::new(Vec::new()),
+            value_slots: RefCell::new(Vec::new()),
             reassigned: OnceCell::new(),
             narrowed_consts: HashMap::new(),
             lambda_contexts: HashMap::new(),
@@ -12887,6 +12896,7 @@ impl Assigner<'_> {
     }
 
     fn value_refusal_by_type(&self, value: &Expr, found: &Ty, expected: &Ty) -> Option<Refusal> {
+        self.note_value_slot(value, expected);
         // A written array or object literal is checked element by element and
         // field by field first, so the refusal names the one that is wrong and
         // underlines it rather than the whole literal (G237).
@@ -16239,6 +16249,49 @@ impl Assigner<'_> {
                     code: t.code,
                 },
             ));
+        }
+    }
+
+    /// Record the declared name the value `value_refusal_by_type` is about
+    /// to compare was held to, when the position is a slot (a `let`, a
+    /// `const`, a `return`, a `mut`, an argument, an attribute, or a field
+    /// or element of a written literal under one) and its declared type is a
+    /// declared name. `declared` is the chain of second names the type is
+    /// written through (D46), first as written, each link read where it is
+    /// declared by `second_name_body`, the walk the match-coverage end uses.
+    /// Nothing is decided here: the entry says only that this comparison
+    /// ran, which is what `glyph_implementations` lists.
+    fn note_value_slot(&self, value: &Expr, expected: &Ty) {
+        let Some((kind, _)) = *self.fn_slot_context.borrow() else { return };
+        let mut declared: Vec<DeclaredName> = Vec::new();
+        let mut current = expected.clone();
+        let mut seen: Vec<Ty> = Vec::new();
+        loop {
+            let (base, args) = split_type_app(&current);
+            let link = match base {
+                Ty::Named { .. } => self.direct_type_decl(base).map(|td| DeclaredName {
+                    module: self.own_module_key(),
+                    name: td.name.to_string(),
+                }),
+                Ty::Imported { module, name } => Some(DeclaredName {
+                    module: module.as_str().to_string(),
+                    name: name.to_string(),
+                }),
+                _ => None,
+            };
+            let Some(link) = link else { break };
+            if seen.contains(base) {
+                break;
+            }
+            seen.push(base.clone());
+            declared.push(link);
+            match self.second_name_body(base, args) {
+                Some(next) => current = next,
+                None => break,
+            }
+        }
+        if !declared.is_empty() {
+            self.value_slots.borrow_mut().push((value.span(), ValueSlot { kind, declared }));
         }
     }
 
@@ -29122,6 +29175,7 @@ component View(props: { s: Status }) -> Component {
             fn_slot_context: RefCell::new(None),
             fn_slot_target: RefCell::new(None),
             fn_value_slots: RefCell::new(Vec::new()),
+            value_slots: RefCell::new(Vec::new()),
             reassigned: OnceCell::new(),
             narrowed_consts: HashMap::new(),
             lambda_contexts: HashMap::new(),

@@ -96,6 +96,30 @@ pub struct TypeMap {
     /// the arms' payload bindings and the emitter's variant-or-binding
     /// classification fall back to it through `scrutinee_ty`.
     recovered_scrutinees: HashMap<(u32, u32), Ty>,
+    /// Every value the checker compared at a slot whose declared type is a
+    /// declared name, keyed by the value expression's span, with the kind
+    /// of slot and the chain of second names the type was written through
+    /// (D46). Written where `value_refusal_by_type` runs, so an entry exists
+    /// exactly where the checker held that value to that type. Read by
+    /// `glyph_implementations`.
+    value_slots: HashMap<(u32, u32), Vec<ValueSlot>>,
+}
+
+/// A declaration named by its module key and its name: the identity D49
+/// compares by.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct DeclaredName {
+    pub module: String,
+    pub name: String,
+}
+
+/// One comparison of a value against a declared name at a slot.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValueSlot {
+    pub kind: FnSlotKind,
+    /// The declared type's chain of second names, first as the slot wrote
+    /// it, last the declaration the chain ends at.
+    pub declared: Vec<DeclaredName>,
 }
 
 /// The kind of position a function value was compared in (G531).
@@ -239,6 +263,25 @@ impl TypeMap {
     }
 
     /// Record the built-in method callback slot for the lambda at `span`.
+    pub fn record_value_slot(&mut self, span: Span, slot: ValueSlot) {
+        let entry = self.value_slots.entry((span.start, span.end)).or_default();
+        if !entry.contains(&slot) {
+            entry.push(slot);
+        }
+    }
+
+    /// Every value compared at a declared slot, keyed by its span.
+    pub fn value_slots(&self) -> impl Iterator<Item = ((u32, u32), &[ValueSlot])> {
+        self.value_slots.iter().map(|(k, v)| (*k, v.as_slice()))
+    }
+
+    pub fn value_slots_at(&self, span: Span) -> &[ValueSlot] {
+        self.value_slots
+            .get(&(span.start, span.end))
+            .map(|v| v.as_slice())
+            .unwrap_or(&[])
+    }
+
     pub fn record_callback_slot(&mut self, span: Span, ty: Ty) {
         self.callback_slots.insert((span.start, span.end), ty);
     }

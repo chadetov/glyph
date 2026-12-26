@@ -1796,7 +1796,9 @@ first, so a `location` built from user input can neither split the response
 (CR/LF) nor crash the server (anything above U+00FF).
 
 A `Handler` returns `Ok(response)` for any status (a 404 is a normal `Ok`) or
-`Err(message)` (sent as a 500). `await http.listen(host, port, handler)` binds
+`Err(message)` (sent as a 500 with `message` in the body). A handler that throws
+sends `internal server error` instead, and the exception goes to stderr.
+`await http.listen(host, port, handler)` binds
 the port and returns a `Server`; the process stays alive on its own while a
 listener is pending (see the execution model below), so `main` returns normally.
 

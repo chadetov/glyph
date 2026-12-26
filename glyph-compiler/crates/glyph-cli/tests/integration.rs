@@ -1804,6 +1804,7 @@ async fn main(argv: Array<string>) -> number {
         r#"import "./.glyph-runtime/glyph-bootstrap.ts";
 import {{ route }} from "./main.ts";
 import {{ listen }} from "std/http";
+import {{ port as net_port }} from "std/net";
 
 const port = {port};
 const base = "http://127.0.0.1:" + port;
@@ -1884,6 +1885,27 @@ async function drive(): Promise<void> {{
     boom.headers.get("content-type") === "application/json",
     "Err content-type " + boom.headers.get("content-type"),
   );
+  check((await boom.text()) === '{{"error":"handler failed"}}', "an Err's message is sent");
+
+  // A handler that throws chose no message, so the client gets none of the
+  // exception's text and stderr gets all of it. `%d0` in the path is what
+  // `console.error` would read as a format specifier.
+  const refused = "connect ECONNREFUSED 10.0.0.7:5432";
+  const throwing = await listen("127.0.0.1", 0, async (req) => {{
+    if (req.method === "POST") throw null;
+    throw new Error(refused);
+  }});
+  if (throwing.tag === "Err") {{
+    console.error("FAIL: could not listen: " + throwing.value.message);
+    process.exit(1);
+  }}
+  const crash_url = "http://127.0.0.1:" + net_port(throwing.value) + "/crash%d0%b0?token=s3cret";
+  for (const method of ["GET", "POST"]) {{
+    const crash = await fetch(crash_url, {{ method }});
+    check(crash.status === 500, method + " throw status " + crash.status);
+    const said = await crash.text();
+    check(said === '{{"error":"internal server error"}}', method + " throw body " + said);
+  }}
 
   const echo = await fetch(base + "/echo", {{
     method: "POST",
@@ -1921,6 +1943,16 @@ void drive();
         "std/http response assertions failed (exit code is the failure count):\n{}",
         String::from_utf8_lossy(&run.stderr)
     );
+    let log = String::from_utf8_lossy(&run.stderr);
+    assert!(
+        log.contains("std/http: the handler for GET /crash%d0%b0 threw: Error: connect ECONNREFUSED 10.0.0.7:5432\n    at "),
+        "a throwing handler is logged with its stack:\n{log}"
+    );
+    assert!(
+        log.contains("std/http: the handler for POST /crash%d0%b0 threw: null"),
+        "a thrown null is logged too:\n{log}"
+    );
+    assert!(!log.contains("s3cret"), "the query string is not logged:\n{log}");
 }
 
 /// An unused localhost port, found by binding one and letting it go. Racy in

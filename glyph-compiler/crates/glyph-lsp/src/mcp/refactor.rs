@@ -377,6 +377,21 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     // Which name rule the new name follows, and what the kind is asked of.
     let what = match (ask.kind, &ask.field, kind.as_str()) {
         ("rename", Some(_), "record") => Subject::Field,
+        ("rename", Some(f), "union") => {
+            let is_variant = symbol["variants"].as_array().into_iter().flatten().any(|v| v["name"] == f.as_str());
+            return Err(match is_variant {
+                true => format!(
+                    "`{}` writes the variant `{f}` as if it were a field of `{}`: a variant is addressed as \
+                     `{}::{f}`.",
+                    ask.entity, ask.name, ask.module
+                ),
+                false => format!(
+                    "`{}` names a field of the union `{decl_entity}`, which has none: a union has variants, \
+                     each addressed as `{}::Variant`, and a field is renamed on a record.",
+                    ask.entity, ask.module
+                ),
+            });
+        }
         ("rename", Some(_), other) => {
             return Err(format!("`{}` names a field of a {other}; a field is renamed on a record.", ask.entity))
         }
@@ -2006,5 +2021,16 @@ mod tests {
         assert!(err(json!({ "kind": "rename", "entity": "pay::total_due" })).contains("needs `new_name`"));
         assert!(err(json!({ "kind": "rename", "entity": "pay::total_due", "new_name": "x", "variant": "V" })).contains("does not take `variant`"));
         assert!(err(json!({ "kind": "remove", "entity": "pay::total_due" })).contains("not a kind"));
+    }
+
+    /// A variant written as a field of its union is refused with the form
+    /// that addresses it.
+    #[test]
+    fn a_variant_written_as_a_field_is_refused_with_its_own_form() {
+        let mut server = Server::new(sites());
+        let err = call_tool(&json!({ "name": "glyph_refactor", "arguments": { "kind": "rename", "entity": "pay::Payment.Pending", "new_name": "Waiting" } }), &mut server).expect_err("refused");
+        assert!(err.contains("a variant is addressed as `pay::Pending`"), "{err}");
+        let err = call_tool(&json!({ "name": "glyph_refactor", "arguments": { "kind": "rename", "entity": "pay::Payment.nope", "new_name": "x" } }), &mut server).expect_err("refused");
+        assert!(err.contains("which has none"), "{err}");
     }
 }

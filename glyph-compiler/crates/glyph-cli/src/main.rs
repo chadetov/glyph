@@ -248,18 +248,20 @@ enum Command {
         #[command(subcommand)]
         query: glyph_cli::query::QueryCommand,
     },
-    /// Apply one rename or one new variant across the project: the patch
-    /// `glyph query refactor` prints, written to every file or to none.
+    /// Apply one rename, new variant or new member across the project: the
+    /// patch `glyph query refactor` prints, written to every file or to none.
     ///
-    /// KIND is `rename` (with `--new-name`) or `add_variant` (with
-    /// `--variant`, and `--payload` for a variant that carries one). The
+    /// KIND is `rename` (with `--new-name`), `add_variant` (with
+    /// `--variant`, and `--payload` for a variant that carries one), or
+    /// `add_member` (with `--field` and `--type`, and `--optional`). The
     /// edits are `glyph query plan`'s entries for the same change. A new arm
-    /// is written as `todo("...")`, which is E0273 until you replace it.
+    /// or field is written as `todo("...")`, which is E0273 until you
+    /// replace it.
     /// Nothing is written when anything is refused or when a file changed
     /// since the patch was computed. After writing, prints what `glyph query
     /// verify` reports on the written files. `--dry-run` prints the patch.
     Refactor {
-        /// `rename` or `add_variant`.
+        /// `rename`, `add_variant` or `add_member`.
         #[arg(value_name = "KIND")]
         kind: String,
         /// The declaration's `module::name`, or `module::Record.field`.
@@ -274,6 +276,15 @@ enum Command {
         /// The variant's payload type, for `add_variant`.
         #[arg(long, value_name = "TYPE")]
         payload: Option<String>,
+        /// The new field, for `add_member`.
+        #[arg(long, value_name = "NAME")]
+        field: Option<String>,
+        /// The new field's type, for `add_member`.
+        #[arg(long = "type", value_name = "TYPE")]
+        ty: Option<String>,
+        /// Declare the new field `f?: T`, for `add_member`.
+        #[arg(long)]
+        optional: bool,
         /// Write a rename of a field or variant whose type crosses a
         /// boundary. Stored or sent data with the old name will no longer
         /// parse.
@@ -1018,6 +1029,9 @@ fn main() {
             new_name,
             variant,
             payload,
+            field,
+            ty,
+            optional,
             allow_wire_change,
             leave_absorbing,
             path,
@@ -1030,6 +1044,9 @@ fn main() {
                 new_name,
                 variant,
                 payload,
+                field,
+                ty,
+                optional,
                 allow_wire_change,
                 leave_absorbing,
                 path,

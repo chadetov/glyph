@@ -1,9 +1,11 @@
 //! `glyph refactor` applies the patch `glyph_refactor` computes, to every
-//! file or to none, on a copy of `tests/exact-or-absent/refactor-sites`.
+//! file or to none, on a copy of a fixture under `tests/exact-or-absent`:
+//! `refactor-sites`, and `implementation-sites` for `add_member`.
 //!
 //! After a rename the tree checks as it did before and the emitted code
-//! differs only in the renamed identifier. After a new variant the tree
-//! reports one E0273 per written arm, and filling them leaves it clean.
+//! differs only in the renamed identifier. After a new variant or a required
+//! member the tree reports one E0273 per written `todo`, and filling them
+//! leaves it clean.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -13,12 +15,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::Value;
 
 fn fixture() -> PathBuf {
+    fixture_of("refactor-sites")
+}
+
+fn fixture_of(name: &str) -> PathBuf {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!("glyph_refactor_cli_{}_{}", std::process::id(), n));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
-    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/exact-or-absent/refactor-sites");
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/exact-or-absent").join(name);
     std::fs::copy(from.join("package.json"), dir.join("package.json")).unwrap();
     for f in std::fs::read_dir(from.join("src")).unwrap() {
         let f = f.unwrap().path();
@@ -147,11 +153,13 @@ fn dry_run_and_a_refusal_write_nothing() {
 /// write followed by `glyph query verify` reports.
 #[test]
 fn the_verify_in_memory_is_the_verify_after_writing() {
-    for args in [
-        vec!["--kind", "rename", "--entity", "pay::Pending", "--new-name", "Waiting"],
-        vec!["--kind", "add_variant", "--entity", "pay::Payment", "--variant", "Refunded", "--payload", "Receipt"],
+    for (name, args) in [
+        ("refactor-sites", vec!["--kind", "rename", "--entity", "pay::Pending", "--new-name", "Waiting"]),
+        ("refactor-sites", vec!["--kind", "add_variant", "--entity", "pay::Payment", "--variant", "Refunded", "--payload", "Receipt"]),
+        ("implementation-sites", vec!["--kind", "add_member", "--entity", "pay::PaymentProcessor", "--field", "refund", "--type", "fn(string) -> bool"]),
+        ("implementation-sites", vec!["--kind", "add_member", "--entity", "pay::PaymentProcessor", "--field", "refund", "--type", "bool", "--optional"]),
     ] {
-        let dir = fixture();
+        let dir = fixture_of(name);
         let mut q = vec!["query", "refactor"];
         q.extend(args.iter().copied());
         let answer = json(&glyph(&dir, &q));
@@ -167,4 +175,31 @@ fn the_verify_in_memory_is_the_verify_after_writing() {
         let after = json(&glyph(&dir, &v));
         assert_eq!(answer["verify"], after, "{args:?}");
     }
+}
+
+/// Replace each `call` in `file`, in order, with the values given.
+fn fill(dir: &Path, file: &str, call: &str, values: &[&str]) {
+    let p = dir.join("src").join(file);
+    let mut text = std::fs::read_to_string(&p).unwrap();
+    for v in values {
+        text = text.replacen(call, v, 1);
+    }
+    assert!(!text.contains(call), "{file} still holds {call}");
+    std::fs::write(&p, text).unwrap();
+}
+
+#[test]
+fn a_required_member_leaves_one_todo_per_literal_and_filling_them_is_clean() {
+    let dir = fixture_of("implementation-sites");
+    let out = glyph(&dir, &["refactor", "add_member", "--entity", "pay::PaymentProcessor", "--field", "refund", "--type", "fn(string) -> bool"]);
+    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success(), "{stdout}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(stdout.contains("5 `todo` fields to fill"), "{stdout}");
+    let codes: Vec<String> = diagnostics(&dir).into_iter().map(|(c, _)| c).collect();
+    assert_eq!(codes, vec!["E0273"; 5], "{codes:?}");
+    let lambda = "fn(id: string) -> bool { true }";
+    fill(&dir, "pay.glyph", "todo(\"supply refund\")", &[lambda; 4]);
+    fill(&dir, "shop.glyph", "todo(\"supply refund\")", &[lambda]);
+    assert_eq!(diagnostics(&dir), vec![]);
+    assert!(glyph(&dir, &["check", "--no-tsc", "."]).status.success());
 }

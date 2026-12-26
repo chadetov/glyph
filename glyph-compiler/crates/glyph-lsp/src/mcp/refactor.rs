@@ -11,15 +11,32 @@
 //! patched tree held in memory, so the caller sees what the tree will report
 //! before anything is written. `glyph refactor` applies the patch.
 //!
-//! Two kinds: `rename` (a function, a type, a variant, a record field or a
-//! `const`) and `add_variant`, which writes `V => todo("...")` (D105) into
-//! every `match` that has to name the new variant.
+//! Three kinds: `rename` (a function, a type, a variant, a record field or a
+//! `const`); `add_variant`, which writes `V => todo("...")` (D105) into
+//! every `match` that has to name the new variant; and `add_member`, which
+//! adds a field to a record and writes `f: todo("...")` into every literal
+//! that has to supply it (`member.rs`).
 
 use super::*;
 use glyph_ast::Expr;
 
+mod list;
+mod member;
+
 /// The kinds of change a refactor writes.
-pub(crate) const REFACTOR_KINDS: &[&str] = &["rename", "add_variant"];
+pub(crate) const REFACTOR_KINDS: &[&str] = &["rename", "add_variant", "add_member"];
+
+/// Every argument a kind may take beside `kind`, `entity` and `path`.
+const KIND_KEYS: &[&str] = &[
+    "new_name",
+    "variant",
+    "payload",
+    "leave_absorbing",
+    "allow_wire_change",
+    "field",
+    "type",
+    "optional",
+];
 
 /// The refusal for an entity that names a module.
 const MODULE_RENAME: &str = "renaming a module renames its file, which `glyph_refactor` does not do; it renames a declaration, addressed as `module::name`.";
@@ -35,9 +52,13 @@ struct Ask {
     module: String,
     name: String,
     field: Option<String>,
-    /// `new_name` for a rename, the variant for `add_variant`.
+    /// `new_name` for a rename, the variant for `add_variant`, the field for
+    /// `add_member`.
     target: String,
     payload: Option<String>,
+    /// The type of the added field.
+    ty: Option<String>,
+    optional: bool,
     allow_wire_change: bool,
     leave_absorbing: bool,
     path: Option<Value>,
@@ -84,21 +105,34 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
             Some(other) => Err(format!("`{key}` must be true or false, got `{other}`")),
         }
     };
-    let (wanted, unwanted): (&str, &[&str]) = match kind {
-        "rename" => ("new_name", &["variant", "payload", "leave_absorbing"]),
-        _ => ("variant", &["new_name", "allow_wire_change"]),
+    let given = |key: &str| !matches!(args.get(key), None | Some(Value::Null));
+    let takes: &[&str] = match kind {
+        "rename" => &["new_name", "allow_wire_change"],
+        "add_variant" => &["variant", "payload", "leave_absorbing"],
+        _ => &["field", "type", "optional", "allow_wire_change"],
     };
-    for key in unwanted {
-        if !matches!(args.get(*key), None | Some(Value::Null)) {
+    for key in KIND_KEYS {
+        if given(key) && !takes.contains(key) {
             return Err(format!("`{kind}` does not take `{key}`."));
         }
     }
-    let target = string_arg(wanted)?.ok_or_else(|| format!("`{kind}` needs `{wanted}` beside `entity`."))?;
-    if kind == "add_variant" && field.is_some() {
-        return Err(
-            "`add_variant` is asked of a union, not of `module::Record.field`. Name the union as `entity`.".to_string()
-        );
+    if field.is_some() && kind != "rename" {
+        let of = match kind {
+            "add_variant" => "a union",
+            _ => "a record, with the new field as `field`",
+        };
+        return Err(format!(
+            "`{kind}` is asked of {of}, not of `module::Record.field`. Name the declaration as `entity`."
+        ));
     }
+    let needs = |key: &str| -> Result<String, String> {
+        string_arg(key)?.ok_or_else(|| format!("`{kind}` needs `{key}` beside `entity`."))
+    };
+    let (target, ty) = match kind {
+        "rename" => (needs("new_name")?, None),
+        "add_variant" => (needs("variant")?, None),
+        _ => (needs("field")?, Some(needs("type")?)),
+    };
     Ok(Ask {
         kind,
         entity,
@@ -107,6 +141,8 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
         field,
         target,
         payload: string_arg("payload")?,
+        ty,
+        optional: flag("optional")?,
         allow_wire_change: flag("allow_wire_change")?,
         leave_absorbing: flag("leave_absorbing")?,
         path: args.get("path").filter(|p| !p.is_null()).cloned(),
@@ -411,8 +447,51 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
                 "`{decl_entity}` is a {other}, not a tagged union, so it has no variants to add to."
             ))
         }
+        ("add_member", _, "record" | "alias") => Subject::Member,
+        ("add_member", _, other) => {
+            refused.push(Refusal {
+                reason: format!("not a record: `{decl_entity}` is a {other}, and `add_member` adds a field to a record."),
+                sites: vec![],
+            });
+            return Ok(refused_answer(&ask, refused, None));
+        }
         _ => unreachable!("read_ask admits only REFACTOR_KINDS"),
     };
+    // A record named through a second name (D46) gets the field where it is
+    // declared.
+    let mut record = (ask.module.clone(), ask.name.clone());
+    let mut record_symbol = symbol.clone();
+    if what == Subject::Member && kind == "alias" {
+        let mut impl_args = json!({ "entity": decl_entity });
+        if let Some(p) = &ask.path {
+            impl_args["path"] = p.clone();
+        }
+        let named = run(server, "glyph_implementations", impl_args).ok().map(|a| str_of(&a, "declaration"));
+        let target = named.filter(|d| !d.is_empty()).and_then(|d| {
+            let s = run(server, "glyph_symbol", json!({ "entity": d })).ok()?;
+            (str_of(&s, "kind") == "record").then_some((d, s))
+        });
+        let Some((d, s)) = target else {
+            refused.push(Refusal {
+                reason: format!("not a record: `{decl_entity}` is a second name for a type that is not a record."),
+                sites: vec![],
+            });
+            return Ok(refused_answer(&ask, refused, None));
+        };
+        let (m, n) = d.split_once("::").map(|(m, n)| (m.to_string(), n.to_string())).unwrap_or_default();
+        record = (m, n);
+        record_symbol = s;
+    }
+    if what == Subject::Member {
+        let has = record_symbol["fields"].as_array().into_iter().flatten().any(|f| f["name"] == ask.target.as_str());
+        if has {
+            refused.push(Refusal {
+                reason: format!("collision: `{}::{}` already declares a field `{}`", record.0, record.1, ask.target),
+                sites: vec![],
+            });
+            return Ok(refused_answer(&ask, refused, None));
+        }
+    }
     if what == Subject::Union {
         let has = symbol["variants"].as_array().into_iter().flatten().any(|v| v["name"] == ask.target.as_str());
         if has {
@@ -446,7 +525,8 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     // The plan for the same change.
     let mut plan_args = match ask.kind {
         "rename" => json!({ "entity": ask.entity, "change": "rename", "new_name": ask.target, "limit": PLAN_LIMIT }),
-        _ => json!({ "entity": ask.entity, "change": "add_variant", "variant": ask.target, "limit": PLAN_LIMIT }),
+        "add_variant" => json!({ "entity": ask.entity, "change": "add_variant", "variant": ask.target, "limit": PLAN_LIMIT }),
+        _ => json!({ "entity": ask.entity, "change": "add_member", "field": ask.target, "limit": PLAN_LIMIT }),
     };
     if let Some(p) = &ask.path {
         plan_args["path"] = p.clone();
@@ -459,18 +539,38 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
 
     let mut files = Files::new(root.clone(), place.clone());
     let mut notes: BTreeMap<usize, String> = BTreeMap::new();
-    let mut extra: Vec<(String, (usize, usize), String)> = Vec::new();
     let mut review: Vec<Value> = Vec::new();
     let mut wire: Option<Value> = None;
-    let mut written_arms = 0usize;
-    let mut payload_at: Option<(String, usize, usize)> = None;
+    let mut w = Written::default();
 
     match what {
         Subject::Union => {
-            let w = write_add_variant(&ask, server, &entries, &mut files, &mut notes, &mut refused, &mut review)?;
-            extra = w.imports;
-            written_arms = w.arms;
-            payload_at = w.payload_at;
+            w = write_add_variant(&ask, server, &entries, &mut files, &mut notes, &mut refused, &mut review)?;
+        }
+        Subject::Member => {
+            if !ask.optional {
+                let uses = wire_uses(server, &root, &place, &record)?;
+                if !uses.is_empty() {
+                    let consequence = format!(
+                        "`{}` crosses a boundary: its runtime check is used at the sites listed, directly or \
+                         through a type that holds it. A required field `{}` makes data stored or sent without \
+                         it fail that check, so it will no longer parse.",
+                        record.1, ask.target
+                    );
+                    if ask.allow_wire_change {
+                        wire = Some(json!({ "allowed": true, "consequence": consequence, "sites": uses }));
+                    } else {
+                        refused.push(Refusal {
+                            reason: format!(
+                                "wire change: {consequence} Pass `allow_wire_change` to write it anyway, or \
+                                 `optional` for a field that may be absent."
+                            ),
+                            sites: uses,
+                        });
+                    }
+                }
+            }
+            w = member::write_add_member(&ask, &record, server, &plan, &entries, &mut files, &mut notes, &mut refused, &mut review)?;
         }
         _ => {
             write_rename(&ask, what, server, &entries, &mut files, &mut notes, &mut refused)?;
@@ -503,6 +603,16 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
         }
     }
 
+    let extra = std::mem::take(&mut w.imports);
+    // A new kind refused before it wrote anything answers as a refusal; one
+    // refused part-way is not verified, since the tree it would verify is
+    // not the change asked for.
+    let new_kind = what == Subject::Member;
+    if new_kind && !refused.is_empty() && files.by_path.values().all(|f| f.prims.is_empty()) {
+        return Ok(refused_answer(&ask, refused, Some(&plan)));
+    }
+    let refused_early = new_kind && !refused.is_empty();
+
     // One edit per plan entry, at the entry's own range.
     let mut edits: Vec<Value> = Vec::new();
     for (i, e) in entries.iter().enumerate() {
@@ -518,6 +628,8 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
             "new": new,
             "plan_entry": {
                 "index": i,
+                "path": e["path"],
+                "range": e["range"],
                 "group": e["group"],
                 "edit": e["edit"],
                 "consequence": e["consequence"],
@@ -529,16 +641,16 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
             edit["unchanged"] = json!(notes.get(&i).cloned().unwrap_or_else(|| {
                 "no text changes at this site: the edits inside it are their own entries".to_string()
             }));
+        } else if let Some(n) = notes.get(&i) {
+            edit["note"] = json!(n);
         }
         edits.push(edit);
     }
     for (path, (s, t), reason) in &extra {
         let f = files.open(path)?;
-        let (sl, sc) = f.index.position(&f.text, *s);
-        let (el, ec) = f.index.position(&f.text, *t);
         edits.push(json!({
             "path": path,
-            "range": { "start": { "line": sl, "character": sc }, "end": { "line": el, "character": ec } },
+            "range": lsp_range(f, *s, *t),
             "old": f.text[*s..*t],
             "new": apply(&f.text, *s, *t, &f.prims),
             "plan_entry": Value::Null,
@@ -586,7 +698,7 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
 
     // What the patched tree reports, read in memory before anything is
     // written, beside what the tree reports now.
-    let (verify, before) = match changed.is_empty() {
+    let (verify, before) = match changed.is_empty() || refused_early {
         true => (Value::Null, Value::Null),
         false => {
             let paths: Vec<String> = changed.iter().map(|(p, _, _)| p.clone()).collect();
@@ -606,24 +718,34 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     };
 
     // The patched tree must report what the tree reports now, with the name
-    // changed, plus one E0273 per written arm and nothing else.
+    // changed, plus one E0273 per written `todo` and nothing else.
+    let writes_todo = matches!(ask.kind, "add_variant" | "add_member");
     if !verify.is_null() {
         let new_ones = new_diagnostics(&before, &verify, &ask);
         let mut todos = 0usize;
         let mut other: Vec<Value> = Vec::new();
+        // The written type's place in the patched text: every edit before it
+        // in its file moves it.
+        let type_at = w.type_at.as_ref().map(|(tpath, ts, te)| {
+            let shift: isize = files.by_path.get(tpath).map_or(0, |f| {
+                f.prims
+                    .iter()
+                    .filter(|p| p.end <= *ts && !(p.start == *ts && p.end == *ts))
+                    .map(|p| p.new.len() as isize - (p.end - p.start) as isize)
+                    .sum()
+            });
+            (tpath.clone(), (*ts as isize + shift) as usize, (*te as isize + shift) as usize)
+        });
         for (path, d) in new_ones {
-            if d["code"] == "E0273" && ask.kind == "add_variant" {
+            if d["code"] == "E0273" && writes_todo {
                 todos += 1;
                 continue;
             }
             let at = d["range"]["start"]["offset"].as_u64().unwrap_or(0) as usize;
-            if let Some((ppath, ps, pe)) = &payload_at {
+            if let Some((ppath, ps, pe)) = &type_at {
                 if *ppath == path && *ps <= at && at <= *pe {
                     refused.push(Refusal {
-                        reason: format!(
-                            "the payload type does not resolve: {}",
-                            str_of(&d, "message")
-                        ),
+                        reason: format!("{} does not resolve: {}", w.type_what, str_of(&d, "message")),
                         sites: vec![json!({ "path": path, "range": d["range"], "code": d["code"] })],
                     });
                     continue;
@@ -640,11 +762,12 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
                 sites: other,
             });
         }
-        if ask.kind == "add_variant" && todos != written_arms {
+        if writes_todo && todos != w.todos {
             refused.push(Refusal {
                 reason: format!(
-                    "the patched tree reports {todos} E0273 for {written_arms} written arms, where each arm \
-                     is exactly one."
+                    "the patched tree reports {todos} E0273 for {} written `todo` {}, where each is exactly one.",
+                    w.todos,
+                    if w.todos == 1 { "call" } else { "calls" }
                 ),
                 sites: vec![],
             });
@@ -653,10 +776,11 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
 
     let refused_v: Vec<Value> = refused.iter().map(|r| json!({ "reason": r.reason, "sites": r.sites })).collect();
     let applies = refused.is_empty();
+    let changing = edits.iter().filter(|e| e.get("unchanged").is_none()).count();
     let mut lines = vec![format!(
         "{} {} across {} {}, {} from the plan",
-        edits.iter().filter(|e| e.get("unchanged").is_none()).count(),
-        if edits.len() == 1 { "edit" } else { "edits" },
+        changing,
+        if changing == 1 { "edit" } else { "edits" },
         patch.len(),
         if patch.len() == 1 { "file" } else { "files" },
         entries.len(),
@@ -664,11 +788,19 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     if !extra.is_empty() {
         lines.push(format!("{} import {} the written arms need", extra.len(), if extra.len() == 1 { "line" } else { "lines" }));
     }
-    if ask.kind == "add_variant" {
-        lines.push(format!("{written_arms} `todo` {} to fill", if written_arms == 1 { "arm" } else { "arms" }));
+    match ask.kind {
+        "add_variant" => lines.push(format!("{} `todo` {} to fill", w.todos, if w.todos == 1 { "arm" } else { "arms" })),
+        "add_member" if !ask.optional => {
+            lines.push(format!("{} `todo` {} to fill", w.todos, if w.todos == 1 { "field" } else { "fields" }))
+        }
+        _ => {}
     }
     if !review.is_empty() {
-        lines.push(format!("{} absorbing {} left for review", review.len(), if review.len() == 1 { "match" } else { "matches" }));
+        let what = match ask.kind {
+            "add_member" => if review.len() == 1 { "implementation" } else { "implementations" },
+            _ => if review.len() == 1 { "absorbing match" } else { "absorbing matches" },
+        };
+        lines.push(format!("{} {what} left for review", review.len()));
     }
     match applies {
         true => lines.push("nothing refused: `glyph refactor` writes this patch".to_string()),
@@ -694,21 +826,34 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
         },
         "verify": verify,
         "plan": { "arguments": plan_args, "summary": plan["summary"], "not_counted": plan["not_counted"] },
-        "guarantee": "Every edit with a `plan_entry` is the entry of `glyph_plan` at the same path and range, and every plan entry has one; an edit with `plan_entry` null is an import line a written arm needs. `verify` is `glyph_verify` on the patched tree held in memory; nothing was written.",
+        "guarantee": "Every edit with a `plan_entry` fulfils the entry of `glyph_plan` at `plan_entry.path` and `plan_entry.range`, and every plan entry has one. The edit is made inside that range. An edit with `plan_entry` null is an import line a written arm needs. `verify` is `glyph_verify` on the patched tree held in memory; nothing was written.",
     });
     match ask.kind {
         "rename" => answer["new_name"] = json!(ask.target),
-        _ => {
+        "add_variant" => {
             answer["variant"] = json!(ask.target);
             answer["review"] = json!(review);
             answer["not_written"] = not_written(&plan);
         }
+        "add_member" => {
+            answer["field"] = json!(ask.target);
+            answer["type"] = json!(ask.ty);
+            answer["optional"] = json!(ask.optional);
+            answer["review"] = json!(review);
+        }
+        _ => {}
+    }
+    for (k, v) in std::mem::take(&mut w.extra) {
+        answer[k] = v;
     }
     if let Some(w) = wire {
         answer["wire_change"] = w;
     }
     if verify.is_null() {
-        answer["verify_absent"] = json!("the patch changes no file, so there is nothing to verify");
+        answer["verify_absent"] = match refused_early {
+            true => json!("the change was refused, so the patched tree was not verified"),
+            false => json!("the patch changes no file, so there is nothing to verify"),
+        };
     }
     Ok(answer)
 }
@@ -762,6 +907,8 @@ enum Subject {
     Variant,
     Field,
     Union,
+    /// `add_member`: the new field's name.
+    Member,
 }
 
 /// Why `name` cannot be the new name, if it cannot.
@@ -787,7 +934,7 @@ fn invalid_name(name: &str, what: Subject) -> Option<String> {
         && name.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_');
     let (ok, rule) = match what {
         Subject::Type | Subject::Variant | Subject::Union => (pascal, "PascalCase, as a type or a variant is"),
-        Subject::Function | Subject::Field => (snake, "snake_case, as a function or a field is"),
+        Subject::Function | Subject::Field | Subject::Member => (snake, "snake_case, as a function or a field is"),
         Subject::Const => (snake || screaming, "snake_case or SCREAMING_SNAKE_CASE, as a `const` is"),
     };
     (!ok).then(|| format!("`{name}` is not {rule}"))
@@ -1428,10 +1575,29 @@ fn resolve_type_name(ast: &glyph_ast::Module, module: &str, ns: Option<&str>, na
 // add_variant
 // ============================================================================
 
+/// What a kind's writer worked out beyond the primitives it added.
+#[derive(Default)]
 struct Written {
+    /// Import lines a written edit needs: the file, the line's byte range,
+    /// and why.
     imports: Vec<(String, (usize, usize), String)>,
-    arms: usize,
-    payload_at: Option<(String, usize, usize)>,
+    /// The `todo` calls written where `glyph_verify` checks them, each one
+    /// E0273.
+    todos: usize,
+    /// Where a written type sits in the original text, so a diagnostic there
+    /// is read as that type not resolving.
+    type_at: Option<(String, usize, usize)>,
+    /// What `type_at` holds, as the refusal names it.
+    type_what: &'static str,
+    /// Keys the kind adds to the answer.
+    extra: serde_json::Map<String, Value>,
+}
+
+/// The LSP range of `text[s..e]` in a file of the patch.
+fn lsp_range(f: &FileEdit, s: usize, e: usize) -> Value {
+    let (sl, sc) = f.index.position(&f.text, s);
+    let (el, ec) = f.index.position(&f.text, e);
+    json!({ "start": { "line": sl, "character": sc }, "end": { "line": el, "character": ec } })
 }
 
 fn write_add_variant(
@@ -1448,7 +1614,7 @@ fn write_add_variant(
         refused.push(Refusal { reason: format!("not owned: `{}` is the prelude's", ask.name), sites: vec![] });
     }
     let root = files.root.clone();
-    let mut written = Written { imports: Vec::new(), arms: 0, payload_at: None };
+    let mut written = Written { type_what: "the payload type", ..Written::default() };
     let mut asts: BTreeMap<String, glyph_ast::Module> = BTreeMap::new();
     let mut module_of: BTreeMap<String, String> = BTreeMap::new();
     {
@@ -1524,7 +1690,7 @@ fn write_add_variant(
                 }
             }
             if ask.payload.is_some() {
-                written.payload_at = Some((path.clone(), at, at + text.len()));
+                written.type_at = Some((path.clone(), at, at + text.len()));
             }
             files.add(&path, Prim { start: at, end: at, new: text })?;
             continue;
@@ -1640,7 +1806,7 @@ fn write_add_variant(
             }
         };
         files.add(&path, prim)?;
-        written.arms += 1;
+        written.todos += 1;
 
         // A bare arm in another module needs the variant in its import.
         let here = module_of.get(&path).cloned().unwrap_or_default();
@@ -1697,6 +1863,9 @@ mod tests {
     const WIRE: &str = include_str!("../../../../../tests/exact-or-absent/refactor-sites/src/wire.glyph");
     /// And `plan-sites`, whose `@example` holds a `match`.
     const STATUS: &str = include_str!("../../../../../tests/exact-or-absent/plan-sites/src/status.glyph");
+    /// `implementation-sites`, for `add_member`.
+    const IMPL_PAY: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/pay.glyph");
+    const IMPL_SHOP: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/shop.glyph");
 
     fn project(files: &[(&str, &str)]) -> PathBuf {
         static N: AtomicU64 = AtomicU64::new(0);
@@ -1717,6 +1886,10 @@ mod tests {
         project(&[("pay.glyph", PAY), ("view.glyph", VIEW), ("report.glyph", REPORT), ("wire.glyph", WIRE)])
     }
 
+    fn implementation_sites() -> PathBuf {
+        project(&[("pay.glyph", IMPL_PAY), ("shop.glyph", IMPL_SHOP)])
+    }
+
     fn ask(server: &mut Server, tool: &str, args: Value) -> Value {
         let text = call_tool(&json!({ "name": tool, "arguments": args }), server).unwrap_or_else(|e| panic!("{tool} refused: {e}"));
         serde_json::from_str(&text).unwrap()
@@ -1728,6 +1901,11 @@ mod tests {
         (str_of(v, "path"), v["range"].to_string())
     }
 
+    /// The plan entry an edit fulfils, by its own site.
+    fn entry_key(e: &Value) -> Site {
+        (str_of(&e["plan_entry"], "path"), e["plan_entry"]["range"].to_string())
+    }
+
     /// The agreement: one edit per plan entry, at its path and range, and
     /// nothing else but import lines that say why.
     fn agrees(server: &mut Server, args: Value) -> Value {
@@ -1735,7 +1913,10 @@ mod tests {
         let plan = ask(server, "glyph_plan", answer["plan"]["arguments"].clone());
         let entries: Vec<Site> = plan["plan"].as_array().unwrap().iter().map(key).collect();
         let edits = answer["edits"].as_array().unwrap();
-        let from_plan: Vec<Site> = edits.iter().filter(|e| !e["plan_entry"].is_null()).map(key).collect();
+        let from_plan: Vec<Site> = edits.iter().filter(|e| !e["plan_entry"].is_null()).map(entry_key).collect();
+        for e in edits.iter().filter(|e| !e["plan_entry"].is_null()) {
+            assert_eq!(key(e), entry_key(e), "{e}");
+        }
         assert_eq!(
             from_plan.iter().collect::<BTreeSet<_>>(),
             entries.iter().collect::<BTreeSet<_>>(),
@@ -2032,5 +2213,116 @@ mod tests {
         assert!(err.contains("a variant is addressed as `pay::Pending`"), "{err}");
         let err = call_tool(&json!({ "name": "glyph_refactor", "arguments": { "kind": "rename", "entity": "pay::Payment.nope", "new_name": "x" } }), &mut server).expect_err("refused");
         assert!(err.contains("which has none"), "{err}");
+    }
+
+
+    // ========================================================================
+    // add_member
+    // ========================================================================
+
+    /// Replace every `todo("...")` in the written files, in order, with the
+    /// values given for each file.
+    fn fill(root: &Path, file: &str, call: &str, values: &[&str]) {
+        let mut text = std::fs::read_to_string(root.join(file)).unwrap();
+        for v in values {
+            assert!(text.contains(call), "{file} holds no {call}");
+            text = text.replacen(call, v, 1);
+        }
+        assert!(!text.contains(call), "{file} still holds {call}");
+        std::fs::write(root.join(file), text).unwrap();
+    }
+
+    fn paths_of(answer: &Value) -> Vec<String> {
+        answer["files"].as_array().unwrap().iter().map(|f| str_of(f, "path")).collect()
+    }
+
+    #[test]
+    fn a_required_member_writes_one_todo_per_implementation_after_any_spread() {
+        let root = implementation_sites();
+        let mut server = Server::new(root.clone());
+        let a = agrees(&mut server, json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "fn(string) -> bool" }));
+        assert_eq!(a["summary"]["applies"], true, "{a}");
+        // One E0273 per written field and nothing else.
+        let found = codes(&a["verify"]);
+        assert_eq!(found.len(), 5, "{a}");
+        assert!(found.iter().all(|(_, c)| c == "E0273"), "{a}");
+        let pay = patched(&root, &a, "src/pay.glyph");
+        assert!(pay.contains("  cancel: fn(string) -> bool,\n  refund: fn(string) -> bool,\n}"), "{pay}");
+        // The spread literal gets the field after the spread.
+        assert!(pay.contains("    ...card,\n    charge: charge_card,\n    cancel: fn(id: string) -> bool { false },\n    refund: todo(\"supply refund\"),\n  }"), "{pay}");
+        // A literal only the shape fits is no implementation and gets nothing.
+        assert!(pay.contains("  let _loose = {\n    charge: charge_card,\n    cancel: cancel_card,\n  }"), "{pay}");
+        // The values passed on are listed, and get no edit.
+        let forwarded = a["forwarded"].as_array().unwrap();
+        assert_eq!(forwarded.len(), 3, "{a}");
+        assert!(pay.contains("refund(card, \"id\")") && pay.contains("  run(card, amount)"), "{pay}");
+        // The verify held in memory is the one a real write gives, and
+        // filling every `todo` leaves the tree clean.
+        let paths = paths_of(&a);
+        write_patch(&root, &a);
+        assert_eq!(a["verify"], ask(&mut server, "glyph_verify", json!({ "paths": paths })));
+        let lambda = "fn(id: string) -> bool { true }";
+        fill(&root, "src/pay.glyph", "todo(\"supply refund\")", &[lambda, lambda, lambda, lambda]);
+        fill(&root, "src/shop.glyph", "todo(\"supply refund\")", &[lambda]);
+        let clean = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
+        assert_eq!(clean["summary"]["clean"], true, "{clean}");
+    }
+
+    #[test]
+    fn an_optional_member_changes_only_the_declaration_and_lists_each_implementation() {
+        let root = implementation_sites();
+        let mut server = Server::new(root.clone());
+        let a = agrees(&mut server, json!({ "kind": "add_member", "entity": "pay::Processor", "field": "refund", "type": "fn(string) -> bool", "optional": true }));
+        assert_eq!(a["summary"]["applies"], true, "{a}");
+        assert_eq!(paths_of(&a), ["src/pay.glyph"], "{a}");
+        let changed: Vec<&Value> = a["edits"].as_array().unwrap().iter().filter(|e| e.get("unchanged").is_none()).collect();
+        assert_eq!(changed.len(), 1, "{a}");
+        assert!(str_of(changed[0], "new").contains("refund?: fn(string) -> bool,"), "{a}");
+        assert_eq!(a["review"].as_array().unwrap().len(), 5, "{a}");
+        // The original diagnostics, unchanged.
+        let before = ask(&mut server, "glyph_verify", json!({ "paths": paths_of(&a) }));
+        assert_eq!(codes(&a["verify"]), codes(&before), "{a}");
+        write_patch(&root, &a);
+        assert_eq!(a["verify"], ask(&mut server, "glyph_verify", json!({ "paths": paths_of(&a) })));
+    }
+
+    #[test]
+    fn a_required_member_on_a_type_that_crosses_a_boundary_is_refused_unless_allowed() {
+        let mut server = Server::new(sites());
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "add_member", "entity": "wire::Order", "field": "note", "type": "string" }));
+        assert_eq!(a["summary"]["applies"], false, "{a}");
+        assert!(reasons(&a)[0].starts_with("wire change:"), "{a}");
+        assert_eq!(a["refused"][0]["sites"][0]["checks"], "wire::Order", "{a}");
+        let allowed = agrees(&mut server, json!({ "kind": "add_member", "entity": "wire::Order", "field": "note", "type": "string", "allow_wire_change": true }));
+        assert_eq!(allowed["summary"]["applies"], true, "{allowed}");
+        assert!(str_of(&allowed["wire_change"], "consequence").contains("will no longer parse"), "{allowed}");
+        let optional = agrees(&mut server, json!({ "kind": "add_member", "entity": "wire::Order", "field": "note", "type": "string", "optional": true }));
+        assert_eq!(optional["summary"]["applies"], true, "{optional}");
+        assert!(optional.get("wire_change").is_none(), "{optional}");
+    }
+
+    #[test]
+    fn add_member_refuses_what_it_cannot_add() {
+        let mut server = Server::new(implementation_sites());
+        for (args, want) in [
+            (json!({ "kind": "add_member", "entity": "pay::Handler", "field": "x", "type": "int" }), "not a record:"),
+            (json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "cancel", "type": "int" }), "collision: `pay::PaymentProcessor` already declares a field `cancel`"),
+            (json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "Refund", "type": "int" }), "is not snake_case"),
+            (json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "match", "type": "int" }), "is a reserved word"),
+            (json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "Nope" }), "the field's type does not resolve"),
+            (json!({ "kind": "add_member", "entity": "std/json::parse", "field": "x", "type": "int" }), "not owned:"),
+        ] {
+            let a = ask(&mut server, "glyph_refactor", args.clone());
+            assert_eq!(a["summary"]["applies"], false, "{args}: {a}");
+            assert!(reasons(&a).iter().any(|r| r.contains(want)), "{args}: {a}");
+        }
+        let root = project(&[("pay.glyph", IMPL_PAY), ("shop.glyph", IMPL_SHOP), ("broken.glyph", "module broken\npub fn f( -> int {\n")]);
+        let mut server = Server::new(root);
+        let a = ask(&mut server, "glyph_refactor", json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "int" }));
+        assert!(reasons(&a)[0].starts_with("incomplete index:"), "{a}");
+        let mut err = |args: Value| call_tool(&json!({ "name": "glyph_refactor", "arguments": args }), &mut server).expect_err("refused");
+        assert!(err(json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund" })).contains("needs `type`"));
+        assert!(err(json!({ "kind": "add_member", "entity": "pay::PaymentProcessor.cancel", "field": "refund", "type": "int" })).contains("not of `module::Record.field`"));
+        assert!(err(json!({ "kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "int", "variant": "V" })).contains("does not take `variant`"));
     }
 }

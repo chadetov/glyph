@@ -4037,7 +4037,7 @@ IMPLEMENTATION_SITES = CORPUS / "implementation-sites"
 def literal_lines(text: str, keys: set) -> list:
     """The 0-based line of every record literal in `text` that ends its line
     with `{` and writes exactly `keys`, one key per line, as the fixture
-    writes them."""
+    writes them. A spread line (`...card,`) among them is passed over."""
     lines = text.splitlines()
     found = []
     for i, line in enumerate(lines):
@@ -4046,6 +4046,8 @@ def literal_lines(text: str, keys: set) -> list:
             continue
         written = set()
         for inner in lines[i + 1:]:
+            if re.match(r"\s*\.\.\.[a-z_]+,", inner):
+                continue
             m = re.match(r"\s*([a-z_]+):", inner)
             if not m:
                 break

@@ -58,6 +58,7 @@ pub fn top(amount: number) -> string {
     cancel: cancel_card,
   }
   let _alias: Processor = {
+    ...card,
     charge: charge_card,
     cancel: fn(id: string) -> bool { false },
   }

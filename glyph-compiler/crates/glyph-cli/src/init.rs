@@ -207,14 +207,17 @@ reporting as a bug in the diagnostic.\n";
 
 /// Registers the compiler's MCP server for any agent that reads `.mcp.json`.
 ///
-/// `glyph` rather than a path, because the case this is for is a compiler on
-/// `PATH`. A project-local install is reached with `./node_modules/.bin/glyph`,
-/// which `AGENTS.md` names.
+/// Through `npx`, because the scaffold pins the compiler in `devDependencies`
+/// and `npm install` puts it in `node_modules`, not on `PATH`: a bare `glyph`
+/// failed to start with `ENOENT`. npx runs the project's install first, then a
+/// global one, so the server is the compiler that builds the project. The full
+/// package name, because `glyph` on npm is another package. `-y` answers the
+/// install prompt npx raises when neither is there; the client owns stdin.
 const MCP_JSON: &str = "{\n\
 \x20 \"mcpServers\": {\n\
 \x20\x20\x20 \"glyph\": {\n\
-\x20\x20\x20\x20\x20 \"command\": \"glyph\",\n\
-\x20\x20\x20\x20\x20 \"args\": [\"mcp\"]\n\
+\x20\x20\x20\x20\x20 \"command\": \"npx\",\n\
+\x20\x20\x20\x20\x20 \"args\": [\"-y\", \"@glyphlang/glyph\", \"mcp\"]\n\
 \x20\x20\x20 }\n\
 \x20 }\n\
 }\n";

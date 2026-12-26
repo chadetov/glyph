@@ -34,7 +34,8 @@ The scaffold writes seven files:
 - `AGENTS.md` and `.mcp.json`, for coding agents. `AGENTS.md` points at
   `glyph llms`, which prints the whole language reference offline, and
   `.mcp.json` registers `glyph mcp` so an agent can ask the compiler for types
-  and references.
+  and references. It starts the server through `npx`, which finds the compiler
+  `npm install` put in the project, or a global one.
 - `.vscode/extensions.json`, which recommends the Glyph extension. VS Code,
   Cursor, Windsurf and VSCodium read it and offer to install the extension when
   you open the folder.

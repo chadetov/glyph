@@ -316,6 +316,28 @@ already there).
   hold a `match` under `not_counted` (G858). Eighteen tools come to 22,216
   bytes.
 
+## Increment 11 (landed for 0.1.264): a new member and a changed parameter list
+
+- **`glyph_refactor` kind `add_member`** (`field`, `type`, `optional`). The
+  declaration gets the field. For a required field every record literal the
+  plan lists gets `f: todo("supply f")` as its last key, after any spread; a
+  value passed on gets no edit and is listed under `forwarded`. For an
+  optional field only the declaration changes, and each literal is listed
+  under `review`. A required field on a type whose runtime check is used is a
+  wire change, refused unless `allow_wire_change`.
+- **Kind `change_signature`**, with `add_param` and `at`, or `remove_param`.
+  The plan's entries are the declaration's name and each callee, so an edit
+  starts at its entry and covers the list after it; `plan_entry` names the
+  entry's own path and range. An added parameter gets `todo("pass name")` at
+  every direct and `value` call, `@example` calls included; a removed one's
+  argument is deleted. A function a record field or a function type fixes the
+  signature of is refused at the slot, and so is a call through the field. A
+  removed parameter the body reads, and an argument with effects (unless
+  `drop_effects`), are refused. A type change, a return change and a reorder
+  are not mechanical and are refused.
+- The `refactor-plan` case gains four rows and stays one of 78. Eighteen
+  tools come to 22,540 bytes.
+
 ## Updates from brainstorm session 1 (2026-05-26)
 
 - **Q5 → hybrid compiler architecture.** The typechecker is built around salsa-style queries from day one (in step 4). Step 7's 4-week LSP budget is preserved — diagnostics, hover, and go-to-def reuse the existing compiler queries; no compiler refactor needed before LSP work starts.

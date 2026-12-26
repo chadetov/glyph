@@ -199,7 +199,7 @@ unindexed: []
 
 `glyph_plan` (`glyph query plan --entity <module::name> --change <kind>`) is the default call before an edit. Name the change you intend, such as `add_variant` with `variant`, and it lists every site to edit in order: the declaration, the implementations, then the callers, with the sites that would absorb a new variant first. Each entry has a one-line edit, the consequence and the query behind it, so a site you want to know more about is one call away.
 
-For a rename or a new variant, `glyph_refactor` (`glyph query refactor --kind <kind> --entity <module::name>`) writes those edits as a patch, with what `glyph_verify` would report on the patched tree. Each new arm is `todo("...")`, which stays an error (E0273) until you write its value. `glyph refactor` applies the patch to every file or to none.
+For a rename, a new variant, a new member, or an added or removed parameter, `glyph_refactor` (`glyph query refactor --kind <kind> --entity <module::name>`) writes those edits as a patch, with what `glyph_verify` would report on the patched tree. Each new arm, required field and new argument is `todo("...")`, which stays an error (E0273) until you write its value. `glyph refactor` applies the patch to every file or to none.
 
 ## After every edit: verify
 

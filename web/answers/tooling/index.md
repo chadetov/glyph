@@ -105,7 +105,7 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
   **Details**
 
-  a `glyph mcp` Model Context Protocol server with eighteen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`, `glyph_implementations`, `glyph_calls`, `glyph_plan` and `glyph_refactor`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client;
+  a `glyph mcp` Model Context Protocol server with eighteen tools, the editor's queries plus `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`, `glyph_implementations`, `glyph_calls`, `glyph_plan` and `glyph_refactor`, each with a `glyph query` verb printing the same JSON for an agent with no MCP client. `glyph_refactor` writes a rename, a new variant, a new member, or an added or removed parameter as a patch, with a `todo` for each value only you can write;
 
 - Stable error codes, `glyph --explain`, `tsc` back-end errors mapped onto `.glyph` source, a warning tier (unused import/binding, unreachable code), and `--json` structured diagnostics.
 - `glyph check [path]` type-checks a single file or a tree without running it or writing output.

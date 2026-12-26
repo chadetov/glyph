@@ -63,7 +63,7 @@ nav: agents
           full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by
           tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to
           carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply.
-          With twelve tools it is 9,311 in a 21,815-byte reply, and nothing was deleted. Every session pays for
+          With twelve tools in 0.1.258 it is 11,186 in a 24,455-byte reply, each description opening with when to call the tool, and nothing was deleted. Every session pays for
           <code>tools/list</code> on connect and pays for the manual only when it asks.
           <a href="/answers/generated-docs/">That document</a> is generated from the compiler's own
           tables, and a test fails the build if it names a tool this server does not serve.
@@ -256,7 +256,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
         </div>
         <div class="status-card next">
           <h3 class="h">On the way</h3>
-          <p>The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
+          <p>The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 24,455 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
         </div>
       </div>
 

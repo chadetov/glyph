@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-26. -->
 
 25 · Docs that can't drift
 
@@ -164,7 +164,7 @@ A test reads the tool list and the document together, so a document naming a too
 
 ### Offline and local
 
-All of this is offline and local. `glyph llms` prints the prose, `glyph llms --json` the data, `glyph llms --negative` the wrong programs.
+All of this is offline and local. `glyph llms` prints the core guide and `glyph llms --full` the whole prose reference, `glyph llms --json` the data, `glyph llms --negative` the wrong programs.
 
 The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an agent with a network and no binary. What an agent asks about *your* code, rather than about the language, is the [query tools](https://glyphlang.io/answers/ask-the-compiler/).
 
@@ -211,4 +211,4 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 - Of the 175 that do have one, 46 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
-Code examples on this page are checked against Glyph 0.1.258 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.258 on every build. Last changed 26 Dec 2026.

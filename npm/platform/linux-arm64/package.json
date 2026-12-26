@@ -1,6 +1,6 @@
 {
   "name": "@glyphlang/linux-arm64",
-  "version": "0.1.258",
+  "version": "0.1.259",
   "description": "Prebuilt glyph compiler binary for Linux (arm64).",
   "os": [
     "linux"

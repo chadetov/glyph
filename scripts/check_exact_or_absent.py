@@ -4197,6 +4197,65 @@ def case_plan_sites() -> tuple[bool, str]:
     return True, "every entry sourced, every source site listed: " + ", ".join(told)
 
 
+REFACTOR_SITES = CORPUS / "refactor-sites"
+
+# One refactor per kind, on the fixture its acceptance names.
+REFACTOR_CASES = [
+    {"kind": "rename", "entity": "pay::total_due", "new_name": "amount_owed"},
+    {"kind": "rename", "entity": "pay::Pending", "new_name": "Waiting"},
+    {"kind": "rename", "entity": "pay::Receipt.amount", "new_name": "total"},
+    {"kind": "add_variant", "entity": "pay::Payment", "variant": "Refunded", "payload": "Receipt"},
+]
+
+
+def case_refactor_plan() -> tuple[bool, str]:
+    """`glyph_refactor` writes the plan and nothing else (0.1.263).
+
+    For each kind: every edit with a `plan_entry` is an entry of `glyph_plan`
+    for the same change, at the same path and range, and every entry has
+    exactly one edit; an edit beyond the plan is an import line with a reason.
+    Then the patch is written with `glyph refactor` in a copy of the fixture,
+    and `glyph_verify` on the written files must answer exactly the `verify`
+    the tool computed in memory before anything was written.
+    """
+    told = []
+    for args in REFACTOR_CASES:
+        label = f"{args['kind']} {args['entity']}"
+        a = call(REFACTOR_SITES, "glyph_refactor", args)
+        if "error" in a:
+            return False, f"{label}: refused: {a['error'][:160]}"
+        if not a.get("summary", {}).get("applies"):
+            return False, f"{label}: the patch does not apply: {a.get('refused')}"
+        plan = call(REFACTOR_SITES, "glyph_plan", a["plan"]["arguments"])
+        if "error" in plan:
+            return False, f"{label}: the plan refused: {plan['error'][:120]}"
+        entries = [plan_key(e) for e in plan.get("plan") or []]
+        edits = a.get("edits") or []
+        written = [plan_key(e) for e in edits if e.get("plan_entry") is not None]
+        if sorted(written) != sorted(entries):
+            return False, f"{label}: the edits are not the plan's entries"
+        extra = [e for e in edits if e.get("plan_entry") is None]
+        for e in extra:
+            if not e.get("reason") or not e.get("old", "").startswith("import "):
+                return False, f"{label}: an edit beyond the plan that is not a named import line: {e.get('path')}"
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = pathlib.Path(tmp) / "refactor-sites"
+            shutil.copytree(REFACTOR_SITES, copy)
+            flags = ["refactor", args["kind"], "--entity", args["entity"]]
+            for key in ("new_name", "variant", "payload"):
+                if key in args:
+                    flags += ["--" + key.replace("_", "-"), args[key]]
+            done = subprocess.run([str(BIN), *flags], capture_output=True, text=True, cwd=copy, timeout=120)
+            if done.returncode != 0:
+                return False, f"{label}: glyph refactor exited {done.returncode}: {done.stderr[:160]}"
+            paths = [f["path"] for f in a.get("files") or []]
+            after = call(copy, "glyph_verify", {"paths": paths})
+            if after != a.get("verify"):
+                return False, f"{label}: the verify in memory is not the verify after writing"
+        told.append(f"{args['kind']} {len(entries)}+{len(extra)}")
+    return True, "edits == plan (plus named imports), verify in memory == verify after writing: " + ", ".join(told)
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -4276,6 +4335,7 @@ HARD = [
     ("a match through a second name is the written match", case_match_through_alias_is_the_written_match),
     ("implementation-sites: listed iff held", case_implementation_sites),
     ("plan-sites: every entry sourced, every site listed", case_plan_sites),
+    ("refactor-plan: edits are the plan, verify is a write", case_refactor_plan),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

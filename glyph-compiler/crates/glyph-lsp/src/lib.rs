@@ -661,8 +661,11 @@ fn carry_through_edit(old: &str, new: &str, carried: &[Diagnostic]) -> Vec<Diagn
 /// `text`.
 ///
 /// The message carries the help on a second line, because the protocol has no
-/// field for it and an editor shows the message whole. A warning (the lint
-/// tier) is published as a warning, which is what `glyph check` calls it.
+/// field for it and an editor shows the message whole. The next query, when
+/// there is one, is the line after it, as the terminal prints it, and is
+/// also the diagnostic's `data`, so a client reads the command and the MCP
+/// tool and arguments as fields. A warning (the lint tier) is published as a
+/// warning, which is what `glyph check` calls it.
 fn to_lsp_diagnostics(text: &str, diagnostics: Vec<diagnostic::Diagnostic>) -> Vec<Diagnostic> {
     let index = LineIndex::new(text);
     let pos = |offset: u32| {
@@ -680,10 +683,21 @@ fn to_lsp_diagnostics(text: &str, diagnostics: Vec<diagnostic::Diagnostic>) -> V
             }),
             code: Some(NumberOrString::String(d.code)),
             source: Some("glyph".to_string()),
-            message: match d.help {
-                Some(help) => format!("{}\n{help}", d.message),
-                None => d.message,
+            message: {
+                let mut message = match d.help {
+                    Some(help) => format!("{}\n{help}", d.message),
+                    None => d.message,
+                };
+                if let Some(next) = &d.next {
+                    message.push('\n');
+                    message.push_str(&next.line());
+                }
+                message
             },
+            data: d
+                .next
+                .as_ref()
+                .map(|next| serde_json::json!({ "next": next })),
             ..Default::default()
         })
         .collect()

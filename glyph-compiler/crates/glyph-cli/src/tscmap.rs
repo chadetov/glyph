@@ -241,6 +241,8 @@ pub fn remap_tsc_to_diagnostics(raw: &str, maps: &[ModuleMap]) -> Vec<Diagnostic
                     alternatives_kind: None,
                     related: None,
                     explain: None,
+                    next: None,
+                    next_subject: None,
                     subject: None,
                     insert_before: None,
                     insert_replaces_from: None,

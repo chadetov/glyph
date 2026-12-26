@@ -21,8 +21,12 @@ common errors. The full reference is split into topics at the end.
    (or `glyph_diagnostics` on the file) checks the file inside its project.
    Each diagnostic carries a `code`, a `help` line, `cause` (the declaration at
    fault, as `module::name`) and, under `--agent`, the constraints the repair
-   has to keep. Ask `glyph_symbol` about the `cause` when the fix depends on its
-   shape, and run `glyph --explain <code>` for the long form.
+   has to keep. When the repair reaches past the site, `next` holds the query
+   that lists the other sites (every `match` over a union, every caller of a
+   function), as a command and as the tool's arguments; the terminal prints it
+   as a `next:` line. Run it before you edit. Ask `glyph_symbol` about the
+   `cause` when the fix depends on its shape, and run `glyph --explain <code>`
+   for the long form.
 5. **Finish with the full check.** When the file is clean, run `glyph check`
    on the project. It adds `tsc --strict` on the emitted TypeScript and runs
    the `@example` tests.

@@ -59,6 +59,26 @@ pub struct ModuleCoverage {
 }
 
 impl BuildReport {
+    /// Push one diagnostic in both forms, with its next query spelled against
+    /// `file`, the path of the diagnostic's own file as this build was given
+    /// it, when there is one to give. The terminal render takes the query as a line and the structured
+    /// form as a field, from the one value, so the two cannot name different
+    /// queries.
+    fn push_with_next(
+        &mut self,
+        file: Option<&str>,
+        render: impl FnOnce(Option<&str>) -> String,
+        diagnostic: crate::diagnostic::Diagnostic,
+    ) {
+        let diagnostic = match file {
+            Some(file) => diagnostic.with_next_at(file),
+            None => diagnostic,
+        };
+        let line = diagnostic.next.as_ref().map(|q| q.line());
+        self.diagnostics.push(render(line.as_deref()));
+        self.structured.push(diagnostic);
+    }
+
     /// True if any error-severity diagnostic was emitted. Warnings alone do not
     /// make a build fail.
     pub fn has_errors(&self) -> bool {
@@ -481,6 +501,21 @@ fn display_relative(base: &Path, path: &Path) -> String {
     }
 }
 
+/// A source file's path as a `glyph query` flag takes it: the path this build
+/// was given, `/`-separated, with a leading `./` dropped. A relative path is
+/// relative to the directory the command ran in, which is where a query
+/// copied from the diagnostic runs too.
+fn query_path(path: &Path) -> String {
+    let shown = path
+        .to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/");
+    let mut rest = shown.as_str();
+    while let Some(after) = rest.strip_prefix("./") {
+        rest = after;
+    }
+    rest.to_string()
+}
+
 /// Internal entry point that lets tests opt out of ANSI color so
 /// rendered diagnostics are stable text. Production callers go through
 /// `build_project` which leaves color on.
@@ -648,6 +683,12 @@ fn build_project_inner_with(
     for (module_path, sf) in &entries {
         report.modules.push(module_path.clone());
         let err_start = report.error_count;
+        // The file as this build was given it, which is the path a `glyph
+        // query` run from the same directory reads: the `next` query each
+        // diagnostic names is spelled against it. A staged copy (the
+        // `@example` gate's) is deleted when the gate is done, so a query
+        // naming a file in it would name nothing, and none is spelled.
+        let shown = (resolve_from == src).then(|| query_path(&src.join(format!("{module_path}.glyph"))));
 
         // Cache the source text once per file; rendering may use it
         // multiple times if the file produces multiple diagnostics.
@@ -692,17 +733,11 @@ fn build_project_inner_with(
 
         let syms = module_symbols(&db, *sf);
         for e in syms.errors() {
-            report
-                .diagnostics
-                .push(render_resolve_error(module_path, &source, e, with_color));
-            report
-                .structured
-                .push(crate::diagnostic::from_resolve_error(
-                    module_path,
-                    &source,
-                    e,
-                    ast,
-                ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_resolve_error(module_path, &source, e, next, with_color),
+                crate::diagnostic::from_resolve_error(module_path, &source, e, ast),
+            );
             report.error_count += 1;
         }
 
@@ -711,17 +746,11 @@ fn build_project_inner_with(
         // this file and everything in it is unreachable (G238).
         if let Some(ast) = parsed.module() {
             for e in &glyph_resolver::verify_module_declaration(ast) {
-                report
-                    .diagnostics
-                    .push(render_resolve_error(module_path, &source, e, with_color));
-                report
-                    .structured
-                    .push(crate::diagnostic::from_resolve_error(
-                        module_path,
-                        &source,
-                        e,
-                        ast,
-                    ));
+                report.push_with_next(
+                    shown.as_deref(),
+                    |next| render_resolve_error(module_path, &source, e, next, with_color),
+                    crate::diagnostic::from_resolve_error(module_path, &source, e, ast),
+                );
                 report.error_count += 1;
             }
         }
@@ -735,17 +764,11 @@ fn build_project_inner_with(
         // would get when the package is not installed: "install axios" is the
         // wrong advice about a package the project has said not to use.
         for e in &glyph_resolver::verify_banned_imports(ast, &source, module_path, &config.policy) {
-            report
-                .diagnostics
-                .push(render_resolve_error(module_path, &source, e, with_color));
-            report
-                .structured
-                .push(crate::diagnostic::from_resolve_error(
-                    module_path,
-                    &source,
-                    e,
-                    ast,
-                ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_resolve_error(module_path, &source, e, next, with_color),
+                crate::diagnostic::from_resolve_error(module_path, &source, e, ast),
+            );
             report.error_count += 1;
         }
 
@@ -763,17 +786,11 @@ fn build_project_inner_with(
                 &config.policy,
             );
             for e in &local_import_errors {
-                report
-                    .diagnostics
-                    .push(render_resolve_error(module_path, &source, e, with_color));
-                report
-                    .structured
-                    .push(crate::diagnostic::from_resolve_error(
-                        module_path,
-                        &source,
-                        e,
-                        ast,
-                    ));
+                report.push_with_next(
+                    shown.as_deref(),
+                    |next| render_resolve_error(module_path, &source, e, next, with_color),
+                    crate::diagnostic::from_resolve_error(module_path, &source, e, ast),
+                );
                 report.error_count += 1;
             }
         }
@@ -785,17 +802,11 @@ fn build_project_inner_with(
             &config.policy,
         );
         for e in &diags {
-            report
-                .diagnostics
-                .push(render_resolve_error(module_path, &source, e, with_color));
-            report
-                .structured
-                .push(crate::diagnostic::from_resolve_error(
-                    module_path,
-                    &source,
-                    e,
-                    ast,
-                ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_resolve_error(module_path, &source, e, next, with_color),
+                crate::diagnostic::from_resolve_error(module_path, &source, e, ast),
+            );
             report.error_count += 1;
         }
 
@@ -810,17 +821,11 @@ fn build_project_inner_with(
             &[]
         };
         for e in resolve_errors {
-            report
-                .diagnostics
-                .push(render_resolve_error(module_path, &source, e, with_color));
-            report
-                .structured
-                .push(crate::diagnostic::from_resolve_error(
-                    module_path,
-                    &source,
-                    e,
-                    ast,
-                ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_resolve_error(module_path, &source, e, next, with_color),
+                crate::diagnostic::from_resolve_error(module_path, &source, e, ast),
+            );
             report.error_count += 1;
         }
 
@@ -838,15 +843,11 @@ fn build_project_inner_with(
         // not block emission.
         let types = type_map(&db, *sf);
         for e in types.errors() {
-            report
-                .diagnostics
-                .push(render_type_error(module_path, &source, e, with_color));
-            report.structured.push(crate::diagnostic::from_type_error(
-                module_path,
-                &source,
-                e,
-                ast,
-            ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_type_error(module_path, &source, e, next, with_color),
+                crate::diagnostic::from_type_error(module_path, &source, e, ast),
+            );
             if e.severity() == glyph_typechecker::Severity::Error {
                 report.error_count += 1;
             }
@@ -868,17 +869,11 @@ fn build_project_inner_with(
         // decides (G313, record 88). The language server's list follows the
         // same rule (`project_file_diagnostics`).
         for e in glyph_resolver::module_lints(ast, resolved) {
-            report
-                .diagnostics
-                .push(render_resolve_error(module_path, &source, &e, with_color));
-            report
-                .structured
-                .push(crate::diagnostic::from_resolve_error(
-                    module_path,
-                    &source,
-                    &e,
-                    ast,
-                ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_resolve_error(module_path, &source, &e, next, with_color),
+                crate::diagnostic::from_resolve_error(module_path, &source, &e, ast),
+            );
         }
 
         // A module with nothing `pub`, no `main`, and no import elsewhere in
@@ -892,17 +887,11 @@ fn build_project_inner_with(
         if let Some(e) =
             glyph_resolver::no_export_surface_lint(ast, tables.is_imported_anywhere(module_path))
         {
-            report
-                .diagnostics
-                .push(render_resolve_error(module_path, &source, &e, with_color));
-            report
-                .structured
-                .push(crate::diagnostic::from_resolve_error(
-                    module_path,
-                    &source,
-                    &e,
-                    ast,
-                ));
+            report.push_with_next(
+                shown.as_deref(),
+                |next| render_resolve_error(module_path, &source, &e, next, with_color),
+                crate::diagnostic::from_resolve_error(module_path, &source, &e, ast),
+            );
         }
 
         // Emit TS only for a module that produced no *errors*: never write

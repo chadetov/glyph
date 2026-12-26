@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-717 entries, 520 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+718 entries, 521 are fixed, 17 are partly fixed, 21 are decided or resolved, and
 159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -23441,6 +23441,25 @@ and is the owner's to confirm.
   *Reproduced against 0.1.255 (the dev build): the program above is E0204
   with that message under `check --no-tsc`; `tsc` 6.0.3 on the same shape
   written as TypeScript gives TS2322 naming `Option<"zz">`.*
+
+- **G857. [FIXED] `glyph_impact` drops a function's calls inside its own
+  body.** `impact` read every occurrence of the entity inside its own
+  declaration as a candidate for the edit site and kept only the earliest,
+  which is the declaration's name. A recursive call, or any other read of
+  the declaration by its own body, was dropped from `CALLS` and
+  `REFERENCES` under every change kind, though the edit breaks it. Found
+  while writing the agreement test between `glyph_calls` and `impact`
+  (0.1.261). Fixed in 0.1.261 by 6773dc252c: only the name is the edit
+  site, and every later occurrence inside the declaration is a site.
+
+  *Reproduced against 0.1.260 (the release build) and fixed in 0.1.261 (the
+  dev build), on `countdown` in `tests/exact-or-absent/implementation-sites`,
+  which calls itself in `false => countdown(n - 1)`. `glyph query impact
+  --entity pay::countdown --change change_arity | jq -c '[.impact[] |
+  select(.relation=="CALLS") | {entity, line}]'` prints
+  `[{"entity":"pay::top","line":76}]` under 0.1.260 and
+  `[{"entity":"pay::countdown","line":49},{"entity":"pay::top","line":76}]`
+  under 0.1.261.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

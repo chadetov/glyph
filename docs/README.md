@@ -5,6 +5,7 @@ Glyph is a TypeScript-family language designed so AI agents can read, write, and
 ## Start here
 
 - `guide/` — **task-oriented documentation for people using Glyph:** a five-minute tour, install + first program, a "Glyph for TypeScript developers" delta sheet, and a 30-minute todo-CLI tutorial. Every snippet compiles. Start here if you want to *use* the language rather than read its design history.
+- `reference/agent-guide.md`: the core guide `glyph llms` prints for coding agents. The tool list and the topic names in it are filled in by the compiler.
 - `reference/stdlib.md` — the full standard-library surface: every module and its exact signatures (drift-guarded against the runtime).
 - `reference/reserved-words.md` — every name Glyph will not let you use: the 32 keywords, the 33 TypeScript reserved words (E0109), and the globals a top-level declaration would shadow (E0110), plus the `string | number` trap (E0111).
 - `../AGENTS.md` (repo root, mirrored to `llms.txt`) — the one-fetch bootstrap for an AI agent: zero to correct, runnable Glyph in a single file.

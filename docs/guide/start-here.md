@@ -30,8 +30,9 @@ makes VS Code (and Cursor, Windsurf and VSCodium) offer the Glyph extension when
 you open the folder.
 
 The other two are for coding agents rather than for you. `AGENTS.md` says what
-the project is and points at `glyph llms`, which prints the whole language
-reference offline. `.mcp.json` registers `glyph mcp`, so an agent can ask the
+the project is and points at `glyph llms`, which prints the core guide for
+agents offline; `glyph llms --topic <name>` prints one section of the full
+reference. `.mcp.json` registers `glyph mcp`, so an agent can ask the
 compiler for diagnostics, types, definitions and references instead of guessing
 from a search. Agents read both files without being told to. In a project you
 already have, `glyph agents` writes them.

@@ -58,7 +58,8 @@ nav: agents
           1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.
         </p>
         <p>
-          Each tool's description carries the contract you need at the moment of the call, and the
+          Each tool's description opens with when to call it ("Before changing a type or
+          function: ...", "After every edit: ..."), then carries the contract you need at the moment of the call, and the
           full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by
           tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to
           carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply.
@@ -261,8 +262,10 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
 
       <div class="detail">
         <p>
-          Beside the tools, an agent can read the language and the diagnostic surface offline:
-          <a href="/llms.txt">llms.txt</a> is the prose, <code>glyph llms --json</code> the same
+          Beside the tools, the server serves the agent guide as resources: <code>glyph://guide</code>
+          is the core guide <code>glyph llms</code> prints, and <code>glyph://guide/&lt;topic&gt;</code>
+          is one topic of the full reference. A resource costs nothing until a client reads it.
+          Offline, <a href="/llms.txt">llms.txt</a> is the prose, <code>glyph llms --json</code> the same
           knowledge as data out of the compiler's own tables, and <code>glyph build --json</code>
           the batch path for coded diagnostics across a whole tree.
         </p>

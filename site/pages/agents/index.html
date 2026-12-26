@@ -18,8 +18,8 @@ next_steps: |
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
         build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio,
-        each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the
-        language reference offline.
+        each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a
+        short guide that says when to ask each one.
       </p>
 
       <div class="detail">
@@ -260,8 +260,13 @@ unindexed: []</pre>
 
         <h2 class="block-label">Reading the language offline</h2>
         <p>
-          <code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this
-          site is the same document. <code>glyph llms --json</code> is that knowledge as data, read
+          <code>glyph llms</code> prints the core guide: how to work, when to use each tool, the
+          rules that trip people most, and the common errors. It is short because harnesses put it
+          in the agent's context on every turn. The full reference is <code>glyph llms --full</code>,
+          and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its
+          own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic
+          std/array</code> prints one, and the MCP server serves each as a resource at
+          <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read
           from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules
           with 367 exports, 80 language decisions, and the twelve tools.
           <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one
@@ -272,7 +277,10 @@ unindexed: []</pre>
 
       <div class="code">
         <span class="cap">offline entry points</span>
-<pre>glyph llms                  <span class="cm"># the reference, as prose</span>
+<pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
+glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
+glyph llms --full           <span class="cm"># the whole reference, as prose</span>
 glyph llms --json           <span class="cm"># the same, as data from the compiler's tables</span>
 glyph llms --negative E0200 <span class="cm"># wrong programs that draw E0200</span>
 glyph --explain E0200       <span class="cm"># the long explanation of one code</span></pre>

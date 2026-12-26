@@ -675,10 +675,15 @@ fn main() {
             // examples stop the run rather than being printed alongside its
             // output, because a program built on a broken helper is not a run
             // worth reading.
+            //
+            // A path that names no program has no project to test; `run_file`
+            // below reports it.
             if !no_test {
-                let project = glyph_cli::config::project_for_file(&file).src;
-                if report_examples_for(&[project], "run") {
-                    std::process::exit(1);
+                if let Ok(target) = glyph_cli::run::run_target(&file) {
+                    let project = glyph_cli::config::project_for_file(&target).src;
+                    if report_examples_for(&[project], "run") {
+                        std::process::exit(1);
+                    }
                 }
             }
             match glyph_cli::run::run_file(&file, &args, with_color, do_check) {

@@ -1,7 +1,7 @@
 ---
 title: Conecta tu agente a Glyph por MCP · Glyph
 description: glyph mcp ejecuta un servidor MCP con doce herramientas: qué es un símbolo, qué rompe un cambio, diagnósticos, referencias y más. Cada una es también un verbo de glyph query.
-source_hash: 60550f3897a0219d
+source_hash: caa939d20144d8f4
 ---
       <p class="q-eyebrow">Para agentes &middot; Model Context Protocol</p>
       <h1 class="q-title">Conecta tu agente al compilador de Glyph</h1>
@@ -244,7 +244,8 @@ verify: 5 errors, 0 warnings
         <span class="cap">glyph refactor, añadiendo un parámetro</span>
 <pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
 9 edits across 2 files, 12 from the plan
-8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+8 `todo` arguments to fill
+1 `todo` in `@example` code, reported by `glyph check` and not by `verify`
 nothing refused: `glyph refactor` writes this patch
 wrote 2 files
 verify: 7 errors, 0 warnings

@@ -1,7 +1,7 @@
 ---
 title: 通过 MCP 把智能体接入 Glyph · Glyph
 description: glyph mcp 运行一个提供十二个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。
-source_hash: 60550f3897a0219d
+source_hash: caa939d20144d8f4
 ---
       <p class="q-eyebrow">面向智能体 &middot; Model Context Protocol</p>
       <h1 class="q-title">把智能体接入 Glyph 的编译器</h1>
@@ -244,7 +244,8 @@ verify: 5 errors, 0 warnings
         <span class="cap">glyph refactor，新增一个参数</span>
 <pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
 9 edits across 2 files, 12 from the plan
-8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+8 `todo` arguments to fill
+1 `todo` in `@example` code, reported by `glyph check` and not by `verify`
 nothing refused: `glyph refactor` writes this patch
 wrote 2 files
 verify: 7 errors, 0 warnings

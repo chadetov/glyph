@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "mcp/index.html",
   "locale": "zh-cn",
-  "source_hash": "60550f3897a0219d",
+  "source_hash": "caa939d20144d8f4",
   "segments": [
     {
       "id": "title",
@@ -32,9 +32,7 @@
       "id": "h-16812f3e",
       "kind": "html",
       "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with eighteen tools over your project: a check to run after every edit, the list of edits a change needs, what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
-      "tr": "<code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十八个工具：每次编辑后运行的检查；一次改动需要的编辑清单；某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。",
-      "was_en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve tools over your project: what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
-      "was_tr": "<code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十二个工具：某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。"
+      "tr": "<code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十八个工具：每次编辑后运行的检查；一次改动需要的编辑清单；某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。"
     },
     {
       "id": "h-77095b90",
@@ -70,9 +68,7 @@
       "id": "h-f1f7a5c7",
       "kind": "html",
       "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the eighteen tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
-      "tr": "首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十八个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。",
-      "was_en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the twelve tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
-      "was_tr": "首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十二个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。"
+      "tr": "首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十八个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。"
     },
     {
       "id": "h-73588aab",
@@ -84,9 +80,7 @@
       "id": "h-5143d99f",
       "kind": "html",
       "en": "The eighteen tools",
-      "tr": "十八个工具",
-      "was_en": "The twelve tools",
-      "was_tr": "十二个工具"
+      "tr": "十八个工具"
     },
     {
       "id": "h-65beb4ac",
@@ -272,17 +266,13 @@
       "id": "h-6e613051",
       "kind": "html",
       "en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. <code>glyph query verify</code> is the one check among them and exits 1 when a file it checked has an error. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
-      "tr": "每个工具都有一个 <code>glyph query</code> 子命令，把工具自己的参数作为 flag，并在 stdout 上打印工具的 JSON。问题得到回答时退出码为 0；被拒绝时把原因写到 stderr，退出码为 2。<code>glyph query verify</code> 是其中唯一的检查，它检查的文件有错误时退出码为 1。这些子命令走的是 MCP 客户端调用的同一个入口，有一个集成测试会向两种方式问同一个问题并按文本比较答案，所以任何会重新格式化或做摘要的子命令都过不了这个测试。",
-      "was_en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
-      "was_tr": "每个工具都有一个 <code>glyph query</code> 子命令，把工具自己的参数作为 flag，并在 stdout 上打印工具的 JSON。问题得到回答时退出码为 0；被拒绝时把原因写到 stderr，退出码为 2。这些子命令走的是 MCP 客户端调用的同一个入口，有一个集成测试会向两种方式问同一个问题并按文本比较答案，所以任何会重新格式化或做摘要的子命令都过不了这个测试。"
+      "tr": "每个工具都有一个 <code>glyph query</code> 子命令，把工具自己的参数作为 flag，并在 stdout 上打印工具的 JSON。问题得到回答时退出码为 0；被拒绝时把原因写到 stderr，退出码为 2。<code>glyph query verify</code> 是其中唯一的检查，它检查的文件有错误时退出码为 1。这些子命令走的是 MCP 客户端调用的同一个入口，有一个集成测试会向两种方式问同一个问题并按文本比较答案，所以任何会重新格式化或做摘要的子命令都过不了这个测试。"
     },
     {
       "id": "h-b1fdbcd6",
       "kind": "html",
       "en": "the same eighteen tools, without a client",
-      "tr": "同样的十八个工具，无需客户端",
-      "was_en": "the same twelve questions, without a client",
-      "was_tr": "同样的十二个问题，无需客户端"
+      "tr": "同样的十八个工具，无需客户端"
     },
     {
       "id": "h-4090bfff",
@@ -312,9 +302,7 @@
       "id": "h-5621ba0c",
       "kind": "html",
       "en": "A <code>glyph mcp [root]</code> server over stdio with eighteen tools: <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
-      "tr": "一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十八个工具：<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code> 和 <code>glyph_calls</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库。prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块。对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。",
-      "was_en": "A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
-      "was_tr": "一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十二个工具：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库。prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块。对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。"
+      "tr": "一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十八个工具：<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code> 和 <code>glyph_calls</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库。prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块。对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。"
     },
     {
       "id": "h-b63a305d",
@@ -326,17 +314,13 @@
       "id": "h-e3b03e15",
       "kind": "html",
       "en": "The tools only read. <code>glyph_refactor</code> writes a patch for a rename, a new variant, a new member, or an added or removed parameter without writing a file, and <code>glyph refactor</code> on the command line applies it. Every other edit is yours, or <code>glyph fix</code>'s. The plan does not list a <code>match</code> inside an <code>@example</code> yet, so a new variant's arm there is named and left to you. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 22,540 bytes, down from 45,509, and that is still context every session pays for on connect.",
-      "tr": "这些工具只读。对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code> 会写出补丁但不写入文件，在命令行上用 <code>glyph refactor</code> 应用它。其他编辑由你来做，或者交给 <code>glyph fix</code>。计划目前还不会列出 <code>@example</code> 里的 <code>match</code>，所以那里新变体的分支会被点名，留给你来写。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 22,540 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。",
-      "was_en": "The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.",
-      "was_tr": "这些工具只读：你不能通过 MCP 重命名或应用编辑。编辑通过命令行上的 <code>glyph fix</code> 完成。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 21,815 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。"
+      "tr": "这些工具只读。对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code> 会写出补丁但不写入文件，在命令行上用 <code>glyph refactor</code> 应用它。其他编辑由你来做，或者交给 <code>glyph fix</code>。计划目前还不会列出 <code>@example</code> 里的 <code>match</code>，所以那里新变体的分支会被点名，留给你来写。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 22,540 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。"
     },
     {
       "id": "h-efc77f56",
       "kind": "html",
       "en": "Beside the tools, the server serves the agent guide as resources: <code>glyph://guide</code> is the core guide <code>glyph llms</code> prints, and <code>glyph://guide/&lt;topic&gt;</code> is one topic of the full reference. A resource costs nothing until a client reads it. Offline, <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
-      "tr": "除了这些工具，服务器还把智能体指南作为资源提供：<code>glyph://guide</code> 是 <code>glyph llms</code> 打印的核心指南，<code>glyph://guide/&lt;topic&gt;</code> 是完整参考中的一个主题。资源在客户端读取之前不占任何开销。离线时，<a href=\"/llms.txt\">llms.txt</a> 是文字版，<code>glyph llms --json</code> 是来自编译器自己的表的同一份知识的数据版，<code>glyph build --json</code> 则是对整个目录树批量获取带错误码诊断的方式。",
-      "was_en": "Beside the tools, an agent can read the language and the diagnostic surface offline: <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
-      "was_tr": "除了这些工具，智能体还可以离线阅读语言和诊断信息：<a href=\"/llms.txt\">llms.txt</a> 是文字版，<code>glyph llms --json</code> 是来自编译器自己的表的同一份知识的数据版，<code>glyph build --json</code> 则是对整个目录树批量获取带错误码诊断的方式。"
+      "tr": "除了这些工具，服务器还把智能体指南作为资源提供：<code>glyph://guide</code> 是 <code>glyph llms</code> 打印的核心指南，<code>glyph://guide/&lt;topic&gt;</code> 是完整参考中的一个主题。资源在客户端读取之前不占任何开销。离线时，<a href=\"/llms.txt\">llms.txt</a> 是文字版，<code>glyph llms --json</code> 是来自编译器自己的表的同一份知识的数据版，<code>glyph build --json</code> 则是对整个目录树批量获取带错误码诊断的方式。"
     }
   ]
 }

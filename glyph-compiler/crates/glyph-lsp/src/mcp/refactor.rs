@@ -899,16 +899,15 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
             lines.push(format!("{} `todo` {} to fill", w.todos, if w.todos == 1 { "field" } else { "fields" }))
         }
         "change_signature" if ask.remove_param.is_none() => {
-            let tests = w.extra.get("in_tests").and_then(Value::as_array).map_or(0, Vec::len);
-            lines.push(format!(
-                "{} `todo` {} to fill{}",
-                w.todos + tests,
-                if w.todos + tests == 1 { "argument" } else { "arguments" },
-                match tests {
-                    0 => String::new(),
-                    n => format!(", {n} of them in tests, which `glyph check` reports and `verify` does not run"),
+            let in_tests: Vec<Value> = w.extra.get("in_tests").and_then(Value::as_array).cloned().unwrap_or_default();
+            let total = w.todos + in_tests.len();
+            lines.push(format!("{total} `todo` {} to fill", if total == 1 { "argument" } else { "arguments" }));
+            for (context, place) in [("example", "in `@example` code"), ("doc_run", "in `@doc` `glyph @run` fences")] {
+                let n = in_tests.iter().filter(|x| x["context"] == context).count();
+                if n > 0 {
+                    lines.push(format!("{n} `todo` {place}, reported by `glyph check` and not by `verify`"));
                 }
-            ))
+            }
         }
         _ => {}
     }
@@ -2497,6 +2496,40 @@ mod tests {
         fill(&root, "src/app.glyph", "todo(\"pass factor\")", &["0", "0"]);
         let clean = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
         assert_eq!(clean["summary"]["clean"], true, "{clean}");
+    }
+
+    /// No change_signature edit ends past the closing paren of the call's
+    /// arguments, or the declaration's parameters, that its plan entry heads;
+    /// and a wider edit could not pass the same check.
+    #[test]
+    fn each_signature_edit_ends_at_the_list_its_entry_heads() {
+        for args in [
+            json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "factor:int", "at": 3 }),
+            json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "first:int", "at": 1 }),
+            json!({ "kind": "change_signature", "entity": "calc::scale", "remove_param": 2 }),
+        ] {
+            let root = signature_sites();
+            let mut server = Server::new(root.clone());
+            let a = agrees(&mut server, args.clone());
+            let mut widened = 0;
+            for e in a["edits"].as_array().unwrap().iter().filter(|e| e.get("unchanged").is_none()) {
+                let text = std::fs::read_to_string(root.join(str_of(e, "path"))).unwrap();
+                let index = LineIndex::new(&text);
+                let off = |p: &Value| index.offset(&text, p["line"].as_u64().unwrap() as u32, p["character"].as_u64().unwrap() as u32);
+                let anchor_end = off(&e["plan_entry"]["range"]["end"]);
+                let end = off(&e["range"]["end"]);
+                assert!(signature::ends_at_its_list(&text, anchor_end, end), "{args}: {e}");
+                assert!(str_of(e, "old").ends_with(')'), "{args}: {e}");
+                assert!(!signature::ends_at_its_list(&text, anchor_end, end + 1), "{args}: {e}");
+                widened += 1;
+            }
+            assert!(widened >= 5, "{args}: {a}");
+            assert_eq!(a["summary"]["applies"], true, "{args}: {a}");
+        }
+        let a = ask(&mut Server::new(signature_sites()), "glyph_refactor", json!({ "kind": "change_signature", "entity": "calc::total", "add_param": "factor:int", "at": 3 }));
+        let lines: Vec<String> = a["summary"]["lines"].as_array().unwrap().iter().map(|l| l.as_str().unwrap().to_string()).collect();
+        assert!(lines.contains(&"8 `todo` arguments to fill".to_string()), "{lines:?}");
+        assert!(lines.contains(&"1 `todo` in `@example` code, reported by `glyph check` and not by `verify`".to_string()), "{lines:?}");
     }
 
     #[test]

@@ -670,7 +670,8 @@ verify: 5 errors, 0 warnings
         <span class="cap">glyph refactor, añadiendo un parámetro</span>
 <pre class="wraps"><span class="pr">$</span> <span class="f">glyph</span> refactor change_signature <span class="fl">--entity</span> calc::total <span class="fl">--add-param</span> factor:int <span class="fl">--at</span> 3
 9 edits across 2 files, 12 from the plan
-8 <span class="q">`todo`</span> arguments to fill, 1 of them in tests, which <span class="q">`glyph check`</span> reports and <span class="q">`verify`</span> does not run
+8 <span class="q">`todo`</span> arguments to fill
+1 <span class="q">`todo`</span> in <span class="q">`@example`</span> code, reported by <span class="q">`glyph check`</span> and not by <span class="q">`verify`</span>
 nothing refused: <span class="q">`glyph refactor`</span> writes this patch
 wrote 2 files
 verify: 7 errors, 0 warnings

@@ -1,0 +1,276 @@
+---
+title: A compiler that tells an agent what to ask next · Glyph
+description: tsserver answers any question an editor asks, but nothing says which one comes next. How Glyph's guide, error queries, map and verify loop guide an agent through a change.
+layout: article
+nav: diary
+date: 2026-12-26
+covers: 0.1.260
+next_steps: |
+  Where to go next
+  Recommended | /agents/ | agents | The compiler's interface for agents | The tools, the guide and the check after every edit, with their answers. | Read it
+  /mcp/ | file | Wire your agent into Glyph over MCP | Setup, the fourteen tools, and the same calls from the command line.
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">A compiler that tells an agent what to ask next</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. Its
+        compiler also answers questions over MCP, so a coding agent can ask what a symbol is or
+        what an edit breaks. Answers were never the problem. Knowing which question to ask, and
+        when, was. Over three releases, 0.1.258 to 0.1.260, the compiler started saying so: a
+        short guide, a query named inside each error that needs one, a map of the project, and a
+        check to run after every edit. This post covers the options, the one we turned down, and
+        what each step cost.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          <code>tsserver</code> answers whatever an editor asks: the type under the cursor, where a
+          name is defined, every reference. An editor asks because a person moved the cursor. An
+          agent has no cursor. It has a task and a budget, and it has to decide on its own that
+          the next useful thing is "every <code>match</code> over this union". Nothing in
+          <code>tsserver</code> or in a <code>tsc</code> error tells it that. A TypeScript error
+          says what is wrong at one site. It does not say which other sites the repair will
+          reach.
+        </p>
+        <p>
+          Glyph's server already had the answers. Before 0.1.258 an agent learned the questions
+          from the full reference, which <code>glyph llms</code> printed whole, and many harnesses
+          put that output in the agent's context on every turn.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What the agent gets</th><th>What we decided</th></tr></thead>
+            <tbody>
+              <tr><td>The full reference on every turn</td><td>Every rule and every tool, always in context</td><td>Turned down: 181,985 bytes, paid on every turn whether the turn needs it or not</td></tr>
+              <tr><td>A tool per question</td><td>Fourteen tools, each opening with when to call it</td><td>Kept, and each description now starts with the moment it is for</td></tr>
+              <tr><td>Errors that name a query</td><td>The next call, written out, inside the diagnostic</td><td>Taken in 0.1.259</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The full reference is complete, and that is its cost. Most of it is reference an agent
+          needs once, for one module. Paying for all of it on every turn spends the context the
+          agent needs for the code. So <code>glyph llms</code> now prints a core guide: the
+          workflow, one line per tool saying when to use it, the rules that trip people most,
+          and the common errors. The rest of the reference is cut into topics by its own
+          headings, and <code>glyph llms --topic std/array</code> prints one.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Version</th><th><code>glyph llms | wc -c</code></th></tr></thead>
+            <tbody>
+              <tr><td>0.1.257</td><td>181,985</td></tr>
+              <tr><td>0.1.258</td><td>10,818</td></tr>
+              <tr><td>0.1.259</td><td>11,599</td></tr>
+              <tr><td>0.1.260</td><td>11,803</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A test holds the guide under 16,384 bytes. Each release since has added a few lines, and
+          each one has to earn its place against that limit.
+        </p>
+
+        <h2 class="block-label">An error that names the next call</h2>
+        <p>
+          A short guide can say "ask before you change a union". It cannot know which union. The
+          diagnostic does. Take a union with a new variant and a <code>match</code> in another
+          module that does not handle it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">orders.glyph</span>
+<pre>module orders
+
+pub type Status =
+  | Pending
+  | Paid
+  | Refunded
+
+pub fn is_open(s: Status) -&gt; bool {
+  return match s {
+    Pending =&gt; true,
+    Paid =&gt; false,
+    Refunded =&gt; false,
+  }
+}</pre>
+      </div>
+
+      <div class="code">
+        <span class="cap">label.glyph</span>
+<pre data-check="needs-deps">module label
+
+import orders { Status, Pending, Paid }
+
+pub fn label(s: Status) -&gt; string {
+  return match s {
+    Pending =&gt; "pending",
+    Paid =&gt; "paid",
+  }
+}</pre>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.259, glyph check label.glyph --no-tsc (exit 1)</span>
+<pre>[E0200] Error: typecheck: non-exhaustive match on `Status`: missing variants `Refunded`
+   ╭─[ label:6:10 ]
+   │
+ 6 │ ╭─▶   return match s {
+   ┆ ┆
+ 9 │ ├─▶   }
+   │ │
+   │ ╰───────── non-exhaustive match on `Status`: missing variants `Refunded`
+   │
+   │     Help: Add an arm for each missing variant.
+   │
+   │     Note: Tagged unions are sealed (D9): adding a variant forces every match to be updated. A `_`/`else` catch-all is allowed but forfeits that guarantee.
+   │           next: `glyph query variants --path orders.glyph --name Status` lists every `match` over `Status` and the variants each one names
+   │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0200 (or run `glyph --explain E0200`)
+───╯
+
+glyph check: 1 error(s) across 2 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.258 prints the same diagnostic without the <code>next:</code> line. In
+          <code>--json</code> and over MCP, <code>next</code> is an object with the command, the
+          tool and its arguments, so an agent runs it without parsing prose. The query names the
+          union's own file, not the file the error is in. A repair that
+          reaches past its site names a query. E0200 asks <code>variants</code>; an argument or a
+          return refused by a project function's declared signature asks <code>impact</code> on
+          that function; an unknown field on a declared record asks <code>symbol</code>. A
+          diagnostic whose repair stays at the site has <code>next</code> null.
+        </p>
+
+        <h2 class="block-label">A map instead of reading files</h2>
+        <p>
+          The first thing an agent does in a new project is read files to find out what is
+          there. 0.1.259 added <code>glyph_map</code>: one line per module with its imports and
+          its exports' names. Signatures come from <code>glyph_exports</code> for the module the
+          agent is about to touch.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.259, in examples/apps/csvql</span>
+<pre>$ glyph query map | jq -r ".modules[]" | head -4
+bind  imports: catalog, fail, sql, value  types: Field, BoundOperand, BoundPred, AggSpec, BoundItem, BoundJoin, BoundOrder, Bound  fns: resolve, bind, aggs_of
+catalog  types: ColType, ColumnSpec, TableSpec, CatalogFile  fns: table_named, column_named, column_index, column_names, is_numeric
+csv  imports: fail  types: Sheet  fns: read
+exec  imports: bind, fail, plan, table, value  types: Rows  fns: run, sources</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          csvql has 11 modules and 2,793 lines, 81,148 bytes of source. On 0.1.258 the closest
+          call was <code>glyph query symbols</code> with an empty query, which lists every
+          declaration with its signature: 68,301 bytes. The map on 0.1.259 is 1,731 bytes, and
+          the form with every signature is 6,365. A map stays in the agent's context for the rest
+          of the session, so it is held to a budget: a module line longer than 320 characters is
+          cut at a name and ends in <code>...</code>.
+        </p>
+
+        <h2 class="block-label">A check after every edit</h2>
+        <p>
+          The guide used to say: after an edit, check the file you changed. That misses the edit
+          above. <code>orders.glyph</code> is fine on its own; the error is in
+          <code>label.glyph</code>, which imports it. On 0.1.259 the per-file check of the
+          edited file reports nothing:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.259</span>
+<pre>$ glyph query diagnostics --path orders.glyph | jq -c .diagnostics
+[]</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.260 adds <code>glyph_verify</code>. It takes the files you changed and checks them
+          and every module that imports them, directly or through another module, on the
+          database the server keeps warm between calls:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.260 (exit 1)</span>
+<pre>$ glyph query verify --path orders.glyph | jq -c '.summary, (.files[] | {path, role, codes: [.diagnostics[].code], next: [.diagnostics[].next.command]})'
+{"checked":2,"clean":false,"dependents":["label.glyph"],"errors":1,"touched":["orders.glyph"],"warnings":0}
+{"path":"orders.glyph","role":"touched","codes":[],"next":[]}
+{"path":"label.glyph","role":"dependent","codes":["E0200"],"next":["glyph query variants --path orders.glyph --name Status"]}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The importer's error arrives with its <code>next</code> query, so the loop closes in
+          two calls: verify, then the query it names. A dependent lists its errors only, since
+          its warnings were there before the edit. Every answer says it ran Glyph's own checker
+          and not <code>tsc --strict</code> or the <code>@example</code> tests. The guide's step 5
+          is still <code>glyph check</code> on the project, and that stays the final word.
+        </p>
+        <p>
+          We considered making verify the whole <code>glyph check</code>. That would run
+          <code>tsc</code> and every example on each edit, and the point of the call is that it is
+          cheap enough to make every time.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          The guide is 11,803 bytes in place of 181,985. What left the default output is one
+          <code>--topic</code> call away, so an agent that needs the <code>std/fs</code> section
+          pays for it once, when it needs it.
+        </p>
+        <p>
+          The tool list grew. A client reads <code>tools/list</code> on connect, every session.
+          On 0.1.259 the reply is 25,758 bytes for thirteen tools; on 0.1.260 it is 26,792 for
+          fourteen. The full manual for each tool lives in <code>glyph llms --json</code> and is
+          read on demand.
+        </p>
+        <p>
+          Verify is fast because the server keeps the project's database between calls and only
+          what an edit invalidated is computed again. On csvql, verify on
+          <code>fail.glyph</code> checks it and its 8 importers. Driven over MCP, the first call
+          on a fresh server takes 53 ms, a repeat with nothing changed 3.5 ms, and a call after
+          an edit 40 ms (medians of five servers, three edits each). For comparison,
+          <code>glyph check fail.glyph --no-tsc</code> starts a new process each time and takes
+          650 ms with the <code>@example</code> tests and 190 ms without them.
+        </p>
+        <p>
+          None of the three releases is Breaking. Each adds a key to the JSON, a line to a
+          diagnostic's note, or a tool. No program's exit code changes.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <ul>
+          <li>A diagnostic whose repair stays at the site names no query, and a few that reach
+            further do not either: a refusal at a <code>let</code> annotation, a <code>mut</code>
+            place or a lambda's return has <code>next</code> null.</li>
+          <li>Verify finds dependents through <code>import</code> lines. A module that does not
+            parse has no import lines the compiler can read, so it is listed under
+            <code>unindexed</code> rather than checked as a dependent.</li>
+          <li>Verify checks one project per call, and refuses a file the project walk does not
+            reach, such as one under <code>node_modules/</code>.</li>
+          <li>The tools only read. An edit is still made by the agent, or by
+            <code>glyph fix</code> for the repairs the compiler fully determines.</li>
+        </ul>
+        <p>
+          The <a href="/agents/">agents page</a> walks through the tools with their answers, and
+          <a href="/mcp/">the MCP page</a> lists all fourteen. The 0.1.257 numbers come from the
+          published package with <code>npx -y @glyphlang/glyph@0.1.257</code>; the rest come from
+          builds of 0.1.258, 0.1.259 and 0.1.260.
+        </p>
+      </div>

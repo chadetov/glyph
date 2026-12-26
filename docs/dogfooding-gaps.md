@@ -14330,6 +14330,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the release build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
 
+  *Reproduced against 0.1.260 (the release build): by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
+
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
   `glyph fmt --check` passes the file. The manifesto listed "Sorted imports"
@@ -21727,6 +21729,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.254 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
 
+  *Reproduced against 0.1.260 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
+
 - **G790. Two records that share a bare name print the same in one
   diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
   `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
@@ -23210,6 +23214,8 @@ and is the owner's to confirm.
   `Array<"a">` on the call and is E0204 under `check --no-tsc`; the fixed
   probe reads `tsc`'s binding as `string[]`.*
 
+  *Reproduced against 0.1.260 (the release build): `let xs = g(loose(), "a")` hovers `Array<"a">` on the call and `mut xs = ["b"]` is E0204 "expected `"a"`, found `"b"`" under `check --no-tsc`, where `tsc` accepts it; the binding probe reads seed 236 programs 91 (`Array<Mode | "c">`), 2089 (`Array<"a">`) and 3617 (`Array<"c">`) as tsc-wider against `string[]`.*
+
 - **G851. A lambda parameter that fixes `T` widens `tsc`'s literal
   candidates, and Glyph models it in the wrong cases.** `tsc` infers the
   arguments that do not depend on context first. A lambda with an omitted
@@ -23243,6 +23249,8 @@ and is the owner's to confirm.
   Since 0.1.257 program 2859 binds `tsc`'s `string`: the `"c"` before the
   `Option` slot widens there, as every slot before it names `T` at the top
   (G852).
+
+  *Reproduced against 0.1.260 (the release build): `g(O, fn(x) { }, "a")` hovers `Other | "a"` where `tsc` binds `string`; `h("a", R, fn(x) { })` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc` where `tsc`'s TS2345 names `"a"`; the binding probe reads seed 236 programs 2581 and 3957 as tsc-wider against `string`, and 489, 1896 and 2622 as glyph-wider (`string` against `"a"`).*
 
 - **G852. [FIXED] G721 widens a literal candidate read from inside an array.**
   `tsc` widens fresh literal candidates only when every candidate was
@@ -23354,6 +23362,8 @@ and is the owner's to confirm.
   the other arguments, and its candidate is not there when `Some` reads the
   `Option` slot. Written `fn() -> Other { O }`, the call binds `Other`. The
   acceptance list is 686, 1824, 2779, 3557, 3605, 2799, 4139 and 3345.
+
+  *Reproduced against 0.1.260 (the release build): `let _xs = g(fn() { ["a", "c"] }, "c")` hovers `Array<"c">` and is E0211 "expected `fn() -> "c"`" at the lambda under `check --no-tsc`, where `tsc` refuses `"c"` against `string[]`; the binding probe reads seed 236 programs 686, 1824, 2779, 3557, 3605, 2799 and 4139 as different from `tsc` and 3345 as glyph-wider (`string` against `Other`).*
 
 - **G854. [FIXED] A tagged-union or `Option` value is not refused where a
   structural record is declared.** With `type Cell = | Text(string) |
@@ -25392,6 +25402,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.248 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
   *Reproduced against 0.1.254 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
+  *Reproduced against 0.1.260 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and

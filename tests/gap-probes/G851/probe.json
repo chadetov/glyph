@@ -1,0 +1,91 @@
+{
+  "gap": "G851",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": ".",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `string`, found `Rec`"
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/main.glyph",
+        "--line",
+        "21",
+        "--character",
+        "11"
+      ],
+      "cwd": ".",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"Other | \\\"a\\\"\""
+        ]
+      }
+    },
+    {
+      "args": [
+        "query",
+        "hover",
+        "--path",
+        "src/main.glyph",
+        "--line",
+        "25",
+        "--character",
+        "11"
+      ],
+      "cwd": ".",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"string\""
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "1896"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 1896 (p001896)",
+          "    E0211 [typecheck] line 73:16: argument type mismatch: expected `string`, found `Shape`",
+          "    TS2345 [tsc] line 73:16: Argument of type 'Shape' is not assignable to parameter of type '\"a\"'."
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "236",
+        "--only",
+        "2622"
+      ],
+      "expect": {
+        "contains": [
+          "seed 236, program 2622 (p002622)",
+          "    E0211 [typecheck] line 73:27: argument type mismatch: expected `string`, found `Shape`",
+          "    TS2345 [tsc] line 73:40: Argument of type 'Shape' is not assignable to parameter of type '\"a\"'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `g(O, fn(x) { }, \"a\")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `Other | \"a\"`; `h(\"a\", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 \"expected `string`, found `Rec`\" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 \"expected `string`, found `Shape`\" where `tsc`'s TS2345 names parameter type `\"a\"`."
+}

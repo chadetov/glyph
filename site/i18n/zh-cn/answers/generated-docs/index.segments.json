@@ -368,7 +368,9 @@
       "id": "h-04408b5f",
       "kind": "html",
       "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "这一切都离线在本地完成。<code>glyph llms</code> 打印核心指南，<code>glyph llms --full</code> 打印完整的文字参考，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。"
+      "tr": "这一切都离线在本地完成。<code>glyph llms</code> 打印核心指南，<code>glyph llms --full</code> 打印完整的文字参考，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。",
+      "was_en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
+      "was_tr": "这一切都离线在本地完成。<code>glyph llms</code> 打印文字说明，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。"
     },
     {
       "id": "h-66d93a53",
@@ -404,7 +406,9 @@
       "id": "h-1f62963a",
       "kind": "html",
       "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十三个工具及其 <code>glyph query</code> 子命令和完整手册。"
+      "tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十三个工具及其 <code>glyph query</code> 子命令和完整手册。",
+      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "was_tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十二个工具及其 <code>glyph query</code> 子命令和完整手册。"
     },
     {
       "id": "h-4b53aa9d",

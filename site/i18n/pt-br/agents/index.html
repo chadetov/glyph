@@ -1,10 +1,10 @@
 ---
 title: Para agentes e quem constrói ferramentas · Glyph
-description: Como um agente trabalha com o Glyph: um servidor MCP com dezessete ferramentas, uma checagem para rodar depois de cada edição e glyph check --agent para consertar um build vermelho.
-source_hash: 1043028b60dd832d
+description: Como um agente trabalha com o Glyph: um servidor MCP com doze ferramentas, as mesmas consultas na linha de comando e glyph check --agent para consertar um build vermelho.
+source_hash: 6469f957f2ad56ee
 next_steps: |
   Cada parte em detalhe
-  Comece aqui | /mcp/ | agents | O servidor MCP | Configuração, as dezessete ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz. | Configurar o servidor
+  Comece aqui | /mcp/ | agents | O servidor MCP | Configuração, as doze ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz. | Configurar o servidor
   /answers/ask-the-compiler/ | lookup | Meu agente pode perguntar ao compilador o que é um símbolo? | <code>glyph_symbol</code>: os casos de uma union com a sintaxe que constrói cada um.
   /answers/impact/ | impact | O compilador consegue dizer antes o que uma mudança quebra? | Seis tipos de mudança, um veredito por local, e a execução do csvql acima por completo.
   /answers/repair-protocol/ | repair | Um build que falha diz ao meu agente como consertar? | <code>check --agent</code>, <code>glyph fix</code> e um passo a passo com saída real.
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">A interface do compilador para agentes</h1>
 
       <p class="short-answer">
-        Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve dezessete ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime um guia curto que diz quando fazer cada pergunta.
+        Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve dezoito ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime um guia curto que diz quando fazer cada pergunta.
       </p>
 
       <div class="detail">
@@ -225,6 +225,9 @@ unindexed: []</pre>
         <p>
           O <code>glyph_plan</code> (<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>) é a chamada padrão antes de uma edição. Diga a mudança que você pretende, como <code>add_variant</code> com <code>variant</code>, e ele lista todo local a editar, em ordem: a declaração, as implementações, depois quem chama, com os locais que absorveriam uma nova variante primeiro. Cada entrada tem uma edição de uma linha, a consequência e a consulta por trás dela, então um local sobre o qual você quer saber mais fica a uma chamada de distância.
         </p>
+        <p>
+          Para um rename, uma nova variante, um novo member, ou um parâmetro adicionado ou removido, o <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) escreve essas edições como um patch, com o que o <code>glyph_verify</code> relataria na árvore com o patch. Cada novo braço, campo obrigatório e novo argumento é <code>todo("...")</code>, que continua sendo um erro (E0273) até você escrever o valor. O <code>glyph refactor</code> aplica o patch a todos os arquivos ou a nenhum.
+        </p>
 
         <h2 class="block-label">Depois de cada edição: verify</h2>
         <p>
@@ -238,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Lendo a linguagem offline</h2>
         <p>
-          <code>glyph llms</code> imprime o guia principal: como trabalhar, quando usar cada ferramenta, as regras que mais pegam as pessoas e os erros comuns. Ele é curto porque os harnesses o colocam no contexto do agente a cada turno. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 97 códigos de diagnóstico, 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem e as dezessete ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.
+          <code>glyph llms</code> imprime o guia principal: como trabalhar, quando usar cada ferramenta, as regras que mais pegam as pessoas e os erros comuns. Ele é curto porque os harnesses o colocam no contexto do agente a cada turno. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 104 códigos de diagnóstico, 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem e as dezoito ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.
         </p>
       </div>
 

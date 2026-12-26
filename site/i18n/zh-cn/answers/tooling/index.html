@@ -1,7 +1,7 @@
 ---
 title: 编辑器、调试和报错的体验如何？ · Glyph
 description: 适用于任何编辑器的语言服务器、一个 VS Code 扩展、带稳定错误码的报错以及 glyph --explain。调试时你面对的是它生成的可读 TypeScript。
-source_hash: 51eeca87d5a2483c
+source_hash: afb41dbafb986da8
 prev: /answers/banned-imports/ | &larr; 上一篇 | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 能发现的问题，而且更早？
 ---
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 
                 <p>一个语言服务器（通过 stdio 运行 <code>glyph lsp</code>，适用于任何编辑器；随附 VS Code 扩展），提供高亮、诊断、悬停、跳转到定义、补全、符号、覆盖整个工作区的查找引用和重命名、跳转到实现、调用层级，以及保存时格式化；从 0.1.124 开始可以跨模块边界回答：服务器为每个项目维护一个数据库，你打开的缓冲区叠加在磁盘上的文件之上，所以悬停在导入的函数或导入记录的字段上，得到的答案与 <code>glyph query hover</code> 相同，一个文件中未保存的编辑能被另一个文件看到，每次按键的开销比单文件时多 1% 到 9%；</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">提供十七个工具的 <code>glyph mcp</code> Model Context Protocol 服务器</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">提供十八个工具的 <code>glyph mcp</code> Model Context Protocol 服务器</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>一个 <code>glyph mcp</code> Model Context Protocol 服务器，提供十七个工具，即编辑器的查询加上 <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_verify</code>、<code>glyph_implementations</code>、<code>glyph_calls</code> 和 <code>glyph_plan</code>，每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令，供没有 MCP 客户端的智能体使用；</p>
+                <p>一个 <code>glyph mcp</code> Model Context Protocol 服务器，提供十八个工具，即编辑器的查询加上 <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_verify</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>、<code>glyph_plan</code> 和 <code>glyph_refactor</code>，每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令，供没有 MCP 客户端的智能体使用。<code>glyph_refactor</code> 把重命名、新增变体、新增成员，或者新增、删除参数写成补丁，每个只有你能写的值都留一个 <code>todo</code>；</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">稳定的错误码、<code>glyph --explain</code>、映射到 <code>.glyph</code> 源码的 <code>tsc</code> 后端错误、警告级别（未使用的导入/绑定、不可达代码），以及 <code>--json</code> 结构化诊断。</span></span></li>

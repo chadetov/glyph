@@ -1,13 +1,13 @@
 ---
 title: 通过 MCP 把智能体接入 Glyph · Glyph
-description: glyph mcp 运行一个提供十七个工具的 MCP 服务器：项目地图、改动会破坏什么、一次改动的编辑清单、谁调用了什么、每次编辑后的检查。
-source_hash: 35d1697fa99acd3f
+description: glyph mcp 运行一个提供十二个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。
+source_hash: 60550f3897a0219d
 ---
       <p class="q-eyebrow">面向智能体 &middot; Model Context Protocol</p>
       <h1 class="q-title">把智能体接入 Glyph 的编译器</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十七个工具：每次编辑后运行的检查；一次改动需要的编辑清单；某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。
+        <code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十八个工具：每次编辑后运行的检查；一次改动需要的编辑清单；某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。
       </p>
 
       <div class="detail">
@@ -36,13 +36,13 @@ source_hash: 35d1697fa99acd3f
 
       <div class="detail">
         <p>
-          首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十七个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。
+          首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十八个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。
         </p>
         <p>
-          每个工具的描述是两句话：先说什么时候调用（"Before changing a type or function: ..."、"After every edit: ..."），再说它回答什么。完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。0.1.261 有十六个工具，是 29,369 字节的回复中占 13,815 字节。0.1.262 把每个描述改成两句话，同样十六个工具降到 19,679 字节的回复中占 4,125 字节。十七个工具共 21,100 字节，有一个测试把回复限制在平均每个工具 1,700 字节、总共 30,000 字节以内。什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。<a href="/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
+          每个工具的描述是两句话：先说什么时候调用（"Before changing a type or function: ..."、"After every edit: ..."），再说它回答什么。完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。0.1.261 有十六个工具，是 29,369 字节的回复中占 13,815 字节。0.1.262 把每个描述改成两句话，同样十六个工具降到 19,679 字节的回复中占 4,125 字节。十八个工具共 22,540 字节，有一个测试把回复限制在平均每个工具 1,700 字节、总共 30,000 字节以内。什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。<a href="/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
         </p>
 
-        <h2 class="block-label">十七个工具</h2>
+        <h2 class="block-label">十八个工具</h2>
       </div>
 
       <div class="code">
@@ -128,7 +128,13 @@ glyph_calls(entity, direction)             <span class="cm">// and optionally de
 
 <span class="cm">// before editing: every site one change needs, in order, each with a</span>
 <span class="cm">// one-line edit, its consequence and the query behind it</span>
-glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span></pre>
+glyph_plan(entity, change)                 <span class="cm">// and new_name, variant or field</span>
+
+<span class="cm">// a rename, a new variant, a new member, or an added or removed</span>
+<span class="cm">// parameter written as a patch: one edit per plan entry, each value</span>
+<span class="cm">// only you can write a todo, verify run on the patched tree in</span>
+<span class="cm">// memory. It writes nothing; glyph refactor applies it</span>
+glyph_refactor(kind, entity)               <span class="cm">// and the change's own arguments</span></pre>
       </div>
 
       <div class="detail">
@@ -206,6 +212,44 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
         <p>
           <code>@example</code> 里的 <code>match</code> 不是任何来源掌握的位置，所以不在清单中。它列在 <code>not_counted</code> 下，这是每个来源自己列出的、它不掌握的内容；<code>budget</code> 会说明 <code>limit</code> 何时截断了一个很长的计划。
         </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">替你写好的计划</h2>
+        <p>
+          对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code> 会把计划中的编辑写成一个补丁。每处编辑对应计划中的一个条目，并注明是哪一个。计划没有列出的唯一一处编辑，是新分支需要的一行导入，补丁会说明原因。重命名不会碰注释、字符串，也不会碰拼写相同的其他声明。
+        </p>
+        <p>
+          有些值只有你能写，所以补丁为每个这样的值写一个 <code>todo("...")</code>：计划标记为 <code>WILL_FAIL</code> 的每个 match 中的新分支，以及每个 <code>ABSORBS</code> match 兜底分支之前的新分支；该类型每个记录字面量中新增的必填字段；每次调用中新参数的实参，包括 <code>@example</code> 中的调用。每次使用 <code>todo</code> 都是 E0273，所以在你替换掉每一个之前，代码树无法构建。删除参数时，对应的实参会被删掉；可选字段只改动声明，并列出每个字面量供你检查。
+        </p>
+        <p>
+          <code>verify</code> 是在内存中打过补丁的代码树上运行 <code>glyph_verify</code> 的结果，<code>refused</code> 列出阻止补丁的原因：无效的名字、名字冲突、从外部数据解析出的类型、索引读不了的文件、函数体仍在读取的被删参数、会让调用被丢弃的实参，或者签名被某个记录字段或函数类型固定住的函数。改变参数类型、返回类型或参数顺序会被拒绝，因为每个调用处都需要做决定：这些情况请运行 <code>glyph_plan</code>。<code>glyph refactor</code> 要么写入所有文件，要么一个都不写。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor，新增一个变体</span>
+<pre>$ glyph refactor add_variant --entity pay::Payment --variant Refunded --payload Receipt
+7 edits across 3 files, 6 from the plan
+1 import line the written arms need
+5 `todo` arms to fill
+nothing refused: `glyph refactor` writes this patch
+wrote 3 files
+verify: 5 errors, 0 warnings
+  src/pay.glyph:19: [E0273] `todo("write the Refunded arm")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs
+  ...</pre>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph refactor，新增一个参数</span>
+<pre>$ glyph refactor change_signature --entity calc::total --add-param factor:int --at 3
+9 edits across 2 files, 12 from the plan
+8 `todo` arguments to fill, 1 of them in tests, which `glyph check` reports and `verify` does not run
+nothing refused: `glyph refactor` writes this patch
+wrote 2 files
+verify: 7 errors, 0 warnings
+  src/app.glyph:7: [E0273] `todo("pass factor")` is an unfinished arm or value, as `glyph refactor` leaves it: replace it with the value this case needs
+  ...</pre>
       </div>
 
       <div class="detail">
@@ -289,7 +333,7 @@ glyph_plan(entity, change)                 <span class="cm">// and new_name, var
       </div>
 
       <div class="code">
-        <span class="cap">同样的十七个工具，无需客户端</span>
+        <span class="cap">同样的十八个工具，无需客户端</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -307,6 +351,8 @@ glyph query verify       --path src/orders.glyph --path src/main.glyph
 glyph query implementations --entity pay::PaymentProcessor --member cancel
 glyph query calls        --entity pay::refund --direction incoming --depth 2
 glyph query plan         --entity orders::OrderStatus --change add_variant --variant Refunded
+glyph query refactor     --kind rename --entity orders::create --new-name place_order
+glyph query refactor     --kind change_signature --entity orders::create --remove-param 2
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -324,11 +370,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">现已提供</h3>
-          <p>一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十七个工具：<code>glyph_plan</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code> 和 <code>glyph_calls</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库。prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块。对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。</p>
+          <p>一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十八个工具：<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code> 和 <code>glyph_calls</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库。prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块。对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">正在进行</h3>
-          <p>这些工具只读：<code>glyph_plan</code> 列出需要的编辑，由你来改。编辑通过命令行上的 <code>glyph fix</code> 完成。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 21,100 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。</p>
+          <p>这些工具只读。对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code> 会写出补丁但不写入文件，在命令行上用 <code>glyph refactor</code> 应用它。其他编辑由你来做，或者交给 <code>glyph fix</code>。计划目前还不会列出 <code>@example</code> 里的 <code>match</code>，所以那里新变体的分支会被点名，留给你来写。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 22,540 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。</p>
         </div>
       </div>
 

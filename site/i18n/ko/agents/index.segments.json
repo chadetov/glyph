@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "ko",
-  "source_hash": "1043028b60dd832d",
+  "source_hash": "6469f957f2ad56ee",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with seventeen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
-      "tr": "에이전트가 Glyph와 함께 일하는 방법: 도구 열일곱 개를 갖춘 MCP 서버, 편집할 때마다 돌리는 검사, 실패한 빌드를 고치기 위한 glyph check --agent."
+      "en": "How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
+      "tr": "에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent."
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the seventeen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "설정, 인자를 포함한 도구 열일곱 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것."
+      "en": "Setup, the eighteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "설정, 인자를 포함한 도구 열두 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것."
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,12 @@
       "tr": "에이전트를 위한 컴파일러 인터페이스"
     },
     {
-      "id": "h-fa260ae4",
+      "id": "h-7e384767",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves seventeen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
-      "tr": "에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열일곱 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 각 도구를 언제 쓰는지 알려 주는 짧은 가이드를 출력합니다."
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
+      "tr": "에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열여덟 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 각 도구를 언제 쓰는지 알려 주는 짧은 가이드를 출력합니다.",
+      "was_en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
+      "was_tr": "에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열두 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 오프라인에서 언어 레퍼런스를 출력합니다."
     },
     {
       "id": "h-a044b673",
@@ -305,6 +307,12 @@
       "tr": "<code>glyph_plan</code>(<code>glyph query plan --entity &lt;module::name&gt; --change &lt;kind&gt;</code>)은 편집 전에 기본으로 하는 호출입니다. <code>add_variant</code>와 <code>variant</code>처럼 하려는 변경을 지정하면, 편집할 모든 위치를 순서대로 나열합니다. 선언, 구현, 호출하는 곳 순이며, 새 variant를 흡수할 위치가 맨 앞에 옵니다. 각 항목에는 한 줄짜리 편집, 그 결과, 그 뒤의 쿼리가 있으므로, 더 알고 싶은 위치는 호출 한 번이면 됩니다."
     },
     {
+      "id": "h-f3400514",
+      "kind": "html",
+      "en": "For a rename, a new variant, a new member, or an added or removed parameter, <code>glyph_refactor</code> (<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>) writes those edits as a patch, with what <code>glyph_verify</code> would report on the patched tree. Each new arm, required field and new argument is <code>todo(\"...\")</code>, which stays an error (E0273) until you write its value. <code>glyph refactor</code> applies the patch to every file or to none.",
+      "tr": "이름 바꾸기, 새 variant, 새 멤버, 매개변수 추가나 제거에 대해서는 <code>glyph_refactor</code>(<code>glyph query refactor --kind &lt;kind&gt; --entity &lt;module::name&gt;</code>)가 그 편집을 패치로 작성하고, 패치를 적용한 트리에 대해 <code>glyph_verify</code>가 보고할 내용도 함께 줍니다. 새 arm, 필수 필드, 새 인자는 각각 <code>todo(\"...\")</code>이며, 값을 쓰기 전까지 오류(E0273)로 남습니다. <code>glyph refactor</code>는 패치를 모든 파일에 적용하거나 하나에도 적용하지 않습니다."
+    },
+    {
       "id": "h-1a356aed",
       "kind": "html",
       "en": "After every edit: verify",
@@ -335,10 +343,12 @@
       "tr": "오프라인에서 언어 읽기"
     },
     {
-      "id": "h-56c91850",
+      "id": "h-649291b7",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the seventeen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 각 도구를 언제 쓰는지, 가장 많이 걸리는 규칙, 흔한 오류입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 짧습니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 97개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 언어 결정 80개, 그리고 도구 열일곱 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다."
+      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 104 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 각 도구를 언제 쓰는지, 가장 많이 걸리는 규칙, 흔한 오류입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 짧습니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 104개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 언어 결정 85개, 그리고 도구 열여덟 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.",
+      "was_en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "was_tr": "<code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 97개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 언어 결정 80개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다."
     },
     {
       "id": "h-d7b19eb8",

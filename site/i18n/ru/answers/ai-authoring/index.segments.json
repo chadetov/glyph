@@ -110,7 +110,9 @@
       "id": "h-b2935ef7",
       "kind": "html",
       "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
-      "tr": "<code>glyph llms</code> выводит короткое основное руководство офлайн: как работать, когда обращаться к каждому инструменту компилятора, правила, на которых чаще всего спотыкаются, и частые ошибки. Полный справочник, <a href=\"/llms.txt\">llms.txt</a>, содержит структуру программы, стандартную библиотеку и каждую диагностику с исправлением. <code>glyph llms --topic &lt;name&gt;</code> выводит один его раздел, а <code>glyph llms --full</code> весь справочник."
+      "tr": "<code>glyph llms</code> выводит короткое основное руководство офлайн: как работать, когда обращаться к каждому инструменту компилятора, правила, на которых чаще всего спотыкаются, и частые ошибки. Полный справочник, <a href=\"/llms.txt\">llms.txt</a>, содержит структуру программы, стандартную библиотеку и каждую диагностику с исправлением. <code>glyph llms --topic &lt;name&gt;</code> выводит один его раздел, а <code>glyph llms --full</code> весь справочник.",
+      "was_en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
+      "was_tr": "Один документ, <a href=\"/llms.txt\">llms.txt</a>, даёт агенту структуру программы, стандартную библиотеку и каждую диагностику с исправлением, а <code>glyph llms</code> выводит тот же справочник офлайн."
     },
     {
       "id": "h-b55f380c",
@@ -140,7 +142,9 @@
       "id": "h-60c1974b",
       "kind": "html",
       "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
-      "tr": "Короткое основное руководство из <code>glyph llms</code> и полный справочник, разбитый на темы."
+      "tr": "Короткое основное руководство из <code>glyph llms</code> и полный справочник, разбитый на темы.",
+      "was_en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
+      "was_tr": "<code>llms.txt</code> / <code>glyph llms</code> как единый справочник для любого агента."
     },
     {
       "id": "h-37be0e88",

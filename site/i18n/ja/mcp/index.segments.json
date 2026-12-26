@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "mcp/index.html",
   "locale": "ja",
-  "source_hash": "35d1697fa99acd3f",
+  "source_hash": "60550f3897a0219d",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "glyph mcp runs an MCP server with seventeen tools: a map of the project, what a change breaks, the edit list for a change, who calls what, a check after each edit.",
-      "tr": "glyph mcp は 17 個のツールを持つ MCP サーバーを起動します。プロジェクトの地図、変更が何を壊すか、変更に必要な編集の一覧、誰が何を呼ぶか、編集ごとのチェックを提供します。"
+      "en": "glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit.",
+      "tr": "glyph mcp は 12 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。"
     },
     {
       "id": "h-3e836396",
@@ -29,10 +29,12 @@
       "tr": "エージェントを Glyph のコンパイラにつなぐ"
     },
     {
-      "id": "h-18f1f246",
+      "id": "h-16812f3e",
       "kind": "html",
-      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with seventeen tools over your project: a check to run after every edit, the list of edits a change needs, what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
-      "tr": "<code>glyph mcp</code> は、プロジェクトを対象に 17 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。編集のたびに実行する検査、ある変更に必要な編集の一覧、シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。"
+      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with eighteen tools over your project: a check to run after every edit, the list of edits a change needs, what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
+      "tr": "<code>glyph mcp</code> は、プロジェクトを対象に 18 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。編集のたびに実行する検査、ある変更に必要な編集の一覧、シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。",
+      "was_en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve tools over your project: what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
+      "was_tr": "<code>glyph mcp</code> は、プロジェクトを対象に 12 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。"
     },
     {
       "id": "h-77095b90",
@@ -65,22 +67,26 @@
       "tr": "MCP クライアントの設定（汎用）"
     },
     {
-      "id": "h-b022217a",
+      "id": "h-f1f7a5c7",
       "kind": "html",
-      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the seventeen tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
-      "tr": "最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 17 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。"
+      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the eighteen tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
+      "tr": "最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 18 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。",
+      "was_en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the twelve tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
+      "was_tr": "最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 12 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。"
     },
     {
-      "id": "h-3afcb93e",
+      "id": "h-73588aab",
       "kind": "html",
-      "en": "Each tool's description is two sentences: when to call it (\"Before changing a type or function: ...\", \"After every edit: ...\"), then what it answers. The full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With sixteen tools in 0.1.261 it was 13,815 in a 29,369-byte reply. In 0.1.262 each description became two sentences, and the same sixteen tools came to 4,125 in a 19,679-byte reply. Seventeen tools are 21,100 bytes, and a test holds the reply to 1,700 bytes a tool on average and 30,000 in all. Nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
-      "tr": "各ツールの説明は 2 文です。いつ呼び出すか（\"Before changing a type or function: ...\"、\"After every edit: ...\"）と、何に答えるかです。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。17 個のツールでは 21,100 バイトで、応答を平均 1 ツールあたり 1,700 バイト、全体で 30,000 バイト以内に収めることをテストが確かめています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href=\"/answers/generated-docs/\">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。"
+      "en": "Each tool's description is two sentences: when to call it (\"Before changing a type or function: ...\", \"After every edit: ...\"), then what it answers. The full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With sixteen tools in 0.1.261 it was 13,815 in a 29,369-byte reply. In 0.1.262 each description became two sentences, and the same sixteen tools came to 4,125 in a 19,679-byte reply. Eighteen tools are 22,540 bytes, and a test holds the reply to 1,700 bytes a tool on average and 30,000 in all. Nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
+      "tr": "各ツールの説明は 2 文です。いつ呼び出すか（\"Before changing a type or function: ...\"、\"After every edit: ...\"）と、何に答えるかです。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。18 個のツールでは 22,540 バイトで、応答を平均 1 ツールあたり 1,700 バイト、全体で 30,000 バイト以内に収めることをテストが確かめています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href=\"/answers/generated-docs/\">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。"
     },
     {
-      "id": "h-128fc614",
+      "id": "h-5143d99f",
       "kind": "html",
-      "en": "The seventeen tools",
-      "tr": "17 個のツール"
+      "en": "The eighteen tools",
+      "tr": "18 個のツール",
+      "was_en": "The twelve tools",
+      "was_tr": "12 個のツール"
     },
     {
       "id": "h-65beb4ac",
@@ -173,6 +179,42 @@
       "tr": "<code>@example</code> の中の <code>match</code> はどの source も保持していない箇所なので、一覧には入りません。<code>not_counted</code> の下に名前が挙がります。これは各 source が保持していないものの一覧です。長いプランを <code>limit</code> で切ったときは <code>budget</code> がそう伝えます。"
     },
     {
+      "id": "h-3625486b",
+      "kind": "html",
+      "en": "The plan, written for you",
+      "tr": "プランを代わりに書く"
+    },
+    {
+      "id": "h-89c9942a",
+      "kind": "html",
+      "en": "For a rename, a new variant, a new member, or an added or removed parameter, <code>glyph_refactor</code> writes the plan's edits as a patch. Each edit fulfils one plan entry and names it. The one edit the plan does not list is an import line a new arm needs, and it says why. A rename never touches a comment, a string or another declaration with the same spelling.",
+      "tr": "リネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除について、<code>glyph_refactor</code> はプランの編集をパッチとして書きます。各編集はプランの 1 項目を満たし、その項目を名指しします。プランに載らない編集は、新しいアームが必要とするインポート行だけで、その理由も書かれます。リネームは、コメント、文字列、同じ綴りの別の宣言には触れません。"
+    },
+    {
+      "id": "h-5a0f9fa1",
+      "kind": "html",
+      "en": "Some values only you can write, so the patch writes <code>todo(\"...\")</code> for each: a new arm in every match the plan marks <code>WILL_FAIL</code> and before the catch-all of every <code>ABSORBS</code> match, a new required field in every record literal of the type, and a new parameter's argument at every call, <code>@example</code> calls included. Every use of <code>todo</code> is E0273, so the tree does not build until you replace each one. A removed parameter's argument is deleted, and an optional field changes only the declaration and lists each literal for you to review.",
+      "tr": "あなたにしか書けない値もあるので、パッチはそれぞれに <code>todo(\"...\")</code> を書きます。プランが <code>WILL_FAIL</code> と印を付けたすべての match の新しいアーム、すべての <code>ABSORBS</code> の match の catch-all の前の新しいアーム、その型のすべてのレコードリテラルの新しい必須フィールド、そしてすべての呼び出し（<code>@example</code> の呼び出しも含む）での新しいパラメーターの引数です。<code>todo</code> の使用はどれも E0273 なので、それぞれを置き換えるまでツリーはビルドできません。削除したパラメーターの引数は消され、省略可能なフィールドは宣言だけを変えて、各リテラルをレビュー用に列挙します。"
+    },
+    {
+      "id": "h-fd7a76c4",
+      "kind": "html",
+      "en": "<code>verify</code> is <code>glyph_verify</code> run on the patched tree in memory, and <code>refused</code> lists what stops the patch: an invalid name, a collision, a type parsed from outside data, a file the index could not read, a removed parameter the body still reads, an argument whose call would be dropped, or a function whose signature a record field or a function type fixes. Changing a parameter's type, the return type or the order is refused, because each call site needs a decision: run <code>glyph_plan</code> for those. <code>glyph refactor</code> writes every file or none.",
+      "tr": "<code>verify</code> はパッチを当てたメモリ上のツリーで <code>glyph_verify</code> を実行した結果で、<code>refused</code> はパッチを止めるものを列挙します。不正な名前、衝突、外部データからパースされた型、インデックスが読めなかったファイル、本体がまだ読んでいる削除済みパラメーター、呼び出しが捨てられてしまう引数、あるいはレコードのフィールドや関数型によってシグネチャが固定されている関数です。パラメーターの型、戻り値の型、順序の変更は拒否されます。呼び出し箇所ごとに判断が必要だからです。それらには <code>glyph_plan</code> を実行してください。<code>glyph refactor</code> はすべてのファイルを書くか、どれも書かないかのどちらかです。"
+    },
+    {
+      "id": "h-ab56e468",
+      "kind": "html",
+      "en": "glyph refactor, adding a variant",
+      "tr": "glyph refactor、バリアントの追加"
+    },
+    {
+      "id": "h-494eb021",
+      "kind": "html",
+      "en": "glyph refactor, adding a parameter",
+      "tr": "glyph refactor、パラメーターの追加"
+    },
+    {
       "id": "h-ff66c3db",
       "kind": "html",
       "en": "The editor gets the same answers: <code>glyph lsp</code> serves <code>textDocument/implementation</code> and the call hierarchy from the same code.",
@@ -230,13 +272,17 @@
       "id": "h-6e613051",
       "kind": "html",
       "en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. <code>glyph query verify</code> is the one check among them and exits 1 when a file it checked has an error. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
-      "tr": "どのツールにも <code>glyph query</code> の動詞があり、ツールと同じ引数をフラグとして受け取り、ツールの JSON を stdout に出力します。答えられた質問は終了コード 0 で終わり、拒否された質問は理由を stderr に書いて終了コード 2 で終わります。その中で検査を行うのは <code>glyph query verify</code> だけで、検査したファイルにエラーがあると終了コード 1 で終わります。動詞は MCP クライアントが到達するのと同じエントリポイントを通り、統合テストが両方の経路に同じ質問をして答えをテキストとして比較するので、整形し直したり要約したりする動詞があればテストが失敗します。"
+      "tr": "どのツールにも <code>glyph query</code> の動詞があり、ツールと同じ引数をフラグとして受け取り、ツールの JSON を stdout に出力します。答えられた質問は終了コード 0 で終わり、拒否された質問は理由を stderr に書いて終了コード 2 で終わります。その中で検査を行うのは <code>glyph query verify</code> だけで、検査したファイルにエラーがあると終了コード 1 で終わります。動詞は MCP クライアントが到達するのと同じエントリポイントを通り、統合テストが両方の経路に同じ質問をして答えをテキストとして比較するので、整形し直したり要約したりする動詞があればテストが失敗します。",
+      "was_en": "Every tool has a <code>glyph query</code> verb taking the tool's own arguments as flags and printing the tool's JSON on stdout. An answered question exits 0; a refused one writes the reason to stderr and exits 2. The verbs route through the same entry point an MCP client reaches, and an integration test asks both surfaces the same question and compares the answers as text, so a verb that reformatted or summarized would fail it.",
+      "was_tr": "どのツールにも <code>glyph query</code> の動詞があり、ツールと同じ引数をフラグとして受け取り、ツールの JSON を stdout に出力します。答えられた質問は終了コード 0 で終わり、拒否された質問は理由を stderr に書いて終了コード 2 で終わります。動詞は MCP クライアントが到達するのと同じエントリポイントを通り、統合テストが両方の経路に同じ質問をして答えをテキストとして比較するので、整形し直したり要約したりする動詞があればテストが失敗します。"
     },
     {
-      "id": "h-e876dbfd",
+      "id": "h-b1fdbcd6",
       "kind": "html",
-      "en": "the same seventeen tools, without a client",
-      "tr": "同じ 17 個のツールを、クライアントなしで"
+      "en": "the same eighteen tools, without a client",
+      "tr": "同じ 18 個のツールを、クライアントなしで",
+      "was_en": "the same twelve questions, without a client",
+      "was_tr": "同じ 12 個の質問を、クライアントなしで"
     },
     {
       "id": "h-4090bfff",
@@ -263,10 +309,12 @@
       "tr": "提供中"
     },
     {
-      "id": "h-b4c7e195",
+      "id": "h-5621ba0c",
       "kind": "html",
-      "en": "A <code>glyph mcp [root]</code> server over stdio with seventeen tools: <code>glyph_plan</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
-      "tr": "stdio で動く <code>glyph mcp [root]</code> サーバーと 17 個のツール：<code>glyph_plan</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。"
+      "en": "A <code>glyph mcp [root]</code> server over stdio with eighteen tools: <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
+      "tr": "stdio で動く <code>glyph mcp [root]</code> サーバーと 18 個のツール：<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。",
+      "was_en": "A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.",
+      "was_tr": "stdio で動く <code>glyph mcp [root]</code> サーバーと 12 個のツール：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。"
     },
     {
       "id": "h-b63a305d",
@@ -275,16 +323,20 @@
       "tr": "予定"
     },
     {
-      "id": "h-28a79990",
+      "id": "h-e3b03e15",
       "kind": "html",
-      "en": "The tools only read: <code>glyph_plan</code> lists the edits, and you make them. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,100 bytes, down from 45,509, and that is still context every session pays for on connect.",
-      "tr": "ツールは読み取りだけです。<code>glyph_plan</code> は編集の一覧を出し、編集そのものはあなたが行います。編集はコマンドラインの <code>glyph fix</code> で行います。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,100 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。"
+      "en": "The tools only read. <code>glyph_refactor</code> writes a patch for a rename, a new variant, a new member, or an added or removed parameter without writing a file, and <code>glyph refactor</code> on the command line applies it. Every other edit is yours, or <code>glyph fix</code>'s. The plan does not list a <code>match</code> inside an <code>@example</code> yet, so a new variant's arm there is named and left to you. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 22,540 bytes, down from 45,509, and that is still context every session pays for on connect.",
+      "tr": "ツールは読み取りだけです。<code>glyph_refactor</code> はリネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除をファイルに書かずにパッチとして書き、コマンドラインの <code>glyph refactor</code> がそれを適用します。それ以外の編集はあなたか <code>glyph fix</code> が行います。プランはまだ <code>@example</code> の中の <code>match</code> を列挙しないので、そこでの新しいバリアントのアームは名前が挙がり、あなたに任されます。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 22,540 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。",
+      "was_en": "The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.",
+      "was_tr": "ツールは読み取りだけです。MCP を通じてリネームしたり編集を適用したりはできません。編集はコマンドラインの <code>glyph fix</code> で行います。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,815 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。"
     },
     {
       "id": "h-efc77f56",
       "kind": "html",
       "en": "Beside the tools, the server serves the agent guide as resources: <code>glyph://guide</code> is the core guide <code>glyph llms</code> prints, and <code>glyph://guide/&lt;topic&gt;</code> is one topic of the full reference. A resource costs nothing until a client reads it. Offline, <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
-      "tr": "ツールのほかに、サーバーはエージェントガイドをリソースとして提供します。<code>glyph://guide</code> は <code>glyph llms</code> が出力するコアガイドで、<code>glyph://guide/&lt;topic&gt;</code> は完全なリファレンスの 1 トピックです。リソースはクライアントが読むまでコストがかかりません。オフラインでは、<a href=\"/llms.txt\">llms.txt</a> が文章で、<code>glyph llms --json</code> は同じ知識をコンパイラ自身のテーブルからデータとして出したもの、<code>glyph build --json</code> はツリー全体にわたるコード付き診断を一括で得る経路です。"
+      "tr": "ツールのほかに、サーバーはエージェントガイドをリソースとして提供します。<code>glyph://guide</code> は <code>glyph llms</code> が出力するコアガイドで、<code>glyph://guide/&lt;topic&gt;</code> は完全なリファレンスの 1 トピックです。リソースはクライアントが読むまでコストがかかりません。オフラインでは、<a href=\"/llms.txt\">llms.txt</a> が文章で、<code>glyph llms --json</code> は同じ知識をコンパイラ自身のテーブルからデータとして出したもの、<code>glyph build --json</code> はツリー全体にわたるコード付き診断を一括で得る経路です。",
+      "was_en": "Beside the tools, an agent can read the language and the diagnostic surface offline: <a href=\"/llms.txt\">llms.txt</a> is the prose, <code>glyph llms --json</code> the same knowledge as data out of the compiler's own tables, and <code>glyph build --json</code> the batch path for coded diagnostics across a whole tree.",
+      "was_tr": "ツールのほかに、エージェントは言語と診断の仕様をオフラインで読めます。<a href=\"/llms.txt\">llms.txt</a> は文章で、<code>glyph llms --json</code> は同じ知識をコンパイラ自身のテーブルからデータとして出したもの、<code>glyph build --json</code> はツリー全体にわたるコード付き診断を一括で得る経路です。"
     }
   ]
 }

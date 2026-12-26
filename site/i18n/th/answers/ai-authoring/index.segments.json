@@ -110,7 +110,9 @@
       "id": "h-b2935ef7",
       "kind": "html",
       "en": "<code>glyph llms</code> prints a short core guide offline: how to work, when to ask each compiler tool, the rules that trip people most and the common errors. The full reference, <a href=\"/llms.txt\">llms.txt</a>, holds the program shape, the standard library and every diagnostic with its fix. <code>glyph llms --topic &lt;name&gt;</code> prints one section of it, and <code>glyph llms --full</code> all of it.",
-      "tr": "<code>glyph llms</code> พิมพ์คู่มือหลักสั้นๆ แบบออฟไลน์: วิธีทำงาน ควรถามเครื่องมือของคอมไพเลอร์แต่ละตัวเมื่อไร กฎที่คนพลาดบ่อยที่สุด และ error ที่พบบ่อย เอกสารอ้างอิงฉบับเต็ม <a href=\"/llms.txt\">llms.txt</a> มีรูปแบบของโปรแกรม standard library และทุก diagnostic พร้อมวิธีแก้ <code>glyph llms --topic &lt;name&gt;</code> พิมพ์หนึ่งส่วนของเอกสารนั้น และ <code>glyph llms --full</code> พิมพ์ทั้งหมด"
+      "tr": "<code>glyph llms</code> พิมพ์คู่มือหลักสั้นๆ แบบออฟไลน์: วิธีทำงาน ควรถามเครื่องมือของคอมไพเลอร์แต่ละตัวเมื่อไร กฎที่คนพลาดบ่อยที่สุด และ error ที่พบบ่อย เอกสารอ้างอิงฉบับเต็ม <a href=\"/llms.txt\">llms.txt</a> มีรูปแบบของโปรแกรม standard library และทุก diagnostic พร้อมวิธีแก้ <code>glyph llms --topic &lt;name&gt;</code> พิมพ์หนึ่งส่วนของเอกสารนั้น และ <code>glyph llms --full</code> พิมพ์ทั้งหมด",
+      "was_en": "One document, <a href=\"/llms.txt\">llms.txt</a>, gives an agent the program shape, the standard library and every diagnostic with its fix, and <code>glyph llms</code> prints the same reference offline.",
+      "was_tr": "เอกสารเดียวคือ <a href=\"/llms.txt\">llms.txt</a> ให้เอเจนต์ได้รูปแบบของโปรแกรม standard library และทุก diagnostic พร้อมวิธีแก้ และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงเดียวกันแบบออฟไลน์"
     },
     {
       "id": "h-b55f380c",
@@ -140,7 +142,9 @@
       "id": "h-60c1974b",
       "kind": "html",
       "en": "A short core guide from <code>glyph llms</code>, and the full reference in topics.",
-      "tr": "คู่มือหลักสั้นๆ จาก <code>glyph llms</code> และเอกสารอ้างอิงฉบับเต็มที่แบ่งเป็นหัวข้อ"
+      "tr": "คู่มือหลักสั้นๆ จาก <code>glyph llms</code> และเอกสารอ้างอิงฉบับเต็มที่แบ่งเป็นหัวข้อ",
+      "was_en": "<code>llms.txt</code> / <code>glyph llms</code> as one reference document for any agent.",
+      "was_tr": "<code>llms.txt</code> / <code>glyph llms</code> เป็นเอกสารอ้างอิงเดียวสำหรับเอเจนต์ทุกตัว"
     },
     {
       "id": "h-37be0e88",

@@ -368,7 +368,9 @@
       "id": "h-04408b5f",
       "kind": "html",
       "en": "All of this is offline and local. <code>glyph llms</code> prints the core guide and <code>glyph llms --full</code> the whole prose reference, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
-      "tr": "이 모두는 오프라인이고 로컬입니다. <code>glyph llms</code>는 핵심 가이드를, <code>glyph llms --full</code>은 설명 레퍼런스 전체를, <code>glyph llms --json</code>은 데이터를, <code>glyph llms --negative</code>는 잘못된 프로그램을 출력합니다."
+      "tr": "이 모두는 오프라인이고 로컬입니다. <code>glyph llms</code>는 핵심 가이드를, <code>glyph llms --full</code>은 설명 레퍼런스 전체를, <code>glyph llms --json</code>은 데이터를, <code>glyph llms --negative</code>는 잘못된 프로그램을 출력합니다.",
+      "was_en": "All of this is offline and local. <code>glyph llms</code> prints the prose, <code>glyph llms --json</code> the data, <code>glyph llms --negative</code> the wrong programs.",
+      "was_tr": "이 모두는 오프라인이고 로컬입니다. <code>glyph llms</code>는 설명 글을, <code>glyph llms --json</code>은 데이터를, <code>glyph llms --negative</code>는 잘못된 프로그램을 출력합니다."
     },
     {
       "id": "h-66d93a53",
@@ -404,7 +406,9 @@
       "id": "h-1f62963a",
       "kind": "html",
       "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the thirteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 97개(그중 57개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 80개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열세 개입니다."
+      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 97개(그중 57개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 80개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열세 개입니다.",
+      "was_en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "was_tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 97개(그중 57개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 80개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열두 개입니다."
     },
     {
       "id": "h-4b53aa9d",

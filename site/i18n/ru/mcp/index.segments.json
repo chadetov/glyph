@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit.",
-      "tr": "glyph mcp запускает MCP-сервер с двенадцатью инструментами: что такое символ, что сломает изменение, диагностики, ссылки и другое. Каждый также доступен как команда glyph query."
+      "tr": "glyph mcp запускает MCP-сервер с восемнадцатью инструментами: карта проекта, что сломает изменение, список правок для изменения и его патч, проверка после каждой правки."
     },
     {
       "id": "h-3e836396",

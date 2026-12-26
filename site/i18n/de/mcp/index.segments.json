@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit.",
-      "tr": "glyph mcp startet einen MCP-Server mit zwölf Tools: was ein Symbol ist, was eine Änderung kaputtmacht, Diagnosen, Referenzen und mehr. Jedes ist auch ein Verb von glyph query."
+      "tr": "glyph mcp startet einen MCP-Server mit achtzehn Tools: die Karte des Projekts, was eine Umstellung kaputtmacht, die Liste der Änderungen, die sie braucht, und ihr Patch, eine Prüfung nach jeder Änderung."
     },
     {
       "id": "h-3e836396",

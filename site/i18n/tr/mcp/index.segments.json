@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "glyph mcp runs an MCP server with eighteen tools: a map of the project, what a change breaks, the edit list for a change and its patch, a check after each edit.",
-      "tr": "glyph mcp, on iki araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic'ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir."
+      "tr": "glyph mcp, on sekiz araçlı bir MCP sunucusu çalıştırır: projenin haritası, bir değişikliğin neyi bozacağı, bir değişikliğin gerektirdiği düzenlemelerin listesi ve patch'i, her düzenlemeden sonra bir kontrol."
     },
     {
       "id": "h-3e836396",

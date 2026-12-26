@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.",
-      "tr": "Cómo trabaja un agente con Glyph: un servidor MCP con doce herramientas, las mismas consultas en la línea de comandos y glyph check --agent para reparar un build en rojo."
+      "tr": "Cómo trabaja un agente con Glyph: un servidor MCP con dieciocho herramientas, una comprobación para después de cada edición y glyph check --agent para reparar un build en rojo."
     },
     {
       "id": "ns.heading",
@@ -38,7 +38,7 @@
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
       "en": "Setup, the eighteen tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "Configuración, las doce herramientas con sus argumentos, los verbos de <code>glyph query</code> y lo que el servidor todavía no hace."
+      "tr": "Configuración, las dieciocho herramientas con sus argumentos, los verbos de <code>glyph query</code> y lo que el servidor todavía no hace."
     },
     {
       "id": "ns.cta",

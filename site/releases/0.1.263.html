@@ -1,0 +1,36 @@
+---
+version: 0.1.263
+month: 2026-12
+date: 2026-12-27
+headline: glyph refactor renames and adds variants by writing exactly the planned edits, with todo() where a decision is needed
+title: Safe rename and add-variant refactors for Glyph code
+description: Glyph 0.1.263 adds glyph refactor: rename and add a variant across a project, writing only planned edits, with todo() where you must decide.
+related: /releases/0.1.262/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. 0.1.262 listed every edit a change needs. 0.1.263 writes them. <code>glyph refactor rename</code> renames a function, type, variant, field or constant everywhere it is used, and <code>glyph refactor add_variant</code> adds a variant to a tagged union and an arm to every <code>match</code> over it:</p>
+<pre><code>$ glyph refactor add_variant --entity orders::Status --variant Refunded --dry-run
+2 edits across 1 file, 2 from the plan
+1 `todo` arm to fill
+@@ -3,13 +3,15 @@
+   | Shipped
++  | Refunded
+ ...
+     Shipped =&gt; "shipped",
++    Refunded =&gt; todo("write the Refunded arm"),
+verify (in memory): 1 error, 0 warnings
+  src/orders.glyph:15: [E0273] `todo("write the Refunded arm")` is an unfinished arm or value</code></pre>
+            <p>The tool writes the shape of the change and leaves the decisions. Each new arm holds <code>todo("…")</code>, a new prelude function whose every use is error E0273, so a program cannot build until each arm has its real value. A <code>match</code> with a catch-all gets the explicit arm too, before the catch-all, so the new variant cannot fall into it unnoticed. A rename touches only references the compiler resolved: not comments, not strings, not another module's symbol with the same name.</p>
+            <p>Agents get the same through the <code>glyph_refactor</code> MCP tool, which returns the patch and never writes. The command line applies it to all files or none, and refuses if a file changed since the patch was computed.</p>
+
+<h2 id="why">Why</h2>
+            <p>A rename or a new variant across a codebase is mechanical, and missing one site is how such a change goes wrong. A tool that writes every site is fast; a tool that invents values for new cases would hide exactly the decisions that matter. <code>todo</code> lets the tool do the first and refuse the second.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The edits are exactly the entries <code>glyph_plan</code> lists for the same change, plus any import line a new arm needs; a check holds them together. The patched project is checked in memory before anything is written, and the refactor is refused if the result shows anything beyond the expected <code>todo</code> errors. It refuses invalid or colliding names, code Glyph does not own, a project with a file that does not parse, and a rename that would change a type's wire format (JSON keys or stored tags) unless you pass <code>--allow-wire-change</code>. <code>todo</code> is D105. Arms inside <code>@example</code> code and fields destructured in patterns are listed but not written yet (G547, G860). This release also fixes G858 and G861.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Rename a type or add a variant with one command, review the diff, then fill each <code>todo</code>. The compiler will not let you forget one.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. <code>todo</code> and E0273 are new, and a program's own function or variable named <code>todo</code> takes precedence over the prelude one. No existing program's verdict changes and the emitted TypeScript is byte-identical. This was established by running the published 0.1.262 and 0.1.263 on the same programs.</p>

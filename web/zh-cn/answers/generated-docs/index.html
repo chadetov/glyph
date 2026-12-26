@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"智能体读的文档是生成的吗？","item":"https://glyphlang.io/zh-cn/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/generated-docs/#article","headline":"智能体读的文档是生成的吗？","description":"glyph llms --json 从编译器自己的表中输出诊断、prelude、标准库签名和语言决策，所以它们不会与编译器产生偏差。","url":"https://glyphlang.io/zh-cn/answers/generated-docs/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"智能体读的文档是生成的吗？","item":"https://glyphlang.io/zh-cn/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/generated-docs/#article","headline":"智能体读的文档是生成的吗？","description":"glyph llms --json 从编译器自己的表中输出诊断、prelude、标准库签名和语言决策，所以它们不会与编译器产生偏差。","url":"https://glyphlang.io/zh-cn/answers/generated-docs/","inLanguage":"zh-Hans","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fgenerated-docs%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fgenerated-docs%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgenerated-docs%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/generated-docs/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -672,7 +671,7 @@
 
       <h3 class="ak-h3" id="offline-and-local">离线、本地<a class="ak-anchor" href="#offline-and-local" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        这一切都离线在本地完成。<code>glyph llms</code> 打印文字说明，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。
+        这一切都离线在本地完成。<code>glyph llms</code> 打印核心指南，<code>glyph llms --full</code> 打印完整的文字参考，<code>glyph llms --json</code> 打印数据，<code>glyph llms --negative</code> 打印错误程序。
       </p>
       <p>
         同样的文字说明也发布在 <a href="/llms.txt">llms.txt</a>，供能联网但没有可执行文件的智能体使用。智能体针对<em>你的</em>代码而不是针对语言本身提出的问题，由<a href="/zh-cn/answers/ask-the-compiler/">查询工具</a>回答。
@@ -685,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> 从编译器中输出七个部分</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十二个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
+                <p><code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十三个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> 和引导文档中的诊断表由编译器自己的错误码表写出</span></span>
@@ -722,7 +721,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.263 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.263 检查。最后修改：<time datetime="2026-12-27">2026年12月27日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/repair-protocol/">
           <span class="dir">&larr; 上一篇</span>

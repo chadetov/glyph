@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エディタ、デバッグ、エラーの使い勝手はどうですか？","item":"https://glyphlang.io/ja/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/tooling/#article","headline":"エディタ、デバッグ、エラーの使い勝手はどうですか？","description":"どのエディタでも使える言語サーバー、VS Code 拡張、安定したコード付きのエラーメッセージ、そして glyph --explain。デバッグは出力された読みやすい TypeScript に対して行います。","url":"https://glyphlang.io/ja/answers/tooling/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/tooling/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エディタ、デバッグ、エラーの使い勝手はどうですか？","item":"https://glyphlang.io/ja/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/tooling/#article","headline":"エディタ、デバッグ、エラーの使い勝手はどうですか？","description":"どのエディタでも使える言語サーバー、VS Code 拡張、安定したコード付きのエラーメッセージ、そして glyph --explain。デバッグは出力された読みやすい TypeScript に対して行います。","url":"https://glyphlang.io/ja/answers/tooling/","inLanguage":"ja","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/tooling/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/tooling/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/tooling/" />
@@ -424,7 +424,7 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Ftooling%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Ftooling%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ftooling%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/tooling/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
+      <p class="i18n-stale">この翻訳は Glyph 0.1.262 の内容です。最新の内容は英語版のページにあります。 <a href="/answers/tooling/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -540,7 +540,7 @@
 
       <h3 class="ak-h3" id="what-the-server-implements">サーバーが実装しているもの<a class="ak-anchor" href="#what-the-server-implements" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p>
-        サーバーはエディタに必要な機能を実装しています。後述の安定したコード付きのリアルタイム診断、hover による型表示、定義へのジャンプ（名前付き import 経由ならモジュールをまたいで動きます。namespace 経由の <code>ui.Button</code> にはまだ何も答えません）、補完、アウトラインとシンボル検索のためのドキュメントシンボルとワークスペースシンボル、ワークスペース全体の参照検索、リネーム、そして保存時の整形のための正規の <code>glyph fmt</code> レイアウトによるフォーマットです。
+        サーバーはエディタに必要な機能を実装しています。後述の安定したコード付きのリアルタイム診断、hover による型表示、定義へのジャンプ（名前付き import 経由ならモジュールをまたいで動きます。namespace 経由の <code>ui.Button</code> にはまだ何も答えません）、補完、アウトラインとシンボル検索のためのドキュメントシンボルとワークスペースシンボル、ワークスペース全体の参照検索、リネーム、実装へのジャンプ（関数のレコードや関数型に対して、チェッカーがそれに照らして検査したすべての値）、コール階層（関数のレコードのフィールドを経由する呼び出しを含む、呼び出し元と呼び出し先）、そして保存時の整形のための正規の <code>glyph fmt</code> レイアウトによるフォーマットです。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         リネームは完全に動きます。モジュールレベルの宣言をリネームすると、その定義、すべての参照、そしてワークスペース全体で import している各モジュールの <code>import</code> 束縛が書き換わります。何かを変更する前に、新しい名前（キーワードではない正しい識別子か）も検査します。
@@ -624,12 +624,12 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">どのエディタでも使え、モジュールの境界をまたいで答える言語サーバー<span class="chip since">0.1.124 から</span></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>言語サーバー（stdio 上の <code>glyph lsp</code>。どのエディタでも使え、VS Code 拡張を同梱）。ハイライト、診断、hover、定義へのジャンプ、補完、シンボル、ワークスペース全体の参照検索とリネーム、保存時の整形を備え、0.1.124 からはモジュールの境界をまたいで答えます。サーバーはプロジェクトごとに 1 つのデータベースを持ち、開いているバッファをディスク上のファイルに重ねているので、import した関数や import したレコードのフィールドを hover すると <code>glyph query hover</code> と同じ答えが返り、あるファイルの未保存の編集が別のファイルから見え、1 回のキー入力のコストは単一ファイルのときより 1 から 9 パーセント増えるだけです。</p>
+                <p>言語サーバー（stdio 上の <code>glyph lsp</code>。どのエディタでも使え、VS Code 拡張を同梱）。ハイライト、診断、hover、定義へのジャンプ、補完、シンボル、ワークスペース全体の参照検索とリネーム、実装へのジャンプ、コール階層、保存時の整形を備え、0.1.124 からはモジュールの境界をまたいで答えます。サーバーはプロジェクトごとに 1 つのデータベースを持ち、開いているバッファをディスク上のファイルに重ねているので、import した関数や import したレコードのフィールドを hover すると <code>glyph query hover</code> と同じ答えが返り、あるファイルの未保存の編集が別のファイルから見え、1 回のキー入力のコストは単一ファイルのときより 1 から 9 パーセント増えるだけです。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">12 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">17 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph mcp</code> の Model Context Protocol サーバーは 12 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。</p>
+                <p><code>glyph mcp</code> の Model Context Protocol サーバーは 17 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_verify</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>、<code>glyph_plan</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">安定したエラーコード、<code>glyph --explain</code>、<code>.glyph</code> のソースに対応付けた <code>tsc</code> バックエンドのエラー、警告のレベル（未使用の import や束縛、到達不能なコード）、<code>--json</code> による構造化された診断。</span></span></li>
@@ -645,7 +645,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.263 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.263 で検証しています。最終更新：<time datetime="2026-12-27">2026年12月27日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/banned-imports/">
           <span class="dir">&larr; 前へ</span>

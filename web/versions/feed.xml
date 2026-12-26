@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.263</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.263/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.263</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.263 adds glyph refactor: rename and add a variant across a project, writing only planned edits, with todo() where you must decide.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.262</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.262/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.262</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.234</id>
     <updated>2026-12-20T00:00:00Z</updated>
     <summary>Glyph 0.1.234 decides impact where a function is passed as a value, lists built-in methods in signature search, and refuses stdlib objects as strings.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.233 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.233/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.233</id>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <summary>Glyph 0.1.233 types arithmetic, string + and bitwise results, so a number used as a string is caught in the editor before tsc runs.</summary>
   </entry>
 </feed>

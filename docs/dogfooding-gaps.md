@@ -23517,6 +23517,24 @@ and is the owner's to confirm.
   "`glyph_implementations` lists this site and states no consequence for
   it, and no other query this plan ran returned it with one".*
 
+- **G860. `glyph_references` and `glyph_impact` hold no object-pattern field,
+  so a field rename's plan misses every pattern that destructures it.** In
+  `tests/exact-or-absent/refactor-sites`, `pay::describe` matches
+  `Paid({ transaction_id }) => ...` over `Receipt`'s payload. `glyph query
+  references --path src/pay.glyph --name Receipt.transaction_id` lists the
+  declaration and the read in `view::txn`, and no site in the pattern. The
+  checker holds the pattern to the record (it is E0210 once the field is
+  renamed), and it writes no field use for it. So `glyph_plan` with `rename`
+  on the field does not list the pattern, and `glyph_refactor` refuses the
+  rename at that site rather than write an edit no plan entry holds, though
+  the pattern syntax could keep the binding (`{ txn: transaction_id }`).
+  Found building `glyph_refactor` (0.1.263).
+
+  *Reproduced against 0.1.263 (the dev build): the references call above,
+  piped through `jq -c '[.sites[] | {access, line: .range.start.line}]'`,
+  prints `[{"access":"declaration","line":3},{"access":"read","line":21}]`;
+  the pattern is on line 15 (0-based).*
+
 - **G861. [FIXED] `glyph_symbol`'s range stops one character short of a union
   whose last variant carries a payload.** The parser ends a variant's span
   before its payload's closing paren, and `glyph_symbol` answered that span

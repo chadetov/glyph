@@ -1,0 +1,49 @@
+module pay
+
+pub type Receipt = {
+  transaction_id: string,
+  amount: int,
+}
+
+pub type Payment =
+  | Pending
+  | Paid(Receipt)
+  | Failed(string)
+
+pub fn describe(p: Payment) -> string {
+  return match p {
+    Pending => "pending",
+    Paid({ transaction_id }) => "paid ${transaction_id}",
+    Failed(why) => "failed: ${why}",
+  }
+}
+
+pub fn is_settled(p: Payment) -> bool {
+  return match p {
+    Paid(_) => true,
+    else => false,
+  }
+}
+
+// total_due reads Pending as nothing owed.
+@example total_due(Pending) == 0
+pub fn total_due(p: Payment) -> int {
+  return match p {
+    Pending => 0,
+    Paid(r) => r.amount,
+    Failed(_) => 0,
+  }
+}
+
+pub fn receipt(id: string) -> Receipt {
+  return {
+    transaction_id: id,
+    amount: 0,
+  }
+}
+
+pub const LIMIT: int = 100
+
+pub fn over_limit(n: int) -> bool {
+  return n > LIMIT
+}

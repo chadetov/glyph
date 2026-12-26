@@ -133,7 +133,7 @@ fn read_files(view: &View<'_>) -> Files {
 // ============================================================================
 
 /// Every expression in `module`, nested ones and those inside JSX included.
-fn each_expr<'a>(module: &'a glyph_ast::Module, f: &mut dyn FnMut(&'a Expr)) {
+pub(super) fn each_expr<'a>(module: &'a glyph_ast::Module, f: &mut dyn FnMut(&'a Expr)) {
     for decl in &module.items {
         match decl {
             Decl::Fn(fd) => block_exprs(&fd.body, f),

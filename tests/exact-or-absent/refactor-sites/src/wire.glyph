@@ -1,0 +1,23 @@
+module wire
+
+import std/json
+
+pub type State =
+  | Open
+  | Shipped
+
+pub type Order = {
+  id: string,
+  state: State,
+}
+
+pub fn load(text: string) -> Result<Order, Array<Issue>> {
+  return json.parse<Order>(text)
+}
+
+pub fn is_open(o: Order) -> bool {
+  return match o.state {
+    Open => true,
+    Shipped => false,
+  }
+}

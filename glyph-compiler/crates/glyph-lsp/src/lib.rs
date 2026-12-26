@@ -49,6 +49,8 @@ pub use mcp::generated;
 /// The tool catalogue, its full text and the server's `instructions`, so
 /// `glyph llms --json` publishes the object the server serves rather than a
 /// second description of it.
+/// The content hash `glyph refactor` compares before it writes a patched file.
+pub use mcp::content_hash;
 pub use mcp::{
     instructions, resource_list, resource_read, tool_manual, tool_specs, tool_when, GUIDE_URI,
     TOOL_WHEN,

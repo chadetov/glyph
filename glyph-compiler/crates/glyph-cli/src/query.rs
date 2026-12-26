@@ -1,6 +1,6 @@
 //! `glyph query <tool> ...` — one CLI verb per MCP tool.
 //!
-//! The MCP server answers seventeen questions about a project, and until this verb
+//! The MCP server answers eighteen questions about a project, and until this verb
 //! existed reaching any of them meant speaking JSON-RPC over a pipe. An agent
 //! without an MCP client had grep and the diagnostics, which is the surface
 //! Glyph exists to improve on.
@@ -233,6 +233,34 @@ pub enum QueryCommand {
     },
     /// Every edit one change needs, in order: the declaration, then the
     /// implementations, then the callers, each with the query behind it.
+    /// The patch one rename or one new variant needs, with `verify` run on
+    /// the patched tree in memory. Writes nothing: `glyph refactor` applies it.
+    Refactor {
+        /// `rename` or `add_variant`.
+        #[arg(long, value_name = "KIND")]
+        kind: String,
+        /// The declaration's `module::name`, or `module::Record.field`.
+        #[arg(long, value_name = "MODULE::NAME")]
+        entity: String,
+        /// The new name, for `rename`.
+        #[arg(long, value_name = "NAME")]
+        new_name: Option<String>,
+        /// The variant, for `add_variant`.
+        #[arg(long, value_name = "NAME")]
+        variant: Option<String>,
+        /// The variant's payload type, for `add_variant`.
+        #[arg(long, value_name = "TYPE")]
+        payload: Option<String>,
+        /// Write a rename that changes what stored or sent data parses as.
+        #[arg(long)]
+        allow_wire_change: bool,
+        /// Leave the matches whose catch-all takes the new variant as they are.
+        #[arg(long)]
+        leave_absorbing: bool,
+        /// A file naming which project to count the identity in.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+    },
     Plan {
         /// The declaration's `module::name`, or `module::Record.field` for
         /// `rename` and `remove` of a field.
@@ -303,6 +331,7 @@ impl QueryCommand {
             QueryCommand::Implementations { .. } => "glyph_implementations",
             QueryCommand::Calls { .. } => "glyph_calls",
             QueryCommand::Plan { .. } => "glyph_plan",
+            QueryCommand::Refactor { .. } => "glyph_refactor",
         }
     }
 
@@ -454,9 +483,56 @@ impl QueryCommand {
                 put(&mut out, "limit", *limit);
                 put(&mut out, "path", path.clone());
             }
+            QueryCommand::Refactor {
+                kind,
+                entity,
+                new_name,
+                variant,
+                payload,
+                allow_wire_change,
+                leave_absorbing,
+                path,
+            } => {
+                return refactor_arguments(&RefactorArgs {
+                    kind: kind.clone(),
+                    entity: entity.clone(),
+                    new_name: new_name.clone(),
+                    variant: variant.clone(),
+                    payload: payload.clone(),
+                    allow_wire_change: *allow_wire_change,
+                    leave_absorbing: *leave_absorbing,
+                    path: path.clone(),
+                })
+            }
         }
         Value::Object(out)
     }
+}
+
+/// What `glyph refactor` and `glyph query refactor` ask.
+pub struct RefactorArgs {
+    pub kind: String,
+    pub entity: String,
+    pub new_name: Option<String>,
+    pub variant: Option<String>,
+    pub payload: Option<String>,
+    pub allow_wire_change: bool,
+    pub leave_absorbing: bool,
+    pub path: Option<String>,
+}
+
+/// `glyph_refactor`'s arguments: a flag not passed is left out.
+pub fn refactor_arguments(a: &RefactorArgs) -> Value {
+    let mut out = Map::new();
+    out.insert("kind".to_string(), json!(a.kind));
+    out.insert("entity".to_string(), json!(a.entity));
+    put(&mut out, "new_name", a.new_name.clone());
+    put(&mut out, "variant", a.variant.clone());
+    put(&mut out, "payload", a.payload.clone());
+    put(&mut out, "allow_wire_change", a.allow_wire_change.then_some(true));
+    put(&mut out, "leave_absorbing", a.leave_absorbing.then_some(true));
+    put(&mut out, "path", a.path.clone());
+    Value::Object(out)
 }
 
 /// Run one query. The tool's JSON goes to stdout and the exit code is 0; a

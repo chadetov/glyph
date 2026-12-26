@@ -1,0 +1,19 @@
+module report
+
+import pay
+
+pub fn code(p: pay.Payment) -> int {
+  return match p {
+    pay.Pending => 1,
+    pay.Paid(_) => 2,
+    pay.Failed(_) => 3,
+  }
+}
+
+pub fn total_due() -> int {
+  return 7
+}
+
+pub fn sum(p: pay.Payment) -> int {
+  return pay.total_due(p) + total_due()
+}

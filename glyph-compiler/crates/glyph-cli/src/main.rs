@@ -225,10 +225,10 @@ enum Command {
         stdio: bool,
     },
     /// Run the Model Context Protocol server over stdio, exposing the
-    /// compiler's analysis to a coding agent as seventeen tools: diagnostics,
+    /// compiler's analysis to a coding agent as eighteen tools: diagnostics,
     /// hover, definition, references, variants, impact, symbol, symbols,
     /// signatures, assignable, dependencies, exports, map, verify,
-    /// implementations, calls, plan. It also
+    /// implementations, calls, plan, refactor. It also
     /// serves the agent guide `glyph llms` prints, and each topic of the full
     /// reference, as resources under `glyph://guide`. `glyph query` asks the
     /// same tools from the command line. ROOT is the project to query (default: current
@@ -247,6 +247,50 @@ enum Command {
         root: Option<std::path::PathBuf>,
         #[command(subcommand)]
         query: glyph_cli::query::QueryCommand,
+    },
+    /// Apply one rename or one new variant across the project: the patch
+    /// `glyph query refactor` prints, written to every file or to none.
+    ///
+    /// KIND is `rename` (with `--new-name`) or `add_variant` (with
+    /// `--variant`, and `--payload` for a variant that carries one). The
+    /// edits are `glyph query plan`'s entries for the same change. A new arm
+    /// is written as `todo("...")`, which is E0273 until you replace it.
+    /// Nothing is written when anything is refused or when a file changed
+    /// since the patch was computed. After writing, prints what `glyph query
+    /// verify` reports on the written files. `--dry-run` prints the patch.
+    Refactor {
+        /// `rename` or `add_variant`.
+        #[arg(value_name = "KIND")]
+        kind: String,
+        /// The declaration's `module::name`, or `module::Record.field`.
+        #[arg(long, value_name = "MODULE::NAME")]
+        entity: String,
+        /// The new name, for `rename`.
+        #[arg(long, value_name = "NAME")]
+        new_name: Option<String>,
+        /// The variant, for `add_variant`.
+        #[arg(long, value_name = "NAME")]
+        variant: Option<String>,
+        /// The variant's payload type, for `add_variant`.
+        #[arg(long, value_name = "TYPE")]
+        payload: Option<String>,
+        /// Write a rename of a field or variant whose type crosses a
+        /// boundary. Stored or sent data with the old name will no longer
+        /// parse.
+        #[arg(long)]
+        allow_wire_change: bool,
+        /// Leave each match whose catch-all takes the new variant as it is,
+        /// and list it for review.
+        #[arg(long)]
+        leave_absorbing: bool,
+        /// A file naming which project to count the identity in.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+        /// Print the patch and the verify result without writing.
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long, value_name = "ROOT")]
+        root: Option<std::path::PathBuf>,
     },
     /// Print the core guide for coding agents to stdout: the workflow, when to
     /// use each of the compiler's tools, the language rules that most often
@@ -967,6 +1011,30 @@ fn main() {
         }
         Some(Command::Query { root, query }) => {
             std::process::exit(glyph_cli::query::run(root, &query));
+        }
+        Some(Command::Refactor {
+            kind,
+            entity,
+            new_name,
+            variant,
+            payload,
+            allow_wire_change,
+            leave_absorbing,
+            path,
+            dry_run,
+            root,
+        }) => {
+            let args = glyph_cli::query::RefactorArgs {
+                kind,
+                entity,
+                new_name,
+                variant,
+                payload,
+                allow_wire_change,
+                leave_absorbing,
+                path,
+            };
+            std::process::exit(glyph_cli::refactor::run(root, &args, dry_run));
         }
         Some(Command::Llms {
             topic,

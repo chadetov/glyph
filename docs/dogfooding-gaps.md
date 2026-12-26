@@ -23517,6 +23517,23 @@ and is the owner's to confirm.
   "`glyph_implementations` lists this site and states no consequence for
   it, and no other query this plan ran returned it with one".*
 
+- **G861. [FIXED] `glyph_symbol`'s range stops one character short of a union
+  whose last variant carries a payload.** The parser ends a variant's span
+  before its payload's closing paren, and `glyph_symbol` answered that span
+  as the range of the variant and of the union it ends. `glyph_plan` takes
+  the declaration's site from `glyph_symbol`, so an edit after the last
+  variant fell outside the declaration entry. Found building
+  `glyph_refactor`'s `add_variant` (0.1.263). Fixed in 0.1.263:
+  `glyph_symbol` extends the range past any parenthesis it opens and does
+  not close. The parser's span is unchanged.
+
+  *Before and after, in `tests/exact-or-absent/refactor-sites`: `glyph query
+  symbol --entity pay::Payment | jq -c .range.end` prints
+  `{"character":17,"line":10}` under 0.1.262 (the release build), ending
+  inside `Failed(string)`, and `{"character":18,"line":10}` under 0.1.263
+  (the dev build); `--entity pay::Paid` prints `{"character":16,"line":9}`
+  and `{"character":17,"line":9}`.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

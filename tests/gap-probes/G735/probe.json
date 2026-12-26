@@ -52,15 +52,15 @@
         "--seed",
         "236",
         "--only",
-        "1537"
+        "3313"
       ],
       "expect": {
         "contains": [
-          "seed 236, program 1537 (p001537)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2345 [tsc] line 73:20: Argument of type 'string[]' is not assignable to parameter of type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'.\n  tsc --strict on the projection:\n    TS2345 [tsc] line 73:20: Argument of type 'string[]' is not assignable to parameter of type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'Rec'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type 'Rec'."
+          "seed 236, program 3313 (p003313)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2322 [tsc] line 73:26: Type 'number' is not assignable to type 'string'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'string'.\n    TS2551 [tsc] line 73:3: Property 'value' does not exist on type 'string'. Did you mean 'valueOf'?\n  tsc --strict on the projection:\n    TS2322 [tsc] line 73:26: Type 'number' is not assignable to type 'string'.\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type 'string'.\n    TS2551 [tsc] line 73:3: Property 'value' does not exist on type 'string'. Did you mean 'valueOf'?"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 1537 (where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`."
+  "stamp": "Reproduced against {version} (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 3313 (`match g(\"c\", [N], SD) { .. }`, `tsc` TS2339/TS2551 on `string`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`."
 }

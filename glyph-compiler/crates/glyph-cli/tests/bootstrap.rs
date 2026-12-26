@@ -343,6 +343,21 @@ fn the_browser_host_modules_import_nothing_from_node() {
     }
 }
 
+/// The `esbuild` that `tsx` brings into `.github/ci-tools`, else one on `PATH`.
+fn find_esbuild() -> Option<PathBuf> {
+    let local = repo_file(".github/ci-tools/node_modules/.bin/esbuild");
+    if local.exists() {
+        return Some(local.canonicalize().expect("resolve esbuild"));
+    }
+    if glyph_cli::test_support::runs("esbuild") {
+        return Some(PathBuf::from("esbuild"));
+    }
+    // CI installs `.github/ci-tools` before the suite, so a missing bundler
+    // there is a broken job, not a reason to pass.
+    glyph_cli::test_support::tool_missing("esbuild");
+    None
+}
+
 /// Every module the stdlib reference lists under "Any host" bundles for a
 /// browser (G642, D96).
 ///
@@ -370,25 +385,7 @@ fn every_any_host_module_bundles_for_a_browser() {
     assert!(modules.contains(&"fetch"), "std/fetch is an any-host module: {row}");
     assert!(modules.len() > 20, "the row parsed to too few modules: {modules:?}");
 
-    let local = repo_file(".github/ci-tools/node_modules/.bin/esbuild");
-    let esbuild = if local.exists() {
-        Some(local)
-    } else {
-        Command::new("esbuild")
-            .arg("--version")
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|_| PathBuf::from("esbuild"))
-    };
-    let Some(esbuild) = esbuild else {
-        // CI installs `.github/ci-tools` before the suite, so a missing bundler
-        // there is a broken job, not a reason to pass.
-        assert!(
-            std::env::var_os("CI").is_none(),
-            "esbuild not found; run `npm ci` in .github/ci-tools"
-        );
-        eprintln!("skipping the browser-bundle guard: esbuild not found (npm ci in .github/ci-tools)");
+    let Some(esbuild) = find_esbuild() else {
         return;
     };
 
@@ -414,6 +411,126 @@ fn every_any_host_module_bundles_for_a_browser() {
         "modules the reference lists as any-host do not bundle for a browser:\n{}",
         refused.join("\n")
     );
+}
+
+/// The deployment guide's recipe gives a program that runs.
+///
+/// The guide used to end in `npx tsc` and `node dist/main.js`. The first prints
+/// `tsc`'s help, node cannot resolve the emitted imports, and a bundle of
+/// `dist/main.ts` exits 0 having called nothing. So this takes the entry file
+/// and the `esbuild` line out of the guide, moves the bundle away from the
+/// project, and holds it to a CLI's exit code and to a server that keeps
+/// answering.
+#[test]
+fn the_deployment_guide_bundles_a_program_that_runs() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::process::{Command, Stdio};
+    if !glyph_cli::test_support::require("node") {
+        return;
+    }
+    let Some(esbuild) = find_esbuild() else {
+        return;
+    };
+    let guide = fs::read_to_string(repo_file("docs/guide/deployment.md")).expect("read guide");
+    let entry = guide
+        .split_once("```js\n// entry.mjs\n")
+        .and_then(|(_, rest)| rest.split_once("```"))
+        .expect("the guide shows entry.mjs")
+        .0;
+    let bundle: Vec<&str> = guide
+        .lines()
+        .find_map(|l| l.strip_prefix("npx esbuild "))
+        .expect("the guide bundles with esbuild")
+        .split_whitespace()
+        .collect();
+
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("glyph_deploy_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let app = root.join("app");
+    fs::create_dir_all(app.join("src")).expect("create project");
+    fs::write(
+        app.join("src/util.glyph"),
+        "module util\n\npub fn greeting() -> string {\n  return \"deployed\"\n}\n",
+    )
+    .expect("write util.glyph");
+    fs::write(
+        app.join("src/main.glyph"),
+        r#"module main
+
+import std/http { listen, text, Request, Response }
+import std/io
+import std/net
+import std/result { Result, Ok, Err }
+import util
+
+async fn main(argv: Array<string>) -> number {
+  return match argv {
+    ["exit"] => 7,
+    else => match await listen("127.0.0.1", 0, fn(req: Request) -> Result<Response, string> {
+      Ok(text(200, util.greeting()))
+    }) {
+      Ok(server) => {
+        io.println(number.to_string(net.port(server)))
+        0
+      },
+      Err(_) => 1,
+    },
+  }
+}
+"#,
+    )
+    .expect("write main.glyph");
+    fs::write(app.join("entry.mjs"), entry).expect("write entry.mjs");
+    let report =
+        glyph_cli::build::build_project_inner(&app.join("src"), &app.join("dist"), false)
+            .expect("build");
+    assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
+    let out = Command::new(&esbuild)
+        .current_dir(&app)
+        .args(&bundle)
+        .output()
+        .expect("run esbuild");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+
+    let shipped = root.join("main.cjs");
+    fs::rename(app.join("dist/main.cjs"), &shipped).expect("the guide writes dist/main.cjs");
+    fs::remove_dir_all(&app).expect("remove the project");
+
+    let cli = Command::new("node").arg(&shipped).arg("exit").output().expect("run node");
+    assert_eq!(
+        cli.status.code(),
+        Some(7),
+        "the bundle passes argv and exits with main's number: {}",
+        String::from_utf8_lossy(&cli.stderr)
+    );
+
+    let mut server = Command::new("node")
+        .arg(&shipped)
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("start the server");
+    let mut port = String::new();
+    BufReader::new(server.stdout.take().expect("stdout"))
+        .read_line(&mut port)
+        .expect("read the port");
+    let ask = || -> std::io::Result<String> {
+        let mut conn = std::net::TcpStream::connect(format!("127.0.0.1:{}", port.trim()))?;
+        conn.write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")?;
+        let mut answer = String::new();
+        conn.read_to_string(&mut answer)?;
+        Ok(answer)
+    };
+    let answers = [ask(), ask()];
+    let still_running = server.try_wait().expect("poll the server").is_none();
+    let _ = server.kill();
+    let _ = server.wait();
+    for answer in answers {
+        let answer = answer.expect("the server answers");
+        assert!(answer.starts_with("HTTP/1.1 200") && answer.contains("deployed"), "{answer}");
+    }
+    assert!(still_running, "main returned and the server is still up");
+    let _ = fs::remove_dir_all(&root);
 }
 
 /// The type-only table the emitter reads must match the runtime it describes.

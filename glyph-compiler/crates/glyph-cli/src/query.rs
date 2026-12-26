@@ -233,10 +233,11 @@ pub enum QueryCommand {
     },
     /// Every edit one change needs, in order: the declaration, then the
     /// implementations, then the callers, each with the query behind it.
-    /// The patch one rename or one new variant needs, with `verify` run on
-    /// the patched tree in memory. Writes nothing: `glyph refactor` applies it.
+    /// The patch one rename, new variant or new member needs, with `verify`
+    /// run on the patched tree in memory. Writes nothing: `glyph refactor`
+    /// applies it.
     Refactor {
-        /// `rename` or `add_variant`.
+        /// `rename`, `add_variant` or `add_member`.
         #[arg(long, value_name = "KIND")]
         kind: String,
         /// The declaration's `module::name`, or `module::Record.field`.
@@ -251,6 +252,15 @@ pub enum QueryCommand {
         /// The variant's payload type, for `add_variant`.
         #[arg(long, value_name = "TYPE")]
         payload: Option<String>,
+        /// The new field, for `add_member`.
+        #[arg(long, value_name = "NAME")]
+        field: Option<String>,
+        /// The new field's type, for `add_member`.
+        #[arg(long = "type", value_name = "TYPE")]
+        ty: Option<String>,
+        /// Declare the new field `f?: T`, for `add_member`.
+        #[arg(long)]
+        optional: bool,
         /// Write a rename that changes what stored or sent data parses as.
         #[arg(long)]
         allow_wire_change: bool,
@@ -489,6 +499,9 @@ impl QueryCommand {
                 new_name,
                 variant,
                 payload,
+                field,
+                ty,
+                optional,
                 allow_wire_change,
                 leave_absorbing,
                 path,
@@ -499,6 +512,9 @@ impl QueryCommand {
                     new_name: new_name.clone(),
                     variant: variant.clone(),
                     payload: payload.clone(),
+                    field: field.clone(),
+                    ty: ty.clone(),
+                    optional: *optional,
                     allow_wire_change: *allow_wire_change,
                     leave_absorbing: *leave_absorbing,
                     path: path.clone(),
@@ -516,6 +532,9 @@ pub struct RefactorArgs {
     pub new_name: Option<String>,
     pub variant: Option<String>,
     pub payload: Option<String>,
+    pub field: Option<String>,
+    pub ty: Option<String>,
+    pub optional: bool,
     pub allow_wire_change: bool,
     pub leave_absorbing: bool,
     pub path: Option<String>,
@@ -529,6 +548,10 @@ pub fn refactor_arguments(a: &RefactorArgs) -> Value {
     put(&mut out, "new_name", a.new_name.clone());
     put(&mut out, "variant", a.variant.clone());
     put(&mut out, "payload", a.payload.clone());
+    put(&mut out, "field", a.field.clone());
+    put(&mut out, "type", a.ty.clone());
+    put(&mut out, "optional", a.optional.then_some(true));
+
     put(&mut out, "allow_wire_change", a.allow_wire_change.then_some(true));
     put(&mut out, "leave_absorbing", a.leave_absorbing.then_some(true));
     put(&mut out, "path", a.path.clone());

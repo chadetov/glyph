@@ -1082,7 +1082,10 @@ mod tests {
         assert_eq!(entries[0]["group"], "declaration", "{plan}");
         let implementations: Vec<&Value> = entries.iter().filter(|e| e["group"] == "implementation").collect();
         assert_eq!(implementations.len(), 5, "{plan}");
-        assert!(implementations.iter().all(|e| e["edit"] == "supply `refund` in this record literal"), "{plan}");
+        // One of them spreads another value in.
+        let spread = "supply `refund` in this record literal, or in the value it spreads in";
+        assert_eq!(implementations.iter().filter(|e| e["edit"] == spread).count(), 1, "{plan}");
+        assert!(implementations.iter().all(|e| e["edit"] == "supply `refund` in this record literal" || e["edit"] == spread), "{plan}");
         // The literal nothing held to the type is the source's own
         // `not_counted`, carried over with its site.
         let structural = plan["not_counted"]

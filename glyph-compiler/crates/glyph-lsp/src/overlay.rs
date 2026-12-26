@@ -682,6 +682,44 @@ impl Workspace {
         Some((file.source_text(&project.db).as_str(), outline))
     }
 
+    /// Run `f` over the project at `root` as the implementation and call
+    /// hierarchy core reads it: its database and its member files, every open
+    /// buffer written first so the answer is about what the editor shows.
+    pub(crate) fn with_view<R>(
+        &mut self,
+        root: &Path,
+        f: impl FnOnce(&crate::mcp::hierarchy::View<'_>) -> R,
+    ) -> R {
+        let i = self.project(root);
+        let open = &self.open;
+        let project = &mut self.projects[i];
+        let uris: Vec<Url> = open.keys().cloned().collect();
+        for uri in &uris {
+            if project.handles.contains_key(uri) {
+                project.write(uri, open);
+            }
+        }
+        let mut members: Vec<crate::mcp::hierarchy::Member> = project
+            .handles
+            .iter()
+            .filter_map(|(uri, h)| {
+                Some(crate::mcp::hierarchy::Member {
+                    path: uri.to_file_path().ok()?,
+                    module: h.module_path.clone()?,
+                    file: h.file,
+                })
+            })
+            .collect();
+        members.sort_by(|a, b| a.path.cmp(&b.path));
+        let mut seen: HashSet<String> = HashSet::new();
+        members.retain(|m| seen.insert(m.module.clone()));
+        let view = crate::mcp::hierarchy::View {
+            db: &project.db,
+            members,
+        };
+        f(&view)
+    }
+
     /// Every `.glyph` document in the workspace, in the order a walk of `root`
     /// finds them, followed by any open document the walk did not reach (a new
     /// file that has never been saved). The per-file input to a workspace-wide

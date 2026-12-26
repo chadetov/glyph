@@ -78,7 +78,7 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes fourteen tools over the project:
+MCP over stdio and exposes sixteen tools over the project:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's
@@ -177,9 +177,29 @@ MCP over stdio and exposes fourteen tools over the project:
   `summary` says whether it is `clean`, counts errors and warnings, and names
   the touched and dependent files it checked. `files` lists each touched file
   with all its diagnostics and each dependent with its errors, each carrying
-  `next`. It does not run `tsc --strict` or the `@example` tests, and says so;
+  `next`. A dependent's warning is reported too when it cites a touched file:
+  one on an `import` of a touched module, or one that names a declaration of
+  it. It does not run `tsc --strict` or the `@example` tests, and says so;
   `glyph check` stays the final word. `glyph query verify --path <file>` is
   the same call and exits 1 when the answer is not clean.
+- `glyph_implementations` — what implements a type. Glyph has no interfaces;
+  a record of functions and a named function type fill that role. On a record
+  type it lists every record literal the checker held to it: an annotated
+  `let` or `const`, a factory's `return`, an argument or a field, through any
+  second name and across modules. With `member`, each entry says what it
+  supplies for that field: a function by name, or a lambda by location. On a
+  function type it lists every function or lambda supplied where the type is
+  declared. `not_counted` names what is left out: literals that only fit the
+  shape (each listed), values passed along rather than built (each listed),
+  spreads, npm and `extern_ts` values, and tests. Ask it before adding or
+  changing a member.
+- `glyph_calls` — the call hierarchy of one function, `incoming` or
+  `outgoing`, 1 to 3 levels deep. An edge is `direct` (the callee is the
+  function's name), `value` (a `const`, or a `let` no `mut` reassigns, holding
+  the function) or `through_field` (`p.cancel(id)` on a record of functions,
+  reaching every implementation of that member, marked `may_call`). Edges
+  carry `context` for calls in tests, the call's path and range, and `cycle`
+  where recursion closes; `budget` says when the depth cut the answer.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded
@@ -197,6 +217,8 @@ glyph query impact --entity orders::Order --change change_signature_type
 glyph query dependencies --entity checkout::announce
 glyph query exports --module orders
 glyph query map
+glyph query implementations --entity pay::PaymentProcessor --member cancel
+glyph query calls --entity pay::refund --direction incoming --depth 2
 glyph query hover --path src/main.glyph --line 12 --character 6
 ```
 

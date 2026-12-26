@@ -51,6 +51,7 @@ use crate::analysis::{
 use crate::{collect_glyph_files, module_path_of};
 
 mod signatures;
+pub(crate) mod hierarchy;
 
 /// The MCP protocol revision this server implements.
 const PROTOCOL_VERSION: &str = "2024-11-05";
@@ -604,6 +605,10 @@ const VERIFY_MANUAL: &str = "The check to run after every edit. Send `paths`, th
 
 const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. `under` narrows either form to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
 
+const IMPLEMENTATIONS_MANUAL: &str = "What implements a type. Glyph has no interfaces or classes; a record of functions and a named function type fill that role, and this answers both. Address the type by its `module::name`; a second name (D46) is answered as the declaration it names, and `declaration` says which. On a record, an implementation is a record literal the checker held to the type at a slot: an annotated `let` or `const`, a `return` (with `factory` naming the function when the literal is what a function declaration returns), an argument, a field or element of a written literal, an attribute or a `mut`. Each entry is `{ path, range, slot, written_as, enclosing, factory, value, function, spread }`: `written_as` is the name the slot wrote, the type or a second name for it, and `spread` is true for a literal that spreads another value in. With `member` (or a `module::Record.field` entity), each entry also carries `member`: `supplied` is `function` (with `function`, its `module::name`), `lambda` or `expression`, each with the value's path and range, or `spread` when the literal writes no key for it and spreads another value in, or `omitted` for an optional field it leaves out. On a function type, an implementation is a lambda or a function declaration's name compared where the type is declared, with `value` `lambda` or `function`. The list is exact: a site is in it exactly when the checker held the value there to this type, read off the comparison the checker records as it runs. `not_counted` names each class left out: `structural` (a literal whose keys are the record's fields that nothing held to the type, each listed under `sites`), `forwarded` (a binding, parameter, constant name or call result passing along an implementation built elsewhere, each listed), `spread`, `boundary` (npm and `extern_ts` values) and `tests` (values inside `@example` and `@doc` `glyph @run` fences). `unindexed` names the files that do not parse or resolve.";
+
+const CALLS_MANUAL: &str = "The call hierarchy of one function or component, addressed by its `module::name`. `direction` is `incoming` (who calls it) or `outgoing` (what it calls); `depth` is 1 to 3 and defaults to 1. The answer is `{ entity, direction, edges, budget, not_counted, unindexed }`. Each edge is `{ depth, kind, may_call, from, to, context, cycle, path, range }`, where `path` and `range` are the call's callee. `kind` is `direct` (the callee is the function's own name: the `CALLS` relation glyph_references and glyph_impact read, so at depth 1 the incoming `direct` edges are exactly glyph_impact's `CALLS` sites), `value` (the callee is a `const`, or a `let` no `mut` reassigns, initialized with the function's name; `via` is where the binding reads it) or `through_field` (`p.cancel(id)` on a record of functions: its far ends are every function and lambda glyph_implementations lists for that member, so `may_call` is true and `field` names it as `module::Record.field`). A lambda far end is written `lambda at path:line:col` and is not expanded. `context` is `example` or `doc_run` for a call inside a test the example gate runs, and such an edge is not followed further. `cycle` is true when the far end is already on the path from the function, as in recursion, and that edge is not followed. A node is expanded once. `budget` is `{ depth, cut, unexpanded }`: `cut` is true when a node at the last level has edges the depth left out, and `unexpanded` names them. `not_counted` names the calls that are not edges: through a parameter or an undecided binding, into the stdlib or npm, variant constructors, a lambda's own calls, and `through_field` far ends that are a call's result or a parameter (listed under `sites`).";
+
 /// The closed relation vocabulary, in the long form the schemas used to carry
 /// in four copies.
 const RELATIONS_MANUAL: &str = "The vocabulary is closed and holds five names, each spelled the same way in a request, in a reply, and in a coverage statement. `CALLS`: the site applies the entity to an argument list. `REFERENCES`: the site names the entity without applying it. `MATCH_SITES`: a `match` whose scrutinee is the entity, answered by `glyph_variants`. `FIELD_ACCESS`: a read or a write of a record field, answered by `glyph_references` when `name` is a `Record.field` address. `GENERATED_FROM`: a declaration a `glyph gen` run wrote and the source artifact it was written from, answered by `glyph_references` when `name` is a symbol. A name outside the set is an error rather than an ignored key, and so is a name in the set that this answer does not hold: an empty list would read as `no such edges exist`.";
@@ -630,6 +635,8 @@ pub fn tool_manual() -> Value {
             "glyph_exports": { "answer": EXPORTS_MANUAL },
             "glyph_map": { "answer": MAP_MANUAL },
             "glyph_verify": { "answer": VERIFY_MANUAL },
+            "glyph_implementations": { "answer": IMPLEMENTATIONS_MANUAL },
+            "glyph_calls": { "answer": CALLS_MANUAL },
         }
     })
 }
@@ -658,6 +665,8 @@ pub const TOOL_WHEN: &[(&str, &str)] = &[
     ("glyph_exports", "Before importing from a module or opening its file: what it makes public, with one-line signatures."),
     ("glyph_map", "First, to orient in a project: every module with its imports and its exports' names, in one call. Names first; ask glyph_exports for the signatures of the module you will touch."),
     ("glyph_verify", "After every edit: check the files you changed and every module that imports them, with Glyph's own checker, within a second."),
+    ("glyph_implementations", "Before adding or changing a member of a record-of-functions or function type: every value that implements it."),
+    ("glyph_calls", "Before changing what a function does or takes: who calls it, and what it calls."),
 ];
 
 /// The sentence that says when to use `tool`, from [`TOOL_WHEN`].
@@ -729,6 +738,11 @@ fn tool_specs_body() -> Value {
         "description": "The edit this answer is about. Required: a verdict is a fact about an edit, and with none named every entry would be a reference rather than a consequence. A field the kind does not take is an error rather than an ignored key, because an argument read and dropped answers a question the caller did not ask."
     });
     let depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Every carrier here but `change_behavior`'s is exact at hop 1 and empty at hop 2, so 2 or more is answered rather than refused: the hop-1 answer comes back with `next_query` naming the question that would be exact. Under `change_behavior` it bounds the caller walk, which otherwise runs to the closure, and `complete` says whether it cut anything off." });
+    let implementations_entity = json!({ "type": "string", "description": "The `module::name` of a record type or a named function type, or `module::Record.field` for one member." });
+    let implementations_member = json!({ "type": "string", "description": "Optional. A field of the record: each implementation then says what it supplies for it." });
+    let calls_entity = json!({ "type": "string", "description": "The `module::name` of a function or component." });
+    let calls_direction = json!({ "type": "string", "enum": ["incoming", "outgoing"] });
+    let calls_depth = json!({ "type": "integer", "description": "Optional, 1 to 3, default 1." });
     let impact_path = json!({ "type": "string", "description": "Optional. A file in the project the entity belongs to, which is only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. With one project under the root it is worked out from the root itself." });
     let proposed_variant = json!({ "type": "string", "description": "Optional. The name of a variant you are about to add to this union. Sending it makes the answer about that edit: every site carries a `consequence` beside its state, and a name the union already has is refused rather than answered." });
     let symbol_entity = json!({ "type": "string", "description": "The symbol's `module::name` identity (`orders::OrderStatus`), the same one a diagnostic, `glyph_references` and `glyph_impact` report. Send this or a position, never both. A record field (`module::Record.field`) is not an address here: ask for the record and read the field out of `fields`." });
@@ -816,6 +830,16 @@ fn tool_specs_body() -> Value {
             "name": "glyph_verify",
             "description": "Check the files you changed and every module that imports them, directly or through another module, with Glyph's own checker and the server's warm database. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`: `summary.clean` is true when no file checked has an error, and `files` lists each touched file with all its diagnostics and each dependent with its errors and any warning citing those files, every diagnostic carrying its `next` query. It does not run `tsc --strict` or the `@example` tests; finish with `glyph check`. The full text is the `tools` section of `glyph llms --json`.",
             "inputSchema": { "type": "object", "properties": { "paths": verify_paths }, "required": ["paths"] }
+        },
+        {
+            "name": "glyph_implementations",
+            "description": "On a record type, every record literal the checker held to it (an annotated `let` or `const`, a factory's `return`, an argument, a field), through any second name and across modules. With `member`, the function or lambda each one supplies for that field. On a function type, every function or lambda supplied where it is declared. `not_counted` names what is left out, with sites: literals that only fit the shape, values passed along, spreads. The full text is the `tools` section of `glyph llms --json`.",
+            "inputSchema": { "type": "object", "properties": { "entity": implementations_entity, "member": implementations_member, "path": impact_path }, "required": ["entity"] }
+        },
+        {
+            "name": "glyph_calls",
+            "description": "The call hierarchy of one function, `incoming` (its callers) or `outgoing` (what it calls), 1 to 3 levels deep. Each edge has a `kind`: `direct`, `value` (through a decided binding) or `through_field` (a call through a record-of-functions field, reaching every implementation; `may_call`). Edges carry `context` for calls in tests, the call's path and range, and `cycle` where recursion closes; `budget` says when the depth cut the answer. The full text is the `tools` section of `glyph llms --json`.",
+            "inputSchema": { "type": "object", "properties": { "entity": calls_entity, "direction": calls_direction, "depth": calls_depth, "path": impact_path }, "required": ["entity", "direction"] }
         }
     ])
 }
@@ -856,6 +880,8 @@ fn call_tool(params: &Value, server: &mut Server) -> Result<String, String> {
         "glyph_exports" => tool_exports(&args, server),
         "glyph_map" => tool_map(&args, server),
         "glyph_verify" => tool_verify(&args, server),
+        "glyph_implementations" => hierarchy::tool_implementations(&args, server),
+        "glyph_calls" => hierarchy::tool_calls(&args, server),
         other => Err(format!("unknown tool: {other}")),
     }
 }
@@ -21777,11 +21803,11 @@ pub fn f() -> number {
         assert_eq!(sites["sites"].as_array().map(Vec::len), Some(1), "{sites}");
     }
 
-    /// The server serves fourteen tools, and the set is asserted by name. A
+    /// The server serves sixteen tools, and the set is asserted by name. A
     /// count on its own would pass a release that swapped one tool for
     /// another.
     #[test]
-    fn the_server_serves_fourteen_named_tools() {
+    fn the_server_serves_sixteen_named_tools() {
         let mut server = Server::new(tmp_root());
         let list = handle(
             &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
@@ -21799,12 +21825,14 @@ pub fn f() -> number {
             names,
             [
                 "glyph_assignable",
+                "glyph_calls",
                 "glyph_definition",
                 "glyph_dependencies",
                 "glyph_diagnostics",
                 "glyph_exports",
                 "glyph_hover",
                 "glyph_impact",
+                "glyph_implementations",
                 "glyph_map",
                 "glyph_references",
                 "glyph_signatures",

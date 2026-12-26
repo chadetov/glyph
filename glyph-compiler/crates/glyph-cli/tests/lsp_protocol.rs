@@ -21,6 +21,8 @@ struct Lsp {
     stdin: ChildStdin,
     inbox: Receiver<Value>,
     next_id: u64,
+    /// The server's answer to `initialize`.
+    init: Value,
 }
 
 impl Lsp {
@@ -64,9 +66,9 @@ impl Lsp {
                 }
             }
         });
-        let mut lsp = Lsp { child, stdin, inbox, next_id: 0 };
+        let mut lsp = Lsp { child, stdin, inbox, next_id: 0, init: Value::Null };
         let root_uri = uri(root);
-        lsp.request(
+        lsp.init = lsp.request(
             "initialize",
             json!({ "processId": null, "rootUri": root_uri, "capabilities": {} }),
         );
@@ -1884,4 +1886,138 @@ fn eof_after_initialized_ends_a_server_whose_registration_is_unanswered() {
         "a client that offers dynamic registration is asked for file watching: {requests:?}"
     );
     assert_eq!(code, Some(1), "the server must exit (1, no shutdown) within 2 s of EOF");
+}
+
+// ---------------------------------------------------------------------------
+// Implementations and the call hierarchy
+// ---------------------------------------------------------------------------
+
+/// The fixture `check_exact_or_absent.py` reads as `implementation-sites`.
+fn implementation_fixture() -> PathBuf {
+    let dir = tmp_dir("impl");
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("package.json"), "{ \"name\": \"fx\", \"private\": true, \"glyph\": {} }\n").unwrap();
+    let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/exact-or-absent/implementation-sites/src");
+    for name in ["pay.glyph", "shop.glyph"] {
+        std::fs::copy(corpus.join(name), dir.join("src").join(name)).unwrap();
+    }
+    dir
+}
+
+/// `(path relative to the root, start line, start character)` of an LSP
+/// location or range.
+fn lsp_at(root: &Path, uri_text: &str, range: &Value) -> (String, u64, u64) {
+    let path = uri_text.strip_prefix("file://").unwrap_or(uri_text);
+    let shown = Path::new(path).strip_prefix(root).unwrap().to_string_lossy().into_owned();
+    (shown, range["start"]["line"].as_u64().unwrap(), range["start"]["character"].as_u64().unwrap())
+}
+
+fn mcp_at(v: &Value) -> (String, u64, u64) {
+    (
+        v["path"].as_str().unwrap().to_string(),
+        v["range"]["start"]["line"].as_u64().unwrap(),
+        v["range"]["start"]["character"].as_u64().unwrap(),
+    )
+}
+
+fn tool(root: &Path, name: &str, args: Value) -> Value {
+    let text = glyph_lsp::call_mcp_tool(root.to_path_buf(), name, args).expect("the tool answers");
+    serde_json::from_str(&text).unwrap()
+}
+
+/// The server advertises both capabilities at `initialize`.
+#[test]
+fn the_server_advertises_implementations_and_the_call_hierarchy() {
+    let root = implementation_fixture();
+    let lsp = Lsp::start(&root);
+    let caps = &lsp.init["capabilities"];
+    assert_eq!(caps["implementationProvider"], json!(true), "{caps}");
+    assert_eq!(caps["callHierarchyProvider"], json!(true), "{caps}");
+}
+
+/// `textDocument/implementation` and the call hierarchy answer what
+/// `glyph_implementations` and `glyph_calls` answer.
+#[test]
+fn the_editor_answers_what_the_tools_answer() {
+    let root = implementation_fixture();
+    let pay = root.join("src/pay.glyph");
+    let text = std::fs::read_to_string(&pay).unwrap();
+    let mut lsp = Lsp::start(&root);
+    lsp.open(&pay);
+    let line_char = |needle: &str, skip: usize| -> Value {
+        let at = text.find(needle).unwrap() + skip;
+        let line = text[..at].matches('\n').count();
+        let character = at - text[..at].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        json!({ "line": line, "character": character })
+    };
+
+    // On the type's name: every implementation.
+    let got = lsp.request(
+        "textDocument/implementation",
+        json!({ "textDocument": { "uri": uri(&pay) }, "position": line_char("type PaymentProcessor", 5) }),
+    );
+    let mut editor: Vec<_> = got.as_array().unwrap().iter().map(|l| lsp_at(&root, l["uri"].as_str().unwrap(), &l["range"])).collect();
+    let answer = tool(&root, "glyph_implementations", json!({ "entity": "pay::PaymentProcessor" }));
+    let mut tools: Vec<_> = answer["implementations"].as_array().unwrap().iter().map(mcp_at).collect();
+    editor.sort();
+    tools.sort();
+    assert_eq!(editor.len(), 5, "{got}");
+    assert_eq!(editor, tools);
+
+    // On a field of the record: what each implementation supplies for it.
+    let got = lsp.request(
+        "textDocument/implementation",
+        json!({ "textDocument": { "uri": uri(&pay) }, "position": line_char("  cancel: fn(string) -> bool", 2) }),
+    );
+    let mut editor: Vec<_> = got.as_array().unwrap().iter().map(|l| lsp_at(&root, l["uri"].as_str().unwrap(), &l["range"])).collect();
+    let answer = tool(&root, "glyph_implementations", json!({ "entity": "pay::PaymentProcessor", "member": "cancel" }));
+    let mut tools: Vec<_> = answer["implementations"].as_array().unwrap().iter().map(|i| mcp_at(&i["member"])).collect();
+    editor.sort();
+    tools.sort();
+    assert_eq!(editor, tools);
+
+    // The call hierarchy, one level each way.
+    for (needle, entity) in [("pub fn run", "pay::run"), ("pub fn refund", "pay::refund"), ("pub fn top", "pay::top")] {
+        let items = lsp.request(
+            "textDocument/prepareCallHierarchy",
+            json!({ "textDocument": { "uri": uri(&pay) }, "position": line_char(needle, 7) }),
+        );
+        let item = items[0].clone();
+        assert_eq!(item["data"]["entity"], entity, "{items}");
+        for (method, direction, key) in [
+            ("callHierarchy/incomingCalls", "incoming", "from"),
+            ("callHierarchy/outgoingCalls", "outgoing", "to"),
+        ] {
+            let calls = lsp.request(method, json!({ "item": item }));
+            let mut editor: Vec<(String, String, u64, u64)> = Vec::new();
+            for call in calls.as_array().unwrap() {
+                let far = call[key]["detail"].as_str().unwrap().to_string();
+                let site_file = match direction {
+                    "incoming" => call["from"]["uri"].as_str().unwrap().to_string(),
+                    _ => uri(&pay),
+                };
+                for r in call["fromRanges"].as_array().unwrap() {
+                    let (p, l, c) = lsp_at(&root, &site_file, r);
+                    editor.push((far.clone(), p, l, c));
+                }
+            }
+            let answer = tool(&root, "glyph_calls", json!({ "entity": entity, "direction": direction }));
+            let mut tools: Vec<(String, String, u64, u64)> = answer["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|e| {
+                    let far = e[key].as_str().unwrap().to_string();
+                    let far = if far.starts_with("lambda at") { "lambda".to_string() } else { far };
+                    let (p, l, c) = mcp_at(e);
+                    (far, p, l, c)
+                })
+                .collect();
+            editor.sort();
+            editor.dedup();
+            tools.sort();
+            tools.dedup();
+            assert_eq!(editor, tools, "{entity} {direction}");
+        }
+    }
 }

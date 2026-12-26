@@ -1,0 +1,79 @@
+module pay
+
+pub type PaymentProcessor = {
+  charge: fn(number) -> string,
+  cancel: fn(string) -> bool,
+}
+
+pub type Processor = PaymentProcessor
+
+pub type Handler = fn(string) -> string
+
+pub fn charge_card(amount: number) -> string {
+  "card"
+}
+
+pub fn cancel_card(id: string) -> bool {
+  true
+}
+
+pub fn cancel_never(id: string) -> bool {
+  false
+}
+
+pub fn make_cash() -> PaymentProcessor {
+  return {
+    charge: fn(amount: number) -> string { "cash" },
+    cancel: cancel_never,
+  }
+}
+
+pub fn run(p: PaymentProcessor, amount: number) -> string {
+  p.charge(amount)
+}
+
+pub fn refund(p: PaymentProcessor, id: string) -> bool {
+  p.cancel(id)
+}
+
+pub fn shout(s: string) -> string {
+  s
+}
+
+pub fn serve(h: Handler, s: string) -> string {
+  h(s)
+}
+
+pub fn countdown(n: number) -> number {
+  match n <= 0 {
+    true => 0,
+    false => countdown(n - 1),
+  }
+}
+
+@example top(1) == "card"
+pub fn top(amount: number) -> string {
+  let card: PaymentProcessor = {
+    charge: charge_card,
+    cancel: cancel_card,
+  }
+  let _alias: Processor = {
+    charge: charge_card,
+    cancel: fn(id: string) -> bool { false },
+  }
+  let _loose = {
+    charge: charge_card,
+    cancel: cancel_card,
+  }
+  let _passed = run({
+    charge: charge_card,
+    cancel: cancel_never,
+  }, amount)
+  let _h: Handler = shout
+  let _r = serve(fn(s: string) -> string { s }, "x")
+  let _refunded = refund(card, "id")
+  let pick = shout
+  let _picked = pick("a")
+  countdown(3)
+  run(card, amount)
+}

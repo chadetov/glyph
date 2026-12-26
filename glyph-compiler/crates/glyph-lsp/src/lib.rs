@@ -756,6 +756,8 @@ impl LanguageServer for Backend {
                 rename_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
                 inlay_hint_provider: Some(OneOf::Left(true)),
+                implementation_provider: Some(ImplementationProviderCapability::Simple(true)),
+                call_hierarchy_provider: Some(CallHierarchyServerCapability::Simple(true)),
                 ..Default::default()
             },
         })
@@ -1189,6 +1191,66 @@ impl LanguageServer for Backend {
                 .map(|(s, e)| location_in(&uri, text, s, e))
                 .collect()
         }))
+    }
+
+    /// On a record type's name, every record literal the checker held to
+    /// it; on a function type's name, every function or lambda supplied
+    /// where it is declared; on a field name in a record type's declaration,
+    /// the value each implementation supplies for it. The answer
+    /// `glyph_implementations` gives, from the same core.
+    async fn goto_implementation(
+        &self,
+        params: request::GotoImplementationParams,
+    ) -> Result<Option<request::GotoImplementationResponse>> {
+        let pos = params.text_document_position_params;
+        let uri = pos.text_document.uri;
+        let Some((root, _)) = self.file_module(&uri) else {
+            return Ok(None);
+        };
+        let Ok(path) = uri.to_file_path() else {
+            return Ok(None);
+        };
+        let mut ws = self.ws.lock().expect("workspace mutex");
+        let locations = ws.with_view(&root, |view| implementation_locations(view, &path, pos.position));
+        Ok(locations.map(request::GotoImplementationResponse::Array))
+    }
+
+    async fn prepare_call_hierarchy(
+        &self,
+        params: CallHierarchyPrepareParams,
+    ) -> Result<Option<Vec<CallHierarchyItem>>> {
+        let pos = params.text_document_position_params;
+        let uri = pos.text_document.uri;
+        let Some((root, _)) = self.file_module(&uri) else {
+            return Ok(None);
+        };
+        let Ok(path) = uri.to_file_path() else {
+            return Ok(None);
+        };
+        let mut ws = self.ws.lock().expect("workspace mutex");
+        Ok(ws.with_view(&root, |view| prepare_items(view, &path, pos.position)))
+    }
+
+    async fn incoming_calls(
+        &self,
+        params: CallHierarchyIncomingCallsParams,
+    ) -> Result<Option<Vec<CallHierarchyIncomingCall>>> {
+        let Some((root, entity)) = self.item_entity(&params.item) else {
+            return Ok(None);
+        };
+        let mut ws = self.ws.lock().expect("workspace mutex");
+        Ok(Some(ws.with_view(&root, |view| incoming_items(view, &entity))))
+    }
+
+    async fn outgoing_calls(
+        &self,
+        params: CallHierarchyOutgoingCallsParams,
+    ) -> Result<Option<Vec<CallHierarchyOutgoingCall>>> {
+        let Some((root, entity)) = self.item_entity(&params.item) else {
+            return Ok(None);
+        };
+        let mut ws = self.ws.lock().expect("workspace mutex");
+        Ok(Some(ws.with_view(&root, |view| outgoing_items(view, &entity))))
     }
 
     async fn rename(&self, params: RenameParams) -> Result<Option<WorkspaceEdit>> {
@@ -1679,6 +1741,13 @@ impl Backend {
     /// monorepo of marked apps answers the same way `glyph build` does. Every
     /// workspace-wide query is scoped to it, which is right: another project's
     /// `import lib` names its own `lib`, not this one.
+    /// The project root and the `module::name` a call hierarchy item names.
+    fn item_entity(&self, item: &CallHierarchyItem) -> Option<(PathBuf, String)> {
+        let entity = item.data.as_ref()?.get("entity")?.as_str()?.to_string();
+        let (root, _) = self.file_module(&item.uri)?;
+        Some((root, entity))
+    }
+
     fn file_module(&self, uri: &Url) -> Option<(PathBuf, String)> {
         let workspace = self.root.lock().expect("root mutex").clone()?;
         let path = uri.to_file_path().ok()?;
@@ -2215,6 +2284,96 @@ fn line_span(text: &str, offset: usize) -> (usize, usize) {
         .map(|i| offset + i + 1)
         .unwrap_or(text.len());
     (start, end)
+}
+
+// ============================================================================
+// Implementations and the call hierarchy
+// ============================================================================
+
+use mcp::hierarchy::{self, Direction as CallDirection, Node as CallNode, Site as CallSite};
+
+/// The byte offset of an LSP position in the member file at `path`.
+fn offset_in(view: &hierarchy::View<'_>, path: &Path, position: Position) -> Option<(String, usize)> {
+    let text = hierarchy::text_of(view, path)?;
+    let offset = LineIndex::new(&text).offset(&text, position.line, position.character);
+    Some((text, offset))
+}
+
+fn site_location(view: &hierarchy::View<'_>, site: &CallSite) -> Option<Location> {
+    let text = hierarchy::text_of(view, &site.path)?;
+    let uri = Url::from_file_path(&site.path).ok()?;
+    Some(location_in(&uri, &text, site.start, site.end))
+}
+
+/// `textDocument/implementation` at `position` in `path`.
+fn implementation_locations(view: &hierarchy::View<'_>, path: &Path, position: Position) -> Option<Vec<Location>> {
+    let (_, offset) = offset_in(view, path, position)?;
+    let sites = hierarchy::implementation_sites_at(view, path, offset)?;
+    Some(sites.iter().filter_map(|s| site_location(view, s)).collect())
+}
+
+/// The call hierarchy item for a node. `data` carries the node's identity, so
+/// the follow-up requests answer about the node and not about a position.
+fn call_item(view: &hierarchy::View<'_>, node: &CallNode) -> Option<CallHierarchyItem> {
+    let item = hierarchy::item_for(view, node)?;
+    let text = hierarchy::text_of(view, &item.path)?;
+    let uri = Url::from_file_path(&item.path).ok()?;
+    let range = location_in(&uri, &text, item.range.0, item.range.1).range;
+    let selection = location_in(&uri, &text, item.selection.0, item.selection.1).range;
+    let (detail, data) = match node {
+        CallNode::Entity(e) => (e.clone(), serde_json::json!({ "entity": e })),
+        CallNode::Lambda(_) => ("lambda".to_string(), serde_json::json!({ "lambda": true })),
+    };
+    Some(CallHierarchyItem {
+        name: item.name,
+        kind: SymbolKind::FUNCTION,
+        tags: None,
+        detail: Some(detail),
+        uri,
+        range,
+        selection_range: selection,
+        data: Some(data),
+    })
+}
+
+/// `textDocument/prepareCallHierarchy` at `position` in `path`.
+fn prepare_items(view: &hierarchy::View<'_>, path: &Path, position: Position) -> Option<Vec<CallHierarchyItem>> {
+    let (_, offset) = offset_in(view, path, position)?;
+    let entity = hierarchy::callable_at(view, path, offset)?;
+    Some(vec![call_item(view, &CallNode::Entity(entity))?])
+}
+
+fn ranges_of(view: &hierarchy::View<'_>, sites: &[CallSite]) -> Vec<Range> {
+    sites
+        .iter()
+        .filter_map(|s| site_location(view, s).map(|l| l.range))
+        .collect()
+}
+
+/// `callHierarchy/incomingCalls` for `entity`.
+fn incoming_items(view: &hierarchy::View<'_>, entity: &str) -> Vec<CallHierarchyIncomingCall> {
+    hierarchy::call_level(view, entity, CallDirection::Incoming)
+        .into_iter()
+        .filter_map(|(node, sites)| {
+            Some(CallHierarchyIncomingCall {
+                from: call_item(view, &node)?,
+                from_ranges: ranges_of(view, &sites),
+            })
+        })
+        .collect()
+}
+
+/// `callHierarchy/outgoingCalls` for `entity`.
+fn outgoing_items(view: &hierarchy::View<'_>, entity: &str) -> Vec<CallHierarchyOutgoingCall> {
+    hierarchy::call_level(view, entity, CallDirection::Outgoing)
+        .into_iter()
+        .filter_map(|(node, sites)| {
+            Some(CallHierarchyOutgoingCall {
+                to: call_item(view, &node)?,
+                from_ranges: ranges_of(view, &sites),
+            })
+        })
+        .collect()
 }
 
 fn location_in(uri: &Url, text: &str, start: u32, end: u32) -> Location {

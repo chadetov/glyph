@@ -473,7 +473,7 @@
           各ツールの説明には、呼び出す時点で必要な約束事が書かれています。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。12 個のツールになった今は、21,815 バイトの応答のうち 9,311 バイトで、削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href="/ja/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
         </p>
 
-        <h2 class="block-label" id="the-thirteen-tools">12 個のツール<a class="h-anchor" href="#the-thirteen-tools" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="the-fourteen-tools">12 個のツール<a class="h-anchor" href="#the-fourteen-tools" aria-label="このセクションへのリンク">#</a></h2>
       </div>
 
       <div class="code">
@@ -537,7 +537,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="see-it">実例<a class="h-anchor" href="#see-it" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">実例<a class="h-anchor" href="#the-check-after-every-edit" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           フィールド名にタイポのあるファイルに対して <code>glyph_diagnostics</code> の <code>tools/call</code> を送ると、コンパイラ自身の診断が返ってきます。<code>glyph check --json</code> がシリアライズするのと同じ Rust の型で、検査が対象にしなかったものも記した封筒に入っています。
         </p>
@@ -593,7 +593,7 @@ glyph_exports(module)</pre>
           <code>glyph_references</code> はワークスペース全体が対象です。シンボルについて聞くと、その宣言、すべての使用箇所、インポートする各モジュールの <code>import</code> 束縛が、すべてのファイルにわたって返ります。エディタのリネームと同じファイル横断の同一性を使います。
         </p>
 
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">MCP クライアントがない場合：コマンドラインで同じ質問をする<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="see-it">MCP クライアントがない場合：コマンドラインで同じ質問をする<a class="h-anchor" href="#see-it" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           どのツールにも <code>glyph query</code> の動詞があり、ツールと同じ引数をフラグとして受け取り、ツールの JSON を stdout に出力します。答えられた質問は終了コード 0 で終わり、拒否された質問は理由を stderr に書いて終了コード 2 で終わります。動詞は MCP クライアントが到達するのと同じエントリポイントを通り、統合テストが両方の経路に同じ質問をして答えをテキストとして比較するので、整形し直したり要約したりする動詞があればテストが失敗します。
         </p>
@@ -620,13 +620,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="when-the-build-is-already-red">すでにビルドが赤いとき<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">すでにビルドが赤いとき<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           ツールは編集の前に聞く質問に答えます。編集した後に読むべきものは <code>glyph check --agent</code> です。これは <code>check --json</code> の診断に、それぞれ 2 つのキーを加えて出力します。<code>constraints</code> は修正の編集が守るべき不変条件、<code>symbols</code> は診断が名前を挙げたすべてのシンボルに対する <code>glyph_symbol</code> の答えです。そのため次の編集に 2 回目の呼び出しは要りません。アームの足りない <code>match</code> なら、ユニオンのバリアントがペイロードとともにエラーと一緒に届きます。<code>else</code> のアームを使うとその診断が守る保証を手放すことになる、という一文も届きます。修正が完全に決まる場合は、<code>glyph fix</code> がそれを書き込み、何を見送ったかを伝えます。実際の出力を使って<a href="/ja/answers/repair-protocol/">ループ全体を順に追った説明</a>もあります。
         </p>
       </div>
 
-      <h2 class="block-label" id="where-it-stands">現状<a class="h-anchor" href="#where-it-stands" aria-label="このセクションへのリンク">#</a></h2>
+      <h2 class="block-label" id="when-the-build-is-already-red">現状<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="このセクションへのリンク">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">提供中</h3>

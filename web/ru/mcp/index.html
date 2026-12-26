@@ -469,7 +469,7 @@
           Описание каждого инструмента содержит контракт, который нужен в момент вызова, а полное руководство лежит в <code>glyph llms --json</code> под ключом <code>tools</code>, по имени инструмента, рядом с командой <code>glyph query</code> для каждого. Раньше этот ответ содержал все руководства: одиннадцать инструментов, 31 446 байт описаний в ответе размером 45 509 байт. С двенадцатью инструментами это 9 311 байт в ответе на 21 815 байт, и ничего не удалено. Каждая сессия платит за <code>tools/list</code> при подключении, а за руководство только когда запрашивает его. <a href="/ru/answers/generated-docs/">Этот документ</a> генерируется из собственных таблиц компилятора, и тест валит сборку, если в нём назван инструмент, которого этот сервер не предоставляет.
         </p>
 
-        <h2 class="block-label" id="the-thirteen-tools">Двенадцать инструментов<a class="h-anchor" href="#the-thirteen-tools" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="the-fourteen-tools">Двенадцать инструментов<a class="h-anchor" href="#the-fourteen-tools" aria-label="Ссылка на этот раздел">#</a></h2>
       </div>
 
       <div class="code">
@@ -533,7 +533,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="see-it">Посмотрите сами<a class="h-anchor" href="#see-it" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">Посмотрите сами<a class="h-anchor" href="#the-check-after-every-edit" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
           <code>tools/call</code> для <code>glyph_diagnostics</code> на файле с опечаткой в поле возвращает собственную диагностику компилятора, тот же тип Rust, который сериализует <code>glyph check --json</code>, внутри обёртки, которая также говорит, что проверка не покрыла.
         </p>
@@ -589,7 +589,7 @@ glyph_exports(module)</pre>
           <code>glyph_references</code> работает по всему рабочему пространству: спросите о символе, и вы получите его объявление, каждое использование и привязку <code>import</code> в каждом импортирующем модуле, во всех файлах. Он использует ту же межфайловую идентичность, что и переименование в редакторе.
         </p>
 
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Нет MCP-клиента? Те же вопросы в командной строке<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="see-it">Нет MCP-клиента? Те же вопросы в командной строке<a class="h-anchor" href="#see-it" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
           У каждого инструмента есть команда <code>glyph query</code>, которая принимает аргументы инструмента как флаги и печатает его JSON в stdout. Отвеченный вопрос завершается с кодом 0; отклонённый пишет причину в stderr и завершается с кодом 2. Команды идут через ту же точку входа, что и MCP-клиент, а интеграционный тест задаёт обеим поверхностям один и тот же вопрос и сравнивает ответы как текст, так что команда, которая переформатировала бы или сократила ответ, его не пройдёт.
         </p>
@@ -616,13 +616,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="when-the-build-is-already-red">Когда сборка уже красная<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Ссылка на этот раздел">#</a></h2>
+        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">Когда сборка уже красная<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
           Инструменты отвечают на вопросы, заданные до правки. После неё читать нужно <code>glyph check --agent</code>: он печатает диагностики <code>check --json</code> с двумя дополнительными ключами у каждой. <code>constraints</code> это инварианты, которые исправляющая правка должна сохранить, а <code>symbols</code> это ответ <code>glyph_symbol</code> для каждого символа, упомянутого в диагностике, так что следующей правке не нужен второй вызов. Для <code>match</code> без части веток варианты union с их полезной нагрузкой приходят вместе с ошибкой. Вместе с ними приходит фраза о том, что ветка <code>else</code> отказалась бы от гарантии, которую защищает диагностика. Где исправление определено полностью, <code>glyph fix</code> записывает его и сообщает, от чего отказался. Есть <a href="/ru/answers/repair-protocol/">пошаговый разбор всего цикла</a> с настоящим выводом.
         </p>
       </div>
 
-      <h2 class="block-label" id="where-it-stands">Текущее состояние<a class="h-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел">#</a></h2>
+      <h2 class="block-label" id="when-the-build-is-already-red">Текущее состояние<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="Ссылка на этот раздел">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Уже работает</h3>

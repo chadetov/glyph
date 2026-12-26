@@ -473,7 +473,7 @@
           คำอธิบายของแต่ละเครื่องมือมีข้อตกลงที่คุณต้องใช้ตอนเรียก และคู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ เมื่อมีสิบสองเครื่องมือ เหลือ 9,311 ใน reply ขนาด 21,815 ไบต์ และไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ <a href="/th/answers/generated-docs/">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ
         </p>
 
-        <h2 class="block-label" id="the-thirteen-tools">สิบสองเครื่องมือ<a class="h-anchor" href="#the-thirteen-tools" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="the-fourteen-tools">สิบสองเครื่องมือ<a class="h-anchor" href="#the-fourteen-tools" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
       </div>
 
       <div class="code">
@@ -537,7 +537,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="see-it">ดูของจริง<a class="h-anchor" href="#see-it" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="the-check-after-every-edit">ดูของจริง<a class="h-anchor" href="#the-check-after-every-edit" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
           <code>tools/call</code> ไปที่ <code>glyph_diagnostics</code> กับไฟล์ที่มีชื่อ field พิมพ์ผิด จะคืน diagnostic ของคอมไพเลอร์เอง ซึ่งเป็น type ของ Rust ตัวเดียวกับที่ <code>glyph check --json</code> serialize อยู่ภายใน envelope ที่บอกด้วยว่าการตรวจไม่ได้ครอบคลุมอะไร
         </p>
@@ -593,7 +593,7 @@ glyph_exports(module)</pre>
           <code>glyph_references</code> ครอบคลุมทั้ง workspace: ถามถึงสัญลักษณ์หนึ่งแล้วคุณจะได้ declaration ของมัน ทุกจุดที่ใช้ และ binding ของ <code>import</code> ในแต่ละ module ที่ import มัน ข้ามทุกไฟล์ มันใช้ตัวตนข้ามไฟล์แบบเดียวกับที่การ rename ใน editor ใช้
         </p>
 
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">ไม่มี MCP client? ถามคำถามเดียวกันบน command line<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="see-it">ไม่มี MCP client? ถามคำถามเดียวกันบน command line<a class="h-anchor" href="#see-it" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
           ทุกเครื่องมือมีคำสั่งย่อยของ <code>glyph query</code> ที่รับ argument ของเครื่องมือเป็น flag และพิมพ์ JSON ของเครื่องมือออกทาง stdout คำถามที่ได้คำตอบจะ exit 0 คำถามที่ถูกปฏิเสธจะเขียนเหตุผลลง stderr และ exit 2 คำสั่งย่อยวิ่งผ่าน entry point เดียวกับที่ MCP client ใช้ และมี integration test ที่ถามคำถามเดียวกันกับทั้งสองช่องทางแล้วเทียบคำตอบเป็นข้อความ คำสั่งย่อยที่จัดรูปแบบใหม่หรือสรุปคำตอบจะทำให้เทสต์ fail
         </p>
@@ -620,13 +620,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="when-the-build-is-already-red">เมื่อ build แดงไปแล้ว<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">เมื่อ build แดงไปแล้ว<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
           เครื่องมือเหล่านี้ตอบคำถามที่ถามก่อนแก้ หลังแก้ สิ่งที่ต้องอ่านคือ <code>glyph check --agent</code> ซึ่งพิมพ์ diagnostic ของ <code>check --json</code> โดยเพิ่ม key อีกสองตัวในแต่ละข้อ: <code>constraints</code> คือ invariant ที่การแก้ต้องรักษาไว้ และ <code>symbols</code> คือคำตอบของ <code>glyph_symbol</code> สำหรับทุกสัญลักษณ์ที่ diagnostic อ้างถึง การแก้ครั้งถัดไปจึงไม่ต้องเรียกซ้ำ สำหรับ <code>match</code> ที่ขาด arm variant ของ union พร้อม payload จะมาพร้อมกับ error รวมถึงประโยคที่บอกว่า arm แบบ <code>else</code> จะทำให้เสียการรับประกันที่ diagnostic นั้นปกป้อง เมื่อวิธีซ่อมถูกกำหนดไว้ชัดเจน <code>glyph fix</code> จะเขียนให้ และบอกว่ามันปฏิเสธอะไรไปบ้าง มี<a href="/th/answers/repair-protocol/">ตัวอย่างทีละขั้นของทั้ง loop</a> พร้อม output จริง
         </p>
       </div>
 
-      <h2 class="block-label" id="where-it-stands">สถานะตอนนี้<a class="h-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
+      <h2 class="block-label" id="when-the-build-is-already-red">สถานะตอนนี้<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">ใช้ได้วันนี้</h3>

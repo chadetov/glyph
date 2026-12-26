@@ -1,0 +1,31 @@
+---
+version: 0.1.259
+month: 2026-12
+date: 2026-12-26
+headline: Errors name the query that lists every other affected site, and glyph_map shows the whole project in one call
+title: Compiler errors that tell agents the next query to run
+description: Glyph 0.1.259 ends key errors with the exact query that lists every other affected site, and adds glyph_map, a one-call map of a project's modules.
+related: /releases/0.1.258/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. When the checker refuses a change, the fix usually touches more than one place. Errors that have other affected sites now end with the exact command that lists them:</p>
+<pre><code>[E0200] Error: typecheck: non-exhaustive match on `Shape`: missing variants `Empty`
+  ...
+  Help: Add an arm for each missing variant.
+  Note: Tagged unions are sealed (D9): adding a variant forces every match to be updated.
+        next: `glyph query variants --path src/shapes.glyph --name Shape` lists every
+        `match` over `Shape` and the variants each one names</code></pre>
+            <p>The command is runnable as written, with the real names and paths. Non-exhaustive matches point to every match over the union, type mismatches against a function or component point to every site that depends on its declared type, an unknown field points to the type's fields and variants, and unknown names and imports point to where the name is declared. In <code>--json</code> output, in <code>glyph mcp</code> diagnostics and in the language server, the same query is a structured <code>next</code> field, so an agent can run it directly.</p>
+            <p>The new <code>glyph_map</code> tool (and <code>glyph query map</code>) answers "what is in this project?" in one call: one line per module, with its imports and the names it exports, grouped by kind. On a 78-module application the answer is about 15 KB. <code>--signatures</code> adds full signatures, and <code>--under &lt;path&gt;</code> narrows it to one area.</p>
+
+<h2 id="why">Why</h2>
+            <p>An agent that fixes the one line the error points at, and stops, leaves the change half done. The compiler already knows every other site. Naming the query in the error puts that knowledge one step away. The map replaces the usual first move of reading whole directories, which costs time and context.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>One value feeds the terminal line, the JSON field and the language server, so they cannot name different queries. A query is given only where it is exact: an error about a local annotation, a mutable place or a library function names none, because there are no other project sites to list. Paths are spelled relative to the diagnostic's own file. The map lists names by default and keeps under a 16 KB budget, because an orientation answer stays in an agent's context for the rest of the session; signatures are one call away. The core guide from 0.1.258 now starts its workflow with the map and explains the <code>next</code> line.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>When Glyph refuses a change, the error tells you, or your agent, how to see the whole change at once. Pointing an agent at <code>glyph mcp</code> gives it thirteen tools, the map first among them.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. No program's verdict changes; some error messages gain a <code>next:</code> line and diagnostics in JSON gain a <code>next</code> field. This was established by running the published 0.1.258 and 0.1.259 on the same programs and comparing exit codes.</p>

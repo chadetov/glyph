@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>diff 안정성 · 한 줄 변경, 한 줄 diff · Glyph</title>
-    <meta name="description" content="Glyph의 세 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff는 불필요한 변동이 아니라 변경을 보여 줍니다." />
+    <meta name="description" content="Glyph의 네 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff에는 변경만 보입니다." />
     <link rel="canonical" href="https://glyphlang.io/ko/pillars/diff-stability/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ko/pillars/diff-stability/" />
     <meta property="og:title" content="diff 안정성 · 한 줄 변경, 한 줄 diff" />
-    <meta property="og:description" content="Glyph의 세 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff는 불필요한 변동이 아니라 변경을 보여 줍니다." />
+    <meta property="og:description" content="Glyph의 네 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff에는 변경만 보입니다." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"diff 안정성","item":"https://glyphlang.io/ko/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/pillars/diff-stability/#article","headline":"diff 안정성 · 한 줄 변경, 한 줄 diff","description":"Glyph의 세 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff는 불필요한 변동이 아니라 변경을 보여 줍니다.","url":"https://glyphlang.io/ko/pillars/diff-stability/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/pillars/diff-stability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"diff 안정성","item":"https://glyphlang.io/ko/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/pillars/diff-stability/#article","headline":"diff 안정성 · 한 줄 변경, 한 줄 diff","description":"Glyph의 네 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff에는 변경만 보입니다.","url":"https://glyphlang.io/ko/pillars/diff-stability/","inLanguage":"ko","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/pillars/diff-stability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/diff-stability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/diff-stability/" />
@@ -584,11 +584,11 @@
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/pillars/abstraction/">
           <span class="dir">&larr; 이전 기둥</span>
-          <span class="t">검색 용이성: 이름 하나에 위치 하나</span>
+          <span class="t">추상화: 작고 직교하는 핵심</span>
         </a>
         <a href="/ko/pillars/verifiability/" class="nx cta">
-          <span class="dir">다음 기둥 &rarr;</span>
-          <span class="t">추상화: 작고 직교하는 핵심</span>
+          <span class="dir">처음으로 돌아가기 &rarr;</span>
+          <span class="t">검증 가능성: 런타임에도 참</span>
         </a>
       </nav>
     </article>

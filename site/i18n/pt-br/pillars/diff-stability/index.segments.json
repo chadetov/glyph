@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
-      "tr": "O terceiro pilar do Glyph: um formato canônico, vírgulas finais, listas que nunca são reempacotadas, sem barrel files e codegen idempotente. O diff mostra a mudança, não ruído."
+      "tr": "O quarto pilar do Glyph: um formato canônico, vírgulas finais, listas que nunca são reempacotadas, sem barrel files e codegen idempotente. Um diff mostra só a mudança."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Abstraction: a small, orthogonal core",
-      "tr": "Buscabilidade: um nome, um lugar"
+      "tr": "Abstração: um núcleo pequeno e ortogonal"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Back to the start &rarr;",
-      "tr": "Próximo pilar &rarr;"
+      "tr": "Voltar ao começo &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Verifiability: true at runtime",
-      "tr": "Abstração: um núcleo pequeno e ortogonal"
+      "tr": "Verificabilidade: vale em runtime"
     },
     {
       "id": "h-f24d678d",

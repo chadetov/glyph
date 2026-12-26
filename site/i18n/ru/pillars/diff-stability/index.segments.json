@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
-      "tr": "Третий принцип Glyph: один канонический формат, завершающие запятые, списки никогда не переупаковываются, нет barrel-файлов, а генерация кода идемпотентна. Дифф показывает изменение, а не шум."
+      "tr": "Четвёртый принцип Glyph: один канонический формат, завершающие запятые, списки никогда не переупаковываются, нет barrel-файлов, а генерация кода идемпотентна. Дифф показывает только изменение."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Abstraction: a small, orthogonal core",
-      "tr": "Удобство поиска: одно имя, одно место"
+      "tr": "Абстракция: маленькое ортогональное ядро"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Back to the start &rarr;",
-      "tr": "Следующий принцип &rarr;"
+      "tr": "В начало &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Verifiability: true at runtime",
-      "tr": "Абстракция: маленькое ортогональное ядро"
+      "tr": "Проверяемость: верно и во время выполнения"
     },
     {
       "id": "h-f24d678d",

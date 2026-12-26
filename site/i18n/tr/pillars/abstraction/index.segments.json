@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "Glyph'in dördüncü temel ilkesi: her kavram için tek yol. switch merdivenleri yerine pattern matching, exception yerine Result, tuple yerine record ve koşul yapısı olarak match."
+      "tr": "Glyph'in üçüncü temel ilkesi: her kavram için tek yol. switch merdivenleri yerine pattern matching, exception yerine Result, tuple yerine record ve koşul yapısı olarak match."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "Kararlı diff: tek satırlık bir değişiklik tek satırlık bir diff'tir"
+      "tr": "Aranabilirlik: tek isim, tek yer"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "Başa dön &rarr;"
+      "tr": "Sonraki ilke &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "Doğrulanabilirlik: çalışma zamanında da doğru"
+      "tr": "Kararlı diff: tek satırlık bir değişiklik tek satırlık bir diff'tir"
     },
     {
       "id": "h-a6223e90",

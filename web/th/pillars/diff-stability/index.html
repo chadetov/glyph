@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>diff ที่คงที่ · แก้หนึ่งบรรทัด diff หนึ่งบรรทัด · Glyph</title>
-    <meta name="description" content="เสาหลักข้อที่สามของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงการเปลี่ยนแปลง ไม่ใช่ความวุ่นวาย" />
+    <meta name="description" content="เสาหลักข้อที่สี่ของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงเฉพาะการเปลี่ยนแปลง" />
     <link rel="canonical" href="https://glyphlang.io/th/pillars/diff-stability/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/th/pillars/diff-stability/" />
     <meta property="og:title" content="diff ที่คงที่ · แก้หนึ่งบรรทัด diff หนึ่งบรรทัด" />
-    <meta property="og:description" content="เสาหลักข้อที่สามของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงการเปลี่ยนแปลง ไม่ใช่ความวุ่นวาย" />
+    <meta property="og:description" content="เสาหลักข้อที่สี่ของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงเฉพาะการเปลี่ยนแปลง" />
     <meta property="og:locale" content="th_TH" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"diff ที่คงที่","item":"https://glyphlang.io/th/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/pillars/diff-stability/#article","headline":"diff ที่คงที่ · แก้หนึ่งบรรทัด diff หนึ่งบรรทัด","description":"เสาหลักข้อที่สามของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงการเปลี่ยนแปลง ไม่ใช่ความวุ่นวาย","url":"https://glyphlang.io/th/pillars/diff-stability/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"diff ที่คงที่","item":"https://glyphlang.io/th/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/pillars/diff-stability/#article","headline":"diff ที่คงที่ · แก้หนึ่งบรรทัด diff หนึ่งบรรทัด","description":"เสาหลักข้อที่สี่ของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงเฉพาะการเปลี่ยนแปลง","url":"https://glyphlang.io/th/pillars/diff-stability/","inLanguage":"th","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/diff-stability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/diff-stability/" />
@@ -584,11 +584,11 @@
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/pillars/abstraction/">
           <span class="dir">&larr; เสาหลักก่อนหน้า</span>
-          <span class="t">ค้นหาได้ด้วย grep: หนึ่งชื่อ หนึ่งที่</span>
+          <span class="t">นามธรรม: core เล็กๆ ที่แต่ละส่วนตั้งฉากกัน</span>
         </a>
         <a href="/th/pillars/verifiability/" class="nx cta">
-          <span class="dir">เสาหลักถัดไป &rarr;</span>
-          <span class="t">นามธรรม: core เล็กๆ ที่แต่ละส่วนตั้งฉากกัน</span>
+          <span class="dir">กลับไปที่จุดเริ่มต้น &rarr;</span>
+          <span class="t">ตรวจสอบได้: จริงตอนรันด้วย</span>
         </a>
       </nav>
     </article>

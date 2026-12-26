@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>¿Funciona con React, hooks y Context? · Glyph</title>
-    <meta name="description" content="React viene integrado: un component compila a un componente de función, el JSX se traduce a createElement y las acciones de un reducer se comprueban con match exhaustivo." />
+    <meta name="description" content="React viene integrado: un component compila a un componente de función, el JSX se traduce al runtime jsx de React como hace TSX y las acciones de un reducer se comprueban con match exhaustivo." />
     <link rel="canonical" href="https://glyphlang.io/es/answers/react/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/es/answers/react/" />
     <meta property="og:title" content="¿Funciona con React, hooks y Context?" />
-    <meta property="og:description" content="React viene integrado: un component compila a un componente de función, el JSX se traduce a createElement y las acciones de un reducer se comprueban con match exhaustivo." />
+    <meta property="og:description" content="React viene integrado: un component compila a un componente de función, el JSX se traduce al runtime jsx de React como hace TSX y las acciones de un reducer se comprueban con match exhaustivo." />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Funciona con React, hooks y Context?","item":"https://glyphlang.io/es/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/react/#article","headline":"¿Funciona con React, hooks y Context?","description":"React viene integrado: un component compila a un componente de función, el JSX se traduce a createElement y las acciones de un reducer se comprueban con match exhaustivo.","url":"https://glyphlang.io/es/answers/react/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Funciona con React, hooks y Context?","item":"https://glyphlang.io/es/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/react/#article","headline":"¿Funciona con React, hooks y Context?","description":"React viene integrado: un component compila a un componente de función, el JSX se traduce al runtime jsx de React como hace TSX y las acciones de un reducer se comprueban con match exhaustivo.","url":"https://glyphlang.io/es/answers/react/","inLanguage":"es","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -742,7 +742,7 @@ useEffect(<span class="k">fn</span>() {
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.264 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.264 en cada build. Último cambio: <time datetime="2026-12-27">27 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/codegen/">
           <span class="dir">&larr; Anterior</span>

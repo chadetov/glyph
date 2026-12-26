@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.",
-      "tr": "React встроен: компонент компилируется в функциональный компонент, JSX понижается в createElement, а действия редьюсера сопоставляются исчерпывающе."
+      "tr": "React встроен: компонент компилируется в функциональный компонент, JSX понижается в jsx-рантайм React, как в TSX, а действия редьюсера сопоставляются исчерпывающе."
     },
     {
       "id": "prev.label",

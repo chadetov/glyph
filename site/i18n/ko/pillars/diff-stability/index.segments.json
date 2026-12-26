@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's fourth pillar: one canonical format, trailing commas, lists never repacked, no barrel files and idempotent codegen. A diff shows only the change.",
-      "tr": "Glyph의 세 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff는 불필요한 변동이 아니라 변경을 보여 줍니다."
+      "tr": "Glyph의 네 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff에는 변경만 보입니다."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Abstraction: a small, orthogonal core",
-      "tr": "검색 용이성: 이름 하나에 위치 하나"
+      "tr": "추상화: 작고 직교하는 핵심"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Back to the start &rarr;",
-      "tr": "다음 기둥 &rarr;"
+      "tr": "처음으로 돌아가기 &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Verifiability: true at runtime",
-      "tr": "추상화: 작고 직교하는 핵심"
+      "tr": "검증 가능성: 런타임에도 참"
     },
     {
       "id": "h-f24d678d",

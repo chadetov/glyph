@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Preciso escrever um validador à mão para cada API? · Glyph</title>
-    <meta name="description" content="Não. Em Glyph um tipo é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nenhum validador para escrever, e os tipos podem vir de uma spec OpenAPI ou de um .d.ts." />
+    <meta name="description" content="Não. Um tipo do Glyph é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nada para escrever. Os tipos podem vir de OpenAPI ou de um .d.ts." />
     <link rel="canonical" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/pt-br/answers/typed-apis/" />
     <meta property="og:title" content="Preciso escrever um validador à mão para cada API?" />
-    <meta property="og:description" content="Não. Em Glyph um tipo é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nenhum validador para escrever, e os tipos podem vir de uma spec OpenAPI ou de um .d.ts." />
+    <meta property="og:description" content="Não. Um tipo do Glyph é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nada para escrever. Os tipos podem vir de OpenAPI ou de um .d.ts." />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"Preciso escrever um validador à mão para cada API?","item":"https://glyphlang.io/pt-br/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/typed-apis/#article","headline":"Preciso escrever um validador à mão para cada API?","description":"Não. Em Glyph um tipo é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nenhum validador para escrever, e os tipos podem vir de uma spec OpenAPI ou de um .d.ts.","url":"https://glyphlang.io/pt-br/answers/typed-apis/","inLanguage":"pt-BR","dateModified":"2026-12-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/typed-apis/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"Preciso escrever um validador à mão para cada API?","item":"https://glyphlang.io/pt-br/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/typed-apis/#article","headline":"Preciso escrever um validador à mão para cada API?","description":"Não. Um tipo do Glyph é o seu próprio validador em runtime, então os bodies de requisição e de resposta são verificados sem nada para escrever. Os tipos podem vir de OpenAPI ou de um .d.ts.","url":"https://glyphlang.io/pt-br/answers/typed-apis/","inLanguage":"pt-BR","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/typed-apis/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
@@ -1059,7 +1059,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.264 a cada build. Última alteração: <time datetime="2026-12-20">20 dez 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.264 a cada build. Última alteração: <time datetime="2026-12-27">27 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/answers/embedding/">
           <span class="dir">&larr; Anterior</span>

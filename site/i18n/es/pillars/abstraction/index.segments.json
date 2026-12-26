@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "El cuarto pilar de Glyph: una forma por concepto. Pattern matching en lugar de escaleras de switch, Result en lugar de excepciones, records en lugar de tuplas, y match como condicional."
+      "tr": "El tercer pilar de Glyph: una forma por concepto. Pattern matching en lugar de escaleras de switch, Result en lugar de excepciones, records en lugar de tuplas, y match como condicional."
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "Estabilidad de los diffs: un cambio de una línea es un diff de una línea"
+      "tr": "Buscabilidad: un nombre, un sitio"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "Volver al principio &rarr;"
+      "tr": "Siguiente pilar &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "Verificabilidad: cierta en tiempo de ejecución"
+      "tr": "Estabilidad de los diffs: un cambio de una línea es un diff de una línea"
     },
     {
       "id": "h-a6223e90",

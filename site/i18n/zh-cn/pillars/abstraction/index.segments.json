@@ -14,7 +14,7 @@
       "id": "description",
       "kind": "description",
       "en": "Glyph's third pillar: one way per concept. Pattern matching over switch ladders, Result over exceptions, records over tuples, and match as the conditional.",
-      "tr": "Glyph 的第四个支柱：每个概念一种写法。用模式匹配代替一长串 switch，用 Result 代替异常，用记录代替元组，match 作为条件结构。"
+      "tr": "Glyph 的第三个支柱：每个概念一种写法。用模式匹配代替一长串 switch，用 Result 代替异常，用记录代替元组，match 作为条件结构。"
     },
     {
       "id": "prev.label",
@@ -26,19 +26,19 @@
       "id": "prev.title",
       "kind": "prev.title",
       "en": "Greppability: one name, one place",
-      "tr": "稳定的 diff：改一行就是一行 diff"
+      "tr": "可检索性：一个名字，一个位置"
     },
     {
       "id": "next.label",
       "kind": "next.label",
       "en": "Next pillar &rarr;",
-      "tr": "回到开头 &rarr;"
+      "tr": "下一个支柱 &rarr;"
     },
     {
       "id": "next.title",
       "kind": "next.title",
       "en": "Diff stability: a one-line change is a one-line diff",
-      "tr": "可验证性：在运行时也成立"
+      "tr": "稳定的 diff：改一行就是一行 diff"
     },
     {
       "id": "h-a6223e90",

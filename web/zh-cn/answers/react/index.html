@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>能和 React 一起用吗：组件、hooks 和 Context？ · Glyph</title>
-    <meta name="description" content="React 是内置支持的：component 编译成函数组件，JSX 转换为 createElement，reducer 的 action 会被穷尽匹配。" />
+    <meta name="description" content="React 是内置支持的：component 编译成函数组件，JSX 像 TSX 一样转换为 React 的 jsx 运行时，reducer 的 action 会被穷尽匹配。" />
     <link rel="canonical" href="https://glyphlang.io/zh-cn/answers/react/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/zh-cn/answers/react/" />
     <meta property="og:title" content="能和 React 一起用吗：组件、hooks 和 Context？" />
-    <meta property="og:description" content="React 是内置支持的：component 编译成函数组件，JSX 转换为 createElement，reducer 的 action 会被穷尽匹配。" />
+    <meta property="og:description" content="React 是内置支持的：component 编译成函数组件，JSX 像 TSX 一样转换为 React 的 jsx 运行时，reducer 的 action 会被穷尽匹配。" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能和 React 一起用吗：组件、hooks 和 Context？","item":"https://glyphlang.io/zh-cn/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/react/#article","headline":"能和 React 一起用吗：组件、hooks 和 Context？","description":"React 是内置支持的：component 编译成函数组件，JSX 转换为 createElement，reducer 的 action 会被穷尽匹配。","url":"https://glyphlang.io/zh-cn/answers/react/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能和 React 一起用吗：组件、hooks 和 Context？","item":"https://glyphlang.io/zh-cn/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/react/#article","headline":"能和 React 一起用吗：组件、hooks 和 Context？","description":"React 是内置支持的：component 编译成函数组件，JSX 像 TSX 一样转换为 React 的 jsx 运行时，reducer 的 action 会被穷尽匹配。","url":"https://glyphlang.io/zh-cn/answers/react/","inLanguage":"zh-Hans","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -746,7 +746,7 @@ pub component App() {
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.264 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.264 检查。最后修改：<time datetime="2026-12-27">2026年12月27日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/codegen/">
           <span class="dir">&larr; 上一篇</span>

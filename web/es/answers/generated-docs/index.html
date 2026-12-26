@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿La documentación que lee mi agente se genera?","item":"https://glyphlang.io/es/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/generated-docs/#article","headline":"¿La documentación que lee mi agente se genera?","description":"glyph llms --json emite los diagnósticos, el preludio, las firmas de la librería estándar y las decisiones del lenguaje a partir de las propias tablas del compilador, así que no pueden desfasarse.","url":"https://glyphlang.io/es/answers/generated-docs/","inLanguage":"es","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿La documentación que lee mi agente se genera?","item":"https://glyphlang.io/es/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/generated-docs/#article","headline":"¿La documentación que lee mi agente se genera?","description":"glyph llms --json emite los diagnósticos, el preludio, las firmas de la librería estándar y las decisiones del lenguaje a partir de las propias tablas del compilador, así que no pueden desfasarse.","url":"https://glyphlang.io/es/answers/generated-docs/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -63,7 +63,7 @@
       <nav class="site-nav" aria-label="Principal">
         <div class="nav-brand">
           <a href="/es/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.263</a>
+          <a href="/versions/" class="nav-version" title="Notas de la versión">v0.1.264</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -420,6 +420,7 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fanswers%2Fgenerated-docs%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fanswers%2Fgenerated-docs%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgenerated-docs%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
+      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/answers/generated-docs/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -667,7 +668,7 @@
 
       <h3 class="ak-h3" id="offline-and-local">Sin conexión y en local<a class="ak-anchor" href="#offline-and-local" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Todo esto funciona sin conexión y en local. <code>glyph llms</code> imprime la guía básica y <code>glyph llms --full</code> toda la referencia en prosa, <code>glyph llms --json</code> los datos, <code>glyph llms --negative</code> los programas incorrectos.
+        Todo esto funciona sin conexión y en local. <code>glyph llms</code> imprime la prosa, <code>glyph llms --json</code> los datos, <code>glyph llms --negative</code> los programas incorrectos.
       </p>
       <p>
         La misma prosa se sirve en <a href="/llms.txt">llms.txt</a> para un agente con red y sin el binario. Lo que un agente pregunta sobre <em>tu</em> código, y no sobre el lenguaje, son las <a href="/es/answers/ask-the-compiler/">herramientas de consulta</a>.
@@ -680,7 +681,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emite siete secciones a partir del compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p><code>glyph llms --json</code> emite siete secciones a partir del compilador: 97 códigos de diagnóstico, 57 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 24 nombres del preludio, 42 módulos de la librería estándar con 367 exports, 80 decisiones del lenguaje extraídas de la especificación y las trece herramientas con sus verbos de <code>glyph query</code> y sus manuales completos.</p>
+                <p><code>glyph llms --json</code> emite siete secciones a partir del compilador: 97 códigos de diagnóstico, 57 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 24 nombres del preludio, 42 módulos de la librería estándar con 367 exports, 80 decisiones del lenguaje extraídas de la especificación y las doce herramientas con sus verbos de <code>glyph query</code> y sus manuales completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> y la tabla de diagnósticos del documento de arranque se escriben a partir de la propia tabla de códigos del compilador</span></span>
@@ -717,7 +718,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.263 en cada build. Último cambio: <time datetime="2026-12-27">27 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.264 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/repair-protocol/">
           <span class="dir">&larr; Anterior</span>

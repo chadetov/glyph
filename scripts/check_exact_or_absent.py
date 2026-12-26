@@ -4201,52 +4201,70 @@ def case_plan_sites() -> tuple[bool, str]:
 
 REFACTOR_SITES = CORPUS / "refactor-sites"
 
+SIGNATURE_SITES = CORPUS / "signature-sites"
+
 # One refactor per kind, on the fixture its acceptance names.
 REFACTOR_CASES = [
-    {"kind": "rename", "entity": "pay::total_due", "new_name": "amount_owed"},
-    {"kind": "rename", "entity": "pay::Pending", "new_name": "Waiting"},
-    {"kind": "rename", "entity": "pay::Receipt.amount", "new_name": "total"},
-    {"kind": "add_variant", "entity": "pay::Payment", "variant": "Refunded", "payload": "Receipt"},
+    (REFACTOR_SITES, {"kind": "rename", "entity": "pay::total_due", "new_name": "amount_owed"}),
+    (REFACTOR_SITES, {"kind": "rename", "entity": "pay::Pending", "new_name": "Waiting"}),
+    (REFACTOR_SITES, {"kind": "rename", "entity": "pay::Receipt.amount", "new_name": "total"}),
+    (REFACTOR_SITES, {"kind": "add_variant", "entity": "pay::Payment", "variant": "Refunded", "payload": "Receipt"}),
+    (IMPLEMENTATION_SITES, {"kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "fn(string) -> bool"}),
+    (IMPLEMENTATION_SITES, {"kind": "add_member", "entity": "pay::PaymentProcessor", "field": "refund", "type": "bool", "optional": True}),
+    (SIGNATURE_SITES, {"kind": "change_signature", "entity": "calc::total", "add_param": "factor:int", "at": 3}),
+    (SIGNATURE_SITES, {"kind": "change_signature", "entity": "calc::scale", "remove_param": 2}),
 ]
+
+# The `glyph refactor` flag for each argument, and whether it takes a value.
+REFACTOR_FLAGS = {
+    "new_name": True, "variant": True, "payload": True, "field": True, "type": True,
+    "optional": False, "add_param": True, "at": True, "remove_param": True,
+}
 
 
 def case_refactor_plan() -> tuple[bool, str]:
     """`glyph_refactor` writes the plan and nothing else (0.1.263).
 
-    For each kind: every edit with a `plan_entry` is an entry of `glyph_plan`
-    for the same change, at the same path and range, and every entry has
-    exactly one edit; an edit beyond the plan is an import line with a reason.
-    Then the patch is written with `glyph refactor` in a copy of the fixture,
-    and `glyph_verify` on the written files must answer exactly the `verify`
-    the tool computed in memory before anything was written.
+    For each kind (0.1.264 adds `add_member` and `change_signature`): every
+    edit with a `plan_entry` fulfils an entry of `glyph_plan` for the same
+    change, named by the entry's own path and range, starts where that entry
+    starts, and every entry has exactly one edit; an edit beyond the plan is
+    an import line with a reason. Then the patch is written with `glyph
+    refactor` in a copy of the fixture, and `glyph_verify` on the written
+    files must answer exactly the `verify` the tool computed in memory before
+    anything was written.
     """
     told = []
-    for args in REFACTOR_CASES:
-        label = f"{args['kind']} {args['entity']}"
-        a = call(REFACTOR_SITES, "glyph_refactor", args)
+    for root, args in REFACTOR_CASES:
+        label = f"{args['kind']} {args['entity']}" + (" optional" if args.get("optional") else "")
+        a = call(root, "glyph_refactor", args)
         if "error" in a:
             return False, f"{label}: refused: {a['error'][:160]}"
         if not a.get("summary", {}).get("applies"):
             return False, f"{label}: the patch does not apply: {a.get('refused')}"
-        plan = call(REFACTOR_SITES, "glyph_plan", a["plan"]["arguments"])
+        plan = call(root, "glyph_plan", a["plan"]["arguments"])
         if "error" in plan:
             return False, f"{label}: the plan refused: {plan['error'][:120]}"
         entries = [plan_key(e) for e in plan.get("plan") or []]
         edits = a.get("edits") or []
-        written = [plan_key(e) for e in edits if e.get("plan_entry") is not None]
+        written = [plan_key(e["plan_entry"]) for e in edits if e.get("plan_entry") is not None]
         if sorted(written) != sorted(entries):
             return False, f"{label}: the edits are not the plan's entries"
+        for e in edits:
+            entry = e.get("plan_entry")
+            if entry is not None and (e["path"] != entry["path"] or e["range"]["start"] != entry["range"]["start"]):
+                return False, f"{label}: an edit at {e['path']} does not start at the entry it fulfils"
         extra = [e for e in edits if e.get("plan_entry") is None]
         for e in extra:
             if not e.get("reason") or not e.get("old", "").startswith("import "):
                 return False, f"{label}: an edit beyond the plan that is not a named import line: {e.get('path')}"
         with tempfile.TemporaryDirectory() as tmp:
-            copy = pathlib.Path(tmp) / "refactor-sites"
-            shutil.copytree(REFACTOR_SITES, copy)
+            copy = pathlib.Path(tmp) / root.name
+            shutil.copytree(root, copy)
             flags = ["refactor", args["kind"], "--entity", args["entity"]]
-            for key in ("new_name", "variant", "payload"):
+            for key, takes in REFACTOR_FLAGS.items():
                 if key in args:
-                    flags += ["--" + key.replace("_", "-"), args[key]]
+                    flags += ["--" + key.replace("_", "-")] + ([str(args[key])] if takes else [])
             done = subprocess.run([str(BIN), *flags], capture_output=True, text=True, cwd=copy, timeout=120)
             if done.returncode != 0:
                 return False, f"{label}: glyph refactor exited {done.returncode}: {done.stderr[:160]}"

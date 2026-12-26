@@ -1,0 +1,29 @@
+---
+version: 0.1.258
+month: 2026-12
+date: 2026-12-26
+headline: glyph llms prints a short core guide for coding agents, with the full reference split into topics
+title: A short Glyph guide for AI coding agents, topics on demand
+description: Glyph 0.1.258 makes glyph llms print an 11 KB core guide for coding agents instead of the 182 KB reference, which moves into topics fetched on demand.
+related: /releases/0.1.257/, /agents/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. <code>glyph llms</code> is how an agent learns the language. Until now it printed the whole reference, about 182 KB. Agent setups put that text into the agent's context, where it rides along on every turn. It now prints a core guide of 10,818 bytes.</p>
+            <p>The core guide opens with how to work: orient with the compiler's queries instead of reading files whole, ask which sites a change affects before editing, edit, check only what you touched, then run the full check. It lists each compiler tool with one line saying when to use it, then the language on one page with a checked example, then the ten errors agents hit most and what to do about each.</p>
+<pre><code>glyph llms                  # the core guide
+glyph llms --list-topics    # every section of the full reference, with sizes
+glyph llms --topic std/array
+glyph llms --full           # the whole reference, as before</code></pre>
+            <p>The same topics are served by <code>glyph mcp</code> as resources (<code>glyph://guide</code>, <code>glyph://guide/&lt;topic&gt;</code>, <code>glyph://guide/full</code>), so an agent fetches a section only when it needs it. Every tool description in <code>glyph mcp</code> now starts with when to use the tool.</p>
+
+<h2 id="why">Why</h2>
+            <p>An agent pays for every byte of its instructions on every turn. A 182 KB reference made each turn slower and more expensive, and it buried the part that matters most: Glyph's compiler can tell an agent which sites a change affects, and an agent that never reads that far does not ask.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Nothing was removed. The topics are cut from the full reference by its own headings, and a test checks that they add up to it byte for byte. The tool list and topic names in the core guide are filled in from the binary, so they always match the release. A check holds the core guide under 16 KB and verifies that every error code it names exists. Topics are MCP resources rather than a tool, because a resource costs nothing until an agent reads it.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you point a coding agent at <code>glyph llms</code>, it now starts with a short, practical guide and a workflow built on the compiler's queries. If your setup relied on the full text, use <code>glyph llms --full</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. No program's verdict changes; only the default output of <code>glyph llms</code> does. This was established by running the published 0.1.257 and 0.1.258 on the same programs and comparing exit codes.</p>

@@ -13487,6 +13487,7 @@ pub fn f(u: U) -> string {
             "alternatives_kind",
             "related",
             "explain",
+            "next",
         ]
         .into_iter()
         .collect();
@@ -21195,6 +21196,84 @@ pub fn f() -> number {
                 edge["range"]
             );
         }
+    }
+
+    /// `glyph_map` lists every member with its imports and one line per
+    /// export, cuts a long line at the budget's width, puts a union's
+    /// variants on its own line, and says why a module it could not read has
+    /// no exports rather than answering an empty list.
+    #[test]
+    fn the_map_lists_every_module_within_its_budget() {
+        let root = tmp_root();
+        let wide: String = (0..30).map(|i| format!("  field_{i}: string,\n")).collect();
+        write(
+            &root,
+            "orders.glyph",
+            &format!(
+                "module orders\n\nimport std/array\n\npub type Status =\n  | Pending\n  | Paid\n\n\
+                 pub type Wide = {{\n{wide}}}\n\npub fn create(id: string) -> number {{\n  return 1\n}}\n\n\
+                 fn hidden() -> number {{\n  return 2\n}}\n"
+            ),
+        );
+        write(&root, "main.glyph", "module main\n\nimport orders\n\npub fn main() -> number {\n  return orders.create(\"a\")\n}\n");
+        write(&root, "broken.glyph", "module broken\n\npub fn f( -> number {\n");
+        let (map, is_error) = call(&root, "glyph_map", json!({}));
+        assert!(!is_error, "{map}");
+        let modules = map["modules"].as_array().expect("modules");
+        let names: Vec<&str> = modules.iter().filter_map(|m| m["module"].as_str()).collect();
+        assert_eq!(names, ["broken", "main", "orders"], "{map}");
+
+        let orders = &modules[2];
+        assert_eq!(orders["path"], "orders.glyph");
+        assert_eq!(orders["imports"], json!(["std/array"]));
+        assert_eq!(orders["absent"], Value::Null);
+        let exports: Vec<&str> = orders["exports"].as_array().unwrap().iter().filter_map(|e| e.as_str()).collect();
+        assert_eq!(exports.len(), 3, "a variant has no line of its own, a private fn is not exported: {exports:?}");
+        assert!(exports.contains(&"union Status: Pending | Paid"), "{exports:?}");
+        assert!(exports.contains(&"function create: fn(string) -> number"), "{exports:?}");
+        let wide_line = exports.iter().find(|l| l.starts_with("record Wide")).expect("the record's line");
+        assert!(wide_line.chars().count() <= MAP_LINE_WIDTH, "{wide_line}");
+        assert!(wide_line.chars().count() > MAP_LINE_WIDTH - 5, "cut short of the width: {wide_line}");
+        assert!(wide_line.ends_with("..."), "{wide_line}");
+        assert_eq!(map["budget"]["cut"], 1, "{map}");
+        assert_eq!(map["budget"]["line_width"], MAP_LINE_WIDTH, "{map}");
+
+        assert_eq!(modules[1]["imports"], json!(["orders"]));
+        let broken = &modules[0];
+        assert_eq!(broken["exports"], Value::Null);
+        assert!(broken["absent"].as_str().is_some_and(|w| w.contains("does not parse")), "{broken}");
+    }
+
+    /// `glyph_diagnostics` names each diagnostic's next query with paths
+    /// relative to the server's root, and the query it names answers.
+    #[test]
+    fn a_diagnostics_next_query_answers_on_the_same_server() {
+        let root = tmp_root();
+        std::fs::create_dir_all(root.join("app")).unwrap();
+        write(&root, "app/orders.glyph", "module orders\n\npub type Status =\n  | Pending\n  | Paid\n");
+        write(
+            &root,
+            "app/main.glyph",
+            "module main\n\nimport orders { Status, Pending, Paid }\n\n\
+             pub fn label(s: Status) -> string {\n  return match s {\n    Pending => \"p\",\n  }\n}\n",
+        );
+        let mut server = Server::new(root.clone());
+        let (answer, is_error) = call_on(&mut server, "glyph_diagnostics", json!({ "path": "app/main.glyph" }));
+        assert!(!is_error, "{answer}");
+        let d = answer["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|d| d["code"] == "E0200")
+            .expect("E0200")
+            .clone();
+        let next = &d["next"];
+        assert_eq!(next["tool"], "glyph_variants", "{d}");
+        assert_eq!(next["arguments"], json!({ "path": "app/orders.glyph", "name": "Status" }), "{d}");
+        assert_eq!(next["command"], "glyph query variants --path app/orders.glyph --name Status", "{d}");
+        let (sites, is_error) = call_on(&mut server, "glyph_variants", next["arguments"].clone());
+        assert!(!is_error, "{sites}");
+        assert_eq!(sites["sites"].as_array().map(Vec::len), Some(1), "{sites}");
     }
 
     /// The server serves thirteen tools, and the set is asserted by name. A

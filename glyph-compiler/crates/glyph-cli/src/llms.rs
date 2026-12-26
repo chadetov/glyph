@@ -288,6 +288,7 @@ fn prelude_role(kind: PreludeKind) -> (&'static str, &'static str) {
         PreludeKind::Par => ("namespace", "par"),
         PreludeKind::Print => ("value", "print"),
         PreludeKind::Assert => ("value", "assert"),
+        PreludeKind::Todo => ("value", "todo"),
     }
 }
 

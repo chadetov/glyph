@@ -37,6 +37,7 @@ mod prelude_issue;
 mod signature;
 mod sql_query;
 mod text;
+mod todo;
 use text::is_primitive_union;
 
 pub use signature::{
@@ -1633,6 +1634,15 @@ struct Assigner<'a> {
     /// rendered, keyed by the callee's span, so E0234's index spelling
     /// (G425) writes the dot call back with them.
     index_callee_args: Option<(Span, String)>,
+    /// D105. The note of each `todo("...")` call, keyed by the start of the
+    /// callee's name, the span E0273 is reported at.
+    todo_notes: HashMap<u32, String>,
+    /// D105. The declared payload type of the variant whose arm a `todo`
+    /// call is the whole body of, keyed the same way.
+    todo_payloads: HashMap<u32, DiagnosticDecl>,
+    /// D105. The `todo` names already reported, so a name walked twice is
+    /// one E0273.
+    todo_reported: HashSet<u32>,
     /// The call of the `mut` statement being walked, for E0240 (G380, D5):
     /// a mutating call there is accepted when its receiver is a place. Every
     /// other position is placed by the pending pass, which records where
@@ -1966,6 +1976,9 @@ impl<'a> Assigner<'a> {
             assign_target: None,
             call_callee: None,
             index_callee_args: None,
+            todo_notes: HashMap::new(),
+            todo_payloads: HashMap::new(),
+            todo_reported: HashSet::new(),
             mut_call: None,
             coalesce_defaults: HashMap::new(),
             deprecated_callees: HashMap::new(),
@@ -4990,6 +5003,13 @@ impl Assigner<'_> {
                 for t in type_args {
                     self.check_nullable_args(t);
                 }
+                if let (Expr::Ident { name, span: name_span }, Some(Expr::String { value, .. })) =
+                    (callee.as_ref(), args.first())
+                {
+                    if name.as_ref() == "todo" {
+                        self.todo_notes.insert(name_span.start, value.to_string());
+                    }
+                }
                 let outer = self.call_callee.replace(callee.span());
                 // An index callee that names a method (G425) writes the call
                 // back with these arguments.
@@ -5728,6 +5748,7 @@ impl Assigner<'_> {
                     // variant before walking the body, so refs to it inside
                     // the body resolve to the payload type.
                     self.bind_arm_payloads(&scrutinee_ty, &arm.pattern);
+                    self.note_todo_payload(&scrutinee_ty, arm);
                     self.judge_type_parameter_pattern(&arm.pattern);
                     let narrowed = self.narrow_is_arm(scrutinee, arm);
                     match &arm.body {
@@ -7373,6 +7394,13 @@ impl Assigner<'_> {
             ResolvedRef::Prelude(id) => {
                 if let Some(sym) = self.lowerer.prelude.table.get(id) {
                     if let SymbolKind::Prelude { kind } = sym.kind {
+                        if kind == PreludeKind::Todo && self.todo_reported.insert(ref_span.start) {
+                            self.errors.push(TypeError::UnfinishedTodo {
+                                note: self.todo_notes.get(&ref_span.start).cloned().unwrap_or_default(),
+                                payload: self.todo_payloads.get(&ref_span.start).cloned(),
+                                span: ref_span,
+                            });
+                        }
                         if let Some(sig) = crate::stdlib::prelude_fn_ty(kind) {
                             return sig;
                         }
@@ -17709,6 +17737,35 @@ impl Assigner<'_> {
     /// bound `totl` to `undefined` and only `tsc` objected.
     ///
     /// Deferred: array payloads.
+    /// D105. When an arm's whole body is a `todo(...)` call and its pattern
+    /// names a variant whose payload is a declared type, keep that type for
+    /// the call's E0273, whose next query describes it.
+    fn note_todo_payload(&mut self, scrutinee_ty: &Ty, arm: &MatchArm) {
+        let body = match &arm.body {
+            MatchArmBody::Expr(e) => Some(e),
+            MatchArmBody::Block(b) if b.stmts.len() == 1 => match &b.stmts[0] {
+                Stmt::Expr(e) => Some(e),
+                _ => None,
+            },
+            MatchArmBody::Block(_) => None,
+        };
+        let Some(Expr::Call { callee, .. }) = body else { return };
+        let Expr::Ident { name, span } = callee.as_ref() else { return };
+        if name.as_ref() != "todo" {
+            return;
+        }
+        let Pattern::Constructor { path, .. } = &arm.pattern else { return };
+        let Some(variant) = path.last() else { return };
+        let Some(payload) = self.variant_payload(scrutinee_ty, variant) else { return };
+        let base = match &payload {
+            Ty::App { base, .. } => base.as_ref().clone(),
+            other => other.clone(),
+        };
+        if let Some(decl) = self.string_literal_union_ref(&base) {
+            self.todo_payloads.insert(span.start, decl);
+        }
+    }
+
     fn bind_arm_payloads(&mut self, scrutinee_ty: &Ty, pattern: &Pattern) {
         self.record_pattern_tys(Some(scrutinee_ty), pattern);
         let (path, args) = match pattern {
@@ -18491,7 +18548,8 @@ fn prelude_type_construction(kind: PreludeKind) -> Option<&'static str> {
         | PreludeKind::None
         | PreludeKind::Par
         | PreludeKind::Print
-        | PreludeKind::Assert => return None,
+        | PreludeKind::Assert
+        | PreludeKind::Todo => return None,
     })
 }
 
@@ -20917,7 +20975,8 @@ fn prelude_type_param_count(kind: PreludeKind) -> Option<usize> {
         | PreludeKind::None
         | PreludeKind::Par
         | PreludeKind::Print
-        | PreludeKind::Assert => return None,
+        | PreludeKind::Assert
+        | PreludeKind::Todo => return None,
     })
 }
 
@@ -29136,6 +29195,9 @@ component View(props: { s: Status }) -> Component {
             assign_target: None,
             call_callee: None,
             index_callee_args: None,
+            todo_notes: HashMap::new(),
+            todo_payloads: HashMap::new(),
+            todo_reported: HashSet::new(),
             mut_call: None,
             coalesce_defaults: HashMap::new(),
             deprecated_callees: HashMap::new(),

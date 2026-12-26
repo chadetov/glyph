@@ -1968,6 +1968,26 @@ pub fn explain(code: &str) -> Option<&'static str> {
             element and a read through a call (`g().x`, which runs `g`) are \
             not reported. This is a warning: it does not fail the build.",
 
+        "E0273" => "E0273: an unfinished arm or value left by `todo`\n\n\
+            `todo(note)` is a prelude function that stands where a value \
+            only you can write goes (D105). `glyph refactor add_variant` \
+            writes one for each new arm it adds, so the arm has a body \
+            without a value invented for it:\n\n\
+            type Pay = | Paid | Refunded(string)\n\
+            fn label(p: Pay) -> string {\n\
+            \x20 return match p {\n\
+            \x20   Paid => \"paid\",\n\
+            \x20   Refunded(_) => todo(\"Refunded: write this arm\"),   // E0273\n\
+            \x20 }\n\
+            }\n\n\
+            Every use of `todo` is this error, in `glyph check`, `glyph \
+            build` and `glyph_verify`, and never a warning, so a program \
+            that holds one never builds and the placeholder cannot reach run \
+            time. Replace the call with the value the case needs. When the \
+            arm's variant carries a declared payload type, the diagnostic's \
+            `next` is the `glyph_symbol` query for that type. A module may \
+            declare its own `todo`, which shadows the prelude one.",
+
         "E0272" => "E0272: an ordering whose operands are not two numbers or two strings\n\n\
             `<`, `<=`, `>` and `>=` take two numbers (`number`, `int` or \
             `bigint`, in any mix, as D38 allows) or two strings (G823). A \
@@ -3351,6 +3371,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "An ordering (`<`, `<=`, `>`, `>=`) whose operand types are both decided and are not two numbers (`number`, `int` or `bigint`, in any mix, as D38 allows) or two strings (G823). A string-literal union orders as a `string`, and a second name or `where` refinement as its base. Refused: a record, a tagged union, an `Option`, a `Nullable`, a `bool`, an array or an inline union on either side, and two primitives of different kinds. `tsc` refuses a `string` against a number (TS2365) and accepts two records of one type, which JavaScript orders by their text, so they always compare equal. `unknown`, an untyped value, a type parameter and `never` are not judged",
         fix: "Order two values of one kind: read the field that orders them (`x.ms < y.ms`) or convert one side",
+    },
+    CodeEntry {
+        code: "E0273",
+        phase: "typechecker",
+        meaning: "A use of the prelude `todo(note)` (D105): an unfinished arm or value, as `glyph refactor` leaves it. Always an error, never a warning, in `glyph check`, `glyph build` and `glyph_verify`, so a program holding one never builds. Its `next` is the `glyph_symbol` query for the declared payload type of the variant whose arm it is, when there is one",
+        fix: "Replace the `todo(...)` call with the value this case needs",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

@@ -48,7 +48,7 @@ use crate::diagnostic::Diagnostic;
 /// be consulted only to decide that the name had no key, so `Array` in an
 /// `expected`/`actual` position was dropped and the notes' claim that the
 /// residue keeps "a reason each" reached no surface at all.
-const NOT_A_DECLARATION: [(&str, &str); 18] = [
+const NOT_A_DECLARATION: [(&str, &str); 19] = [
     ("string", "a primitive type the compiler builds in"),
     ("number", "a primitive type the compiler builds in"),
     ("int", "a primitive type the compiler builds in (D31)"),
@@ -85,6 +85,7 @@ const NOT_A_DECLARATION: [(&str, &str); 18] = [
     ),
     ("print", "a prelude built-in, declared by no module"),
     ("assert", "a prelude built-in, declared by no module"),
+    ("todo", "a prelude built-in, declared by no module; every use is E0273 (D105)"),
     (
         "infer_output",
         "a type-level operator the prelude carries (D28), not a declaration",

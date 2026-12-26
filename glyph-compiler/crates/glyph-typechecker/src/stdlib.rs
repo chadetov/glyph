@@ -1703,6 +1703,9 @@ pub(crate) fn prelude_fn_ty(kind: PreludeKind) -> Option<Ty> {
     let (param, ret) = match kind {
         PreludeKind::Print => (Ty::Prim(Primitive::String), Ty::Prim(Primitive::Void)),
         PreludeKind::Assert => (Ty::Prim(Primitive::Bool), Ty::Prim(Primitive::Void)),
+        // D105. Never declared to `tsc`: every use is E0273, so no program
+        // holding one is emitted.
+        PreludeKind::Todo => (Ty::Prim(Primitive::String), Ty::Never),
         _ => return None,
     };
     Some(Ty::Fn {

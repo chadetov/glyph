@@ -1,0 +1,12 @@
+module neg
+
+type Pay =
+  | Paid
+  | Refunded(string)
+
+fn label(p: Pay) -> string {
+  return match p {
+    Paid => "paid",
+    Refunded(_) => todo("Refunded: write this arm"),
+  }
+}

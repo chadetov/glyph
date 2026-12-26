@@ -74,6 +74,9 @@ pub fn build_prelude() -> Prelude {
         // Built-in
         ("print", PreludeKind::Print),
         ("assert", PreludeKind::Assert),
+        // D105. Not in `PRELUDE_GLOBALS`: it never reaches emitted code, so a
+        // module may declare its own `todo`, which shadows this one.
+        ("todo", PreludeKind::Todo),
     ];
 
     let mut table = SymbolTable::new();
@@ -212,6 +215,7 @@ mod reexport_tests {
             "par",
             "print",
             "assert",
+            "todo",
             "infer_output",
             "string",
             "number",

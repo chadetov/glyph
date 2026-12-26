@@ -1,6 +1,6 @@
 ---
 title: Wire your agent into Glyph over MCP · Glyph
-description: glyph mcp runs an MCP server with fourteen tools: a map of the project, what a symbol is, what a change breaks, a check after each edit, and more. Each is also a glyph query verb.
+description: glyph mcp runs an MCP server with sixteen tools: a map of the project, what a symbol is, what a change breaks, who calls what, a check after each edit. Each is also a glyph query verb.
 layout: article
 nav: agents
 ---
@@ -8,7 +8,7 @@ nav: agents
       <h1 class="q-title">Wire your agent into Glyph's compiler</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with fourteen
+        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with sixteen
         tools over your project: a check to run after every edit, what a symbol is, what breaks if you change it, whether a value of
         one type can go where another is declared, what a declaration depends on, what a module
         exports, diagnostics checked inside the project, the type at a cursor, where a name is
@@ -52,7 +52,7 @@ nav: agents
       <div class="detail">
         <p>
           On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the
-          server reports the fourteen tools below. Positions you send follow the LSP convention: a
+          server reports the sixteen tools below. Positions you send follow the LSP convention: a
           0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units.
           Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a
           1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.
@@ -63,13 +63,13 @@ nav: agents
           full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by
           tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to
           carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply.
-          With fourteen tools in 0.1.260 it is 12,603 in a 26,792-byte reply, each description opening with when to call the tool, and nothing was deleted. Every session pays for
+          With sixteen tools in 0.1.261 it is 13,815 in a 29,369-byte reply, held under 30,000 by a test, each description opening with when to call the tool, and nothing was deleted. Every session pays for
           <code>tools/list</code> on connect and pays for the manual only when it asks.
           <a href="/answers/generated-docs/">That document</a> is generated from the compiler's own
           tables, and a test fails the build if it names a tool this server does not serve.
         </p>
 
-        <h2 class="block-label">The fourteen tools</h2>
+        <h2 class="block-label">The sixteen tools</h2>
       </div>
 
       <div class="code">
@@ -142,7 +142,16 @@ glyph_map()                                <span class="cm">// or (path, signatu
 <span class="cm">// database. A summary (clean, counts, files checked), then each</span>
 <span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
 <span class="cm">// tests: glyph check stays the final word</span>
-glyph_verify(paths)</pre>
+glyph_verify(paths)
+
+<span class="cm">// what implements a record of functions or a function type: every</span>
+<span class="cm">// value the checker held to it, across modules and second names.</span>
+<span class="cm">// With `member`, the function or lambda each one supplies for it</span>
+glyph_implementations(entity)              <span class="cm">// and optionally member</span>
+
+<span class="cm">// who calls a function, or what it calls, 1 to 3 levels: direct,</span>
+<span class="cm">// value and through_field edges, cycles marked, the depth budget</span>
+glyph_calls(entity, direction)             <span class="cm">// and optionally depth</span></pre>
       </div>
 
       <div class="detail">
@@ -168,12 +177,60 @@ glyph_verify(paths)</pre>
       <div class="detail">
         <p>
           Each diagnostic is the one <code>glyph check --json</code> prints, with its
-          <code>next</code> query. A dependent lists its errors only. On
+          <code>next</code> query. A dependent lists its errors, and a warning only when it cites the edited files, such as an import of them. On
           <code>examples/apps/csvql</code> (11 modules, 2,793 lines), verify on
           <code>fail.glyph</code> checks it and its 8 importers in 53 ms on a fresh server and in
           40 ms after an edit once the server is warm. It does not run <code>tsc --strict</code> or
           the <code>@example</code> tests, and every answer says so: finish with
           <code>glyph check</code>. On the command line it exits 1 when the answer is not clean.
+        </p>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What implements a type, and who calls it</h2>
+        <p>
+          Glyph has no interfaces or classes. A record of functions does that job, as in
+          <code>type PaymentProcessor = { charge: fn(number) -&gt; string, cancel: fn(string) -&gt; bool }</code>.
+          <code>glyph_implementations</code> lists every record literal the checker held to that
+          type: an annotated <code>let</code> or <code>const</code>, a factory's
+          <code>return</code>, an argument, through any second name and in any module. With
+          <code>member</code> it says what each one supplies for that field. A literal with the
+          same keys that nothing held to the type is not listed; it is named under
+          <code>not_counted</code>.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query implementations, one member</span>
+<pre>$ glyph query implementations --entity pay::PaymentProcessor --member cancel | jq -c '.implementations[] | {path, line: (.range.start.line + 1), slot, factory, cancel: (.member.function // .member.supplied)}'
+{"path":"src/pay.glyph","line":25,"slot":"return","factory":"pay::make_cash","cancel":"pay::cancel_never"}
+{"path":"src/pay.glyph","line":56,"slot":"let_annotation","factory":null,"cancel":"pay::cancel_card"}
+{"path":"src/pay.glyph","line":60,"slot":"let_annotation","factory":null,"cancel":"lambda"}
+{"path":"src/pay.glyph","line":68,"slot":"argument","factory":null,"cancel":"pay::cancel_never"}
+{"path":"src/shop.glyph","line":7,"slot":"const_annotation","factory":null,"cancel":"pay::cancel_card"}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph_calls</code> walks the call graph 1 to 3 levels in either direction. A call
+          through a field, <code>p.cancel(id)</code>, is a <code>through_field</code> edge to every
+          function and lambda supplied for <code>cancel</code>, marked <code>may_call</code>. Here
+          nothing calls <code>cancel_card</code> by name, and the field call in
+          <code>refund</code> still reaches it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph query calls, two levels in</span>
+<pre>$ glyph query calls --entity pay::cancel_card --direction incoming --depth 2 | jq -c '.edges[] | {depth, kind, from, to, line: (.range.start.line + 1)}'
+{"depth":1,"kind":"through_field","from":"pay::refund","to":"pay::cancel_card","line":36}
+{"depth":2,"kind":"direct","from":"pay::top","to":"pay::refund","line":74}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The editor gets the same answers: <code>glyph lsp</code> serves
+          <code>textDocument/implementation</code> and the call hierarchy from the same code.
         </p>
       </div>
 
@@ -276,7 +333,7 @@ glyph_verify(paths)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">the same fourteen tools, without a client</span>
+        <span class="cap">the same sixteen tools, without a client</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -291,6 +348,8 @@ glyph query dependencies --path src/main.glyph --entity main::build
 glyph query exports      --path src/main.glyph --module orders
 glyph query map
 glyph query verify       --path src/orders.glyph --path src/main.glyph
+glyph query implementations --entity pay::PaymentProcessor --member cancel
+glyph query calls        --entity pay::refund --direction incoming --depth 2
 
 <span class="cm">// the same two, asked about a module the compiler carries</span>
 glyph query symbol       --path src/main.glyph --entity std/result::Result
@@ -317,11 +376,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Shipping today</h3>
-          <p>A <code>glyph mcp [root]</code> server over stdio with fourteen tools: <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code> and <code>glyph_map</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.</p>
+          <p>A <code>glyph mcp [root]</code> server over stdio with sixteen tools: <code>glyph_verify</code>, <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_implementations</code> and <code>glyph_calls</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib. The prelude <code>Result</code> is <code>std/result::Result</code>, the module the resolver registers it under and the emitter imports it from. <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code>, and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason given.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">On the way</h3>
-          <p>The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 26,792 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
+          <p>The tools only read: you can't rename or apply an edit through MCP. Edits go through <code>glyph fix</code> on the command line. The server rescans the project on each call, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 29,369 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
         </div>
       </div>
 

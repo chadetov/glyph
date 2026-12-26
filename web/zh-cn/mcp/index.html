@@ -473,7 +473,7 @@
           每个工具的描述里写着调用时需要知道的约定，完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边还附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。现在有十二个工具，是 21,815 字节的回复中占 9,311 字节，而且什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。<a href="/zh-cn/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
         </p>
 
-        <h2 class="block-label" id="the-fourteen-tools">十二个工具<a class="h-anchor" href="#the-fourteen-tools" aria-label="链接到本节">#</a></h2>
+        <h2 class="block-label" id="the-sixteen-tools">十二个工具<a class="h-anchor" href="#the-sixteen-tools" aria-label="链接到本节">#</a></h2>
       </div>
 
       <div class="code">
@@ -593,7 +593,7 @@ glyph_exports(module)</pre>
           <code>glyph_references</code> 覆盖整个工作区：问一个符号，你会得到它的声明、每一处使用，以及每个导入它的模块的 <code>import</code> 绑定，跨越所有文件。它使用的跨文件标识和编辑器重命名用的是同一套。
         </p>
 
-        <h2 class="block-label" id="see-it">没有 MCP 客户端？在命令行上问同样的问题<a class="h-anchor" href="#see-it" aria-label="链接到本节">#</a></h2>
+        <h2 class="block-label" id="what-implements-a-type-and-who-calls-it">没有 MCP 客户端？在命令行上问同样的问题<a class="h-anchor" href="#what-implements-a-type-and-who-calls-it" aria-label="链接到本节">#</a></h2>
         <p>
           每个工具都有一个 <code>glyph query</code> 子命令，把工具自己的参数作为 flag，并在 stdout 上打印工具的 JSON。问题得到回答时退出码为 0；被拒绝时把原因写到 stderr，退出码为 2。这些子命令走的是 MCP 客户端调用的同一个入口，有一个集成测试会向两种方式问同一个问题并按文本比较答案，所以任何会重新格式化或做摘要的子命令都过不了这个测试。
         </p>
@@ -620,13 +620,13 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">构建已经失败时<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="链接到本节">#</a></h2>
+        <h2 class="block-label" id="see-it">构建已经失败时<a class="h-anchor" href="#see-it" aria-label="链接到本节">#</a></h2>
         <p>
           这些工具回答的是编辑之前的问题。编辑之后，要读的是 <code>glyph check --agent</code>，它打印 <code>check --json</code> 的诊断，并在每条诊断上多加两个键：<code>constraints</code>，修复性编辑必须保持的不变式；<code>symbols</code>，诊断中提到的每个符号的 <code>glyph_symbol</code> 结果，所以下一次编辑不需要再调用一次。对于缺少分支的 <code>match</code>，联合类型的各个变体及其负载会随错误一起到达。同时还会附上一句说明：使用 <code>else</code> 分支就会放弃这条诊断所要保护的保证。修复方式完全确定时，<code>glyph fix</code> 会直接写入，并说明它拒绝做了哪些修改。这里有一份带真实输出的<a href="/zh-cn/answers/repair-protocol/">完整流程演练</a>。
         </p>
       </div>
 
-      <h2 class="block-label" id="when-the-build-is-already-red">当前状态<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="链接到本节">#</a></h2>
+      <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">当前状态<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="链接到本节">#</a></h2>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">现已提供</h3>

@@ -125,8 +125,8 @@ The server is editor-agnostic. Configure your editor's LSP client with:
 - **Language / file type:** `glyph` for `*.glyph` files
 
 Syntax highlighting outside VS Code is your editor's responsibility; the server
-supplies diagnostics, hover, go-to-definition, completion, and formatting
-regardless.
+supplies diagnostics, hover, go-to-definition, completion, references, rename,
+go to implementation, the call hierarchy, and formatting regardless.
 
 ### Neovim (built-in LSP) example
 

@@ -47,6 +47,7 @@ then [tutorial](tutorial.md).
 | [`editor-setup.md`](editor-setup.md) | You want VS Code (or another editor) set up with diagnostics, hover, and format-on-save |
 | [`external-imports.md`](external-imports.md) | You want to import an npm package or Node builtin (and how `.types/` works) |
 | [`configuration.md`](configuration.md) | You want to set the source directory, or stop the project's code (and the agents writing it) importing a library directly |
+| [`../reference/agent-guide.md`](../reference/agent-guide.md) | You are a coding agent, or set one up: the workflow, the tools and the common errors |
 | [`../reference/stdlib.md`](../reference/stdlib.md) | You want every std module and its exact signatures |
 | [`../language/spec.md`](../language/spec.md) | You need the exact language reference |
 | [`../error-codes.md`](../error-codes.md) | You hit a diagnostic and want the fix |

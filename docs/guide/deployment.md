@@ -115,7 +115,7 @@ glyph build . --out gen && vite build
 Vite compiles the emitted TypeScript and bundles it with React. The whole
 page, with the two modules, the `package.json` and the install line, is
 "Running Glyph in a browser page" in [`AGENTS.md`](../../AGENTS.md#running-glyph-in-a-browser-page),
-the reference `glyph llms` prints. Only the
+the reference `glyph llms --topic browser` prints. Only the
 modules the host table in the [stdlib reference](../reference/stdlib.md) lists
 for a page can go into the bundle; the node-only ones import `node:` builtins
 when they load.

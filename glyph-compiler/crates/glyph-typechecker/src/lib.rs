@@ -577,6 +577,26 @@ impl DiagnosticDecl {
     }
 }
 
+/// The project declaration whose declared type refused a value (see
+/// `TypeError::declared_by`), and what kind of declaration it is: the query
+/// that lists what depends on its type differs between a function, whose
+/// signature `glyph_impact` answers about, and a `const`, whose readers
+/// `glyph_references` lists.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeclaredBy {
+    pub decl: DiagnosticDecl,
+    pub kind: DeclaredKind,
+}
+
+/// See [`DeclaredBy`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeclaredKind {
+    /// A `fn` or a `component`.
+    Callable,
+    /// A module `const`, function-typed or not.
+    Const,
+}
+
 /// What E0265 refuses on an `unknown` value (G381).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UnknownTopUseKind {
@@ -759,7 +779,7 @@ pub enum TypeError {
         /// can name the query that lists them. `None` for a `let`
         /// annotation, a `mut` place, a lambda's return and every other
         /// position no top-level declaration types.
-        declared_by: Option<DiagnosticDecl>,
+        declared_by: Option<DeclaredBy>,
         span: Span,
     },
 
@@ -1031,7 +1051,7 @@ pub enum TypeError {
         /// `TypeMismatch::declared_by`. `None` for a stdlib or npm callee, a
         /// constructor, a callback slot of a built-in method, and a callee
         /// that is not a name.
-        declared_by: Option<DiagnosticDecl>,
+        declared_by: Option<DeclaredBy>,
         span: Span,
     },
 
@@ -3536,7 +3556,7 @@ impl TypeError {
     /// function the diagnostic sits in, which `cause` never repeats; it is
     /// read by the surface that names the query listing every other site
     /// that depends on the declaration's type.
-    pub fn declared_by(&self) -> Option<&DiagnosticDecl> {
+    pub fn declared_by(&self) -> Option<&DeclaredBy> {
         match self {
             TypeError::TypeMismatch { declared_by, .. }
             | TypeError::ArgumentTypeMismatch { declared_by, .. } => declared_by.as_ref(),

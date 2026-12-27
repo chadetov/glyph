@@ -18,8 +18,9 @@ next_steps: |
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
         build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio,
-        each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a
-        short guide that says when to ask each one.
+        each one also a <code>glyph query</code> verb. It lists six by default and reaches the rest
+        through <code>glyph_query</code>, and <code>glyph llms</code> prints a short guide to the
+        workflow.
       </p>
 
       <div class="detail">
@@ -321,9 +322,9 @@ unindexed: []</pre>
 
         <h2 class="block-label">Reading the language offline</h2>
         <p>
-          <code>glyph llms</code> prints the core guide: how to work, when to use each tool, the
-          rules that trip people most, and the common errors. It is short because harnesses put it
-          in the agent's context on every turn. The full reference is <code>glyph llms --full</code>,
+          <code>glyph llms</code> prints the core guide: how to work, the language on one page, and
+          the common errors. It is under 8 KB because harnesses put it in the agent's context on
+          every turn, and it leaves the tools to their own schemas. The full reference is <code>glyph llms --full</code>,
           and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its
           own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic
           std/array</code> prints one, and the MCP server serves each as a resource at

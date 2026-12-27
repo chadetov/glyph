@@ -154,7 +154,7 @@ Compiling the documents found two things that reading them had missed. An inline
 
 ## What it costs to hand over, and what it stopped costing
 
-The eleven MCP tools used to carry their whole manual in the `tools/list` reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply, and eighteen tools come to 22,540 bytes today.
+The eleven MCP tools used to carry their whole manual in the `tools/list` reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply. Since 0.1.270 the server lists six tools by default, in a 7,509-byte reply, and reaches the other twelve through `glyph_query`, and eighteen tools come to 23,609 bytes with `--all-tools`.
 
 Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside `glyph llms --json`, so the contract you need at the moment of the call is in the description and the rest is one command away.
 

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-743 entries, 542 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+744 entries, 542 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24727,6 +24727,30 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.270 (the dev build): a run of `cargo test -p
   glyph-lsp --lib` leaves `glyph_mcp_*` directories under the temp dir.*
+
+- **G883. Two instances of a generic record are compared by their type
+  arguments alone, whatever position the parameter holds.** With `type K<T>
+  = { key: fn(T) -> string }` and `const KB: K<B>`, where `type B = {
+  status: Status }` and `type Status = "a" | "b"`, `let k: K<{ status:
+  string }> = KB` passes `check --no-tsc`, and full `check` gives TS2322
+  "Type 'K<B>' is not assignable to type 'K<{ status: string; }>'". `T`
+  appears only as a parameter of `key`, so `tsc` compares the arguments
+  the other way round (`{ status: string }` against `B`), and `string` is
+  not a `Status`. The relation compares the two arguments in the direction
+  of the value, as it would for a field holding `T`: `K<"a">` passes where
+  `K<string>` is declared, while the reverse is refused. The same rule lets
+  a call through: with `type C<T> = { key: fn(T) -> string, schema:
+  Schema<T> }`, `const D: C<B>` and `fn put<T>(c: C<T>, items: T)`, `put(D,
+  { ...a, status: "b", })` binds `T` to `{ status: string }` as `tsc` does,
+  then accepts `D` against `C<{ status: string }>`, and full `check` gives
+  TS2345. Written as plain function types the relation is right: `let f:
+  fn({ status: string }) -> string = F` with `F: fn(B) -> string` is
+  E0204. Not a `match` arm, so not G729's mechanism. Found while building a
+  large application.
+
+  *Reproduced against 0.1.271 (the dev-0.1.271 build): both programs above
+  pass `check --no-tsc` with no diagnostics, and full `check` gives TS2322
+  on the `let` and TS2345 on the call.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

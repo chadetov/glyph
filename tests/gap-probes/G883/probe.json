@@ -1,0 +1,26 @@
+{
+  "gap": "G883",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "cwd": ".",
+      "expect": {
+        "exit": 0,
+        "contains": ["glyph check: 1 module(s) checked, no diagnostics."]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "cwd": ".",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type 'K<B>' is not assignable to type 'K<{ status: string; }>'.",
+          "[TS2345] Error: tsc: Argument of type 'C<B>' is not assignable to parameter of type 'C<{ status: string; }>'.",
+          "glyph check: 2 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type K<T> = { key: fn(T) -> string }` and `const KB: K<B>`, `let k: K<{ status: string }> = KB` passes `check --no-tsc` and full `check` gives TS2322; `put(D, { ...a, status: \"b\", })` with `D: C<B>`, `type C<T> = { key: fn(T) -> string, schema: Schema<T> }` and `fn put<T>(c: C<T>, items: T)` passes `check --no-tsc` and full `check` gives TS2345."
+}

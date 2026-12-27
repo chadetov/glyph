@@ -12608,6 +12608,115 @@ impl Assigner<'_> {
         Some(substitute_type_params(&body, &decl_subst(&owner, &generics, args)))
     }
 
+    /// G883. When `found` and `expected` are two applications of the same
+    /// generic record or tagged union the program declares, local or a
+    /// sibling's, under any chain of second names, each one's body with its
+    /// own arguments put in. `None` for anything else: two declarations
+    /// (D49 decides those, by identity), a prelude container, a stdlib type,
+    /// an interface (compared by members already, G461), an `extern_ts` or
+    /// `typeof` body, and an application whose argument count does not match
+    /// its declaration's.
+    ///
+    /// The bodies are what `tsc` compares when it relates two instances of
+    /// one alias structurally; its per-parameter variance is a shortcut for
+    /// the same answer, so the relation reads the bodies and needs no
+    /// variance of its own.
+    fn instance_bodies(&self, found: &Ty, expected: &Ty) -> Option<(Ty, Ty)> {
+        let (Ty::App { base: fb, args: fa }, Ty::App { base: eb, args: ea }) = (found, expected) else {
+            return None;
+        };
+        if fa.is_empty() || fa.len() != ea.len() {
+            return None;
+        }
+        if self.prelude_container(found).is_some() || self.prelude_container(expected).is_some() {
+            return None;
+        }
+        let (fe, ee) = (self.resolve_alias_chain(fb), self.resolve_alias_chain(eb));
+        let same = match (&fe, &ee) {
+            (Ty::Named { symbol: a, .. }, Ty::Named { symbol: b, .. }) => {
+                a == b
+                    && self
+                        .direct_type_decl(&fe)
+                        .is_some_and(|td| matches!(td.body, TypeExpr::Record { .. } | TypeExpr::Union { .. }))
+            }
+            (Ty::Imported { module: fm, name: fnm }, Ty::Imported { module: em, name: enm }) => {
+                let f = imported_decl_chain_end(self.decl_ty_resolver, fm.as_str(), fnm.as_ref())?;
+                let e = imported_decl_chain_end(self.decl_ty_resolver, em.as_str(), enm.as_ref())?;
+                (f.0, f.1) == (e.0, e.1)
+            }
+            _ => false,
+        };
+        if !same {
+            return None;
+        }
+        let bodies = (self.alias_body(fb, fa)?, self.alias_body(eb, ea)?);
+        match &bodies {
+            (Ty::Record { .. }, Ty::Record { .. }) | (Ty::Union { .. }, Ty::Union { .. }) => Some(bodies),
+            _ => None,
+        }
+    }
+
+    /// Run `relate` on the pairing `found` against `expected` with the
+    /// pairing on the relating stack. A pairing already on it is being
+    /// compared further out, so it is assumed to hold and `assumed` comes
+    /// back (`tsc`'s maybe-related stack): `false` for the refusing face,
+    /// which then refuses nothing on the cycle's account, and `true` for the
+    /// accepting face. A mismatch anywhere else in the walk is still found.
+    /// Past `RELATING_DEPTH` nested pairings the answer is `false` for both
+    /// faces: neither refused nor accepted.
+    fn while_relating(&self, found: &Ty, expected: &Ty, assumed: bool, relate: impl FnOnce() -> bool) -> bool {
+        let pair = (found.clone(), expected.clone());
+        if self.relating.borrow().contains(&pair) {
+            return assumed;
+        }
+        if self.relating.borrow().len() >= RELATING_DEPTH {
+            return false;
+        }
+        self.relating.borrow_mut().push(pair);
+        let answer = relate();
+        self.relating.borrow_mut().pop();
+        answer
+    }
+
+    /// G883. Two instance bodies of one declaration, refused: field by field
+    /// for a record (the declaration is the same, so the two field sets
+    /// pair up by name), variant by variant for a union, each payload
+    /// through the whole relation.
+    fn instance_bodies_incompatible(&self, found: &Ty, expected: &Ty) -> bool {
+        match (found, expected) {
+            (Ty::Record { fields: have }, Ty::Record { fields: declared }) => {
+                self.record_fields_incompatible(have, declared)
+            }
+            (Ty::Union { variants: fv }, Ty::Union { variants: ev }) => {
+                fv.len() != ev.len()
+                    || fv.iter().zip(ev.iter()).any(|(f, e)| match (&f.payload, &e.payload) {
+                        (Some(f), Some(e)) => self.assign_incompatible_at(f, e, Position::Ordinary),
+                        (None, None) => false,
+                        _ => true,
+                    })
+            }
+            _ => false,
+        }
+    }
+
+    /// The accepting face of [`Self::instance_bodies_incompatible`].
+    fn instance_bodies_accepted(&self, found: &Ty, expected: &Ty) -> bool {
+        match (found, expected) {
+            (Ty::Record { fields: have }, Ty::Record { fields: declared }) => {
+                self.record_acceptance(found, have, declared)
+            }
+            (Ty::Union { variants: fv }, Ty::Union { variants: ev }) => {
+                fv.len() == ev.len()
+                    && fv.iter().zip(ev.iter()).all(|(f, e)| match (&f.payload, &e.payload) {
+                        (Some(f), Some(e)) => self.accepting_rule(f, e).is_some(),
+                        (None, None) => true,
+                        _ => false,
+                    })
+            }
+            _ => false,
+        }
+    }
+
     fn record_fields_of(&self, ty: &Ty) -> Option<Vec<RecordField>> {
         self.record_shape_of(ty).map(|s| s.fields)
     }
@@ -16549,6 +16658,18 @@ impl Assigner<'_> {
         if let Some(inner) = self.array_or_map_under_nullable(found, expected) {
             return self.assign_incompatible_at(found, inner, position);
         }
+        // G883. Two applications of one generic record or union the program
+        // declares are compared by what each one is: the declaration's body
+        // with that application's arguments put in, through this relation.
+        // So a parameter that stands in a function's parameter position is
+        // compared the other way round, and one the body never reads compares
+        // nothing, as `tsc` decides two instances of one alias. Comparing the
+        // arguments in the value's direction refused `K<{ status: string }>`
+        // where `K<B>` was declared and accepted the reverse, for `type K<T> =
+        // { key: fn(T) -> string }`, which is backwards.
+        if let Some((fb, eb)) = self.instance_bodies(found, expected) {
+            return self.while_relating(found, expected, false, || self.instance_bodies_incompatible(&fb, &eb));
+        }
         if let (Ty::App { base: fb, args: fa }, Ty::App { base: eb, args: ea }) = (found, expected) {
             // The base is the constructor, not an argument, so it is asked
             // under `Ordinary`. So is every argument, with one exception: the
@@ -17341,6 +17462,18 @@ impl Assigner<'_> {
                 "a record where a `Record<K, V>` is declared is compared key by key (D30, \
                  G775): its fields are exactly the members of a literal `K`, or any keys \
                  for a `string` `K`, each required and each holding an accepted `V`",
+            );
+        }
+        // G883, the accepting face of the instance rule: two applications of
+        // one generic record or union are accepted when their bodies, with
+        // the arguments put in, are. A pairing met again inside its own
+        // comparison is assumed to hold, the answer the refusing face gives.
+        if let Some((fb, eb)) = self.instance_bodies(found, expected) {
+            let accepted = self.while_relating(found, expected, true, || self.instance_bodies_accepted(&fb, &eb));
+            return accepted.then_some(
+                "two applications of one generic declaration are compared by its body with \
+                 each one's arguments put in (G883), field by field or variant by variant, \
+                 and every one of those pairings is itself accepted",
             );
         }
         // Mirrors `assign_incompatible`'s own application arm, which runs

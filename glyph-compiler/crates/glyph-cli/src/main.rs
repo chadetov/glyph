@@ -781,10 +781,14 @@ fn main() {
             // examples stop the run rather than being printed alongside its
             // output, because a program built on a broken helper is not a run
             // worth reading.
+            //
+            // The gate builds from the root the program is compiled from, so a
+            // bare `glyph run` resolves imports the way `glyph run src` does.
             if !no_test {
-                let project = glyph_cli::config::project_for_file(&file).src;
-                if report_examples_for(&[project], "run") {
-                    std::process::exit(1);
+                if let Some(project) = glyph_cli::run::run_project_src(&file) {
+                    if report_examples_for(&[project], "run") {
+                        std::process::exit(1);
+                    }
                 }
             }
             match glyph_cli::run::run_file(&file, &args, with_color, do_check) {

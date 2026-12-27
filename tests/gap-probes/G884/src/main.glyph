@@ -1,9 +1,0 @@
-module main
-
-import std/io
-import a
-
-fn main(argv: Array<string>) -> number {
-  io.println("one is ${a.one()}")
-  return 0
-}

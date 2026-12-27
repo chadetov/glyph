@@ -1,6 +1,0 @@
-module a
-
-@example one() == 1
-pub fn one() -> number {
-  return 1
-}

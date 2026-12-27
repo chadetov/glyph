@@ -1,0 +1,73 @@
+---
+version: 0.1.265
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: glyph mcp resolves relative paths against the project root it finds, and an any argument no longer stops a literal from widening
+title: MCP tool paths that resolve against the project root
+description: Glyph 0.1.265 resolves MCP tool paths against the project root it finds, and an any argument no longer stops a literal from widening as tsc does.
+related: /mcp/, /answers/verifiability/, /releases/0.1.264/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release fixes how the MCP server reads paths, and one case where Glyph inferred a narrower type than TypeScript does.</p>
+            <p><code>glyph mcp</code> now resolves every relative path against the project root. It finds the root in this order: the root you give it (<code>glyph mcp ROOT</code>, or the new <code>--root ROOT</code>), then the nearest directory at or above where it started whose <code>package.json</code> has a <code>"glyph"</code> key, then the one such project below it, then the directory it started in. The server names the root, and why it chose it, in the instructions it sends when a client connects. Started in the parent of a project, it says the root is "the one Glyph project (a <code>package.json</code> with a <code>"glyph"</code> key) below" the directory it started in. <code>glyph query ... --path</code> keeps resolving against the shell's current directory, or against <code>--root</code> when you give one.</p>
+            <p>The second change is in type inference. A generic call with an <code>any</code> argument in a function-typed slot now widens a string literal the way <code>tsc</code> does:</p>
+<pre><code>module main
+
+type Loose = extern_ts("any")
+
+fn loose() -&gt; Loose {
+  return extern_ts("1")
+}
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: T) -&gt; Array&lt;T&gt; {
+  return extern_ts("[] as any")
+}
+
+pub fn site() -&gt; void {
+  let xs = g(loose(), "a")
+  mut xs = ["b"]
+}</code></pre>
+<pre><code>$ glyph query hover --path src/main.glyph --line 13 --character 12
+"Array&lt;string&gt;"
+$ glyph check .
+glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</code></pre>
+            <p>On 0.1.264 the call bound <code>Array&lt;"a"&gt;</code>, and the assignment was E0204: "expected <code>"a"</code>, found <code>"b"</code>". TypeScript binds <code>string[]</code> and accepts it.</p>
+
+<h2 id="why">Why</h2>
+            <p>Every path-taking tool's schema already said a path is relative to the project root. The server joined it onto the directory it started in. A client that starts the server in the project's parent, in <code>src/</code> or in a sibling directory got "cannot read" for <code>src/main.glyph</code>, so an agent that followed the schema could not verify its own edits. Every test had started the server in the project root, the one place where both readings agree. The tests now start it from the parent, the root, <code>src/</code> and a sibling, and compare the answers byte for byte.</p>
+            <p>The inference fix keeps Glyph's answer equal to the type <code>tsc</code> infers. When the two differ, Glyph either refuses a program TypeScript accepts, as here, or accepts one TypeScript refuses.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G863: the server reports the root once, at connect time and in refusals, and not in every answer. An absolute path in every answer would break the byte-for-byte match between an MCP answer and the same <code>glyph query</code>. A relative path that names nothing under the root is refused before any tool reads it. The refusal names the root and the reason. From a sibling directory with no project anywhere near it, the server does not guess a root; it says to start it with <code>--root &lt;project&gt;</code>.</p>
+            <p>G850: TypeScript widens a literal candidate like <code>"a"</code> when every candidate came from the top of its slot and the type parameter sits below the top of the return type, as in <code>Array&lt;T&gt;</code>. An <code>any</code> passed for <code>fn() -&gt; T</code> gives no candidate, because <code>any</code> has no call signature to infer from. Glyph counted that slot as one that gave a candidate from below the top, which kept the literal. It now reads the condition over the slots that gave a candidate, as <code>tsc</code> 6.0.3 does.</p>
+            <p>G862 is a fix to the site's tooling. The translation check now flags a translated title or description whose English changed after it was translated. Before, it passed them, and several translated pages kept old wording for many releases.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If your MCP client starts <code>glyph mcp</code> outside the project, relative paths now work. If you keep several Glyph projects below one directory, start the server with <code>--root</code>. Without it, a relative path that names nothing under the starting directory is refused, and the refusal says to pass <code>--root</code>. Command-line queries behave as before.</p>
+            <p>If you call a generic function with an <code>any</code> value from TypeScript in a callback slot, the result type now matches what TypeScript infers.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking, under <code>check --no-tsc</code> only. We ran the published 0.1.264 and the 0.1.265 build on the same programs and compared exit codes:</p>
+            <ul>
+              <li>The program above, with <code>mut xs = ["b"]</code>, goes from exit 1 to exit 0 under both checks.</li>
+              <li>The same call returned under <code>-&gt; Array&lt;"a"&gt;</code> goes from exit 0 to exit 1 under <code>check --no-tsc</code>. Full <code>check</code> already exited 1 on 0.1.264, with TS2322 from <code>tsc</code>.</li>
+            </ul>
+<pre data-check="expect-error E0204"><code>module main
+
+type Loose = extern_ts("any")
+
+fn loose() -&gt; Loose {
+  return extern_ts("1")
+}
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: T) -&gt; Array&lt;T&gt; {
+  return extern_ts("[] as any")
+}
+
+pub fn site() -&gt; Array&lt;"a"&gt; {
+  let xs = g(loose(), "a")
+  return xs
+}</code></pre>
+            <p>0.1.265 says "type mismatch: expected <code>Array&lt;"a"&gt;</code>, found <code>Array&lt;string&gt;</code>" at <code>return xs</code>. If you hit it, declare the type where the value is made (<code>let xs: Array&lt;"a"&gt; = g(loose(), "a")</code>) or return the call directly; both keep the literal and pass on both versions. No other change is needed.</p>

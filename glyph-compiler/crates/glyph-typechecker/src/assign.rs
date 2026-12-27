@@ -5291,19 +5291,41 @@ impl Assigner<'_> {
                     // its top widens its fresh candidates while inferring; a
                     // literal written inside an array, an object or a
                     // lambda's return widens where it is written either way.
-                    // A slot is read whether or not its argument gave a
-                    // candidate, as `tsc` reads every slot that names the
-                    // parameter; a `Box<T>` field gives one since G724. A
-                    // lambda with an omitted parameter is skipped: `tsc`
+                    // A lambda with an omitted parameter is skipped: `tsc`
                     // infers nothing from it before the parameter it reads
                     // is fixed.
+                    //
+                    // G850: only a slot whose argument gave the parameter a
+                    // candidate counts, decided or undecided, covariant or
+                    // contravariant. `tsc` clears `topLevel` in
+                    // `inferFromTypes` only when it adds a candidate from a
+                    // position below the top, and it adds none from an `any`
+                    // given for a function type (no call signature to infer
+                    // from). So `g(loose(), "a")` with `fn g<T>(p0: fn() ->
+                    // T, p1: T) -> Array<T>` widens `"a"` and binds
+                    // `Array<string>`. An undecided value in a function-typed
+                    // slot only marks the parameter weakly (the function-slot
+                    // arm of `bind_candidates`), which is not a candidate. A `Box<T>` field gives one
+                    // since G724. A generic function value binds in a second
+                    // pass (G814) and counts as it did before, whatever it
+                    // gives.
+                    let gives_candidate = |own: &Candidates, k: &ParamKey| {
+                        own.co.get(k).is_some_and(|c| !c.is_empty())
+                            || own.contra.get(k).is_some_and(|c| !c.is_empty())
+                            || own.co_undecided.contains(k)
+                            || own.contra_undecided.contains(k)
+                    };
                     let all_top: HashSet<ParamKey> = widening
                         .iter()
                         .filter(|k| {
-                            params.iter().zip(args.iter()).all(|(p, a)| {
+                            owns.iter().all(|(_, slot, a, own)| {
                                 omits_param_type(a)
-                                    || !any_param(&p.ty, &|name, owner| owner == &k.0 && name == &k.1)
-                                    || self.param_at_return_top(&p.ty, k)
+                                    || !any_param(slot, &|name, owner| owner == &k.0 && name == &k.1)
+                                    || !gives_candidate(own, k)
+                                    || self.param_at_return_top(slot, k)
+                            }) && generic_values.iter().all(|&i| {
+                                !any_param(&params[i].ty, &|name, owner| owner == &k.0 && name == &k.1)
+                                    || self.param_at_return_top(&params[i].ty, k)
                             })
                         })
                         .cloned()

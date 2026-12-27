@@ -500,6 +500,13 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           it passes <code>check --no-tsc</code>, and full <code>check</code> gives TS2322.
         </p>
         <p>
+          Update, 0.1.268: G864 is fixed. <code>k(loose(), "a")</code> binds
+          <code>Array&lt;string&gt;</code>, and <code>check --no-tsc</code> refuses the return with
+          E0204. To tell <code>any</code> from <code>any[]</code>, Glyph now reads one
+          <code>extern_ts</code> body: exactly <code>any</code> is TypeScript's <code>any</code>.
+          Every other body stays opaque.
+        </p>
+        <p>
           Gap G867 is the last place Glyph keeps its own rule. When several candidates each
           accept all the others, Glyph keeps the leftmost. <code>tsc</code> still folds:
         </p>
@@ -530,6 +537,14 @@ pub fn f(r: Rec) -&gt; void {
           printed <code>Rec</code> only because it read the lambda's literal last, so the lambda
           step moved this program from the right name to the wrong one. The fix makes the fold
           the choice in every case.
+        </p>
+        <p>
+          Update, 0.1.268: G867 is fixed. Hover on the call answers <code>Rec</code>. Glyph now
+          chooses the way <code>tsc</code>'s <code>getSingleCommonSupertype</code> does: a strict
+          fold first, where two identical structures each count as a subtype of the other, and
+          the plain fold only when the strict one does not end on a supertype of every
+          candidate. Where two candidates are assignable both ways but differ in structure, the
+          binding is left undecided.
         </p>
       </div>
 

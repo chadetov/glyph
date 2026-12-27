@@ -3504,6 +3504,13 @@ impl Assigner<'_> {
             return;
         };
         let mut at = setup.cands.resolve(&self.binder_reads()).0;
+        // G851: an omitted parameter typed with a type parameter fixes it,
+        // and the fixed binding widens its fresh literal candidates.
+        for k in self.params_fixed_by_lambda(&p.ty, a, &setup.keys) {
+            if let Some(t) = self.fixed_binding(setup, args, &k) {
+                at.insert(k, t);
+            }
+        }
         at.extend(setup.fixed.iter().map(|(k, t)| (k.clone(), t.clone())));
         for k in &setup.keys {
             at.entry(k.clone()).or_insert(Ty::Unknown);
@@ -3528,6 +3535,59 @@ impl Assigner<'_> {
         setup.cands.position = i;
         let reads = self.binder_reads();
         collect_type_param_bindings(&slot, &found, &mut setup.cands, &setup.keys, &reads, literal_candidate(&p.ty, a), Some(a));
+    }
+
+    /// G851: the binding `key` takes when a lambda's omitted parameter fixes
+    /// it, read from the candidates `setup` holds so far, or `None` where
+    /// fixing changes nothing. The arguments' own literals were widened when
+    /// they were collected (`widen_fresh`); what is left is a fresh literal
+    /// a call passed at the top of its slot returned (`jn(m, "c")`), which
+    /// widens as the call's own binding widens it (G721): no bound that
+    /// admits a primitive, no result context keeping it, and every slot
+    /// that gave `key` a candidate naming it at its top. A binding its bound
+    /// refuses binds the bound.
+    fn fixed_binding(&self, setup: &ContextualSetup, args: &[Expr], key: &ParamKey) -> Option<Ty> {
+        if setup.fixed.contains_key(key)
+            || self.base_bound_admits_primitive(key)
+            || self.result_keeps_literal(key, &setup.from_result)
+            || setup.cands.co_undecided.contains(key)
+            || setup.cands.contra_undecided.contains(key)
+        {
+            return None;
+        }
+        let slot_at = |pos: usize| setup.params.get(pos).map(|p| &p.ty);
+        let counts = |pos: usize| args.get(pos).is_some_and(|a| !omits_param_type(a));
+        let positions = setup.cands.co.get(key).into_iter().flatten().map(|(_, _, pos)| *pos);
+        let contra = setup.cands.contra.get(key).into_iter().flatten().map(|(_, pos)| *pos);
+        let all_top = positions
+            .chain(contra)
+            .filter(|pos| counts(*pos))
+            .all(|pos| slot_at(pos).is_some_and(|slot| self.param_at_return_top(slot, key)));
+        if !all_top {
+            return None;
+        }
+        let mut cands = setup.cands.clone();
+        let mut moved = false;
+        for (t, _, pos) in cands.co.get_mut(key)?.iter_mut() {
+            if self.string_literal_union_values(t).is_some()
+                && counts(*pos)
+                && args.get(*pos).is_some_and(|a| self.writes_fresh_literal(a, t))
+            {
+                *t = Ty::Prim(Primitive::String);
+                moved = true;
+            }
+        }
+        if !moved {
+            return None;
+        }
+        // A widened binding its bound refuses binds the bound, as the call's
+        // own binding does (G721): `tsc` falls back to the instantiated
+        // constraint, so `x` in `g(jn(m, "c"), fn(x) { })` under `T: Rec` is
+        // a `Rec`.
+        let mut subst = cands.resolve(&self.binder_reads()).0;
+        let widened: HashSet<ParamKey> = HashSet::from([key.clone()]);
+        self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
+        subst.remove(key)
     }
 
     /// D98 (G406, G503): what a sync lambda with no written return type
@@ -5321,8 +5381,15 @@ impl Assigner<'_> {
                     if keys.iter().any(|k| self.result_keeps_literal(k, &from_result)) {
                         self.literal_kept_calls.insert(*span);
                     }
+                    // G851: a lambda with an omitted parameter whose slot
+                    // types it with a parameter fixes that parameter.
+                    let fixed: HashSet<ParamKey> = params
+                        .iter()
+                        .zip(args.iter())
+                        .flat_map(|(p, a)| self.params_fixed_by_lambda(&p.ty, a, &keys))
+                        .collect();
                     let widening = match type_args.is_empty() {
-                        true => self.literal_widening_params(return_ty, *is_async, &keys, &from_result),
+                        true => self.literal_widening_params(return_ty, *is_async, &keys, &from_result, &fixed),
                         false => HashSet::new(),
                     };
                     let mut widened: HashSet<ParamKey> = HashSet::new();
@@ -15084,19 +15151,59 @@ impl Assigner<'_> {
     /// Array<"a">` binds `"a"`. The parameter reads it only when the type the
     /// position gives it holds a string literal and satisfies the bound with
     /// nothing else bound, so `U: T` reads nothing and widens.
+    ///
+    /// A parameter in `fixed` widens even at the top of the return (G851):
+    /// `tsc` 6.0.3's `getCovariantInference` widens when `topLevel &&
+    /// (isFixed || !isTypeParameterAtTopLevelInReturnType(..))`, and a
+    /// lambda's omitted parameter typed with `T` fixes `T`. The bound and
+    /// the result context still keep the literal.
     fn literal_widening_params(
         &self,
         return_ty: &Ty,
         is_async: bool,
         keys: &[ParamKey],
         from_result: &Subst,
+        fixed: &HashSet<ParamKey>,
     ) -> HashSet<ParamKey> {
         keys.iter()
-            .filter(|k| is_async || !self.param_at_return_top(return_ty, k))
+            .filter(|k| is_async || fixed.contains(*k) || !self.param_at_return_top(return_ty, k))
             .filter(|k| !self.base_bound_admits_primitive(k))
             .filter(|k| !self.result_keeps_literal(k, from_result))
             .cloned()
             .collect()
+    }
+
+    /// G851: the call's type parameters that `arg`, passed in `slot`, fixes
+    /// before `tsc` 6.0.3 chooses their bindings. A lambda with a parameter
+    /// written without a type is context-sensitive, and `tsc` types that
+    /// parameter in `contextuallyCheckFunctionExpressionOrObjectLiteralMethod`
+    /// by instantiating the contextual signature with the inference
+    /// context's fixing mapper (`makeFixingMapperForContext`), which fixes
+    /// every type parameter the parameter's type names. A parameter written
+    /// with a type is not instantiated there, so a lambda with every
+    /// parameter annotated fixes nothing. The slot is read through a
+    /// `Nullable`, as `tsc` takes the contextual signature from the
+    /// function member of `fn(T) -> void | null`.
+    fn params_fixed_by_lambda(&self, slot: &Ty, arg: &Expr, keys: &[ParamKey]) -> HashSet<ParamKey> {
+        let mut out = HashSet::new();
+        let Expr::Lambda { params: written, .. } = arg else {
+            return out;
+        };
+        let slot = self.nullable_inner(slot).unwrap_or_else(|| slot.clone());
+        let Some(declared) = self.fn_params_of(&slot) else {
+            return out;
+        };
+        for (w, d) in written.iter().zip(declared.iter()) {
+            if w.ty.is_some() {
+                continue;
+            }
+            for k in keys {
+                if any_param(&d.ty, &|name, owner| owner == &k.0 && name == &k.1) {
+                    out.insert(k.clone());
+                }
+            }
+        }
+        out
     }
 
     /// Whether `key`'s bound admits a primitive, read through a bound that is
@@ -38222,6 +38329,91 @@ pub fn f() -> number {
         let Some(Stmt::Expr(Expr::Call { args, .. })) = f.body.stmts.first() else { panic!("{:?}", f.body) };
         let got: Vec<bool> = args.iter().map(super::context_sensitive).collect();
         assert_eq!(got, vec![false, false, true, true, true, false]);
+    }
+
+    const G851_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Other = \"x\" | \"y\"\n\
+         type OA = \"x\" | \"y\" | \"a\"\n\
+         fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T {\n  return p0\n}\n\
+         fn gl<T>(p1: fn(T) -> void, p0: T, p2: T) -> T {\n  return p0\n}\n\
+         fn ga<T>(p0: T, p1: fn(Array<T>) -> void, p2: T) -> T {\n  return p0\n}\n\
+         fn gs<T: string>(p0: T, p1: fn(T) -> void, p2: T) -> T {\n  return p0\n}\n\
+         fn gn<T>(p0: T, p1: fn(number) -> void, p2: T) -> T {\n  return p0\n}\n\
+         fn g2<T>(p0: T, p1: fn(T) -> void) -> T {\n  return p0\n}\n\
+         fn g2r<T>(p0: T, p1: fn(T) -> void) -> Array<T> {\n  return [p0]\n}\n";
+
+    /// G851, the accepted-call direction. A lambda whose omitted parameter
+    /// the slot types with `T` fixes `T` (`tsc` 6.0.3 instantiates the
+    /// contextual signature with `makeFixingMapperForContext`), and
+    /// `getCovariantInference` widens a fixed parameter's fresh literal
+    /// candidates even with `T` at the top of the return. So the calls
+    /// below bind `string`, as `tsc` binds them, wherever the lambda is
+    /// written, for a slot that names `T` inside the parameter's type too,
+    /// and for a literal a call passed returns (seed 236 programs 2581 and
+    /// 3957). The parameter itself is typed with the fixed binding.
+    #[test]
+    fn a_lambda_parameter_that_fixes_t_widens_its_literal_candidates() {
+        let src = format!(
+            "{G851_DECLS}\
+             pub fn a1(o: Other) -> void {{\n  let k = g(o, fn(x) {{ }}, \"a\")\n}}\n\
+             pub fn a2(m: Mode) -> void {{\n  let k = g2(jn(m, \"c\"), fn(x) {{ }})\n}}\n\
+             pub fn a3(o: Other) -> void {{\n  let k = gl(fn(x) {{ }}, o, \"a\")\n}}\n\
+             pub fn a4(o: Other) -> void {{\n  let k = ga(o, fn(x) {{ }}, \"a\")\n}}\n\
+             pub fn a5(m: Mode) -> void {{\n  let j = g2r(jn(m, \"c\"), fn(x) {{ }})\n  mut j = [\"z\"]\n}}\n\
+             pub fn a6(m: Mode) -> void {{\n  let k = g2(jn(m, \"d\"), fn(x) {{\n    let y = x\n    mut y = \"z\"\n  }})\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("g(o, fn(x) { }, \"a\")"), "string");
+        assert_eq!(shown("g2(jn(m, \"c\"), fn(x) { })"), "string");
+        assert_eq!(shown("gl(fn(x) { }, o, \"a\")"), "string");
+        assert_eq!(shown("ga(o, fn(x) { }, \"a\")"), "string");
+        assert_eq!(shown("g2r(jn(m, \"c\"), fn(x) { })"), "Array<string>");
+        // The false refusals the narrow binding made: `tsc` binds
+        // `string[]` and `string` and accepts both reassignments.
+        assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
+        // A widened binding its bound refuses fixes at the bound, so the
+        // parameter is a `Rec` and only the argument is refused, the TS2345
+        // `tsc` gives (seed 236 program 3937's shape).
+        let bound = "module x\n\
+             type Mode = \"a\" | \"b\"\n\
+             type Rec = { r: number }\n\
+             fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\
+             fn gb<T: Rec>(p0: Nullable<T>, p1: fn(T) -> void) -> T {\n  return extern_ts(\"undefined as any\")\n}\n\
+             pub fn c1(m: Mode) -> void {\n  let k = gb(jn(m, \"c\"), fn(x) { })\n}\n";
+        assert_eq!(crate::display_ty(&object_ty(bound, "gb(jn(m, \"c\"), fn(x) { })")), "Rec");
+        let diags = r251_diags(bound);
+        assert_eq!(diags.len(), 1, "{diags:?}");
+        assert_eq!(diags[0].1, "E0211", "{diags:?}");
+        assert!(diags[0].2.contains("expected `Nullable<Rec>`"), "{diags:?}");
+    }
+
+    /// G851's other conditions, each checked against `tsc` 6.0.3: a result
+    /// context makes the literal regular, so the fixed parameter has no
+    /// fresh candidate to widen (`return g(o, ..)` under `-> OA`, and an
+    /// annotated `let`); a bound that admits a primitive keeps the literal
+    /// (`hasPrimitiveConstraint`); a lambda with every parameter annotated
+    /// is not context-sensitive and fixes nothing; and an omitted parameter
+    /// whose type does not name `T` does not fix it. Each binds `Other |
+    /// "a"`, as `tsc` does.
+    #[test]
+    fn a_lambda_parameter_fixes_t_only_under_tscs_other_conditions() {
+        let src = format!(
+            "{G851_DECLS}\
+             pub fn b1(o: Other) -> OA {{\n  return g(o, fn(r) {{ }}, \"a\")\n}}\n\
+             pub fn b2(o: Other) -> void {{\n  let k: OA = g(o, fn(t) {{ }}, \"a\")\n}}\n\
+             pub fn b3(o: Other) -> void {{\n  let k = gs(o, fn(x) {{ }}, \"a\")\n}}\n\
+             pub fn b4(o: Other) -> void {{\n  let k = g(o, fn(x: string) {{ }}, \"a\")\n}}\n\
+             pub fn b5(o: Other) -> void {{\n  let k = gn(o, fn(n) {{ }}, \"a\")\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("g(o, fn(r) { }, \"a\")"), "Other | \"a\"");
+        assert_eq!(shown("g(o, fn(t) { }, \"a\")"), "Other | \"a\"");
+        assert_eq!(shown("gs(o, fn(x) { }, \"a\")"), "Other | \"a\"");
+        assert_eq!(shown("g(o, fn(x: string) { }, \"a\")"), "Other | \"a\"");
+        assert_eq!(shown("gn(o, fn(n) { }, \"a\")"), "Other | \"a\"");
+        assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
     }
 
     const G847_DECLS: &str = "module x\n\

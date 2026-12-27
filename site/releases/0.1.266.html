@@ -1,0 +1,65 @@
+---
+version: 0.1.266
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: A callback with annotated parameters gives its type in argument order, as tsc reads it, and an array is refused where a record type requires a field
+title: Generic inference that reads callbacks in TypeScript order
+description: Glyph 0.1.266 reads typed callbacks in argument order when it infers a generic call, and refuses an array where a record type requires a field.
+related: /diary/inferring-type-arguments-in-tsc-order/, /answers/verifiability/, /releases/0.1.265/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release brings one more step of generic type inference in line with <code>tsc</code>, and fixes a missing refusal that the step exposed.</p>
+            <p>A callback whose parameters all have types, or that takes none, now gives its return type to a generic call in the order it is written. Before, Glyph read a callback's returned object or array literal after every other argument, so a later argument won:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: T) -&gt; Array&lt;T&gt; {
+  return extern_ts("[] as any")
+}
+
+pub fn site() -&gt; void {
+  let xs = g(fn() { ["a", "c"] }, "c")
+}</code></pre>
+<pre><code>$ glyph query hover --path src/main.glyph --line 7 --character 12
+"Array&lt;Array&lt;string&gt;&gt;"
+$ glyph check --no-tsc . 2&gt;&amp;1 | head -1
+[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;string&gt;`, found `string`</code></pre>
+            <p>On 0.1.265 the call bound <code>Array&lt;"c"&gt;</code> and the error blamed the callback: "expected <code>fn() -&gt; "c"</code>, found <code>fn() -&gt; Array&lt;string&gt;</code>". TypeScript binds <code>string[][]</code> and refuses <code>"c"</code> (TS2345). Glyph now gives the same binding and points at the same argument.</p>
+            <p>An array is now refused where an inline record type requires a field that no array has:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn first(xs: Array&lt;string&gt;) -&gt; number {
+  let r: { name: string, n: number, } = xs
+  return r.n
+}</code></pre>
+<pre><code>$ glyph check --no-tsc . 2&gt;&amp;1 | head -1
+[E0204] Error: typecheck: type mismatch: expected `{ name: string, n: number }`, found `Array&lt;string&gt;`: missing field `name`</code></pre>
+            <p>The editor server also sends its file-watching request before it reports that it is ready, and a refused callback's return now writes a record type by its fields instead of calling it <code>record</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph checks your program before <code>tsc</code> runs. When its inferred type differs from TypeScript's, it either refuses a program TypeScript accepts or reports the wrong argument. Reading the candidates of a generic call in the order <code>tsc</code> reads them removes one source of those differences. Across 5000 generated programs, the bindings that differ from <code>tsc</code> went from 8 to 1.</p>
+            <p>Matching TypeScript's binding moved one generated program onto a check Glyph did not make: an array where a record type is declared. The old binding had hidden it by refusing a different argument. So the array refusal ships first, in its own commit, and the program stays refused, now at the argument <code>tsc</code> refuses.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G853: <code>tsc</code> skips a context-sensitive callback on its first pass and checks every other argument in order. A callback with all parameters typed is not context-sensitive, so it is read in order, and its inferred return is widened, which drops the flag that would move an object or array literal to the end. Glyph now walks such a callback in order, and a call in a later argument sees its type. A callback with an untyped parameter still waits for the others. That two-pass case is the next release's work.</p>
+            <p>G866: an array where an inline record type is declared is refused when the record requires a field that is not an array member, read from the same table of TypeScript's <code>Array</code> members that already decides the reverse direction. A record whose required fields are all array members, such as <code>{ length: number }</code>, is left to <code>tsc</code>. Strings and numbers against a record stay as they were, because TypeScript reads them through their methods.</p>
+            <p>G868: the cause line of a refused callback return writes a record type by its fields, as the rest of the message does. Named records keep their names.</p>
+            <p>G865: the language server writes its <code>client/registerCapability</code> request before logging "glyph-lsp ready", and only the wait for the reply runs in the background. A client that closed right after the log could lose the request before.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you pass typed callbacks to generic functions, Glyph's errors now land on the argument TypeScript would blame, and hover shows TypeScript's type. If you assign an array where a record type is written out, <code>glyph check --no-tsc</code> and your editor now catch it without waiting for <code>tsc</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking, under <code>check --no-tsc</code> only. Every new refusal is one that full <code>check</code> already made through <code>tsc</code>. We ran the published 0.1.265, installed from npm, and the 0.1.266 build on the same programs and compared exit codes:</p>
+            <ul>
+              <li>The array example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>. Full <code>check</code> already exited 1 on 0.1.265, with TS2739. The same holds when the array is passed as an argument (TS2345) or returned from a callback typed <code>fn() -&gt; { name: string, n: number }</code> (TS2322).</li>
+              <li>Two generated programs with callbacks go from exit 0 to exit 1 under <code>check --no-tsc</code>, at the argument <code>tsc</code> already refused.</li>
+              <li>The callback example above exits 1 on every version. Only the message changes.</li>
+            </ul>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn first(xs: Array&lt;string&gt;) -&gt; number {
+  let r: { name: string, n: number, } = xs
+  return r.n
+}</code></pre>
+            <p>If you hit the new refusal, the program was already rejected by <code>tsc</code>: pass a record with the fields the type requires, or change the declared type. No other change is needed.</p>

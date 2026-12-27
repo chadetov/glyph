@@ -175,7 +175,9 @@ default server refuses a direct call to one of the twelve and names the
   A line longer than 320 characters is cut at a name and ends in `...`. Call it
   first to orient instead of reading files, then ask `glyph_exports` for the
   signatures of the module you will touch. `signatures: true` gives one line
-  per export with its signature, and `under` narrows the map to a path prefix.
+  per export with its signature, at most 400 characters a module, with the
+  rest counted in `more` (`glyph_symbol` gives one declaration whole), and
+  `under` narrows the map to a path prefix.
 - `glyph_verify` — the check after every edit. Send `paths`, the files you
   changed. It checks them and every module that imports them, directly or
   through another module, with Glyph's own checker and the server's warm
@@ -213,10 +215,13 @@ default server refuses a direct call to one of the twelve and names the
   queries above that answer that change and lists every site they return,
   once: the declaration first, then the implementations, then the callers,
   each by file and line, and for a variant change the `ABSORBS` sites before
-  all of them. Each entry carries a one-line `edit`, the `consequence` its
-  source states, and `source`, the query and arguments behind it, so you can
-  run that query to see more. `not_counted` is the union of the sources' own
-  lists, and `budget` says when `limit` cut the plan. Run it before editing.
+  all of them. By default each entry is compact: `at` (`path:line`), its
+  `group`, a one-line `edit`, the `consequence` its source states, and
+  `source`, the query behind it, whose arguments are under `sources`, so you
+  can run that query to see more. `not_counted` counts what the sources could
+  not count, and `summary.cut` says when `limit` cut the plan. `verbose: true`
+  adds each entry's range, reasons and other sources, and the text of
+  `not_counted`. Run it before editing.
 - `glyph_refactor` — the plan's edits written as a patch, for `rename` (with
   `new_name`: a function, a type, a variant, a `const` or
   `module::Record.field`), `add_variant` (with `variant`, and `payload` for a

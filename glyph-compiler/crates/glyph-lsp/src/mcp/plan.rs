@@ -47,6 +47,13 @@ const DEFAULT_LIMIT: u64 = 200;
 
 const ABSORBS_FLAG: &str = "compiles and stops being right";
 
+/// What a plan holds, stated once in the manual and in full in the verbose
+/// answer.
+pub(crate) const PLAN_GUARANTEE: &str = "Every entry is a site one of `sources` returned for this change, under `source` and any of `also`, and every site those queries returned is an entry. The consequence is the one `source` states; an entry whose sources state none says so in `because`.";
+
+/// What the compact answer leaves out, said in it.
+const VERBOSE_ADDS: &str = "`verbose: true` adds each entry's range, enclosing declaration, reasons and other sources, the text of what each source could not count, and the guarantee.";
+
 /// One query the plan ran, with the arguments it ran it with and its answer.
 struct Source {
     query: &'static str,
@@ -111,6 +118,8 @@ struct Ask {
     extra: Option<String>,
     path: Option<Value>,
     limit: u64,
+    /// The full answer rather than the compact one.
+    verbose: bool,
 }
 
 fn read_ask(args: &Value) -> Result<Ask, String> {
@@ -185,11 +194,16 @@ fn read_ask(args: &Value) -> Result<Ask, String> {
         None | Some(Value::Null) => None,
         Some(p) => Some(p.clone()),
     };
+    let verbose = match args.get("verbose") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(other) => return Err(format!("`verbose` must be a boolean, got `{other}`")),
+    };
     let entity = match &field_form {
         Some(f) => format!("{module}::{name}.{f}"),
         None => format!("{module}::{name}"),
     };
-    Ok(Ask { entity, module, name, field_form, change, extra, path, limit })
+    Ok(Ask { entity, module, name, field_form, change, extra, path, limit, verbose })
 }
 
 fn is_identifier(s: &str) -> bool {
@@ -250,7 +264,11 @@ pub(super) fn tool_plan(args: &Value, server: &mut Server) -> Result<String, Str
         _ => unreachable!("read_ask admits only PLAN_CHANGES"),
     }
 
-    Ok(to_json(&render(&ask, &sources, candidates)))
+    let full = render(&ask, &sources, candidates);
+    Ok(to_json(&match ask.verbose {
+        true => full,
+        false => compact(&full),
+    }))
 }
 
 // ============================================================================
@@ -815,7 +833,57 @@ fn render(ask: &Ask, sources: &[Source], candidates: Vec<Candidate>) -> Value {
             "listed": listed,
             "cut": total - listed,
         },
-        "guarantee": "Every entry is a site one of `sources` returned for this change, under `source` and any of `also`, and every site those queries returned is an entry. The consequence is the one `source` states; an entry whose sources state none says so in `because`.",
+        "guarantee": PLAN_GUARANTEE,
+    })
+}
+
+/// The default answer: each entry's place, edit, consequence and source
+/// query, and the counts. Everything else is the verbose answer's, which
+/// `plan-sites` checks in full; this is a projection of it and drops no
+/// entry.
+fn compact(full: &Value) -> Value {
+    let entries: Vec<Value> = full["plan"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|e| {
+            let line = e["range"]["start"]["line"].as_u64().map_or(0, |l| l + 1);
+            let mut v = json!({
+                "at": format!("{}:{line}", str_of(e, "path")),
+                "group": e["group"],
+                "edit": e["edit"],
+                "consequence": e["consequence"],
+                "source": e["source"]["query"],
+            });
+            if !e["context"].is_null() {
+                v["context"] = e["context"].clone();
+            }
+            v
+        })
+        .collect();
+    let consequences: serde_json::Map<String, Value> = full["summary"]["consequences"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(_, n)| n.as_u64().unwrap_or(0) > 0)
+        .map(|(k, n)| (k.clone(), n.clone()))
+        .collect();
+    json!({
+        "entity": full["entity"],
+        "change": full["change"],
+        "sources": full["sources"],
+        "plan": entries,
+        "summary": {
+            "entries": full["summary"]["entries"],
+            "declaration": full["summary"]["declaration"],
+            "consequences": consequences,
+            "files": full["summary"]["files"].as_object().map_or(0, serde_json::Map::len),
+            "cut": full["budget"]["cut"],
+        },
+        "not_counted": full["not_counted"].as_array().map_or(0, Vec::len),
+        "unindexed": full["unindexed"],
+        "verbose": VERBOSE_ADDS,
+        "guarantee": guarantee_pointer("glyph_plan"),
     })
 }
 
@@ -1015,7 +1083,8 @@ mod tests {
 
     /// The agreement: the plan's sites are the union of its sources' sites,
     /// and every entry is a site of its `source` and of each of `also`.
-    fn agrees(server: &mut Server, args: Value) -> Value {
+    fn agrees(server: &mut Server, mut args: Value) -> Value {
+        args["verbose"] = json!(true);
         let plan = ask(server, "glyph_plan", args.clone());
         let mut union: BTreeSet<Site> = BTreeSet::new();
         let mut by_label: BTreeMap<String, BTreeSet<Site>> = BTreeMap::new();
@@ -1157,7 +1226,7 @@ mod tests {
     #[test]
     fn the_order_is_declaration_implementations_callers() {
         let mut server = Server::new(implementation_sites());
-        let plan = ask(&mut server, "glyph_plan", json!({ "entity": "pay::cancel_card", "change": "change_signature_type" }));
+        let plan = ask(&mut server, "glyph_plan", json!({ "entity": "pay::cancel_card", "change": "change_signature_type", "verbose": true }));
         let entries = plan["plan"].as_array().unwrap();
         let keys: Vec<(Group, String, u64)> = entries
             .iter()
@@ -1179,12 +1248,50 @@ mod tests {
     #[test]
     fn a_long_plan_is_cut_with_its_counts() {
         let mut server = Server::new(plan_sites());
-        let plan = ask(&mut server, "glyph_plan", json!({ "entity": "fmt::wrap", "change": "rename", "new_name": "b", "limit": 3 }));
+        let plan = ask(&mut server, "glyph_plan", json!({ "entity": "fmt::wrap", "change": "rename", "new_name": "b", "limit": 3, "verbose": true }));
         assert_eq!(plan["plan"].as_array().map(Vec::len), Some(3), "{plan}");
         assert_eq!(plan["budget"]["listed"], 3, "{plan}");
         let total = plan["budget"]["total"].as_u64().unwrap();
         assert_eq!(plan["budget"]["cut"].as_u64().unwrap(), total - 3, "{plan}");
         assert_eq!(plan["summary"]["entries"].as_u64().unwrap(), total, "{plan}");
+    }
+
+    /// The default answer is the verbose one projected: the same entries in
+    /// the same order, at the same places, with the same edits, consequences
+    /// and source queries, and the counts. The text it leaves out is named in
+    /// `verbose`, and the guarantee is a pointer to the manual.
+    #[test]
+    fn the_default_plan_is_the_verbose_plan_projected() {
+        let mut server = Server::new(plan_sites());
+        for args in [
+            json!({ "entity": "status::Status", "change": "add_variant", "variant": "Refunded" }),
+            json!({ "entity": "fmt::wrap", "change": "rename", "new_name": "bracket" }),
+            json!({ "entity": "fmt::wrap", "change": "rename", "new_name": "b", "limit": 3 }),
+        ] {
+            let small = ask(&mut server, "glyph_plan", args.clone());
+            let mut wide = args.clone();
+            wide["verbose"] = json!(true);
+            let full = ask(&mut server, "glyph_plan", wide);
+            let entries = full["plan"].as_array().unwrap();
+            let listed = small["plan"].as_array().unwrap();
+            assert_eq!(listed.len(), entries.len(), "{small}");
+            for (s, f) in listed.iter().zip(entries) {
+                assert_eq!(s["at"], format!("{}:{}", f["path"].as_str().unwrap(), line(f)), "{s}");
+                for key in ["group", "edit", "consequence", "context"] {
+                    assert_eq!(s[key], f[key], "{key}: {s} vs {f}");
+                }
+                assert_eq!(s["source"], f["source"]["query"], "{s}");
+                assert!(s.get("because").is_none() && s.get("also").is_none() && s.get("range").is_none(), "{s}");
+            }
+            assert_eq!(small["sources"], full["sources"]);
+            assert_eq!(small["summary"]["entries"], full["summary"]["entries"]);
+            assert_eq!(small["summary"]["cut"], full["budget"]["cut"]);
+            assert_eq!(small["not_counted"], json!(full["not_counted"].as_array().unwrap().len()));
+            assert_eq!(full["guarantee"], PLAN_GUARANTEE);
+            assert!(small["guarantee"].as_str().unwrap().contains("glyph llms --json"), "{small}");
+            assert!(small["verbose"].as_str().unwrap().contains("verbose: true"), "{small}");
+        }
+        assert!(refused(&mut server, json!({ "entity": "fmt::wrap", "change": "remove", "verbose": "yes" })).contains("`verbose` must be a boolean"));
     }
 
     #[test]

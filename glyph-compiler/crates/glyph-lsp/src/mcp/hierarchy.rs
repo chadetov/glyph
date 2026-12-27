@@ -39,6 +39,12 @@
 
 use super::*;
 
+/// What a `glyph_implementations` answer holds, stated once in the manual.
+pub(crate) const IMPLEMENTATIONS_GUARANTEE: &str = "Exact: a site is listed exactly when the checker held the value there to this type, through any second name (D46), in a module this project holds.";
+
+/// What a `glyph_calls` answer holds, stated once in the manual.
+pub(crate) const CALLS_GUARANTEE: &str = "`direct` edges are the CALLS relation glyph_references and glyph_impact read; `value` edges go through a `const`, or a `let` no `mut` reassigns, initialized with the function's name; `through_field` edges go through a field of a record of functions to every implementation glyph_implementations lists for it, and say `may_call`.";
+
 use glyph_ast::{Block, Decl, Expr, JsxAttr, JsxChild, JsxElement, LetBinding, MutKind, ObjectField, Stmt};
 use glyph_resolver::ResolvedRef;
 use glyph_typechecker::{split_type_app, DeclaredName, FnSlotKind};
@@ -1347,7 +1353,7 @@ fn implementations_value(view: &View<'_>, root: PathBuf, answer: &Implementation
         "declaration": declared_wire(&answer.target.end),
         "kind": if record { "record" } else { "function_type" },
         "member": answer.member,
-        "guarantee": "Exact: a site is listed exactly when the checker held the value there to this type, through any second name (D46), in a module this project holds.",
+        "guarantee": guarantee_pointer("glyph_implementations"),
         "implementations": implementations,
         "not_counted": not_counted,
         "unindexed": answer.unindexed.iter().map(|(p, why)| json!({
@@ -1468,7 +1474,7 @@ fn calls_value(view: &View<'_>, root: PathBuf, answer: &Calls) -> Value {
     json!({
         "entity": answer.entity,
         "direction": match answer.direction { Direction::Incoming => "incoming", Direction::Outgoing => "outgoing" },
-        "guarantee": "`direct` edges are the CALLS relation glyph_references and glyph_impact read; `value` edges go through a `const`, or a `let` no `mut` reassigns, initialized with the function's name; `through_field` edges go through a field of a record of functions to every implementation glyph_implementations lists for it, and say `may_call`.",
+        "guarantee": guarantee_pointer("glyph_calls"),
         "edges": edges,
         "budget": {
             "depth": answer.depth,

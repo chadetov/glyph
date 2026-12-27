@@ -19,6 +19,9 @@
 //! one parameter and writes each call site to match (`signature.rs`).
 
 use super::*;
+
+/// What a `glyph_refactor` answer holds, stated once in the manual.
+pub(crate) const REFACTOR_GUARANTEE: &str = "Every edit with a `plan_entry` fulfils the entry of `glyph_plan` at `plan_entry.path` and `plan_entry.range`, and every plan entry has one. The edit is made inside that range, or, for `change_signature`, across the parameter list or call the entry names. An edit with `plan_entry` null is an import line a written arm needs. `verify` is `glyph_verify` on the patched tree held in memory; nothing was written.";
 use glyph_ast::Expr;
 
 mod list;
@@ -616,11 +619,13 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     }
 
     // The plan for the same change.
+    // The verbose plan: the edits are written from each entry's range, and
+    // `not_written` reads what its sources could not count.
     let mut plan_args = match ask.kind {
-        "rename" => json!({ "entity": ask.entity, "change": "rename", "new_name": ask.target, "limit": PLAN_LIMIT }),
-        "add_variant" => json!({ "entity": ask.entity, "change": "add_variant", "variant": ask.target, "limit": PLAN_LIMIT }),
-        "add_member" => json!({ "entity": ask.entity, "change": "add_member", "field": ask.target, "limit": PLAN_LIMIT }),
-        _ => json!({ "entity": ask.entity, "change": "change_signature_type", "limit": PLAN_LIMIT }),
+        "rename" => json!({ "entity": ask.entity, "change": "rename", "new_name": ask.target, "limit": PLAN_LIMIT, "verbose": true }),
+        "add_variant" => json!({ "entity": ask.entity, "change": "add_variant", "variant": ask.target, "limit": PLAN_LIMIT, "verbose": true }),
+        "add_member" => json!({ "entity": ask.entity, "change": "add_member", "field": ask.target, "limit": PLAN_LIMIT, "verbose": true }),
+        _ => json!({ "entity": ask.entity, "change": "change_signature_type", "limit": PLAN_LIMIT, "verbose": true }),
     };
     if let Some(p) = &ask.path {
         plan_args["path"] = p.clone();
@@ -942,7 +947,7 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
         },
         "verify": verify,
         "plan": { "arguments": plan_args, "summary": plan["summary"], "not_counted": plan["not_counted"] },
-        "guarantee": "Every edit with a `plan_entry` fulfils the entry of `glyph_plan` at `plan_entry.path` and `plan_entry.range`, and every plan entry has one. The edit is made inside that range, or, for `change_signature`, across the parameter list or call the entry names. An edit with `plan_entry` null is an import line a written arm needs. `verify` is `glyph_verify` on the patched tree held in memory; nothing was written.",
+        "guarantee": guarantee_pointer("glyph_refactor"),
     });
     match ask.kind {
         "rename" => answer["new_name"] = json!(ask.target),

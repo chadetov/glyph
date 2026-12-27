@@ -22,9 +22,14 @@
 //! took a written literal, and a name for an unannotated `const` (G433, the
 //! open half of G438).
 //!
-//! Not judged: an operand the checker does not type, `unknown`, any type that
-//! mentions a type parameter (bound or rigid, D58) or a pending value, and a
-//! `Nullable<T>` against `T`. The emitted code does not change.
+//! An operand whose type is one of the enclosing body's own type parameters
+//! with a bound is compared as that bound (`T: Named` as `Named`), as `tsc`
+//! compares it, and as a literal `match` arm over it is judged (E0274, G729).
+//!
+//! Not judged: an operand the checker does not type, `unknown`, a type
+//! parameter with no bound or an `unknown` one, any other type that mentions
+//! a type parameter (D58) or a pending value, and a `Nullable<T>` against
+//! `T`. The emitted code does not change.
 
 use glyph_ast::{BinOp, Expr, Span};
 
@@ -63,7 +68,12 @@ impl Assigner<'_> {
     /// assignable to the other. The one relation E0270 refuses `==` by and
     /// E0274 refuses a literal `match` arm by (G729), so the two never
     /// disagree on a pair.
+    ///
+    /// A side that is one of the body's own bounded type parameters is read
+    /// as its bound first (record 360, F3); an unbounded one stays a
+    /// parameter, which is not judged.
     pub(super) fn never_equal(&self, a: &Ty, b: &Ty) -> bool {
+        let (a, b) = (&self.read_through_bound(a), &self.read_through_bound(b));
         let (ae, be) = (self.expand_transparent(a), self.expand_transparent(b));
         if undecided(&ae) || undecided(&be) {
             return false;
@@ -83,7 +93,13 @@ impl Assigner<'_> {
         let (left_text, right_text) = (expr_source(left), expr_source(right));
         // Two declarations that print alike (`ids.UserId` against
         // `other.UserId`) are named with their modules.
-        let (mut left_ty, mut right_ty) = (ty_display(&lt), ty_display(&rt));
+        // A bounded type parameter, compared as its bound, is named by its
+        // own name, as `tsc` names it.
+        let shown = |t: &Ty| match t {
+            Ty::Param { .. } => crate::display_ty(t),
+            _ => ty_display(t),
+        };
+        let (mut left_ty, mut right_ty) = (shown(&lt), shown(&rt));
         if left_ty == right_ty {
             let qualified = |t: &Ty, shown: String| match t {
                 Ty::Imported { module, name } => format!("{}::{name}", module.as_str()),
@@ -412,8 +428,14 @@ mod tests {
         assert!(errs[0].to_string().starts_with("the left side is a `UserId` and the right side is a `record`"), "{errs:?}");
         // 6: a second name is the declaration.
         assert!(e0270("a: Uid, b: UserId", "a == b").is_empty());
-        // 8: a bound type parameter is not judged.
-        assert!(e0270_in("pub fn f<T: Named>(t: T, s: string) -> bool {\n  return t == s\n}\n").is_empty());
+        // 8: a bounded type parameter is compared as its bound (record 360,
+        // F3), and an unbounded one is not judged.
+        let bounded = e0270_in("pub fn f<T: Named>(t: T, s: string) -> bool {\n  return t == s\n}\n");
+        assert_eq!(bounded.len(), 1);
+        assert!(bounded[0].to_string().starts_with("`t` is a `T`"), "{}", bounded[0]);
+        assert!(e0270_in("pub fn f<T>(t: T, s: string) -> bool {\n  return t == s\n}\n").is_empty());
+        assert!(e0270_in("pub fn f<T: string>(t: T, s: string) -> bool {\n  return t == s\n}\n").is_empty());
+        assert!(e0270_in("pub fn f<T: unknown>(t: T, s: string) -> bool {\n  return t == s\n}\n").is_empty());
         // 9: `Nullable<UserId>` against `string`.
         assert_eq!(e0270("n: Nullable<UserId>, s: string", "n == s").len(), 1);
         // 10: a refinement against its base.
@@ -429,10 +451,11 @@ mod tests {
         assert_eq!(e0270("x: bigint, y: number", "x == y").len(), 1);
     }
 
-    /// No E0270 names a type parameter or `unknown` (record 297 §3.2).
+    /// No E0270 names an unbounded type parameter or `unknown` (record 297
+    /// §3.2). A bounded one is compared as its bound since record 360.
     #[test]
     fn no_refusal_names_a_parameter_or_unknown() {
-        let body = "pub fn f<T, K: Named>(t: T, k: K, u: unknown, xs: Array<T>, ys: Array<unknown>, s: string, \
+        let body = "pub fn f<T, K: unknown>(t: T, k: K, u: unknown, xs: Array<T>, ys: Array<unknown>, s: string, \
                     o: Option<T>, n: Nullable<unknown>) -> bool {\n  \
                     return t == s && k == s && u == s && xs == ys && ys == s && o == s && n == s && xs == s\n}\n";
         assert!(e0270_in(body).is_empty(), "{:?}", e0270_in(body));

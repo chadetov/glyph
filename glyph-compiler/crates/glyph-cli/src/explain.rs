@@ -1950,8 +1950,10 @@ pub fn explain(code: &str) -> Option<&'static str> {
             an array.\n\n\
             Allowed: a literal union against `string`, `int` against \
             `number`, an `Option` against `None`, a record against a \
-            structural record whose fields fit. Not judged: `unknown`, a \
-            value the checker does not type, a type parameter, and a \
+            structural record whose fields fit. A type parameter with a \
+            bound is compared as its bound, as `tsc` compares it. Not \
+            judged: `unknown`, a value the checker does not type, a type \
+            parameter with no bound or an `unknown` one, and a \
             `Nullable<T>` against `T`. A name for an unannotated `const` is \
             compared as `string` or `number`.",
 
@@ -2008,8 +2010,10 @@ pub fn explain(code: &str) -> Option<&'static str> {
             with variant heads is refused too, though `tsc` accepts its \
             emitted read. A `Nullable<T>` is judged as `T` or \
             null (D45), and a string literal outside a string-literal union \
-            stays E0220, with its did-you-mean. Not judged: `unknown`, an \
-            untyped value, a type parameter, and `{}`, which \
+            stays E0220, with its did-you-mean. A type parameter with a \
+            bound is judged as its bound (`\"a\"` over `T: number`). Not \
+            judged: `unknown`, an untyped value, a type parameter with no \
+            bound, and `{}`, which \
             `tsc` accepts a literal against. A `match` with a refused arm gets \
             no coverage error beside it. When the scrutinee's type is a \
             declaration, the diagnostic's `next` is the `glyph_symbol` query \
@@ -3384,7 +3388,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0270",
         phase: "typechecker",
-        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826)",
+        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A type parameter with a bound is compared as its bound. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter with no bound and a `Nullable<T>` against `T` are not refused. A name for an unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826)",
         fix: "Compare values of one type: read the field (`a.value == b`) or make the other side the same type",
     },
     CodeEntry {
@@ -3408,7 +3412,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0274",
         phase: "typechecker",
-        meaning: "A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`\"a\"` over a record or an array, `1` over a `string`, `true` over a string-literal union), or a variant head over a scrutinee that is not a tagged union (`Circle(k)` over a record, an array or a primitive). `tsc` refuses the same arms (TS2678, TS2559, and TS2339 on the emitted `.tag` read), apart from a variant head over a record that has `tag` and `value` fields, which Glyph alone refuses. A `Nullable<T>` is judged as `T` or null (D45). A string literal outside a string-literal union stays E0220. `unknown`, an untyped value, a type parameter and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration",
+        meaning: "A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`\"a\"` over a record or an array, `1` over a `string`, `true` over a string-literal union), or a variant head over a scrutinee that is not a tagged union (`Circle(k)` over a record, an array or a primitive). `tsc` refuses the same arms (TS2678, TS2559, and TS2339 on the emitted `.tag` read), apart from a variant head over a record that has `tag` and `value` fields, which Glyph alone refuses. A `Nullable<T>` is judged as `T` or null (D45). A string literal outside a string-literal union stays E0220. A type parameter with a bound is judged as its bound. `unknown`, an untyped value, a type parameter with no bound and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration",
         fix: "Write arms of the scrutinee's own type, or match the part of the value the arm is about",
     },
     // ----- emitter (E03xx) -----

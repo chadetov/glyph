@@ -192,3 +192,28 @@ fn a_return_an_undecided_argument_leaves_open_is_still_not_judged() {
         pub async fn site(xs: Array<string>) -> void {\n  let _r = g(async fn() { Circle(2) }, xs, fn(x: Loose) { })\n}\n";
     assert_eq!(codes(src), vec![]);
 }
+
+#[test]
+fn the_value_the_kind_rule_reads_does_not_reach_the_result() {
+    // D40 judges the refused lambda against `fn(number) -> number`, reading
+    // `U` from the lambda for that judgement only. The call's result does
+    // not take it: `U` is the refused lambda's alone, so the result is left
+    // undecided, never `Array<number>`.
+    let src = "module main\n\n\
+        fn m<T, U>(xs: Array<T>, f: fn(T) -> U) -> Array<U> {\n  return extern_ts(\"[]\")\n}\n\n\
+        pub async fn site(xs: Array<number>) -> void {\n  let _r = m(xs, async fn(x: number) { 5 })\n}\n";
+    assert_eq!(codes(src), vec![("E0211", 8)]);
+    let m = messages(src);
+    assert!(m[0].contains("expected `fn(number) -> number`"), "{m:?}");
+    let got = ty_at(src, "m(xs, async fn(x: number) { 5 })");
+    assert!(got == "?" || got.contains('?') || got == "unknown", "{got}");
+    // The other arguments bind `T` here (`1`), and the kind rule judges the
+    // lambda against `fn() -> int`. The result is the part record 148 erases
+    // for a refused argument, so it is undecided; it is never the `string`
+    // the lambda returns.
+    let src = program("pub fn site() -> number {\n  return h(async fn() { \"s\" }, 1)\n}\n");
+    let m = messages(&src);
+    assert!(m[0].contains("expected `fn() -> int`"), "{m:?}");
+    let got = ty_at(&src, "h(async fn() { \"s\" }, 1)");
+    assert_eq!(got, "?");
+}

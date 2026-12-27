@@ -48,6 +48,13 @@ translation beside it as "was_en" and "was_tr", so the translator sees what to
 redo. The id of a text segment is a hash of its English, so an edited sentence
 gets a new id; identical text on one page shares one id and one translation.
 
+A front-matter segment (title, description, keywords, prev.*, next.*, ns.*)
+keeps its id when its English changes, so it keeps its translation too. The
+merge then records "en_hash", the hash of the English the translation was made
+from (seg_hash), and scripts/check_i18n.py flags the segment until its "tr" is
+redone and "en_hash" deleted. A segment with no "en_hash" was translated from
+the "en" beside it (G862).
+
 When a translated page exists with no segments file (a page translated by hand
 before this tool), extract reads its translations out of it, aligned segment by
 segment with the English, as long as it is current (its source_hash matches)
@@ -453,10 +460,17 @@ def adopt(english: pathlib.Path, loc: str) -> dict[str, str]:
     return out
 
 
+def seg_hash(text: str) -> str:
+    """The hash of a segment's English, recorded as "en_hash" beside a
+    translation made from English that has since changed (G862)."""
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 def merge(fresh: list[dict], old: list[dict]) -> list[dict]:
     """Carry translations from `old` into `fresh` by id. Where an English
     segment was replaced, its old English and translation ride along as
-    was_en and was_tr."""
+    was_en and was_tr. Where a kept translation's English changed under the
+    same id, "en_hash" records the English it was made from."""
     by_id = {s["id"]: s for s in old}
     out = []
     for s in fresh:
@@ -465,6 +479,10 @@ def merge(fresh: list[dict], old: list[dict]) -> list[dict]:
         if o is None or not rec["tr"]:
             if o is not None and o.get("was_en"):
                 rec["was_en"], rec["was_tr"] = o["was_en"], o["was_tr"]
+        else:
+            source = o.get("en_hash") or seg_hash(o.get("en", ""))
+            if source != seg_hash(s["en"]):
+                rec["en_hash"] = source
         out.append(rec)
     old_ids, new_ids = [s["id"] for s in old], [s["id"] for s in out]
     sm = difflib.SequenceMatcher(a=old_ids, b=new_ids, autojunk=False)

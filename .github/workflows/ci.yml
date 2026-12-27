@@ -277,12 +277,18 @@ jobs:
       # Fences are not the only code in AGENTS.md: a recipe written inline told
       # readers to import a `serve` std/http had stopped exporting, and nothing
       # compiled it. check_inline_imports resolves every inline std import.
+      #
+      # check_run_smoke scaffolds a project with two modules and examples and
+      # runs bare `glyph run` and `npm start` in it, as a new user does. The
+      # apps are measured with `glyph check`, which never starts a program,
+      # so a bare `glyph run` failed for many releases with nothing red (G884).
       - name: Check the docs against the compiler
         env:
           GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
         run: |
           set -e
           python3 scripts/check_scaffold_docs.py
+          python3 scripts/check_run_smoke.py
           python3 scripts/check_docs_compile.py
           python3 scripts/check_inline_imports.py
 

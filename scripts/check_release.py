@@ -61,6 +61,7 @@ GATES = [
     ("check_catches", "the paired demos still catch what they claim"),
     ("check_exact_or_absent", "no impact edge is manufactured under degeneracy"),
     ("check_scaffold_docs", "what `glyph init` writes still builds"),
+    ("check_run_smoke", "a scaffolded project with modules and examples runs under `glyph run` and `npm start`"),
     ("check_docs_compile", "every documented program compiles"),
     ("check_fmt", "examples/ is what `glyph fmt` produces"),
     ("check_benchmark_fixtures", "every benchmark fixture compiles"),

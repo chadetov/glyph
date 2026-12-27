@@ -16762,12 +16762,15 @@ impl Assigner<'_> {
                     show(&taken)
                 )
             }
+            // G868: both sides of the return are written as the head of the
+            // message writes them, a structural record by its fields (G832).
             FnMismatch::Return { returned, declared } => {
-                let returned = show(&returned);
+                let show_fields = |t: &Ty| ty_display_fields(&widen_literals(&self.named_params(t)));
+                let returned = show_fields(&returned);
                 format!(
                     "the return: the function returns {} `{returned}`, where the slot declares `{}`",
                     article(&returned),
-                    show(&declared)
+                    show_fields(&declared)
                 )
             }
         })
@@ -38550,6 +38553,40 @@ pub fn f() -> number {
         assert!(diags[0].2.ends_with("found `Array<string>`: missing field `name`"), "{diags:?}");
         assert!(diags[1].2.ends_with("found `Array<string>`: missing field `name`"), "{diags:?}");
         assert!(diags[3].2.ends_with("missing field `n`"), "{diags:?}");
+    }
+
+    /// G868. The return line of a refused lambda writes a structural record by
+    /// its fields, as the head of the message does (G832), on the declared
+    /// side and on the returned one. A named record keeps its name.
+    #[test]
+    fn a_lambda_return_cause_writes_a_structural_record_by_its_fields() {
+        let src = format!(
+            "{G843_DECLS}\
+             pub fn a1(xs: Array<string>) -> number {{\n  let f: fn() -> {{ name: string, n: number, }} = fn() {{ xs }}\n  return 1\n}}\n\
+             pub fn a2(xs: Array<string>) -> number {{\n  let f: fn() -> Rec = fn() {{ xs }}\n  return 1\n}}\n\
+             pub fn a3(r: Rec) -> number {{\n  let f: fn() -> Array<string> = fn() {{ r }}\n  return 1\n}}\n\
+             pub fn a4(v: {{ name: string, }}) -> number {{\n  let f: fn() -> Array<string> = fn() {{ v }}\n  return 1\n}}\n"
+        );
+        let diags = r251_diags(&src);
+        let at = |needle: &str| -> String {
+            let line = line_of(&src, needle);
+            diags.iter().find(|d| d.0 == line).map(|d| d.2.clone()).unwrap_or_default()
+        };
+        assert!(
+            at("fn() -> { name: string, n: number, } = fn() { xs }")
+                .ends_with("the function returns an `Array<string>`, where the slot declares `{ name: string, n: number }`"),
+            "{diags:?}"
+        );
+        assert!(at("fn() -> Rec = fn() { xs }").ends_with("where the slot declares `Rec`"), "{diags:?}");
+        assert!(
+            at("= fn() { r }").ends_with("the function returns a `Rec`, where the slot declares `Array<string>`"),
+            "{diags:?}"
+        );
+        assert!(
+            at("= fn() { v }").ends_with("the function returns a `{ name: string }`, where the slot declares `Array<string>`"),
+            "{diags:?}"
+        );
+        assert!(!diags.iter().any(|d| d.2.contains("`record`")), "{diags:?}");
     }
 
     /// G843 folds in G838. A structural record with no `tag` where a declared

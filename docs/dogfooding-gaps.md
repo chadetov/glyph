@@ -23720,6 +23720,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.261 (the release build): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
 
+  *Reproduced against 0.1.267 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
+
 - **G856. A refused lambda's message names two types for its return.** With
   `type Op = "eq" | "ne"`, `return fn() { Some("zz") }` under `-> fn() ->
   Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() ->
@@ -23738,6 +23740,8 @@ and is the owner's to confirm.
   written as TypeScript gives TS2322 naming `Option<"zz">`.*
 
   *Reproduced against 0.1.261 (the release build): the program above is E0204 with that message under `check --no-tsc`; `tsc` 6.0.3 on the same shape written as TypeScript gives TS2322 naming `Option<"zz">`.*
+
+  *Reproduced against 0.1.267 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
 - **G857. [FIXED] `glyph_impact` drops a function's calls inside its own
   body.** `impact` read every occurrence of the entity inside its own

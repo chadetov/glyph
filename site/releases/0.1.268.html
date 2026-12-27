@@ -1,0 +1,64 @@
+---
+version: 0.1.268
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: An any gives a generic call no candidate inside an array or record slot, and the binder picks among equal candidates the way tsc does
+title: Generic inference with any and record types, as in tsc
+description: Glyph 0.1.268 binds generic calls the way tsc does when an argument is any inside an array or record, and names a record type as tsc names it.
+related: /diary/inferring-type-arguments-in-tsc-order/, /answers/verifiability/, /releases/0.1.267/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release brings two more parts of generic type inference in line with <code>tsc</code>.</p>
+            <p>The first is an <code>any</code> passed where the parameter is <code>Array&lt;T&gt;</code> or a record holding <code>T</code>. TypeScript takes nothing from an <code>any</code> there, so the other arguments decide <code>T</code>. Glyph used to leave <code>T</code> undecided and judged nothing that depended on it. Now it binds what TypeScript binds:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Loose = extern_ts("any")
+
+fn k&lt;T&gt;(p0: Array&lt;T&gt;, p1: T) -&gt; Array&lt;T&gt; {
+  return p0
+}
+
+pub fn site(l: Loose) -&gt; Array&lt;"a"&gt; {
+  let xs = k(l, "a")
+  return xs
+}</code></pre>
+<pre><code>$ glyph query hover --path src/main.glyph --line 9 --character 12
+"Array&lt;string&gt;"
+$ glyph check --no-tsc . 2&gt;&amp;1 | head -1
+[E0204] Error: typecheck: type mismatch: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`</code></pre>
+            <p>On 0.1.267 hover answered <code>Array&lt;?&gt;</code> and <code>check --no-tsc</code> passed. TypeScript binds <code>string[]</code> and refuses the return with TS2322, so Glyph now catches it without running <code>tsc</code>. An <code>any</code> passed where the parameter is <code>T</code> itself, or <code>Nullable&lt;T&gt;</code>, still leaves <code>T</code> undecided, because TypeScript binds the <code>any</code> there.</p>
+            <p>The second is the choice between candidates that are the same type under two names, such as a declared record and the same fields written out:</p>
+<pre><code>module main
+
+type Rec = { name: string, n: number }
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0()
+}
+
+pub fn f(r: Rec) -&gt; Rec {
+  let k = g(fn() { { name: "x", n: 2, } }, r)
+  return k
+}</code></pre>
+<pre><code>$ glyph query hover --path src/main.glyph --line 9 --character 11
+"Rec"</code></pre>
+            <p>On 0.1.267 hover answered <code>{ name: string, n: number }</code>. TypeScript names it <code>Rec</code>, and so does Glyph now.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph checks your program before <code>tsc</code> runs. Where Glyph's binding is undecided it judges nothing, and the mistake waits for <code>tsc</code>. Across 5000 generated programs, the <code>any</code> rule turns 28 undecided bindings into the type <code>tsc</code> binds, and none into a different type.</p>
+            <p>The name matters in Glyph even when TypeScript treats both spellings as one type. A declared record is refused where a different declared record is expected (D49), and a structural type is not, so binding the name TypeScript binds keeps later checks the same as TypeScript's. Seven of the 5000 programs now name the record the way <code>tsc</code> prints it, and no refusal appeared or disappeared.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G864: in <code>tsc</code> 6.0.3, <code>inferFromTypes</code> takes an <code>any</code> as a candidate only when the target is the type parameter itself, or through <code>T | null</code>. Glyph now gives an <code>any</code> a candidate only in those slots. To know that a value is <code>any</code>, Glyph reads one <code>extern_ts</code> body: D29 gains the sentence "One body is not opaque: <code>any</code>, written exactly, is TypeScript's <code>any</code>; every other body is." So <code>extern_ts("any[]")</code>, <code>Array&lt;any&gt;</code> and <code>typeof</code> types stay opaque, and keep <code>T</code> undecided.</p>
+            <p>G867: <code>tsc</code> chooses a binding with a strict fold first. It moves from the candidate it holds to each later one it is a strict subtype of, and keeps the result when every candidate fits it. Otherwise it falls back to the plain fold. Glyph now does the same in every case. Two candidates of one structure count as strict subtypes of each other, as they do in TypeScript, so the fold moves to the later one. Where two candidates fit each other both ways but differ in structure, Glyph leaves the binding undecided rather than guess. Two candidates that differ only in <code>int</code> against <code>number</code> are one type, <code>number</code> (D31).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you pass a loosely typed value from an npm package or an <code>extern_ts("any")</code> into a generic function's array or record parameter, hover now shows TypeScript's type for the result, and <code>glyph check --no-tsc</code>, the editor and the agent tools refuse what <code>tsc</code> would refuse. Where a call mixes a record type and an object of the same shape, hover and messages name the type TypeScript names.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking, under <code>check --no-tsc</code> only. Each new refusal is one full <code>check</code> already made through <code>tsc</code>. 0.1.267 is not on npm yet, so we ran the 0.1.267 release build and the 0.1.268 build on the same programs and compared exit codes. The first example above exits 0 under <code>check --no-tsc</code> on 0.1.267 and 1 on 0.1.268. Full <code>check</code> exits 1 on both: on 0.1.267 through <code>tsc</code>'s TS2322, "Type 'string[]' is not assignable to type '"a"[]'", and on 0.1.268 in Glyph's own checker:</p>
+<pre><code>$ glyph check . 2&gt;&amp;1 | grep -E '^\[|^glyph check'
+[E0204] Error: typecheck: type mismatch: expected `Array&lt;"a"&gt;`, found `Array&lt;string&gt;`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>Three more shapes moved the same way: a record parameter holding <code>T</code>, two array parameters with an <code>any</code> in one, and a callback whose parameter is an <code>any</code> where the slot holds <code>Array&lt;T&gt;</code>. The record example exits 0 on both. If you hit a new refusal, <code>tsc</code> already rejected the program; declare the type you want on the result, or pass a value with a type.</p>

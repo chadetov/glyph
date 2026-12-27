@@ -1,0 +1,10 @@
+module neg
+
+// E0210. A tagged union has no members (G731, D18). `tag` is how the
+// emitted TypeScript encodes a union, which `tsc` accepts; read the variant
+// with `match` instead.
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -> bool {
+  return s.tag == "Circle"
+}

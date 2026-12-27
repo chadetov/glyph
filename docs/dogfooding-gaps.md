@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-738 entries, 535 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-164 are open. G144, the D28 boundary cast that never reached the returns a
+741 entries, 535 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+167 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24516,6 +24516,53 @@ and is the owner's to confirm.
   the directory by a prefix, the process id, the time in nanoseconds and a
   counter, empties and creates it, and removes it when the test ends, whether
   the test passes or fails.
+
+- **G878. An async lambda returning a value passes where `async fn() -> void`
+  is declared.** `let v: async fn() -> void = async fn() { 5 }` passes
+  `check --no-tsc`; full `check` gives TS2322 "Type '() => Promise<number>'
+  is not assignable to type '() => Promise<void>'". The relation skips a
+  `void` return on the declared side, which is `tsc`'s rule for a sync
+  function, and `tsc` does not carry that rule through `Promise`:
+  `Promise<number>` does not fit `Promise<void>`. Since G661 the async
+  lambda's settled return is known (`number` here), so the checker can
+  refuse it: in an async slot declared `-> void`, a settled return other
+  than `void` is refused, as `tsc` refuses it. Found reviewing 0.1.269.
+
+  *Reproduced against 0.1.269 (the dev build): the `let` above exits 0
+  under `check --no-tsc` and 1 under full `check` with that TS2322; `tsc`
+  6.0.3 gives the same TS2322 on `const v: () => Promise<void> = async () =>
+  { return 5; }`, "Type 'number' is not assignable to type 'void'".*
+
+- **G879. D57's excess-key check reads a record a sync lambda returns, and
+  not one an async lambda returns.** With `type Rec = { a: number }`, `let
+  f: fn() -> Rec = fn() { { a: 1, extra: 2, } }` is E0210 "type `Rec` has
+  no field `extra`", and `let g: async fn() -> Rec = async fn() { { a: 1,
+  extra: 2, } }` draws nothing. D57 is Glyph's own rule (`tsc` 6.0.3
+  accepts both forms), and one rule should read both lambda kinds the same
+  way: an async lambda's returned record is read as its settled return
+  (G661) and judged by D57. Glyph-only, so a refusal `tsc` does not make.
+  Found reviewing 0.1.269.
+
+  *Reproduced against 0.1.269 (the dev build): the two `let`s above in one
+  module give one error under `check --no-tsc`, the E0210 at the sync
+  lambda's `extra`; `tsc` 6.0.3 accepts `() => { return { a: 1, extra: 2 };
+  }` into `() => Rec` and `async () => { return { a: 1, extra: 2 }; }` into
+  `() => Promise<Rec>`.*
+
+- **G880. A sync lambda refused in an async slot still binds the type
+  parameter.** With `fn g<T>(p0: async fn() -> T, p1: T) -> T`, `g(fn() {
+  5 }, "s")` draws D40's E0211 at the lambda ("expected `async fn() ->
+  number`, found `fn() -> number`") and a second E0211 "expected `number`,
+  found `string`" at `"s"`. `tsc` infers nothing from a return of `number`
+  against `Promise<T>`, binds `T` to `"s"` and refuses only the lambda
+  (TS2345 against `() => Promise<"s">`). This is G733's other direction: a
+  sync lambda in an async slot should give no candidate for `T`, unless
+  what it returns is itself a pending value. D40's verdict on the lambda
+  stays as it is. Found reviewing 0.1.269.
+
+  *Reproduced against 0.1.269 (the dev build): the call above draws both
+  E0211s under `check --no-tsc`; `tsc` 6.0.3 gives the one TS2345 and types
+  the call `"s"`, checked with an exact-identity type.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

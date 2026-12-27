@@ -1,0 +1,9 @@
+module main
+
+fn g<T>(p0: async fn() -> T, p1: T) -> T {
+  return p1
+}
+
+pub fn run() -> string {
+  return g(fn() { 5 }, "s")
+}

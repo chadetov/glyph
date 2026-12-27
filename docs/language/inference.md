@@ -1007,8 +1007,12 @@ each of its conditions has to hold:
   call each read that type through the callee's return, so `return
   wrap("a")` under `-> Array<"a">` keeps `"a"`.
 - At the top of a slot, the literal widens only when every slot that names
-  the parameter names it at the top. A literal written inside an array, an
-  object field typed `T` or a lambda's return widens where it is written.
+  the parameter and gave it a candidate names it at the top. A slot whose
+  argument gives no candidate does not count: `tsc` infers nothing from an
+  `any` given for a function type, so `g(loose(), "a")` with `fn g<T>(p0:
+  fn() -> T, p1: T) -> Array<T>` widens `"a"` (G850). A literal written
+  inside an array, an object field typed `T` or a lambda's return widens
+  where it is written.
 - A literal is fresh where it was written and no name supplies it too. A
   generic call whose own position kept its literal is not fresh where it is
   passed on, and an `int` keeps Glyph's own kind.

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-724 entries, 524 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-162 are open. G144, the D28 boundary cast that never reached the returns a
+724 entries, 525 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23431,7 +23431,7 @@ and is the owner's to confirm.
   moves. The self-test holds `p3(1)` under `T: number`, `1[]` to `tsc`, to
   `Array<int>`; without the fold it fails.
 
-- **G850. An `any` argument keeps G721's widening from running.** A type
+- **G850. [FIXED] An `any` argument keeps G721's widening from running.** A type
   parameter below the top of the callee's return widens a written literal
   (G721), but not when an argument of type `any` (an `extern_ts("any")`
   value) stands in a function-typed slot of the same parameter. With `fn
@@ -23451,6 +23451,25 @@ and is the owner's to confirm.
   *Reproduced against 0.1.260 (the release build): `let xs = g(loose(), "a")` hovers `Array<"a">` on the call and `mut xs = ["b"]` is E0204 "expected `"a"`, found `"b"`" under `check --no-tsc`, where `tsc` accepts it; the binding probe reads seed 236 programs 91 (`Array<Mode | "c">`), 2089 (`Array<"a">`) and 3617 (`Array<"c">`) as tsc-wider against `string[]`.*
 
   *Reproduced against 0.1.264 (the stored probe): with `fn g<T>(p0: fn() -> T, p1: T) -> Array<T>` and `loose() -> Loose`, `Loose = extern_ts("any")`, `let xs = g(loose(), "a")` hovers `Array<"a">` and `mut xs = ["b"]` is E0204 "expected `"a"`, found `"b"`" under `check --no-tsc`; seed 236 program 2089 is E0211 "expected `"a"`, found `Rec`" where `tsc`'s TS2345 names parameter type `string`.*
+
+  Fixed in 0.1.265. G721's top-level condition is read over the slots that
+  gave the parameter a candidate. A slot whose argument gives none does not
+  count: an undecided value in a function-typed slot only marks the
+  parameter weakly, and that is not a candidate. This is `tsc` 6.0.3's rule: `inferFromTypes`
+  clears `topLevel` only when it adds a candidate from below the top of a
+  slot, and it adds none from an `any` given for `() => T`, since there is
+  no call signature on `any` to infer from (traced with an instrumented
+  `typescript.js`). The hand program binds `Array<string>` and `mut xs =
+  ["b"]` passes. Seed 236 programs 91, 2089 and 3617 bind `tsc`'s
+  `Array<string>`, and 2089's E0211 says "expected `string`", as TS2345
+  does. In the binding sweep over all 5000 seed 236 programs those three
+  move from tsc-wider to equal and nothing else changes; the fuzz verdicts
+  at seed 236 and the `int` population at seed 254 do not move, and the
+  known table keeps its 62 rows. `k(loose(), "a")` with `fn k<T>(p0:
+  Array<T>, p1: T) -> Array<T>` stays undecided (G676): `tsc` binds
+  `string[]` there too, since it infers nothing from `any` into `T[]`
+  either, which an exact-identity type shows where a mutual-assignability
+  test cannot tell `string[]` from `any[]`.
 
 - **G851. A lambda parameter that fixes `T` widens `tsc`'s literal
   candidates, and Glyph models it in the wrong cases.** `tsc` infers the

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-724 entries, 526 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-160 are open. G144, the D28 boundary cast that never reached the returns a
+726 entries, 526 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23874,6 +23874,53 @@ and is the owner's to confirm.
   with `--root ../proj`; from `ws/sib` with no root it refuses "cannot place
   `src/main.glyph`: nothing at that path under ws/sib, the project root
   relative paths resolve against", naming why and `--root <project>`.*
+
+- **G864. An `any` argument in an array or record slot gives `T` no
+  candidate in `tsc`, and Glyph leaves `T` undecided.** With `fn k<T>(p0:
+  Array<T>, p1: T) -> Array<T>` and `loose() -> Loose`, `Loose =
+  extern_ts("any")`, `let xs = k(loose(), "a")` hovers `Array<?>`. `tsc`
+  6.0.3 binds `string[]`: `inferFromTypes` adds a candidate from an `any`
+  only when the target is the type parameter itself, so the `any` in the
+  `T[]` slot adds nothing, `"a"` is the one candidate, and it widens. A
+  record slot is the same: `fn r<T>(p0: { v: T }, p1: T) -> Array<T>` binds
+  `string[]` there too. Glyph's undecided answer is allowed, and it means
+  `check --no-tsc` misses what `tsc` refuses: returning `xs` under `->
+  Array<"a">` passes `--no-tsc`, and full `check` gives TS2322. The rule to
+  adopt is that an `any` contributes a candidate only where the slot is `T`
+  itself; then `k(loose(), "a")` binds `Array<string>` through G721's
+  widening. Found reviewing 0.1.265's G850, which leaves this case as it
+  was.
+
+  *Reproduced against 0.1.265 (the dev build): `let xs = k(loose(), "a")`
+  and `let ys = r(loose(), "a")` both hover `Array<?>`; returned under `->
+  Array<"a">` they pass `check --no-tsc`, and full `check` gives TS2322
+  "Type 'string[]' is not assignable to type '"a"[]'" for each. `tsc` 6.0.3
+  with an exact-identity type, `(<U>() => U extends X ? 1 : 2) extends (<U>()
+  => U extends Y ? 1 : 2)`, finds both bindings identical to `string[]` and
+  not to `any[]`.*
+
+- **G865. The LSP test
+  `eof_after_initialized_ends_a_server_whose_registration_is_unanswered`
+  fails intermittently.** It failed once in a crate run during 0.1.265 and
+  passed on re-run. The failure is a race between the server and the test.
+  The server's `initialized` handler sends `client/registerCapability` from
+  a spawned task and logs "glyph-lsp ready" from the handler itself, so the
+  log can reach the client before the request. The test stops reading at
+  "glyph-lsp ready" and closes stdin, and the server exits on EOF before the
+  spawned task's request is written or read. The test then finds no request
+  and fails its first assertion. Every failure seen has that message; none
+  has reached the exit-code assertion after it. Either side can fix it: the
+  server can write the request before it logs ready and leave only the
+  reply to the spawned task, or the test can wait for the request as well
+  as the log.
+
+  *Reproduced against 0.1.265 (the dev build), running the built
+  `lsp_protocol` test binary with `--exact` on this one test: 1 failure in
+  the first 30 runs (the first run), 0 in 200 more on an idle machine, 1 in
+  200 with 18 CPU-bound processes running, and 2 in 360 with 18 copies of the
+  test running at once. Each failure panics with "a client that offers
+  dynamic registration is asked for file watching: []". The output of the
+  original failing crate run was not kept.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

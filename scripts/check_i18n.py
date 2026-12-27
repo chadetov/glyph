@@ -23,6 +23,13 @@ Fails (exit 1) on what is broken:
     translation in it that changes a tag, a <code> element's content or a
     placeholder; and a translated page that is not what scripts/i18n_apply.py
     writes from its current segments file (someone edited the page by hand)
+  - with --strict, a filled segment whose English moved after it was
+    translated: its recorded "en_hash" (the hash of the English the
+    translation was made from) is not the hash of its "en" (G862). Without
+    --strict it is reported. A segment with no "en_hash" was translated from
+    the "en" beside it; i18n_extract.py records the hash when it keeps a
+    translation under an id whose English changed, which only a front-matter
+    segment can do, since a text segment's id is the hash of its English.
   - a catches.json text, or a UI string with markup, that breaks the same rules
 
 Reports, without failing, what is only out of date or not done yet:
@@ -52,7 +59,8 @@ Reports, without failing, what is only out of date or not done yet:
     python3 scripts/check_i18n.py --locale es     # one locale, and render its pages in memory
     python3 scripts/check_i18n.py --hash PATH     # the source_hash for an English page
 
-The lag rule is tested by python3 scripts/test_check_i18n_lag.py.
+The lag rule is tested by python3 scripts/test_check_i18n_lag.py, and the
+source hash rule by python3 scripts/test_i18n_source_hash.py.
 
 --locale reads only that locale's files and site/i18n/en/, renders the
 English site and that locale's pages in memory, and writes nothing, so a
@@ -192,7 +200,17 @@ def page_problems(ebody: str, tbody: str) -> list[str]:
     return out
 
 
-def check_segments(loc: str, translations: dict, errors: list[str], notes: list[str]) -> dict:
+def moved_segments(segs: list[dict]) -> list[dict]:
+    """The filled segments whose English moved after they were translated
+    (G862): a recorded "en_hash" that is not the hash of the "en" beside it."""
+    import i18n_extract as ex
+    return [x for x in segs
+            if (x.get("tr") or "").strip() and x.get("en_hash")
+            and x["en_hash"] != ex.seg_hash(x.get("en", ""))]
+
+
+def check_segments(loc: str, translations: dict, errors: list[str], notes: list[str],
+                   strict: bool = False) -> dict:
     """Validate a locale's segments files; return {page rel: (done, total)}
     for the ones in progress."""
     import i18n_apply
@@ -218,6 +236,11 @@ def check_segments(loc: str, translations: dict, errors: list[str], notes: list[
             if tr.strip():
                 errors += [f"{where}: {m}" for m in
                            i18n_apply.fragment_errors(seg["id"], seg.get("kind", "html"), seg.get("en", ""), tr)]
+        for seg in moved_segments(segs):
+            line = (f"{where}: segment {seg['id']!r} was translated from English that has since "
+                    f"changed; redo its \"tr\" from \"en\", delete its \"en_hash\", then run "
+                    f"python3 scripts/i18n_apply.py {rel} {loc}")
+            (errors if strict else notes).append(line)
         current = data.get("source_hash") == site_i18n.english_hash(english)
         done = sum(bool((x.get("tr") or "").strip()) for x in segs)
         tpath = ex.translation_path(english, loc)
@@ -399,7 +422,7 @@ def check(errors: list[str], notes: list[str], locales: list[str] | None = None,
     coverage = []
     pages_total = ex.translatable_pages()
     for loc in scope:
-        progress = check_segments(loc, translations, errors, notes)
+        progress = check_segments(loc, translations, errors, notes, strict)
         c_done, c_stale, c_total = check_catches(loc, errors, notes)
         have = [eng for eng, by in translations.items() if loc in by]
         n_stale = sum(by[loc].stale for by in translations.values() if loc in by)

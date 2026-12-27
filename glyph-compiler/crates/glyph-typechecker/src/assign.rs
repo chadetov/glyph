@@ -4781,6 +4781,12 @@ impl Assigner<'_> {
                     self.tm.insert(*span, Ty::Unknown);
                     return;
                 }
+                // E0210 (G731, D18, D49): a tagged union has no members.
+                // The node is `Unknown`, so a chain after it reads nothing.
+                if self.refuse_member_on_union(object, &obj_ty, field, *span) {
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
                 let access = if self.assign_target == Some(*span) {
                     FieldAccess::Write
                 } else {
@@ -6390,6 +6396,96 @@ impl Assigner<'_> {
             param: None,
             suggestion,
             literal: None,
+            span,
+        });
+        true
+    }
+
+    /// The tagged union a member's receiver is, read through second names
+    /// (D46) and transparent bodies: one this module declares, one another
+    /// module declares, or a stdlib union. `None` for the prelude `Option` and
+    /// `Result`, which keep their own member set (`refuse_member_on_tagged`),
+    /// for a type from a module this compile cannot read, and for any type
+    /// that is not a tagged union or is undecided.
+    fn union_receiver(&self, obj_ty: &Ty) -> Option<(UnionRef, Vec<Ident>)> {
+        if matches!(self.container_through_aliases(obj_ty, 0), Some(("Option" | "Result", _)))
+            || self.prelude_union(obj_ty).is_some()
+        {
+            return None;
+        }
+        if !matches!(self.imported_type_visibility(obj_ty), ImportedTypeVisibility::Visible) {
+            return None;
+        }
+        let found = self
+            .required_variants(obj_ty)
+            .or_else(|| self.required_variants(&self.expand_transparent(obj_ty)))?;
+        match &found.0 {
+            UnionRef::Builtin { name, .. } if matches!(name.as_str(), "Option" | "Result") => None,
+            _ => Some(found),
+        }
+    }
+
+    /// Whether `tsc` reads `field` off the TypeScript a tagged union emits
+    /// (D8): every variant object has a property of that name, or it is one
+    /// of the members every object inherits from `Object`. `None` when the
+    /// variant objects cannot be read (a stdlib union, a generic union
+    /// applied to the wrong number of arguments).
+    fn tsc_reads_union_member(&self, obj_ty: &Ty, field: &str) -> Option<bool> {
+        if OBJECT_MEMBERS.contains(&field) {
+            return Some(true);
+        }
+        let objects = self
+            .variant_objects(obj_ty)
+            .or_else(|| self.variant_objects(&self.expand_transparent(obj_ty)))?;
+        Some(objects.iter().all(|(_, fields)| fields.iter().any(|f| f.name.as_ref() == field)))
+    }
+
+    /// E0210 (G731, D18, D49): a member written with `.` or `?.` on a
+    /// tagged union, a read, a call or a write. A tagged union has no
+    /// members; a `match` reads its variants. The members `tsc` reads off the
+    /// emitted encoding are not refused here. Answers whether it was refused.
+    fn refuse_member_on_union(&mut self, object: &Expr, obj_ty: &Ty, field: &Ident, span: Span) -> bool {
+        let Some((union, variants)) = self.union_receiver(obj_ty) else {
+            return false;
+        };
+        if self.tsc_reads_union_member(obj_ty, field.as_ref()) != Some(false) {
+            return false;
+        }
+        let objects = self
+            .variant_objects(obj_ty)
+            .or_else(|| self.variant_objects(&self.expand_transparent(obj_ty)));
+        let receiver = receiver_source(object);
+        let arms: Vec<String> = variants
+            .iter()
+            .map(|v| {
+                let carries = match &objects {
+                    Some(objects) => objects
+                        .iter()
+                        .find(|(name, _)| name == v.as_ref())
+                        .is_some_and(|(_, fields)| fields.len() > 1),
+                    None => self.variant_payload(obj_ty, v).is_some(),
+                };
+                match carries {
+                    true => {
+                        let binding = v
+                            .chars()
+                            .next()
+                            .map(|c| c.to_ascii_lowercase().to_string())
+                            .filter(|b| *b != receiver)
+                            .unwrap_or_else(|| "v".to_string());
+                        format!("{v}({binding}) => ...")
+                    }
+                    false => format!("{v} => ..."),
+                }
+            })
+            .collect();
+        self.errors.push(TypeError::MemberOnUnion {
+            field: field.to_string(),
+            type_name: ty_display(obj_ty),
+            union: Some(DiagnosticDecl::from(&union)),
+            variants: variants.iter().map(|v| v.to_string()).collect(),
+            open: format!("match {receiver} {{ {} }}", arms.join(", ")),
+            method: self.call_callee == Some(span),
             span,
         });
         true
@@ -21807,6 +21903,18 @@ impl Assigner<'_> {
         (call, lambda)
     }
 }
+
+/// The members every JavaScript object inherits from `Object`, which `tsc`
+/// reads off any object type, a tagged union's variant objects included.
+const OBJECT_MEMBERS: &[&str] = &[
+    "toString",
+    "toLocaleString",
+    "valueOf",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "constructor",
+];
 
 fn receiver_source(e: &Expr) -> String {
     match e {

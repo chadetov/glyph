@@ -810,12 +810,47 @@ impl LanguageServer for Backend {
             })
             .ok(),
         };
-        let client = self.client.clone();
-        tokio::spawn(async move {
-            if client.register_capability(vec![watcher]).await.is_err() {
-                client.log_message(MessageType::INFO, NO_WATCHING).await;
+        // G865: the request is written before "glyph-lsp ready", so a client
+        // that reads up to the log has the request too, and one that closes
+        // right after it has not lost the registration. `Client::call`
+        // registers the reply waiter and returns a future whose first poll
+        // puts the request on the outgoing channel: each clone of the
+        // channel's sender has a slot of its own, so that send never waits.
+        // The log goes on the same channel after it, and the channel is
+        // written in order. Only the reply is left to the spawned task, which
+        // keeps the connection free of it (G797).
+        let mut client = self.client.clone();
+        let request = tower_lsp::jsonrpc::Request::build(
+            <request::RegisterCapability as request::Request>::METHOD,
+        )
+        .id(client.next_request_id())
+        .params(
+            serde_json::to_value(RegistrationParams {
+                registrations: vec![watcher],
+            })
+            .unwrap_or_default(),
+        )
+        .finish();
+        let mut reply = tower_service::Service::call(&mut client, request);
+        let sent = std::future::poll_fn(|cx| std::task::Poll::Ready(reply.as_mut().poll(cx))).await;
+        let refused = |answer: std::result::Result<Option<tower_lsp::jsonrpc::Response>, tower_lsp::ExitedError>| {
+            !matches!(answer.map(|r| r.map(|r| r.into_parts().1.is_ok())), Ok(Some(true)))
+        };
+        match sent {
+            std::task::Poll::Ready(answer) => {
+                if refused(answer) {
+                    client.log_message(MessageType::INFO, NO_WATCHING).await;
+                }
             }
-        });
+            std::task::Poll::Pending => {
+                let waiter = client.clone();
+                tokio::spawn(async move {
+                    if refused(reply.await) {
+                        waiter.log_message(MessageType::INFO, NO_WATCHING).await;
+                    }
+                });
+            }
+        }
         self.client
             .log_message(MessageType::INFO, "glyph-lsp ready")
             .await;

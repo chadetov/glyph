@@ -1761,9 +1761,10 @@ fn exit_ends_the_server_with_stdin_open() {
 
 /// Initialize `glyph lsp` with `capabilities`, send `initialized`, wait for
 /// the server to settle, then close stdin. Returns the exit code (or `None` if
-/// it is still running 2 s after stdin closed) and the methods of every
-/// request the server sent.
-fn eof_after_initialized(capabilities: Value) -> (Option<i32>, Vec<String>) {
+/// it is still running 2 s after stdin closed), the methods of every
+/// request the server sent, and the methods of those that reached the client
+/// before the "glyph-lsp ready" log.
+fn eof_after_initialized(capabilities: Value) -> (Option<i32>, Vec<String>, Vec<String>) {
     let dir = tmp_dir("eof");
     let mut child = Command::new(env!("CARGO_BIN_EXE_glyph"))
         .arg("lsp")
@@ -1838,6 +1839,7 @@ fn eof_after_initialized(capabilities: Value) -> (Option<i32>, Vec<String>) {
             }
         }
     }
+    let before_ready = seen.clone();
     drop(stdin);
     let deadline = std::time::Instant::now() + Duration::from_secs(2);
     let code = loop {
@@ -1857,7 +1859,7 @@ fn eof_after_initialized(capabilities: Value) -> (Option<i32>, Vec<String>) {
     let _ = child.kill();
     let _ = child.wait();
     let _ = std::fs::remove_dir_all(&dir);
-    (code, seen)
+    (code, seen, before_ready)
 }
 
 /// A client that does not offer dynamic registration is never sent
@@ -1866,7 +1868,7 @@ fn eof_after_initialized(capabilities: Value) -> (Option<i32>, Vec<String>) {
 /// awaited the reply, and never exited.
 #[test]
 fn eof_after_initialized_ends_a_server_whose_client_offered_no_registration() {
-    let (code, requests) = eof_after_initialized(json!({}));
+    let (code, requests, _) = eof_after_initialized(json!({}));
     assert_eq!(code, Some(1), "the server must exit (1, no shutdown) within 2 s of EOF");
     assert!(
         !requests.iter().any(|m| m == "client/registerCapability"),
@@ -1878,12 +1880,30 @@ fn eof_after_initialized_ends_a_server_whose_client_offered_no_registration() {
 /// a reply that never comes does not hold the server open at EOF (G797).
 #[test]
 fn eof_after_initialized_ends_a_server_whose_registration_is_unanswered() {
-    let (code, requests) = eof_after_initialized(json!({
+    let (code, requests, _) = eof_after_initialized(json!({
         "workspace": { "didChangeWatchedFiles": { "dynamicRegistration": true } }
     }));
     assert!(
         requests.iter().any(|m| m == "client/registerCapability"),
         "a client that offers dynamic registration is asked for file watching: {requests:?}"
+    );
+    assert_eq!(code, Some(1), "the server must exit (1, no shutdown) within 2 s of EOF");
+}
+
+/// G865. The registration request reaches the client before "glyph-lsp
+/// ready", so a client that stops reading at the log and closes stdin has
+/// received it. The server writes the request and then logs ready; only the
+/// reply is left to a task. Before the fix the request went out from a task
+/// that could lose the race with the log and with the exit at EOF.
+#[test]
+fn a_client_that_closes_after_ready_has_received_the_registration() {
+    let (code, _, before_ready) = eof_after_initialized(json!({
+        "workspace": { "didChangeWatchedFiles": { "dynamicRegistration": true } }
+    }));
+    assert_eq!(
+        before_ready,
+        vec!["client/registerCapability".to_string()],
+        "the request must precede the ready log"
     );
     assert_eq!(code, Some(1), "the server must exit (1, no shutdown) within 2 s of EOF");
 }

@@ -1,0 +1,65 @@
+---
+version: 0.1.273
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: Two instances of one generic record are compared by their fields, so a parameter in a callback is checked the right way round
+title: Generic record variance checked without tsc (TS2322)
+description: Glyph 0.1.273 compares two instances of a generic record field by field, so K&lt;B&gt; is refused where a callback needs a wider type, as tsc refuses it.
+related: /releases/0.1.272/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>, so every refusal <code>tsc</code> makes that Glyph misses is a mistake an agent only sees at the end. This release fixes how Glyph compares two instances of one generic record, such as <code>K&lt;B&gt;</code> and <code>K&lt;{ status: string }&gt;</code>.</p>
+            <p>Glyph used to compare the type arguments in the direction the value flows, wherever the parameter sat in the record. That is right for a field holding <code>T</code> and wrong for a function that takes a <code>T</code>. A <code>K&lt;B&gt;</code> below holds a function that only accepts a <code>B</code>, so it cannot stand where callers may pass any <code>{ status: string }</code>. Glyph accepted it, and only <code>tsc</code> caught it, as TS2322.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub type Status = "a" | "b"
+
+pub type B = { status: Status }
+
+pub type K&lt;T&gt; = { key: fn(T) -&gt; string }
+
+pub fn widen(kb: K&lt;B&gt;) -&gt; string {
+  let k: K&lt;{ status: string }&gt; = kb
+  return k.key({ status: "z", })
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.272
+glyph check: 1 module(s) checked, no diagnostics.
+$ glyph check --no-tsc .     # 0.1.273
+[E0204] Error: typecheck: type mismatch: expected `K&lt;{ status: string }&gt;`, found `K&lt;B&gt;`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The reverse is correct, and Glyph refused it before. A function that accepts any <code>{ status: string }</code> also accepts every <code>B</code>, so a <code>K&lt;{ status: string }&gt;</code> fits where a <code>K&lt;B&gt;</code> is declared. <code>tsc</code> accepts this program, and now Glyph does too:</p>
+<pre><code>module main
+
+pub type Status = "a" | "b"
+
+pub type B = { status: Status }
+
+pub type K&lt;T&gt; = { key: fn(T) -&gt; string }
+
+pub fn narrow(ks: K&lt;{ status: string }&gt;) -&gt; K&lt;B&gt; {
+  return ks
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.272
+[E0204] Error: typecheck: type mismatch: expected `K&lt;B&gt;`, found `K&lt;{ status: string }&gt;`
+glyph check: 1 error(s) across 1 module(s)
+$ glyph check --no-tsc .     # 0.1.273
+glyph check: 1 module(s) checked, no diagnostics.</code></pre>
+            <p>The same rule decides a call. With <code>fn put&lt;T&gt;(c: C&lt;T&gt;, items: T)</code> and a <code>C&lt;B&gt;</code> that holds an <code>fn(T) -&gt; string</code>, <code>put(D, { status: "b", })</code> binds <code>T</code> to <code>{ status: string }</code> and is now E0211, as <code>tsc</code> gives TS2345. A field or a return of <code>T</code> still accepts in the direction the value flows, and a parameter the record never uses compares nothing.</p>
+
+<h2 id="why">Why</h2>
+            <p>Every record with a callback field is affected, and those are common: handlers, serializers, comparators, validators. Getting the direction wrong lets a function that handles a narrow type be handed values it was never written for, with no error until a full build. The relation that compares two types is the one every other check leans on, so a hole there is a hole everywhere it is used.</p>
+            <p>Plain function types were already compared correctly. The shortcut for two instances of a generic record was the only place the direction was lost.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G883. When two instances of the same generic record or tagged union are compared, Glyph puts each one's type arguments into the declaration's body and compares the two results with the rules it already has: fields by name, union variants one by one, function parameters the other way round, returns the value's way. This is how <code>tsc</code> relates two instances of one type alias. Its per-parameter variance is a shortcut for the same answer, so Glyph keeps no variance table of its own.</p>
+            <p>D49 still decides two different declarations: a record of one name never stands for a record of another, whatever their fields. The new rule only applies inside one declaration. It follows second names (D46), so a type written as another type's name is the same declaration. The prelude containers, stdlib types and interfaces keep their own rules.</p>
+            <p>A record that refers to itself, like a linked list node, is compared with the pair under comparison assumed to hold, as <code>tsc</code> does. The comparison ends, and a mismatch further down the structure is still found.</p>
+            <p>A call that passes a literal with a spread, <code>put(D, { ...a, status: "b", })</code>, still passes <code>--no-tsc</code>. Glyph gives a literal with a spread no type yet, so <code>T</code> is never bound from it. That is a separate fix, tracked as G783.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check --no-tsc</code> or your editor now reports E0204 or E0211 between two instances of one of your generic records, a full build would already have stopped there with TS2322 or TS2345. Usually the record's type argument is narrower than the callers it is passed to, and the fix is to widen the function the record holds, or to declare the slot with the narrower type. Programs that only failed because Glyph compared a callback's parameter the wrong way now pass. The agent tools <code>glyph_assignable</code> and <code>glyph_impact</code> read the same comparison and give one verdict. The TypeScript Glyph writes does not change for any program both versions accept.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. 0.1.272 is not on npm yet, so we ran the 0.1.272 release build and the 0.1.273 build on the same programs and compared exit codes. The <code>let</code> in the first program and the <code>put</code> call without a spread go from accepted to refused under <code>check --no-tsc</code>. Full <code>check</code> already refused both through <code>tsc</code>. Two refusals are gone, both programs <code>tsc</code> accepts: the second program above, and a <code>P&lt;string&gt;</code> where <code>P&lt;number&gt;</code> is declared under <code>type P&lt;T&gt; = { n: number }</code>.</p>
+            <p>Nothing else moved. Over 5,000 generated programs at each of two seeds, no verdict or diagnostic changed. The 32 sample apps give the same output and exit codes with and without <code>tsc</code>, and their 434 examples pass. A 78-module application checks clean with its 1,304 examples.</p>

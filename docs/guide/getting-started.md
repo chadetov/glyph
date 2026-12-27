@@ -158,7 +158,7 @@ one-line count. A sibling module that failed to compile does not stop the run
 | `glyph lsp` | Run the language server (an editor extension spawns this) |
 | `glyph mcp [root]` | Run the MCP server over stdio, exposing the compiler's analysis to an agent as tools |
 | `glyph query <tool> ...` | Ask one of those tools from the command line and print its JSON. `--root <dir>` names the project (default: the current directory) |
-| `glyph llms` | Print the core guide for agents offline: the workflow, when to use each tool, the rules that trip people most, the common errors. `--list-topics` and `--topic <name>` reach the full `AGENTS.md` reference one section at a time, and `--full` prints all of it; alias `glyph docs` |
+| `glyph llms` | Print the core guide for agents offline: the workflow, the language on one page, the common errors. `--list-topics` and `--topic <name>` reach the full `AGENTS.md` reference one section at a time, and `--full` prints all of it; alias `glyph docs` |
 | `glyph --explain <code>` | Long-form explanation and fix for an error code |
 | `glyph --update` | Move this installed compiler to the newest published release. `--update-dry-run` to preview. Only a global npm install is touched, checked against `npm root -g`; a project's own `node_modules` is pointed at `glyph upgrade`, and anything else is told what to run |
 

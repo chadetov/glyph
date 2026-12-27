@@ -14,7 +14,10 @@ on disk. The MCP server serves eighteen tools: `glyph_symbol`,
 `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`,
 `glyph_signatures`, `glyph_dependencies`, `glyph_exports`, `glyph_map`, `glyph_verify`,
 `glyph_implementations`, `glyph_calls`, `glyph_plan` and `glyph_refactor`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
-an MCP client reaches. `glyph_diagnostics` reads the agent server's project
+an MCP client reaches. Since 0.1.270 the default `tools/list` names six of them
+(`glyph_map`, `glyph_plan`, `glyph_refactor`, `glyph_verify`, `glyph_symbol`
+and the dispatcher `glyph_query`), and `glyph mcp --all-tools` lists all
+eighteen. `glyph_diagnostics` reads the agent server's project
 database, so a file is checked inside its project and answers with the same
 structured diagnostic `glyph check --json` prints, from the same Rust type
 (`glyph_lsp::diagnostic::Diagnostic`); hover answers a name declared in
@@ -337,6 +340,29 @@ already there).
   are not mechanical and are refused.
 - The `refactor-plan` case gains four rows and stays one of 78. Eighteen
   tools come to 22,540 bytes.
+
+## Increment 12 (landed for 0.1.270): a smaller agent surface
+
+- **The default listing is six tools.** `glyph_map`, `glyph_plan`,
+  `glyph_refactor`, `glyph_verify`, `glyph_symbol`, and `glyph_query`, which
+  takes `{ tool, arguments }` and runs any of the other twelve through the
+  same `call_tool`. The reply is 7,509 bytes, held under 8 KB by a test.
+  `glyph mcp --all-tools` lists all eighteen. Under the default listing a
+  direct call to one of the twelve is refused with the `glyph_query` call that
+  reaches it. Agreement tests call every tool both ways and require the same
+  text and error flag.
+- **The core guide is 7,996 bytes**, held to 8,192. It drops its tool list,
+  which repeated the schemas, and its step 4 gives `glyph_verify`'s exact call.
+- **Compact answers.** `glyph_plan` answers each entry's place, edit,
+  consequence and source query, and `verbose: true` gives the full form, which
+  the `plan-sites` and `refactor-plan` cases check. Fixed guarantee paragraphs
+  moved to each tool's `manual.guarantee` in `glyph llms --json`. `glyph_map`
+  with `signatures` holds each module to 400 characters of export lines.
+- **`next` on editing answers.** `glyph_plan` and `glyph_refactor` end with the
+  `glyph_verify` call for the files they list or write.
+- The fixed context a session reads at connect (instructions, `tools/list`
+  and `glyph llms`) fell from 40,646 bytes to 17,463, about 10,200 tokens to
+  4,400 at four bytes a token.
 
 ## Updates from brainstorm session 1 (2026-05-26)
 

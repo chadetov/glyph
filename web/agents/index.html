@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"For agents and tool builders","item":"https://glyphlang.io/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/agents/#article","headline":"For agents and tool builders","description":"How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.","url":"https://glyphlang.io/agents/","inLanguage":"en","dateModified":"2026-12-26","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"For agents and tool builders","item":"https://glyphlang.io/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/agents/#article","headline":"For agents and tool builders","description":"How an agent works with Glyph: an MCP server with eighteen tools, a check to run after every edit, and glyph check --agent for repairing a red build.","url":"https://glyphlang.io/agents/","inLanguage":"en","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -442,8 +442,9 @@
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
         build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio,
-        each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a
-        short guide that says when to ask each one.
+        each one also a <code>glyph query</code> verb. It lists six by default and reaches the rest
+        through <code>glyph_query</code>, and <code>glyph llms</code> prints a short guide to the
+        workflow.
       </p>
 
       <div class="detail">
@@ -745,9 +746,9 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Reading the language offline<a class="h-anchor" href="#reading-the-language-offline" aria-label="Link to this section">#</a></h2>
         <p>
-          <code>glyph llms</code> prints the core guide: how to work, when to use each tool, the
-          rules that trip people most, and the common errors. It is short because harnesses put it
-          in the agent's context on every turn. The full reference is <code>glyph llms --full</code>,
+          <code>glyph llms</code> prints the core guide: how to work, the language on one page, and
+          the common errors. It is under 8 KB because harnesses put it in the agent's context on
+          every turn, and it leaves the tools to their own schemas. The full reference is <code>glyph llms --full</code>,
           and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its
           own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic
           std/array</code> prints one, and the MCP server serves each as a resource at

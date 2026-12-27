@@ -1840,6 +1840,24 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G729, E0274: a `match` arm that can never match the scrutinee, whose
+    /// type is decided. A literal arm the scrutinee's type never equals, by
+    /// the relation E0270 applies to `==` (`"a"` over a record, `1` over a
+    /// `string`, `true` over `Mode`), or a variant head over a scrutinee that
+    /// is not a tagged union (`Circle(k)` over a record). `tsc` refuses the
+    /// first as TS2678 (TS2559 for a record whose fields are all optional)
+    /// and the second as TS2339 on the emitted `.tag` read. `arm` is the arm
+    /// as written, `scrutinee` the scrutinee's type as hover shows it, and
+    /// `cause` the declaration that type names, when it names one.
+    #[error("{}", impossible_arm_message(.arm, .scrutinee, *.variant))]
+    ImpossibleArm {
+        arm: String,
+        scrutinee: String,
+        variant: bool,
+        cause: Option<DiagnosticDecl>,
+        span: Span,
+    },
+
     /// `await` written outside an `async fn`. A call to an async function is
     /// a pending value (D51) that only an async callable can wait for, so
     /// `await` is only meaningful inside one; anywhere else the emitted
@@ -2558,6 +2576,14 @@ pub const UNKNOWN_TOP_USE_HELP: &str = "Check the value first, then read the mem
 
 /// The help on a value refused for holding `unknown` where another type is
 /// declared (G325, record 89).
+/// E0274's message (G729).
+fn impossible_arm_message(arm: &str, scrutinee: &str, variant: bool) -> String {
+    match variant {
+        false => format!("the arm `{arm}` can never match a value of type `{scrutinee}`"),
+        true => format!("the arm `{arm}` can never match a value of type `{scrutinee}`, which is not a tagged union"),
+    }
+}
+
 pub const UNKNOWN_VALUE_HELP: &str = "An `unknown` stands only where `unknown` is declared. Check it first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result<T, Array<Issue>>`, and a `match` arm with an `is` pattern (`is string => …`) narrows it.";
 
 impl TypeError {
@@ -2637,6 +2663,7 @@ impl TypeError {
             TypeError::UnusedResult { span } => *span,
             TypeError::UnknownVariantPattern { span, .. } => *span,
             TypeError::UnknownLiteralPattern { span, .. } => *span,
+            TypeError::ImpossibleArm { span, .. } => *span,
             TypeError::AwaitOutsideAsyncFn { span } => *span,
             TypeError::MatchArmProducesNoValue { span } => *span,
             TypeError::DestructureUnproven { span, .. } => *span,
@@ -2713,6 +2740,7 @@ impl TypeError {
             TypeError::UnusedResult { .. } => "E0217",
             TypeError::UnknownVariantPattern { .. } => "E0220",
             TypeError::UnknownLiteralPattern { .. } => "E0220",
+            TypeError::ImpossibleArm { .. } => "E0274",
             TypeError::AwaitOutsideAsyncFn { .. } => "E0222",
             TypeError::MatchArmProducesNoValue { .. } => "E0223",
             TypeError::DestructureUnproven { .. } => "E0230",
@@ -3216,6 +3244,12 @@ impl TypeError {
             TypeError::UnknownLiteralPattern { .. } => {
                 "Check the literal for a typo, or add the value to the union. If the arm is for a value the union no longer has, delete it."
             }
+            TypeError::ImpossibleArm { variant: false, .. } => {
+                "Write arms of the scrutinee's own type, or match the part of the value the arm is about. Delete the arm if it is left over from another type."
+            }
+            TypeError::ImpossibleArm { variant: true, .. } => {
+                "Variant arms test the tag of a tagged union. Match a value of the union the variant belongs to, or write arms of the scrutinee's own type."
+            }
             TypeError::AwaitOutsideAsyncFn { .. } => {
                 "Mark the enclosing function `async fn`, or call a non-async function here."
             }
@@ -3404,6 +3438,12 @@ impl TypeError {
             TypeError::UnknownLiteralPattern { .. } => Some(
                 "A string-literal union is a closed set of values (D30), so a value outside it never reaches the match and the arm is dead code.",
             ),
+            TypeError::ImpossibleArm { variant: false, .. } => Some(
+                "A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).",
+            ),
+            TypeError::ImpossibleArm { variant: true, .. } => Some(
+                "A PascalCase arm head names a variant of the scrutinee's own union (D9). This scrutinee is not a tagged union, so the head names nothing it can hold.",
+            ),
             TypeError::AwaitOutsideAsyncFn { .. } => Some(
                 "A call to an `async fn -> T` is a pending `T` until it is awaited (D51), and `await` only appears inside an async callable.",
             ),
@@ -3562,6 +3602,7 @@ impl TypeError {
             TypeError::NonExhaustiveMatch { union, .. } => union.as_ref(),
             TypeError::UnknownField { record, .. } => record.as_ref(),
             TypeError::UnfinishedTodo { payload, .. } => payload.as_ref(),
+            TypeError::ImpossibleArm { cause, .. } => cause.as_ref(),
             TypeError::JsxSpreadCarriesKey { component, .. } => component.as_ref(),
             _ => None,
         }

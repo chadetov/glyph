@@ -58,17 +58,26 @@ impl Assigner<'_> {
         self.widen_unannotated_const(e, ty)
     }
 
+    /// Whether no value of `a` is ever equal to a value of `b`: both are
+    /// decided, neither is a `Nullable` of the other, and neither is
+    /// assignable to the other. The one relation E0270 refuses `==` by and
+    /// E0274 refuses a literal `match` arm by (G729), so the two never
+    /// disagree on a pair.
+    pub(super) fn never_equal(&self, a: &Ty, b: &Ty) -> bool {
+        let (ae, be) = (self.expand_transparent(a), self.expand_transparent(b));
+        if undecided(&ae) || undecided(&be) {
+            return false;
+        }
+        if self.nullable_of(&ae, &be) || self.nullable_of(&be, &ae) {
+            return false;
+        }
+        self.assign_incompatible(a, b) && self.assign_incompatible(b, a)
+    }
+
     /// E0270 on `left == right` or `left != right`.
     pub(super) fn judge_equality(&mut self, left: &Expr, right: &Expr, op: BinOp, span: Span) {
         let (lt, rt) = (self.compared_ty(left), self.compared_ty(right));
-        let (le, re) = (self.expand_transparent(&lt), self.expand_transparent(&rt));
-        if undecided(&le) || undecided(&re) {
-            return;
-        }
-        if self.nullable_of(&le, &re) || self.nullable_of(&re, &le) {
-            return;
-        }
-        if !(self.assign_incompatible(&lt, &rt) && self.assign_incompatible(&rt, &lt)) {
+        if !self.never_equal(&lt, &rt) {
             return;
         }
         let (left_text, right_text) = (expr_source(left), expr_source(right));

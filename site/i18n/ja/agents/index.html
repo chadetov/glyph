@@ -1,7 +1,7 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
 description: エージェントが Glyph とどう連携するか。18 個のツールを持つ MCP サーバー、編集のたびに実行する検査、赤いビルドを直すための glyph check --agent。
-source_hash: 1ce98b03387ee413
+source_hash: b9aa1da3c87e2066
 next_steps: |
   それぞれを詳しく
   ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、18 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">オフラインで言語を読む</h2>
         <p>
-          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、1 ページにまとめた言語、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 8 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 104 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、1 ページにまとめた言語、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 8 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 105 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 

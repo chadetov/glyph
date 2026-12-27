@@ -1,7 +1,7 @@
 ---
 title: 에이전트가 읽는 문서는 생성된 것인가요? · Glyph
 description: glyph llms --json은 진단, prelude, stdlib 시그니처, 언어 결정을 컴파일러 자체 테이블에서 출력하므로 어긋날 수 없습니다.
-source_hash: 9f0568cc80880ff1
+source_hash: 5b8b721e439f4951
 prev: /answers/repair-protocol/ | &larr; 이전 | 빌드가 실패하면 컴파일러가 에이전트에게 고치는 방법을 알려 주나요?
 next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?
 ---
@@ -177,7 +177,7 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
 
       <h2 class="ak-h" id="what-it-costs-to-hand-over-and-what-it-stopped-costing">넘겨주는 비용, 그리고 더 이상 들지 않게 된 비용<a class="ak-anchor" href="#what-it-costs-to-hand-over-and-what-it-stopped-costing" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        MCP 도구 열한 개는 예전에 모든 세션이 연결할 때 비용을 치르는 <code>tools/list</code> 응답에 설명서 전체를 담고 있었습니다. 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 같은 도구 열한 개는 그 뒤 20,386바이트 응답 중 8,627바이트를 담았습니다. 0.1.270부터 서버는 기본으로 도구 여섯 개를 7,509바이트 응답에 나열하고 나머지 열두 개는 <code>glyph_query</code>로 닿으며, <code>--all-tools</code>를 쓰면 도구 열여덟 개가 23,609바이트입니다.
+        MCP 도구 열한 개는 예전에 모든 세션이 연결할 때 비용을 치르는 <code>tools/list</code> 응답에 설명서 전체를 담고 있었습니다. 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 같은 도구 열한 개는 그 뒤 20,386바이트 응답 중 8,627바이트를 담았습니다. 0.1.270부터 서버는 기본으로 도구 여섯 개를 나열하고 나머지 열두 개는 <code>glyph_query</code>로 닿습니다. 0.1.274부터 그 응답은 인자마다 짧은 한 줄을 담아 3,956바이트이며, <code>--all-tools</code>를 쓰면 도구 열여덟 개가 20,557바이트입니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>삭제한 것은 없습니다. 이전 텍스트는 도구 이름을 키로 그대로 보관되어 <code>glyph llms --json</code> 안에 공개됩니다. 그래서 호출하는 순간 필요한 계약은 설명에 있고, 나머지는 명령 하나 거리에 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">개수를 지키는 테스트</span></summary><div class="body">

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ko",
-  "source_hash": "9f0568cc80880ff1",
+  "source_hash": "5b8b721e439f4951",
   "segments": [
     {
       "id": "title",
@@ -335,10 +335,10 @@
       "tr": "넘겨주는 비용, 그리고 더 이상 들지 않게 된 비용"
     },
     {
-      "id": "h-330f65f4",
+      "id": "h-8161c12d",
       "kind": "html",
-      "en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply. Since 0.1.270 the server lists six tools by default, in a 7,509-byte reply, and reaches the other twelve through <code>glyph_query</code>, and eighteen tools come to 23,609 bytes with <code>--all-tools</code>.",
-      "tr": "MCP 도구 열한 개는 예전에 모든 세션이 연결할 때 비용을 치르는 <code>tools/list</code> 응답에 설명서 전체를 담고 있었습니다. 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 같은 도구 열한 개는 그 뒤 20,386바이트 응답 중 8,627바이트를 담았습니다. 0.1.270부터 서버는 기본으로 도구 여섯 개를 7,509바이트 응답에 나열하고 나머지 열두 개는 <code>glyph_query</code>로 닿으며, <code>--all-tools</code>를 쓰면 도구 열여덟 개가 23,609바이트입니다."
+      "en": "The eleven MCP tools used to carry their whole manual in the <code>tools/list</code> reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools then carried 8,627 in a 20,386-byte reply. Since 0.1.270 the server lists six tools by default and reaches the other twelve through <code>glyph_query</code>. Since 0.1.274 that reply is 3,956 bytes, with one short line per argument, and eighteen tools come to 20,557 bytes with <code>--all-tools</code>.",
+      "tr": "MCP 도구 열한 개는 예전에 모든 세션이 연결할 때 비용을 치르는 <code>tools/list</code> 응답에 설명서 전체를 담고 있었습니다. 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 같은 도구 열한 개는 그 뒤 20,386바이트 응답 중 8,627바이트를 담았습니다. 0.1.270부터 서버는 기본으로 도구 여섯 개를 나열하고 나머지 열두 개는 <code>glyph_query</code>로 닿습니다. 0.1.274부터 그 응답은 인자마다 짧은 한 줄을 담아 3,956바이트이며, <code>--all-tools</code>를 쓰면 도구 열여덟 개가 20,557바이트입니다."
     },
     {
       "id": "h-068d0059",

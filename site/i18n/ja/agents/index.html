@@ -1,7 +1,7 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
 description: エージェントが Glyph とどう連携するか。18 個のツールを持つ MCP サーバー、編集のたびに実行する検査、赤いビルドを直すための glyph check --agent。
-source_hash: b9aa1da3c87e2066
+source_hash: 641db11d45755a43
 next_steps: |
   それぞれを詳しく
   ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、18 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
@@ -110,7 +110,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">最初に：プロジェクトの地図</h2>
         <p>
-          <code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を指定すると地図に含まれます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。
+          <code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を <code>under</code> と一緒に指定すると、1 つのディレクトリのシグネチャが地図に含まれます。プロジェクト全体のシグネチャを求めると、それに答える 2 つの呼び出しを添えて拒否されます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。
         </p>
       </div>
 
@@ -231,7 +231,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">編集のたびに：verify</h2>
         <p>
-          <code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。答えの冒頭はサマリーで、問題がないかどうか、件数、調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。
+          <code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。問題がなければ答えは 1 行で、問題なしであること、検査したファイルの数、<code>glyph check</code> に任せた検査が書かれます。そうでなければ冒頭はサマリーで、件数と調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。
         </p>
 
         <h2 class="block-label">赤いビルドの後で：修正が守るべきものは何か</h2>
@@ -241,13 +241,14 @@ unindexed: []</pre>
 
         <h2 class="block-label">オフラインで言語を読む</h2>
         <p>
-          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、1 ページにまとめた言語、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 8 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 105 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、エラーの大半を引き起こすルール、よくある 10 個のエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 6 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。<code>glyph llms --topic language</code> は 1 ページにまとめた言語で、新しいコードを書く前に読むものです。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 105 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 
       <div class="code">
         <span class="cap">オフラインの入口</span>
 <pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic language <span class="cm"># the language on one page</span>
 glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
 glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
 glyph llms --full           <span class="cm"># the whole reference, as prose</span>

@@ -1,7 +1,7 @@
 ---
 title: สำหรับเอเจนต์และคนสร้างเครื่องมือ · Glyph
 description: เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบแปดเครื่องมือ การตรวจที่ใช้หลังแก้ทุกครั้ง และ glyph check --agent สำหรับซ่อม build ที่แดง
-source_hash: b9aa1da3c87e2066
+source_hash: 641db11d45755a43
 next_steps: |
   แต่ละส่วนแบบละเอียด
   เริ่มที่นี่ | /mcp/ | agents | เซิร์ฟเวอร์ MCP | การตั้งค่า เครื่องมือสิบแปดตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้ | ตั้งค่าเซิร์ฟเวอร์
@@ -110,7 +110,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">ก่อนอื่น: แผนที่ของโปรเจกต์</h2>
         <p>
-          <code>glyph_map</code> ตอบในการเรียกครั้งเดียวสิ่งที่เอเจนต์ต้องอ่านทุกไฟล์เพื่อให้รู้: หนึ่งบรรทัดต่อหนึ่ง module พร้อม module ในโปรเจกต์ที่มัน import และชื่อที่มัน export จัดกลุ่มตามชนิด ชื่อมาก่อนเพราะแผนที่จะอยู่ใน context ของเอเจนต์ไปตลอด session <code>glyph_exports</code> ให้ signature ของ module ที่คุณกำลังจะแก้ และ <code>signatures: true</code> ใส่ signature ลงในแผนที่ บน <code>examples/apps/csvql</code> (11 module, 2,793 บรรทัด) คำตอบมีขนาด 1,731 ไบต์
+          <code>glyph_map</code> ตอบในการเรียกครั้งเดียวสิ่งที่เอเจนต์ต้องอ่านทุกไฟล์เพื่อให้รู้: หนึ่งบรรทัดต่อหนึ่ง module พร้อม module ในโปรเจกต์ที่มัน import และชื่อที่มัน export จัดกลุ่มตามชนิด ชื่อมาก่อนเพราะแผนที่จะอยู่ใน context ของเอเจนต์ไปตลอด session <code>glyph_exports</code> ให้ signature ของ module ที่คุณกำลังจะแก้ และ <code>signatures: true</code> คู่กับ <code>under</code> ใส่ signature ของไดเรกทอรีหนึ่งลงในแผนที่ คำขอ signature ของทั้งโปรเจกต์จะถูกปฏิเสธ พร้อมการเรียกสองครั้งที่ตอบคำขอนั้นได้ บน <code>examples/apps/csvql</code> (11 module, 2,793 บรรทัด) คำตอบมีขนาด 1,731 ไบต์
         </p>
       </div>
 
@@ -231,7 +231,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">หลังแก้ทุกครั้ง: verify</h2>
         <p>
-          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) คือการเรียกหลังแก้แต่ละครั้ง มันตรวจไฟล์ที่คุณเปลี่ยนและทุก module ที่ import ไฟล์เหล่านั้น ผู้เรียกในไฟล์อื่นที่การแก้ทำพังจึงอยู่ในคำตอบเดียวกัน พร้อมคิวรี <code>next</code> ของมัน คำตอบเริ่มด้วยสรุป: ผ่านหรือไม่ จำนวนต่างๆ และไฟล์ที่มันดู บน <code>examples/apps/csvql</code> การเรียกบน <code>fail.glyph</code> ตรวจ 9 ไฟล์ใน 40 ms เมื่อเซิร์ฟเวอร์พร้อมแล้ว มันรันเฉพาะ checker ของ Glyph เองและบอกไว้ <code>glyph check</code> เพิ่ม <code>tsc --strict</code> และเทสต์ <code>@example</code> และเป็นการเรียกสุดท้ายก่อนคุณจบงาน
+          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) คือการเรียกหลังแก้แต่ละครั้ง มันตรวจไฟล์ที่คุณเปลี่ยนและทุก module ที่ import ไฟล์เหล่านั้น ผู้เรียกในไฟล์อื่นที่การแก้ทำพังจึงอยู่ในคำตอบเดียวกัน พร้อมคิวรี <code>next</code> ของมัน เมื่อไม่มีอะไรผิด คำตอบมีบรรทัดเดียว: ผ่าน ตรวจไปกี่ไฟล์ และการตรวจที่ปล่อยไว้ให้ <code>glyph check</code> ถ้าไม่ใช่ คำตอบเริ่มด้วยสรุป: จำนวนต่างๆ และไฟล์ที่มันดู บน <code>examples/apps/csvql</code> การเรียกบน <code>fail.glyph</code> ตรวจ 9 ไฟล์ใน 40 ms เมื่อเซิร์ฟเวอร์พร้อมแล้ว มันรันเฉพาะ checker ของ Glyph เองและบอกไว้ <code>glyph check</code> เพิ่ม <code>tsc --strict</code> และเทสต์ <code>@example</code> และเป็นการเรียกสุดท้ายก่อนคุณจบงาน
         </p>
 
         <h2 class="block-label">หลัง build แดง: การแก้ต้องรักษาอะไรไว้?</h2>
@@ -241,13 +241,14 @@ unindexed: []</pre>
 
         <h2 class="block-label">อ่านภาษาแบบออฟไลน์</h2>
         <p>
-          <code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน ภาษาในหน้าเดียว และ error ที่พบบ่อย มันมีขนาดไม่ถึง 8 KB เพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ และปล่อยให้ schema ของแต่ละเครื่องมืออธิบายเครื่องมือเอง เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 105 ตัว ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อ และเครื่องมือสิบแปดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
+          <code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน กฎที่ทำให้เกิด error มากที่สุด และ error ที่พบบ่อยสิบแบบ มันมีขนาดไม่ถึง 6 KB เพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ และปล่อยให้ schema ของแต่ละเครื่องมืออธิบายเครื่องมือเอง <code>glyph llms --topic language</code> คือภาษาในหน้าเดียว สำหรับอ่านก่อนเขียนโค้ดใหม่ เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 105 ตัว ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อ และเครื่องมือสิบแปดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
         </p>
       </div>
 
       <div class="code">
         <span class="cap">จุดเริ่มต้นแบบออฟไลน์</span>
 <pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic language <span class="cm"># the language on one page</span>
 glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
 glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
 glyph llms --full           <span class="cm"># the whole reference, as prose</span>

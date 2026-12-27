@@ -469,7 +469,7 @@
           เมื่อเชื่อมต่อครั้งแรก client จะเรียก <code>initialize</code> และ <code>tools/list</code> โดยค่าเริ่มต้นเซิร์ฟเวอร์แสดงหกเครื่องมือ: <code>glyph_map</code>, <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code> และ <code>glyph_query</code> <code>glyph_query</code> รับ <code>{ tool, arguments }</code> แล้วรันเครื่องมือใดก็ได้ในอีกสิบสองตัว โดยตอบแบบเดียวกับเครื่องมือนั้นทุกประการ มีเทสต์ที่เรียกทุกเครื่องมือทั้งสองทางและกำหนดให้ได้ไบต์เดียวกัน <code>glyph mcp --all-tools</code> แสดงทั้งสิบแปดตัวตามชื่อ สำหรับ editor หรือ client ที่ต้องการ ตั้งแต่ 0.1.270 เซิร์ฟเวอร์ค่าเริ่มต้นจะปฏิเสธการเรียกตรงไปยังหนึ่งในสิบสองตัวนั้น และบอกการเรียก <code>glyph_query</code> ที่เข้าถึงมันได้ ตำแหน่งที่คุณส่งไปใช้ตามแบบของ LSP: <code>line</code> เริ่มจาก 0 และ <code>character</code> เริ่มจาก 0 นับเป็นหน่วย UTF-16 ช่วงของ diagnostic กลับมาแบบเดียวกับที่ <code>glyph check --json</code> พิมพ์ คือ <code>line</code> และ <code>col</code> เริ่มจาก 1 พร้อม <code>offset</code> เป็นไบต์
         </p>
         <p>
-          คำอธิบายของแต่ละเครื่องมือมีสองประโยค: ควรเรียกเมื่อไร ("Before changing a type or function: ...", "After every edit: ...") แล้วตามด้วยว่ามันตอบอะไร คู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ เมื่อมีสิบหกเครื่องมือใน 0.1.261 เหลือ 13,815 ใน reply ขนาด 29,369 ไบต์ ใน 0.1.262 คำอธิบายแต่ละตัวเหลือสองประโยค และสิบหกเครื่องมือชุดเดิมเหลือ 4,125 ใน reply ขนาด 19,679 ไบต์ ใน 0.1.270 รายการค่าเริ่มต้นกลายเป็นหกเครื่องมือข้างบน และ reply ลดจาก 25,838 ไบต์เหลือ 7,509 มีเทสต์ที่คุมมันไว้ต่ำกว่า 8 KB และคุมรายการเต็มไว้ที่ 30,000 ไบต์ ไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ release เดียวกันทำให้คำตอบกระชับขึ้น: <code>glyph_plan</code> ให้ตำแหน่ง การแก้ ผลที่ตามมา และคิวรีต้นทางของแต่ละรายการ และ <code>verbose: true</code> เพิ่มช่วงและเหตุผล plan 15 รายการบนแอปพลิเคชัน 78 module ลดจาก 10,093 ไบต์เหลือ 3,033 การรับประกันที่ตายตัวของแต่ละคำตอบเขียนไว้ครั้งเดียวในคู่มือ และ <code>glyph_plan</code> กับ <code>glyph_refactor</code> จบด้วย <code>next</code> ซึ่งคือการเรียก <code>glyph_verify</code> สำหรับไฟล์ของมัน <a href="/th/answers/generated-docs/">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ
+          คำอธิบายของแต่ละเครื่องมือบอกว่าควรเรียกเมื่อไร ("Before changing a type or function: ...", "After every edit: ...") และเครื่องมือในรายการค่าเริ่มต้นบอกแค่นั้น พร้อมบรรทัดสั้นๆ หนึ่งบรรทัดต่อ argument คู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ เมื่อมีสิบหกเครื่องมือใน 0.1.261 เหลือ 13,815 ใน reply ขนาด 29,369 ไบต์ ใน 0.1.262 คำอธิบายแต่ละตัวเหลือสองประโยค และสิบหกเครื่องมือชุดเดิมเหลือ 4,125 ใน reply ขนาด 19,679 ไบต์ ใน 0.1.270 รายการค่าเริ่มต้นกลายเป็นหกเครื่องมือข้างบน และ reply ลดจาก 25,838 ไบต์เหลือ 7,509 ใน 0.1.274 schema หลักถูกตัดเหลือหนึ่งบรรทัดต่อ argument และ reply ลดเหลือ 3,956 ไบต์ มีเทสต์ที่คุมมันไว้ที่ 4 KB และคุมรายการเต็มไว้ที่ 30,000 ไบต์ ไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ release เดียวกันทำให้คำตอบกระชับขึ้น: <code>glyph_plan</code> ให้ตำแหน่ง การแก้ ผลที่ตามมา และคิวรีต้นทางของแต่ละรายการ และ <code>verbose: true</code> เพิ่มช่วงและเหตุผล plan 15 รายการบนแอปพลิเคชัน 78 module ลดจาก 10,093 ไบต์เหลือ 3,033 การรับประกันที่ตายตัวของแต่ละคำตอบเขียนไว้ครั้งเดียวในคู่มือ และ <code>glyph_plan</code> กับ <code>glyph_refactor</code> จบด้วย <code>next</code> ซึ่งคือการเรียก <code>glyph_verify</code> สำหรับไฟล์ของมัน <a href="/th/answers/generated-docs/">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ
         </p>
 
         <h2 class="block-label" id="the-eighteen-tools">สิบแปดเครื่องมือ<a class="h-anchor" href="#the-eighteen-tools" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
@@ -536,13 +536,14 @@ glyph_exports(module)
 
 <span class="cm">// every module of the project in one call, one line each: its</span>
 <span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
-<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
-<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+<span class="cm">// then glyph_exports for the module you will touch. `under`</span>
+<span class="cm">// narrows it to a path prefix; `signatures` adds them per export,</span>
+<span class="cm">// and needs `under`</span>
 glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
 
 <span class="cm">// after every edit: the files you changed and every module that</span>
 <span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
-<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// database. One line when clean; otherwise a summary, then each</span>
 <span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
 <span class="cm">// tests: glyph check stays the final word</span>
 glyph_verify(paths)
@@ -584,7 +585,7 @@ glyph_refactor(kind, entity)               <span class="cm">// and the change's 
 
       <div class="detail">
         <p>
-          diagnostic แต่ละตัวคือตัวเดียวกับที่ <code>glyph check --json</code> พิมพ์ พร้อมคิวรี <code>next</code> ของมัน module ที่พึ่งพาจะแสดง error ของมัน และแสดง warning เฉพาะเมื่ออ้างถึงไฟล์ที่แก้ เช่น การ import ไฟล์เหล่านั้น บน <code>examples/apps/csvql</code> (11 module, 2,793 บรรทัด) verify บน <code>fail.glyph</code> ตรวจไฟล์นั้นและ 8 module ที่ import มันใน 53 ms บนเซิร์ฟเวอร์ที่เพิ่งเริ่ม และ 40 ms หลังการแก้เมื่อเซิร์ฟเวอร์พร้อมแล้ว มันไม่รัน <code>tsc --strict</code> หรือเทสต์ <code>@example</code> และทุกคำตอบบอกไว้: ปิดท้ายด้วย <code>glyph check</code> บน command line มันจะ exit 1 เมื่อคำตอบไม่ผ่าน
+          diagnostic แต่ละตัวคือตัวเดียวกับที่ <code>glyph check --json</code> พิมพ์ พร้อมคิวรี <code>next</code> ของมัน module ที่พึ่งพาจะแสดง error ของมัน และแสดง warning เฉพาะเมื่ออ้างถึงไฟล์ที่แก้ เช่น การ import ไฟล์เหล่านั้น บน <code>examples/apps/csvql</code> (11 module, 2,793 บรรทัด) verify บน <code>fail.glyph</code> ตรวจไฟล์นั้นและ 8 module ที่ import มันใน 53 ms บนเซิร์ฟเวอร์ที่เพิ่งเริ่ม และ 40 ms หลังการแก้เมื่อเซิร์ฟเวอร์พร้อมแล้ว มันไม่รัน <code>tsc --strict</code> หรือเทสต์ <code>@example</code> และทุกคำตอบบอกไว้: ปิดท้ายด้วย <code>glyph check</code> เมื่อไม่มีอะไรผิด คำตอบมีบรรทัดเดียว คือ <code>{"checked":2,"clean":true,"not_run":["tsc","E0104","examples"]}</code> บน command line มันจะ exit 1 เมื่อคำตอบไม่ผ่าน
         </p>
       </div>
 
@@ -805,7 +806,7 @@ verify: 7 errors, 0 warnings
         </div>
         <div class="status-card next">
           <h3 class="h">กำลังมา</h3>
-          <p>เครื่องมือทำได้แค่อ่าน <code>glyph_refactor</code> เขียน patch สำหรับการ rename, variant ใหม่, member ใหม่ หรือการเพิ่มหรือลบ parameter โดยไม่เขียนไฟล์ และ <code>glyph refactor</code> บน command line เป็นตัวนำ patch ไปใช้ การแก้อื่นทั้งหมดเป็นงานของคุณ หรือของ <code>glyph fix</code> plan ยังไม่แสดง <code>match</code> ที่อยู่ใน <code>@example</code> arm ของ variant ใหม่ตรงนั้นจึงถูกระบุไว้และปล่อยให้คุณเขียน เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียก และข้ามไฟล์ที่ parse ไม่ผ่าน reply ค่าเริ่มต้นของ <code>tools/list</code> มีขนาด 7,509 ไบต์ และคู่มือหลัก 7,996 ไบต์ และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ</p>
+          <p>เครื่องมือทำได้แค่อ่าน <code>glyph_refactor</code> เขียน patch สำหรับการ rename, variant ใหม่, member ใหม่ หรือการเพิ่มหรือลบ parameter โดยไม่เขียนไฟล์ และ <code>glyph refactor</code> บน command line เป็นตัวนำ patch ไปใช้ การแก้อื่นทั้งหมดเป็นงานของคุณ หรือของ <code>glyph fix</code> plan ยังไม่แสดง <code>match</code> ที่อยู่ใน <code>@example</code> arm ของ variant ใหม่ตรงนั้นจึงถูกระบุไว้และปล่อยให้คุณเขียน เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียก และข้ามไฟล์ที่ parse ไม่ผ่าน reply ค่าเริ่มต้นของ <code>tools/list</code> มีขนาด 3,956 ไบต์ และคู่มือหลัก 4,389 ไบต์ และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ</p>
         </div>
       </div>
 

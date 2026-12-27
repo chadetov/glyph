@@ -1,7 +1,7 @@
 ---
 title: Für Agenten und Tool-Entwickler · Glyph
 description: Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit achtzehn Tools, eine Prüfung nach jeder Änderung und glyph check --agent zum Reparieren eines roten Builds.
-source_hash: b9aa1da3c87e2066
+source_hash: 641db11d45755a43
 next_steps: |
   Jedes Teil im Detail
   Hier anfangen | /mcp/ | agents | Der MCP-Server | Einrichtung, die achtzehn Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann. | Den Server einrichten
@@ -110,7 +110,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">Zuerst: die Karte des Projekts</h2>
         <p>
-          <code>glyph_map</code> beantwortet in einem Aufruf, wofür ein Agent sonst jede Datei lesen würde: eine Zeile pro Modul mit den Projektmodulen, die es importiert, und den Namen, die es exportiert, nach Art gruppiert. Es liefert nur Namen, weil die Karte für den Rest der Session im Kontext des Agenten bleibt; <code>glyph_exports</code> gibt die Signaturen des Moduls, das du gleich anfasst, und <code>signatures: true</code> nimmt sie in die Karte auf. In <code>examples/apps/csvql</code> (11 Module, 2.793 Zeilen) ist die Antwort 1.731 Bytes groß.
+          <code>glyph_map</code> beantwortet in einem Aufruf, wofür ein Agent sonst jede Datei lesen würde: eine Zeile pro Modul mit den Projektmodulen, die es importiert, und den Namen, die es exportiert, nach Art gruppiert. Es liefert nur Namen, weil die Karte für den Rest der Session im Kontext des Agenten bleibt; <code>glyph_exports</code> gibt die Signaturen des Moduls, das du gleich anfasst, und <code>signatures: true</code> mit <code>under</code> nimmt die eines Verzeichnisses in die Karte auf. Eine Anfrage nach Signaturen für das ganze Projekt wird abgelehnt, mit den zwei Aufrufen, die sie beantworten. In <code>examples/apps/csvql</code> (11 Module, 2.793 Zeilen) ist die Antwort 1.731 Bytes groß.
         </p>
       </div>
 
@@ -231,7 +231,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Nach jeder Änderung: verify</h2>
         <p>
-          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) ist der Aufruf nach jeder Änderung. Es prüft die Dateien, die du geändert hast, und jedes Modul, das sie importiert, sodass ein Aufrufer in einer anderen Datei, den die Änderung kaputtgemacht hat, in derselben Antwort steht, mit seiner <code>next</code>-Abfrage. Die Antwort beginnt mit einer Zusammenfassung: ob sie sauber ist, die Zahlen und die Dateien, die sie angesehen hat. In <code>examples/apps/csvql</code> prüft ein Aufruf auf <code>fail.glyph</code> 9 Dateien in 40 ms, sobald der Server warm ist. Es führt nur Glyphs eigenen Checker aus und sagt das; <code>glyph check</code> fügt <code>tsc --strict</code> und die <code>@example</code>-Tests hinzu und ist der letzte Aufruf, bevor du fertig bist.
+          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) ist der Aufruf nach jeder Änderung. Es prüft die Dateien, die du geändert hast, und jedes Modul, das sie importiert, sodass ein Aufrufer in einer anderen Datei, den die Änderung kaputtgemacht hat, in derselben Antwort steht, mit seiner <code>next</code>-Abfrage. Wenn nichts falsch ist, ist die Antwort eine Zeile: sauber, wie viele Dateien es geprüft hat, und die Prüfungen, die es <code>glyph check</code> überlassen hat. Sonst beginnt sie mit einer Zusammenfassung: die Zahlen und die Dateien, die sie angesehen hat. In <code>examples/apps/csvql</code> prüft ein Aufruf auf <code>fail.glyph</code> 9 Dateien in 40 ms, sobald der Server warm ist. Es führt nur Glyphs eigenen Checker aus und sagt das; <code>glyph check</code> fügt <code>tsc --strict</code> und die <code>@example</code>-Tests hinzu und ist der letzte Aufruf, bevor du fertig bist.
         </p>
 
         <h2 class="block-label">Nach einem roten Build: Was muss der Fix erhalten?</h2>
@@ -241,13 +241,14 @@ unindexed: []</pre>
 
         <h2 class="block-label">Die Sprache offline lesen</h2>
         <p>
-          <code>glyph llms</code> gibt den Kern-Guide aus: wie man arbeitet, die Sprache auf einer Seite und die häufigen Fehler. Er ist kleiner als 8 KB, weil Harnesses ihn bei jedem Turn in den Kontext des Agenten legen, und er überlässt die Tools ihren eigenen Schemas. Die vollständige Referenz ist <code>glyph llms --full</code>, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. Sie ist entlang ihrer eigenen Überschriften in Themen aufgeteilt: <code>glyph llms --list-topics</code> listet sie, <code>glyph llms --topic std/array</code> gibt eines aus, und der MCP-Server stellt jedes als Ressource unter <code>glyph://guide/&lt;topic&gt;</code> bereit. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 105 Diagnosecodes, 25 Prelude-Namen, 42 Stdlib-Module mit 371 Exports, 85 Sprachentscheidungen und die achtzehn Tools. <code>glyph llms --negative</code> liefert 172 fehlerhafte Programme in 0.1.229 mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
+          <code>glyph llms</code> gibt den Kern-Guide aus: wie man arbeitet, die Regeln, die die meisten Fehler verursachen, und die zehn häufigen Fehler. Er ist kleiner als 6 KB, weil Harnesses ihn bei jedem Turn in den Kontext des Agenten legen, und er überlässt die Tools ihren eigenen Schemas. <code>glyph llms --topic language</code> ist die Sprache auf einer Seite, zum Lesen, bevor man neuen Code schreibt. Die vollständige Referenz ist <code>glyph llms --full</code>, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. Sie ist entlang ihrer eigenen Überschriften in Themen aufgeteilt: <code>glyph llms --list-topics</code> listet sie, <code>glyph llms --topic std/array</code> gibt eines aus, und der MCP-Server stellt jedes als Ressource unter <code>glyph://guide/&lt;topic&gt;</code> bereit. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 105 Diagnosecodes, 25 Prelude-Namen, 42 Stdlib-Module mit 371 Exports, 85 Sprachentscheidungen und die achtzehn Tools. <code>glyph llms --negative</code> liefert 172 fehlerhafte Programme in 0.1.229 mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
         </p>
       </div>
 
       <div class="code">
         <span class="cap">Einstiegspunkte offline</span>
 <pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic language <span class="cm"># the language on one page</span>
 glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
 glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
 glyph llms --full           <span class="cm"># the whole reference, as prose</span>

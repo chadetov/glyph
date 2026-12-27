@@ -532,7 +532,7 @@
       <div class="detail">
         <h2 class="block-label" id="first-the-map-of-the-project">먼저: 프로젝트 지도<a class="h-anchor" href="#first-the-map-of-the-project" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          <code>glyph_map</code>은 에이전트가 원래라면 모든 파일을 읽어야 알 수 있는 것을 한 번의 호출로 답합니다. 모듈마다 한 줄씩, 그 모듈이 import하는 프로젝트 모듈과 export하는 이름을 종류별로 묶어 보여 줍니다. 지도는 세션이 끝날 때까지 에이전트의 컨텍스트에 남기 때문에 이름만 먼저 줍니다. 손댈 모듈의 시그니처는 <code>glyph_exports</code>가 주고, <code>signatures: true</code>를 주면 지도에 시그니처가 들어갑니다. <code>examples/apps/csvql</code>(모듈 11개, 2,793줄)에서 답은 1,731바이트입니다.
+          <code>glyph_map</code>은 에이전트가 원래라면 모든 파일을 읽어야 알 수 있는 것을 한 번의 호출로 답합니다. 모듈마다 한 줄씩, 그 모듈이 import하는 프로젝트 모듈과 export하는 이름을 종류별로 묶어 보여 줍니다. 지도는 세션이 끝날 때까지 에이전트의 컨텍스트에 남기 때문에 이름만 먼저 줍니다. 손댈 모듈의 시그니처는 <code>glyph_exports</code>가 주고, <code>signatures: true</code>를 <code>under</code>와 함께 주면 디렉터리 하나의 시그니처가 지도에 들어갑니다. 프로젝트 전체의 시그니처를 요청하면, 그 답을 주는 두 호출을 알려 주며 거부합니다. <code>examples/apps/csvql</code>(모듈 11개, 2,793줄)에서 답은 1,731바이트입니다.
         </p>
       </div>
 
@@ -653,7 +653,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="after-every-edit-verify">편집할 때마다: verify<a class="h-anchor" href="#after-every-edit-verify" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          <code>glyph_verify</code>(<code>glyph query verify --path &lt;file&gt;</code>)는 편집할 때마다 하는 호출입니다. 바꾼 파일과 그 파일을 import하는 모든 모듈을 검사하므로, 편집 때문에 다른 파일에서 깨진 호출자도 <code>next</code> 쿼리와 함께 같은 답에 들어 있습니다. 답은 요약으로 시작합니다. 깨끗한지, 개수, 살펴본 파일입니다. <code>examples/apps/csvql</code>에서 <code>fail.glyph</code>에 호출하면 서버가 데워진 뒤 파일 9개를 40 ms에 검사합니다. Glyph 자체 검사기만 돌리며 답에 그렇게 적습니다. <code>glyph check</code>는 <code>tsc --strict</code>와 <code>@example</code> 테스트를 더하며, 마무리하기 전 마지막 호출입니다.
+          <code>glyph_verify</code>(<code>glyph query verify --path &lt;file&gt;</code>)는 편집할 때마다 하는 호출입니다. 바꾼 파일과 그 파일을 import하는 모든 모듈을 검사하므로, 편집 때문에 다른 파일에서 깨진 호출자도 <code>next</code> 쿼리와 함께 같은 답에 들어 있습니다. 문제가 없으면 답은 한 줄입니다. 깨끗하다는 것, 검사한 파일 수, <code>glyph check</code>에 맡긴 검사입니다. 그렇지 않으면 요약으로 시작합니다. 개수와 살펴본 파일입니다. <code>examples/apps/csvql</code>에서 <code>fail.glyph</code>에 호출하면 서버가 데워진 뒤 파일 9개를 40 ms에 검사합니다. Glyph 자체 검사기만 돌리며 답에 그렇게 적습니다. <code>glyph check</code>는 <code>tsc --strict</code>와 <code>@example</code> 테스트를 더하며, 마무리하기 전 마지막 호출입니다.
         </p>
 
         <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">빌드가 실패한 뒤에: 수정이 지켜야 할 것은?<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
@@ -663,13 +663,14 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">오프라인에서 언어 읽기<a class="h-anchor" href="#reading-the-language-offline" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          <code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 한 페이지로 정리한 언어, 흔한 오류입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 8 KB 미만이며, 도구 설명은 각 도구의 스키마에 맡깁니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 105개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 언어 결정 85개, 그리고 도구 열여덟 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
+          <code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 오류를 가장 많이 일으키는 규칙, 흔한 오류 열 가지입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 6 KB 미만이며, 도구 설명은 각 도구의 스키마에 맡깁니다. <code>glyph llms --topic language</code>는 한 페이지로 정리한 언어로, 새 코드를 쓰기 전에 읽습니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 105개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 언어 결정 85개, 그리고 도구 열여덟 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
         </p>
       </div>
 
       <div class="code">
         <span class="cap">오프라인 진입점</span>
 <pre><span class="f">glyph</span> llms                  <span class="cm"># the core guide</span>
+<span class="f">glyph</span> llms <span class="fl">--topic</span> language <span class="cm"># the language on one page</span>
 <span class="f">glyph</span> llms <span class="fl">--topic</span> std/fs   <span class="cm"># one topic of the full reference</span>
 <span class="f">glyph</span> llms <span class="fl">--list-topics</span>    <span class="cm"># every topic, with its size</span>
 <span class="f">glyph</span> llms <span class="fl">--full</span>           <span class="cm"># the whole reference, as prose</span>

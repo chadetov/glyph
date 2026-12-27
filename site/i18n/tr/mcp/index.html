@@ -1,7 +1,7 @@
 ---
 title: Ajanınızı MCP üzerinden Glyph'e bağlayın · Glyph
 description: glyph mcp, on sekiz araçlı bir MCP sunucusu çalıştırır, altısı varsayılan olarak listelenir: projenin haritası, bir değişikliğin düzenleme listesi ve patch'i, her düzenlemeden sonra bir kontrol.
-source_hash: cbd98a5b18ffc801
+source_hash: 3205008a14e5f7aa
 ---
       <p class="q-eyebrow">Ajanlar için &middot; Model Context Protocol</p>
       <h1 class="q-title">Ajanınızı Glyph derleyicisine bağlayın</h1>
@@ -39,7 +39,7 @@ source_hash: cbd98a5b18ffc801
           İlk bağlantıda istemci <code>initialize</code> ve <code>tools/list</code>'i çağırır. Sunucu varsayılan olarak altı araç listeler: <code>glyph_map</code>, <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code> ve <code>glyph_query</code>. <code>glyph_query</code>, <code>{ tool, arguments }</code> alır ve diğer on iki araçtan herhangi birini çalıştırır, o aracın verdiği yanıtın aynısını verir; bir test her aracı iki yoldan da çağırır ve aynı baytları şart koşar. <code>glyph mcp --all-tools</code>, bir editör ya da hepsini isteyen bir istemci için on sekizinin tamamını adıyla listeler. 0.1.270'ten beri varsayılan sunucu on ikiden birine doğrudan yapılan çağrıyı reddeder ve ona ulaşan <code>glyph_query</code> çağrısını belirtir. Gönderdiğiniz konumlar LSP kuralını izler: 0 tabanlı bir <code>line</code> ve UTF-16 kod birimleri cinsinden 0 tabanlı bir <code>character</code>. Diagnostic aralıkları, <code>glyph check --json</code>'un yazdırdığı şekilde, 1 tabanlı <code>line</code> ve <code>col</code> artı bayt cinsinden <code>offset</code> ile döner.
         </p>
         <p>
-          Her aracın açıklaması iki cümledir: ne zaman çağrılacağı ("Before changing a type or function: ...", "After every edit: ...") ve neyi yanıtladığı. Tam kılavuz <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. 0.1.261'de on altı araçla 29.369 baytlık bir yanıtta 13.815 bayttı. 0.1.262'de her açıklama iki cümleye indi ve aynı on altı araç 19.679 baytlık bir yanıtta 4.125 bayt tuttu. 0.1.270'te varsayılan liste yukarıdaki altı araca indi ve yanıtı 25.838 bayttan 7.509 bayta düştü. Bir test onu 8 KB'nin altında, tam listeyi de 30.000 bayt sınırında tutar. Hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. Aynı sürüm yanıtları da kısalttı: <code>glyph_plan</code> her girdinin yerini, düzenlemesini, sonucunu ve kaynak sorgusunu verir; <code>verbose: true</code> aralıkları ve nedenleri ekler. 78 modüllü bir uygulamada 15 girdilik bir plan 10.093 bayttan 3.033 bayta indi. Her yanıtın sabit güvencesi bir kez, kılavuzda yazılır; <code>glyph_plan</code> ve <code>glyph_refactor</code> da kendi dosyaları için <code>glyph_verify</code> çağrısı olan <code>next</code> ile biter. <a href="/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
+          Her aracın açıklaması ne zaman çağrılacağını söyler ("Before changing a type or function: ...", "After every edit: ..."); varsayılan listedeki bir araç yalnızca bunu söyler ve her argüman için kısa bir satır verir. Tam kılavuz <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. 0.1.261'de on altı araçla 29.369 baytlık bir yanıtta 13.815 bayttı. 0.1.262'de her açıklama iki cümleye indi ve aynı on altı araç 19.679 baytlık bir yanıtta 4.125 bayt tuttu. 0.1.270'te varsayılan liste yukarıdaki altı araca indi ve yanıtı 25.838 bayttan 7.509 bayta düştü. 0.1.274'te temel şemalar argüman başına bir satıra indirildi ve yanıt 3.956 bayta düştü. Bir test onu 4 KB sınırında, tam listeyi de 30.000 bayt sınırında tutar. Hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. Aynı sürüm yanıtları da kısalttı: <code>glyph_plan</code> her girdinin yerini, düzenlemesini, sonucunu ve kaynak sorgusunu verir; <code>verbose: true</code> aralıkları ve nedenleri ekler. 78 modüllü bir uygulamada 15 girdilik bir plan 10.093 bayttan 3.033 bayta indi. Her yanıtın sabit güvencesi bir kez, kılavuzda yazılır; <code>glyph_plan</code> ve <code>glyph_refactor</code> da kendi dosyaları için <code>glyph_verify</code> çağrısı olan <code>next</code> ile biter. <a href="/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
         </p>
 
         <h2 class="block-label">On sekiz araç</h2>
@@ -106,13 +106,14 @@ glyph_exports(module)
 
 <span class="cm">// every module of the project in one call, one line each: its</span>
 <span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
-<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
-<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+<span class="cm">// then glyph_exports for the module you will touch. `under`</span>
+<span class="cm">// narrows it to a path prefix; `signatures` adds them per export,</span>
+<span class="cm">// and needs `under`</span>
 glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
 
 <span class="cm">// after every edit: the files you changed and every module that</span>
 <span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
-<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// database. One line when clean; otherwise a summary, then each</span>
 <span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
 <span class="cm">// tests: glyph check stays the final word</span>
 glyph_verify(paths)
@@ -154,7 +155,7 @@ glyph_refactor(kind, entity)               <span class="cm">// and the change's 
 
       <div class="detail">
         <p>
-          Her diagnostic, <code>glyph check --json</code>'un yazdırdığının aynısıdır ve <code>next</code> sorgusuyla gelir. Bağımlı bir modül hatalarını listeler; bir uyarıyı ise yalnızca düzenlenen dosyalara atıf yapıyorsa, örneğin onları import ediyorsa listeler. <code>examples/apps/csvql</code> üzerinde (11 modül, 2.793 satır) <code>fail.glyph</code> üzerinde verify, onu ve onu import eden 8 modülü yeni başlatılmış bir sunucuda 53 ms'de, sunucu ısındıktan sonra bir düzenlemenin ardından 40 ms'de kontrol eder. <code>tsc --strict</code>'i ya da <code>@example</code> testlerini çalıştırmaz ve her yanıt bunu söyler: işi <code>glyph check</code> ile bitirin. Komut satırında yanıt temiz değilse 1 ile çıkar.
+          Her diagnostic, <code>glyph check --json</code>'un yazdırdığının aynısıdır ve <code>next</code> sorgusuyla gelir. Bağımlı bir modül hatalarını listeler; bir uyarıyı ise yalnızca düzenlenen dosyalara atıf yapıyorsa, örneğin onları import ediyorsa listeler. <code>examples/apps/csvql</code> üzerinde (11 modül, 2.793 satır) <code>fail.glyph</code> üzerinde verify, onu ve onu import eden 8 modülü yeni başlatılmış bir sunucuda 53 ms'de, sunucu ısındıktan sonra bir düzenlemenin ardından 40 ms'de kontrol eder. <code>tsc --strict</code>'i ya da <code>@example</code> testlerini çalıştırmaz ve her yanıt bunu söyler: işi <code>glyph check</code> ile bitirin. Bir sorun yoksa yanıt tek satırdır: <code>{"checked":2,"clean":true,"not_run":["tsc","E0104","examples"]}</code>. Komut satırında yanıt temiz değilse 1 ile çıkar.
         </p>
       </div>
 
@@ -375,7 +376,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
         </div>
         <div class="status-card next">
           <h3 class="h">Yolda olanlar</h3>
-          <p>Araçlar yalnızca okur. <code>glyph_refactor</code> yeniden adlandırma, yeni bir variant, yeni bir üye ya da eklenen veya çıkarılan bir parametre için dosya yazmadan bir patch yazar; komut satırında <code>glyph refactor</code> onu uygular. Diğer her düzenleme size ya da <code>glyph fix</code>'e kalır. Plan bir <code>@example</code> içindeki <code>match</code>'i henüz listelemez, bu yüzden oradaki yeni variant kolu adıyla belirtilir ve size bırakılır. Sunucu her çağrıda projeyi yeniden tarar ve parse edilemeyen dosyaları atlar. Varsayılan <code>tools/list</code> yanıtı 7.509 bayt, temel rehber ise 7.996 bayttır. Bu yine de her oturumun bağlanırken ödediği bir bağlam maliyeti.</p>
+          <p>Araçlar yalnızca okur. <code>glyph_refactor</code> yeniden adlandırma, yeni bir variant, yeni bir üye ya da eklenen veya çıkarılan bir parametre için dosya yazmadan bir patch yazar; komut satırında <code>glyph refactor</code> onu uygular. Diğer her düzenleme size ya da <code>glyph fix</code>'e kalır. Plan bir <code>@example</code> içindeki <code>match</code>'i henüz listelemez, bu yüzden oradaki yeni variant kolu adıyla belirtilir ve size bırakılır. Sunucu her çağrıda projeyi yeniden tarar ve parse edilemeyen dosyaları atlar. Varsayılan <code>tools/list</code> yanıtı 3.956 bayt, temel rehber ise 4.389 bayttır. Bu yine de her oturumun bağlanırken ödediği bir bağlam maliyeti.</p>
         </div>
       </div>
 

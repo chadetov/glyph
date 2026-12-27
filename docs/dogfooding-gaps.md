@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-737 entries, 532 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-166 are open. G144, the D28 boundary cast that never reached the returns a
+737 entries, 534 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24932,7 +24932,7 @@ and is the owner's to confirm.
   `let t6b = ap(fn() { "a" })` read as a `Mode` stays refused (a.ts t6c) and
   `mut` of `"d"` into it stays accepted (c.ts t2), as `tsc` has them (D98).
 
-- **G661. An unannotated `async` lambda's return is not compared with the
+- **G661. [FIXED] An unannotated `async` lambda's return is not compared with the
   function type its position declares.** `let h: async fn() -> string =
   async fn() { 5 }` passes `check --no-tsc`; full `check` refuses it (TS2322
   "Type '() => Promise<number>' is not assignable to type '() =>
@@ -25496,7 +25496,21 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.263 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
-- **G733. An async lambda refused under D40 still binds its type parameter
+  Fixed in 0.1.269. An async lambda with no written return type returns what
+  a sync one returns (D98), each value settled as a `return` in an `async fn`
+  settles (D51), so `let h = async fn() { 5 }` is an `async fn() -> number`
+  and `await h()` is a `number`. The probe is E0204 under `--no-tsc`: "the
+  function returns an `int`, where the slot declares `string`". A value
+  awaited from an async lambda is no longer `void`, which removes a false
+  E0204 when it is returned under `-> number`. In an `async fn() -> T` slot
+  the settled return binds `T`, and its literals widen and are kept as for a
+  sync lambda, except that the call's declared result does not keep them,
+  as `tsc` 6.0.3 does not. The emitter is not touched: the corpus, the 32
+  apps and `app-v1.1` emit the same TypeScript. In the binding sweep over
+  seed 236's 5000 programs, program 1698 moves from different to undecided
+  and no program moves into a differing class.
+
+- **G733. [FIXED] An async lambda refused under D40 still binds its type parameter
   as `void`.** With `fn g<T>(p0: Box<T>, p1: fn() -> T) -> T`, `g({ v: U, },
   async fn() { Circle(2) })` draws D40's E0211 at the async lambda, which is
   right and Glyph's own, and a second E0211 "expected `void`, found
@@ -25513,6 +25527,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.228 (the release build): seed 1 program 14251 draws both E0211s ("expected `void`, found `unknown`" at the box argument and D40's "expected `fn() -> void`, found `async fn() -> void`" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.234 (the release build): seed 1 program 14251 draws both E0211s ("expected `void`, found `unknown`" at the box argument and D40's "expected `fn() -> void`, found `async fn() -> void`: the function is `async` and the slot is not, so the slot gets a pending value" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Fixed in 0.1.269. An async lambda written where a sync function is declared
+  gives the call no candidate. D40's E0211 still judges it, against the slot
+  with the parameters only the lambda reaches read from the lambda's own
+  signature, so `array.map(xs, async fn(x: number) { await save(x) })` is
+  still refused against `fn(number) -> void`. A parameter whose bound names
+  one the refused lambda decides is left undecided in the result, so `g<T,
+  U: T>(p0: fn() -> T, p1: U)` given an async lambda reports nothing past the
+  lambda. With `fn h<T>(p0: fn() -> T, p1: T) -> T`, `h(async fn() { "s" },
+  1)` draws the one E0211 at the lambda, where 0.1.268 added "expected
+  `void`, found `int`" at `1`. Seed 1 program 14251 had already lost the
+  second E0211 by 0.1.268.
 
   *Reproduced against 0.1.238 (the stored probe): seed 1 program 14251 draws both E0211s ("expected `void`, found `unknown`" at the box argument and D40's "expected `fn() -> void`, found `async fn() -> void`: the function is `async` and the slot is not, so the slot gets a pending value" at the async lambda) and `tsc` accepts the program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 

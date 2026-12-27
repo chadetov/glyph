@@ -1290,6 +1290,46 @@ pub fn run() -> number {
 Glyph: E0204 at `"a"`, "expected `number`, found `string`". `tsc`: TS2345, on
 the whole lambda.
 
+An `async` lambda with no written return type returns the same values, each
+settled as a `return` in an `async fn` settles (D51): a pending `T` counts as
+`T`, so `async fn() { load() }` returns what `load` produces (G661). Its
+literals follow the same rule, with one difference `tsc` makes: the declared
+result of the call it is passed to does not keep them, so `let z: Mode =
+ap(async fn() { "a" })` binds `string`. A declared function type and a bound
+that admits a primitive keep them, as for a sync lambda.
+
+```glyph
+module main
+
+pub async fn plus_one() -> number {
+  let h = async fn() { 5 }
+  let k = async fn() {
+    let x = await h()
+    x + 1
+  }
+  let r = await k()
+  return r
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. `k` is an `async fn() -> number`.
+
+```glyph expect-error E0204
+module main
+
+pub async fn label() -> string {
+  let h: async fn() -> string = async fn() { 5 }
+  return await h()
+}
+```
+
+Glyph: E0204, "the function returns an `int`, where the slot declares
+`string`". `tsc`: TS2322.
+
+An async lambda written where a sync function is declared is D40's refusal,
+and it gives the call no candidate, so the other arguments are not refused
+against what it returns (G733).
+
 ## 6. Operator and comparison results
 
 `==`, `!=`, `<`, `>`, `<=`, `>=` and `!` give a `bool`, whatever their
@@ -1457,21 +1497,6 @@ pub fn count() -> number {
 
 Glyph: exit 0. `tsc`: TS2322, `() => void` into `() => number`.
 
-G661. An unannotated `async` lambda's return is not compared with the
-function type its position declares.
-
-```glyph expect-error TS2322
-module main
-
-pub async fn label() -> string {
-  let h: async fn() -> string = async fn() { 5 }
-  return await h()
-}
-```
-
-Glyph: exit 0. `tsc`: TS2322, `() => Promise<number>` into
-`() => Promise<string>`.
-
 G679. An index or a call on an unbounded type parameter, or one bounded by
 `unknown`, is not judged.
 
@@ -1545,9 +1570,6 @@ These are false refusals.
   it is declared.
 - G749. An `Option` given to a `Nullable<T>` slot binds `T` to the `Option`,
   and the argument is then refused against `Nullable<Option<..>>`.
-- G733. An async lambda refused under D40 still gives `void` as a candidate,
-  so the other arguments draw a second E0211. The first refusal is right; the
-  second is a cascade.
 
 ### Glyph refuses by its own rule where `tsc` reads `any`
 

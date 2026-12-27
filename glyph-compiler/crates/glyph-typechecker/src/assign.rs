@@ -648,7 +648,8 @@ pub fn assignability(
 }
 
 /// Why a structural record can never stand where a type is declared (G843),
-/// or a tagged union where a structural record is (G854): the rule
+/// or an array (G866) or a tagged union (G854) where a structural record is:
+/// the rule
 /// `record_misfit` names, so a query surface states the rule that decided
 /// rather than a neighbouring one.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -659,6 +660,9 @@ pub enum RecordMisfit {
     /// The declared type is a tagged union, and the record has no required
     /// `tag`, which every variant emits with (D8).
     NoTag,
+    /// The value is an `Array` and the declared type a structural record
+    /// that requires this field, which no array has (G866).
+    ArrayLacks(String),
     /// The value is a tagged union and the declared type a structural record,
     /// and the object this variant emits (D8) is refused there (G854).
     Variant {
@@ -700,6 +704,11 @@ impl RecordMisfit {
                 "`{found}` is a structural record and `{expected}` is a tagged union, and the \
                  checker refuses a record with no required `tag` there (G843): `{found}` has \
                  no required `tag`, which every variant of `{expected}` carries (D8)"
+            ),
+            RecordMisfit::ArrayLacks(f) => format!(
+                "`{found}` is an array and `{expected}` is a structural record, and the checker \
+                 refuses an array where a record requires a field that is not a member of every \
+                 array (G866): missing field `{f}`"
             ),
             RecordMisfit::Variant { variant, why } => {
                 let reason = match why {
@@ -755,7 +764,9 @@ pub fn record_misfit(
     let expected = assigner.fn_shape(expected);
     match found {
         Ty::Record { fields } => assigner.structural_record_misfit(fields, &expected),
-        _ => assigner.union_record_misfit(found, &expected),
+        _ => assigner
+            .array_record_misfit(&assigner.canonicalize_aliases(found), &expected)
+            .or_else(|| assigner.union_record_misfit(found, &expected)),
     }
 }
 
@@ -10866,6 +10877,27 @@ impl Assigner<'_> {
         ((local_union || imported_union) && !has("tag")).then_some(RecordMisfit::NoTag)
     }
 
+    /// G866. Why an `Array` value `found` can never stand where the
+    /// structural record `expected` is declared: the first field the record
+    /// requires that is not a member of every array, read from the table
+    /// G843 reads (TypeScript's `Array` interface under `esnext`, plus
+    /// `Object.prototype`'s members). `tsc` refuses the array there (TS2741
+    /// for one missing property, TS2739 for several). A record whose required
+    /// fields are all array members (`{ length: number }`) is left to the
+    /// rest of the relation. An optional field never decides it: an array
+    /// leaves it absent. `None` when `found` is not an `Array` or `expected`
+    /// is not a structural record.
+    fn array_record_misfit(&self, found: &Ty, expected: &Ty) -> Option<RecordMisfit> {
+        let Ty::Record { fields: declared } = expected else {
+            return None;
+        };
+        self.prelude_app(found, "Array")?;
+        declared
+            .iter()
+            .find(|f| !f.optional && !crate::builtin_members::BuiltinReceiver::Array.has(f.name.as_ref()))
+            .map(|f| RecordMisfit::ArrayLacks(f.name.to_string()))
+    }
+
     /// G854. Why a tagged union `found` can never stand where
     /// the structural record `expected` is declared: the first variant whose
     /// emitted object the record refuses, and why. A union's value is any one
@@ -14028,6 +14060,14 @@ impl Assigner<'_> {
     /// record: that pairing is refused by name (D49), and a list of fields
     /// would describe a reason the relation did not use.
     fn missing_required_fields(&self, found: &Ty, expected: &Ty) -> Vec<String> {
+        // G866: an array where a structural record is declared names the
+        // first field the record requires that no array has, the field the
+        // relation refused it for.
+        if let Some(RecordMisfit::ArrayLacks(f)) =
+            self.array_record_misfit(&self.canonicalize_aliases(found), &self.canonicalize_aliases(expected))
+        {
+            return vec![f];
+        }
         let Ty::Record { fields: have } = found else {
             return Vec::new();
         };
@@ -14696,8 +14736,17 @@ impl Assigner<'_> {
     /// the record declared for it, structural or declared by name, in D4's
     /// nested style (record 329): "missing field `n`" (or "missing fields
     /// `a`, `b`"), else "field `n`: expected `int`, found `string`" for the
-    /// first field whose type differs. `None` for any other pairing.
+    /// first field whose type differs. An array payload against a structural
+    /// record names the field no array has (G866). `None` for any other
+    /// pairing.
     fn record_payload_cause(&self, have: &Ty, want: &Ty) -> Option<String> {
+        // G866: an array payload where a structural record is declared names
+        // the field it was refused for.
+        if let Some(RecordMisfit::ArrayLacks(f)) =
+            self.array_record_misfit(&self.canonicalize_aliases(have), &self.canonicalize_aliases(want))
+        {
+            return Some(format!("missing field `{f}`"));
+        }
         if !matches!(have, Ty::Record { .. }) {
             return None;
         }
@@ -16255,6 +16304,12 @@ impl Assigner<'_> {
                         || self.record_fields_incompatible(&have, declared);
                 }
             }
+        }
+        // G866, the other reverse of G843. An `Array` where a structural
+        // record is declared: refused when the record requires a field no
+        // array has, as `tsc` refuses it (TS2741, TS2739).
+        if matches!(expected, Ty::Record { .. }) && self.array_record_misfit(&found, &expected).is_some() {
+            return true;
         }
         // G854, the reverse of G843. A tagged union where a
         // structural record is declared: refused when the object one of its
@@ -38270,6 +38325,42 @@ pub fn f() -> number {
             "{:?}",
             r251_diags(&src)
         );
+    }
+
+    /// G866 (record 345), the other reverse of G843. An `Array` where a
+    /// structural record is declared is refused when the record requires a
+    /// field no array has, as `tsc` refuses it (TS2741, TS2739): in a `let`,
+    /// as an argument, and as a lambda's return against a declared function
+    /// type. The message names the first missing field. A record whose
+    /// required fields are all array members, with or without an optional
+    /// field, is left undecided, as is an array where a named record is
+    /// declared, which D49 refuses by name already.
+    #[test]
+    fn an_array_is_refused_where_a_structural_record_is_declared() {
+        let src = format!(
+            "{G843_DECLS}\
+             fn takes_rec(r: {{ name: string, n: number, }}) -> number {{\n  return r.n\n}}\n\
+             pub fn a1(xs: Array<string>) -> number {{\n  let z: {{ name: string, n: number, }} = xs\n  return 1\n}}\n\
+             pub fn a2(xs: Array<string>) -> number {{\n  return takes_rec(xs)\n}}\n\
+             pub fn a3(xs: Array<string>) -> number {{\n  let f: fn() -> {{ name: string, n: number, }} = fn() {{ xs }}\n  return 1\n}}\n\
+             pub fn a4(xs: Array<string>) -> number {{\n  let z: Names = xs\n  let w: {{ n: number, name?: string, }} = z\n  return 1\n}}\n\
+             pub fn ok(xs: Array<string>) -> number {{\n  let w: {{ length: number, }} = xs\n  let v: {{ length: number, name?: string, }} = xs\n  return w.length\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "let z: { name: string, n: number, } = xs"), "E0204"),
+                (line_of(&src, "return takes_rec(xs)"), "E0211"),
+                (line_of(&src, "let f: fn() -> { name"), "E0204"),
+                (line_of(&src, "let w: { n: number, name?: string, } = z"), "E0204"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+        let diags = r251_diags(&src);
+        assert!(diags[0].2.ends_with("found `Array<string>`: missing field `name`"), "{diags:?}");
+        assert!(diags[1].2.ends_with("found `Array<string>`: missing field `name`"), "{diags:?}");
+        assert!(diags[3].2.ends_with("missing field `n`"), "{diags:?}");
     }
 
     /// G843 folds in G838. A structural record with no `tag` where a declared

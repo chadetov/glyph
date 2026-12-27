@@ -1,0 +1,58 @@
+---
+version: 0.1.276
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: == takes its context from the other operand, an @example equality is checked as a comparison, and a tagged union has no members
+title: Comparing Result values and reading tagged union fields
+description: Glyph 0.1.276 accepts a comparison with Ok(..) against a literal union, checks an @example equality as a comparison, and refuses tagged union field reads.
+related: /releases/0.1.275/, /releases/0.1.272/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release fixes two refusals that checker made on correct code, and adds one it was missing.</p>
+            <p>A comparison with a variant constructor no longer loses its literal types. <code>Plan</code> here is a set of two strings, and the <code>"pro"</code> inside <code>Ok(..)</code> used to widen to <code>string</code> before the comparison:</p>
+<pre><code>module main
+
+type Plan = "basic" | "pro"
+
+fn parse_plan(s: string) -&gt; Result&lt;Plan, string&gt; {
+  return match s { "pro" =&gt; Ok("pro"), else =&gt; Err(s), }
+}
+
+pub fn main() -&gt; bool {
+  return parse_plan("pro") == Ok("pro")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.275
+[E0270] Error: typecheck: `parse_plan("pro")` is a `Result&lt;Plan, string&gt;` and `Ok("pro")` is a `Result&lt;string, never&gt;`; no value is both, so `parse_plan("pro") == Ok("pro")` is always false
+$ glyph check --no-tsc .     # 0.1.276
+glyph check: 1 module(s) checked, no diagnostics.</code></pre>
+            <p>An object or array literal compared with <code>==</code> gets the same treatment. An <code>@example</code> line that compares an optional field now passes, as the same comparison in a function body always did.</p>
+            <p>A field read on a tagged union is refused. A union's variants are read with <code>match</code>:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn size(s: Shape) -&gt; number {
+  return s.n
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: type `Shape` has no field `n`: a tagged union has no members
+   │ Help: Read the variant and its payload with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`, and use the payload's field inside the arm.</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>The first two were found while building a large application. 22 of its examples compared a parser's result with <code>Ok(..)</code> or <code>Err(..)</code>, and one compared a record with an object literal. They passed only because the example runner never checked a comparison the way a function body does. Once it did, all 23 were refused. Fixing the runner alone would have broken a working program, so the comparison rule was fixed first.</p>
+            <p>The example runner compiled each side of <code>L == R</code> as a field of an object literal. A field declared <code>f?:</code> may be absent, and Glyph lets such a read stand only where its absence is handled, an operand of <code>==</code> among them. So <code>@example view("a").status == "a"</code> was refused while <code>return items.status == "a"</code> passed. It had failed since 0.1.236.</p>
+            <p><code>s.n</code> on a <code>Shape</code> passed <code>--no-tsc</code> and failed only at the <code>tsc</code> step of a full build. The read had no type either, so nothing after it was checked.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G887: when one operand of <code>==</code> or <code>!=</code> is a constructor call, an object literal or an array literal, the other operand's type is its context, as an annotated <code>let</code> would be. A literal that type admits stays a literal. <code>== Ok("zz")</code> is still refused, as <code>tsc</code> refuses it. Two such operands give each other nothing.</p>
+            <p>Inside an object or array literal operand, a literal keeps its literal type, because D30 widens a literal only at a binding and an operand is not one. That makes two refusals that only Glyph gives. <code>==</code> or <code>!=</code> between a decided value and an object or array literal is E0270 when a field or element of the literal is a written literal outside the value's literal set (for example <code>{ code: "ZZ", … }</code> against a record whose <code>code</code> is a <code>Code</code>, or <code>["zz"]</code> against an <code>Array&lt;Mode&gt;</code>). Under value equality the comparison can never be true. <code>tsc</code> widens the literal and accepts it, warning only that objects compare by reference.</p>
+            <p>G886: the example runner compiles <code>(L) == (R)</code> and checks that it is <code>true</code>. <code>==</code> is value equality (D42), the same comparison the runner made before, so no example result changes.</p>
+            <p>G731: a tagged union has no members (D18, D49). That covers <code>s.tag</code>, <code>s.value</code>, a field every inline payload declares, and <code>s.toString()</code>, which <code>tsc</code> reads off the emitted object. We chose this over <code>tsc</code>'s answer because <code>tsc</code>'s depends on how a payload is written: it accepts <code>p.r</code> when each variant writes <code>{ r: number }</code> inline, and refuses the same read when the record has a name. The receiver is found through second names, a <code>Nullable</code> after <code>?.</code>, a type parameter's bound and imports. A chain like <code>g(s).n.m</code> gives one error. G888 and G889 are filed for the two places this rule does not reach yet.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you compared a <code>Result</code> or <code>Option</code> with a constructor and got E0270, upgrade and it passes. If an <code>@example</code> on an optional field was refused with E0235, it now runs. If you read a field off a tagged union, write a <code>match</code> on the variant instead. The help line gives you the <code>match</code> to paste.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran 0.1.275 and 0.1.276 on the same programs and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. The constructor comparison, the object-literal comparison and the optional-field example go from 1/1 to 0/0. <code>s.n</code> on a <code>Shape</code> goes from 0/1 to 1/1, a refusal a full build already made. <code>{ code: "ZZ", field: "f" }</code> against a record with a <code>Code</code> field, <code>xs == ["zz"]</code>, <code>s.tag == "Circle"</code>, an inline payload field read and <code>s.toString()</code> go from 0/0 to 1/1. Those last five are refused only by Glyph.</p>
+            <p>Nothing else moved, also established by running both builds. The 32 sample apps give the same output with their examples on. The 78-module application gives the same output and all 1,304 of its examples pass. The corpus gives byte-identical TypeScript. The inference fuzzer gives the same verdicts over 5,000 programs at each of two seeds, apart from eight programs that now agree with <code>tsc</code>.</p>

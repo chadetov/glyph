@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/match-arms-that-can-never-match/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why Glyph refuses a match arm that can never match","item":"https://glyphlang.io/diary/match-arms-that-can-never-match/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/match-arms-that-can-never-match/#article","headline":"Why Glyph refuses a match arm that can never match","description":"TypeScript refuses an impossible case label with TS2678. How Glyph came to refuse the same match arm before tsc runs, with a code of its own.","url":"https://glyphlang.io/diary/match-arms-that-can-never-match/","inLanguage":"en","dateModified":"2026-12-27","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/match-arms-that-can-never-match/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/match-arms-that-can-never-match/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why Glyph refuses a match arm that can never match","item":"https://glyphlang.io/diary/match-arms-that-can-never-match/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/match-arms-that-can-never-match/#article","headline":"Why Glyph refuses a match arm that can never match","description":"TypeScript refuses an impossible case label with TS2678. How Glyph came to refuse the same match arm before tsc runs, with a code of its own.","url":"https://glyphlang.io/diary/match-arms-that-can-never-match/","inLanguage":"en","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/match-arms-that-can-never-match/#breadcrumb"}}]}</script>
 
   </head>
   <body>
@@ -944,7 +944,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">field.glyph</span>
-<pre data-check="expect-error TS2339"><span class="k">module</span> main
+<pre data-check="expect-error E0210"><span class="k">module</span> main
 
 <span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
 
@@ -978,6 +978,10 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           We find these families the way we found this one: programs where the two tools give
           different answers. Each family gets its own rule, measured against <code>tsc</code>
           on the same programs.
+        </p>
+        <p>
+          Since 0.1.276, Glyph refuses that read itself, as E0210: a tagged union has no
+          members, and a <code>match</code> reads its variants.
         </p>
       </div>
 

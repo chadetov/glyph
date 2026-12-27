@@ -2943,8 +2943,8 @@ impl Assigner<'_> {
                 // returns, as `tsc` keeps a literal its contextual return
                 // type holds; a position that declares nothing for the
                 // return (`Unknown`) leaves them to widen.
-                if return_ty.is_none() && !*is_async {
-                    if let Some(ret) = self.fn_return_of(expected) {
+                if return_ty.is_none() {
+                    if let Some(ret) = self.fn_return_of_kind(expected, *is_async) {
                         // A declared return with nothing undecided in it is
                         // what each returned value is held to when they do
                         // not join (record 229, F1).
@@ -3606,7 +3606,11 @@ impl Assigner<'_> {
     /// written one (`fn() { "a" }` returns `string`, through the rule an
     /// unannotated `let` reads, G658). A set of two or more literals is kept
     /// (`fn() { pair(m, "c") }` returns `Mode | "c"`), as `tsc` keeps it.
-    fn lambda_return_ty(&self, body: &Block, keeps: bool, bound_only: bool) -> LambdaReturn {
+    ///
+    /// An async lambda (`settles`, G661) reads each value as a `return` in
+    /// an `async fn` reads it (D51): a pending `T` is the `T` it settles
+    /// with, so `async fn() { load() }` returns what `load` produces.
+    fn lambda_return_ty(&self, body: &Block, keeps: bool, bound_only: bool, settles: bool) -> LambdaReturn {
         let (values, ends_without_value) = lambda_returned_exprs(body);
         let undecided = |pending, disjoint| LambdaReturn {
             ty: Ty::Unknown,
@@ -3622,7 +3626,10 @@ impl Assigner<'_> {
         let mut values_joined: Option<Ty> = None;
         let mut disjoint = false;
         for v in &values {
-            let mut t = self.tm.get(v.span()).clone();
+            let mut t = match self.tm.get(v.span()).clone() {
+                Ty::Pending(inner) if settles => inner.as_ref().clone(),
+                other => other,
+            };
             if matches!(t, Ty::Pending(_)) {
                 pending = true;
                 continue;
@@ -3690,11 +3697,11 @@ impl Assigner<'_> {
     /// values exactly when one of them does not fit, so every refusal here
     /// is one it makes, and this one says which value. A value the checker
     /// cannot type is not compared.
-    fn judge_disjoint_returns(&mut self, body: &Block, shown: &str, ret: &Ty) {
+    fn judge_disjoint_returns(&mut self, body: &Block, shown: &str, ret: &Ty, is_async: bool) {
         let (values, _) = lambda_returned_exprs(body);
         for v in values {
             let fn_slot = self.enter_fn_slot(FnSlotKind::Return, "E0204");
-            let refusals = self.declared_value_refusals(v, ret, false);
+            let refusals = self.declared_value_refusals(v, ret, is_async);
             self.leave_fn_slot(fn_slot);
             for r in refusals {
                 let accepted = self.accepted_values(&r.expected);
@@ -3764,7 +3771,7 @@ impl Assigner<'_> {
     ) {
         let Expr::Lambda {
             return_ty: None,
-            is_async: false,
+            is_async,
             span,
             params: written,
             ..
@@ -3772,7 +3779,9 @@ impl Assigner<'_> {
         else {
             return;
         };
-        let Some(slot_return) = self.fn_return_of(slot) else {
+        // An async lambda reads an async slot's return (G661); a slot of the
+        // other kind is D40's refusal and gives it nothing.
+        let Some(slot_return) = self.fn_return_of_kind(slot, *is_async) else {
             return;
         };
         let slot_params = self.fn_params_of(slot).unwrap_or_default();
@@ -3795,7 +3804,10 @@ impl Assigner<'_> {
         }
         let bound_keeps = self.base_bound_keeps_literal(&key);
         let result = from_result.get(&key).filter(|t| !t.is_unknown()).cloned();
-        let result_keeps = result.as_ref().is_some_and(|t| {
+        // An async lambda's literal is not kept by the call's declared
+        // result: `tsc` 6.0.3 refuses `const z: Mode = ap(async () => "a")`
+        // with `string`, where the sync `ap(() => "a")` binds `"a"` (G661).
+        let result_keeps = !*is_async && result.as_ref().is_some_and(|t| {
             let t = self.canonicalize_aliases(t);
             matches!(t, Ty::Prim(Primitive::Int)) || self.string_literal_union_values(&t).is_some()
         });
@@ -5640,6 +5652,10 @@ impl Assigner<'_> {
                             None => substitute_type_params(&p.ty, &subst),
                         };
                         let found = self.tm.get(a.span()).clone();
+                        let expected = match concat_elem {
+                            None => self.refused_async_lambda_slot(a, &p.ty, &subst, &cands, &fixed, &keys).unwrap_or(expected),
+                            Some(_) => expected,
+                        };
                         if self.is_sql_ty(&expected) {
                             self.note_sql_call_arg(callee, args, i, p);
                         }
@@ -5726,6 +5742,28 @@ impl Assigner<'_> {
                     // `mb("c", m)` under `T: Mode` draws nothing at a `->
                     // Mode` return and `label(o).id` nothing at the read.
                     refused_params.extend(refused_bounds);
+                    // A parameter bounded by one of those is decided by it
+                    // too: with `U: T` and `T` given only by a refused async
+                    // lambda (G733), nothing checks `U` against its bound,
+                    // so its binding is not one the program is known to
+                    // hold, and the part of the result it decides is left
+                    // undecided as well.
+                    loop {
+                        let empty: Subst = HashMap::new();
+                        let more: Vec<Ident> = keys
+                            .iter()
+                            .filter(|k| !refused_params.contains(&k.1))
+                            .filter(|k| {
+                                self.instantiated_bound(k, &empty)
+                                    .is_some_and(|(bound, _)| mentions_any_param(&bound, &refused_params))
+                            })
+                            .map(|k| k.1.clone())
+                            .collect();
+                        if more.is_empty() {
+                            break;
+                        }
+                        refused_params.extend(more);
+                    }
                     // A parameter an undecided argument reached is `?` in the
                     // result (G675, G676): `cat(u, loose())` is an
                     // `Array<?>`, not an `Array<T>` naming the callee's own
@@ -5984,14 +6022,19 @@ impl Assigner<'_> {
                 // `void`. A returned pending value is E0238 there, and a
                 // call of the lambda then has no type worth claiming
                 // (record 133, G384), so it returns `Unknown`.
-                if return_ty.is_none() && !*is_async {
+                //
+                // G661: an async lambda with no written return type returns
+                // the same values, each settled as a `return` in an `async
+                // fn` settles (D51): a pending `T` counts as `T`, and nothing
+                // returned is `void`.
+                if return_ty.is_none() {
                     let context = self.lambda_return_contexts.remove(&span.start);
                     let keeps = context.as_ref().is_some_and(|c| c.keeps);
                     let bound_only = context.as_ref().is_some_and(|c| c.bound_only);
-                    let inferred = self.lambda_return_ty(body, keeps, bound_only);
+                    let inferred = self.lambda_return_ty(body, keeps, bound_only, *is_async);
                     if inferred.disjoint {
                         if let Some((shown, ret)) = context.and_then(|c| c.declared) {
-                            self.judge_disjoint_returns(body, &shown, &ret);
+                            self.judge_disjoint_returns(body, &shown, &ret, *is_async);
                         }
                     }
                     if inferred.pending {
@@ -14499,10 +14542,80 @@ impl Assigner<'_> {
     /// second names and `type` aliases the way `fn_params_of` reads its
     /// parameters. `None` for an async function type and for anything else.
     fn fn_return_of(&self, ty: &Ty) -> Option<Ty> {
+        self.fn_return_of_kind(ty, false)
+    }
+
+    /// G733: the slot an async lambda written where a sync function is
+    /// declared is judged against. The lambda gives the call no candidate
+    /// (`bind_candidates`), so a type parameter only it reaches is unbound,
+    /// and a slot returning an unbound `T` would leave D40's kind rule
+    /// nothing to read. For this judgement only, each parameter the call
+    /// left unbound is read from the call's candidates with the lambda's
+    /// own added, as the binder would have read them: `array.map(xs, async
+    /// fn(x: number) { await save(x) })` is still E0211 against `fn(number)
+    /// -> void`, and the call's binding and the other arguments never see
+    /// it. A return the lambda gives that the checker cannot read counts as
+    /// `unknown`, since the slot still returns a value. A parameter those
+    /// candidates still leave open is read as its bound, or `unknown` with
+    /// none, when nothing marked it undecided or a lambda's omitted
+    /// parameter fixes it (`tsc` fixes it to the bound). One an undecided
+    /// argument reaches stays undecided, so a return D40 could not read
+    /// before is still not judged. `None` for any other argument or slot.
+    fn refused_async_lambda_slot(
+        &self,
+        arg: &Expr,
+        slot: &Ty,
+        subst: &Subst,
+        cands: &Candidates,
+        fixed: &HashSet<ParamKey>,
+        keys: &[ParamKey],
+    ) -> Option<Ty> {
+        let found = self.tm.get(arg.span()).clone();
+        let (Expr::Lambda { is_async: true, .. }, Ty::Fn { return_ty, .. }) = (arg, &found) else {
+            return None;
+        };
+        self.fn_return_of_kind(slot, false)?;
+        let reads = self.binder_reads();
+        let mut found = found.clone();
+        if (reads.undecided)(return_ty) {
+            if let Ty::Fn { return_ty, .. } = &mut found {
+                *return_ty = Arc::new(Ty::UnknownTop);
+            }
+        }
+        let mut combined = cands.clone();
+        collect_type_param_bindings(slot, &found, &mut combined, keys, &reads, false, None);
+        let read = combined.resolve(&reads).0;
+        drop(reads);
+        let mut at = subst.clone();
+        let empty: Subst = HashMap::new();
+        for k in keys {
+            if at.contains_key(k) || !any_param(slot, &|name, owner| owner == &k.0 && name == &k.1) {
+                continue;
+            }
+            let t = match read.get(k) {
+                Some(t) => t.clone(),
+                None if fixed.contains(k) || !(cands.co_undecided.contains(k) || cands.contra_undecided.contains(k)) => {
+                    self.instantiated_bound(k, &empty).map_or(Ty::UnknownTop, |(bound, _)| bound)
+                }
+                None => continue,
+            };
+            at.insert(k.clone(), t);
+        }
+        Some(substitute_type_params(slot, &at))
+    }
+
+    /// `fn_return_of` for a function type of the given kind: with `is_async`
+    /// set, the `T` an `async fn(...) -> T` settles with (G661). A function
+    /// type of the other kind gives nothing, since D40 refuses the pairing.
+    fn fn_return_of_kind(&self, ty: &Ty, is_async: bool) -> Option<Ty> {
         let mut current = ty.clone();
         for _ in 0..16 {
             current = match &current {
-                Ty::Fn { return_ty, is_async: false, .. } => return Some(return_ty.as_ref().clone()),
+                Ty::Fn {
+                    return_ty,
+                    is_async: kind,
+                    ..
+                } if *kind == is_async => return Some(return_ty.as_ref().clone()),
                 Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&current, &[])?,
                 Ty::App { base, args } => self.alias_body(base, args)?,
                 _ => return None,
@@ -19869,14 +19982,10 @@ fn passes_result_context(e: &Expr) -> bool {
 
 fn needs_context(e: &Expr) -> bool {
     match e {
-        // A sync lambda with no written return type reads the slot's return
-        // too, to decide whether the literals it returns widen (D98).
-        Expr::Lambda {
-            params,
-            return_ty,
-            is_async,
-            ..
-        } => params.iter().any(|p| p.ty.is_none()) || (return_ty.is_none() && !*is_async),
+        // A lambda with no written return type reads the slot's return too,
+        // to decide whether the literals it returns widen (D98), an async
+        // one included (G661).
+        Expr::Lambda { params, return_ty, .. } => params.iter().any(|p| p.ty.is_none()) || return_ty.is_none(),
         Expr::Object { fields, .. } => fields.iter().any(|f| {
             matches!(f, ObjectField::KeyValue { value, .. } if needs_context(value))
         }),
@@ -20427,6 +20536,13 @@ fn bind_candidates(
         // could not bind `U` before, so `map` was left unmodeled and its result
         // was `Unknown`: the third of G39's three callback cases. The
         // callback's parameters are the contravariant positions.
+        //
+        // G733: an async lambda written where a sync function is declared is
+        // D40's refusal (E0211), and that refusal is the one diagnostic. It
+        // gives no candidate, so its settled return does not bind `T` and
+        // refuse the other arguments against it (record 148).
+        (Ty::Fn { is_async: false, .. }, Ty::Fn { is_async: true, .. })
+            if matches!(written, Some(Expr::Lambda { is_async: true, .. })) => {}
         (
             Ty::Fn { params: pparams, return_ty: pret, .. },
             Ty::Fn { params: aparams, return_ty: aret, .. },

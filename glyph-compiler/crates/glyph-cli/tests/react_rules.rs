@@ -105,6 +105,19 @@ fn the_probe_table() {
     }
 }
 
+/// G661: an async lambda's return is now read off its body, and an async
+/// effect is still D40's refusal alone (D83 does not judge it), whether it
+/// returns nothing or a value.
+#[test]
+fn an_async_effect_stays_one_d40_refusal() {
+    for line in [
+        "  useEffect(async fn() { io.println(\"x\") }, [])",
+        "  useEffect(async fn() { 5 }, [])",
+    ] {
+        assert_eq!(codes_at(&component(line)), vec![("E0211".to_string(), 8)], "{line}");
+    }
+}
+
 /// The message names the tail and why it matters, and the help names both
 /// repairs.
 #[test]

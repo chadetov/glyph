@@ -1,6 +1,0 @@
-module main
-
-pub fn make() -> number {
-  let h: async fn() -> string = async fn() { 5 }
-  return 1
-}

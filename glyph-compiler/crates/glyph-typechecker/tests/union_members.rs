@@ -144,11 +144,12 @@ fn what_is_not_a_union_member_keeps_its_answer() {
     assert!(rec.is_empty(), "{rec:?}");
 }
 
-/// The shapes `tsc` accepts are not refused by this commit: they read the
-/// emitted encoding (`tag`, a `value` every variant has, a field every
-/// inline payload declares, an `Object` member).
+/// Class (b): the members `tsc` reads off the emitted encoding (`tag`, a
+/// `value` every variant has, a field every inline payload declares, an
+/// `Object` member) are refused too. A tagged union has no members, so the
+/// verdict does not change when an inline payload is given a name.
 #[test]
-fn a_member_tsc_reads_off_the_encoding_is_not_refused_yet() {
+fn a_member_tsc_reads_off_the_encoding_is_refused_too() {
     for body in [
         "pub fn f() -> void { let _x = SH.tag }",
         "pub fn f() -> void { let _x = C.tag }",
@@ -162,9 +163,13 @@ fn a_member_tsc_reads_off_the_encoding_is_not_refused_yet() {
         "pub fn f<T: P>(t: T) -> void { let _x = t.r }",
         "pub fn f() -> void {\n  let w = PP\n  mut w.r = 2\n}",
         "pub fn f() -> void { let _x = SH.toString() }",
+        "pub fn f() -> bool { return SH.tag == \"Circle\" }",
     ] {
         let src = with(body);
         let d = diags(&src);
-        assert!(d.is_empty(), "`{body}`: {d:?}");
+        let codes: Vec<&str> = d.iter().map(|x| x.0).collect();
+        assert_eq!(codes, vec!["E0210"], "`{body}`: {d:?}");
     }
+    let d = diags(&with("pub fn f() -> void { let _x = SH.tag }"));
+    assert!(d[0].2.contains("`tag` is part of how the emitted TypeScript encodes a tagged union"), "{d:?}");
 }

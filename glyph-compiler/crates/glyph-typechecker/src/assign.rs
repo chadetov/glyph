@@ -6425,32 +6425,16 @@ impl Assigner<'_> {
         }
     }
 
-    /// Whether `tsc` reads `field` off the TypeScript a tagged union emits
-    /// (D8): every variant object has a property of that name, or it is one
-    /// of the members every object inherits from `Object`. `None` when the
-    /// variant objects cannot be read (a stdlib union, a generic union
-    /// applied to the wrong number of arguments).
-    fn tsc_reads_union_member(&self, obj_ty: &Ty, field: &str) -> Option<bool> {
-        if OBJECT_MEMBERS.contains(&field) {
-            return Some(true);
-        }
-        let objects = self
-            .variant_objects(obj_ty)
-            .or_else(|| self.variant_objects(&self.expand_transparent(obj_ty)))?;
-        Some(objects.iter().all(|(_, fields)| fields.iter().any(|f| f.name.as_ref() == field)))
-    }
-
     /// E0210 (G731, D18, D49): a member written with `.` or `?.` on a
     /// tagged union, a read, a call or a write. A tagged union has no
-    /// members; a `match` reads its variants. The members `tsc` reads off the
-    /// emitted encoding are not refused here. Answers whether it was refused.
+    /// members, whatever the name: `tag` and `value` are its encoding, and a
+    /// field every inline payload declares, or `toString`, is a member only
+    /// of the emitted object. A `match` reads its variants. Answers whether
+    /// it was refused.
     fn refuse_member_on_union(&mut self, object: &Expr, obj_ty: &Ty, field: &Ident, span: Span) -> bool {
         let Some((union, variants)) = self.union_receiver(obj_ty) else {
             return false;
         };
-        if self.tsc_reads_union_member(obj_ty, field.as_ref()) != Some(false) {
-            return false;
-        }
         let objects = self
             .variant_objects(obj_ty)
             .or_else(|| self.variant_objects(&self.expand_transparent(obj_ty)));
@@ -21903,18 +21887,6 @@ impl Assigner<'_> {
         (call, lambda)
     }
 }
-
-/// The members every JavaScript object inherits from `Object`, which `tsc`
-/// reads off any object type, a tagged union's variant objects included.
-const OBJECT_MEMBERS: &[&str] = &[
-    "toString",
-    "toLocaleString",
-    "valueOf",
-    "hasOwnProperty",
-    "isPrototypeOf",
-    "propertyIsEnumerable",
-    "constructor",
-];
 
 fn receiver_source(e: &Expr) -> String {
     match e {

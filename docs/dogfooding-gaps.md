@@ -26522,6 +26522,15 @@ and is the owner's to confirm.
   (1423, 1709, 1968, 2331, 3169, 3396, 4660, 4867) and seed 1 program 2238
   agree-refuse, and the stored probe is deleted with the gap.
 
+  The same release refuses the members `tsc` reads off the emitted object
+  as well: `tag`, a `value` every variant carries, a field every inline
+  payload declares (`PP.r` on `A({ r: number }) | B({ r: number })`) and
+  `toString()`. A tagged union has no members, so the verdict no longer
+  changes when an inline payload is given a name, where `tsc` accepts `PP.r`
+  and refuses the same read with a named payload. These refusals are
+  Glyph's own. No program in the corpus, the 32 apps or the ledger
+  application used one.
+
 - **G732. [HALF FIXED] A variant arm over an `unknown` scrutinee is not refused.**
   `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes
   `check --no-tsc`; the emitted switch reads `.tag` off an `unknown`, and

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-736 entries, 532 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+737 entries, 532 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+166 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24249,6 +24249,24 @@ and is the owner's to confirm.
   json.parse<T>(text) { .. }` in `fn decode<T>(text: string) -> Result<T,
   string>` is E0304 under `check --no-tsc`, with a help line and no `next:`
   line.*
+
+- **G876. A member read on a string-literal union's name passes `check
+  --no-tsc`.** With `type Kind = "created" | "deleted"`, `return
+  Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full
+  `check` gives TS2693 "'Kind' only refers to a type, but is being used as
+  a value here" for each: a string-literal union (D30) emits as a TypeScript
+  type and has no descriptor value. The checker does not judge a read off a
+  type's name used as a value. A declared record's descriptor goes the same
+  way one step later: `Rec.values` passes `check --no-tsc`, where `tsc` gives
+  TS2339, because the descriptor holds only `is`, `parse` and `schema`. Found
+  writing G874's reproduction. The read should be refused by the checker:
+  on a string-literal union whatever the member, and on a record or union
+  name for any member its descriptor does not have.
+
+  *Reproduced against 0.1.268 (the dev build): the two reads above exit 0
+  under `check --no-tsc` and full `check` gives TS2693 twice; `Rec.values`
+  with `type Rec = { name: string }` exits 0 under `check --no-tsc` and full
+  `check` gives TS2339.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

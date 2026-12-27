@@ -4166,10 +4166,14 @@ def case_plan_sites() -> tuple[bool, str]:
     arguments the plan names; and every site those sources return is an entry.
     Then the two things the acceptance names: the absorbing match comes first
     in a variant change, and under `remove` every reference is WILL_FAIL.
+
+    The plan is asked with `verbose: true`, the full form whose entries carry
+    their ranges and every source; the default answer is a projection of it
+    the suite holds equal entry by entry.
     """
     told = []
     for project, args in PLAN_CASES:
-        a = call(project, "glyph_plan", args)
+        a = call(project, "glyph_plan", {**args, "verbose": True})
         if "error" in a:
             return False, f"{args['change']}: refused: {a['error'][:160]}"
         by_source, union = {}, set()
@@ -4249,6 +4253,9 @@ def case_refactor_plan() -> tuple[bool, str]:
             return False, f"{label}: refused: {a['error'][:160]}"
         if not a.get("summary", {}).get("applies"):
             return False, f"{label}: the patch does not apply: {a.get('refused')}"
+        # The refactor ran the verbose plan, and its arguments say so.
+        if a["plan"]["arguments"].get("verbose") is not True:
+            return False, f"{label}: the refactor did not read the verbose plan"
         plan = call(root, "glyph_plan", a["plan"]["arguments"])
         if "error" in plan:
             return False, f"{label}: the plan refused: {plan['error'][:120]}"

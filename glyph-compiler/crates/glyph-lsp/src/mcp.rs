@@ -820,18 +820,31 @@ const EXPORTS_MANUAL: &str = "What one module makes visible to an importer. The 
 
 const VERIFY_MANUAL: &str = "The check to run after every edit. Send `paths`, the files you changed (relative to the project root or absolute, all in one project). The answer checks those files and every module that imports one of them, directly or through another module, with Glyph's own checker: parse, resolution, types, the lints and the emitter, against the same database the other tools answer from. It does not run `tsc --strict` or the `@example` tests, and the answer says so under `checker` and `not_run`: the full `glyph check` stays the final word. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`. `summary` is `{ clean, errors, warnings, touched, dependents, checked }`: `clean` is true when no file checked has an error, `errors` counts the errors across every file checked, `warnings` counts the touched files' warnings and the dependents' warnings reported, `touched` and `dependents` list the file paths checked in each role, and `checked` counts them. `files` holds one entry per touched file, and one per dependent that has an error or such a warning, as `{ path, module, role, diagnostics }` with `role` `touched` or `dependent`. A touched file's `diagnostics` is every diagnostic `glyph_diagnostics` reports for it; a dependent's is its errors, and its warnings that cite the touched files (one on an `import` of a touched module, such as an import the edit left unused, or one whose range names a declaration of a touched module); its other warnings are not about the edit. Each diagnostic is the structured diagnostic `glyph check --json` prints, `next` included: when the repair reaches past the site, it holds the query that lists the other sites. `unindexed` names the project files that do not parse or resolve and are not touched, since nothing they declare is visible to the check. A path outside the project walk (a dot directory, `target/`, `node_modules/`) is refused; `glyph_diagnostics` checks such a file from its own contents. `glyph query verify --path <file>` (repeatable) is the same call from the command line, and exits 1 when the answer is not clean.";
 
-const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. `under` narrows either form to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
+const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. A module's export lines are held to `budget.module_width` characters (400) in all; the lines past it are counted in the module's `more` and in `budget.more`, and `next` says to call `glyph_symbol` with the `module::name` for one declaration whole, or `glyph_exports` for the module. `under` narrows either form to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
 
 const IMPLEMENTATIONS_MANUAL: &str = "What implements a type. Glyph has no interfaces or classes; a record of functions and a named function type fill that role, and this answers both. Address the type by its `module::name`; a second name (D46) is answered as the declaration it names, and `declaration` says which. On a record, an implementation is a record literal the checker held to the type at a slot: an annotated `let` or `const`, a `return` (with `factory` naming the function when the literal is what a function declaration returns), an argument, a field or element of a written literal, an attribute or a `mut`. Each entry is `{ path, range, slot, written_as, enclosing, factory, value, function, spread }`: `written_as` is the name the slot wrote, the type or a second name for it, and `spread` is true for a literal that spreads another value in. With `member` (or a `module::Record.field` entity), each entry also carries `member`: `supplied` is `function` (with `function`, its `module::name`), `lambda` or `expression`, each with the value's path and range, or `spread` when the literal writes no key for it and spreads another value in, or `omitted` for an optional field it leaves out. On a function type, an implementation is a lambda or a function declaration's name compared where the type is declared, with `value` `lambda` or `function`. The list is exact: a site is in it exactly when the checker held the value there to this type, read off the comparison the checker records as it runs. `not_counted` names each class left out: `structural` (a literal whose keys are the record's fields that nothing held to the type, each listed under `sites`), `forwarded` (a binding, parameter, constant name or call result passing along an implementation built elsewhere, each listed), `spread`, `boundary` (npm and `extern_ts` values) and `tests` (values inside `@example` and `@doc` `glyph @run` fences). `unindexed` names the files that do not parse or resolve.";
 
 const CALLS_MANUAL: &str = "The call hierarchy of one function or component, addressed by its `module::name`. `direction` is `incoming` (who calls it) or `outgoing` (what it calls); `depth` is 1 to 3 and defaults to 1. The answer is `{ entity, direction, edges, budget, not_counted, unindexed }`. Each edge is `{ depth, kind, may_call, from, to, context, cycle, path, range }`, where `path` and `range` are the call's callee. `kind` is `direct` (the callee is the function's own name: the `CALLS` relation glyph_references and glyph_impact read, so at depth 1 the incoming `direct` edges are exactly glyph_impact's `CALLS` sites), `value` (the callee is a `const`, or a `let` no `mut` reassigns, initialized with the function's name; `via` is where the binding reads it) or `through_field` (`p.cancel(id)` on a record of functions: its far ends are every function and lambda glyph_implementations lists for that member, so `may_call` is true and `field` names it as `module::Record.field`). A lambda far end is written `lambda at path:line:col` and is not expanded. `context` is `example` or `doc_run` for a call inside a test the example gate runs, and such an edge is not followed further. `cycle` is true when the far end is already on the path from the function, as in recursion, and that edge is not followed. A node is expanded once. `budget` is `{ depth, cut, unexpanded }`: `cut` is true when a node at the last level has edges the depth left out, and `unexpanded` names them. `not_counted` names the calls that are not edges: through a parameter or an undecided binding, into the stdlib or npm, variant constructors, a lambda's own calls, and `through_field` far ends that are a call's result or a parameter (listed under `sites`).";
 
-const PLAN_MANUAL: &str = "The whole list of edits one change needs, in the order they go in. `change` is one of `rename` (with `new_name`), `remove`, `change_signature_type`, `add_variant` and `remove_variant` (each with `variant`), `add_member` and `change_field_type` (each with `field`, on a record); `entity` is the declaration's `module::name`, or `module::Record.field` for `rename` and `remove` of a field. An argument the change does not take is refused. The plan decides nothing: it runs the queries that already answer the change and lists every site they return, once. `rename` and `remove` read `glyph_references` (`CALLS` and `REFERENCES`, or the field's sites) for the sites and `glyph_impact` for the verdict at each; for a field, `glyph_implementations` with it as `member` adds the record literals that write it as a key. `change_signature_type` reads `glyph_impact` and `glyph_calls` (incoming, depth 1, so a call through a decided binding or through a record-of-functions field is listed). `add_variant` reads `glyph_variants` with the variant as `proposed_variant`, and `glyph_impact` for the same change. `remove_variant` reads `glyph_impact` and `glyph_variants`. `add_member` reads `glyph_implementations`: every record literal and factory needs the new field, and a field the record already declares is refused. `change_field_type` reads `glyph_references` on the field and `glyph_implementations` with it as `member`. `glyph_symbol` gives the declaration's own site where no other source names it. The answer is `{ entity, change, sources, plan, summary, not_counted, unindexed, budget, guarantee }`. `sources` lists each query run, as `{ query, arguments }`. Each `plan` entry is `{ group, path, range, enclosing, edit, consequence, because, source, also, context }`: `group` is `declaration`, `implementation` or `caller`; `edit` is a one-line instruction (\"add an arm for Refunded\", \"supply cancel in this record literal\", \"pass an argument of the new type\", \"rename this reference to x\"); `consequence` is the word `source` states for the site (`WILL_FAIL`, `ABSORBS`, `SAFE`, `UNDETERMINED` or `NOT_INDEXED`), or `UNDETERMINED` with `because` saying no query this plan ran stated one, or null with `consequence_absent` at the declaration, which is where the edit is made; `source` is the query and arguments that returned the site, so running it shows more, and `also` lists any other source that returned the same site; `context` is `example` or `doc_run` for a site in a test. Order: for a variant change the `ABSORBS` sites first, each with `flag` `compiles and stops being right`, then the declaration, the implementations and the callers, each by file and line. `summary` counts the entries per consequence and per file. `not_counted` is the union of every source's own list of what it does not hold, each item tagged with its `source`; `unindexed` is the union of the files any source could not read. `budget` is `{ limit, total, listed, cut }`: `limit` defaults to 200, and a longer plan is cut after ordering, with the counts stated.";
+const PLAN_MANUAL: &str = "The whole list of edits one change needs, in the order they go in. `change` is one of `rename` (with `new_name`), `remove`, `change_signature_type`, `add_variant` and `remove_variant` (each with `variant`), `add_member` and `change_field_type` (each with `field`, on a record); `entity` is the declaration's `module::name`, or `module::Record.field` for `rename` and `remove` of a field. An argument the change does not take is refused. The plan decides nothing: it runs the queries that already answer the change and lists every site they return, once. `rename` and `remove` read `glyph_references` (`CALLS` and `REFERENCES`, or the field's sites) for the sites and `glyph_impact` for the verdict at each; for a field, `glyph_implementations` with it as `member` adds the record literals that write it as a key. `change_signature_type` reads `glyph_impact` and `glyph_calls` (incoming, depth 1, so a call through a decided binding or through a record-of-functions field is listed). `add_variant` reads `glyph_variants` with the variant as `proposed_variant`, and `glyph_impact` for the same change. `remove_variant` reads `glyph_impact` and `glyph_variants`. `add_member` reads `glyph_implementations`: every record literal and factory needs the new field, and a field the record already declares is refused. `change_field_type` reads `glyph_references` on the field and `glyph_implementations` with it as `member`. `glyph_symbol` gives the declaration's own site where no other source names it. By default the answer is compact: `{ entity, change, sources, plan, summary, not_counted, unindexed, verbose, guarantee }`, where each `plan` entry is `{ at, group, edit, consequence, source }` (`at` is `path:line` with a 1-based line, `source` is the query's name, and `context` is added for a site in a test), `summary` is `{ entries, declaration, consequences, files, cut }` with only the consequences that occur, `not_counted` is how many items the sources could not count, and `guarantee` points here. `verbose: true` answers the full form, which `check_exact_or_absent.py` checks entry by entry against the sources: `{ entity, change, sources, plan, summary, not_counted, unindexed, budget, guarantee }`. `sources` lists each query run, as `{ query, arguments }`. Each `plan` entry is `{ group, path, range, enclosing, edit, consequence, because, source, also, context }`: `group` is `declaration`, `implementation` or `caller`; `edit` is a one-line instruction (\"add an arm for Refunded\", \"supply cancel in this record literal\", \"pass an argument of the new type\", \"rename this reference to x\"); `consequence` is the word `source` states for the site (`WILL_FAIL`, `ABSORBS`, `SAFE`, `UNDETERMINED` or `NOT_INDEXED`), or `UNDETERMINED` with `because` saying no query this plan ran stated one, or null with `consequence_absent` at the declaration, which is where the edit is made; `source` is the query and arguments that returned the site, so running it shows more, and `also` lists any other source that returned the same site; `context` is `example` or `doc_run` for a site in a test. Order: for a variant change the `ABSORBS` sites first, each with `flag` `compiles and stops being right`, then the declaration, the implementations and the callers, each by file and line. `summary` counts the entries per consequence and per file. `not_counted` is the union of every source's own list of what it does not hold, each item tagged with its `source`; `unindexed` is the union of the files any source could not read. `budget` is `{ limit, total, listed, cut }`: `limit` defaults to 200, and a longer plan is cut after ordering, with the counts stated.";
 const REFACTOR_MANUAL: &str = "The edits one change needs, written as a patch. `kind` is `rename` (with `new_name`; `entity` is a function, a type, a variant, a `const`, or `module::Record.field`), `add_variant` (with `variant`, and `payload` for a variant that carries one), `add_member` (with `field` and `type`, and `optional` for a field declared `f?: T`; `entity` is a record), or `change_signature` (`entity` is a function; `add_param` as `name:type` with `at`, its position counted from 1, or `remove_param`, the position of the parameter to remove). It never writes a file: `glyph refactor <kind>` applies the patch. The edits are `glyph_plan`'s entries for the same change, one per entry, each `{ path, range, old, new, plan_entry }`, where `plan_entry.path` and `plan_entry.range` are the entry's own site. The edit is made inside that range, except for `change_signature`, whose entries are the declaration's name and each call's callee: its edit covers the parameter list or argument list that follows. An entry whose text does not change carries `unchanged` saying why. The one edit beyond the plan is an import line a written arm needs, with `plan_entry` null and a `reason`. `rename` writes the declaration and every reference the plan lists: imports, qualified uses, second names, match arms, record literal keys and field reads, and code in `@example` and `@doc` `glyph @run`; never a comment, a string or another declaration with the same spelling. `add_variant` adds the variant to the union and writes `V => todo(\"...\")`, or `V(_) => todo(\"...\")` with a payload, into every match the plan marks `WILL_FAIL`, in the match's own arm style (bare or `m.V`), adding `V` to a module's named import where a bare arm needs it; and before the catch-all of every `ABSORBS` match unless `leave_absorbing` is true, which lists those under `review` instead. Matches inside tests the plan's sources do not type are listed under `not_written`. `add_member` adds the field to the record's declaration. For a required field it writes `f: todo(\"supply f\")` as the last key of every record literal the plan lists, after any spread, since a key after a spread wins; a value passed on is listed under `forwarded` and gets no edit. For an optional field no literal changes, and each is listed under `review`. `change_signature` with `add_param` inserts the parameter and writes `todo(\"pass name\")` at that position in every direct call and every call through a `const` or a `let` no `mut` reassigns, `@example` calls included (listed under `in_tests`, since `glyph_verify` does not run tests); with `remove_param` it deletes the parameter and the argument at every call. Changing a parameter's type or the return type, and reordering (`param_type`, `return_type`, `reorder`), are refused: not a mechanical edit, so use `glyph_plan`. `todo` is E0273 (D105), so the patched tree does not build until each is filled. `refused` lists each reason the patch cannot be applied, with its sites: an invalid name or the wrong case for its kind (PascalCase for types and variants, snake_case for functions, fields and parameters, snake_case or SCREAMING_SNAKE_CASE for a `const`), a collision with a name in scope or an existing field or parameter, an entity Glyph does not own, an entity of the wrong kind, an unindexed project file, a change to what crosses a boundary (a `T.parse`, `T.is`, `T.schema`, `json.parse<T>` or `is T` reaches the type: a renamed field or variant, or a required new field; `allow_wire_change` writes it anyway and `wire_change` says what stored data it breaks), a pattern that destructures a renamed field, a payload, field or parameter type that does not resolve, a `match` the plan could not decide, a removed parameter the body reads, a removed argument that is not a literal, a name or a field read (`drop_effects` deletes it anyway and lists it under `dropped_effects`), and a function supplied as a member of a record of functions or where a function type is declared, whose signature that slot fixes (each such slot and call through a field is named). `patch` is a unified diff per file, `files` the content hash of each before and after, and `verify` is `glyph_verify` run on the patched tree held in memory: what the tree will report once written. A diagnostic it reports that the tree does not report now (beyond one E0273 per written `todo`) is a refusal. `summary.applies` is true when nothing was refused.";
 
 /// The closed relation vocabulary, in the long form the schemas used to carry
 /// in four copies.
 const RELATIONS_MANUAL: &str = "The vocabulary is closed and holds five names, each spelled the same way in a request, in a reply, and in a coverage statement. `CALLS`: the site applies the entity to an argument list. `REFERENCES`: the site names the entity without applying it. `MATCH_SITES`: a `match` whose scrutinee is the entity, answered by `glyph_variants`. `FIELD_ACCESS`: a read or a write of a record field, answered by `glyph_references` when `name` is a `Record.field` address. `GENERATED_FROM`: a declaration a `glyph gen` run wrote and the source artifact it was written from, answered by `glyph_references` when `name` is a symbol. A name outside the set is an error rather than an ignored key, and so is a name in the set that this answer does not hold: an empty list would read as `no such edges exist`.";
+
+/// The fixed guarantee an answer states about itself, the same in every
+/// answer of its tool. Answers carried it in full until 0.1.270, which a
+/// session paid for on every call; each now carries [`guarantee_pointer`]
+/// and the text is here, beside the tool's manual.
+const DEPENDENCIES_GUARANTEE: &str = "Each relation states what it holds. `CALLS`: every name inside this declaration, or inside its own `@example`s and `@doc` `glyph @run` fences, that it applies to an argument list; an edge in a test carries `context` (`example` or `doc_run`). Exact: a name is here because the resolver bound it, and the callee has to be the name itself, written bare or as a namespace member (`ui.f()` is a call of `ui::f`), so a call through a local alias applies something else and is under REFERENCES. `REFERENCES`: every name inside this declaration, or inside its own `@example`s and `@doc` `glyph @run` fences, that it reads without applying: an annotation, a value read, a variant in a pattern, a name passed as an argument. Exact: a name is here because the resolver bound it to a module-level symbol. A local binding and a prelude built-in have no `module::name`, so neither is an edge. `FIELD_ACCESS`: every member access inside this declaration that the checker joined to the record declaring the field. Exact for member accesses: a site is here because a field set resolved, not because a spelling matched.";
+const EXPORTS_GUARANTEE: &str = "For a project module, every name `glyph_db::module_exports` reports for this file, which is the set the import verifier reads: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not here. For a stdlib module, every name the resolver registers for this stdlib module, which is the set an `import` of it is verified against and the set E0105 lists when a name is not on it. The compiler carries the implementation as TypeScript, so `kind` and `signature` are reported for the unions the checker declares and the functions its stdlib signature tables type a call against, and an export in neither says so in `kind_absent` and `signature_absent`. A `?` inside a signature is a parameter the table leaves `unknown`.";
+const MAP_GUARANTEE: &str = "By default, one line per member of the project the directory walk reaches: its module path (the file is `project_root`, the module path and `.glyph`), the project modules and packages its `import` lines name (`std/` modules are left out), and the names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers, grouped as types, fns, components and consts. A union's variants are not listed. A line that ends in `...` was cut at a name; `glyph_exports` on that module lists it whole, with signatures. With `signatures`, every member of the project the directory walk reaches, each with the names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers and the import verifier reads, and every module its `import` lines name.";
+
+/// The one line an answer carries in place of its tool's fixed guarantee.
+pub(crate) fn guarantee_pointer(tool: &str) -> Value {
+    json!(format!("Stated once in the tool manual: `glyph llms --json`, tool `{tool}`, `manual.guarantee`."))
+}
 
 /// The full text for every tool, read by `glyph llms --json`.
 ///
@@ -856,14 +869,14 @@ pub fn tool_manual() -> Value {
             "glyph_symbols": { "answer": SYMBOLS_MANUAL },
             "glyph_assignable": { "answer": ASSIGNABLE_MANUAL },
             "glyph_signatures": { "answer": SIGNATURES_MANUAL },
-            "glyph_dependencies": { "answer": DEPENDENCIES_MANUAL },
-            "glyph_exports": { "answer": EXPORTS_MANUAL },
-            "glyph_map": { "answer": MAP_MANUAL },
+            "glyph_dependencies": { "answer": DEPENDENCIES_MANUAL, "guarantee": DEPENDENCIES_GUARANTEE },
+            "glyph_exports": { "answer": EXPORTS_MANUAL, "guarantee": EXPORTS_GUARANTEE },
+            "glyph_map": { "answer": MAP_MANUAL, "guarantee": MAP_GUARANTEE },
             "glyph_verify": { "answer": VERIFY_MANUAL },
-            "glyph_implementations": { "answer": IMPLEMENTATIONS_MANUAL },
-            "glyph_calls": { "answer": CALLS_MANUAL },
-            "glyph_plan": { "answer": PLAN_MANUAL },
-            "glyph_refactor": { "answer": REFACTOR_MANUAL },
+            "glyph_implementations": { "answer": IMPLEMENTATIONS_MANUAL, "guarantee": hierarchy::IMPLEMENTATIONS_GUARANTEE },
+            "glyph_calls": { "answer": CALLS_MANUAL, "guarantee": hierarchy::CALLS_GUARANTEE },
+            "glyph_plan": { "answer": PLAN_MANUAL, "guarantee": plan::PLAN_GUARANTEE },
+            "glyph_refactor": { "answer": REFACTOR_MANUAL, "guarantee": refactor::REFACTOR_GUARANTEE },
         }
     })
 }
@@ -1131,7 +1144,8 @@ fn tool_specs_body() -> Value {
     let plan_new_name = json!({ "type": "string", "description": "Taken by `rename` alone." });
     let plan_variant = json!({ "type": "string", "description": "Taken by `add_variant` and `remove_variant` alone." });
     let plan_field = json!({ "type": "string", "description": "Taken by `add_member` and `change_field_type` alone." });
-    let plan_limit = json!({ "type": "integer", "description": "Optional, default 200. The most entries to list; `budget` counts the rest." });
+    let plan_limit = json!({ "type": "integer", "description": "Optional, default 200. The most entries to list; `summary.cut` counts the rest." });
+    let plan_verbose = json!({ "type": "boolean", "description": "Optional, default false. Adds each entry's range, reasons and other sources, and what each source could not count." });
     let refactor_kind = json!({ "type": "string", "enum": refactor::REFACTOR_KINDS.to_vec() });
     let refactor_entity = json!({ "type": "string", "description": "`module::name`, or `module::Record.field` to rename a field." });
     let refactor_new_name = json!({ "type": "string", "description": "Taken by `rename` alone." });
@@ -1153,7 +1167,7 @@ fn tool_specs_body() -> Value {
     let dependency_depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Exact at hop 1, since every edge sits inside the declaration's own extent; 2 or more is answered rather than refused, with `next_query` naming the one-call-per-root question that would be exact." });
     let export_module = json!({ "type": "string", "description": "The module path as an `import` spells it (`orders`, `db/catalog`), which is the module half of every `module::name` identity this surface reports." });
     let map_path = json!({ "type": "string", "description": format!("Optional. A file in the project to map, needed only when the root holds more than one project. {PATH_RULE}") });
-    let map_signatures = json!({ "type": "boolean", "description": "Optional, default false. Answer one line per export with its kind, name and signature, cut at 120 characters, instead of one line of names per module." });
+    let map_signatures = json!({ "type": "boolean", "description": "Optional, default false. Answer one line per export with its kind, name and signature instead of one line of names per module, at most 400 characters a module; `glyph_symbol` gives one declaration whole." });
     let map_under = json!({ "type": "string", "description": "Optional. A path prefix (`ledger`, `api/handlers`), matched against each module's path by whole segments; only the modules under it are mapped." });
     let verify_paths = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "description": format!("The `.glyph` files you changed, relative to the project root or absolute. All of them in one project. {PATH_RULE}") });
     let export_path = json!({ "type": "string", "description": format!("Optional. A file in the project the module belongs to, which is only needed when the server was started above more than one project, since a bare module path names a different file in each. {PATH_RULE}") });
@@ -1240,8 +1254,8 @@ fn tool_specs_body() -> Value {
         },
         {
             "name": "glyph_plan",
-            "description": "Each entry is a site one of `variants`, `impact`, `implementations`, `calls` or `references` returned for that change, with a one-line edit, the consequence that query states, and the query and arguments behind it.",
-            "inputSchema": { "type": "object", "properties": { "entity": plan_entity, "change": plan_change, "new_name": plan_new_name, "variant": plan_variant, "field": plan_field, "limit": plan_limit, "path": impact_path }, "required": ["entity", "change"] }
+            "description": "Each entry is a site one of `variants`, `impact`, `implementations`, `calls` or `references` returned for that change, with its place, a one-line edit, the consequence that query states, and the query behind it.",
+            "inputSchema": { "type": "object", "properties": { "entity": plan_entity, "change": plan_change, "new_name": plan_new_name, "variant": plan_variant, "field": plan_field, "limit": plan_limit, "verbose": plan_verbose, "path": impact_path }, "required": ["entity", "change"] }
         },
         {
             "name": "glyph_refactor",
@@ -11075,27 +11089,7 @@ fn dependencies_answer(
                 Relation::FieldAccess => vec![TEST_FIELD_NOT_INDEXED.to_string()],
                 _ => not_indexed.to_vec(),
             },
-            "guarantee": match relation {
-                Relation::Calls => "every name inside this declaration, or inside its own \
-                                    `@example`s and `@doc` `glyph @run` fences, that it \
-                                    applies to an argument list; an edge in a test carries \
-                                    `context` (`example` or `doc_run`). Exact: a name is here \
-                                    because the resolver bound it, and the callee has to be \
-                                    the name itself, written bare or as a namespace member \
-                                    (`ui.f()` is a call of `ui::f`), so a call through a local \
-                                    alias applies something else and is under REFERENCES.",
-                Relation::References => "every name inside this declaration, or inside its \
-                                         own `@example`s and `@doc` `glyph @run` fences, that \
-                                         it reads without applying: an annotation, a value \
-                                         read, a variant in a pattern, a name passed as an \
-                                         argument. Exact: a name is here because the resolver \
-                                         bound it to a module-level symbol. A local binding \
-                                         and a prelude built-in have no `module::name`, so \
-                                         neither is an edge.",
-                _ => "every member access inside this declaration that the checker joined to \
-                      the record declaring the field. Exact for member accesses: a site is \
-                      here because a field set resolved, not because a spelling matched.",
-            },
+            "guarantee": guarantee_pointer("glyph_dependencies"),
         });
         if *relation == Relation::FieldAccess {
             entry["unkeyed"] = json!(unkeyed);
@@ -11228,15 +11222,7 @@ fn tool_exports(args: &Value, server: &mut Server) -> Result<String, String> {
         );
         fact(&mut out, "exports", exports, absent);
         out.insert("unindexed".to_string(), unindexed);
-        out.insert(
-            "guarantee".to_string(),
-            json!(
-                "every name `glyph_db::module_exports` reports for this file, which is the \
-                 set the import verifier reads: a `pub` declaration, or a variant a `pub` \
-                 tagged union hoists. An `import` is not re-exported (D15), so a name this \
-                 module imports is not here."
-            ),
-        );
+        out.insert("guarantee".to_string(), guarantee_pointer("glyph_exports"));
         Ok(to_json(&Value::Object(out)))
     };
 
@@ -11337,6 +11323,16 @@ const MAP_LINE_WIDTH: usize = 120;
 /// line of this width, which keeps a 78-module application under 16 KB. A
 /// module with more names than fit is the one to ask `glyph_exports` about.
 const MAP_MODULE_WIDTH: usize = 320;
+
+/// The most characters of export lines one module carries under
+/// `signatures`, counted line by line. The lines past it are counted in the
+/// module's `more`, and the answer's `next` names the tool that gives one
+/// declaration whole. Without it a 78-module application answered 66 KB,
+/// most of it in the few modules that export dozens of names.
+const MAP_SIGNATURES_MODULE_WIDTH: usize = 400;
+
+/// What a module's `more` count means, and where the rest is.
+const MAP_MORE_NEXT: &str = "A module's `more` counts the export lines left out to keep each module short. Call `glyph_symbol` with `entity` set to `module::name` for one declaration whole, or `glyph_exports` for every export of one module.";
 
 /// `line` cut to `width` characters, ending in `...`, and whether it was cut.
 fn cut_to_width(line: String, width: usize) -> (String, bool) {
@@ -11458,6 +11454,7 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
     let mut modules: Vec<Value> = Vec::new();
     let mut cut = 0usize;
     let mut lines_total = 0usize;
+    let mut held_back = 0usize;
     for (fpath, entry) in members {
         let module = entry.module_path.as_str();
         let shown = display_path(&root, fpath);
@@ -11505,32 +11502,43 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
         let imports = read.as_ref().map(|(_, i)| i.clone());
 
         if signatures {
+            let mut more = 0usize;
             let (lines, absent) = match exports {
                 Ok(list) => {
-                    let lines: Vec<String> = list
-                        .into_iter()
-                        .map(|(kind, name, ty)| {
-                            let line = match ty {
-                                Some(ty) => format!("{kind} {name}: {ty}"),
-                                None => format!("{kind} {name}"),
-                            };
-                            let (line, was_cut) = cut_to_width(line, MAP_LINE_WIDTH);
-                            cut += usize::from(was_cut);
-                            line
-                        })
-                        .collect();
+                    let mut used = 0usize;
+                    let mut lines: Vec<String> = Vec::new();
+                    for (kind, name, ty) in list {
+                        let line = match ty {
+                            Some(ty) => format!("{kind} {name}: {ty}"),
+                            None => format!("{kind} {name}"),
+                        };
+                        let (line, was_cut) = cut_to_width(line, MAP_LINE_WIDTH);
+                        let width = line.chars().count();
+                        if !lines.is_empty() && used + width > MAP_SIGNATURES_MODULE_WIDTH {
+                            more += 1;
+                            continue;
+                        }
+                        used += width;
+                        cut += usize::from(was_cut);
+                        lines.push(line);
+                    }
                     lines_total += lines.len();
                     (json!(lines), Value::Null)
                 }
                 Err(why) => (Value::Null, json!(why)),
             };
-            modules.push(json!({
+            held_back += more;
+            let mut m = json!({
                 "module": module,
                 "path": shown,
                 "imports": imports,
                 "exports": lines,
                 "absent": absent,
-            }));
+            });
+            if more > 0 {
+                m["more"] = json!(more);
+            }
+            modules.push(m);
             continue;
         }
 
@@ -11575,19 +11583,7 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
         }
     }
     let width = if signatures { MAP_LINE_WIDTH } else { MAP_MODULE_WIDTH };
-    let guarantee = if signatures {
-        "every member of the project the directory walk reaches, each with the names \
-         `glyph_db::module_exports` reports for it, the set `glyph_exports` answers and the \
-         import verifier reads, and every module its `import` lines name."
-    } else {
-        "one line per member of the project the directory walk reaches: its module path (the \
-         file is `project_root`, the module path and `.glyph`), the project modules and packages its `import` lines name (`std/` modules are left out), and the \
-         names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers, \
-         grouped as types, fns, components and consts. A union's variants are not listed. A \
-         line that ends in `...` was cut at a name; `glyph_exports` on that module lists it \
-         whole, with signatures."
-    };
-    Ok(to_json(&json!({
+    let mut answer = json!({
         "project_root": project_root_label(&root, &project_root),
         "signatures": signatures,
         "under": under,
@@ -11597,8 +11593,16 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
             "lines": lines_total,
             "cut": cut,
         },
-        "guarantee": guarantee,
-    })))
+        "guarantee": guarantee_pointer("glyph_map"),
+    });
+    if signatures {
+        answer["budget"]["module_width"] = json!(MAP_SIGNATURES_MODULE_WIDTH);
+        answer["budget"]["more"] = json!(held_back);
+        if held_back > 0 {
+            answer["next"] = json!(MAP_MORE_NEXT);
+        }
+    }
+    Ok(to_json(&answer))
 }
 
 /// The export surface of a stdlib module, or `None` when `module` is not one.
@@ -11681,18 +11685,7 @@ fn stdlib_exports(
     );
     fact(&mut out, "exports", Some(json!(described)), String::new());
     out.insert("unindexed".to_string(), json!([]));
-    out.insert(
-        "guarantee".to_string(),
-        json!(
-            "every name the resolver registers for this stdlib module, which is the set an \
-             `import` of it is verified against and the set E0105 lists when a name is not \
-             on it. The compiler carries the implementation as TypeScript, so `kind` and \
-             `signature` are reported for the unions the checker declares and the functions \
-             its stdlib signature tables type a call against, and an export in neither says \
-             so in `kind_absent` and `signature_absent`. A `?` inside a signature is a \
-             parameter the table leaves `unknown`."
-        ),
-    );
+    out.insert("guarantee".to_string(), guarantee_pointer("glyph_exports"));
     Some(Ok(to_json(&Value::Object(out))))
 }
 

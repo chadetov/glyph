@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-732 entries, 532 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+736 entries, 532 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24190,6 +24190,65 @@ and is the owner's to confirm.
   *Reproduced against 0.1.267 (the dev build): the call above hovers
   `Other | "a"`; the instrumented `tsc` 6.0.3 checker logs the fix with
   `fixed=true widen=true` and binds `string`.*
+
+- **G872. An `Option<T>` cannot fill an optional field `f?: T` in a
+  literal.** With `type View = { name: string, note?: string }` and `note:
+  Option<string>`, `return { name: name, note: note }` is E0204 "expected
+  `string`, found `Option<string>`". The only spelling is a `let` without the
+  field and a `match` that writes it, `match note { Some(n) => { mut v.note
+  = n }, None => {}, }`, six lines for every optional field a view copies
+  out of a stored `Option`. Found building a large application, where it
+  took 26 such sites. The fix is a language decision with its own D-number,
+  for example `note?: note` in a literal, which writes the field when the
+  `Option` is `Some` and leaves it out when it is `None`.
+
+  *Reproduced against 0.1.268 (the dev build): the literal above is E0204
+  under `check --no-tsc`, and the `let` plus `match` form checks clean.*
+
+- **G873. An `Option` has no `ok_or`, and an early return has no statement
+  form.** Two parts. (a) `option.ok_or(o, "missing")` is E0105 "`ok_or` is
+  not exported by `std/option`", so turning an `Option<T>` into a
+  `Result<T, E>` takes a `match` or a helper each project writes for
+  itself. (b) A one-condition early return is a `match` with a block arm:
+  `let v = match o { Some(x) => x, None => { return Err("missing") }, }`,
+  six lines after `glyph fmt`. Found building a large application. Part (a)
+  is a standard-library addition; part (b) is a language decision, a
+  statement-level guard such as `let ... else { return ... }`, with its own
+  D-number.
+
+  *Reproduced against 0.1.268 (the dev build): `option.ok_or(o,
+  "missing")` is E0105 under `check --no-tsc`, and the `match` form above
+  checks clean.*
+
+- **G874. A string-literal union must fit on one line, and its members
+  cannot be listed as a value.** `type Kind =` followed by `| "created"` and
+  `| "deleted"` on their own lines is E0002 "expected variant name, found
+  String("created")": the multi-line form is read as a tagged union. A
+  closed set of many members therefore stays a tagged union with a
+  hand-written arm per member, or one very long line. And no value lists a
+  union's members, so the text for an `expected` message or a validation
+  list is a hand-kept array beside the type. Found building a large
+  application. The fix extends D30: a multi-line form for string-literal
+  unions, and one intrinsic that gives a union's members as an `Array`.
+
+  *Reproduced against 0.1.268 (the dev build): the multi-line `Kind` above
+  is E0002 under `check --no-tsc`.*
+
+- **G875. E0304 inside a generic function does not lead to the `Schema<T>`
+  pattern.** `json.parse<T>(text)` in `fn decode<T>` is E0304 "cannot
+  validate `T`: `T` is a type parameter of `decode`, which has no runtime
+  check". The help names a `Schema<T>` argument and `json.parse_with`, but
+  there is no `next:` line, and `glyph llms --topic validators` has no
+  example of a generic function taking a `Schema<T>`, so the working pattern
+  is found by reading the help closely and then copied by hand. Found
+  building a large application. The fix gives E0304 in a generic a `next:`
+  line and a help line naming the fix and the guide topic, and adds a short
+  example to the validators topic.
+
+  *Reproduced against 0.1.268 (the dev build): `return match
+  json.parse<T>(text) { .. }` in `fn decode<T>(text: string) -> Result<T,
+  string>` is E0304 under `check --no-tsc`, with a help line and no `next:`
+  line.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
